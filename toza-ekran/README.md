@@ -17,6 +17,16 @@ ilovalarda ishlaydi.
 Sezgirlik: **Past** (faqat 18+ saytlar va aniq porno), **O'rta** (tavsiya),
 **Yuqori** (bolalar uchun — "sex", "18+", "bikini" kabi so'zlar ham).
 
+## Qat'iy rejim
+
+1, 3, 7, 30 yoki 90 kunga yoqiladi. Muddat tugaguncha:
+- Sozlamalarda Toza Ekran sahifasi (ilova haqida, Maxsus imkoniyatlar, qurilma administratori,
+  o'chirish oynasi) ochilishi bilan Bosh ekranga qaytariladi;
+- matn/AI filtrni o'chirib, sezgirlikni pasaytirib bo'lmaydi; PIN-kod ham ochmaydi;
+- vaqt yoqilgandan beri o'tgan vaqtdan hisoblanadi — telefon soatini surib bo'lmaydi.
+
+Ilova "Qurilma administratori" va Maxsus imkoniyatlar yoqilgandan keyingina qat'iy rejimni yoqish mumkin.
+
 ## O'rnatish
 
 1. GitHub → **Actions** → "Toza Ekran APK" → oxirgi muvaffaqiyatli ishga tushirish →

@@ -106,6 +106,23 @@ class BlockOverlay(private val service: AccessibilityService) {
         setPadding(0, dp(6), 0, dp(6))
     }
 
+    /** Qat'iy rejimda ilovani o'chirish/to'xtatishga urinilganda. */
+    fun showStrictBlock(leftText: String) {
+        hide()
+        val root = baseLayout()
+        root.addView(text("🔒", 56f, Color.WHITE))
+        root.addView(text("Qat'iy rejim yoqilgan", 24f, Color.WHITE, bold = true))
+        root.addView(text("Toza Ekranni o'chirib ham, to'xtatib ham bo'lmaydi.\nQolgan vaqt: $leftText", 16f, 0xFFB8C4C2.toInt()))
+        root.addView(arabic("إِنَّ اللَّهَ مَعَ الصَّابِرِينَ"))
+        root.addView(text("«Albatta, Alloh sabr qiluvchilar bilandir» (Baqara, 153)", 15f, 0xFFE6EEEC.toInt()))
+        root.addView(text("Siz bu qarorni o'zingiz, kuchli paytingizda qabul qilgansiz. Unga sodiq qoling. 💪", 14f, 0xFF8FA39F.toInt()))
+        val ok = button("Chiqish")
+        ok.setOnClickListener { hide() }
+        root.addView(ok)
+        attach(root, focusable = false)
+        handler.postDelayed({ if (view === root) hide() }, 7000)
+    }
+
     /** Sozlamalarda ilovani o'chirishga urinilganda — PIN so'raladi. */
     fun showPinBlock(onCorrectPin: (String) -> Boolean, onExit: () -> Unit) {
         hide()

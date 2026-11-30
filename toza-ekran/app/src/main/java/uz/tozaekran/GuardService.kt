@@ -86,14 +86,21 @@ class GuardService : AccessibilityService() {
         val text = collectText(root)
 
         // O'chirishdan himoya: Sozlamalarda ilova sahifasi ochilsa PIN so'raymiz
-        if (prefs.protect && prefs.hasPin && !prefs.isUnlocked() && pkg != null && pkg in PROTECTED_PKGS &&
+        if (pkg != null && pkg in PROTECTED_PKGS &&
             text.contains(getString(R.string.app_name), ignoreCase = true)
         ) {
-            showPinGuard()
-            return
+            if (prefs.strictActive) {
+                performGlobalAction(GLOBAL_ACTION_HOME)
+                overlay.showStrictBlock(prefs.strictLeftText())
+                return
+            }
+            if (prefs.protect && prefs.hasPin && !prefs.isUnlocked()) {
+                showPinGuard()
+                return
+            }
         }
 
-        if (!prefs.textScan) return
+        if (!prefs.textScan && !prefs.strictActive) return
         TextFilter.find(text, prefs.sensitivity, prefs.customWords)?.let {
             blockContent("Topilgan so'z: \"$it\"")
         }
@@ -121,13 +128,13 @@ class GuardService : AccessibilityService() {
 
     private val scanLoop = object : Runnable {
         override fun run() {
-            try { scanScreen() } finally { handler.postDelayed(this, SCAN_INTERVAL_MS) }
+            try { prefs.tickStrict(); scanScreen() } finally { handler.postDelayed(this, SCAN_INTERVAL_MS) }
         }
     }
 
     private fun scanScreen() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
-        if (!prefs.imageScan || scanBusy || overlay.isShowing) return
+        if (!(prefs.imageScan || prefs.strictActive) || scanBusy || overlay.isShowing) return
         if (classifier == null) return
         if (currentPkg == packageName) return
         val pm = getSystemService(POWER_SERVICE) as PowerManager
@@ -209,6 +216,7 @@ class GuardService : AccessibilityService() {
         /** Ilovani o'chirish mumkin bo'lgan tizim ilovalari. */
         private val PROTECTED_PKGS = setOf(
             "com.android.settings",
+            "com.android.vending",
             "com.google.android.packageinstaller",
             "com.android.packageinstaller",
             "com.miui.securitycenter",

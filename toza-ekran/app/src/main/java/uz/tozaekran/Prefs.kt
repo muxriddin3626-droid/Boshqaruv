@@ -46,6 +46,48 @@ class Prefs(context: Context) {
 
     fun isUnlocked(): Boolean = System.currentTimeMillis() < unlockedUntil
 
+    // ---------- Qat'iy rejim ----------
+    // Vaqt telefon soatidan emas, yoqilgandan beri o'tgan vaqtdan (elapsedRealtime) hisoblanadi,
+    // shuning uchun soatni oldinga surib muddatni tugatib bo'lmaydi.
+
+    val strictRemainingMs: Long get() = sp.getLong("strict_remaining", 0L)
+    val strictActive: Boolean get() = strictRemainingMs > 0
+
+    fun startStrict(days: Int) {
+        val add = days * 24L * 60 * 60 * 1000
+        sp.edit()
+            .putLong("strict_remaining", strictRemainingMs + add)
+            .putLong("strict_last_elapsed", android.os.SystemClock.elapsedRealtime())
+            .putBoolean("text_scan", true)
+            .putBoolean("image_scan", true)
+            .apply()
+    }
+
+    /** Xizmat har necha soniyada chaqiradi: o'tgan vaqtni qolgan muddatdan ayiradi. */
+    fun tickStrict() {
+        val left = strictRemainingMs
+        if (left <= 0) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        val last = sp.getLong("strict_last_elapsed", now)
+        val delta = if (now >= last) now - last else 0L // qayta yoqilgan bo'lsa — hisoblamaymiz
+        sp.edit()
+            .putLong("strict_remaining", (left - delta).coerceAtLeast(0L))
+            .putLong("strict_last_elapsed", now)
+            .apply()
+    }
+
+    fun strictLeftText(): String {
+        val m = strictRemainingMs / 60000
+        val d = m / (60 * 24)
+        val h = (m / 60) % 24
+        val min = m % 60
+        return when {
+            d > 0 -> "$d kun $h soat"
+            h > 0 -> "$h soat $min daqiqa"
+            else -> "$min daqiqa"
+        }
+    }
+
     val hasPin: Boolean get() = sp.getString("pin_hash", null) != null
 
     fun setPin(pin: String?) {

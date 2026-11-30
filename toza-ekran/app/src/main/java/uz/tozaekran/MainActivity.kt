@@ -93,7 +93,7 @@ class MainActivity : Activity() {
             }
             .setNegativeButton("Bekor", null)
             .apply {
-                if (prefs.hasPin) setNeutralButton("PIN'ni o'chirish") { _, _ ->
+                if (prefs.hasPin && !prefs.strictActive) setNeutralButton("PIN'ni o'chirish") { _, _ ->
                     prefs.setPin(null); toast("PIN o'chirildi"); render()
                 }
             }
@@ -111,6 +111,10 @@ class MainActivity : Activity() {
 
         // Holat
         val enabled = isServiceEnabled()
+        val strict = prefs.strictActive
+        val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
+        val admin = ComponentName(this, AdminReceiver::class.java)
+        val adminOn = dpm.isAdminActive(admin)
         col.addView(card {
             addView(title(if (enabled) "🛡️ Himoya yoqilgan" else "⚠️ Himoya o'chiq",
                 if (enabled) 0xFF0E7C66.toInt() else 0xFFC0392B.toInt(), 22f))
@@ -135,9 +139,9 @@ class MainActivity : Activity() {
         // Tekshiruv turlari
         col.addView(card {
             addView(title("Nimani tekshirish", Color.BLACK))
-            addView(switch("Matn va sayt manzillari", prefs.textScan) { prefs.textScan = it })
+            addView(switch("Matn va sayt manzillari", prefs.textScan, !strict) { prefs.textScan = it })
             val canImg = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-            addView(switch("Rasm va videolar (AI)", prefs.imageScan && canImg, canImg) { prefs.imageScan = it })
+            addView(switch("Rasm va videolar (AI)", prefs.imageScan && canImg, canImg && !strict) { prefs.imageScan = it })
             addView(body(
                 if (canImg) "AI telefonning o'zida ishlaydi — ekran rasmlari hech qayerga yuborilmaydi."
                 else "Rasmni AI bilan tekshirish Android 11 va undan yangi versiyalarda ishlaydi."
@@ -166,7 +170,13 @@ class MainActivity : Activity() {
                 })
             }
             group.check(1000 + prefs.sensitivity)
-            group.setOnCheckedChangeListener { _, id -> prefs.sensitivity = id - 1000 }
+            group.setOnCheckedChangeListener { _, id ->
+                val v = id - 1000
+                if (strict && v < prefs.sensitivity) {
+                    toast("Qat'iy rejimda sezgirlikni pasaytirib bo'lmaydi")
+                    group.check(1000 + prefs.sensitivity)
+                } else prefs.sensitivity = v
+            }
             addView(group)
         })
 
@@ -191,13 +201,11 @@ class MainActivity : Activity() {
             addView(title("Ota-ona nazorati", Color.BLACK))
             addView(body(if (prefs.hasPin) "PIN-kod o'rnatilgan. Ilovaga kirish uchun PIN so'raladi." else "PIN-kod o'rnating — shunda bola himoyani o'chira olmaydi."))
             addView(secondary(if (prefs.hasPin) "PIN-kodni o'zgartirish" else "PIN-kod o'rnatish") { setPinDialog() })
-            addView(switch("O'chirib yuborishdan himoya", prefs.protect && prefs.hasPin, prefs.hasPin) {
+            addView(switch("O'chirib yuborishdan himoya", (prefs.protect && prefs.hasPin) || strict, prefs.hasPin && !strict) {
                 prefs.protect = it
             })
             addView(body("Yoqilsa, Sozlamalarda Toza Ekran sahifasi ochilganda PIN so'raladi (xizmatni o'chirish yoki ilovani o'chirish uchun)."))
-            val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
-            val admin = ComponentName(this@MainActivity, AdminReceiver::class.java)
-            if (!dpm.isAdminActive(admin)) {
+            if (!adminOn) {
                 addView(secondary("Qurilma administratorini yoqish") {
                     startActivity(Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
                         .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, admin)
@@ -205,6 +213,23 @@ class MainActivity : Activity() {
                 })
             } else {
                 addView(body("✅ Qurilma administratori yoqilgan — ilovani oddiy usulda o'chirib bo'lmaydi."))
+            }
+        })
+
+        // Qat'iy rejim
+        col.addView(card {
+            addView(title("🔒 Qat'iy rejim", Color.BLACK))
+            if (strict) {
+                addView(title("Yoqilgan — qolgan vaqt: ${prefs.strictLeftText()}", 0xFF0E7C66.toInt(), 16f))
+                addView(body("Shu vaqt tugaguncha Toza Ekranni o'chirib, to'xtatib yoki sozlamalarini pasaytirib bo'lmaydi. PIN-kod ham ochmaydi."))
+                addView(secondary("Muddatni uzaytirish") { chooseStrictDays(extend = true) })
+            } else {
+                addView(body("O'zingizga va'da bering: belgilangan muddat tugaguncha ilovani o'chirib ham, himoyani to'xtatib ham bo'lmaydi. PIN-kod ham yordam bermaydi."))
+                if (!enabled || !adminOn) {
+                    addView(body("Avval yuqoridan himoyani va \"Qurilma administratori\" ni yoqing."))
+                } else {
+                    addView(primary("Qat'iy rejimni yoqish") { chooseStrictDays(extend = false) })
+                }
             }
         })
 
@@ -225,6 +250,29 @@ class MainActivity : Activity() {
         })
 
         setContentView(ScrollView(this).apply { addView(col) })
+    }
+
+    private fun chooseStrictDays(extend: Boolean) {
+        val days = intArrayOf(1, 3, 7, 30, 90)
+        val labels = days.map { "$it kun" }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle(if (extend) "Necha kunga uzaytiramiz?" else "Necha kunga?")
+            .setItems(labels) { _, i -> confirmStrict(days[i]) }
+            .setNegativeButton("Bekor", null)
+            .show()
+    }
+
+    private fun confirmStrict(days: Int) {
+        AlertDialog.Builder(this)
+            .setTitle("Ishonchingiz komilmi?")
+            .setMessage("$days kun davomida Toza Ekranni O'CHIRIB BO'LMAYDI va himoyani to'xtatib bo'lmaydi. Buni bekor qilish yo'li yo'q.\n\nBismillah deb boshlaysizmi?")
+            .setPositiveButton("Ha, yoqaman") { _, _ ->
+                prefs.startStrict(days)
+                toast("Qat'iy rejim yoqildi. Alloh mustahkam qilsin!")
+                render()
+            }
+            .setNegativeButton("Yo'q", null)
+            .show()
     }
 
     private fun isServiceEnabled(): Boolean {
