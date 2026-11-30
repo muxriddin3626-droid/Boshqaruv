@@ -144,6 +144,13 @@ class MainActivity : Activity() {
             ))
         })
 
+        // Eslatma
+        col.addView(card {
+            addView(title("Allohni eslatish", Color.BLACK))
+            addView(switch("Bloklanganda oyat va duo ko'rsatish", prefs.reminder) { prefs.reminder = it })
+            addView(body("Qur'on oyati, ko'zni haromdan saqlash duosi va istig'for chiqadi. \"Omin\" tugmasi 10 soniyadan keyin ochiladi."))
+        })
+
         // Sezgirlik
         col.addView(card {
             addView(title("Sezgirlik", Color.BLACK))

@@ -16,6 +16,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 
 /** Butun ekranni yopadigan qora oyna. */
@@ -27,37 +28,82 @@ class BlockOverlay(private val service: AccessibilityService) {
 
     val isShowing: Boolean get() = view != null
 
-    /** 18+ kontent topilganda. */
-    fun showContentBlock(reason: String) {
+    /** 18+ kontent topilganda: Allohni eslatuvchi oyat, duo va istig'for. */
+    fun showContentBlock(reason: String, withReminder: Boolean = true) {
         hide()
-        val root = baseLayout()
-        root.addView(text("🛡️", 64f, Color.WHITE))
-        root.addView(text("18+ kontent bloklandi", 26f, Color.WHITE, bold = true))
-        root.addView(text("Toza Ekran sizni himoya qildi.\nBu sahifa yopildi.", 16f, 0xFFB8C4C2.toInt()))
-        root.addView(text(reason, 13f, 0xFF6F7F7C.toInt()))
-        val ok = button("Tushunarli (3)")
+        val col = baseLayout()
+        col.addView(text("🛡️", 52f, Color.WHITE))
+        col.addView(text("18+ kontent bloklandi", 24f, Color.WHITE, bold = true))
+        col.addView(text(reason, 12f, 0xFF6F7F7C.toInt()))
+
+        var wait = 3
+        if (withReminder) {
+            wait = 10
+            val ayah = Reminders.AYAHS.random()
+            col.addView(section("Alloh ko'rib turibdi"))
+            col.addView(arabic(ayah.arabic))
+            col.addView(text("«${ayah.meaning}»", 16f, 0xFFE6EEEC.toInt()))
+            col.addView(text(ayah.source, 12f, 0xFF8FA39F.toInt()))
+
+            col.addView(section("Bu ishni qayta qilmaslik duosi"))
+            col.addView(arabic(Reminders.DUA_ARABIC))
+            col.addView(text(Reminders.DUA_TRANSLIT, 15f, 0xFFCFE3DE.toInt(), italic = true))
+            col.addView(text(Reminders.DUA_MEANING, 15f, 0xFFE6EEEC.toInt()))
+            col.addView(text(Reminders.DUA_SOURCE, 12f, 0xFF8FA39F.toInt()))
+
+            col.addView(section("Istig'for"))
+            col.addView(arabic(Reminders.ISTIGHFAR_ARABIC))
+            col.addView(text(Reminders.ISTIGHFAR_TRANSLIT, 15f, 0xFFCFE3DE.toInt(), italic = true))
+            col.addView(text(Reminders.ISTIGHFAR_MEANING, 15f, 0xFFE6EEEC.toInt()))
+            col.addView(text(Reminders.HOPE, 14f, 0xFFB8C4C2.toInt()))
+        } else {
+            col.addView(text("Toza Ekran sizni himoya qildi.\nBu sahifa yopildi.", 16f, 0xFFB8C4C2.toInt()))
+        }
+
+        val okLabel = if (withReminder) "Omin" else "Tushunarli"
+        val ok = button("$okLabel ($wait)")
         ok.isEnabled = false
         ok.setOnClickListener { hide() }
-        root.addView(ok)
-        attach(root, focusable = false)
+        col.addView(ok)
 
-        var left = 3
+        val scroll = ScrollView(service).apply {
+            setBackgroundColor(0xFA0E1513.toInt())
+            isFillViewport = true
+            addView(col)
+        }
+        col.setBackgroundColor(Color.TRANSPARENT)
+        attach(scroll, focusable = false)
+
+        var left = wait
         val tick = object : Runnable {
             override fun run() {
-                if (view !== root) return
+                if (view !== scroll) return
                 left--
                 if (left > 0) {
-                    ok.text = "Tushunarli ($left)"
+                    ok.text = "$okLabel ($left)"
                     handler.postDelayed(this, 1000)
                 } else {
-                    ok.text = "Tushunarli"
+                    ok.text = okLabel
                     ok.isEnabled = true
                 }
             }
         }
         handler.postDelayed(tick, 1000)
-        // 8 soniyadan keyin o'zi yopiladi
-        handler.postDelayed({ if (view === root) hide() }, 8000)
+        if (!withReminder) handler.postDelayed({ if (view === scroll) hide() }, 8000)
+    }
+
+    private fun section(s: String) = text(s, 18f, 0xFF4FD1B0.toInt(), bold = true).apply {
+        setPadding(0, dp(22), 0, dp(4))
+    }
+
+    private fun arabic(s: String) = TextView(service).apply {
+        text = s
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
+        setTextColor(Color.WHITE)
+        gravity = Gravity.CENTER
+        textDirection = View.TEXT_DIRECTION_RTL
+        setLineSpacing(0f, 1.35f)
+        setPadding(0, dp(6), 0, dp(6))
     }
 
     /** Sozlamalarda ilovani o'chirishga urinilganda — PIN so'raladi. */
@@ -141,12 +187,13 @@ class BlockOverlay(private val service: AccessibilityService) {
         isClickable = true // ostidagi ilovaga bosish o'tmasin
     }
 
-    private fun text(s: String, sp: Float, color: Int, bold: Boolean = false) = TextView(service).apply {
+    private fun text(s: String, sp: Float, color: Int, bold: Boolean = false, italic: Boolean = false) = TextView(service).apply {
         text = s
         setTextSize(TypedValue.COMPLEX_UNIT_SP, sp)
         setTextColor(color)
         gravity = Gravity.CENTER
         if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
+        if (italic) setTypeface(typeface, android.graphics.Typeface.ITALIC)
         setPadding(0, dp(6), 0, dp(6))
     }
 

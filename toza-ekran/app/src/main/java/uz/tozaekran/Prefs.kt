@@ -22,6 +22,11 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("text_scan", true)
         set(v) = sp.edit().putBoolean("text_scan", v).apply()
 
+    /** Bloklanganda oyat, duo va istig'for ko'rsatish. */
+    var reminder: Boolean
+        get() = sp.getBoolean("reminder", true)
+        set(v) = sp.edit().putBoolean("reminder", v).apply()
+
     /** Sozlamalarda ilovani o'chirishga urinishni bloklash (PIN kerak). */
     var protect: Boolean
         get() = sp.getBoolean("protect", false)

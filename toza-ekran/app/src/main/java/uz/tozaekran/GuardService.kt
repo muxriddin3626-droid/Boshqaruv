@@ -172,7 +172,7 @@ class GuardService : AccessibilityService() {
         prefs.incBlocked()
         performGlobalAction(GLOBAL_ACTION_BACK)
         handler.postDelayed({ performGlobalAction(GLOBAL_ACTION_HOME) }, 150)
-        overlay.showContentBlock(reason)
+        overlay.showContentBlock(reason, prefs.reminder)
     }
 
     private fun showPinGuard() {
