@@ -136,6 +136,31 @@ class MainActivity : Activity() {
             }
         })
 
+        // Qat'iy rejim (yuqorida, doim ko'rinadi)
+        col.addView(card {
+            addView(title("🔒 Qat'iy rejim — kunga qo'yish", Color.BLACK))
+            if (strict) {
+                addView(title("Yoqilgan — qolgan vaqt: ${prefs.strictLeftText()}", 0xFF0E7C66.toInt(), 16f))
+                addView(body("Shu vaqt tugaguncha Toza Ekranni o'chirib, to'xtatib yoki sozlamalarini pasaytirib bo'lmaydi. PIN-kod ham ochmaydi."))
+                addView(secondary("Muddatni uzaytirish") { chooseStrictDays(extend = true) })
+            } else {
+                addView(body("Necha kunga qo'ysangiz, shu muddat tugaguncha ilovani o'chirib ham, himoyani to'xtatib ham bo'lmaydi."))
+                addView(body((if (enabled) "✅" else "❌") + " Maxsus imkoniyatlar (himoya xizmati)"))
+                if (!enabled) addView(secondary("Himoya xizmatini yoqish") {
+                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                })
+                addView(body((if (adminOn) "✅" else "❌") + " Qurilma administratori"))
+                if (!adminOn) addView(secondary("Qurilma administratorini yoqish") { requestAdmin(admin) })
+                addView(primary("Kunni tanlash va yoqish") {
+                    when {
+                        !enabled -> toast("Avval himoya xizmatini yoqing (❌ belgili qator)")
+                        !adminOn -> { toast("Avval Qurilma administratorini yoqing"); requestAdmin(admin) }
+                        else -> chooseStrictDays(extend = false)
+                    }
+                })
+            }
+        })
+
         // Tekshiruv turlari
         col.addView(card {
             addView(title("Nimani tekshirish", Color.BLACK))
@@ -206,30 +231,9 @@ class MainActivity : Activity() {
             })
             addView(body("Yoqilsa, Sozlamalarda Toza Ekran sahifasi ochilganda PIN so'raladi (xizmatni o'chirish yoki ilovani o'chirish uchun)."))
             if (!adminOn) {
-                addView(secondary("Qurilma administratorini yoqish") {
-                    startActivity(Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
-                        .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, admin)
-                        .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, getString(R.string.admin_desc)))
-                })
+                addView(secondary("Qurilma administratorini yoqish") { requestAdmin(admin) })
             } else {
                 addView(body("✅ Qurilma administratori yoqilgan — ilovani oddiy usulda o'chirib bo'lmaydi."))
-            }
-        })
-
-        // Qat'iy rejim
-        col.addView(card {
-            addView(title("🔒 Qat'iy rejim", Color.BLACK))
-            if (strict) {
-                addView(title("Yoqilgan — qolgan vaqt: ${prefs.strictLeftText()}", 0xFF0E7C66.toInt(), 16f))
-                addView(body("Shu vaqt tugaguncha Toza Ekranni o'chirib, to'xtatib yoki sozlamalarini pasaytirib bo'lmaydi. PIN-kod ham ochmaydi."))
-                addView(secondary("Muddatni uzaytirish") { chooseStrictDays(extend = true) })
-            } else {
-                addView(body("O'zingizga va'da bering: belgilangan muddat tugaguncha ilovani o'chirib ham, himoyani to'xtatib ham bo'lmaydi. PIN-kod ham yordam bermaydi."))
-                if (!enabled || !adminOn) {
-                    addView(body("Avval yuqoridan himoyani va \"Qurilma administratori\" ni yoqing."))
-                } else {
-                    addView(primary("Qat'iy rejimni yoqish") { chooseStrictDays(extend = false) })
-                }
             }
         })
 
@@ -250,6 +254,12 @@ class MainActivity : Activity() {
         })
 
         setContentView(ScrollView(this).apply { addView(col) })
+    }
+
+    private fun requestAdmin(admin: ComponentName) {
+        startActivity(Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
+            .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, admin)
+            .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, getString(R.string.admin_desc)))
     }
 
     private fun chooseStrictDays(extend: Boolean) {
