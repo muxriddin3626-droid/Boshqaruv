@@ -115,27 +115,6 @@ class MainActivity : Activity() {
         val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
         val admin = ComponentName(this, AdminReceiver::class.java)
         val adminOn = dpm.isAdminActive(admin)
-        col.addView(card {
-            addView(title(if (enabled) "🛡️ Himoya yoqilgan" else "⚠️ Himoya o'chiq",
-                if (enabled) 0xFF0E7C66.toInt() else 0xFFC0392B.toInt(), 22f))
-            addView(body(
-                if (enabled) "Ekrandagi 18+ matn va rasmlar bloklanadi: brauzer, Telegram, Instagram, YouTube va boshqa ilovalarda."
-                else "Ishlashi uchun \"Maxsus imkoniyatlar\" bo'limida Toza Ekran xizmatini yoqing."
-            ))
-            addView(body("Bloklangan: ${prefs.blockedCount} marta"))
-            if (!enabled) {
-                addView(primary("Himoyani yoqish") {
-                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                })
-                if (Build.VERSION.SDK_INT >= 33) {
-                    addView(body("Agar \"Cheklangan sozlama\" deb chiqsa: Ilova haqida → ⋮ (yuqori o'ng burchak) → \"Cheklangan sozlamalarga ruxsat berish\" ni bosing, so'ng qayta urining."))
-                    addView(secondary("Ilova haqida sahifasini ochish") {
-                        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
-                    })
-                }
-            }
-        })
-
         // Qat'iy rejim (yuqorida, doim ko'rinadi)
         col.addView(card {
             addView(title("🔒 Qat'iy rejim — kunga qo'yish", Color.BLACK))
@@ -158,6 +137,27 @@ class MainActivity : Activity() {
                         else -> chooseStrictDays(extend = false)
                     }
                 })
+            }
+        })
+
+        col.addView(card {
+            addView(title(if (enabled) "🛡️ Himoya yoqilgan" else "⚠️ Himoya o'chiq",
+                if (enabled) 0xFF0E7C66.toInt() else 0xFFC0392B.toInt(), 22f))
+            addView(body(
+                if (enabled) "Ekrandagi 18+ matn va rasmlar bloklanadi: brauzer, Telegram, Instagram, YouTube va boshqa ilovalarda."
+                else "Ishlashi uchun \"Maxsus imkoniyatlar\" bo'limida Toza Ekran xizmatini yoqing."
+            ))
+            addView(body("Bloklangan: ${prefs.blockedCount} marta"))
+            if (!enabled) {
+                addView(primary("Himoyani yoqish") {
+                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                })
+                if (Build.VERSION.SDK_INT >= 33) {
+                    addView(body("Agar \"Cheklangan sozlama\" deb chiqsa: Ilova haqida → ⋮ (yuqori o'ng burchak) → \"Cheklangan sozlamalarga ruxsat berish\" ni bosing, so'ng qayta urining."))
+                    addView(secondary("Ilova haqida sahifasini ochish") {
+                        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+                    })
+                }
             }
         })
 

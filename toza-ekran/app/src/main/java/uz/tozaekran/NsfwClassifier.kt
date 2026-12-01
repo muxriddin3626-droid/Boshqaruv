@@ -81,6 +81,7 @@ class NsfwClassifier(context: Context) : AutoCloseable {
     }
 
     private fun exceeds(r: Result, sensitivity: Int): Boolean = when (sensitivity) {
+        SOFT -> r.unsafe > 0.85f // Instagram: faqat aniq porno, "sexy" hisobga olinmaydi
         0 -> r.unsafe > 0.85f
         1 -> r.unsafe > 0.70f || r.sexy > 0.90f
         else -> r.unsafe > 0.50f || r.sexy > 0.65f
@@ -90,5 +91,6 @@ class NsfwClassifier(context: Context) : AutoCloseable {
 
     companion object {
         const val SIZE = 224
+        const val SOFT = -1
     }
 }

@@ -32,6 +32,7 @@ class GuardService : AccessibilityService() {
     private var lastTextCheck = 0L
     private var textCheckPending = false
     private var lastBlockAt = 0L
+    @Volatile private var aiHits = 0
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -101,7 +102,9 @@ class GuardService : AccessibilityService() {
         }
 
         if (!prefs.textScan && !prefs.strictActive) return
-        TextFilter.find(text, prefs.sensitivity, prefs.customWords)?.let {
+        // Instagram'da oddiy post matnlariga tegmaymiz — faqat 18+ sayt manzillari va o'zingiz qo'shgan so'zlar
+        val sens = if (isSoftApp(pkg)) 0 else prefs.sensitivity
+        TextFilter.find(text, sens, prefs.customWords)?.let {
             blockContent("Topilgan so'z: \"$it\"")
         }
     }
@@ -145,20 +148,26 @@ class GuardService : AccessibilityService() {
             takeScreenshot(Display.DEFAULT_DISPLAY, worker, object : TakeScreenshotCallback {
                 override fun onSuccess(result: ScreenshotResult) {
                     var unsafe = false
+                    val soft = isSoftApp(currentPkg)
                     try {
                         val hw = Bitmap.wrapHardwareBuffer(result.hardwareBuffer, result.colorSpace)
                         result.hardwareBuffer.close()
                         val bmp = hw?.copy(Bitmap.Config.ARGB_8888, false)
                         hw?.recycle()
                         if (bmp != null) {
-                            unsafe = classifier?.isUnsafe(bmp, prefs.sensitivity) == true
+                            unsafe = classifier?.isUnsafe(bmp, if (soft) NsfwClassifier.SOFT else prefs.sensitivity) == true
                             bmp.recycle()
                         }
                     } catch (_: Throwable) {
                     } finally {
                         scanBusy = false
                     }
-                    if (unsafe) handler.post { blockContent("AI: 18+ rasm yoki video aniqlandi") }
+                    // Instagram'da ketma-ket 2 marta aniqlansagina bloklaymiz (adashishni kamaytirish uchun)
+                    aiHits = if (unsafe) aiHits + 1 else 0
+                    if (unsafe && (!soft || aiHits >= 2)) {
+                        aiHits = 0
+                        handler.post { blockContent("AI: 18+ rasm yoki video aniqlandi") }
+                    }
                 }
 
                 override fun onFailure(errorCode: Int) {
@@ -177,9 +186,34 @@ class GuardService : AccessibilityService() {
         if (now - lastBlockAt < 1500) return
         lastBlockAt = now
         prefs.incBlocked()
-        performGlobalAction(GLOBAL_ACTION_BACK)
-        handler.postDelayed({ performGlobalAction(GLOBAL_ACTION_HOME) }, 150)
+        if (isSoftApp(currentPkg)) {
+            // Instagram yopilmaydi: o'sha post/reels'dan keyingisiga o'tkazamiz
+            if (!scrollPast()) performGlobalAction(GLOBAL_ACTION_BACK)
+        } else {
+            performGlobalAction(GLOBAL_ACTION_BACK)
+            handler.postDelayed({ performGlobalAction(GLOBAL_ACTION_HOME) }, 150)
+        }
         overlay.showContentBlock(reason, prefs.reminder)
+    }
+
+    private fun isSoftApp(pkg: String?) = pkg != null && pkg in SOFT_PKGS
+
+    /** Ekrandagi eng katta aylantiriladigan ro'yxatni keyingi elementga suradi. */
+    private fun scrollPast(): Boolean {
+        val root = try { rootInActiveWindow } catch (_: Exception) { null } ?: return false
+        val queue = ArrayDeque<AccessibilityNodeInfo>()
+        queue.add(root)
+        var count = 0
+        while (queue.isNotEmpty() && count < MAX_NODES) {
+            val n = queue.poll() ?: break
+            count++
+            if (n.isScrollable && n.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)) return true
+            for (i in 0 until n.childCount) {
+                val c = try { n.getChild(i) } catch (_: Exception) { null }
+                if (c != null) queue.add(c)
+            }
+        }
+        return false
     }
 
     private fun showPinGuard() {
@@ -212,6 +246,13 @@ class GuardService : AccessibilityService() {
         private const val TEXT_THROTTLE_MS = 500L
         private const val MAX_NODES = 800
         private const val UNLOCK_MS = 10 * 60 * 1000L
+
+        /** Bu ilovalar yopilmaydi, faqat aniq 18+ bloklanadi. */
+        private val SOFT_PKGS = setOf(
+            "com.instagram.android",
+            "com.instagram.lite",
+            "com.instagram.barcelona", // Threads
+        )
 
         /** Ilovani o'chirish mumkin bo'lgan tizim ilovalari. */
         private val PROTECTED_PKGS = setOf(
