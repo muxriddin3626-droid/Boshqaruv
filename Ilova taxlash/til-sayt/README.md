@@ -279,7 +279,7 @@ o'tadi.
 ## Lokal ishga tushirish
 
 ```bash
-cd til-sayt
+cd "Ilova taxlash/til-sayt"
 npm install
 cp .env.example .env
 ```
@@ -455,7 +455,7 @@ o'zgaruvchilari (ixtiyoriy, admin paneldan ham): `USD_RATE`, `COST_ALERT_USD`,
 ## Internetga joylashtirish (Render)
 
 1. https://render.com da "New +" → "Blueprint" ni tanlang va shu repo'ni ulang
-   (`til-sayt/render.yaml` ishlatiladi).
+   (`Ilova taxlash/til-sayt/render.yaml` ishlatiladi).
 2. `ANTHROPIC_API_KEY` (va xohlasangiz `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`) qiymatlarini kiriting.
 3. Deploy tugagach, Render bergan manzil (masalan `https://til-sayt.onrender.com`)
    orqali sayt hamma uchun ochiladi.

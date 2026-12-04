@@ -3,7 +3,7 @@ services:
     name: til-sayt
     runtime: node
     plan: free
-    rootDir: til-sayt
+    rootDir: "Ilova taxlash/til-sayt"
     buildCommand: npm install
     startCommand: npm start
     envVars:
