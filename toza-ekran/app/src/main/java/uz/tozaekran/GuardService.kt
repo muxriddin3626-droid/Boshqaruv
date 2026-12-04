@@ -33,11 +33,15 @@ class GuardService : AccessibilityService() {
     private var textCheckPending = false
     private var lastBlockAt = 0L
     @Volatile private var aiHits = 0
+    @Volatile private var graceUntil = 0L
+    private fun inGrace() = SystemClock.uptimeMillis() < graceUntil
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         prefs = Prefs(this)
         overlay = BlockOverlay(this)
+        // Oyna yopilgach 5 soniya qayta tekshirmaymiz — aks holda bir xil narsaga qayta-qayta yopiladi
+        overlay.onHidden = { graceUntil = SystemClock.uptimeMillis() + GRACE_MS }
         running = true
         worker.execute {
             classifier = try { NsfwClassifier(this) } catch (_: Throwable) { null }
@@ -53,13 +57,13 @@ class GuardService : AccessibilityService() {
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && pkg != null) {
             currentPkg = pkg
         }
-        if (pkg == packageName || overlay.isShowing) return
+        if (pkg == packageName || overlay.isShowing || inGrace()) return
 
         // Matn yozilayotganda (qidiruv) — darhol tekshiramiz
         if (event.eventType == AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED && prefs.textScan) {
             val typed = event.text?.joinToString(" ") ?: ""
             TextFilter.find(typed, prefs.sensitivity, prefs.customWords)?.let {
-                blockContent("Qidiruv: \"$it\"")
+                blockContent("Qidiruv: \"$it\"", pkg)
                 return
             }
         }
@@ -79,7 +83,7 @@ class GuardService : AccessibilityService() {
     }
 
     private fun checkScreenText() {
-        if (overlay.isShowing) return
+        if (overlay.isShowing || inGrace()) return
         val root = try { rootInActiveWindow } catch (_: Exception) { null } ?: return
         val pkg = root.packageName?.toString() ?: currentPkg
         if (pkg == packageName) return
@@ -105,7 +109,7 @@ class GuardService : AccessibilityService() {
         // Instagram'da oddiy post matnlariga tegmaymiz — faqat 18+ sayt manzillari va o'zingiz qo'shgan so'zlar
         val sens = if (isSoftApp(pkg)) 0 else prefs.sensitivity
         TextFilter.find(text, sens, prefs.customWords)?.let {
-            blockContent("Topilgan so'z: \"$it\"")
+            blockContent("Topilgan so'z: \"$it\"", pkg)
         }
     }
 
@@ -137,7 +141,7 @@ class GuardService : AccessibilityService() {
 
     private fun scanScreen() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
-        if (!(prefs.imageScan || prefs.strictActive) || scanBusy || overlay.isShowing) return
+        if (!(prefs.imageScan || prefs.strictActive) || scanBusy || overlay.isShowing || inGrace()) return
         if (classifier == null) return
         if (currentPkg == packageName) return
         val pm = getSystemService(POWER_SERVICE) as PowerManager
@@ -147,26 +151,30 @@ class GuardService : AccessibilityService() {
         try {
             takeScreenshot(Display.DEFAULT_DISPLAY, worker, object : TakeScreenshotCallback {
                 override fun onSuccess(result: ScreenshotResult) {
-                    var unsafe = false
-                    val soft = isSoftApp(currentPkg)
+                    var found: NsfwClassifier.Result? = null
+                    val pkgAtShot = currentPkg
+                    val soft = isSoftApp(pkgAtShot)
                     try {
                         val hw = Bitmap.wrapHardwareBuffer(result.hardwareBuffer, result.colorSpace)
                         result.hardwareBuffer.close()
                         val bmp = hw?.copy(Bitmap.Config.ARGB_8888, false)
                         hw?.recycle()
                         if (bmp != null) {
-                            unsafe = classifier?.isUnsafe(bmp, if (soft) NsfwClassifier.SOFT else prefs.sensitivity) == true
+                            found = classifier?.check(bmp, if (soft) NsfwClassifier.SOFT else prefs.sensitivity)
                             bmp.recycle()
                         }
                     } catch (_: Throwable) {
                     } finally {
                         scanBusy = false
                     }
-                    // Instagram'da ketma-ket 2 marta aniqlansagina bloklaymiz (adashishni kamaytirish uchun)
-                    aiHits = if (unsafe) aiHits + 1 else 0
-                    if (unsafe && (!soft || aiHits >= 2)) {
+                    // Ketma-ket 2 marta aniqlansagina bloklaymiz (adashishni kamaytirish uchun)
+                    val r = found
+                    aiHits = if (r != null) aiHits + 1 else 0
+                    if (r != null && aiHits >= 2) {
                         aiHits = 0
-                        handler.post { blockContent("AI: 18+ rasm yoki video aniqlandi") }
+                        val why = "AI: 18+ rasm (porn %.0f%%, hentai %.0f%%, sexy %.0f%%)".format(
+                            r.porn * 100, r.hentai * 100, r.sexy * 100)
+                        handler.post { blockContent(why, pkgAtShot) }
                     }
                 }
 
@@ -181,11 +189,12 @@ class GuardService : AccessibilityService() {
 
     // ---------------- Bloklash ----------------
 
-    private fun blockContent(reason: String) {
+    private fun blockContent(reason: String, pkg: String?) {
         val now = SystemClock.uptimeMillis()
         if (now - lastBlockAt < 1500) return
         lastBlockAt = now
         prefs.incBlocked()
+        prefs.addLog("${appLabel(pkg)} — $reason")
         if (isSoftApp(currentPkg)) {
             // Instagram yopilmaydi: o'sha post/reels'dan keyingisiga o'tkazamiz
             if (!scrollPast()) performGlobalAction(GLOBAL_ACTION_BACK)
@@ -194,6 +203,13 @@ class GuardService : AccessibilityService() {
             handler.postDelayed({ performGlobalAction(GLOBAL_ACTION_HOME) }, 150)
         }
         overlay.showContentBlock(reason, prefs.reminder)
+    }
+
+    private fun appLabel(pkg: String?): String {
+        if (pkg == null) return "?"
+        return try {
+            packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+        } catch (_: Exception) { pkg }
     }
 
     private fun isSoftApp(pkg: String?) = pkg != null && pkg in SOFT_PKGS
@@ -245,6 +261,7 @@ class GuardService : AccessibilityService() {
         private const val SCAN_INTERVAL_MS = 1500L
         private const val TEXT_THROTTLE_MS = 500L
         private const val MAX_NODES = 800
+        private const val GRACE_MS = 5000L
         private const val UNLOCK_MS = 10 * 60 * 1000L
 
         /** Bu ilovalar yopilmaydi, faqat aniq 18+ bloklanadi. */

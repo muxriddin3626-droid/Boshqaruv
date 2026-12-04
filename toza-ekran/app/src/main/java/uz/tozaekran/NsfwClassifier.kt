@@ -60,7 +60,8 @@ class NsfwClassifier(context: Context) : AutoCloseable {
      * Ekran rasmini bir nechta bo'lakka bo'lib tekshiradi (butun ekran + yuqori/pastki yarmi),
      * chunki kichik rasm butun ekranda sezilmay qolishi mumkin.
      */
-    fun isUnsafe(screen: Bitmap, sensitivity: Int): Boolean {
+    /** 18+ topilsa — eng xavfli bo'lak natijasini, aks holda null qaytaradi. */
+    fun check(screen: Bitmap, sensitivity: Int): Result? {
         val w = screen.width
         val h = screen.height
         val crops = ArrayList<Bitmap>(3)
@@ -72,19 +73,20 @@ class NsfwClassifier(context: Context) : AutoCloseable {
         try {
             for (c in crops) {
                 val r = classify(c)
-                if (exceeds(r, sensitivity)) return true
+                if (exceeds(r, sensitivity)) return r
             }
-            return false
+            return null
         } finally {
             for (c in crops) if (c !== screen) c.recycle()
         }
     }
 
     private fun exceeds(r: Result, sensitivity: Int): Boolean = when (sensitivity) {
-        SOFT -> r.unsafe > 0.85f // Instagram: faqat aniq porno, "sexy" hisobga olinmaydi
-        0 -> r.unsafe > 0.85f
-        1 -> r.unsafe > 0.70f || r.sexy > 0.90f
-        else -> r.unsafe > 0.50f || r.sexy > 0.65f
+        // "hentai" sinfi oddiy rangli ekranlarda ham biroz chiqadi, shuning uchun unga yuqori chegara
+        SOFT -> r.porn > 0.85f || r.hentai > 0.95f // Instagram
+        0 -> r.porn > 0.80f || r.hentai > 0.92f
+        1 -> r.porn > 0.65f || r.hentai > 0.85f || (r.unsafe > 0.85f && r.porn > 0.35f)
+        else -> r.unsafe > 0.60f || r.sexy > 0.80f
     }
 
     override fun close() = interpreter.close()

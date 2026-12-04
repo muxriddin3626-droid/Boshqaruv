@@ -26,6 +26,9 @@ class BlockOverlay(private val service: AccessibilityService) {
     private val handler = Handler(Looper.getMainLooper())
     private var view: View? = null
 
+    /** Oyna yopilganda chaqiriladi. */
+    var onHidden: (() -> Unit)? = null
+
     val isShowing: Boolean get() = view != null
 
     /** 18+ kontent topilganda: Allohni eslatuvchi oyat, duo va istig'for. */
@@ -172,8 +175,10 @@ class BlockOverlay(private val service: AccessibilityService) {
 
     fun hide() {
         handler.removeCallbacksAndMessages(null)
+        val had = view != null
         view?.let { runCatching { wm.removeView(it) } }
         view = null
+        if (had) onHidden?.invoke()
     }
 
     private fun attach(v: View, focusable: Boolean) {

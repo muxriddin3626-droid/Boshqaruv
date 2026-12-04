@@ -88,6 +88,18 @@ class Prefs(context: Context) {
         }
     }
 
+    // ---------- Bloklash jurnali (oxirgi 15 ta) ----------
+    val log: List<String>
+        get() = (sp.getString("block_log", "") ?: "").split('\n').filter { it.isNotBlank() }
+
+    fun addLog(line: String) {
+        val stamp = java.text.SimpleDateFormat("dd.MM HH:mm", java.util.Locale.US).format(java.util.Date())
+        val list = listOf("$stamp  $line") + log
+        sp.edit().putString("block_log", list.take(15).joinToString("\n")).apply()
+    }
+
+    fun clearLog() = sp.edit().remove("block_log").apply()
+
     val hasPin: Boolean get() = sp.getString("pin_hash", null) != null
 
     fun setPin(pin: String?) {

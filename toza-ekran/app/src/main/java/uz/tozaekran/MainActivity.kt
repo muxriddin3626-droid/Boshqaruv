@@ -237,6 +237,23 @@ class MainActivity : Activity() {
             }
         })
 
+        // Jurnal
+        col.addView(card {
+            addView(title("Oxirgi bloklashlar", Color.BLACK))
+            val log = prefs.log
+            if (log.isEmpty()) addView(body("Hali hech narsa bloklanmagan."))
+            else {
+                addView(body("Keragidan ortiq bloklayotgan bo'lsa, shu ro'yxatning screenshotini yuboring — sababi shu yerda yozilgan."))
+                log.forEach { line ->
+                    addView(TextView(this@MainActivity).apply {
+                        text = line; textSize = 13f; setTextColor(0xFF2B3533.toInt())
+                        setTextIsSelectable(true); setPadding(0, dp(6), 0, dp(6))
+                    })
+                }
+                addView(secondary("Jurnalni tozalash") { prefs.clearLog(); render() })
+            }
+        })
+
         // Xavfsiz DNS
         col.addView(card {
             addView(title("Qo'shimcha: xavfsiz DNS", Color.BLACK))
