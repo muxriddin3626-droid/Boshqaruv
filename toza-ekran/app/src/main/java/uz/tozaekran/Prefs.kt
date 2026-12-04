@@ -100,6 +100,20 @@ class Prefs(context: Context) {
 
     fun clearLog() = sp.edit().remove("block_log").apply()
 
+    // ---------- Tekshiriladigan ilovalar ----------
+    /** Foydalanuvchi ro'yxatni hech tanlamagan bo'lsa — barcha ilovalar tekshiriladi. */
+    val appsChosen: Boolean get() = sp.getBoolean("apps_chosen", false)
+
+    var watchedApps: Set<String>
+        get() = HashSet(sp.getStringSet("watched_apps", emptySet()) ?: emptySet())
+        set(v) = sp.edit().putStringSet("watched_apps", HashSet(v)).putBoolean("apps_chosen", true).apply()
+
+    fun isWatched(pkg: String?): Boolean {
+        if (pkg == null) return false
+        if (!appsChosen) return true
+        return pkg in watchedApps
+    }
+
     val hasPin: Boolean get() = sp.getString("pin_hash", null) != null
 
     fun setPin(pin: String?) {

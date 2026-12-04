@@ -32,6 +32,7 @@ class MainActivity : Activity() {
 
     private lateinit var prefs: Prefs
     private var pinPassed = false
+    private var askedApps = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -161,6 +162,19 @@ class MainActivity : Activity() {
             }
         })
 
+        // Qaysi ilovalar
+        col.addView(card {
+            addView(title("📱 Qaysi ilovalarda bloklansin?", Color.BLACK))
+            if (!prefs.appsChosen) {
+                addView(body("Hozir barcha ilovalar tekshirilyapti. Faqat kerakli ilovalarni tanlang — qolganlariga Toza Ekran tegmaydi."))
+            } else {
+                val names = prefs.watchedApps.map { labelOf(it) }.sorted()
+                addView(body(if (names.isEmpty()) "Hech qanday ilova tanlanmagan — hech narsa bloklanmaydi!"
+                    else "Tekshiriladi (${names.size}): " + names.joinToString(", ")))
+            }
+            addView(primary("Ilovalarni tanlash") { pickApps() })
+        })
+
         // Tekshiruv turlari
         col.addView(card {
             addView(title("Nimani tekshirish", Color.BLACK))
@@ -271,6 +285,52 @@ class MainActivity : Activity() {
         })
 
         setContentView(ScrollView(this).apply { addView(col) })
+        if (!prefs.appsChosen && !askedApps && isServiceEnabled()) {
+            askedApps = true
+            pickApps()
+        }
+    }
+
+    private fun labelOf(pkg: String): String = try {
+        packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+    } catch (_: Exception) { pkg }
+
+    /** Telefondagi ilovalar ro'yxati: belgilanganlari ustidan bloklanadi. */
+    private fun pickApps() {
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val apps = packageManager.queryIntentActivities(launcher, 0)
+            .map { it.activityInfo.packageName }
+            .distinct()
+            .filter { it != packageName }
+            .map { it to labelOf(it) }
+
+        val current: Set<String> = if (prefs.appsChosen) prefs.watchedApps
+            else apps.map { it.first }.filter { it in SUGGESTED }.toSet()
+        // Belgilanganlar tepada, keyin alifbo bo'yicha
+        val sorted = apps.sortedWith(compareBy<Pair<String, String>>({ it.first !in current }, { it.second.lowercase() }))
+        val labels = sorted.map { it.second }.toTypedArray()
+        val checked = BooleanArray(sorted.size) { sorted[it].first in current }
+        val strict = prefs.strictActive
+        val locked = if (strict) prefs.watchedApps else emptySet()
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Qaysi ilovalarda 18+ bloklansin?")
+            .setMultiChoiceItems(labels, checked) { d, which, isChecked ->
+                if (!isChecked && sorted[which].first in locked) {
+                    // Qat'iy rejimda ro'yxatdan olib tashlab bo'lmaydi
+                    checked[which] = true
+                    (d as AlertDialog).listView.setItemChecked(which, true)
+                    toast("Qat'iy rejimda ilovani ro'yxatdan olib bo'lmaydi")
+                } else checked[which] = isChecked
+            }
+            .setPositiveButton("Saqlash") { _, _ ->
+                prefs.watchedApps = sorted.indices.filter { checked[it] }.map { sorted[it].first }.toSet() + locked
+                toast("Saqlandi: ${prefs.watchedApps.size} ta ilova")
+                render()
+            }
+            .setNegativeButton("Bekor", null)
+            .create()
+        dialog.show()
     }
 
     private fun requestAdmin(admin: ComponentName) {
@@ -368,6 +428,19 @@ class MainActivity : Activity() {
 
     companion object {
         const val DNS_HOST = "family.cloudflare-dns.com"
+
+        /** Birinchi marta oldindan belgilanadigan ilovalar (telefonda bo'lsa). */
+        private val SUGGESTED = setOf(
+            "org.telegram.messenger", "org.telegram.messenger.web", "org.telegram.plus",
+            "org.thunderdog.challegram", "com.instagram.android", "com.instagram.lite",
+            "com.zhiliaoapp.musically", "com.ss.android.ugc.trill", "com.google.android.youtube",
+            "com.twitter.android", "com.facebook.katana", "com.facebook.lite", "com.snapchat.android",
+            "com.vkontakte.android", "com.reddit.frontpage", "com.pinterest",
+            "com.android.chrome", "org.mozilla.firefox", "com.opera.browser", "com.opera.mini.native",
+            "com.yandex.browser", "ru.yandex.searchplugin", "com.UCMobile.intl",
+            "com.sec.android.app.sbrowser", "com.mi.globalbrowser", "com.microsoft.emmx",
+            "com.brave.browser", "com.duckduckgo.mobile.android", "com.android.browser",
+        )
         private var lastPinOk = 0L
     }
 }

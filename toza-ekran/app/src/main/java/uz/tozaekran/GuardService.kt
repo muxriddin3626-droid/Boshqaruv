@@ -60,7 +60,7 @@ class GuardService : AccessibilityService() {
         if (pkg == packageName || overlay.isShowing || inGrace()) return
 
         // Matn yozilayotganda (qidiruv) — darhol tekshiramiz
-        if (event.eventType == AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED && prefs.textScan) {
+        if (event.eventType == AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED && prefs.textScan && prefs.isWatched(pkg)) {
             val typed = event.text?.joinToString(" ") ?: ""
             TextFilter.find(typed, prefs.sensitivity, prefs.customWords)?.let {
                 blockContent("Qidiruv: \"$it\"", pkg)
@@ -105,6 +105,7 @@ class GuardService : AccessibilityService() {
             }
         }
 
+        if (!prefs.isWatched(pkg)) return // siz tanlamagan ilova — tegmaymiz
         if (!prefs.textScan && !prefs.strictActive) return
         // Instagram'da oddiy post matnlariga tegmaymiz — faqat 18+ sayt manzillari va o'zingiz qo'shgan so'zlar
         val sens = if (isSoftApp(pkg)) 0 else prefs.sensitivity
@@ -143,7 +144,9 @@ class GuardService : AccessibilityService() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
         if (!(prefs.imageScan || prefs.strictActive) || scanBusy || overlay.isShowing || inGrace()) return
         if (classifier == null) return
-        if (currentPkg == packageName) return
+        // Hozir ochiq ilova (klaviatura emas, asosiy oyna)
+        val activePkg = try { rootInActiveWindow?.packageName?.toString() } catch (_: Exception) { null } ?: currentPkg
+        if (activePkg == packageName || !prefs.isWatched(activePkg)) return
         val pm = getSystemService(POWER_SERVICE) as PowerManager
         if (!pm.isInteractive) return
 
@@ -152,7 +155,7 @@ class GuardService : AccessibilityService() {
             takeScreenshot(Display.DEFAULT_DISPLAY, worker, object : TakeScreenshotCallback {
                 override fun onSuccess(result: ScreenshotResult) {
                     var found: NsfwClassifier.Result? = null
-                    val pkgAtShot = currentPkg
+                    val pkgAtShot = activePkg
                     val soft = isSoftApp(pkgAtShot)
                     try {
                         val hw = Bitmap.wrapHardwareBuffer(result.hardwareBuffer, result.colorSpace)
