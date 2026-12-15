@@ -180,11 +180,17 @@ class MainActivity : Activity() {
             addView(title("Nimani tekshirish", Color.BLACK))
             addView(switch("Matn va sayt manzillari", prefs.textScan, !strict) { prefs.textScan = it })
             val canImg = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-            addView(switch("Rasm va videolar (AI)", prefs.imageScan && canImg, canImg && !strict) { prefs.imageScan = it })
-            addView(body(
-                if (canImg) "AI telefonning o'zida ishlaydi — ekran rasmlari hech qayerga yuborilmaydi."
-                else "Rasmni AI bilan tekshirish Android 11 va undan yangi versiyalarda ishlaydi."
-            ))
+            if (!canImg) {
+                addView(body("Rasmni AI bilan tekshirish Android 11 va undan yangi versiyalarda ishlaydi."))
+            } else {
+                val aiOn = isServiceEnabled(ScreenAiService::class.java)
+                addView(body((if (aiOn) "✅" else "⬜") + " Rasm va videolar (AI) — \"Toza Ekran AI\" xizmati"))
+                addView(body("⚠️ Bu xizmat yoqilganda Click, Payme kabi bank ilovalari \"ekran translyatsiyasi\" deb ishlamay qoladi. Bank ilovasi kerak bo'lsa — o'chiq qoldiring, matn filtri baribir ishlaydi."))
+                addView(secondary(if (aiOn) "AI xizmatini o'chirish" else "AI xizmatini yoqish") {
+                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    toast("\"Toza Ekran AI (rasm filtri)\" ni toping")
+                })
+            }
         })
 
         // Eslatma
@@ -362,10 +368,11 @@ class MainActivity : Activity() {
             .show()
     }
 
-    private fun isServiceEnabled(): Boolean {
-        if (GuardService.running) return true
+    private fun isServiceEnabled(cls: Class<*> = GuardService::class.java): Boolean {
+        if (cls == GuardService::class.java && GuardService.running) return true
+        if (cls == ScreenAiService::class.java && ScreenAiService.running) return true
         val list = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
-        val me = ComponentName(this, GuardService::class.java)
+        val me = ComponentName(this, cls)
         return list.split(':').any { ComponentName.unflattenFromString(it) == me }
     }
 

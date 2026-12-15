@@ -46,6 +46,12 @@ cd toza-ekran
 gradle assembleDebug
 ```
 
+## Bank ilovalari (Click, Payme...)
+
+Rasm filtri alohida **"Toza Ekran AI"** xizmatida. Bank ilovalari ekran rasmini oladigan
+xizmatni "ekran translyatsiyasi" deb bloklaydi. Bank ilovasi kerak bo'lsa, AI xizmatini
+o'chiq qoldiring — asosiy matn filtri va himoya baribir ishlaydi.
+
 ## Cheklovlar
 
 - AI rasm filtri Android 11 (API 30) dan boshlab ishlaydi; eski telefonlarda faqat matn filtri.

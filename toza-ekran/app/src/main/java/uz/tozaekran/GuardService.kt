@@ -1,38 +1,29 @@
 package uz.tozaekran
 
 import android.accessibilityservice.AccessibilityService
-import android.graphics.Bitmap
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.os.PowerManager
 import android.os.SystemClock
-import android.view.Display
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import java.util.ArrayDeque
-import java.util.concurrent.Executors
 
 /**
  * Asosiy himoya xizmati (Maxsus imkoniyatlar / Accessibility).
  *  1) Ekrandagi matnni o'qiydi — sayt manzili, Telegram kanal nomi, qidiruv so'zi.
- *  2) Android 11+ da har ~1.5 soniyada ekran rasmini AI bilan tekshiradi.
+ *  2) "Toza Ekran AI" xizmati topgan 18+ rasmlarni ham shu yerda bloklaydi.
  * 18+ topilsa — Bosh ekranga qaytaradi va qora oyna ko'rsatadi.
  */
 class GuardService : AccessibilityService() {
 
     private val handler = Handler(Looper.getMainLooper())
-    private val worker = Executors.newSingleThreadExecutor()
     private lateinit var prefs: Prefs
     private lateinit var overlay: BlockOverlay
 
-    @Volatile private var classifier: NsfwClassifier? = null
-    @Volatile private var scanBusy = false
     private var currentPkg: String? = null
     private var lastTextCheck = 0L
     private var textCheckPending = false
     private var lastBlockAt = 0L
-    @Volatile private var aiHits = 0
     @Volatile private var graceUntil = 0L
     private fun inGrace() = SystemClock.uptimeMillis() < graceUntil
 
@@ -43,10 +34,8 @@ class GuardService : AccessibilityService() {
         // Oyna yopilgach 5 soniya qayta tekshirmaymiz — aks holda bir xil narsaga qayta-qayta yopiladi
         overlay.onHidden = { graceUntil = SystemClock.uptimeMillis() + GRACE_MS }
         running = true
-        worker.execute {
-            classifier = try { NsfwClassifier(this) } catch (_: Throwable) { null }
-        }
-        handler.postDelayed(scanLoop, SCAN_INTERVAL_MS)
+        instance = this
+        handler.postDelayed(tickLoop, TICK_MS)
     }
 
     // ---------------- Matn tekshiruvi ----------------
@@ -132,63 +121,27 @@ class GuardService : AccessibilityService() {
         return sb.toString()
     }
 
-    // ---------------- Rasm tekshiruvi (AI) ----------------
+    // ---------------- AI xizmati bilan aloqa ----------------
+    // Ekran rasmini olish alohida "Toza Ekran AI" xizmatida — bank ilovalari (Click va b.)
+    // ekran rasmini oladigan xizmatni "translyatsiya" deb bloklaydi, shuning uchun uni ajratdik.
 
-    private val scanLoop = object : Runnable {
+    private val tickLoop = object : Runnable {
         override fun run() {
-            try { prefs.tickStrict(); scanScreen() } finally { handler.postDelayed(this, SCAN_INTERVAL_MS) }
+            try { prefs.tickStrict() } finally { handler.postDelayed(this, TICK_MS) }
         }
     }
 
-    private fun scanScreen() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
-        if (!(prefs.imageScan || prefs.strictActive) || scanBusy || overlay.isShowing || inGrace()) return
-        if (classifier == null) return
-        // Hozir ochiq ilova (klaviatura emas, asosiy oyna)
-        val activePkg = try { rootInActiveWindow?.packageName?.toString() } catch (_: Exception) { null } ?: currentPkg
-        if (activePkg == packageName || !prefs.isWatched(activePkg)) return
-        val pm = getSystemService(POWER_SERVICE) as PowerManager
-        if (!pm.isInteractive) return
-
-        scanBusy = true
-        try {
-            takeScreenshot(Display.DEFAULT_DISPLAY, worker, object : TakeScreenshotCallback {
-                override fun onSuccess(result: ScreenshotResult) {
-                    var found: NsfwClassifier.Result? = null
-                    val pkgAtShot = activePkg
-                    val soft = isSoftApp(pkgAtShot)
-                    try {
-                        val hw = Bitmap.wrapHardwareBuffer(result.hardwareBuffer, result.colorSpace)
-                        result.hardwareBuffer.close()
-                        val bmp = hw?.copy(Bitmap.Config.ARGB_8888, false)
-                        hw?.recycle()
-                        if (bmp != null) {
-                            found = classifier?.check(bmp, if (soft) NsfwClassifier.SOFT else prefs.sensitivity)
-                            bmp.recycle()
-                        }
-                    } catch (_: Throwable) {
-                    } finally {
-                        scanBusy = false
-                    }
-                    // Ketma-ket 2 marta aniqlansagina bloklaymiz (adashishni kamaytirish uchun)
-                    val r = found
-                    aiHits = if (r != null) aiHits + 1 else 0
-                    if (r != null && aiHits >= 2) {
-                        aiHits = 0
-                        val why = "AI: 18+ rasm (porn %.0f%%, hentai %.0f%%, sexy %.0f%%)".format(
-                            r.porn * 100, r.hentai * 100, r.sexy * 100)
-                        handler.post { blockContent(why, pkgAtShot) }
-                    }
-                }
-
-                override fun onFailure(errorCode: Int) {
-                    scanBusy = false
-                }
-            })
-        } catch (_: Throwable) {
-            scanBusy = false
-        }
+    /** AI xizmati uchun: hozir qaysi ilovani tekshirish kerak (yoki null — tekshirmaslik). */
+    fun scanTarget(): String? {
+        if (!::prefs.isInitialized || overlay.isShowing || inGrace()) return null
+        val pkg = try { rootInActiveWindow?.packageName?.toString() } catch (_: Exception) { null } ?: currentPkg
+        if (pkg == null || pkg == packageName || !prefs.isWatched(pkg)) return null
+        return pkg
     }
+
+    fun isSoft(pkg: String?) = isSoftApp(pkg)
+
+    fun onAiDetected(reason: String, pkg: String?) = blockContent(reason, pkg)
 
     // ---------------- Bloklash ----------------
 
@@ -250,18 +203,19 @@ class GuardService : AccessibilityService() {
 
     override fun onDestroy() {
         running = false
+        if (instance === this) instance = null
         handler.removeCallbacksAndMessages(null)
         if (::overlay.isInitialized) overlay.hide()
-        worker.execute { classifier?.close(); classifier = null }
-        worker.shutdown()
         super.onDestroy()
     }
 
     companion object {
         @Volatile var running = false
             private set
+        @Volatile var instance: GuardService? = null
+            private set
 
-        private const val SCAN_INTERVAL_MS = 1500L
+        private const val TICK_MS = 1500L
         private const val TEXT_THROTTLE_MS = 500L
         private const val MAX_NODES = 800
         private const val GRACE_MS = 5000L
