@@ -47,6 +47,7 @@ class GuardService : AccessibilityService() {
             currentPkg = pkg
         }
         if (pkg == packageName || overlay.isShowing || inGrace()) return
+        if (PaymentApps.isPayment(this, pkg)) return // to'lov ilovalarini umuman ko'rmaymiz
 
         // Matn yozilayotganda (qidiruv) — darhol tekshiramiz
         if (event.eventType == AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED && prefs.textScan && prefs.isWatched(pkg)) {
@@ -76,6 +77,7 @@ class GuardService : AccessibilityService() {
         val root = try { rootInActiveWindow } catch (_: Exception) { null } ?: return
         val pkg = root.packageName?.toString() ?: currentPkg
         if (pkg == packageName) return
+        if (PaymentApps.isPayment(this, pkg)) return // matnni o'qimaymiz ham
 
         val text = collectText(root)
 
@@ -136,6 +138,7 @@ class GuardService : AccessibilityService() {
         if (!::prefs.isInitialized || overlay.isShowing || inGrace()) return null
         val pkg = try { rootInActiveWindow?.packageName?.toString() } catch (_: Exception) { null } ?: currentPkg
         if (pkg == null || pkg == packageName || !prefs.isWatched(pkg)) return null
+        if (PaymentApps.isPayment(this, pkg)) return null
         return pkg
     }
 
