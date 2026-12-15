@@ -4,9 +4,9 @@
   const PLANS = [
     // Mini: eng arzon tarif — ustoz o'rta modelda ishlaydi (xarajat past bo'lishi uchun).
     { id: 'mini', name: 'Mini', title: 'Boshlang\'ich', minutes: 10, economy: true },
-    { id: 'light', name: 'Light', title: 'Oddiy', minutes: 20 },
-    { id: 'standard', name: 'Standard', title: 'Asosiy', minutes: 30, popular: true },
-    { id: 'pro', name: 'Pro', title: 'VIP', minutes: 60 },
+    { id: 'light', name: 'Light', title: 'Oddiy', minutes: 10 },
+    { id: 'standard', name: 'Standard', title: 'Asosiy', minutes: 20, popular: true },
+    { id: 'pro', name: 'Pro', title: 'VIP', minutes: 50 },
   ];
 
   // Muddatlar: oylar soni va beriladigan kunlar.
