@@ -482,7 +482,7 @@ bermang. Soxta chekni AI har doim taniy olmaydi — «Avto-tasdiqlangan» to'lov
 ## Internetga joylashtirish (Render)
 
 1. https://render.com da "New +" → "Blueprint" ni tanlang va shu repo'ni ulang
-   (`til-sayt/render.yaml` ishlatiladi).
+   (repo ildizidagi `render.yaml` avtomatik topiladi; bepul tarif).
 2. `ANTHROPIC_API_KEY` (va xohlasangiz `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`) qiymatlarini kiriting.
 3. Deploy tugagach, Render bergan manzil (masalan `https://til-sayt.onrender.com`)
    orqali sayt hamma uchun ochiladi.
