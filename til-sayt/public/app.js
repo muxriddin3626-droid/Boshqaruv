@@ -170,6 +170,7 @@
     window.News.renderCard();
     if (window.Drill) window.Drill.renderCards();
     if (window.Prep) window.Prep.renderCard();
+    if (window.Roles) window.Roles.renderCard();
     show('menu');
   }
 

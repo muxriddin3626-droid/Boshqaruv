@@ -50,12 +50,17 @@ window.Roles = (() => {
     const progress = App.loadStored(progressKey()) || {};
     const grid = $('profGrid');
     grid.textContent = '';
-    for (const p of SC.PROFESSIONS) {
+    for (const p of SC.forLang(App.lang())) {
       const done = p.themes.reduce((n, t) => n + STEPS.filter((s) => (progress[`${p.id}:${t.id}`] || {})[s.id]).length, 0);
       const total = p.themes.length * STEPS.length;
       const card = button('prof-item', '', () => openProf(p.id));
       card.appendChild(el('span', 'prof-icon', p.icon));
+      if (p.langs) {
+        card.classList.add('special');
+        card.appendChild(el('span', 'prof-tag', '⭐ Maxsus'));
+      }
       card.appendChild(el('b', '', p.title));
+      if (p.desc) card.appendChild(el('span', 'act-desc prof-desc', p.desc));
       card.appendChild(el('span', 'act-desc', done ? `${done}/${total} qadam` : `${p.themes.length} ta mavzu`));
       const bar = el('div', 'badge-bar');
       const fill = el('div', 'badge-fill');
@@ -137,9 +142,19 @@ window.Roles = (() => {
     else App.openMenu();
   }
 
+  // Menyudagi «Kasbiy kurslar» kartasi: shu tilning maxsus yo'nalishlarini ko'rsatadi.
+  function renderCard() {
+    const desc = document.querySelector('#profCard .act-desc');
+    if (!desc) return;
+    const special = SC.forLang(App.lang()).filter((p) => p.langs);
+    desc.textContent = special.length
+      ? `⭐ ${special.map((p) => p.title.split(/[:(]/)[0].trim()).join(', ')} va boshqalar`
+      : 'Quruvchi, haydovchi, oshpaz...';
+  }
+
   $('profCard').addEventListener('click', openProfList);
   $('roleCard').addEventListener('click', openScenarios);
   $('profBackBtn').addEventListener('click', openProfList);
 
-  return { markDone, saveScore, back, openProfList, openProf, openScenarios, current: () => currentProf };
+  return { markDone, saveScore, back, openProfList, openProf, openScenarios, renderCard, current: () => currentProf };
 })();

@@ -94,6 +94,71 @@
     },
   ];
 
+  // Maxsus yo'nalishlar: faqat bitta til uchun (langs) va o'z ish muhiti (context) bilan.
+  const SPECIAL = [
+    {
+      id: 'eps',
+      icon: '🇰🇷',
+      title: 'EPS-TOPIK: Koreyada ishlash',
+      desc: "Zavod, qurilish, qishloq xo'jaligi atamalari va ish beruvchi bilan suhbat",
+      langs: ['ko'],
+      context: "Janubiy Koreyada, EPS (고용허가제) orqali kelgan chet ellik ishchi ishlaydigan joyda",
+      themes: [
+        { id: 'factory', title: 'Zavod (제조업) atamalari', topic: "공장, 기계, 작업복, 안전모, 장갑, 불량, 포장, 운반, 잔업, 야간 근무, 작업 지시 («이거 저기로 옮기세요»), xavfsizlik belgilari (위험, 금연, 출입 금지, 비상구)", role: "공장 반장san (smena boshlig'i), yangi chet ellik ishchiga birinchi kun ish va xavfsizlik qoidalarini tushuntirasan", goal: "반장 ko'rsatmalarini tushunib takrorlash, tushunmagan joyini «다시 한번 말씀해 주세요» deb so'rash va xavfsizlik belgilarini to'g'ri aytish" },
+        { id: 'build', title: 'Qurilish (건설업) maydonida', topic: "건설 현장, 벽돌, 시멘트, 철근, 비계, 사다리, 망치, 드릴, 들다/내리다, 조심하세요, 안전벨트", role: "건설 현장 팀장san, ishchiga materiallarni olib kelish va balandlikda ishlash qoidasini aytasan", goal: "kerakli asbob va materiallarni tushunish, xavfli vaziyatni («위험해요!») aytish va yordam so'rash" },
+        { id: 'farm', title: "Qishloq va baliq xo'jaligi (농축산업·어업)", topic: "비닐하우스, 수확, 농약, 사료, 축사, 소/돼지/닭, 그물, 배, 출항, 날씨, 숙소", role: "농장 사장님san (ferma egasi), ishchiga bugungi ishni va yotoqxona qoidalarini aytasan", goal: "kunlik vazifani tushunish, ish vaqti va dam olish kunini so'rash, kasal bo'lsa qanday aytishni bilish" },
+        { id: 'interview', title: 'Ish beruvchi bilan suhbat (면접)', topic: "자기소개, 나이, 고향, 가족, 경력, 기술, 건강, 힘든 일, 잔업 가능해요, 열심히 하겠습니다, 기숙사, 월급", role: "Koreya kompaniyasi 사장님san, EPS orqali kelayotgan nomzodni (video yoki shaxsan) tanlov suhbatidan o'tkazasan: o'zini tanishtirish, tajriba, sog'liq, og'ir ishga va qo'shimcha ishga tayyorligi haqida so'raysan", goal: "o'zini koreyscha tanishtirish, tajribasi va ko'nikmasini aytish, savollarga hurmat bilan (존댓말) javob berish va ishga tayyorligini ko'rsatish" },
+        { id: 'rights', title: 'Ish haqi, kasallik va huquqlar', topic: "월급, 월급명세서, 최저임금, 퇴직금, 병원, 아파요, 다쳤어요, 산재, 사업장 변경, 외국인력상담센터 (1644-0644)", role: "회사 사무실 직원san, ishchi oyligi kam kelgani va qo'li jarohatlangani haqida aytmoqda", goal: "muammoni aniq aytish (qancha kam, qachondan), shifokorga borish uchun ruxsat so'rash va yordam markazi raqamini bilish" },
+      ],
+    },
+    {
+      id: 'it',
+      icon: '💻',
+      title: 'IT mutaxassislar uchun',
+      desc: "Xalqaro kompaniyada intervyu, daily standup, code review",
+      langs: ['en'],
+      context: "xalqaro IT kompaniyasida (AQSh/Yevropa jamoasi, ko'pincha masofaviy ishlash)",
+      themes: [
+        { id: 'hr', title: 'HR va behavioral intervyu', topic: "Tell me about yourself, strengths and weaknesses, STAR method (Situation, Task, Action, Result), conflict with a teammate, why this company, salary expectations, notice period, remote/relocation", role: "xalqaro kompaniyaning recruiter'isan, dasturchi nomzod bilan 20 daqiqalik screening call o'tkazasan va behavioral savollar berasan", goal: "o'zini 1 daqiqada tanishtirish, kamida bitta savolga STAR usulida javob berish va maosh kutilmasini aniq aytish" },
+        { id: 'tech', title: 'Texnik intervyu', topic: "explain your approach, think out loud, time and space complexity, trade-offs, edge cases, scalability, database, API design, «Could you clarify...?», «Let me walk you through...»", role: "senior engineer'san, nomzodga oddiy algoritm yoki system design masalasini berib, yechimini ovoz chiqarib tushuntirishni so'raysan", goal: "masalani aniqlashtiruvchi savol berish, yechimni bosqichma-bosqich inglizcha tushuntirish va murakkablik (complexity) va trade-off'larni aytish" },
+        { id: 'standup', title: 'Daily standup va mitinglar', topic: "yesterday I worked on, today I'm going to, blocker, I'm blocked by, ticket, sprint, deadline, estimate, ETA, «Can we take this offline?», PR is ready for review, deploy", role: "scrum master'san, daily standup o'tkazasan va dasturchidan kecha nima qilgani, bugun nima qilishi va blocker bormi deb so'raysan; keyin vazifa kechikishi haqida aniqlashtiruvchi savol berasan", goal: "standup'da 3 qismli qisqa hisobot berish, blocker'ni tushuntirish va kechikish sababini va yangi muddatni (ETA) aytish" },
+        { id: 'review', title: 'Code review va yozishmalar', topic: "nit, LGTM, suggestion, refactor, naming, edge case, test coverage, «What do you think about...?», «Good catch, fixed», «I'd rather keep it because...», Slack, async communication", role: "jamoadagi tech lead'san, dasturchining pull request'iga izohlar qoldirding va endi call'da muhokama qilyapsan; ba'zi izohlaring bilan u rozi emas", goal: "izohlarga muloyim javob berish, rozi bo'lmagan joyida dalil bilan o'z yechimini himoya qilish va kelishilgan o'zgarishni aytish" },
+      ],
+    },
+    {
+      id: 'dispatch',
+      icon: '🚚',
+      title: 'Trucking dispetcheri (AQSh)',
+      desc: "Broker, haydovchi va mijoz bilan telefon suhbatlari simulyatori",
+      langs: ['en'],
+      context: "AQSh yuk tashish (trucking) kompaniyasida dispetcher sifatida, telefon orqali",
+      themes: [
+        { id: 'broker', title: 'Broker bilan yuk (load) kelishish', topic: "load board, load number, pickup and delivery, lane, rate, rate per mile, all-in rate, deadhead, dry van, reefer, flatbed, weight, commodity, rate confirmation, MC number, «Is this load still available?», «What's your best rate?»", role: "freight broker'san (AQSh), dispetcher load board'dagi yuk haqida qo'ng'iroq qilmoqda; sen past narx taklif qilasan", goal: "yuk tafsilotlarini (qayerdan, qayerga, sana, og'irlik, yuk turi) so'rab olish, narxni savdolashib oshirish va rate confirmation yuborishni so'rash" },
+        { id: 'driver', title: 'Haydovchi bilan aloqa (check call)', topic: "check call, ETA, location, mile marker, HOS (hours of service), 34-hour reset, ELD, fuel stop, truck stop, «Are you loaded?», «Send me the BOL», detention", role: "yuk mashinasi haydovchisisan (truck driver), dispetcher check call qilmoqda; sen tirbandlik sababli kechikyapsan va ish soating (HOS) tugashiga oz qoldi", goal: "haydovchining joyi va ETA'sini aniqlash, HOS muammosini tushunish va dam olish yoki yangi yetkazish vaqtini rejalashtirish" },
+        { id: 'shipper', title: 'Shipper va receiver bilan', topic: "appointment, FCFS (first come, first served), dock, check-in, BOL (bill of lading), POD (proof of delivery), lumper fee, detention, «The driver is two hours out», «Can we reschedule?»", role: "omborning receiving bo'limi xodimisan, haydovchi appointment vaqtiga kechikkan; sen yangi vaqt berishga qiynalasan", goal: "kechikish sababini muloyim tushuntirish, yangi appointment vaqtini kelishish va lumper/detention to'lovlarini aniqlab olish" },
+        { id: 'problem', title: 'Muammolar: buzilish, kechikish, shikoyat', topic: "breakdown, tire blowout, roadside assistance, tow, repair shop, accident, damaged freight, OS&D (overage, shortage and damage), claim, «I'll keep you updated», reroute", role: "broker'san, yuk kechikayotgani uchun jahlingiz chiqqan holda qo'ng'iroq qilasan, mashina yo'lda buzilgan", goal: "vaziyatni xotirjam tushuntirish, aniq reja va yangi ETA berish, mijozni tinchlantirish va yangilanishlarni yuborib turishga va'da berish" },
+      ],
+    },
+    {
+      id: 'ausbildung',
+      icon: '🇩🇪',
+      title: 'Ausbildung va tibbiyot (Pflege)',
+      desc: "Elchixona suhbati, ish beruvchi intervyusi va kasbiy atamalar",
+      langs: ['de'],
+      context: "Germaniyada Ausbildung (kasbiy ta'lim) yoki Pflege (hamshiralik/parvarish) sohasida",
+      themes: [
+        { id: 'embassy', title: 'Elchixonada viza suhbati', topic: "Visum zur Berufsausbildung, Ausbildungsvertrag, Arbeitgeber, Sprachzertifikat (B1/B2), Finanzierung, Ausbildungsvergütung, Unterkunft, Sperrkonto, «Warum Deutschland?», «Warum dieser Beruf?», «Was machen Sie nach der Ausbildung?»", role: "Germaniyaning Toshkentdagi elchixonasi konsulisan, Ausbildung uchun milliy viza (D-Visum) so'ragan nomzod bilan suhbat o'tkazasan: maqsadi, shartnomasi, tili, moliyasi va rejalarini so'raysan", goal: "nima uchun Germaniya va shu kasbni tanlaganini, qaysi firmada va qayerda o'qishini, qancha maosh olishini va qayerda yashashini aniq va ishonchli javob berish", context: "Germaniyaning Toshkentdagi elchixonasida (viza suhbati)" },
+        { id: 'interview', title: 'Ausbildung uchun Vorstellungsgespräch', topic: "sich vorstellen, Lebenslauf, Schulabschluss, Praktikum, Stärken und Schwächen, Teamarbeit, Schichtdienst, Motivation, «Warum möchten Sie bei uns eine Ausbildung machen?», Fragen an den Arbeitgeber", role: "nemis kompaniyasi yoki klinikasining Ausbildung bo'yicha mas'ulisan, chet ellik nomzod bilan (video orqali) Vorstellungsgespräch o'tkazasan", goal: "o'zini tanishtirish, motivatsiyasini va tajribasini tushuntirish, smenali ishga tayyorligini aytish va ish beruvchiga kamida bitta savol berish" },
+        { id: 'pflege', title: 'Pflege: bemor bilan', topic: "Körperteile, Schmerzen (Wo tut es weh? Wie stark von 1 bis 10?), Blutdruck messen, Fieber, Medikamente, Körperpflege, Mobilisation, Essen anreichen, Toilettengang, «Darf ich Ihnen helfen?», Sie-Form", role: "Altenheim yoki shifoxonadagi keksa bemorsan (Patient/Bewohner), bugun o'zingni yomon his qilyapsan va yuvinishni xohlamaysan", goal: "bemorning ahvolini so'rash, og'riqni 1-10 shkalada aniqlash, nima qilmoqchi ekanini tushuntirib rozilik olish va muloyim Sie-shaklda gapirish" },
+        { id: 'station', title: 'Stationsalltag: Übergabe va shifokor', topic: "Übergabe (smena topshirish), Dokumentation, Vitalwerte, Blutzucker, Sturz, Wunde, Verbandswechsel, Arzt informieren, Visite, «Der Patient in Zimmer 3 klagt über...», Notfall", role: "bo'lim hamshirasi (Stationsleitung)san, smena almashinuvida (Übergabe) yangi hamshiradan bemorlar haqida qisqa hisobot so'raysan, keyin bir bemorning ahvoli yomonlashadi", goal: "Übergabe'da bemor haqida qisqa hisobot berish (xona, ahvol, qon bosimi, dori), o'zgarishni aniq aytish va shifokorga telefonda vaziyatni tushuntirish" },
+      ],
+    },
+  ];
+  PROFESSIONS.unshift(...SPECIAL);
+
+  // Shu til uchun ko'rinadigan kasblar: maxsus yo'nalishlar avval, keyin umumiylar.
+  const forLang = (lang) => PROFESSIONS.filter((p) => !p.langs || p.langs.includes(lang));
+
   // Umumiy hayotiy vaziyatlar.
   const SCENARIOS = [
     { id: 'police', icon: '👮', title: 'Politsiya hujjat tekshiruvi', role: `ko'chada hujjat tekshirayotgan politsiyachisan ${COUNTRY}`, goal: "salomlashish, hujjatlarni (pasport, patent yoki vizasi, ro'yxatdan o'tganlik yoki Koreyada chet ellik kartasi — 외국인등록증) ko'rsatish, qayerda ishlashini va yashashini muloyim aytish" },
@@ -128,14 +193,16 @@
         key: s,
         icon: prof.icon,
         title: `${prof.title}: ${theme.title}`,
-        role: `${theme.role} (${COUNTRY}; o'quvchi — ${prof.title.toLowerCase()} bo'lib ishlaydi)`,
+        role: prof.context
+          ? `${theme.role} (${theme.context || prof.context}; o'quvchi — o'zbekistonlik, ${prof.title} yo'nalishida)`
+          : `${theme.role} (${COUNTRY}; o'quvchi — ${prof.title.toLowerCase()} bo'lib ishlaydi)`,
         goal: theme.goal,
       };
     }
     return null;
   }
 
-  const API = { PROFESSIONS, SCENARIOS, findTheme, findScenario };
+  const API = { PROFESSIONS, SCENARIOS, findTheme, findScenario, forLang };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.SCENARIOS = API;
 })(typeof window !== 'undefined' ? window : globalThis);

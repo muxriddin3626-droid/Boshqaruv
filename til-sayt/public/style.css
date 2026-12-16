@@ -1198,6 +1198,9 @@ h1 {
 .prof-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 10px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
 .prof-item:hover { border-color: var(--text); }
 .prof-icon { font-size: 34px; line-height: 1.1; }
+.prof-item.special { position: relative; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+.prof-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: var(--accent-text); }
+.prof-desc { text-align: center; font-size: 12px; line-height: 1.3; }
 
 .theme-list, .role-list { width: 100%; max-width: 560px; display: grid; gap: 10px; text-align: left; }
 .theme { padding: 14px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }

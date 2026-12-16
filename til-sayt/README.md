@@ -186,6 +186,14 @@ Goethe-Institut (Toshkentda bor), shuningdek telc, ÖSD, TestDaF; rus tili — �
   ishchisi, tozalash xizmati. Har kasbda 4 ta mavzu (masalan quruvchi: asboblar,
   xavfsizlik, brigadir bilan suhbat, ish haqi), har mavzuda 4 qadam: 🧩 so'zlar,
   📝 test, 🎙️ ustoz bilan dars va 🎭 rolli vaziyat (`public/scenarios.js`).
+- ⭐ **Maxsus yo'nalishlar** (faqat o'z tilida ko'rinadi, kasblar ro'yxatida birinchi):
+  - koreys — **EPS-TOPIK: Koreyada ishlash** (zavod, qurilish, qishloq/baliq xo'jaligi
+    atamalari, ish beruvchi bilan 면접, ish haqi va huquqlar);
+  - ingliz — **IT mutaxassislar uchun** (HR va texnik intervyu, daily standup, code review)
+    va **Trucking dispetcheri (AQSh)** (broker bilan narx kelishish, haydovchi check call,
+    shipper/receiver, buzilish va kechikish);
+  - nemis — **Ausbildung va tibbiyot (Pflege)** (elchixonada viza suhbati,
+    Vorstellungsgespräch, bemor bilan, Übergabe va shifokor).
 - 🎭 **Rolli vaziyatlar** — ustoz rol o'ynaydi (politsiyachi, ish beruvchi,
   kvartira egasi, shifokor, migratsiya xizmati xodimi, bank, ishga kirish suhbati,
   do'kon). O'quvchi 5 daqiqada maqsadga erishishi kerak; erishsa — vaziyat
