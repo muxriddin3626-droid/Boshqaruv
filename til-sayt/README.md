@@ -24,6 +24,12 @@ uslubida). Telefonda ham, kompyuterda ham ishlaydi:
 - ustoz gapini tugatgach, mikrofon o'zi yoqiladi — siz javob berasiz;
 - xatolar darhol tuzatiladi va **o'zbek tilida** tushuntiriladi;
 - pastdagi "O'zbekcha" tugmasi bilan o'zbek tilida ham savol berish mumkin;
+- ustoz gapi ekranda **subtitr** bo'lib turadi: istalgan so'z ustiga bossangiz, o'zbekcha
+  tarjimasi chiqadi (ustoz javobi bilan birga keladi; bo'lmasa `/api/word` — arzon model, keshlanadi)
+  va 🔊 bilan sekin eshitiladi;
+- **«🐢 Sekinroq ayt»** — ustozning oxirgi gapi sekin va gapma-gap qayta o'qiladi;
+- **«💡 Qanday javob beray?»** — 2 ta tayyor javob (o'zbekcha tarjimasi bilan): eshitish,
+  o'zi o'qib berish yoki yuborish; yoki «🇺🇿 O'zbekcha aytaman» — fikrni o'zbekcha aytish;
 - ustozning gapi ekranda matn bo'lib ham chiqadi (o'chirib qo'yish mumkin);
 - mikrofon ishlamasa, klaviatura tugmasi orqali yozib yuborish mumkin;
 - dars oxirida **hisobot** chiqadi: taxminiy daraja, xatolar va ularning to'g'risi,
@@ -185,7 +191,8 @@ Goethe-Institut (Toshkentda bor), shuningdek telc, ÖSD, TestDaF; rus tili — �
   sotuvchi va kassir, kuryer va omborchi, hamshira va parvarishchi, zavod
   ishchisi, tozalash xizmati. Har kasbda 4 ta mavzu (masalan quruvchi: asboblar,
   xavfsizlik, brigadir bilan suhbat, ish haqi), har mavzuda 4 qadam: 🧩 so'zlar,
-  📝 test, 🎙️ ustoz bilan dars va 🎭 rolli vaziyat (`public/scenarios.js`).
+  📝 test, 🎙️ ustoz bilan dars va 🎭 rolli vaziyat (`public/scenarios.js`). Bajarilgan qadamlar
+  menyudagi kartada, kasblar ro'yxatida va har mavzuda progress chizig'i bo'lib to'ladi.
 - ⭐ **Maxsus yo'nalishlar** (faqat o'z tilida ko'rinadi, kasblar ro'yxatida birinchi):
   - koreys — **EPS-TOPIK: Koreyada ishlash** (zavod, qurilish, qishloq/baliq xo'jaligi
     atamalari, ish beruvchi bilan 면접, ish haqi va huquqlar);

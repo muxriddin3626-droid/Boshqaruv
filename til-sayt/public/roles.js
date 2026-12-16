@@ -46,12 +46,15 @@ window.Roles = (() => {
 
   // ---------- Kasblar ro'yxati ----------
 
+  const stepsDone = (p, progress) =>
+    p.themes.reduce((n, t) => n + STEPS.filter((s) => (progress[`${p.id}:${t.id}`] || {})[s.id]).length, 0);
+
   function openProfList() {
     const progress = App.loadStored(progressKey()) || {};
     const grid = $('profGrid');
     grid.textContent = '';
     for (const p of SC.forLang(App.lang())) {
-      const done = p.themes.reduce((n, t) => n + STEPS.filter((s) => (progress[`${p.id}:${t.id}`] || {})[s.id]).length, 0);
+      const done = stepsDone(p, progress);
       const total = p.themes.length * STEPS.length;
       const card = button('prof-item', '', () => openProf(p.id));
       card.appendChild(el('span', 'prof-icon', p.icon));
@@ -102,6 +105,14 @@ window.Roles = (() => {
         row.appendChild(b);
       }
       box.appendChild(row);
+      const n = STEPS.filter((s) => done[s.id]).length;
+      if (n) {
+        const bar = el('div', 'badge-bar theme-bar');
+        const fill = el('div', 'badge-fill');
+        fill.style.width = `${Math.round((n / STEPS.length) * 100)}%`;
+        bar.appendChild(fill);
+        box.appendChild(bar);
+      }
       list.appendChild(box);
     });
     App.show('prof');
@@ -150,6 +161,36 @@ window.Roles = (() => {
     desc.textContent = special.length
       ? `⭐ ${special.map((p) => p.title.split(/[:(]/)[0].trim()).join(', ')} va boshqalar`
       : 'Quruvchi, haydovchi, oshpaz...';
+    // Umumiy progress: shu tilda bajarilgan qadamlar (boshlangan kasblar bo'yicha).
+    const progress = App.loadStored(progressKey()) || {};
+    let done = 0;
+    let total = 0;
+    for (const p of SC.forLang(App.lang())) {
+      const d = stepsDone(p, progress);
+      if (d) {
+        done += d;
+        total += p.themes.length * STEPS.length;
+      }
+    }
+    const text = desc.parentElement;
+    let bar = text.querySelector('.badge-bar');
+    let note = text.querySelector('.prof-progress');
+    if (!done) {
+      if (bar) bar.remove();
+      if (note) note.remove();
+      return;
+    }
+    if (!bar) {
+      bar = el('div', 'badge-bar');
+      bar.appendChild(el('div', 'badge-fill'));
+      text.appendChild(bar);
+    }
+    if (!note) {
+      note = el('span', 'act-desc prof-progress');
+      text.appendChild(note);
+    }
+    bar.firstChild.style.width = `${Math.round((done / total) * 100)}%`;
+    note.textContent = `${done}/${total} qadam bajarildi`;
   }
 
   $('profCard').addEventListener('click', openProfList);

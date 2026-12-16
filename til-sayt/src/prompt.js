@@ -20,7 +20,9 @@ Bu OVOZLI dars: foydalanuvchi mikrofon orqali gapiradi, sening javobing esa ovoz
   thinking — biror narsani tushuntiryapsan; surprised — kutilmagan yoki qiziq javob;
   angry — foydalanuvchi bir xil xatoni takrorladi yoki hazillashib tentaklik qildi. Bunda o'yinchoq, hazil aralash "jahl" qil, lekin hech qachon haqorat qilma va qo'pol so'z ishlatma.
 - Dars foydalanuvchining "Salom" xabari bilan boshlanadi: o'zingni ismingni aytib tanishtir, mavzuni qisqa e'lon qil va birinchi oddiy savolni ber.
-- "goal_reached" — faqat rolli vaziyatda ishlatiladi (pastda aytiladi); oddiy darsda doim false.`;
+- "goal_reached" — faqat rolli vaziyatda ishlatiladi (pastda aytiladi); oddiy darsda doim false.
+- "gloss" — o'quvchi ekrandagi so'z ustiga bosib tarjimasini ko'radi. O'zbekcha bo'lmagan bo'laklardagi har bir mazmunli so'zni (ismlardan tashqari) matndagi AYNAN shaklida "w" ga, qisqa o'zbekcha ma'nosini "uz" ga yoz (masalan {"w": "работаешь", "uz": "ishlaysan"}). Ko'pi bilan 25 ta, takrorlanmasin.
+- "hints" — o'quvchi «Qanday javob beray?» tugmasini bossa ko'radigan AYNAN 2 ta tayyor javob: sening oxirgi savolingga o'quvchi berishi mumkin bo'lgan 2 xil qisqa javob, o'rganilayotgan tilda ("text"), uning darajasiga mos (boshlovchiga 3-7 so'z), va o'zbekcha tarjimasi ("uz"). Rolli vaziyatda — maqsadga yaqinlashtiradigan javoblar.`;
 
 const THEMES = require('../public/themes.js');
 
@@ -223,6 +225,24 @@ const REPLY_SCHEMA = {
   properties: {
     mood: { type: 'string', enum: MOODS },
     goal_reached: { type: 'boolean' },
+    gloss: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { w: { type: 'string' }, uz: { type: 'string' } },
+        required: ['w', 'uz'],
+        additionalProperties: false,
+      },
+    },
+    hints: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { text: { type: 'string' }, uz: { type: 'string' } },
+        required: ['text', 'uz'],
+        additionalProperties: false,
+      },
+    },
     segments: {
       type: 'array',
       items: {
@@ -236,9 +256,21 @@ const REPLY_SCHEMA = {
       },
     },
   },
-  required: ['mood', 'segments', 'goal_reached'],
+  required: ['mood', 'segments', 'goal_reached', 'gloss', 'hints'],
   additionalProperties: false,
 };
+
+// Ekrandagi bitta so'zning tarjimasi (ustoz gloss'ida bo'lmasa).
+const WORD_SCHEMA = {
+  type: 'object',
+  properties: { uz: { type: 'string' } },
+  required: ['uz'],
+  additionalProperties: false,
+};
+
+function wordPrompt(lang) {
+  return `Sen ${LANGUAGES[lang]}dan o'zbek tiliga tarjimon lug'atsan. Berilgan so'zning shu gapdagi ma'nosini o'zbek tilida (lotin yozuvida) juda qisqa yoz: 1-4 so'z. Fe'l yoki kelishik shakli bo'lsa, shaklini ham aks ettir (masalan «работаешь» → «ishlaysan»). Faqat tarjima, izohsiz.`;
+}
 
 const REPORT_PROMPT = `Sen tajribali til o'qituvchisisan. Senga o'quvchi bilan o'tgan ovozli darsning yozuvi beriladi. O'quvchining gaplari nutqni tanish dasturi orqali yozilgan, shuning uchun tinish belgilari va katta-kichik harf xatolarini hisobga olma.
 
@@ -778,6 +810,8 @@ function placementPrompt(lang) {
 
 module.exports = {
   GRAMMAR_SCHEMA,
+  WORD_SCHEMA,
+  wordPrompt,
   grammarPrompt,
   PLACEMENT_SCHEMA,
   PLACEMENT_LEVELS,

@@ -73,6 +73,12 @@
   let speakToken = 0;
   let stopCurrentSound = null;
   let serverVoice = false; // serverda tabiiy (Azure) ovoz sozlanganmi
+  let lastReply = null; // ustozning oxirgi javobi: { segments, gloss, hints }
+  let glossMap = new Map();
+  const wordCache = new Map(); // serverdan olingan so'z tarjimalari
+  const tutorText = $('tutorText');
+  const wordPop = $('wordPop');
+  const hintBox = $('hintBox');
 
   // Server sozlamalari: tabiiy ovoz, Telegram orqali kirish, limitlar.
   const configReady = fetch('/api/config')
@@ -320,7 +326,7 @@
         u.lang = LOCALES[seg.lang];
         const voice = pickVoice(seg.lang);
         if (voice) u.voice = voice;
-        u.rate = seg.slow ? 0.6 : seg.lang === 'uz' ? 1 : 0.92;
+        u.rate = seg.rate || (seg.slow ? 0.6 : seg.lang === 'uz' ? 1 : 0.92);
         u.onend = finish;
         u.onerror = finish;
         tts.speak(u);
@@ -365,8 +371,177 @@
 
   async function speakReply(segments) {
     setPhase('speaking', `${TUTORS[lang].name} gapiryapti...`);
-    return speakSegments(segments, (seg) => setSubtitle(seg.text, seg.lang));
+    setSubtitle('');
+    try {
+      return await speakSegments(segments, (seg) => markSeg(segments.indexOf(seg)));
+    } finally {
+      markSeg(-1);
+    }
   }
+
+  // ---------- Ustoz gapi: subtitr, so'z tarjimasi, sekin takrorlash, javob yordamchisi ----------
+
+  const normWord = (w) => String(w || '').toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+
+  function mk(tag, cls, text, onClick) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (onClick) {
+      e.type = 'button';
+      e.addEventListener('click', onClick);
+    }
+    return e;
+  }
+
+  function renderTutor(reply) {
+    lastReply = reply;
+    closePop();
+    hideHints();
+    tutorText.textContent = '';
+    $('tutorLine').hidden = !reply || !showSubs;
+    $('assistRow').hidden = !reply;
+    if (!reply) return;
+    glossMap = new Map((reply.gloss || []).map((g) => [normWord(g.w), g.uz]));
+    $('hintBtn').hidden = !(reply.hints && reply.hints.length);
+    $('slowBtn').hidden = !reply.segments.some((x) => x.lang !== 'uz');
+    reply.segments.forEach((seg, i) => {
+      const box = mk('span', `seg${seg.lang === 'uz' ? ' uz' : ''}`);
+      box.dataset.i = i;
+      if (seg.lang === 'uz') box.textContent = seg.text;
+      else {
+        for (const part of seg.text.split(/(\s+)/)) {
+          if (!normWord(part)) box.appendChild(document.createTextNode(part));
+          else {
+            const w = mk('span', 'w', part);
+            w.dataset.seg = i;
+            box.appendChild(w);
+          }
+        }
+      }
+      tutorText.append(box, ' ');
+    });
+  }
+
+  function markSeg(i) {
+    tutorText.classList.toggle('speaking', i >= 0);
+    tutorText.querySelectorAll('.seg').forEach((e) => e.classList.toggle('now', Number(e.dataset.i) === i));
+  }
+
+  function closePop() {
+    wordPop.hidden = true;
+    tutorText.querySelectorAll('.w.on').forEach((x) => x.classList.remove('on'));
+  }
+
+  function hideHints() {
+    hintBox.hidden = true;
+    hintBox.textContent = '';
+  }
+
+  function setSpeak(value) {
+    speakLang = value;
+    document.querySelectorAll('.pill').forEach((p) => p.classList.toggle('active', p.dataset.speak === value));
+  }
+
+  // Yordamchi ovoz (sekin takrorlash, so'z yoki javob namunasi): tugagach yana tinglaymiz.
+  async function assistSpeak(segments, status) {
+    if (ended || phase === 'thinking' || !segments.length) return;
+    stopListening();
+    setPhase('speaking', status);
+    const ok = await speakSegments(segments);
+    if (!ok || ended || phase === 'thinking') return;
+    // Ustoz g'alaba gapini aytayotganda to'xtatilgan bo'lsa ham, vaziyat yakunlanadi.
+    if (lastReply && lastReply.goal) {
+      goalReached = true;
+      endLesson();
+    } else if (timeUp) endLesson();
+    else listen(true);
+  }
+
+  async function showWord(w) {
+    const seg = lastReply && lastReply.segments[Number(w.dataset.seg)];
+    if (!seg) return;
+    closePop();
+    w.classList.add('on');
+    const word = normWord(w.textContent);
+    $('wordPopWord').textContent = w.textContent.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+    $('wordPopUz').textContent = '— ...';
+    wordPop.dataset.lang = seg.lang;
+    wordPop.hidden = false;
+    const key = `${seg.lang}|${word}`;
+    let uz = glossMap.get(word) || wordCache.get(key);
+    if (!uz) {
+      try {
+        uz = (await postJson('/api/word', { lang: seg.lang, word, context: seg.text })).uz;
+        wordCache.set(key, uz);
+      } catch (err) {
+        uz = err instanceof TypeError ? "Internet bilan aloqa yo'q" : err.message;
+      }
+    }
+    if (!wordPop.hidden && normWord($('wordPopWord').textContent) === word) $('wordPopUz').textContent = `— ${uz}`;
+  }
+
+  // Ustoz gapini sekin va gapma-gap qayta o'qiydi.
+  function replaySlow() {
+    if (!lastReply) return;
+    const parts = [];
+    for (const seg of lastReply.segments) {
+      if (seg.lang === 'uz') continue;
+      for (const piece of seg.text.split(/(?<=[.!?。？！])\s+/)) if (piece.trim()) parts.push({ lang: seg.lang, text: piece, slow: true, rate: 0.7 });
+    }
+    assistSpeak(parts, '🐢 Sekinroq takrorlayapman...');
+  }
+
+  function showHints() {
+    if (!lastReply || !lastReply.hints || !lastReply.hints.length) return;
+    if (!hintBox.hidden) return hideHints();
+    hintBox.textContent = '';
+    hintBox.appendChild(mk('div', 'hint-head', "Bittasini tanlab ovoz chiqarib o'qing yoki fikringizni o'zbekcha ayting:"));
+    for (const h of lastReply.hints) {
+      const box = mk('div', 'hint-opt');
+      box.append(mk('b', '', h.text), mk('span', '', h.uz));
+      const row = mk('div', 'row');
+      row.append(
+        mk('button', 'hint-btn', '🔊 Eshitish', () => assistSpeak([{ lang, text: h.text, slow: true, rate: 0.75 }], '🔊 Namuna...')),
+        mk('button', 'hint-btn', "🎙️ O'qib beraman", () => {
+          setSpeak('target');
+          stopListening();
+          listen(false);
+        }),
+        mk('button', 'hint-btn', '📤 Yuborish', () => {
+          if (ended || phase === 'thinking') return;
+          stopListening();
+          stopSpeaking();
+          sendUser(h.text);
+        })
+      );
+      box.appendChild(row);
+      hintBox.appendChild(box);
+    }
+    const row = mk('div', 'row');
+    row.append(
+      mk('button', 'hint-btn', "🇺🇿 O'zbekcha aytaman", () => {
+        setSpeak('uz');
+        hideHints();
+        stopListening();
+        listen(false);
+      }),
+      mk('button', 'hint-btn', '✕ Yopish', hideHints)
+    );
+    hintBox.appendChild(row);
+    hintBox.hidden = false;
+  }
+
+  tutorText.addEventListener('click', (e) => {
+    const w = e.target.closest('.w');
+    if (w) showWord(w);
+  });
+  $('wordPopSay').addEventListener('click', () => {
+    const text = $('wordPopWord').textContent;
+    if (text) assistSpeak([{ lang: wordPop.dataset.lang || lang, text, slow: true, rate: 0.7 }], "🔊 So'z...");
+  });
+  $('slowBtn').addEventListener('click', replaySlow);
+  $('hintBtn').addEventListener('click', showHints);
 
   // Bo'laklarni navbat bilan o'qiydi. To'xtatilsa false qaytaradi.
   async function speakSegments(segments, onSegment) {
@@ -499,6 +674,7 @@
     if (data.lessonToken) lessonToken = data.lessonToken;
     history.push({ role: 'assistant', content: JSON.stringify({ mood: data.mood, segments: data.segments }) });
     Face.set(face, data.mood);
+    renderTutor({ segments: data.segments, gloss: data.gloss || [], hints: data.hints || [], goal: Boolean(data.goal_reached && lessonOpts.scenario) });
     const finished = await speakReply(data.segments);
     if (!finished || ended) return;
     // Rolli vaziyatda maqsadga erishildi — darsni g'alaba bilan yakunlaymiz.
@@ -512,6 +688,8 @@
   }
 
   function sendUser(text) {
+    hideHints();
+    closePop();
     userTurns++;
     history.push({ role: 'user', content: text });
     setSubtitle(text, null, true);
@@ -570,6 +748,7 @@
           : `${t.name} · ${MODE_LABELS[settings.mode]} · ${topic ? topic.textContent : ''}`;
     typeForm.hidden = true;
     setSubtitle('');
+    renderTutor(null);
     Face.set(face, 'calm');
     show('lesson');
 
@@ -781,6 +960,8 @@
     showSubs = !showSubs;
     subsBtn.setAttribute('aria-pressed', String(showSubs));
     subtitle.style.visibility = showSubs ? 'visible' : 'hidden';
+    $('tutorLine').hidden = !lastReply || !showSubs;
+    if (!showSubs) closePop();
   });
 
   // ---------- Rang (yorug' / qorong'i) ----------

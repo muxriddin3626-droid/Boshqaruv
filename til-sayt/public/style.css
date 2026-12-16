@@ -260,6 +260,27 @@ h1 {
 
 .subtitle.you { color: var(--muted); font-style: italic; }
 
+/* Ustoz gapi: so'z ustiga bosilsa tarjima, sekin takrorlash, javob yordamchisi. */
+.tutor-line { margin: 12px 0 0; max-width: 560px; width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); text-align: left; }
+.tutor-text { margin: 0; font-size: 18px; line-height: 1.6; }
+.tutor-text .seg { transition: opacity .2s; }
+.tutor-text.speaking .seg:not(.now) { opacity: .45; }
+.tutor-text .seg.uz { color: var(--muted); font-size: 15px; }
+.tutor-text .w { cursor: pointer; border-radius: 4px; padding: 0 1px; border-bottom: 1px dashed color-mix(in srgb, var(--text) 35%, transparent); }
+.tutor-text .w:hover, .tutor-text .w.on { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.tutor-tip { margin: 4px 0 0; font-size: 11px; color: var(--muted); }
+.word-pop { margin: 8px 0 0; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; background: var(--text); color: var(--bg, #fff); font-size: 15px; max-width: 560px; }
+.word-pop .link-btn { background: none; border: 0; font-size: 18px; cursor: pointer; padding: 0 4px; }
+.hint-box { margin: 10px 0 0; max-width: 560px; width: 100%; display: grid; gap: 8px; text-align: left; }
+.hint-opt { padding: 10px 12px; border: 1px solid var(--accent); border-radius: 14px; background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.hint-opt b { display: block; font-size: 17px; }
+.hint-opt span { display: block; font-size: 13px; color: var(--muted); margin: 2px 0 8px; }
+.hint-opt .row, .hint-box .row { display: flex; gap: 6px; flex-wrap: wrap; }
+.hint-box .hint-head { font-size: 13px; color: var(--muted); }
+.assist-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.assist-btn, .hint-btn { padding: 7px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font-size: 14px; cursor: pointer; }
+.assist-btn:disabled { opacity: .5; cursor: default; }
+
 .controls { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 
 .speak-lang {
@@ -1201,6 +1222,8 @@ h1 {
 .prof-item.special { position: relative; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
 .prof-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: var(--accent-text); }
 .prof-desc { text-align: center; font-size: 12px; line-height: 1.3; }
+.theme-bar { width: 100%; margin-top: 10px; }
+#profCard .badge-bar { width: 100%; margin-top: 6px; }
 
 .theme-list, .role-list { width: 100%; max-width: 560px; display: grid; gap: 10px; text-align: left; }
 .theme { padding: 14px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
