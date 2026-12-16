@@ -23,6 +23,8 @@ const {
   LEVELS,
   MOODS,
   REPLY_SCHEMA,
+  WORD_SCHEMA,
+  wordPrompt,
   REPORT_PROMPT,
   REPORT_SCHEMA,
   COURSE,
@@ -90,7 +92,7 @@ const MAX_BODY_BYTES = 400 * 1024;
 const STARTER = { role: 'user', content: 'Salom! Darsni boshlaymiz.' };
 
 // Bitta IP manzildan daqiqasiga cheklangan miqdorda so'rov qabul qilinadi.
-const LIMITS = { chat: 20, tts: 90 };
+const LIMITS = { chat: 20, tts: 90, word: 30 };
 const hits = new Map();
 
 function rateLimited(kind, ip) {
@@ -362,8 +364,57 @@ async function handleChat(req, res) {
       mood: MOODS.includes(reply.mood) ? reply.mood : 'calm',
       segments,
       goal_reached: reply.goal_reached === true,
+      gloss: pairs(reply.gloss, 'w', 'uz', 30, 60),
+      hints: pairs(reply.hints, 'text', 'uz', 2, 300),
       lessonToken,
     });
+  } catch (err) {
+    sendClaudeError(res, err);
+  }
+}
+
+// [{a, b}] ro'yxatini tozalaydi: faqat matnli, qisqa va sanoqli elementlar.
+function pairs(list, a, b, n, max) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .filter((x) => x && typeof x[a] === 'string' && typeof x[b] === 'string' && x[a].trim() && x[b].trim())
+    .slice(0, n)
+    .map((x) => ({ [a]: x[a].trim().slice(0, max), [b]: x[b].trim().slice(0, max) }));
+}
+
+// Subtitrdagi so'z tarjimasi: ustoz gloss'ida yo'q so'zlar uchun. Natija xotirada saqlanadi.
+const wordCache = new Map();
+async function handleWord(req, res) {
+  if (rateLimited('word', clientIp(req))) {
+    sendJson(res, 429, { error: "So'rovlar juda ko'p. Birozdan keyin urinib ko'ring." });
+    return;
+  }
+  const body = await readJson(req, res);
+  if (!body) return;
+  const lang = body.lang;
+  const word = typeof body.word === 'string' ? body.word.trim().slice(0, 40) : '';
+  const context = typeof body.context === 'string' ? body.context.trim().slice(0, 300) : '';
+  if (!Object.hasOwn(LANGUAGES, lang) || !word) {
+    sendJson(res, 400, { error: "Noto'g'ri so'rov." });
+    return;
+  }
+  const key = `${lang}|${word.toLowerCase()}|${context.toLowerCase()}`;
+  if (wordCache.has(key)) {
+    sendJson(res, 200, { uz: wordCache.get(key) });
+    return;
+  }
+  try {
+    const out = await askJson({
+      system: wordPrompt(lang),
+      messages: [{ role: 'user', content: `So'z: ${word}\nGap: ${context || word}` }],
+      schema: WORD_SCHEMA,
+      tier: 'cheap',
+    });
+    const uz = out && typeof out.uz === 'string' ? out.uz.trim().slice(0, 80) : '';
+    if (!uz) throw new Error("Tarjima topilmadi");
+    if (wordCache.size > 5000) wordCache.delete(wordCache.keys().next().value);
+    wordCache.set(key, uz);
+    sendJson(res, 200, { uz });
   } catch (err) {
     sendClaudeError(res, err);
   }
@@ -1248,11 +1299,13 @@ const ROUTES = {
   '/api/prep/write-task': handleWriteTask,
   '/api/prep/write-grade': handleWriteGrade,
   '/api/tts': handleTts,
+  '/api/word': handleWord,
 };
 
 // AI ishlatadigan yo'llar: xarajat shu bo'lim va foydalanuvchiga yoziladi.
 const AI_KINDS = {
   '/api/chat': 'lesson',
+  '/api/word': 'word',
   '/api/report': 'report',
   '/api/game': 'practice',
   '/api/vocab': 'vocab',

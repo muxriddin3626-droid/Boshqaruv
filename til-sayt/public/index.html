@@ -417,10 +417,24 @@
         <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z" fill="currentColor"/></svg>
         <span id="statusText">Tayyorlanmoqda...</span>
       </div>
+      <div class="tutor-line" id="tutorLine" hidden>
+        <p class="tutor-text" id="tutorText"></p>
+        <p class="tutor-tip">So'z ustiga bosing — tarjimasi chiqadi</p>
+      </div>
+      <div class="word-pop" id="wordPop" role="dialog" hidden>
+        <b id="wordPopWord"></b>
+        <span id="wordPopUz"></span>
+        <button type="button" class="link-btn" id="wordPopSay" aria-label="So'zni eshitish">🔊</button>
+      </div>
+      <div class="hint-box" id="hintBox" hidden></div>
       <p class="subtitle" id="subtitle" aria-live="polite"></p>
     </div>
 
     <div class="controls">
+      <div class="assist-row" id="assistRow" hidden>
+        <button type="button" class="assist-btn" id="slowBtn">🐢 Sekinroq ayt</button>
+        <button type="button" class="assist-btn" id="hintBtn">💡 Qanday javob beray?</button>
+      </div>
       <div class="speak-lang" role="group" aria-label="Qaysi tilda gapirasiz">
         <button type="button" class="pill active" data-speak="target" id="speakTarget">Ruscha</button>
         <button type="button" class="pill" data-speak="uz">O'zbekcha</button>
