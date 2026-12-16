@@ -90,6 +90,7 @@ function topicLines(lang, settings, levels) {
   if (found) {
     return [
       `Kasbiy kurs: ${found.prof.title}. Mavzu: "${found.theme.title}" — ${found.theme.topic}. O'quvchi chet elda shu kasbda ishlaydi yoki ishlamoqchi: ish joyida kerak bo'ladigan amaliy so'z va iboralarni o'rgat.`,
+      found.prof.context ? `Ish muhiti: ${found.theme.context || found.prof.context}. Shu muhitda aynan ishlatiladigan atama va iboralarni o'rgat.` : '',
       `Daraja: ${levels[settings.level]}`,
     ];
   }
