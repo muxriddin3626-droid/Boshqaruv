@@ -249,6 +249,11 @@ va darajaga mos. Xato qilingan so'zlar takrorlash daftariga tushadi.
 Ustoz yuzchasi javobga qarab xursand bo'ladi, hayron qoladi yoki (qattiqqo'l
 rejimda) jahl qiladi; ball, yulduzlar va har o'yindagi eng yaxshi natija saqlanadi.
 
+O'yin tugagach, 5 soniyadan keyin **keyingi turdagi yangi o'yin o'zi boshlanadi**
+(Test → Eshitib top → Gap tuzish → So'z juftlash → Talaffuz → ...; kasbiy kursda —
+So'zlar ↔ Test). «To'xtatish» bilan to'xtatiladi, natija oynasidagi belgi bilan o'chiriladi.
+Imtihon va kurs bosqichlarida o'yinlar avtomatik almashmaydi.
+
 O'qituvchining qoidalari va o'yin topshiriqlari `src/prompt.js` faylida turadi.
 
 ## Tuzilishi

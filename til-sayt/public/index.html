@@ -520,10 +520,16 @@
     <div class="stars" id="resultStars"></div>
     <h1 id="resultTitle"></h1>
     <p class="lead" id="resultText"></p>
+    <div class="auto-next" id="autoNext" hidden>
+      <span id="autoNextText"></span>
+      <button type="button" class="link-btn" id="autoNextStop">To'xtatish</button>
+    </div>
     <div class="end-actions">
-      <button type="button" class="primary" id="replayBtn">Yana o'ynash</button>
+      <button type="button" class="primary" id="nextGameBtn" hidden>▶ Keyingi o'yin</button>
+      <button type="button" class="secondary" id="replayBtn">Yana o'ynash</button>
       <button type="button" class="secondary" id="resultMenuBtn">Menyu</button>
     </div>
+    <label class="auto-toggle" id="autoToggle" hidden><input type="checkbox" id="autoNextOn"> 🔁 O'yinlar avtomatik almashsin</label>
   </main>
 
   <!-- 7. Kurs xaritasi -->
