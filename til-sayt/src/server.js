@@ -68,7 +68,19 @@ const FREE_MODEL = process.env.CLAUDE_FREE_MODEL || 'claude-sonnet-5-5';
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 
-// Azure ovozlari (ixtiyoriy). Kalit bo'lmasa, brauzer o'z ovozida o'qiydi.
+// Serverdagi tabiiy ovoz (ixtiyoriy): OpenAI (ChatGPT ovozlari) yoki Azure. Ikkalasi ham bo'lmasa — brauzer ovozi.
+const OPENAI_KEY = process.env.OPENAI_API_KEY;
+const OPENAI_BASE = (process.env.OPENAI_BASE_URL || 'https://api.openai.com').replace(/\/+$/, '');
+const OPENAI_TTS_MODEL = process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts';
+// Har ustozning bitta ovozi — u barcha tillarda (o'zbekcha izohlarda ham) shu ovozda gapiradi.
+const OPENAI_VOICES = { ru: 'coral', de: 'ash', ko: 'nova', en: 'sage' };
+const OPENAI_STYLE = {
+  ru: 'a warm, friendly female Russian teacher from Moscow',
+  de: 'a calm, friendly male German teacher from Berlin',
+  ko: 'a cheerful, friendly female Korean teacher from Seoul',
+  en: 'a warm, friendly female English teacher from London (British accent)',
+};
+const SPEECH_LANG = { ru: 'Russian', de: 'German', ko: 'Korean', en: 'English', uz: 'Uzbek (Latin script, natural Uzbek pronunciation)' };
 const AZURE_KEY = process.env.AZURE_SPEECH_KEY;
 const AZURE_REGION = process.env.AZURE_SPEECH_REGION;
 // Har bir ustozning ovozi: o'z tili, o'zbekcha tushuntirish va boshqa til uchun.
@@ -1229,8 +1241,78 @@ function escapeXml(s) {
 }
 
 // Matnni Azure'ning tabiiy ovozida o'qib, mp3 qaytaradi.
+// Bir xil gap (masalan «Sekinroq ayt») qayta so'ralsa — xotiradan beramiz.
+const ttsCache = new Map();
+let ttsCacheBytes = 0;
+function ttsCachePut(key, audio) {
+  if (audio.length > 400_000) return;
+  ttsCache.set(key, audio);
+  ttsCacheBytes += audio.length;
+  while (ttsCacheBytes > 30_000_000 && ttsCache.size) {
+    const [k, v] = ttsCache.entries().next().value;
+    ttsCache.delete(k);
+    ttsCacheBytes -= v.length;
+  }
+}
+
+// Ovoz pullik: bitta IP manzil kuniga ko'pi bilan shuncha belgi o'qitadi (≈ 15-20 dars).
+const TTS_DAY_CHARS = 80_000;
+const ttsDay = new Map();
+function ttsOverDaily(ip, chars) {
+  const day = new Date().toISOString().slice(0, 10);
+  const row = ttsDay.get(ip);
+  const used = row && row.day === day ? row.used : 0;
+  if (used + chars > TTS_DAY_CHARS) return true;
+  ttsDay.set(ip, { day, used: used + chars });
+  if (ttsDay.size > 20000) for (const [k, v] of ttsDay) if (v.day !== day) ttsDay.delete(k);
+  return false;
+}
+
+async function openaiSpeech(tutor, lang, text, slow) {
+  const pace = slow
+    ? 'Speak SLOWLY and very clearly, word by word, with short pauses between phrases — the listener is a beginner.'
+    : lang === 'uz'
+      ? 'Speak at a normal, natural pace.'
+      : 'Speak clearly and a little slower than normal, for a language learner.';
+  const r = await fetch(`${OPENAI_BASE}/v1/audio/speech`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${OPENAI_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: OPENAI_TTS_MODEL,
+      voice: OPENAI_VOICES[tutor],
+      input: text,
+      instructions: `You are ${OPENAI_STYLE[tutor]}. This text is in ${SPEECH_LANG[lang]}: read it with native ${lang === 'uz' ? 'Uzbek' : SPEECH_LANG[lang]} pronunciation. Sound like a real, kind person, natural and lively, not robotic. ${pace}`,
+      response_format: 'mp3',
+    }),
+  });
+  if (!r.ok) throw new Error(`OpenAI ${r.status}: ${(await r.text().catch(() => '')).slice(0, 300)}`);
+  return Buffer.from(await r.arrayBuffer());
+}
+
+async function azureSpeech(tutor, lang, text, slow) {
+  // O'quvchi uchun o'rganilayotgan tilni biroz sekinroq o'qiymiz; 🐢 tugmasi — ancha sekin.
+  const rate = slow ? '-35%' : lang === 'uz' ? '0%' : '-8%';
+  const ssml =
+    `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${VOICE_LOCALES[lang]}">` +
+    `<voice name="${VOICES[tutor][lang]}"><prosody rate="${rate}">${escapeXml(text)}</prosody></voice></speak>`;
+  const r = await fetch(`https://${AZURE_REGION}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+    method: 'POST',
+    headers: {
+      'Ocp-Apim-Subscription-Key': AZURE_KEY,
+      'Content-Type': 'application/ssml+xml',
+      'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3',
+      'User-Agent': 'til-sayt',
+    },
+    body: ssml,
+  });
+  if (!r.ok) throw new Error(`Azure ${r.status}: ${(await r.text().catch(() => '')).slice(0, 300)}`);
+  return Buffer.from(await r.arrayBuffer());
+}
+
+const voiceOn = () => Boolean(OPENAI_KEY || (AZURE_KEY && AZURE_REGION));
+
 async function handleTts(req, res) {
-  if (!AZURE_KEY || !AZURE_REGION) {
+  if (!voiceOn()) {
     sendJson(res, 501, { error: 'Ovoz xizmati sozlanmagan.' });
     return;
   }
@@ -1248,36 +1330,25 @@ async function handleTts(req, res) {
     return;
   }
 
-  // O'quvchi uchun o'rganilayotgan tilni biroz sekinroq o'qiymiz.
-  // «Tinglab takrorlash»dagi 🐢 tugmasi — ancha sekin.
-  const rate = body.slow === true ? '-35%' : lang === 'uz' ? '0%' : '-8%';
-  const ssml =
-    `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${VOICE_LOCALES[lang]}">` +
-    `<voice name="${VOICES[tutor][lang]}"><prosody rate="${rate}">${escapeXml(text)}</prosody></voice></speak>`;
-
-  try {
-    const azure = await fetch(`https://${AZURE_REGION}.tts.speech.microsoft.com/cognitiveservices/v1`, {
-      method: 'POST',
-      headers: {
-        'Ocp-Apim-Subscription-Key': AZURE_KEY,
-        'Content-Type': 'application/ssml+xml',
-        'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3',
-        'User-Agent': 'til-sayt',
-      },
-      body: ssml,
-    });
-    if (!azure.ok) {
-      console.error('Azure ovoz xatoligi:', azure.status, await azure.text().catch(() => ''));
+  const slow = body.slow === true;
+  const key = `${tutor}|${lang}|${slow ? 1 : 0}|${text}`;
+  let audio = ttsCache.get(key);
+  if (!audio) {
+    if (ttsOverDaily(clientIp(req), text.length)) {
+      sendJson(res, 429, { error: 'Bugungi ovoz limiti tugadi.' });
+      return;
+    }
+    try {
+      audio = OPENAI_KEY ? await openaiSpeech(tutor, lang, text, slow) : await azureSpeech(tutor, lang, text, slow);
+      ttsCachePut(key, audio);
+    } catch (err) {
+      console.error('Ovoz xatoligi:', err.message || err);
       sendJson(res, 502, { error: 'Ovoz xizmati javob bermadi.' });
       return;
     }
-    const audio = Buffer.from(await azure.arrayBuffer());
-    res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Content-Length': audio.length });
-    res.end(audio);
-  } catch (err) {
-    console.error('Azure ovoz xatoligi:', err);
-    sendJson(res, 502, { error: 'Ovoz xizmati javob bermadi.' });
   }
+  res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Content-Length': audio.length, 'Cache-Control': 'no-store' });
+  res.end(audio);
 }
 
 const GET_ROUTES = {
@@ -1362,7 +1433,7 @@ const server = http.createServer((req, res) => {
     return;
   }
   if (url === '/api/config' && req.method === 'GET') {
-    sendJson(res, 200, { voice: Boolean(AZURE_KEY && AZURE_REGION), ...account.config() });
+    sendJson(res, 200, { voice: voiceOn(), ...account.config() });
     return;
   }
   // Admin panel sahifasi (qidiruv tizimlariga ko'rsatilmaydi).
@@ -1398,9 +1469,9 @@ account.ready.then(() => server.listen(PORT, () => {
   fresh.startSchedule();
   if (!auth.enabled) console.log("Telegram orqali kirish sozlanmagan — natijalar faqat brauzerda saqlanadi.");
   else if (auth.secretIsRandom) console.log('Diqqat: SESSION_SECRET berilmagan — server qayta ishga tushsa, hamma qaytadan kirishi kerak.');
-  if (!AZURE_KEY || !AZURE_REGION) {
-    console.log("Azure ovozi sozlanmagan — brauzer o'z ovozida o'qiydi.");
-  }
+  if (OPENAI_KEY) console.log(`Ovoz: OpenAI (${OPENAI_TTS_MODEL}).`);
+  else if (AZURE_KEY && AZURE_REGION) console.log('Ovoz: Azure.');
+  else console.log("Server ovozi sozlanmagan (OPENAI_API_KEY yoki AZURE_SPEECH_KEY) — brauzer o'z ovozida o'qiydi.");
 })).catch((err) => {
   console.error("Bazaga ulanib bo'lmadi:", err);
   process.exit(1);

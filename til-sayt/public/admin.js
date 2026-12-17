@@ -391,7 +391,7 @@
     const prem = el('div', 'user-premium');
     prem.appendChild(el('h3', '', '⭐ Obuna'));
     prem.appendChild(el('p', '', premium ? `Faol: ${planName(u.plan)} · ${fmtDate(u.premiumUntil)} gacha` : "Obuna yo'q"));
-    let chosen = premium ? u.plan : 'standard';
+    let chosen = premium && window.PLANS.PLANS.some((p) => p.id === u.plan) ? u.plan : window.PLANS.DEFAULT_PLAN;
     const plansRow = el('div', 'chips');
     for (const pl of window.PLANS.PLANS) {
       const c = button(`chip${pl.id === chosen ? ' selected' : ''}`, `${pl.name} · ${pl.minutes} daq`, () => {
@@ -612,7 +612,7 @@
   let costRate = 12800;
   const money = (usd) => `$${usd < 10 ? usd.toFixed(2) : Math.round(usd).toLocaleString('ru-RU')}`;
   const som = (usd) => `${Math.round((usd * costRate) / 1000).toLocaleString('ru-RU').replace(/,/g, ' ')} ming so'm`;
-  const PLAN_NAMES = { mini: 'Mini', light: 'Light', standard: 'Standard', pro: 'Pro' };
+  const PLAN_NAMES = { premium: 'Premium', mini: 'Mini', light: 'Light', standard: 'Standard', pro: 'Pro' };
 
   async function loadCosts() {
     let r;
