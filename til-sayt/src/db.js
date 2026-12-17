@@ -227,7 +227,8 @@ async function addPremiumDays(userId, days, plan) {
   const until = from + days * DAY;
   await client.execute({
     sql: 'UPDATE users SET premium_until = ?, plan = ? WHERE id = ?',
-    args: [until, plan || user.plan || 'standard', userId],
+    // Tarif berilmasa: amaldagi pullik obuna tarifi saqlanadi, aks holda (sinov, muddati o'tgan) — Premium.
+    args: [until, plan || (user.premiumUntil > Date.now() && user.trialUntil < user.premiumUntil ? user.plan : 'premium'), userId],
   });
   return until;
 }
@@ -236,7 +237,7 @@ async function addPremiumDays(userId, days, plan) {
 async function startTrial(userId, days) {
   const until = Date.now() + days * DAY;
   await client.execute({
-    sql: "UPDATE users SET premium_until = ?, trial_until = ?, plan = 'standard' WHERE id = ? AND trial_until = 0 AND premium_until < ?",
+    sql: "UPDATE users SET premium_until = ?, trial_until = ?, plan = 'premium' WHERE id = ? AND trial_until = 0 AND premium_until < ?",
     args: [until, until, userId, Date.now()],
   });
   return until;

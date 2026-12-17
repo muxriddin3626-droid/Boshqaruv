@@ -272,7 +272,17 @@ O'qituvchining qoidalari va o'yin topshiriqlari `src/prompt.js` faylida turadi.
 Ovozni tanish brauzerning o'zida ishlaydi (Web Speech API). Eng yaxshi natija —
 Chrome (Android va kompyuter).
 
-## Tabiiy ovoz (Azure, ixtiyoriy)
+## Tabiiy ovoz (OpenAI yoki Azure, ixtiyoriy)
+
+**OpenAI (ChatGPT ovozlari) — tavsiya etiladi.** https://platform.openai.com → API keys'dan
+kalit oling (hisobga pul qo'shish kerak) va Render → Environment'ga `OPENAI_API_KEY` deb
+qo'shing. Model — `gpt-4o-mini-tts` (≈ $0.015 / daqiqa ovoz). Har ustozning bitta ovozi bor
+(Anna — coral, Hans — ash, Minji — nova, Emma — sage) va u barcha tillarda, o'zbekcha izohlarda
+ham shu ovozda gapiradi. Bir xil gap qayta so'ralsa, xotiradan beriladi; bitta IP manzil kuniga
+ko'pi bilan 80 000 belgi o'qitadi (limitdan keyin — brauzer ovozi). `OPENAI_API_KEY` bo'lsa,
+Azure ishlatilmaydi.
+
+### Azure
 
 Sukut bo'yicha ustoz telefonning o'z ovozida gapiradi — u robotga o'xshaydi, ko'p
 qurilmalarda esa o'zbekcha ovoz yo'q. Odamnikiga o'xshash ovoz uchun Microsoft
@@ -390,10 +400,10 @@ foydalanuvchilar bo'yicha (kirmaganlarning ma'lumoti faqat ularning telefonida).
 
 | Tarif | Kunlik ovozli dars | 1 oy | 3 oy | 1 yil |
 |---|---|---|---|---|
-| Mini · Boshlang'ich (ustoz o'rta modelda) | 10 daqiqa | 70 000 | 189 000 | 630 000 |
-| Light · Oddiy | 10 daqiqa | 150 000 | 405 000 | 1 350 000 |
-| **Standard · Asosiy** (eng ko'p tanlanadi) | 20 daqiqa | 200 000 | 540 000 | 1 800 000 |
-| Pro · VIP | 50 daqiqa | 400 000 | 1 080 000 | 3 600 000 |
+| **Premium · To'liq** | 10 daqiqa | 149 000 | 402 000 | 1 341 000 |
+
+Sotuvda bitta tarif. Eski tariflar (Mini, Light, Standard, Pro) sotilmaydi, lekin ularni
+avval olganlar muddati tugaguncha o'z daqiqalarida qoladi (`public/plans.js` → `LEGACY`).
 
 Narxlar (so'm) — standart; admin panel → Sozlamalar → «Tarif narxlari»da o'zgartiriladi
 (3 oy ≈ −10%, 1 yil ≈ −25%). Barcha tariflarda o'yinlar, lug'at, hikoyalar va imtihon
@@ -498,7 +508,8 @@ bermang. Soxta chekni AI har doim taniy olmaydi — «Avto-tasdiqlangan» to'lov
 
 1. https://render.com da "New +" → "Blueprint" ni tanlang va shu repo'ni ulang
    (repo ildizidagi `render.yaml` avtomatik topiladi; bepul tarif).
-2. `ANTHROPIC_API_KEY` (va xohlasangiz `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`) qiymatlarini kiriting.
+2. `ANTHROPIC_API_KEY` ni kiriting. Odamdek ovoz uchun Render → Environment'ga `OPENAI_API_KEY`
+   qo'shing (yoki Azure: `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`).
 3. Deploy tugagach, Render bergan manzil (masalan `https://til-sayt.onrender.com`)
    orqali sayt hamma uchun ochiladi.
 

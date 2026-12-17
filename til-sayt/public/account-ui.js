@@ -466,7 +466,7 @@ window.AccountUI = (() => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = `pill${per.months === period ? ' active' : ''}`;
-      const save = Math.round((1 - priceOf('standard', per.months) / (priceOf('standard', 1) * per.months || 1)) * 100);
+      const save = Math.round((1 - priceOf(plans[0].id, per.months) / (priceOf(plans[0].id, 1) * per.months || 1)) * 100);
       b.textContent = per.label + (per.months > 1 && save > 0 ? ` · −${save}%` : '');
       b.addEventListener('click', () => {
         period = per.months;
@@ -482,7 +482,7 @@ window.AccountUI = (() => {
       const current = me.premium && me.plan && me.plan.id === plan.id;
       const card = document.createElement('div');
       card.className = `tariff-card${plan.popular ? ' popular' : ''}${current ? ' current' : ''}`;
-      if (plan.popular) {
+      if (plan.popular && plans.length > 1) {
         const tag = document.createElement('span');
         tag.className = 'plan-tag';
         tag.textContent = '🔥 Eng ko\'p tanlanadi';
