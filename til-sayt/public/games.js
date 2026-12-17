@@ -569,6 +569,57 @@ window.Games = (() => {
   let resultBack = null;
   let replay = null;
 
+  // ---------- O'yinlar avtomatik almashishi ----------
+  // O'yin tugagach, bir necha soniyadan keyin keyingi turdagi yangi o'yin o'zi boshlanadi.
+  const AUTO_KEY = 'tu-autonext';
+  const AUTO_SECONDS = 5;
+  let autoTimer = null;
+  let nextGame = null;
+
+  const autoOn = () => App.loadStored(AUTO_KEY) !== false;
+
+  // Keyingi o'yin turi. Imtihon va kurs bosqichlarida — avtomatik almashmaydi (ularning o'z tartibi bor).
+  function nextOf(cur, c) {
+    if (c.exam || c.unit) return null;
+    const order = c.prof ? ['match', 'quiz'] : ['quiz', 'listen', 'order', 'match', 'speak'].filter((t) => t !== 'speak' || SR);
+    const i = order.indexOf(cur);
+    return order[(i + 1) % order.length];
+  }
+
+  function stopAuto() {
+    clearInterval(autoTimer);
+    autoTimer = null;
+    $('autoNext').hidden = true;
+  }
+
+  function goNext() {
+    stopAuto();
+    if (nextGame) start(nextGame.type, nextGame.ctx);
+  }
+
+  function offerNext(cur, c) {
+    stopAuto();
+    const t = nextOf(cur, c);
+    nextGame = t ? { type: t, ctx: { ...c } } : null;
+    $('nextGameBtn').hidden = !nextGame;
+    $('autoToggle').hidden = !nextGame;
+    if (!nextGame) return;
+    $('nextGameBtn').textContent = `▶ Keyingi: ${TITLES[t]}`;
+    $('autoNextOn').checked = autoOn();
+    if (!autoOn()) return;
+    let left = AUTO_SECONDS;
+    const label = () => ($('autoNextText').textContent = `${TITLES[t]} — ${left} soniyadan keyin boshlanadi`);
+    label();
+    $('autoNext').hidden = false;
+    autoTimer = setInterval(() => {
+      // Foydalanuvchi natija oynasidan chiqib ketgan bo'lsa — to'xtaymiz.
+      if ($('resultScreen').hidden) return stopAuto();
+      left -= 1;
+      if (left <= 0) goNext();
+      else label();
+    }, 1000);
+  }
+
   function finish() {
     App.stopSpeaking();
     stopRecognition();
@@ -632,6 +683,7 @@ window.Games = (() => {
         ? () => window.Roles.back({ prof })
         : () => App.openMenu();
     showResult({ score, total, title, text, unit: unit || prof });
+    offerNext(type, ctx);
   }
 
   $('gameBackBtn').addEventListener('click', () => {
@@ -643,11 +695,28 @@ window.Games = (() => {
     else if (ctx.prof) window.Roles.back({ prof: ctx.prof });
     else App.openMenu();
   });
-  $('replayBtn').addEventListener('click', () => replay && replay());
-  $('resultMenuBtn').addEventListener('click', () => (resultBack ? resultBack() : App.openMenu()));
+  $('replayBtn').addEventListener('click', () => {
+    stopAuto();
+    if (replay) replay();
+  });
+  $('resultMenuBtn').addEventListener('click', () => {
+    stopAuto();
+    if (resultBack) resultBack();
+    else App.openMenu();
+  });
+  $('nextGameBtn').addEventListener('click', goNext);
+  $('autoNextStop').addEventListener('click', stopAuto);
+  $('autoNextOn').addEventListener('change', (e) => {
+    App.store(AUTO_KEY, e.target.checked);
+    if (!e.target.checked) stopAuto();
+  });
 
   // Hikoya tugagach natija oynasini ko'rsatish uchun.
   function showExternalResult(opts, onReplay, onBack) {
+    stopAuto();
+    nextGame = null;
+    $('nextGameBtn').hidden = true;
+    $('autoToggle').hidden = true;
     replay = onReplay;
     resultBack = onBack;
     showResult(opts);
