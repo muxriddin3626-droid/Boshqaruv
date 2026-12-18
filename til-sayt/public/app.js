@@ -177,6 +177,7 @@
     if (window.Drill) window.Drill.renderCards();
     if (window.Prep) window.Prep.renderCard();
     if (window.Roles) window.Roles.renderCard();
+    if (window.Growth) window.Growth.renderProgress();
     show('menu');
   }
 
@@ -784,6 +785,7 @@
         : "O'yinlar va menyu";
     $('againBtn').textContent = roleplay ? 'Yana urinish' : 'Yana gaplashish';
     show('end');
+    if (window.Growth) window.Growth.endUpsell({ turns: userTurns });
     if (window.AccountUI) window.AccountUI.refresh();
     if (roleplay && goalReached) {
       Learn.bumpStat('roleplayWins');
@@ -869,6 +871,7 @@
 
     $('reportTip').textContent = r.tip || '';
     renderRecap(r);
+    if (window.Growth) window.Growth.endUpsell({ turns: userTurns, words: (r.words || []).length });
     $('reportLoading').hidden = true;
     $('reportBody').hidden = false;
   }

@@ -456,6 +456,23 @@ kichraytiriladi; chekni faqat admin ko'ra oladi. Bir vaqtda 3 tagacha kutilayotg
 Karta raqami yozilmagan bo'lsa — eski usul: «Tanlash» `PREMIUM_CONTACT` Telegram'iga tayyor
 xabar bilan o'tadi, obunani admin foydalanuvchi oynasidan qo'lda yoqadi.
 
+### Sotuvga yordam beradigan qismlar
+
+- **Kunlik narx** — narxlar yonida «≈ kuniga 5 000 so'm» va bosh sahifada repetitor bilan solishtirish
+  (repetitor narxi taxminiy: bir soati ~100 000 so'm, `public/index.html` → `landCompare`).
+- **Shaxsiy reja** — daraja testidan keyin: A2, B1 va kurs oxirigacha taxminiy muddat va sana
+  (har bosqich ≈ 3 kun, `public/study.js` → `personalPlan`).
+- **Eng yaxshi daqiqada taklif** — dars oxirida (kamida 2 marta gapirilgan bo'lsa) va bepul limit
+  tugaganda bugungi yutuq bilan Premium taklifi. Pullik obunachilarga ko'rinmaydi.
+- **Birinchi xarid chegirmasi** — bepul sinovi tugagan va hech qachon to'lamagan o'quvchiga saytga
+  birinchi kirganda bir marta beriladi (standart: −30%, 24 soat). Menyuda va obuna oynasida orqaga
+  sanoq. Narx serverda ham chegirma bilan hisoblanadi. Admin → Sozlamalar → «Birinchi xarid
+  chegirmasi» (`OFFER_PERCENT`, `OFFER_HOURS`; 0% — o'chiq).
+- **Natijalarim** — menyuda so'zlar, yodlanganlar, darslar va streak; rasm qilib ulashish mumkin.
+- **Ishonch** — bosh sahifada jonli hisoblagich (`/api/stats`: bugungi darslar va o'quvchilar soni;
+  10 ta darsdan / 50 ta o'quvchidan kam bo'lsa ko'rinmaydi) va admin kiritadigan **haqiqiy** sharhlar
+  (Admin → Sozlamalar → «O'quvchilar sharhlari», har qatorda `Ism — matn`).
+
 ## Xarajat
 
 Modellar uch pog'onada:

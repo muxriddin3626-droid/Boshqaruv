@@ -213,6 +213,18 @@
         <label>Sinovda kuniga dars (daqiqa) <input type="number" id="setTrialMinutes" min="1" max="120"></label>
       </div>
 
+      <h2>🔥 Birinchi xarid chegirmasi</h2>
+      <div class="field-row">
+        <label>Chegirma, % (0 — o'chiq) <input type="number" id="setOfferPercent" min="0" max="90" step="1"></label>
+        <label>Amal qilish muddati, soat <input type="number" id="setOfferHours" min="1" max="720" step="1"></label>
+      </div>
+      <p class="hint-left">Bepul sinovi tugagan va hali to'lamagan o'quvchi saytga birinchi kirganda bir marta beriladi. Orqaga sanoq soati ko'rinadi, narx serverda ham chegirma bilan hisoblanadi.</p>
+
+      <h2>💬 O'quvchilar sharhlari</h2>
+      <label class="wide">Bosh sahifada ko'rinadi. Har qatorga bittadan: <b>Ism — sharh matni</b>. Faqat haqiqiy sharhlarni yozing. Bo'sh qoldirilsa — bo'lim ko'rinmaydi.
+        <textarea id="setReviews" maxlength="3000" rows="5" placeholder="Dilshod, Seul — 2 oyda EPS-TOPIK imtihonidan o'tdim. Ustoz har kuni xatolarimni tushuntirdi."></textarea>
+      </label>
+
       <h2>Saytdagi e'lon</h2>
       <label class="wide">Menyuning tepasida hamma ko'radi. Bo'sh qoldirilsa — ko'rinmaydi.
         <textarea id="setAnnouncement" maxlength="300" rows="3" placeholder="Masalan: 🎉 Yangi kasbiy kurslar qo'shildi!"></textarea>

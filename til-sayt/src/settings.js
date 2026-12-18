@@ -21,6 +21,11 @@ const DEFAULTS = {
   autoApprove: process.env.PAYMENT_AUTO_APPROVE !== 'off',
   // Pulni qaytarish kafolati: to'lovdan keyin shuncha kun ichida so'rash mumkin (0 — o'chiq).
   guaranteeDays: Number(process.env.GUARANTEE_DAYS || 7),
+  // Sinov tugagach birinchi xarid uchun chegirma: foiz (0 — o'chiq) va necha soat amal qilishi.
+  offerPercent: Number(process.env.OFFER_PERCENT || 30),
+  offerHours: Number(process.env.OFFER_HOURS || 24),
+  // Bosh sahifadagi haqiqiy sharhlar: har qatorda «Ism — matn».
+  reviews: '',
   cheapFreeModel: process.env.FREE_CHEAP_MODEL !== 'off',
   usdRate: Number(process.env.USD_RATE || 12800),
   costAlertUsd: Number(process.env.COST_ALERT_USD || 1),
@@ -55,6 +60,9 @@ const VALIDATE = {
   cardBank: (v) => typeof v === 'string' && v.length <= 80,
   autoApprove: (v) => typeof v === 'boolean',
   guaranteeDays: (v) => Number.isInteger(v) && v >= 0 && v <= 60,
+  offerPercent: (v) => Number.isInteger(v) && v >= 0 && v <= 90,
+  offerHours: (v) => Number.isInteger(v) && v >= 1 && v <= 720,
+  reviews: (v) => typeof v === 'string' && v.length <= 3000,
   cheapFreeModel: (v) => typeof v === 'boolean',
   usdRate: (v) => typeof v === 'number' && v >= 1000 && v <= 100000,
   costAlertUsd: (v) => typeof v === 'number' && v >= 0 && v <= 1000,

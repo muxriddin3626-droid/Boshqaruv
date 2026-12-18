@@ -157,7 +157,9 @@ async function handleCreate(req, res) {
   if ((await db.countPaymentsSince(user.id, Date.now() - DAY)) >= MAX_PER_DAY) {
     return sendJson(res, 429, { error: "Bugun juda ko'p chek yuborildi. Ertaga urinib ko'ring." });
   }
-  const amount = Number(((settings.get().prices || {})[plan.id] || {})[period.months]) || 0;
+  const base = Number(((settings.get().prices || {})[plan.id] || {})[period.months]) || 0;
+  const offer = await require('./account').activeOffer(user);
+  const amount = offer ? PLANS.discount(base, offer.percent) : base;
   const id = await db.createPayment({
     userId: user.id,
     plan: plan.id,

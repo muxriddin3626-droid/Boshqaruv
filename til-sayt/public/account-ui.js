@@ -215,6 +215,7 @@ window.AccountUI = (() => {
     $('planBadge').textContent = me.trial ? `🎁 Sinov · ${daysLeft()} kun` : me.premium ? `⭐ ${me.plan ? me.plan.name : 'PRO'}` : me.limits ? 'Bepul' : '';
     renderLanding();
     renderTalkMeter();
+    renderOffer();
     maybeTrialEnded();
     $('planBadge').classList.toggle('pro', me.premium);
 
@@ -275,6 +276,47 @@ window.AccountUI = (() => {
     return Number(p[months] || 0);
   }
 
+  // Birinchi xarid chegirmasi (server ham xuddi shunday hisoblaydi).
+  const offer = () => (me.offer && me.offer.until > Date.now() ? me.offer : null);
+  const dealPrice = (planId, months) => {
+    const o = offer();
+    return o ? window.PLANS.discount(priceOf(planId, months), o.percent) : priceOf(planId, months);
+  };
+  // Kunlik narx — 100 so'mgacha yaxlitlab.
+  const perDay = (price, days) => Math.round(price / Math.max(1, days) / 100) * 100;
+  const clock = (ms) => {
+    const s = Math.max(0, Math.floor(ms / 1000));
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
+  };
+
+  // Chegirma lentalari (menyu va obuna oynasi) va orqaga sanoq.
+  let offerTimer = null;
+  function renderOffer() {
+    const o = offer();
+    const bars = [$('offerBar'), $('offerBanner')];
+    clearInterval(offerTimer);
+    if (!o) {
+      bars.forEach((b) => (b.hidden = true));
+      return;
+    }
+    const tick = () => {
+      const left = o.until - Date.now();
+      if (left <= 0) {
+        me.offer = null;
+        renderOffer();
+        renderPlans();
+        return;
+      }
+      for (const b of bars) {
+        b.hidden = false;
+        b.textContent = `🔥 Faqat siz uchun: birinchi obunaga −${o.percent}% · ⏳ ${clock(left)} qoldi`;
+      }
+    };
+    tick();
+    offerTimer = setInterval(tick, 1000);
+  }
+
   // Sotib olish: sayt egasining Telegram'iga tayyor xabar bilan.
   function buy(plan, per) {
     // Obuna akkauntga yoqiladi — shuning uchun avval kirish kerak.
@@ -283,7 +325,7 @@ window.AccountUI = (() => {
       $('loginPanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-    const price = priceOf(plan.id, per.months);
+    const price = dealPrice(plan.id, per.months);
     if (config.payCard) return openPay(plan, per, price);
     const text = `Salom! Til Ustoz: ${plan.name} tarifi (kuniga ${plan.minutes} daqiqa), ${per.label} — ${window.PLANS.fmt(price)}. Akkaunt: ${me.user.name} (ID: ${me.user.id})`;
     const c = String(config.premiumContact || '').trim();
@@ -478,7 +520,8 @@ window.AccountUI = (() => {
     const box = $('planCards');
     box.textContent = '';
     for (const plan of plans) {
-      const price = priceOf(plan.id, per.months);
+      const full = priceOf(plan.id, per.months);
+      const price = dealPrice(plan.id, per.months);
       const current = me.premium && me.plan && me.plan.id === plan.id;
       const card = document.createElement('div');
       card.className = `tariff-card${plan.popular ? ' popular' : ''}${current ? ' current' : ''}`;
@@ -497,11 +540,21 @@ window.AccountUI = (() => {
       head.append(name, mins);
       const cost = document.createElement('div');
       cost.className = 'plan-price';
-      cost.textContent = P.fmt(price);
+      if (price < full) {
+        const old = document.createElement('s');
+        old.className = 'plan-old';
+        old.textContent = P.fmt(full);
+        cost.appendChild(old);
+      }
+      cost.appendChild(document.createTextNode(P.fmt(price)));
       const sub = document.createElement('span');
       sub.className = 'plan-sub';
       sub.textContent = per.months > 1 ? `${per.label} uchun · oyiga ${P.fmt(price / per.months)}` : 'oyiga';
       cost.appendChild(sub);
+      const day = document.createElement('span');
+      day.className = 'plan-day';
+      day.textContent = `≈ kuniga ${P.fmt(perDay(price, per.days))} — bir choy puli ☕`;
+      cost.appendChild(day);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = plan.popular ? 'primary' : 'secondary';
@@ -538,9 +591,16 @@ window.AccountUI = (() => {
       price.textContent = window.PLANS.fmt(priceOf(plan.id, 1));
       const per = document.createElement('span');
       per.textContent = 'oyiga';
-      card.append(name, mins, price, per);
+      const day = document.createElement('em');
+      day.className = 'land-day';
+      day.textContent = `≈ kuniga ${window.PLANS.fmt(perDay(priceOf(plan.id, 1), 30))}`;
+      card.append(name, mins, price, per, day);
       box.appendChild(card);
     }
+    // Repetitor bilan solishtirish (taxminiy bozor narxi).
+    const first = (config.plans || window.PLANS.PLANS)[0];
+    $('landCompare').hidden = false;
+    $('landCompareOurs').textContent = window.PLANS.fmt(priceOf(first.id, 1));
   }
 
   // Menyuda: bugun ustoz bilan qancha gaplashilgani (obuna va sinovda — daqiqa, bepul rejada — darslar soni).
@@ -580,6 +640,11 @@ window.AccountUI = (() => {
       return;
     }
     const d = $('trialDialog');
+    const o = offer();
+    if (o) {
+      $('trialText').textContent = `Sizga yoqdimi? Faqat ${Math.round((o.until - Date.now()) / 3600000)} soat ichida birinchi obunaga −${o.percent}% chegirma: kuniga atigi ${window.PLANS.fmt(perDay(dealPrice(window.PLANS.PLANS[0].id, 1), 30))}. So'zlaringiz, streak va natijalaringiz saqlanib qoladi.`;
+      $('trialPlans').textContent = `🔥 −${o.percent}% bilan olish`;
+    }
     window.Face.set($('trialFace'), 'thinking');
     if (d.showModal && !d.open) d.showModal();
   }
@@ -648,13 +713,23 @@ window.AccountUI = (() => {
   function onLimit(json) {
     refresh();
     const d = $('limitDialog');
+    // Limit — odam eng qiziqqan payt: bugungi yutuqni eslatib, davom etish yo'lini ko'rsatamiz.
+    const day = window.Learn.daily();
+    const o = offer();
+    const plan = (config.plans || window.PLANS.PLANS)[0];
+    const gain = day.today > 0 ? `Bugun ${day.today} XP yig'dingiz${day.streak ? `, ${day.streak} kun ketma-ket` : ''} — zo'r ketyapsiz! ` : '';
     $('limitText').textContent =
       json && json.voice
-        ? json.error
-        : "Kattaroq tarif bilan har kuni ko'proq dars qiling yoki ertaga davom eting. Takrorlash kartochkalari va daftar bepul va cheksiz!";
+        ? `${gain}${json.error}`
+        : `${gain}Premium bilan har kuni ${plan.minutes} daqiqa ustoz bilan gaplashasiz — kuniga ${window.PLANS.fmt(perDay(dealPrice(plan.id, 1), 30))}${o ? ` (−${o.percent}%, ⏳ ${clock(o.until - Date.now())})` : ''}. Takrorlash kartochkalari va daftar esa bepul va cheksiz!`;
     window.Face.set($('limitFace'), 'surprised');
     if (d.showModal && !d.open) d.showModal();
   }
+
+  $('offerBar').addEventListener('click', () => {
+    open();
+    setTimeout(() => $('premiumPanel').scrollIntoView({ behavior: 'smooth' }), 200);
+  });
 
   $('limitPremium').addEventListener('click', () => {
     $('limitDialog').close();
@@ -738,5 +813,5 @@ window.AccountUI = (() => {
     if (me.user) window.Store.setLoggedIn(true);
   });
 
-  return { open, onLimit, refresh, me: () => me };
+  return { open, onLimit, refresh, me: () => me, config: () => config, offer, dealPrice, perDay };
 })();

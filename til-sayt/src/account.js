@@ -163,7 +163,42 @@ function config() {
     trialMinutes: settings.get().trialMinutes,
     guaranteeDays: settings.get().guaranteeDays,
     announcement: settings.get().announcement,
+    reviews: parseReviews(settings.get().reviews),
   };
+}
+
+// «Ism — matn» qatorlari → [{name, text}]
+function parseReviews(raw) {
+  return String(raw || '')
+    .split('\n')
+    .map((line) => line.split(/\s+[—–-]\s+/))
+    .filter((p) => p.length >= 2 && p[0].trim() && p.slice(1).join(' — ').trim())
+    .slice(0, 12)
+    .map((p) => ({ name: p[0].trim().slice(0, 60), text: p.slice(1).join(' — ').trim().slice(0, 400) }));
+}
+
+// Birinchi xarid chegirmasi: sinovi tugagan, hali hech qachon to'lamagan foydalanuvchiga bir marta
+// (birinchi kirganda boshlanadi). Narx serverda ham shu bo'yicha hisoblanadi.
+async function activeOffer(user, { start = false } = {}) {
+  const pct = settings.get().offerPercent;
+  if (!user || !pct || isPaid(user)) return null;
+  const paid = (await db.countPayments('approved', user.id)) + (await db.countPayments('refunded', user.id));
+  if (paid) return null;
+  let until = user.offerUntil;
+  if (!until && start && !isPremium(user) && user.trialUntil > 0) {
+    until = Date.now() + settings.get().offerHours * 3600000;
+    await db.startOffer(user.id, until);
+  }
+  return until > Date.now() ? { percent: pct, until } : null;
+}
+
+// Bosh sahifadagi jonli raqamlar (5 daqiqalik kesh).
+let statsCache = { at: 0, data: null };
+async function handlePublicStats(req, res) {
+  if (!statsCache.data || Date.now() - statsCache.at > 5 * 60000) {
+    statsCache = { at: Date.now(), data: await db.publicStats(tashkentDay()) };
+  }
+  sendJson(res, 200, statsCache.data);
 }
 
 async function handleMe(req, res) {
@@ -177,6 +212,7 @@ async function handleMe(req, res) {
     trialEnded: Boolean(user && !isPremium(user) && user.trialUntil > 0),
     usage: await usageFor(req, user),
     limits: settings.get().limitsOn ? settings.freeLimits() : null,
+    offer: await activeOffer(user, { start: true }),
   });
 }
 
@@ -448,6 +484,7 @@ const GET_ROUTES = {
   '/api/me': handleMe,
   '/api/state': handleState,
   '/api/leaderboard': handleLeaderboard,
+  '/api/stats': handlePublicStats,
 };
 
 const POST_ROUTES = {
@@ -465,6 +502,7 @@ const POST_ROUTES = {
 module.exports = {
   GET_ROUTES,
   POST_ROUTES,
+  activeOffer,
   quota,
   sendLimit,
   voiceQuota,
