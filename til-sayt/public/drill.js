@@ -409,6 +409,7 @@ window.Drill = (() => {
 
   function nextShadow() {
     stopListening();
+    stopRecorder();
     if (sh.i >= sh.items.length) return finishShadow();
     const it = sh.items[sh.i];
     $('drillScore').textContent = `${sh.i + 1}/${sh.items.length}`;
@@ -457,7 +458,76 @@ window.Drill = (() => {
       })
     );
     b.append(row, status, el('p', 'hint-left dr-legend', "🔊 oddiy tezlik · 🐢 sekin · ⏭ o'tkazib yuborish"));
+    const rec = recorderRow(it.text);
+    if (rec) b.appendChild(rec);
     say(it.text, false);
+  }
+
+  // O'z ovozini yozib olib, ustoz ovozi bilan ketma-ket eshitish — farqni quloq bilan sezish.
+  let recorder = null;
+  let myUrl = null;
+  function stopRecorder() {
+    if (recorder && recorder.state === 'recording') recorder.stop();
+  }
+  function recorderRow(text) {
+    if (!window.MediaRecorder || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
+    stopRecorder();
+    if (myUrl) URL.revokeObjectURL(myUrl);
+    myUrl = null;
+    const wrap = el('div', 'rec-box');
+    wrap.appendChild(el('p', 'hint-left', "🎙️ O'zingizni yozib oling va ustoz bilan solishtiring:"));
+    const row = el('div', 'rec-row');
+    const note = el('p', 'rec-note');
+    let audio = null;
+    const playMine = () =>
+      new Promise((resolve) => {
+        if (!myUrl) return resolve();
+        audio = new Audio(myUrl);
+        audio.onended = audio.onerror = () => resolve();
+        audio.play().catch(() => resolve());
+      });
+    const mine = button('secondary', '▶ Mening ovozim', () => playMine());
+    const both = button('secondary', '🔁 Men → Ustoz', async () => {
+      await playMine();
+      await say(text, false);
+    });
+    mine.disabled = both.disabled = true;
+    const recBtn = button('primary', '⏺ Ovozimni yozish', async () => {
+      if (recorder && recorder.state === 'recording') return stopRecorder();
+      stopListening();
+      App.stopSpeaking();
+      if (audio) audio.pause();
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch {
+        note.textContent = "Mikrofonga ruxsat berilmadi.";
+        return;
+      }
+      const chunks = [];
+      const r = new MediaRecorder(stream);
+      recorder = r;
+      const limit = setTimeout(() => r.state === 'recording' && r.stop(), 8000);
+      r.ondataavailable = (e) => e.data && e.data.size && chunks.push(e.data);
+      r.onstop = () => {
+        clearTimeout(limit);
+        stream.getTracks().forEach((t) => t.stop());
+        recBtn.textContent = '⏺ Qayta yozish';
+        recBtn.classList.remove('recording');
+        if (!chunks.length) return;
+        if (myUrl) URL.revokeObjectURL(myUrl);
+        myUrl = URL.createObjectURL(new Blob(chunks, { type: r.mimeType || 'audio/webm' }));
+        mine.disabled = both.disabled = false;
+        note.textContent = "Endi «🔁 Men → Ustoz» bosing: avval siz, keyin ustoz — farqni eshiting.";
+      };
+      r.start();
+      recBtn.textContent = '⏹ To\'xtatish';
+      recBtn.classList.add('recording');
+      note.textContent = 'Yozilmoqda… gapni ayting (8 soniyagacha).';
+    });
+    row.append(recBtn, mine, both);
+    wrap.append(row, note);
+    return wrap;
   }
 
   function finishShadow() {

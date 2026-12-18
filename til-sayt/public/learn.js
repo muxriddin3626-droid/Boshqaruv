@@ -212,6 +212,10 @@ window.Learn = (() => {
       facts: facts(),
       topics: mem.topics || [],
       weak: mem.weak || [],
+      // Dars boshida eslab topish uchun: takrorlash vaqti kelgan so'zlar va xatolar.
+      review: dueCards(lang, 3).map((c) =>
+        c.kind === 'mistake' ? `to'g'ri shakl: ${c.word}${c.wrong ? ` (o'quvchi «${c.wrong}» degan edi)` : ''}` : `${c.word} — ${c.translation}`
+      ),
     };
   }
 

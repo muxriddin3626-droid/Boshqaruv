@@ -152,6 +152,13 @@ kasbiy kurs). Anketani sozlamalardan qayta to'ldirish mumkin (`public/survey.js`
 
 Bu ma'lumotlarning hammasi foydalanuvchi brauzerida (localStorage) saqlanadi.
 
+### Yaxshi esda qolishi uchun
+
+- **🧠 Mnemonika** — har yangi so'z uchun o'zbekcha tovushdosh bog'lanish va emoji (masalan «дом» → *dom* gumbaz → uy). Lug'atdagi yangi so'z kartasida avtomatik, takrorlashda esa «🧠 Eslab qolish yo'li» tugmasi bilan (qiyin so'zlarda avtomatik). Natija serverda keshlanadi (`/api/mnemo`, arzon model).
+- **🔁 Darsni takrorlashdan boshlash** — ustoz dars boshida takrorlash vaqti kelgan 2–3 ta so'z yoki xatoni so'rab, eslab topishga undaydi.
+- **📌 Dars yakunida 3 ta asosiy narsa** — hisobotda eng muhim 3 ta xato/so'z va darhol 3 ta tezkor savol. To'g'ri topilgan so'z keyingi takrorlashga suriladi, topilmagani bugun yana chiqadi.
+- **🎙️ O'z ovozini solishtirish** — «Tinglab takrorlash»da gapni yozib olib (8 soniyagacha), «Men → Ustoz» tugmasi bilan avval o'z ovozingizni, keyin ustoznikini ketma-ket eshitasiz. Yozuv faqat brauzerda qoladi, serverga yuborilmaydi.
+
 ### Imtihonga tayyorgarlik va sertifikat
 
 - 🎓 **Sinov imtihoni** — rasmiy imtihonlar formatida: rus tili uchun **ТРКИ A1**

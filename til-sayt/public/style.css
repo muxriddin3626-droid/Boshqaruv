@@ -1460,3 +1460,39 @@ body.ko-tr-off [data-ko-tr]::after { display: none; }
 .menu .plan-card, .plan-card { flex-direction: row; justify-content: space-between; text-align: left; }
 .plan-card .act-text { align-items: flex-start; text-align: left; }
 .plan-card .plan-count { flex: none; }
+
+/* Eslab qolish: mnemonika, dars yakuni, ovozni solishtirish */
+.mnemo {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, #f5b400 8%, var(--surface));
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.mnemo b { display: block; margin-bottom: 4px; }
+.mnemo mark { background: color-mix(in srgb, #f5b400 35%, transparent); color: inherit; border-radius: 4px; padding: 0 3px; }
+.mnemo.loading { color: var(--muted); }
+.mnemo-btn {
+  margin-top: 10px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+}
+.recap-list { margin: 8px 0 12px; padding-left: 22px; }
+.recap-list li { margin: 4px 0; }
+.recap-list .correct { font-weight: 600; }
+.recap-list .why { color: var(--muted); }
+.recap-quiz .options { margin-top: 8px; }
+.recap-q { font-weight: 600; margin: 8px 0 0 !important; }
+.recap-done { margin-top: 8px !important; font-weight: 600; }
+.rec-box { margin-top: 18px; width: 100%; max-width: 520px; }
+.rec-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
+.rec-row button:disabled { opacity: 0.45; }
+.rec-row .recording { background: var(--danger); border-color: var(--danger); color: #fff; }
+.rec-note { color: var(--muted); font-size: 14px; min-height: 1.2em; text-align: center; }
