@@ -27,6 +27,8 @@ const {
   wordPrompt,
   MNEMO_SCHEMA,
   mnemoPrompt,
+  DICT_SCHEMA,
+  dictPrompt,
   REPORT_PROMPT,
   REPORT_SCHEMA,
   COURSE,
@@ -431,6 +433,50 @@ async function handleMnemo(req, res) {
     };
     if (!data || !data.hook) throw new Error("Eslab qolish yo'li tuzilmadi");
     await pool.add('mnemo', key, data, 3);
+    sendJson(res, 200, data);
+  } catch (err) {
+    sendClaudeError(res, err);
+  }
+}
+
+// Lug'at: so'z yoki o'zbekcha so'rov bo'yicha maqola (aytilishi bilan). Bir marta tuzilib, bazada saqlanadi.
+async function handleDict(req, res) {
+  if (rateLimited('word', clientIp(req))) {
+    sendJson(res, 429, { error: "So'rovlar juda ko'p. Birozdan keyin urinib ko'ring." });
+    return;
+  }
+  const body = await readJson(req, res);
+  if (!body) return;
+  const lang = body.lang;
+  const q = typeof body.word === 'string' ? body.word.trim().replace(/\s+/g, ' ').slice(0, 60) : '';
+  if (!Object.hasOwn(LANGUAGES, lang) || !q) {
+    sendJson(res, 400, { error: "Noto'g'ri so'rov." });
+    return;
+  }
+  const key = `${lang}|${q.toLowerCase()}`;
+  const ready = await pool.take('dict', key);
+  if (ready) {
+    sendJson(res, 200, ready.data);
+    return;
+  }
+  try {
+    const out = await askJson({
+      system: dictPrompt(lang),
+      messages: [{ role: 'user', content: q }],
+      schema: DICT_SCHEMA,
+      tier: 'mid',
+    });
+    const data = out && {
+      found: Boolean(out.found) && Boolean(str(out.word, 60)),
+      word: str(out.word, 60),
+      translation: str(out.translation, 120),
+      pron: str(out.pron, 80),
+      note: str(out.note, 200),
+      example: str(out.example, 200),
+      example_uz: str(out.example_uz, 200),
+    };
+    if (!data) throw new Error("Lug'at javob bermadi");
+    if (data.found) await pool.add('dict', key, data, 1);
     sendJson(res, 200, data);
   } catch (err) {
     sendClaudeError(res, err);
@@ -1416,6 +1462,7 @@ const ROUTES = {
   '/api/tts': handleTts,
   '/api/word': handleWord,
   '/api/mnemo': handleMnemo,
+  '/api/dict': handleDict,
 };
 
 // AI ishlatadigan yo'llar: xarajat shu bo'lim va foydalanuvchiga yoziladi.
@@ -1423,6 +1470,7 @@ const AI_KINDS = {
   '/api/chat': 'lesson',
   '/api/word': 'word',
   '/api/mnemo': 'mnemo',
+  '/api/dict': 'dict',
   '/api/report': 'report',
   '/api/game': 'practice',
   '/api/vocab': 'vocab',

@@ -214,6 +214,15 @@
       <span class="course-count" id="vocabCount">0/20</span>
     </button>
 
+    <button type="button" class="big-card dict-card" id="dictCard">
+      <span class="act-icon">📖</span>
+      <span class="act-text">
+        <span class="act-title">Lug'at kitobi</span>
+        <span class="act-desc" id="dictDesc">So'zni bosing — qanday aytilishini eshiting</span>
+      </span>
+      <span class="course-count" id="dictCount"></span>
+    </button>
+
     <button type="button" class="big-card ielts-card" id="prepCard">
       <span class="act-icon">🎓</span>
       <span class="act-text">
@@ -847,6 +856,15 @@
     <div class="hangul-body" id="newsBody"></div>
   </main>
 
+  <main id="dictScreen" class="screen hangul-screen" hidden>
+    <div class="game-bar">
+      <button type="button" class="stop-btn" id="dictBack">← Menyu</button>
+      <span class="game-title">📖 Lug'at kitobi</span>
+      <span class="game-score" id="dictScore"></span>
+    </div>
+    <div class="hangul-body" id="dictBody"></div>
+  </main>
+
   <main id="vocabScreen" class="screen hangul-screen" hidden>
     <div class="game-bar">
       <button type="button" class="stop-btn" id="vocabBack">← Menyu</button>
@@ -1073,6 +1091,7 @@
   <script src="themes.js"></script>
   <script src="mnemo.js"></script>
   <script src="vocab.js"></script>
+  <script src="dict.js"></script>
   <script src="study.js"></script>
   <script src="prep-data.js"></script>
   <script src="prep.js"></script>

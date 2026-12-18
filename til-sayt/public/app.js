@@ -35,6 +35,7 @@
     badges: $('badgesScreen'),
     hangul: $('hangulScreen'),
     vocab: $('vocabScreen'),
+    dict: $('dictScreen'),
     study: $('studyScreen'),
     plan: $('planScreen'),
     news: $('newsScreen'),
@@ -172,6 +173,7 @@
     window.Practice.renderMenu();
     window.Hangul.renderMenu(lang);
     window.Vocab.renderCard();
+    if (window.Dict) window.Dict.renderCard();
     window.Plan.renderCard();
     window.News.renderCard();
     if (window.Drill) window.Drill.renderCards();

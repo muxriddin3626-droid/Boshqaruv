@@ -1,7 +1,7 @@
 // Oflayn ishlash: sayt fayllari telefonda saqlanadi, internet bo'lmasa ham ochiladi.
 // Takrorlash, daftar, kurs xaritasi va natijalar internetsiz ishlaydi; ustoz bilan
 // suhbat, o'yin va imtihonlar uchun internet kerak.
-const CACHE = 'til-ustoz-v33';
+const CACHE = 'til-ustoz-v34';
 const FILES = [
   '/',
   '/index.html',
@@ -14,6 +14,7 @@ const FILES = [
   '/learn.js',
   '/mnemo.js',
   '/growth.js',
+  '/dict.js',
   '/face.js',
   '/app.js',
   '/games.js',
