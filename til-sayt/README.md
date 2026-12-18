@@ -152,6 +152,17 @@ kasbiy kurs). Anketani sozlamalardan qayta to'ldirish mumkin (`public/survey.js`
 
 Bu ma'lumotlarning hammasi foydalanuvchi brauzerida (localStorage) saqlanadi.
 
+### Alifbo (rus, nemis, ingliz)
+
+Menyudagi **🔤 Rus / Nemis / Ingliz alifbosi** (koreys tili uchun — alohida «Hangul alifbosi»):
+har tilda 8 bosqich — harflar (ovozi, o'zbekcha o'qilishi va izohi), qoidalar va misol so'zlar
+(o'zbekcha harflarda o'qilishi, urg'u KATTA harfda). Kartani bossangiz — ovozi eshitiladi
+(inglizchada harf nomi ham). Har bosqich oxirida 8 savollik test (harf → tovush, so'z → o'qilishi,
+eshitib so'zni tanlash); 6 ta to'g'ri javob bilan keyingi bosqich ochiladi. Barcha harflar
+jadvali, aralash test va ustoz bilan ovozli harflar darsi bor. «Noldan boshlayapman» degan
+o'quvchining «Bugungi dars» rejasiga alifbo bosqichi avtomatik qo'shiladi.
+Ma'lumotlar: `public/alphabet-data.js`.
+
 ### Lug'at kitobi
 
 Menyudagi **📖 Lug'at kitobi** — o'rganilgan to'plamlar, takrorlash daftari va qidirilgan so'zlar

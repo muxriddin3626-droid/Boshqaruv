@@ -7,7 +7,7 @@ window.Plan = (() => {
   const $ = (id) => document.getElementById(id);
   const BONUS_XP = 30;
   // Hodisa turi → reja qadami
-  const KIND_STEP = { review: 'review', words: 'words', grammar: 'grammar', game: 'game', lesson: 'talk', placement: 'placement', hangul: 'hangul', speakmock: 'exam', writing: 'exam' };
+  const KIND_STEP = { alphabet: 'abc', review: 'review', words: 'words', grammar: 'grammar', game: 'game', lesson: 'talk', placement: 'placement', hangul: 'hangul', speakmock: 'exam', writing: 'exam' };
 
   const key = (lang) => `tu-plan-${lang}`;
   const today = () => new Date().toLocaleDateString('sv-SE');
@@ -26,8 +26,11 @@ window.Plan = (() => {
     const progress = Learn.courseProgress(lang)[unit.id] || {};
     const hangul = lang === 'ko' && window.Hangul.nextLesson();
     const profile = App.profile() || {};
+    // Noldan boshlaganlar uchun (rus, nemis, ingliz): avval alifbo bosqichlari.
+    const abc = lang !== 'ko' && profile.level === 'zero' && window.Alphabet && window.Alphabet.nextLesson(lang);
     const noPlacement = !window.Study.placement(lang) && profile.level && profile.level !== 'zero' && !Object.keys(Learn.courseProgress(lang)).length;
 
+    if (abc) steps.push({ id: 'abc', icon: '🔤', title: window.ALPHABET[lang].name, desc: `${abc.index + 1}-bosqich: ${abc.title}`, min: 5 });
     if (hangul) steps.push({ id: 'hangul', icon: '🔤', title: 'Hangul harflari', desc: `${hangul.index + 1}-bosqich: ${hangul.title}`, min: 5 });
     if (noPlacement && !hangul) steps.push({ id: 'placement', icon: '📊', title: 'Daraja testi', desc: "Bir marta — kursni mos joydan boshlash uchun", min: 5 });
     const due = Learn.deckStats(lang).due;
@@ -77,6 +80,10 @@ window.Plan = (() => {
       const n = window.Hangul.nextLesson();
       if (n) window.Hangul.openLesson(n.index);
       else window.Hangul.open();
+    } else if (step.id === 'abc') {
+      const n = window.Alphabet.nextLesson();
+      if (n) window.Alphabet.openLesson(n.index);
+      else window.Alphabet.open();
     } else if (step.id === 'placement') window.Study.openPlacement();
     else if (step.id === 'review') $('reviewCard').click();
     else if (step.id === 'words') window.Vocab.planWords(10);
