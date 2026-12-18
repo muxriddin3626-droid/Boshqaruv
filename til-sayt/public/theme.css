@@ -758,3 +758,33 @@ input[type="text"], input[type="tel"], input[type="password"], input[type="numbe
 .sheet .pay-guarantee { margin: 0 0 12px; font-size: 14px; color: var(--text); }
 .pay-refund-btn { display: block; margin-top: 4px; font-size: 13px; text-align: left; }
 .pay-refund-note { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
+
+/* Sotuv: kunlik narx, solishtirish, chegirma, sharhlar, natijalar, dars oxiri taklifi */
+.land-prices:has(> :only-child) { grid-template-columns: minmax(0, 340px); justify-content: center; }
+.land-price em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--sun-deep); width: 100%; text-align: center; }
+.land-live { margin: 12px 0 0; padding: 6px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 14px; font-weight: 600; }
+.land-compare { width: 100%; max-width: 520px; margin: 16px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.cmp-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 12px 16px; border: 2px solid var(--border); border-radius: 16px; background: var(--surface); text-align: left; }
+.cmp-row b { white-space: nowrap; color: var(--muted); text-decoration: line-through; text-decoration-thickness: 2px; }
+.cmp-row.ours { border-color: var(--sun); box-shadow: 0 4px 0 var(--sun-deep); }
+.cmp-row.ours b { color: var(--text); text-decoration: none; font-family: var(--display); }
+.land-reviews { width: 100%; max-width: 560px; display: grid; gap: 10px; }
+.review { margin: 0; padding: 14px 16px; border: 2px solid var(--border); border-radius: 18px; background: var(--surface); text-align: left; }
+.review blockquote { margin: 0; line-height: 1.5; }
+.review figcaption { margin-top: 6px; color: var(--muted); font-weight: 700; font-size: 14px; }
+.offer-bar { display: block; width: 100%; margin: 10px 0; padding: 10px 14px; border: 0; border-radius: 14px; background: linear-gradient(135deg, #ff6a3d, var(--sun)); color: #fff; font-weight: 800; font-size: 14px; text-align: center; font-variant-numeric: tabular-nums; box-shadow: 0 4px 0 var(--sun-deep); }
+button.offer-bar { cursor: pointer; }
+.plan-old { display: block; font-size: 15px; font-weight: 500; color: var(--muted); }
+.plan-day { display: block; font-size: 13px; font-weight: 700; color: var(--sun-deep); margin-top: 2px; }
+.progress-card { margin: 12px 0 0; padding: 12px 14px; border: 2px solid var(--border); border-radius: 18px; background: var(--surface); }
+.pc-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.pc-sub { font-size: 13px; font-weight: 700; color: #2fb36d; }
+.pc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 10px 0 6px; text-align: center; }
+.pc-stat strong { display: block; font-family: var(--display); font-size: 18px; }
+.pc-stat span { font-size: 11px; color: var(--muted); }
+.upsell { width: 100%; max-width: 520px; margin: 16px 0 0; padding: 14px 16px; border: 2px solid var(--sun); border-radius: 18px; background: color-mix(in srgb, var(--sun) 12%, var(--surface)); text-align: left; }
+.upsell p { margin: 0 0 10px; line-height: 1.5; }
+.road { margin: 14px 0 0; padding: 12px 16px; border: 2px dashed var(--sun); border-radius: 18px; text-align: left; }
+.road h3 { margin: 0 0 6px; }
+.road-list { margin: 0 0 6px; padding-left: 22px; line-height: 1.7; }
+.road-now { font-weight: 700; }

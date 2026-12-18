@@ -26,7 +26,9 @@
   const byId = (id) => PLANS.find((p) => p.id === id) || LEGACY.find((p) => p.id === id) || null;
   const fmt = (n) => `${String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} so'm`;
 
-  const API = { PLANS, LEGACY, PERIODS, DEFAULT_PRICES, byId, fmt, DEFAULT_PLAN: 'premium' };
+  // Chegirmali narx (1000 so'mgacha yaxlitlanadi) — brauzer va server bir xil hisoblaydi.
+  const discount = (amount, percent) => (percent > 0 ? Math.round((amount * (100 - percent)) / 100 / 1000) * 1000 : amount);
+  const API = { PLANS, LEGACY, PERIODS, DEFAULT_PRICES, byId, fmt, discount, DEFAULT_PLAN: 'premium' };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.PLANS = API;

@@ -71,6 +71,7 @@
       <div class="login-slot" data-login-slot></div>
     </div>
     <p class="trial-pill" id="trialPill" hidden></p>
+    <p class="land-live" id="landLive" hidden></p>
 
     <section class="land" aria-label="Til Ustoz haqida">
       <h2 class="land-h">Nega aynan Til Ustoz?</h2>
@@ -101,7 +102,16 @@
       <p class="land-free">Boshlash <b>bepul</b>: har kuni 2 ta ovozli dars va o'yinlar. <span id="landTrial"></span></p>
       <div class="land-prices" id="landPrices"></div>
       <p class="land-guarantee" id="landGuarantee" hidden></p>
-      <p class="hint">3 oylik obunada −10%, yillikda −25%. Repetitor bilan bir soatlik dars narxiga — butun oy.</p>
+      <div class="land-compare" id="landCompare" hidden>
+        <div class="cmp-row"><span>👩‍🏫 Repetitor · haftada 3 soat</span><b>≈ 1 200 000 so'm</b></div>
+        <div class="cmp-row ours"><span>🎙️ Til Ustoz · har kuni, istalgan vaqtda</span><b id="landCompareOurs"></b></div>
+        <p class="hint">Repetitor narxi — taxminiy bozor narxi (bir soati ~100 000 so'm). 3 oylik obunada −10%, yillikda −25%.</p>
+      </div>
+
+      <div id="landReviewsWrap" hidden>
+        <h2 class="land-h">O'quvchilar fikri</h2>
+        <div class="land-reviews" id="landReviews"></div>
+      </div>
 
       <h2 class="land-h">Bepul vositalar</h2>
       <p class="land-free">Ro'yxatdan o'tmasdan: ball kalkulyatorlari va imtihon mavzulari.</p>
@@ -162,11 +172,13 @@
         <span class="daily-xp" id="dailyXp">Bugun 0 / 50 XP</span>
       </div>
       <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+      <button type="button" class="offer-bar" id="offerBar" hidden></button>
       <div class="talk-meter" id="talkMeter" hidden>
         <div class="talk-top"><span id="talkLabel">🎙️ Bugun gaplashdingiz</span><b id="talkValue">0 / 10 daqiqa</b></div>
         <div class="xp-bar"><div class="xp-fill talk-fill" id="talkFill"></div></div>
       </div>
       <div class="week" id="week"></div>
+      <div class="progress-card" id="progressCard" hidden></div>
       <div class="daily-links">
         <button type="button" class="link-btn" id="ratingBtn">🏆 Haftalik reyting</button>
         <button type="button" class="link-btn" id="badgesBtn">🏅 Yutuqlar</button>
@@ -491,6 +503,11 @@
       </div>
     </section>
 
+    <div class="upsell" id="endUpsell" hidden>
+      <p id="endUpsellText"></p>
+      <button type="button" class="primary" id="endUpsellBtn">⭐ Premiumni ko'rish</button>
+    </div>
+
     <div class="end-actions">
       <button type="button" class="primary" id="againBtn">Yana gaplashish</button>
       <button type="button" class="secondary" id="endMenuBtn">O'yinlar va menyu</button>
@@ -758,6 +775,7 @@
       <h2>⭐ Obuna</h2>
       <p class="plan-state" id="planState"></p>
       <ul class="usage" id="usageList"></ul>
+      <p class="offer-bar" id="offerBanner" hidden></p>
       <div class="period-tabs" id="periodTabs" role="tablist"></div>
       <div class="tariff-cards" id="planCards"></div>
       <ul class="benefits">
@@ -1065,6 +1083,7 @@
   <script src="exam.js"></script>
   <script src="cert.js"></script>
   <script src="account-ui.js"></script>
+  <script src="growth.js"></script>
   <script src="social.js"></script>
   <script src="roles.js"></script>
   <script src="survey.js"></script>

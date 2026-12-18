@@ -872,6 +872,9 @@
     autoApprove: ['setAutoApprove', 'bool'],
     guaranteeDays: ['setGuaranteeDays', 'int'],
     announcement: ['setAnnouncement', 'str'],
+    offerPercent: ['setOfferPercent', 'int'],
+    offerHours: ['setOfferHours', 'int'],
+    reviews: ['setReviews', 'str'],
   };
 
   async function loadSettings() {

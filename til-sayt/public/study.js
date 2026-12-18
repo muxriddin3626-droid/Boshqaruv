@@ -271,6 +271,8 @@ window.Study = (() => {
           : "Siz kursdagi hamma bosqichlardan yuqorisiz! Erkin suhbat, imtihon sinovlari va lug'at bilan davom eting."
       )
     );
+    const road = personalPlan(startUnit);
+    if (road) box.appendChild(road);
     const actions = el('div', 'end-actions');
     actions.append(
       button('primary', '✅ Shunday boshlayman', () => applyPlacement(level)),
@@ -279,6 +281,33 @@ window.Study = (() => {
     );
     box.appendChild(actions);
     b.appendChild(box);
+  }
+
+  // Shaxsiy reja: kursda qolgan bosqichlar bo'yicha taxminiy muddat (har bosqich ≈ 3 kun,
+  // kuniga ~20 daqiqa «Bugungi dars» bilan).
+  const DAYS_PER_UNIT = 3;
+  function personalPlan(startUnit) {
+    if (!startUnit) return null;
+    const idx = C.UNITS.indexOf(startUnit);
+    const steps = [];
+    for (const lv of ['A2', 'B1']) {
+      const at = C.UNITS.findIndex((u) => u.level === lv);
+      if (at > idx) steps.push({ label: `${lv} darajasi`, days: (at - idx) * DAYS_PER_UNIT });
+    }
+    steps.push({ label: 'B1 kursi tugaydi', days: (C.UNITS.length - idx) * DAYS_PER_UNIT });
+    const when = (days) => {
+      const d = new Date(Date.now() + days * 86400000);
+      const months = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+      return `${d.getDate()}-${months[d.getMonth()]}`;
+    };
+    const box = el('div', 'road');
+    box.appendChild(el('h3', '', '🎯 Sizning shaxsiy rejangiz'));
+    const list = el('ol', 'road-list');
+    list.appendChild(el('li', 'road-now', `Bugun: ${startUnit.level} · «${startUnit.title}»dan boshlaysiz`));
+    for (const s of steps) list.appendChild(el('li', '', `~${s.days} kunda (${when(s.days)}) — ${s.label}`));
+    box.appendChild(list);
+    box.appendChild(el('p', 'hint-left', "Taxminiy: har kuni ~20 daqiqa (takrorlash, yangi so'zlar, qoida va ustoz bilan 10 daqiqa suhbat). Kun qoldirsangiz, muddat suriladi."));
+    return box;
   }
 
   function firstUnitFor(level) {

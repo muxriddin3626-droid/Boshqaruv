@@ -142,6 +142,7 @@ const ready = (async () => {
     "ALTER TABLE users ADD COLUMN plan TEXT NOT NULL DEFAULT 'standard'",
     'ALTER TABLE users ADD COLUMN trial_until INTEGER NOT NULL DEFAULT 0',
     'ALTER TABLE users ADD COLUMN token_gen INTEGER NOT NULL DEFAULT 0',
+    'ALTER TABLE users ADD COLUMN offer_until INTEGER NOT NULL DEFAULT 0',
     'ALTER TABLE payments ADD COLUMN auto INTEGER NOT NULL DEFAULT 0',
     'ALTER TABLE payments ADD COLUMN reviewed INTEGER NOT NULL DEFAULT 0',
     "ALTER TABLE payments ADD COLUMN check_json TEXT NOT NULL DEFAULT ''",
@@ -177,6 +178,7 @@ const rowToUser = (r) =>
     trialUntil: Number(r.trial_until || 0),
     showInRating: Number(r.show_in_rating) === 1,
     tokenGen: Number(r.token_gen || 0),
+    offerUntil: Number(r.offer_until || 0),
   };
 
 async function getUser(id) {
@@ -241,6 +243,20 @@ async function startTrial(userId, days) {
     args: [until, until, userId, Date.now()],
   });
   return until;
+}
+
+// Birinchi xarid chegirmasi: bir marta, shu vaqtgacha amal qiladi.
+async function startOffer(userId, until) {
+  await client.execute({ sql: 'UPDATE users SET offer_until = ? WHERE id = ? AND offer_until = 0', args: [until, userId] });
+}
+
+// Bosh sahifa uchun umumiy raqamlar (shaxsiy ma'lumotsiz).
+async function publicStats(day) {
+  const [l, u] = await Promise.all([
+    client.execute({ sql: "SELECT COALESCE(SUM(count), 0) AS n FROM usage WHERE day = ? AND kind = 'lesson'", args: [day] }),
+    client.execute('SELECT COUNT(*) AS n FROM users'),
+  ]);
+  return { lessonsToday: Number(l.rows[0].n), learners: Number(u.rows[0].n) };
 }
 
 async function setShowInRating(userId, show) {
@@ -948,6 +964,8 @@ module.exports = {
   getPayment,
   decidePayment,
   countPayments,
+  startOffer,
+  publicStats,
   countPaymentsSince,
   countPaymentsToReview,
   setPaymentCheck,
