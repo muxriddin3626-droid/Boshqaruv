@@ -813,3 +813,4 @@ button.offer-bar { cursor: pointer; }
 .de-ex-line { width: 100%; display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 2px dashed var(--border); border-radius: 14px; background: var(--surface); color: var(--text); text-align: left; cursor: pointer; font-size: 16px; }
 .de-ex-line small { color: var(--muted); }
 .de-extra { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.dict-entry .control-row { justify-content: center; }
