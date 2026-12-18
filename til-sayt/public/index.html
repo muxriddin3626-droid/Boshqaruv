@@ -196,6 +196,15 @@
       <span class="course-count no-tr">한글</span>
     </button>
 
+    <button type="button" class="big-card course-card hangul-card" id="abcCard" hidden>
+      <span class="act-icon">🔤</span>
+      <span class="act-text">
+        <span class="act-title" id="abcCardTitle">Alifbo</span>
+        <span class="act-desc" id="abcCardDesc">Harflar, ovozi va o'qilishi</span>
+      </span>
+      <span class="course-count" id="abcCardCount"></span>
+    </button>
+
     <button type="button" class="big-card course-card" id="courseCard">
       <span class="act-icon">🗺️</span>
       <span class="act-text">
@@ -874,6 +883,15 @@
     <div class="hangul-body" id="vocabBody"></div>
   </main>
 
+  <main id="abcScreen" class="screen hangul-screen" hidden>
+    <div class="game-bar">
+      <button type="button" class="stop-btn" id="abcBack">← Menyu</button>
+      <span class="game-title" id="abcTitle">🔤 Alifbo</span>
+      <span class="game-score"></span>
+    </div>
+    <div class="hangul-body" id="abcBody"></div>
+  </main>
+
   <main id="hangulScreen" class="screen hangul-screen" hidden>
     <div class="game-bar">
       <button type="button" class="stop-btn" data-back="menu">← Menyu</button>
@@ -1088,6 +1106,8 @@
   <script src="games.js"></script>
   <script src="practice.js"></script>
   <script src="hangul.js"></script>
+  <script src="alphabet-data.js"></script>
+  <script src="alphabet.js"></script>
   <script src="themes.js"></script>
   <script src="mnemo.js"></script>
   <script src="vocab.js"></script>

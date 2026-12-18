@@ -34,6 +34,7 @@
     account: $('accountScreen'),
     badges: $('badgesScreen'),
     hangul: $('hangulScreen'),
+    abc: $('abcScreen'),
     vocab: $('vocabScreen'),
     dict: $('dictScreen'),
     study: $('studyScreen'),
@@ -172,6 +173,7 @@
     Face.set($('menuFace'), settings.mode === 'strict' ? 'angry' : 'happy');
     window.Practice.renderMenu();
     window.Hangul.renderMenu(lang);
+    if (window.Alphabet) window.Alphabet.renderMenu(lang);
     window.Vocab.renderCard();
     if (window.Dict) window.Dict.renderCard();
     window.Plan.renderCard();
@@ -746,7 +748,7 @@
         ? `${t.name} · ${theme.prof.icon} ${theme.theme.title}`
         : unit
           ? `${t.name} · ${unit.icon} ${unit.title}`
-          : lessonOpts.topic === 'hangul'
+          : lessonOpts.topic === 'hangul' || lessonOpts.topic === 'alphabet'
             ? `${t.name} · 🔤 Harflar darsi`
           : `${t.name} · ${MODE_LABELS[settings.mode]} · ${topic ? topic.textContent : ''}`;
     typeForm.hidden = true;

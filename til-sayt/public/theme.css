@@ -814,3 +814,9 @@ button.offer-bar { cursor: pointer; }
 .de-ex-line small { color: var(--muted); }
 .de-extra { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
 .dict-entry .control-row { justify-content: center; }
+
+/* Alifbo (rus, nemis, ingliz) */
+.abc-letter { white-space: nowrap; min-width: 2.4em; text-align: center; }
+.abc-rules { display: grid; gap: 8px; }
+.abc-rule { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border: 2px dashed var(--sun); border-radius: 14px; background: var(--surface); text-align: left; }
+.abc-rule span { color: var(--muted); }
