@@ -218,6 +218,7 @@ window.Practice = (() => {
     $('fcFront').textContent = mistake ? (card.wrong ? `❌ ${card.wrong}` : card.translation) : card.word;
     $('fcBack').textContent = mistake ? `✅ ${card.word}\n${card.translation}` : card.translation;
     $('fcBack').hidden = true;
+    $('fcMnemo').textContent = '';
     $('fcSay').hidden = mistake;
     $('revealBtn').hidden = false;
     $('gradeRow').hidden = true;
@@ -232,6 +233,10 @@ window.Practice = (() => {
     $('revealBtn').hidden = true;
     $('gradeRow').hidden = false;
     if (card.kind === 'mistake') App.speak([{ lang: App.lang(), text: card.word }]);
+    // Qiyin so'zga (xato qilingan yoki hali yodlanmagan) — eslab qolish yo'li.
+    else if (card.word.split(/\s+/).length <= 3) {
+      $('fcMnemo').appendChild(window.Mnemo.box(App.lang(), card.word, card.translation, { auto: card.lapses > 0 }));
+    }
   });
 
   function gradeCard(ok) {

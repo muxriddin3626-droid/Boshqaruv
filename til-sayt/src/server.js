@@ -25,6 +25,8 @@ const {
   REPLY_SCHEMA,
   WORD_SCHEMA,
   wordPrompt,
+  MNEMO_SCHEMA,
+  mnemoPrompt,
   REPORT_PROMPT,
   REPORT_SCHEMA,
   COURSE,
@@ -394,6 +396,47 @@ function pairs(list, a, b, n, max) {
     .map((x) => ({ [a]: x[a].trim().slice(0, max), [b]: x[b].trim().slice(0, max) }));
 }
 
+// So'zni eslab qolish yo'li. Bir marta tuzilgani bazada saqlanadi va hamma o'quvchiga bepul beriladi.
+async function handleMnemo(req, res) {
+  if (rateLimited('word', clientIp(req))) {
+    sendJson(res, 429, { error: "So'rovlar juda ko'p. Birozdan keyin urinib ko'ring." });
+    return;
+  }
+  const body = await readJson(req, res);
+  if (!body) return;
+  const lang = body.lang;
+  const word = typeof body.word === 'string' ? body.word.trim().slice(0, 60) : '';
+  const tr = typeof body.translation === 'string' ? body.translation.trim().slice(0, 120) : '';
+  if (!Object.hasOwn(LANGUAGES, lang) || !word || !tr) {
+    sendJson(res, 400, { error: "Noto'g'ri so'rov." });
+    return;
+  }
+  const key = `${lang}|${word.toLowerCase()}`;
+  const ready = await pool.take('mnemo', key);
+  if (ready) {
+    sendJson(res, 200, ready.data);
+    return;
+  }
+  try {
+    const out = await askJson({
+      system: mnemoPrompt(lang),
+      messages: [{ role: 'user', content: `So'z: ${word}\nMa'nosi: ${tr}` }],
+      schema: MNEMO_SCHEMA,
+      tier: 'mid',
+    });
+    const data = out && {
+      sound: str(out.sound, 60),
+      hook: str(out.hook, 300),
+      emoji: str(out.emoji, 16),
+    };
+    if (!data || !data.hook) throw new Error("Eslab qolish yo'li tuzilmadi");
+    await pool.add('mnemo', key, data, 3);
+    sendJson(res, 200, data);
+  } catch (err) {
+    sendClaudeError(res, err);
+  }
+}
+
 // Subtitrdagi so'z tarjimasi: ustoz gloss'ida yo'q so'zlar uchun. Natija xotirada saqlanadi.
 const wordCache = new Map();
 async function handleWord(req, res) {
@@ -598,6 +641,7 @@ function cleanMemory(raw) {
     facts: strList(m.facts, 25, 160),
     topics: strList(m.topics, 10, 80),
     weak: strList(m.weak, 5, 80),
+    review: strList(m.review, 3, 120),
     ...cleanFocus(m),
   };
 }
@@ -1371,12 +1415,14 @@ const ROUTES = {
   '/api/prep/write-grade': handleWriteGrade,
   '/api/tts': handleTts,
   '/api/word': handleWord,
+  '/api/mnemo': handleMnemo,
 };
 
 // AI ishlatadigan yo'llar: xarajat shu bo'lim va foydalanuvchiga yoziladi.
 const AI_KINDS = {
   '/api/chat': 'lesson',
   '/api/word': 'word',
+  '/api/mnemo': 'mnemo',
   '/api/report': 'report',
   '/api/game': 'practice',
   '/api/vocab': 'vocab',

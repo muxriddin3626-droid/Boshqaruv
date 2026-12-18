@@ -128,6 +128,12 @@ function memoryLines(memory) {
     return ["Bu o'quvchi bilan birinchi ovozli darsing.", ...factLines];
   }
   const lines = [`Bu o'quvchi bilan oldin ${memory.lessons} ta ovozli dars o'tgansan — sen uni eslaysan.`, ...factLines];
+  if (memory.review && memory.review.length) {
+    lines.push(
+      "DARS BOSHIDA ESLAB TOPISH (isitish): salomlashgach, yangi mavzuga o'tishdan oldin quyidagilardan 2-3 tasini o'quvchining O'ZI eslab topishini so'ra — javobini oldindan aytma. Masalan o'zbekcha ma'nosini aytib, «Buni ... tilida qanday aytamiz?» deb so'ra yoki shu so'z bilan qisqa gap tuzdir. Topsa — maqta, topolmasa — to'g'risini ayt va o'zi takrorlasin. Har biriga bitta savol, jami 1-2 daqiqa, keyin mavzuga o't:\n" +
+        memory.review.map((r) => `- ${r}`).join('\n')
+    );
+  }
   if (memory.topics && memory.topics.length) {
     lines.push(`Oldingi darslarda gaplashilgan mavzular: ${memory.topics.join('; ')}. Bir xil mavzuni qaytarma — yangi tomonini och yoki davom ettir.`);
   }
@@ -259,6 +265,23 @@ const REPLY_SCHEMA = {
   required: ['mood', 'segments', 'goal_reached', 'gloss', 'hints'],
   additionalProperties: false,
 };
+
+// So'zni eslab qolish yo'li (mnemonika): talaffuzga o'xshash o'zbekcha so'z + kulgili sahna.
+const MNEMO_SCHEMA = {
+  type: 'object',
+  properties: { sound: { type: 'string' }, hook: { type: 'string' }, emoji: { type: 'string' } },
+  required: ['sound', 'hook', 'emoji'],
+  additionalProperties: false,
+};
+
+function mnemoPrompt(lang) {
+  return [
+    `Sen ${LANGUAGES[lang]}ni o'zbeklarga o'rgatadigan ijodkor o'qituvchisan. Berilgan so'z uchun «kalit so'z» usulida eslab qolish yo'li tuz.`,
+    "sound — so'zning o'zbekcha lotin harflari bilan o'qilishi (masalan «кошка» → «koshka»; koreyscha bo'lsa ham lotincha).",
+    "hook — 1-2 qisqa gap, o'zbek tilida (lotin yozuvida): so'zning TALAFFUZIGA o'xshash o'zbekcha so'z yoki iborani top va uni so'zning MA'NOSI bilan bog'laydigan kulgili, ko'z oldiga keltiriladigan sahna yoz. O'xshash so'zni *yulduzcha* ichida ajrat. Masalan: «кошка (koshka) — mushuk: *qoshiq* bilan sut ichayotgan mushukni tasavvur qiling». O'xshash so'z topilmasa, so'zni bo'laklarga bo'lib yoki mashhur narsaga bog'lab eslat. Qo'pol, haqoratli yoki 18+ narsa yozma.",
+    "emoji — sahnaga mos 1-3 ta emoji.",
+  ].join('\n');
+}
 
 // Ekrandagi bitta so'zning tarjimasi (ustoz gloss'ida bo'lmasa).
 const WORD_SCHEMA = {
@@ -812,6 +835,8 @@ module.exports = {
   GRAMMAR_SCHEMA,
   WORD_SCHEMA,
   wordPrompt,
+  MNEMO_SCHEMA,
+  mnemoPrompt,
   grammarPrompt,
   PLACEMENT_SCHEMA,
   PLACEMENT_LEVELS,

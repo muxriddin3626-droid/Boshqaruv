@@ -868,8 +868,88 @@
     $('wordsBlock').hidden = !words.children.length;
 
     $('reportTip').textContent = r.tip || '';
+    renderRecap(r);
     $('reportLoading').hidden = true;
     $('reportBody').hidden = false;
+  }
+
+  // Dars oxirida: 3 ta eng muhim narsa va darhol 3 ta tezkor savol (eslab topish — yaxshi esda qoladi).
+  function renderRecap(r) {
+    const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
+    const items = [
+      ...(r.mistakes || []).filter((m) => m.correct && m.wrong && Learn.norm(m.wrong) !== Learn.norm(m.correct)).map((m) => ({ kind: 'mistake', ...m })),
+      ...(r.words || []).filter((w) => w.word && w.translation).map((w) => ({ kind: 'word', ...w })),
+    ].slice(0, 3);
+    $('recapBlock').hidden = !items.length;
+    const list = $('recapList');
+    const quiz = $('recapQuiz');
+    list.textContent = '';
+    quiz.textContent = '';
+    if (!items.length) return;
+    for (const it of items) {
+      li(list, (item) => {
+        if (it.kind === 'mistake') item.append(span('correct', it.correct), span('why', ` — «${it.wrong}» emas`));
+        else item.append(span('correct', it.word), span('why', ` — ${it.translation}`));
+      });
+    }
+    // Chalg'ituvchi variantlar: shu darsdagi va daftardagi boshqa so'zlar.
+    const deck = Learn.deckList(lang).filter((c) => c.kind === 'word');
+    const otherWords = (except) =>
+      shuffle([...(r.words || []).map((w) => w.word), ...deck.map((c) => c.word)].filter((w) => w && Learn.norm(w) !== Learn.norm(except)))
+        .filter((w, i, a) => a.findIndex((x) => Learn.norm(x) === Learn.norm(w)) === i)
+        .slice(0, 2);
+    const questions = items.map((it) =>
+      it.kind === 'mistake'
+        ? { q: "Qaysi biri to'g'ri?", right: it.correct, options: shuffle([it.correct, it.wrong]), key: Learn.norm(it.correct) }
+        : { q: `«${it.translation}» — qaysi biri?`, right: it.word, options: shuffle([it.word, ...otherWords(it.word)]), key: Learn.norm(it.word) }
+    );
+    const start = document.createElement('button');
+    start.type = 'button';
+    start.className = 'primary';
+    start.textContent = '✍️ Esimda qoldimi? 3 ta savol';
+    start.addEventListener('click', () => askRecap(questions, 0, 0));
+    quiz.appendChild(start);
+  }
+
+  function askRecap(questions, i, right) {
+    const quiz = $('recapQuiz');
+    quiz.textContent = '';
+    if (i >= questions.length) {
+      const p = document.createElement('p');
+      p.className = 'recap-done';
+      p.textContent =
+        right === questions.length
+          ? `🎯 ${right}/${questions.length} — zo'r, esingizda qoldi! Ertaga takrorlashda yana chiqadi.`
+          : `${right}/${questions.length}. Xato qilganlaringiz takrorlash daftarida birinchi navbatda turadi.`;
+      quiz.appendChild(p);
+      if (right) window.Practice.awardXp(right * 2, 'Dars yakuni');
+      return;
+    }
+    const qu = questions[i];
+    const head = document.createElement('p');
+    head.className = 'recap-q';
+    head.textContent = `${i + 1}/${questions.length}. ${qu.q}`;
+    const grid = document.createElement('div');
+    grid.className = 'options';
+    for (const opt of qu.options) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'option';
+      b.textContent = opt;
+      b.addEventListener('click', () => {
+        if (grid.dataset.done) return;
+        grid.dataset.done = '1';
+        const ok = opt === qu.right;
+        b.classList.add(ok ? 'correct' : 'wrong');
+        grid.querySelectorAll('.option').forEach((x) => x.textContent === qu.right && x.classList.add('correct'));
+        // To'g'ri topsa — keyingi takrorlash ertaga; topolmasa — bugun yana chiqadi.
+        Learn.grade(lang, qu.key, ok);
+        speakSegments([{ lang, text: qu.right }]);
+        setTimeout(() => askRecap(questions, i + 1, right + (ok ? 1 : 0)), ok ? 900 : 1800);
+      });
+      grid.appendChild(b);
+    }
+    quiz.append(head, grid);
   }
 
   // ---------- Tugmalar ----------

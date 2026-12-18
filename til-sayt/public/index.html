@@ -471,6 +471,11 @@
           <span class="level-badge score" id="reportScore" hidden></span>
           <p id="reportSummary"></p>
         </div>
+        <div class="report-block recap" id="recapBlock" hidden>
+          <h2>📌 Bugungi 3 ta asosiy narsa</h2>
+          <ol class="recap-list" id="recapList"></ol>
+          <div class="recap-quiz" id="recapQuiz"></div>
+        </div>
         <div class="report-block" id="mistakesBlock">
           <h2>Xatolar ustida ishlaymiz</h2>
           <ul class="mistakes" id="reportMistakes"></ul>
@@ -606,6 +611,7 @@
       <p class="fc-front" id="fcFront"></p>
       <button type="button" class="icon-btn fc-say" id="fcSay" aria-label="Eshitish">🔊</button>
       <p class="fc-back" id="fcBack" hidden></p>
+      <div id="fcMnemo"></div>
     </div>
     <div class="review-actions">
       <button type="button" class="primary big" id="revealBtn">Javobni ko'rish</button>
@@ -1047,6 +1053,7 @@
   <script src="practice.js"></script>
   <script src="hangul.js"></script>
   <script src="themes.js"></script>
+  <script src="mnemo.js"></script>
   <script src="vocab.js"></script>
   <script src="study.js"></script>
   <script src="prep-data.js"></script>

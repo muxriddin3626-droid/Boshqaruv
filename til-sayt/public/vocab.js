@@ -251,6 +251,7 @@ window.Vocab = (() => {
     card.append(el('span', 'vc-flash-word', w.word), el('span', 'vc-flash-tr', w.translation));
     if (w.example) card.append(el('span', 'vc-ex', w.example), el('span', 'vc-ex-uz', w.example_uz));
     body.appendChild(card);
+    body.appendChild(window.Mnemo.box(App.lang(), w.word, w.translation, { auto: true }));
     setTimeout(() => say(w.word), 250);
     const next = k + 1 < words.length;
     body.appendChild(
