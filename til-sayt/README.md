@@ -152,6 +152,15 @@ kasbiy kurs). Anketani sozlamalardan qayta to'ldirish mumkin (`public/survey.js`
 
 Bu ma'lumotlarning hammasi foydalanuvchi brauzerida (localStorage) saqlanadi.
 
+### Lug'at kitobi
+
+Menyudagi **📖 Lug'at kitobi** — o'rganilgan to'plamlar, takrorlash daftari va qidirilgan so'zlar
+bir ro'yxatda (alifbo tartibida, mavzu bo'yicha filtr). So'zni bossangiz — ovozda aytiladi va
+**o'zbekcha harflarda qanday o'qilishi** chiqadi (urg'uli bo'g'in KATTA harfda: «собака» →
+`sa-BA-ka`, «안녕하세요» → `an-nyon-ha-se-yo`), sekin tinglash, misol gap, eslab qolish yo'li va
+takrorlashga qo'shish. Yangi so'zni o'zbekcha yoki o'rganilayotgan tilda qidirish mumkin
+(`/api/dict`, natija bazada saqlanadi — har so'z bir marta tuziladi).
+
 ### Yaxshi esda qolishi uchun
 
 - **🧠 Mnemonika** — har yangi so'z uchun o'zbekcha tovushdosh bog'lanish va emoji (masalan «дом» → *dom* gumbaz → uy). Lug'atdagi yangi so'z kartasida avtomatik, takrorlashda esa «🧠 Eslab qolish yo'li» tugmasi bilan (qiyin so'zlarda avtomatik). Natija serverda keshlanadi (`/api/mnemo`, arzon model).

@@ -283,6 +283,41 @@ function mnemoPrompt(lang) {
   ].join('\n');
 }
 
+// Lug'at: so'z (yoki o'zbekcha so'rov) → so'z, tarjima, o'zbekcha harflarda aytilishi, misol.
+const DICT_SCHEMA = {
+  type: 'object',
+  properties: {
+    found: { type: 'boolean' },
+    word: { type: 'string' },
+    translation: { type: 'string' },
+    pron: { type: 'string' },
+    note: { type: 'string' },
+    example: { type: 'string' },
+    example_uz: { type: 'string' },
+  },
+  required: ['found', 'word', 'translation', 'pron', 'note', 'example', 'example_uz'],
+  additionalProperties: false,
+};
+
+const PRON_RULES = {
+  ru: "Urg'uli bo'g'inni KATTA harf bilan yoz, bo'g'inlarni chiziqcha bilan ajrat: «собака» → «sa-BA-ka» (urg'usiz o yozilganda a deb o'qilsa — a yoz), «молоко» → «ma-la-KO», «здравствуйте» → «ZDRAST-vuy-tye». Yumshoq undoshni ' bilan belgilama, oddiy o'qilishini yoz.",
+  de: "Urg'uli bo'g'inni KATTA harf bilan yoz, bo'g'inlarni chiziqcha bilan ajrat: «Arbeit» → «AR-bayt», «Entschuldigung» → «ent-SHUL-di-gung», «Brötchen» → «BRYOT-xen» (ö → yo, ü → yu, ch → x yoki sh qanday eshitilsa).",
+  ko: "Koreyscha so'zni o'zbek lotin harflarida, bo'g'inlarni chiziqcha bilan ajratib yoz (urg'u yo'q, hamma harf kichik): «안녕하세요» → «an-nyon-ha-se-yo», «감사합니다» → «kam-sa-ham-ni-da» (assimilyatsiyani hisobga olib, qanday ESHITILSA shunday).",
+  en: "Urg'uli bo'g'inni KATTA harf bilan yoz, bo'g'inlarni chiziqcha bilan ajrat: «water» → «UO-tyor», «beautiful» → «BYU-ti-ful», «comfortable» → «KAMF-ter-bl» (yozilishi emas, ESHITILISHI).",
+};
+
+function dictPrompt(lang) {
+  return [
+    `Sen ${LANGUAGES[lang]}–o'zbek lug'atisan. Foydalanuvchi ${LANGUAGES[lang]}dagi so'z yoki o'zbekcha so'z yozadi.`,
+    `- word — ${LANGUAGES[lang]}dagi so'z, lug'at shaklida (fe'l — noaniq shaklda, ot — birlikda${lang === 'de' ? ', otlar artikli bilan: «der Tisch»' : ''}). O'zbekcha so'ralgan bo'lsa — uning eng ko'p ishlatiladigan tarjimasi.`,
+    "- translation — o'zbekcha ma'nosi, 1-5 so'z (bir nechta ma'no bo'lsa vergul bilan).",
+    `- pron — so'zning qanday aytilishi o'zbek lotin harflarida. ${PRON_RULES[lang] || ''}`,
+    "- note — o'zbekcha juda qisqa izoh: so'z turkumi va talaffuzdagi muhim nuqta (masalan «ot · o harfi a deb o'qiladi»). 1 gap.",
+    `- example — shu so'z bilan oddiy, kundalik ${LANGUAGES[lang]} gap (A1-A2), example_uz — uning o'zbekcha tarjimasi.`,
+    "- found — so'z mavjud va tushunarli bo'lsa true. Bema'ni harflar yoki tushunarsiz so'rov bo'lsa false, qolgan maydonlar bo'sh.",
+  ].join('\n');
+}
+
 // Ekrandagi bitta so'zning tarjimasi (ustoz gloss'ida bo'lmasa).
 const WORD_SCHEMA = {
   type: 'object',
@@ -837,6 +872,8 @@ module.exports = {
   wordPrompt,
   MNEMO_SCHEMA,
   mnemoPrompt,
+  DICT_SCHEMA,
+  dictPrompt,
   grammarPrompt,
   PLACEMENT_SCHEMA,
   PLACEMENT_LEVELS,
