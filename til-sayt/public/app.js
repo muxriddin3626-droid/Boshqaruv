@@ -1,13 +1,18 @@
 (() => {
   const LESSON_SECONDS = 10 * 60;
   const ROLEPLAY_SECONDS = 5 * 60;
-  const LOCALES = { ru: 'ru-RU', de: 'de-DE', ko: 'ko-KR', en: 'en-GB', uz: 'uz-UZ' };
+  const LOCALES = { ru: 'ru-RU', de: 'de-DE', ko: 'ko-KR', en: 'en-GB', tr: 'tr-TR', ar: 'ar-SA', zh: 'zh-CN', uz: 'uz-UZ' };
   const TUTORS = {
     ru: { name: 'Anna', speakLabel: 'Ruscha', lang: 'rus tili' },
     de: { name: 'Hans', speakLabel: 'Nemischa', lang: 'nemis tili' },
     ko: { name: 'Minji', speakLabel: 'Koreyscha', lang: 'koreys tili' },
     en: { name: 'Emma', speakLabel: 'Inglizcha', lang: 'ingliz tili' },
+    tr: { name: 'Zeynep', speakLabel: 'Turkcha', lang: 'turk tili' },
+    ar: { name: 'Tariq', speakLabel: 'Arabcha', lang: 'arab tili' },
+    zh: { name: 'Mei', speakLabel: 'Xitoycha', lang: 'xitoy tili' },
   };
+  // O'ngdan chapga yoziladigan tillar.
+  const RTL = new Set(['ar']);
   const MODE_LABELS = { kind: 'Mehribon', strict: "Qattiqqo'l" };
   const THEME_KEY = 'til-ustoz-theme';
   const SETTINGS_KEY = 'til-ustoz-settings';
@@ -386,7 +391,30 @@
 
   // ---------- Ustoz gapi: subtitr, so'z tarjimasi, sekin takrorlash, javob yordamchisi ----------
 
-  const normWord = (w) => String(w || '').toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+  const normWord = (w) => String(w || '').toLowerCase().replace(/^[^\p{L}\p{N}\p{M}]+|[^\p{L}\p{N}\p{M}]+$/gu, '');
+  // Xitoy tilida so'zlar orasida bo'sh joy yo'q: brauzerning so'z ajratgichidan foydalanamiz.
+  const zhSeg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('zh', { granularity: 'word' }) : null;
+  const zhCut = (t) => (zhSeg ? Array.from(zhSeg.segment(t), (x) => x.segment) : Array.from(t));
+  // keys — ustoz lug'atidagi (gloss) so'zlar: avval ular bo'yicha eng uzun moslik bilan bo'lamiz.
+  function splitParts(text, l, keys = []) {
+    const t = String(text || '');
+    if (l !== 'zh' || !/\p{Script=Han}/u.test(t)) return t.split(/(\s+)/);
+    const words = keys.filter((k) => k && /\p{Script=Han}/u.test(k)).sort((a, b) => b.length - a.length);
+    const out = [];
+    let rest = '';
+    for (let i = 0; i < t.length; ) {
+      const hit = words.find((k) => t.startsWith(k, i));
+      if (hit) {
+        if (rest) out.push(...zhCut(rest));
+        rest = '';
+        out.push(hit);
+        i += hit.length;
+      } else rest += t[i++];
+    }
+    if (rest) out.push(...zhCut(rest));
+    return out;
+  }
+  const wordList = (text, l) => splitParts(text, l).filter((p) => normWord(p));
 
   function mk(tag, cls, text, onClick) {
     const e = document.createElement(tag);
@@ -411,17 +439,26 @@
     $('hintBtn').hidden = !(reply.hints && reply.hints.length);
     $('slowBtn').hidden = !reply.segments.some((x) => x.lang !== 'uz');
     reply.segments.forEach((seg, i) => {
-      const box = mk('span', `seg${seg.lang === 'uz' ? ' uz' : ''}`);
+      const box = mk('span', `seg${seg.lang === 'uz' ? ' uz' : ''}${seg.read ? ' has-read' : ''}`);
       box.dataset.i = i;
+      box.lang = seg.lang;
+      if (RTL.has(seg.lang)) box.dir = 'rtl';
       if (seg.lang === 'uz') box.textContent = seg.text;
       else {
-        for (const part of seg.text.split(/(\s+)/)) {
-          if (!normWord(part)) box.appendChild(document.createTextNode(part));
+        const words = mk('span', 'seg-text');
+        for (const part of splitParts(seg.text, seg.lang, (reply.gloss || []).map((g) => g.w))) {
+          if (!normWord(part)) words.appendChild(document.createTextNode(part));
           else {
             const w = mk('span', 'w', part);
             w.dataset.seg = i;
-            box.appendChild(w);
+            words.appendChild(w);
           }
+        }
+        box.appendChild(words);
+        if (seg.read) {
+          const read = mk('span', 'seg-read', seg.read);
+          read.dir = 'ltr';
+          box.appendChild(read);
         }
       }
       tutorText.append(box, ' ');
@@ -1094,6 +1131,10 @@
     },
     startLesson,
     locale: () => LOCALES[lang],
+    localeOf: (l) => LOCALES[l],
+    rtl: (l) => RTL.has(l || lang),
+    words: wordList,
+    parts: splitParts,
     config: () => configReady,
     bestKey: () => BEST_KEY + lang,
   };

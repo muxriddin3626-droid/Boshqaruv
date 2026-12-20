@@ -163,12 +163,15 @@ h1 {
 .lang-cards {
   width: 100%;
   max-width: 460px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 10px;
 }
 
 .lang-card {
+  flex: 0 0 calc((100% - 20px) / 3);
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -266,6 +269,11 @@ h1 {
 .tutor-text .seg { transition: opacity .2s; }
 .tutor-text.speaking .seg:not(.now) { opacity: .45; }
 .tutor-text .seg.uz { color: var(--muted); font-size: 15px; }
+/* Arabcha va xitoycha matn ostida o'qilishi (lotincha / pinyin) */
+.tutor-text .seg.has-read { display: inline-flex; max-width: 100%; flex-direction: column; align-items: center; vertical-align: top; margin: 0 2px 4px; }
+.tutor-text .seg.has-read .seg-text { font-size: 1.15em; }
+.tutor-text .seg-read { display: block; font-size: 13px; color: var(--muted); font-style: italic; letter-spacing: .02em; }
+.tutor-text .seg[lang="ar"] .seg-text { font-size: 1.3em; line-height: 1.7; }
 .tutor-text .w { cursor: pointer; border-radius: 4px; padding: 0 1px; border-bottom: 1px dashed color-mix(in srgb, var(--text) 35%, transparent); }
 .tutor-text .w:hover, .tutor-text .w.on { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 .tutor-tip { margin: 4px 0 0; font-size: 11px; color: var(--muted); }

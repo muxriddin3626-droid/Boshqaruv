@@ -1,4 +1,4 @@
-// Rus, nemis va ingliz alifbosi: bosqichma-bosqich harflar, ovozi, o'zbekcha o'qilishi va
+// Rus, nemis, ingliz, turk, arab alifbosi va xitoy pinyin'i: bosqichma-bosqich harflar, ovozi, o'zbekcha o'qilishi va
 // harf testi (koreys tili uchun alohida «Hangul» bo'limi bor). Ma'lumot: alphabet-data.js.
 window.Alphabet = (() => {
   const App = window.App;
@@ -203,7 +203,7 @@ window.Alphabet = (() => {
     const kinds = quiz && quiz.spell ? ['spell'] : letters.length ? ['letter', 'read', 'listen', 'spell'] : ['read', 'listen', 'spell'];
     const kind = kinds[n % kinds.length];
     if (kind === 'spell') {
-      const pool = (quiz && quiz.spell ? L.words : words).filter((w) => spellable(w[0]));
+      const pool = (quiz && quiz.spell ? L.words : words).filter((w) => spellable(spellText(w)));
       if (pool.length) return { kind, word: pick(pool), hint: "So'zni harflardan yig'ing" };
     }
     if (kind === 'letter') {
@@ -222,12 +222,24 @@ window.Alphabet = (() => {
 
   const LETTER_ONLY = /^[\p{L} ]+$/u;
   const spellable = (w) => LETTER_ONLY.test(w) && [...w].length <= 14;
-  const lower = (c) => c.toLocaleLowerCase();
+  const lower = (c) => c.toLocaleLowerCase(App.lang() === 'tr' ? 'tr' : undefined);
+  // Nima yoziladi: xitoy tilida — pinyin (ohang belgilari bilan), arab tilida — harakatsiz harflar.
+  function spellText(w, lang = App.lang()) {
+    if (lang === 'zh') return String(w[1]).normalize('NFC');
+    if (lang === 'ar') return String(w[0]).normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC');
+    return w[0];
+  }
+  // Pinyin unlilarining boshqa ohangdagi shakllari (xitoy tilida ortiqcha harf sifatida).
+  const TONES = ['āáǎàa', 'ēéěèe', 'īíǐìi', 'ōóǒòo', 'ūúǔùu', 'ǖǘǚǜü'];
+  const toneMates = (c) => {
+    const row = TONES.find((r) => r.includes(c));
+    return row ? [...row].filter((x) => x !== c) : [];
+  };
 
   // Shu tilning barcha harflari (ortiqcha harflar uchun).
   function alphabetChars(lang) {
     const set = new Set();
-    for (const l of data(lang).lessons) for (const [w] of l.words) for (const c of lower(w)) if (/\p{L}/u.test(c)) set.add(c);
+    for (const l of data(lang).lessons) for (const w of l.words) for (const c of lower(spellText(w, lang))) if (/\p{L}/u.test(c)) set.add(c);
     return [...set];
   }
 
@@ -252,17 +264,19 @@ window.Alphabet = (() => {
 
   function spellBox(word, onResult) {
     const [text, pron, uz] = word;
-    const target = [...lower(text)];
     const lang = App.lang();
+    const target = [...lower(spellText(word, lang))];
     const box = el('div', 'spell');
     const head = el('div', 'spell-head');
-    head.append(el('p', 'spell-uz', `«${uz}»`), button('round-btn', '🔊', () => say(text)), button('round-btn', '🐢', () => say(text, true)));
+    head.append(el('p', 'spell-uz', lang === 'zh' ? `${text} — «${uz}»` : `«${uz}»`), button('round-btn', '🔊', () => say(text)), button('round-btn', '🐢', () => say(text, true)));
     const hint = el('p', 'spell-hint');
     const hintBtn = button('link-btn', "💡 O'qilishi", () => {
       hint.textContent = `[${pron}]`;
       hintBtn.hidden = true;
     });
+    if (lang === 'zh') hintBtn.hidden = true; // xitoy tilida pinyin'ning o'zi javob
     const slots = el('div', 'spell-slots');
+    if (App.rtl(lang)) slots.dir = 'rtl';
     const cells = target.map((c) => {
       const cell = el('span', c === ' ' ? 'spell-gap' : 'spell-cell');
       slots.appendChild(cell);
@@ -270,7 +284,10 @@ window.Alphabet = (() => {
     });
     const keys = el('div', 'spell-keys');
     const letters = target.filter((c) => c !== ' ');
-    const extra = shuffle(alphabetChars(lang).filter((c) => !letters.includes(c))).slice(0, letters.length <= 4 ? 3 : 4);
+    const want = letters.length <= 4 ? 3 : 4;
+    // Xitoy tilida ortiqcha harflar — asosan o'sha unlining boshqa ohanglari (ohangni farqlashni o'rgatadi).
+    const mates = lang === 'zh' ? shuffle([...new Set(letters.flatMap(toneMates))].filter((c) => !letters.includes(c))).slice(0, 3) : [];
+    const extra = [...mates, ...shuffle(alphabetChars(lang).filter((c) => !letters.includes(c) && !mates.includes(c)))].slice(0, want);
     const tiles = shuffle([...letters, ...extra]).map((c) => {
       const t = button('spell-key', c, () => tap(t));
       t.dataset.c = c;
@@ -316,7 +333,8 @@ window.Alphabet = (() => {
         cell.classList.add(typed[k].c === target[k] ? 'ok' : 'bad');
       });
       say(text);
-      result.textContent = ok ? `✅ To'g'ri! ${text} — [${pron}]` : `To'g'ri yozilishi: ${text} — [${pron}]`;
+      const shown = lang === 'zh' ? `${text} — ${pron}` : `${text} — [${pron}]`;
+      result.textContent = ok ? `✅ To'g'ri! ${shown}` : `To'g'ri yozilishi: ${shown}`;
       result.classList.add(ok ? 'ok' : 'bad');
       onResult(ok);
     }

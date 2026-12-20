@@ -1,4 +1,4 @@
-// Sinov imtihonlari: rasmiy imtihonlar (Goethe, ТРКИ, TOPIK, EPS-TOPIK, IELTS, CEFR) formatiga o'xshatilgan mashq.
+// Sinov imtihonlari: rasmiy imtihonlar (Goethe, ТРКИ, TOPIK, EPS-TOPIK, IELTS, CEFR, TYS, HSK) formatiga o'xshatilgan mashq.
 // Bu fayl ham brauzerda, ham serverda ishlatiladi.
 (function (root) {
   const SECTION_INFO = {
@@ -171,6 +171,116 @@
         { id: 'reading', minutes: 14, format: "Reading: qisqa e'lon va xabarlar, keyin uzunroq matn (maqola). Mazmun, tafsilot va so'z ma'nosi bo'yicha savollar (4 variant)." },
         { id: 'writing', minutes: 15, format: "Writing: xat yoki e-mail (rasmiy yoki norasmiy, 120-150 so'z) — berilgan vaziyatga javob, 3 ta nuqta bilan." },
         { id: 'speaking', minutes: 6, format: "Speaking: o'zi haqida savollar, rasmni tasvirlash yoki ikki narsani solishtirish, mavzu bo'yicha fikr bildirish." },
+      ],
+    },
+  ];
+
+  EXAMS.tr = [
+    {
+      id: 'tys-a2',
+      name: 'TYS — Türkçe Yeterlik Sınavı (A1-A2, sinov)',
+      short: 'TYS A2',
+      level: 'A1-A2',
+      pass: 0.6,
+      rule: 'total',
+      options: 4,
+      about: "Yunus Emre instituti o'tkazadigan turk tili darajasi imtihoni (TYS). Turkiyada ishlash, o'qish (TÖMER, universitet) va hujjatlar uchun foydali.",
+      note: "Format taxminiy. Imtihon sanalari va narxi — Yunus Emre instituti (Toshkent) rasmiy saytida.",
+      sections: [
+        { id: 'listening', minutes: 8, format: "Dinleme: qisqa dialoglar va e'lonlar (do'kon, avtobus, ish joyi, mehmonxona). Har biriga 1 savol, 4 variant." },
+        { id: 'reading', minutes: 10, format: "Okuma: e'lon, SMS, menyu, qisqa matn — aniq ma'lumotni topish, 4 variant." },
+        { id: 'grammar', minutes: 8, format: "Dil bilgisi: qo'shimchalar (-de/-da, -den, -e, -i), zamonlar (-yor, -dı, -ecek), unli uyg'unligi — bo'sh joyga to'g'ri shakl, 4 variant." },
+        { id: 'writing', minutes: 10, format: "Yazma: do'stga yoki ish beruvchiga qisqa xat yoki e-posta (40-60 so'z), 3 ta nuqta." },
+        { id: 'speaking', minutes: 5, format: "Konuşma: o'zi haqida savollar (ism, qayerdan, ish, oila) va kundalik vaziyat (do'kon, yo'l so'rash)." },
+      ],
+    },
+    {
+      id: 'tys-b1',
+      name: 'TYS — B1-B2 (sinov)',
+      short: 'TYS B1',
+      level: 'B1-B2',
+      pass: 0.6,
+      rule: 'total',
+      options: 4,
+      about: "O'rta daraja: Turkiya universitetlariga kirish (ko'pincha B2/C1 talab qilinadi) va ishda erkin muloqot uchun.",
+      note: "Format taxminiy, rasmiy talablarni universitet yoki Yunus Emre institutidan tekshiring.",
+      sections: [
+        { id: 'reading', minutes: 14, format: "Okuma: gazeta maqolasi, blog, ish e'loni — asosiy fikr va tafsilot, 4 variant." },
+        { id: 'listening', minutes: 10, format: "Dinleme: radio, intervyu, suhbat — mazmun bo'yicha savollar, 4 variant." },
+        { id: 'writing', minutes: 15, format: "Yazma: mavzu bo'yicha o'z fikri (100-150 so'z) — sabab va misollar bilan." },
+        { id: 'speaking', minutes: 6, format: "Konuşma: mavzu bo'yicha monolog va savollarga javob (fikr, solishtirish, tajriba)." },
+      ],
+    },
+  ];
+
+  EXAMS.ar = [
+    {
+      id: 'arabic-a2',
+      name: 'Arab tili — A1-A2 darajasi (sinov)',
+      short: 'Arab A2',
+      level: 'A1-A2',
+      pass: 0.6,
+      rule: 'total',
+      options: 4,
+      about: "Kundalik va ish muloqoti uchun arab tili darajasini tekshirish: o'qish, tinglash, grammatika va gapirish (fusha asosida).",
+      note: "Bu CEFR darajasiga o'xshatilgan mashq sinovi, rasmiy sertifikat emas.",
+      sections: [
+        { id: 'reading', minutes: 10, format: "القراءة (o'qish): e'lon, belgi, menyu, qisqa xabar — harakatli matn, aniq ma'lumotni topish, 4 variant." },
+        { id: 'listening', minutes: 8, format: "الاستماع (tinglash): qisqa dialoglar (do'kon, taksi, ish joyi, mehmonxona). Har biriga 1 savol, 4 variant." },
+        { id: 'grammar', minutes: 8, format: "القواعد (grammatika): olmosh va egalik qo'shimchalari, rod (muzakkar/muannas), hozirgi va o'tgan zamon fe'llari, sonlar — bo'sh joyga to'g'ri shakl, 4 variant." },
+        { id: 'speaking', minutes: 5, format: "المحادثة (gapirish): o'zini tanishtirish, ish va oila haqida savollar, oddiy kundalik vaziyat." },
+      ],
+    },
+    {
+      id: 'arabic-b1',
+      name: 'Arab tili — B1 darajasi (sinov)',
+      short: 'Arab B1',
+      level: 'B1',
+      pass: 0.6,
+      rule: 'total',
+      options: 4,
+      about: "Ish joyida va rasmiy vaziyatlarda erkin muloqot darajasi: maqola, e'lon, ish yozishmalari.",
+      note: "Bu CEFR darajasiga o'xshatilgan mashq sinovi, rasmiy sertifikat emas.",
+      sections: [
+        { id: 'reading', minutes: 14, format: "القراءة: qisqa maqola yoki ish xati — asosiy fikr va tafsilot, 4 variant." },
+        { id: 'listening', minutes: 10, format: "الاستماع: suhbat yoki e'lon — mazmun bo'yicha savollar, 4 variant." },
+        { id: 'writing', minutes: 15, format: "الكتابة: ish beruvchiga yoki do'stga xat (60-100 so'z), 3 ta nuqta bilan." },
+        { id: 'speaking', minutes: 6, format: "المحادثة: mavzu bo'yicha qisqa monolog va savollarga javob." },
+      ],
+    },
+  ];
+
+  EXAMS.zh = [
+    {
+      id: 'hsk-2',
+      name: 'HSK 1–2 (sinov)',
+      short: 'HSK 2',
+      level: 'A1-A2',
+      pass: 0.6,
+      rule: 'total',
+      options: 4,
+      about: "Xitoy tilini bilish darajasi bo'yicha xalqaro imtihon (boshlang'ich). Savdo, ishga kirish va Xitoyda o'qish uchun birinchi qadam.",
+      note: "HSK 1-2 da 200 balldan 120 ball kerak (60%). Sanalar va narx — Toshkentdagi Konfutsiy instituti rasmiy manbalarida.",
+      sections: [
+        { id: 'listening', minutes: 10, format: "听力 (tinglash): qisqa gaplar va dialoglar — rasm yoki javobni tanlash, to'g'ri/noto'g'ri. Variantlarda iyeroglif va pinyin. 4 variant." },
+        { id: 'reading', minutes: 10, format: "阅读 (o'qish): oddiy gaplar (iyeroglif + pinyin), savol-javob juftligini topish, bo'sh joyga so'z tanlash, 4 variant." },
+      ],
+    },
+    {
+      id: 'hsk-3',
+      name: 'HSK 3 (sinov)',
+      short: 'HSK 3',
+      level: 'B1',
+      pass: 0.6,
+      rule: 'total',
+      options: 4,
+      about: "Kundalik hayot, ish va savdoda oddiy muloqot darajasi. Xitoy granti (CSC) va ko'p ish o'rinlari uchun kamida HSK 3-4 so'raladi.",
+      note: "HSK 3 da 300 balldan 180 ball kerak (60%).",
+      sections: [
+        { id: 'listening', minutes: 10, format: "听力: dialoglar (do'kon, ish, telefon) — mazmun bo'yicha savollar, 4 variant." },
+        { id: 'reading', minutes: 12, format: "阅读: qisqa matnlar va gaplar (faqat iyeroglif), bo'sh joyga so'z, mazmun savollari, 4 variant." },
+        { id: 'grammar', minutes: 8, format: "语法: 了, 过, 着, 把, 被, 比, hisob so'zlari (量词) — to'g'ri variantni tanlash, 4 variant." },
+        { id: 'writing', minutes: 10, format: "书写: berilgan so'zlardan gap tuzish va mavzu bo'yicha qisqa matn (≈40 so'z)." },
       ],
     },
   ];

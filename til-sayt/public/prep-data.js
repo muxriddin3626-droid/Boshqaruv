@@ -112,6 +112,63 @@
         { id: 'opinion', title: '의견 글 — fikr', minWords: 100, minutes: 40, format: "TOPIK 쓰기 54-savoliga o'xshash: ijtimoiy mavzuda o'z fikri, sabab va xulosa (600-700 belgi, ~100-150 so'z). Boshlang'ich darajada qisqaroq." },
       ],
     },
+    tr: {
+      exam: 'TYS',
+      scale: 'cefr',
+      speakName: 'Konuşma (TYS formatida)',
+      parts: ['Tanışma', 'Monolog', 'Tartışma'],
+      phrases: {
+        part1: (t) => `Birinci bölüm. „${t}“ hakkında konuşalım.`,
+        cue: (task) => `Şimdi size bir konu vereceğim. Bir dakika hazırlanın, sonra bir iki dakika konuşun. ${task}`,
+        start: 'Güzel. Lütfen şimdi başlayın.',
+        part3: 'Üçüncü bölüm. Bu konuyla ilgili size birkaç soru daha soracağım.',
+        end: 'Teşekkür ederim. Sınav bitti.',
+        youShould: 'Şunlardan bahsedin:',
+      },
+      fillers: '(^|\\s)(ı+h*|e+h*|hı+m*|şey|yani|işte)(?=\\s|$)',
+      writing: [
+        { id: 'eposta', title: 'E-posta — xat', minWords: 60, minutes: 20, format: "TYS Yazma: do'stga yoki ish beruvchiga e-posta — vaziyat va 3 ta nuqta (darajaga qarab 50-120 so'z)." },
+        { id: 'gorus', title: 'Görüş — fikr', minWords: 100, minutes: 30, format: "TYS Yazma B1/B2: mavzu bo'yicha o'z fikri, sabablar va misol (100-200 so'z)." },
+      ],
+    },
+    ar: {
+      exam: 'Arab tili CEFR',
+      scale: 'cefr',
+      speakName: 'المحادثة (CEFR formatida)',
+      parts: ['التعارف', 'الحديث', 'النقاش'],
+      phrases: {
+        part1: (t) => `الجزء الأول. لنتحدث عن ${t}.`,
+        cue: (task) => `الآن سأعطيك موضوعًا. لديك دقيقة للتحضير، ثم تحدث دقيقة أو دقيقتين. ${task}`,
+        start: 'جيد. ابدأ الآن من فضلك.',
+        part3: 'الجزء الثالث. سأسألك الآن بعض الأسئلة عن هذا الموضوع.',
+        end: 'شكرًا لك. انتهى الاختبار.',
+        youShould: 'تحدث عن:',
+      },
+      fillers: '(^|\\s)(اممم*|ااا+|يعني|طيب|هممم*)(?=\\s|$)',
+      writing: [
+        { id: 'risala', title: 'رسالة — xat', minWords: 50, minutes: 20, format: "Arab tilida qisqa xat: do'stga yoki ish beruvchiga — vaziyat va 3 ta nuqta (darajaga qarab 40-100 so'z)." },
+        { id: 'ray', title: 'رأي — fikr', minWords: 80, minutes: 30, format: "B1/B2: mavzu bo'yicha o'z fikri, sabablar va misol (80-150 so'z). Boshlang'ich darajada qisqaroq." },
+      ],
+    },
+    zh: {
+      exam: 'HSK',
+      scale: 'cefr',
+      speakName: '口语 (HSKK formatida)',
+      parts: ['自我介绍', '独白', '讨论'],
+      phrases: {
+        part1: (t) => `第一部分。我们来谈谈${t}。`,
+        cue: (task) => `现在给你一个题目。你有一分钟准备，然后说一到两分钟。${task}`,
+        start: '好。请现在开始。',
+        part3: '第三部分。关于这个题目，我再问你几个问题。',
+        end: '谢谢。考试结束了。',
+        youShould: '请说说：',
+      },
+      fillers: '(嗯+|呃+|那个|就是|然后)',
+      writing: [
+        { id: 'duanwen', title: '短文 — qisqa matn', minWords: 40, minutes: 20, format: "HSK 3-4 yozish qismiga o'xshash: berilgan so'zlar yoki mavzu bo'yicha qisqa matn (60-100 iyeroglif, ~40-70 so'z)." },
+        { id: 'yijian', title: '看法 — fikr', minWords: 80, minutes: 30, format: "HSK 5 yozish qismiga o'xshash: mavzu bo'yicha o'z fikri (≈80 so'z / 120-150 iyeroglif). Boshlang'ich darajada qisqaroq." },
+      ],
+    },
   };
 
   // IELTS qoidasi: o'rtacha eng yaqin 0.5 ga (.25 → .5, .75 → keyingi butun). CEFR shkalasi ham shunday.

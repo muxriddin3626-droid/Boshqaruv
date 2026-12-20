@@ -191,16 +191,36 @@ window.Games = (() => {
 
   // ---------- 3. Gap tuzish ----------
 
-  const normalize = (s) =>
-    s
-      .toLowerCase()
-      .replace(/[.,!?;:«»"„“”¿¡()–—-]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
+  // Xitoy tilida so'zlar orasida bo'sh joy yo'q — brauzerning so'z ajratgichi bilan bo'lamiz.
+  const HAN = /\p{Script=Han}/u;
+  const PUNCT = /[.,!?;:«»"„“”¿¡()–—\-，。！？、：；（）「」《》…]/g;
+  const zhSeg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('zh', { granularity: 'word' }) : null;
+  // Gapni so'z bo'laklariga ajratadi (tinish belgisi oldingi so'zga yopishadi).
+  function pieces(text) {
+    const t = String(text || '');
+    if (!HAN.test(t)) return t.split(/\s+/).filter(Boolean);
+    const parts = zhSeg
+      ? Array.from(zhSeg.segment(t), (x) => ({ s: x.segment, w: x.isWordLike }))
+      : Array.from(t, (c) => ({ s: c, w: /[\p{L}\p{N}]/u.test(c) }));
+    const out = [];
+    for (const { s: seg, w } of parts) {
+      const v = seg.trim();
+      if (!v) continue;
+      if (!w && out.length) out[out.length - 1] += v;
+      else out.push(v);
+    }
+    return out;
+  }
+  const joinPieces = (list, sample) => list.join(HAN.test(String(sample || '')) ? '' : ' ');
+
+  const normalize = (s) => {
+    const t = s.toLowerCase().replace(PUNCT, ' ');
+    return (HAN.test(t) ? t.replace(/\s+/g, '') : t.replace(/\s+/g, ' ')).trim();
+  };
 
   function renderOrder() {
     const q = data.items[index];
-    const words = q.sentence.split(/\s+/).filter(Boolean);
+    const words = pieces(q.sentence);
     let tiles = shuffle(words.map((w, i) => ({ w, i })));
     // Aralashtirilgan tartib to'g'ri tartib bilan bir xil chiqmasin.
     for (let k = 0; k < 5 && tiles.every((t, i) => t.w === words[i]); k++) tiles = shuffle(tiles);
@@ -238,7 +258,7 @@ window.Games = (() => {
     check.addEventListener('click', () => {
       check.dataset.done = '1';
       check.hidden = true;
-      const built = placed.map((t) => t.textContent).join(' ');
+      const built = joinPieces(placed.map((t) => t.textContent), q.sentence);
       const ok = normalize(built) === normalize(q.sentence);
       answer.classList.add(ok ? 'correct' : 'wrong');
       react(ok);
@@ -329,14 +349,14 @@ window.Games = (() => {
 
   // ---------- 5. Talaffuz ----------
 
-  const words = (s) =>
-    s
+  const words = (s) => {
+    const t = String(s || '')
       .toLowerCase()
       .replace(/ё/g, 'е')
       .replace(/ß/g, 'ss')
-      .replace(/[.,!?;:«»"„“”¿¡()–—-]/g, ' ')
-      .split(/\s+/)
-      .filter(Boolean);
+      .replace(PUNCT, ' ');
+    return HAN.test(t) ? pieces(t) : t.split(/\s+/).filter(Boolean);
+  };
 
   // Aytilgan gapdagi so'zlarni namunaga moslaydi (eng uzun umumiy ketma-ketlik).
   // Qaysi so'zlar to'g'ri aytilganini (true/false ro'yxat) qaytaradi.
@@ -722,5 +742,5 @@ window.Games = (() => {
     showResult(opts);
   }
 
-  return { start, showResult: showExternalResult, words, matchWords };
+  return { start, showResult: showExternalResult, words, matchWords, pieces, joinPieces };
 })();

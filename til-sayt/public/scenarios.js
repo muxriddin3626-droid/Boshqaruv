@@ -153,6 +153,49 @@
         { id: 'station', title: 'Stationsalltag: Übergabe va shifokor', topic: "Übergabe (smena topshirish), Dokumentation, Vitalwerte, Blutzucker, Sturz, Wunde, Verbandswechsel, Arzt informieren, Visite, «Der Patient in Zimmer 3 klagt über...», Notfall", role: "bo'lim hamshirasi (Stationsleitung)san, smena almashinuvida (Übergabe) yangi hamshiradan bemorlar haqida qisqa hisobot so'raysan, keyin bir bemorning ahvoli yomonlashadi", goal: "Übergabe'da bemor haqida qisqa hisobot berish (xona, ahvol, qon bosimi, dori), o'zgarishni aniq aytish va shifokorga telefonda vaziyatni tushuntirish" },
       ],
     },
+    {
+      id: 'turkey',
+      icon: '🇹🇷',
+      title: "Turkiyada ishlash va o'qish",
+      desc: "Ish suhbati, ikamet, universitet va kundalik hayot",
+      langs: ['tr'],
+      context: "Turkiyada (Istanbul, Ankara yoki Antalya) ishlayotgan yoki o'qiyotgan o'zbekistonlik sifatida",
+      themes: [
+        { id: 'job', title: 'İş görüşmesi — ish suhbati', topic: "kendinizi tanıtın, deneyim, maaş, sigorta (SGK), çalışma izni, mesai saatleri, vardiya, «Ne zaman başlayabilirsiniz?», «Türkçeniz ne kadar iyi?»", role: "Istanbuldagi mehmonxona yoki tekstil fabrikasining insan kaynakları (kadrlar bo'limi) xodimisan, o'zbekistonlik nomzod bilan ish suhbati o'tkazasan", goal: "o'zini tanishtirish, tajribasini aytish, maosh, sug'urta (SGK) va ish ruxsatnomasi haqida so'rash" },
+        { id: 'ikamet', title: 'İkamet va göç idaresi', topic: "ikamet izni, randevu, pasaport, kira sözleşmesi, sağlık sigortası, adres kaydı (nüfus), e-Devlet, «Hangi belgeler gerekli?», harç", role: "Göç İdaresi (migratsiya xizmati) xodimisan, chet ellik ikamet (yashash ruxsatnomasi) hujjatlarini topshirmoqda, bitta hujjat yetishmaydi", goal: "qaysi hujjatlar kerakligini tushunish, yetishmayotgan hujjatni va yangi randevu (navbat) sanasini aniqlab olish" },
+        { id: 'uni', title: 'Universitet va Türkiye Bursları', topic: "başvuru, burs, mülakat, bölüm, yurt, ders kaydı, danışman hoca, TÖMER, hazırlık sınıfı, «Neden Türkiye'yi seçtiniz?»", role: "Türkiye Bursları (Turkiya granti) tanlov komissiyasi a'zosisan, nomzod bilan mülakat (suhbat) o'tkazasan", goal: "nima uchun Turkiya va shu yo'nalishni tanlaganini, kelajak rejalarini va o'zini aniq tushuntirish" },
+        { id: 'trade', title: 'Toptan savdo (Laleli, Osmanbey)', topic: "toptan fiyat, adet, seri, numune, kumaş kalitesi, kargo, gümrük, fatura, indirim, «En son ne kadar olur?», «Ne zaman hazır olur?»", role: "Istanbul Laleli bozoridagi kiyim ulgurji do'konining sotuvchisisan, o'zbekistonlik tadbirkor katta partiya olmoqchi; sen narxni baland aytasan", goal: "ulgurji narx va minimal miqdorni so'rash, savdolashib chegirma olish, yetkazib berish (kargo) muddati va to'lovni kelishish" },
+      ],
+    },
+    {
+      id: 'gulf',
+      icon: '🏙️',
+      title: 'Arab davlatlarida ishlash',
+      desc: "BAA, Saudiya, Qatar: ish suhbati, ish joyi va kundalik muloqot",
+      langs: ['ar'],
+      context: "Birlashgan Arab Amirliklari, Saudiya Arabistoni yoki Qatarda ishlayotgan chet ellik sifatida (fusha, lekin kundalik ko'rfaz iboralari bilan)",
+      themes: [
+        { id: 'job', title: 'مقابلة عمل — ish suhbati', topic: "عَرِّفْ نَفْسَكَ، الخِبْرَة، الرَّاتِب، السَّكَن، التَّأْشِيرَة، الإِقَامَة، عَقْد العَمَل، سَاعَات العَمَل، الإِجَازَة", role: "Dubaydagi kompaniyaning kadrlar bo'limi (HR) xodimisan, o'zbekistonlik nomzod bilan ish suhbati o'tkazasan", goal: "o'zini arabcha tanishtirish, tajribasini aytish, maosh, turar joy va viza (iqama) haqida so'rash" },
+        { id: 'site', title: 'Ish joyida (qurilish, mehmonxona, haydovchilik)', topic: "المُشْرِف، الوَرْدِيَّة، الأَمَان، الخُوذَة، اِنْتَبِهْ!، أَحْضِرْ...، المَوْعِد، مُتَأَخِّر، يَلَّا، إِنْ شَاءَ اللّٰه، مَا فِي مُشْكِلَة", role: "ish joyi rahbari (مُشْرِف)san, yangi ishchiga bugungi vazifani va xavfsizlik qoidalarini aytasan", goal: "ko'rsatmani tushunib takrorlash, tushunmagan joyini so'rash («مُمْكِن تُعِيد؟») va muammoni aytish" },
+        { id: 'daily', title: 'Kundalik hayot: do‘kon, taksi, kvartira', topic: "بِكَمْ؟، غَالِي، خَصْم، تَاكْسِي، إِلَى...، يَمِين / يَسَار، شَقَّة، إِيجَار، فَاتُورَة، كَهْرَبَاء", role: "Dubaydagi do'kon sotuvchisi yoki taksi haydovchisisan, chet ellik xaridor bilan gaplashasan", goal: "narx so'rash va savdolashish, manzilni tushuntirish va oddiy kundalik ishni hal qilish" },
+        { id: 'rights', title: 'Maosh va hujjat muammolari', topic: "الرَّاتِب مُتَأَخِّر، جَوَاز السَّفَر، الإِقَامَة، تَجْدِيد، وِزَارَة العَمَل، شَكْوَى، مَرِيض، تَقْرِير طِبِّي", role: "kompaniya ofisi xodimisan, ishchi maoshi kechikkani va iqama (yashash ruxsatnomasi) muddati tugayotgani haqida murojaat qilmoqda", goal: "muammoni aniq va muloyim aytish, muddatlarni so'rash va yordam olish yo'lini aniqlash" },
+      ],
+    },
+    {
+      id: 'trade',
+      icon: '📦',
+      title: 'Savdo va import-eksport',
+      desc: "Yetkazib beruvchi bilan narx, buyurtma, sifat va yetkazib berish",
+      langs: ['zh', 'tr', 'ar'],
+      context: "xalqaro savdoda — o'zbekistonlik tadbirkor chet ellik yetkazib beruvchi yoki xaridor bilan ishlaydi",
+      themes: [
+        { id: 'price', title: 'Narx so‘rash va savdolashish', topic: "narx, ulgurji narx, minimal buyurtma miqdori (MOQ), chegirma, namuna, «eng oxirgi narx qancha?», «ko'proq olsam arzonroq bo'ladimi?»", role: "zavod yoki ulgurji do'kon sotuv menejerisan, chet ellik xaridor bilan gaplashasan; boshida narxni baland aytasan", goal: "narx va MOQ ni so'rash, savdolashib chegirma olish va namuna (sample) so'rash" },
+        { id: 'order', title: 'Buyurtma va to‘lov shartlari', topic: "buyurtma, miqdor, rang va o'lcham, qadoqlash, logotip, oldindan to'lov (30%), qolgani yuklashdan oldin, hisob-faktura (invoice), shartnoma", role: "yetkazib beruvchi kompaniya menejerisan, xaridor bilan buyurtma tafsilotlari va to'lov shartlarini kelishasan", goal: "buyurtma tafsilotlarini aniq aytish, to'lov shartlarini kelishish va hammasini yozma tasdiqlashni so'rash" },
+        { id: 'factory', title: 'Zavodga tashrif va sifat nazorati', topic: "ishlab chiqarish liniyasi, quvvat (kuniga nechta), sifat nazorati, nuqson, sertifikat, muddat, «buni ko'rsata olasizmi?», «nuqsonli mahsulot bo'lsa nima qilasiz?»", role: "zavod direktorisan, chet ellik xaridorni ishlab chiqarish bo'ylab aylantirasan", goal: "ishlab chiqarish quvvati, sifat nazorati va nuqsonli mahsulot qoidasini so'rab bilish" },
+        { id: 'shipping', title: 'Yetkazib berish va bojxona', topic: "yuklash sanasi, konteyner, temir yo'l yoki avtomobil, bojxona, hujjatlar, kechikish, «yuk qachon yetib keladi?», trek raqami", role: "logistika kompaniyasi menejerisan, xaridorning yuki kechikmoqda", goal: "kechikish sababini va yangi sanani aniqlash, kerakli hujjatlarni so'rash va yetkazib berishni kuzatishni kelishish" },
+        { id: 'canton', title: 'Ko‘rgazmada (Kanton yarmarkasi)', topic: "stend, katalog, vizitka, WeChat, «qanday mahsulotlaringiz bor?», «O'zbekistonga yuborasizmi?», keyingi aloqa", role: "ko'rgazmadagi stend vakili (sotuvchi)san, o'tib ketayotgan xaridor bilan tanishasan", goal: "o'zini va kompaniyasini tanishtirish, mahsulot va narx haqida so'rash va aloqa (WeChat yoki email) almashish" },
+      ],
+    },
   ];
   PROFESSIONS.unshift(...SPECIAL);
 

@@ -77,14 +77,26 @@ const OPENAI_KEY = process.env.OPENAI_API_KEY;
 const OPENAI_BASE = (process.env.OPENAI_BASE_URL || 'https://api.openai.com').replace(/\/+$/, '');
 const OPENAI_TTS_MODEL = process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts';
 // Har ustozning bitta ovozi — u barcha tillarda (o'zbekcha izohlarda ham) shu ovozda gapiradi.
-const OPENAI_VOICES = { ru: 'coral', de: 'ash', ko: 'nova', en: 'sage' };
+const OPENAI_VOICES = { ru: 'coral', de: 'ash', ko: 'nova', en: 'sage', tr: 'shimmer', ar: 'onyx', zh: 'alloy' };
 const OPENAI_STYLE = {
   ru: 'a warm, friendly female Russian teacher from Moscow',
   de: 'a calm, friendly male German teacher from Berlin',
   ko: 'a cheerful, friendly female Korean teacher from Seoul',
   en: 'a warm, friendly female English teacher from London (British accent)',
+  tr: 'a warm, cheerful female Turkish teacher from Istanbul',
+  ar: 'a calm, kind male Arabic teacher (clear Modern Standard Arabic)',
+  zh: 'a gentle, friendly female Mandarin Chinese teacher from Beijing (very clear tones)',
 };
-const SPEECH_LANG = { ru: 'Russian', de: 'German', ko: 'Korean', en: 'English', uz: 'Uzbek (Latin script, natural Uzbek pronunciation)' };
+const SPEECH_LANG = {
+  ru: 'Russian',
+  de: 'German',
+  ko: 'Korean',
+  en: 'English',
+  tr: 'Turkish',
+  ar: 'Arabic (Modern Standard Arabic)',
+  zh: 'Mandarin Chinese (pronounce every tone clearly and correctly)',
+  uz: 'Uzbek (Latin script, natural Uzbek pronunciation)',
+};
 const AZURE_KEY = process.env.AZURE_SPEECH_KEY;
 const AZURE_REGION = process.env.AZURE_SPEECH_REGION;
 // Har bir ustozning ovozi: o'z tili, o'zbekcha tushuntirish va boshqa til uchun.
@@ -93,8 +105,16 @@ const VOICES = {
   de: { de: 'de-DE-ConradNeural', uz: 'uz-UZ-SardorNeural', ru: 'ru-RU-DmitryNeural', ko: 'ko-KR-InJoonNeural', en: 'en-US-GuyNeural' },
   ko: { ko: 'ko-KR-SunHiNeural', uz: 'uz-UZ-MadinaNeural', ru: 'ru-RU-SvetlanaNeural', de: 'de-DE-KatjaNeural', en: 'en-US-JennyNeural' },
   en: { en: 'en-GB-SoniaNeural', uz: 'uz-UZ-MadinaNeural', ru: 'ru-RU-SvetlanaNeural', de: 'de-DE-KatjaNeural', ko: 'ko-KR-SunHiNeural' },
+  tr: { tr: 'tr-TR-EmelNeural', uz: 'uz-UZ-MadinaNeural' },
+  ar: { ar: 'ar-SA-HamedNeural', uz: 'uz-UZ-SardorNeural' },
+  zh: { zh: 'zh-CN-XiaoxiaoNeural', uz: 'uz-UZ-MadinaNeural' },
 };
-const VOICE_LOCALES = { ru: 'ru-RU', de: 'de-DE', ko: 'ko-KR', en: 'en-GB', uz: 'uz-UZ' };
+// Ustozning o'z ro'yxatida bo'lmagan til uchun standart ovoz.
+const BASE_VOICES = {
+  ru: 'ru-RU-SvetlanaNeural', de: 'de-DE-KatjaNeural', ko: 'ko-KR-SunHiNeural', en: 'en-US-JennyNeural',
+  tr: 'tr-TR-EmelNeural', ar: 'ar-SA-ZariyahNeural', zh: 'zh-CN-XiaoxiaoNeural', uz: 'uz-UZ-MadinaNeural',
+};
+const VOICE_LOCALES = { ru: 'ru-RU', de: 'de-DE', ko: 'ko-KR', en: 'en-GB', tr: 'tr-TR', ar: 'ar-SA', zh: 'zh-CN', uz: 'uz-UZ' };
 const MAX_TTS_CHARS = 600;
 
 // Suhbat tarixi brauzerda saqlanadi va har so'rovda yuboriladi. Server suhbat
@@ -373,7 +393,9 @@ async function handleChat(req, res) {
       sendJson(res, 200, { ...REFUSAL_REPLY, lessonToken });
       return;
     }
-    const segments = (reply.segments || []).filter((s) => s && typeof s.text === 'string' && s.text.trim());
+    const segments = (reply.segments || [])
+      .filter((s) => s && typeof s.text === 'string' && s.text.trim())
+      .map((s) => (s.read && typeof s.read === 'string' && s.read.trim() ? { lang: s.lang, text: s.text, read: s.read.trim().slice(0, 400) } : { lang: s.lang, text: s.text }));
     if (!segments.length) throw new Error("Bo'sh javob");
     if (q) await q.commit();
     sendJson(res, 200, {
@@ -1039,7 +1061,7 @@ async function handleExamSection(req, res) {
   }
 }
 
-// ---------- Imtihonga tayyorgarlik: og'zaki sinov va yozma ish (4 til) ----------
+// ---------- Imtihonga tayyorgarlik: og'zaki sinov va yozma ish (7 til) ----------
 
 const PREP_LANGS = Object.keys(prep.PREP.EXAMS);
 const numIn = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
@@ -1384,7 +1406,7 @@ async function azureSpeech(tutor, lang, text, slow) {
   const rate = slow ? '-35%' : lang === 'uz' ? '0%' : '-8%';
   const ssml =
     `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${VOICE_LOCALES[lang]}">` +
-    `<voice name="${VOICES[tutor][lang]}"><prosody rate="${rate}">${escapeXml(text)}</prosody></voice></speak>`;
+    `<voice name="${VOICES[tutor][lang] || BASE_VOICES[lang]}"><prosody rate="${rate}">${escapeXml(text)}</prosody></voice></speak>`;
   const r = await fetch(`https://${AZURE_REGION}.tts.speech.microsoft.com/cognitiveservices/v1`, {
     method: 'POST',
     headers: {

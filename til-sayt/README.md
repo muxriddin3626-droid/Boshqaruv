@@ -1,8 +1,14 @@
-# Til Ustoz — rus, nemis, koreys va ingliz tili ovozli o'qituvchisi
+# Til Ustoz — 7 tilning ovozli o'qituvchisi (rus, nemis, koreys, ingliz, turk, arab, xitoy)
 
-Rus, nemis, koreys yoki ingliz tilini **ovozli suhbat** orqali o'rgatadigan veb-sayt (goprep.gg
+Rus, nemis, koreys, ingliz, turk, arab yoki xitoy tilini **ovozli suhbat** orqali o'rgatadigan veb-sayt (goprep.gg
 uslubida). Telefonda ham, kompyuterda ham ishlaydi:
 
+- yangi tillar: turk tilida ustoz **Zeynep** (o'zbek tiliga o'xshash so'z va qo'shimchalarni eslatadi,
+  Turkiyada ishlash/o'qish va savdo kurslari, TYS sinovi), arab tilida ustoz **Tariq** (fusha + kundalik
+  va ish suhbati, har arabcha gap ostida **lotincha o'qilishi**, Fors ko'rfazi davlatlarida ishlash kursi),
+  xitoy tilida ustoz **Mei** (soddalashtirilgan iyerogliflar, har gap ostida **ohangli pinyin**, savdo va
+  import-eksport kursi, HSK sinovi). Arabcha matn o'ngdan chapga ko'rsatiladi, xitoycha gap so'zlarga
+  ajratiladi (ustiga bosib tarjimasini ko'rish mumkin);
 - til tanlanadi: rus tilida ustoz **Anna**, nemis tilida ustoz **Hans**, ingliz
   tilida ustoz **Emma** (IELTS va CEFR sinovlari bilan), koreys tilida ustoz **Minji** (Hangul bilan, hurmatli 해요체 uslubida; qo'shimchalarni
   o'zbek tili qo'shimchalariga qiyoslab tushuntiradi);
@@ -152,7 +158,12 @@ kasbiy kurs). Anketani sozlamalardan qayta to'ldirish mumkin (`public/survey.js`
 
 Bu ma'lumotlarning hammasi foydalanuvchi brauzerida (localStorage) saqlanadi.
 
-### Alifbo (rus, nemis, ingliz)
+### Alifbo (rus, nemis, ingliz, turk, arab, xitoy pinyin)
+
+Turk alifbosi (C, Ç, Ş, Ğ, I/İ, Ö, Ü), arab alifbosi (shakli o'xshash harflar guruhlari, qalin harflar,
+harakatlar, quyosh/oy harflari) va xitoy tili uchun pinyin va 4 ta ohang + birinchi iyerogliflar.
+Xitoy tilida «So'z yozish» mashqida pinyin ohang belgisi bilan yig'iladi (ortiqcha harflar — o'sha
+unlining boshqa ohanglari), arab tilida — harakatsiz harflar o'ngdan chapga.
 
 Menyudagi **🔤 Rus / Nemis / Ingliz alifbosi** (koreys tili uchun — alohida «Hangul alifbosi»):
 har tilda 8 bosqich — harflar (ovozi, o'zbekcha o'qilishi va izohi), qoidalar va misol so'zlar

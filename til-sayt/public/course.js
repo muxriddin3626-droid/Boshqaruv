@@ -13,6 +13,9 @@
         de: 'Ich heiße..., Ich komme aus..., Wie heißt du? — sein va heißen fe\'llari',
         ko: "안녕하세요, 저는 ...이에요/예요, ...에서 왔어요 — 은/는 qo'shimchasi va 이에요/예요",
         en: "to be (am/is/are), My name is..., I'm from..., Where are you from?",
+        tr: "Merhaba, Benim adım..., ...liyim / ...'dan geliyorum — shaxs qo'shimchalari -(y)ım, -sın (o'zbekcha -man, -san ga o'xshash)",
+        ar: "مَرْحَبًا، اِسْمِي...، أَنَا مِنْ... — kishilik olmoshlari (أنا، أنتَ، أنتِ، هو، هي) va «-iy» nisbasi (أُوزْبَكِيّ)",
+        zh: "你好, 我叫..., 我是...人 — 是 (shì) bog'lamasi, 吗 (ma) bilan savol, ohanglar",
       },
     },
     {
@@ -26,6 +29,9 @@
         de: 'Ich bin ... Jahre alt, Zahlen 1-100, Wie viel kostet das?',
         ko: 'Koreys sonlari (하나, 둘...) va Xitoy-koreys sonlari (일, 이, 삼...), ...살이에요, 얼마예요?',
         en: "numbers 1-100, How old are you? — I'm ... years old, How much is it?",
+        tr: "Sayılar (bir, iki, üç...), Kaç yaşındasınız? — ... yaşındayım, Kaç para? / Ne kadar?",
+        ar: "Sonlar ١-١٠٠ (وَاحِد، اِثْنَان، ثَلَاثَة...), كَمْ عُمْرُكَ؟، بِكَمْ هَذَا؟",
+        zh: "Sonlar 一 二 三 ... 一百, 你几岁？/ 你多大？, 多少钱？, 两 va 二 farqi",
       },
     },
     {
@@ -39,6 +45,9 @@
         de: 'mein/meine, Ich habe einen Bruder, artikllar der/die/das',
         ko: '가족, 우리 엄마, 형/오빠/누나/언니 — 이/가 va 있어요/없어요',
         en: "have got / has got, possessive 's (my brother's wife), this/these",
+        tr: "Ailem, annem, babam — egalik qo'shimchalari -(ı)m, -(ı)n, -(s)ı (o'zbekcha -im, -ing, -i), var / yok",
+        ar: "عَائِلَتِي، أَبِي، أُمِّي — egalik qo'shimchalari ـِي، ـكَ، ـهُ, عِنْدِي (menda bor), ال artikli",
+        zh: "我的家, 爸爸, 妈妈 — 的 (de) egalik, 有 / 没有 (bor/yo'q), 几口人",
       },
     },
     {
@@ -52,6 +61,9 @@
         de: "fe'llarning hozirgi zamonda tuslanishi, ajraluvchi fe'llar (aufstehen), Um wie viel Uhr?",
         ko: "Fe'lning hozirgi zamoni -아요/어요, 몇 시예요?, 요일, ...에 (vaqt)",
         en: "Present Simple (I get up at 7, she works), adverbs of frequency (always, usually), What time...?",
+        tr: "Hozirgi zamon -(ı)yor (kalkıyorum, çalışıyor), Saat kaç?, haftanın günleri, -de/-da (vaqt va joy)",
+        ar: "Hozirgi zamon fe'li (أَسْتَيْقِظُ، أَعْمَلُ، يَذْهَبُ), السَّاعَةُ كَمْ؟، أَيَّامُ الأُسْبُوعِ",
+        zh: "Fe'l zamonsiz o'zgarmaydi, vaqt so'zi oldin keladi (我七点起床), 几点？, 星期一...星期天",
       },
     },
     {
@@ -65,6 +77,9 @@
         de: 'Ich möchte..., Akkusativ (einen Kaffee), gern / nicht gern',
         ko: '...을/를 좋아해요, ...주세요, -고 싶어요',
         en: "like + -ing, countable/uncountable nouns (some/any), I'd like..., Can I have...?",
+        tr: "...seviyorum, ... istiyorum, ...alabilir miyim?, Bir çay lütfen — -(y)ı tushum kelishigi",
+        ar: "أُحِبُّ...، أُرِيدُ...، مِنْ فَضْلِكَ، لَوْ سَمَحْتَ — fe'l + to'ldiruvchi",
+        zh: "我喜欢..., 我要..., 我想..., 请给我... — 想 va 要 farqi",
       },
     },
     {
@@ -78,6 +93,9 @@
         de: "Was kostet...?, ko'plik shakllari, Ich nehme...",
         ko: "이거 얼마예요?, 하나 주세요, 개/장/병 hisob so'zlari, -(으)ㄹ게요",
         en: "How much / How many, this/that/these/those, too / enough",
+        tr: "Bu ne kadar?, Bunu alayım, tane hisobi, pahalı / ucuz, indirim var mı? — savdolashish iboralari",
+        ar: "بِكَمْ هَذَا؟، غَالٍ / رَخِيص، هَذَا / هَذِهِ (rod), أُرِيدُ هَذَا — savdolashish iboralari",
+        zh: "这个多少钱？, 太贵了, 便宜一点儿, 个 / 件 / 瓶 hisob so'zlari (量词)",
       },
     },
     {
@@ -91,6 +109,9 @@
         de: 'Wo ist...?, Präpositionen + Dativ (in der Stadt, neben dem Park), links/rechts',
         ko: '어디에 있어요?, ...에 가요, ...에서 (joy), 왼쪽/오른쪽, 쭉 가세요',
         en: "There is / There are, prepositions of place (next to, opposite), imperatives (turn left)",
+        tr: "...nerede?, ...'e gidiyorum, sağ / sol, düz gidin, -e / -de / -den kelishiklari (o'zbekcha -ga / -da / -dan)",
+        ar: "أَيْنَ...؟، يُوجَد / هُنَاكَ، يَمِين / يَسَار، اِذْهَبْ مُبَاشَرَةً — buyruq fe'li",
+        zh: "...在哪儿？, 往左拐 / 往右拐, 一直走, 在 (joy) va 有 (bor) farqi",
       },
     },
     {
@@ -104,6 +125,9 @@
         de: 'Perfekt (ich habe gemacht, ich bin gefahren), gestern, am Wochenende',
         ko: "O'tgan zamon -았어요/었어요, 어제, 주말에",
         en: "Past Simple (worked, went, saw), Did you...? — Yes, I did",
+        tr: "O'tgan zamon -dı (gittim, gördüm, çalıştım), dün, hafta sonu, -dı mı? savoli",
+        ar: "O'tgan zamon (ذَهَبْتُ، عَمِلْتُ، رَأَيْتُ), أَمْسِ، فِي نِهَايَةِ الأُسْبُوعِ",
+        zh: "了 (le) bilan tugagan ish (我去了...), 过 (guo) tajriba, 昨天, 周末",
       },
     },
     {
@@ -117,6 +141,9 @@
         de: 'Es ist kalt/warm, Ich trage..., sifat qo\'shimchalari (ein warmer Mantel)',
         ko: "날씨가 추워요/더워요 (ㅂ-o'zgarish), ...을/를 입어요, -네요",
         en: "Present Continuous (It's raining, I'm wearing...), comparatives (warmer than, the coldest)",
+        tr: "Hava soğuk / sıcak, yağmur yağıyor, ... giyiyorum, -den daha (qiyoslash: bugün dünden daha sıcak)",
+        ar: "الطَّقْسُ حَارّ / بَارِد، تُمْطِرُ، أَلْبَسُ...، أَفْعَل qiyoslash shakli (أَكْبَرُ مِنْ)",
+        zh: "今天很冷 / 很热, 下雨了, 穿..., 比 (bǐ) bilan qiyoslash (今天比昨天冷)",
       },
     },
     {
@@ -130,6 +157,9 @@
         de: 'Mir tut ... weh, Ich muss..., modal fe\'llar (müssen, sollen)',
         ko: '...이/가 아파요, -아야/어야 돼요, -지 마세요, 병원/약국',
         en: "I've got a headache, should / shouldn't, must / have to",
+        tr: "...ağrıyor (başım ağrıyor), -malı / -meli (kerak), -me / -ma (inkor buyruq), hastane, eczane",
+        ar: "عِنْدِي صُدَاع، يُؤْلِمُنِي...، يَجِبُ أَنْ...، لَا + buyruq (لَا تَأْكُلْ), مُسْتَشْفَى، صَيْدَلِيَّة",
+        zh: "我...疼 (头疼), 应该 / 不应该, 别..., 医院, 药店",
       },
     },
     {
@@ -143,6 +173,9 @@
         de: 'Ich arbeite als..., seit + Dativ, weil-gaplar (so\'z tartibi)',
         ko: '...에서 일해요, -(으)ㄹ 수 있어요/없어요, -(으)ㄴ 지 ... 됐어요',
         en: "Present Perfect (I have worked here for 2 years / since 2020), can / can't for skills",
+        tr: "...'de çalışıyorum, -(y)abilir (qila olaman), ... yıldır (2 yildan beri), maaş, iş izni",
+        ar: "أَعْمَلُ فِي...، أَسْتَطِيعُ أَنْ...، مُنْذُ سَنَتَيْن، رَاتِب، عَقْد — ish suhbati iboralari",
+        zh: "我在...工作, 会 / 能 (qila olaman), ...了两年 (2 yildan beri), 工资, 合同",
       },
     },
     {
@@ -156,6 +189,9 @@
         de: 'Futur (ich werde fahren), Ich würde gern..., wenn-gaplar',
         ko: 'Kelasi zamon -(으)ㄹ 거예요, -(으)려고 해요, -(으)면',
         en: "be going to, will, first conditional (If it rains, I'll stay at home)",
+        tr: "Kelasi zamon -(y)ecek (gideceğim), niyet: -mek istiyorum, şart: -(y)se (yağmur yağarsa evde kalırım)",
+        ar: "Kelasi zamon سَـ / سَوْفَ (سَأُسَافِرُ), أُرِيدُ أَنْ...، إِذَا + o'tgan zamon (shart)",
+        zh: "要 / 打算 (reja), 会 (kelasi), 如果...就... (agar ... bo'lsa)",
       },
     },
   ];

@@ -248,7 +248,7 @@ window.Exam = (() => {
     };
   }
 
-  const countWords = (s) => (s.trim() ? s.trim().split(/\s+/).length : 0);
+  const countWords = (s) => window.Games.words(s).length;
 
   function renderWriting(section, content, body) {
     const task = el('div', 'passage');

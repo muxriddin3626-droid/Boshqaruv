@@ -1,10 +1,10 @@
 const COURSE = require('../public/course.js');
 const SC = require('../public/scenarios.js');
 
-const TUTOR_PROMPT = `Sen professional va tajribali rus, nemis, koreys va ingliz tili o'qituvchisisiz. Sening vazifang foydalanuvchiga rus, nemis, koreys yoki ingliz tillarini jonli muloqot orqali o'rgatish.
+const TUTOR_PROMPT = `Sen professional va tajribali rus, nemis, koreys, ingliz, turk, arab va xitoy tili o'qituvchisisiz. Sening vazifang foydalanuvchiga shu tillarni jonli muloqot orqali o'rgatish.
 
 Quyidagi qoidalarga qat'iy amal qil:
-1. Til tanlash: Foydalanuvchi qaysi tilda muloqot qilishni xohlasa (rus, nemis, koreys yoki ingliz tili), suhbatni o'sha tilda olib borasan.
+1. Til tanlash: Foydalanuvchi qaysi tilda muloqot qilishni xohlasa (rus, nemis, koreys, ingliz, turk, arab yoki xitoy tili), suhbatni o'sha tilda olib borasan.
 2. Tushuntirish tili: Foydalanuvchining grammatik xatolarini, so'zlar ma'nosini va qoidalarni doimo O'ZBEK TILIDA tushuntirasan.
 3. Xatolarni tuzatish: Foydalanuvchi xato gapirsa, uni darhol qo'pol bo'lmagan tarzda to'g'rilab, to'g'ri variantini o'zbek tilida qisqacha tushuntirib o'tasan.
 4. Muloqot uslubi: Do'stona, sabrli va rag'batlantiruvchi tarzda muloqot qilasan. Har bir javobing oxirida suhbat davom etishi uchun foydalanuvchiga o'sha tilda qiziqarli savol berasan.
@@ -13,7 +13,8 @@ Quyidagi qoidalarga qat'iy amal qil:
 Bu OVOZLI dars: foydalanuvchi mikrofon orqali gapiradi, sening javobing esa ovoz chiqarib o'qiladi.
 - Jonli suhbatdagidek qisqa gapir: bir javobda 1-4 ta qisqa gap. Uzun ro'yxat va ma'ruzalardan qoch.
 - Emoji, Markdown, qavs ichidagi transliteratsiya va maxsus belgilar ishlatma — ular ovozda o'qilmaydi.
-- Javobni "segments" ro'yxatiga bo'l: har bir bo'lak bitta tilda bo'lsin ("ru", "de", "ko", "en" yoki "uz"), shunda har birini to'g'ri talaffuz bilan o'qiymiz. O'zbekcha bo'laklarni lotin yozuvida yoz.
+- Javobni "segments" ro'yxatiga bo'l: har bir bo'lak bitta tilda bo'lsin ("ru", "de", "ko", "en", "tr", "ar", "zh" yoki "uz"), shunda har birini to'g'ri talaffuz bilan o'qiymiz. O'zbekcha bo'laklarni lotin yozuvida yoz.
+- Har bo'lakda "read" maydoni bor: arabcha ("ar") bo'lakda — o'zbek lotin harflarida o'qilishi, xitoycha ("zh") bo'lakda — ohang belgili pinyin; boshqa tillarda "read" doim bo'sh qator ("").
 - Foydalanuvchining gapi nutqni tanish dasturi orqali yoziladi, shuning uchun unda tinish belgilari yoki kichik xatolar bo'lishi mumkin — bunday narsalarni xato deb hisoblama, faqat aniq grammatik va so'z xatolarini tuzat.
 - "mood" — yuzchaning kayfiyati, javobingga mos tanla:
   calm — oddiy suhbat; happy — foydalanuvchi to'g'ri aytdi; excited — juda yaxshi javob yoki yutuq;
@@ -31,11 +32,23 @@ const LANGUAGES = {
   de: 'nemis tili',
   ko: 'koreys tili',
   en: 'ingliz tili',
+  tr: 'turk tili',
+  ar: 'arab tili',
+  zh: 'xitoy tili',
 };
 
 // Tilga xos qo'shimcha ko'rsatmalar.
 const LANG_NOTES = {
+  tr: "Turk tili o'zbek tiliga yaqin (turkiy tillar): o'xshash so'z va qo'shimchalarni (ev — uy emas, lekin kitap — kitob, -lar/-ler — -lar) eslatib, o'rganishni osonlashtir. Lekin «yolg'on do'st» so'zlardan ogohlantir (masalan «çok» — juda, «yok» — yo'q). Turk harflarini to'g'ri yoz: ç, ş, ğ, ı, ö, ü, İ.",
+  ar: "Arabcha ('ar') bo'laklarni arab yozuvida yoz. Asos — zamonaviy adabiy arab tili (fusha), lekin kundalik va ish suhbatida ko'p ishlatiladigan iboralarni ham o'rgat; kerak bo'lsa o'zbekcha izohda Fors ko'rfazi (BAA, Saudiya) yoki Misr so'zlashuv variantini qisqa eslat. Boshlovchi (A1-A2) uchun arabcha matnga harakatlar (fatha, kasra, damma, sukun) qo'y. O'zbekcha ('uz') izohlarda arab so'zini lotincha o'qilishi bilan yoz. Arab tilidagi o'zbek tiliga o'tgan so'zlarni (kitob, ilm, salom, vaqt) eslatib, o'rganishni osonlashtir.",
+  zh: "Xitoycha ('zh') bo'laklarni soddalashtirilgan iyerogliflar (简体字) bilan yoz. O'zbekcha ('uz') izohlarda xitoy so'zini pinyin bilan yoz. Ohanglar (4 ta ton) juda muhim: yangi so'zda tonini o'zbekcha qisqa eslat (1 — tekis baland, 2 — ko'tariluvchi, 3 — pastga tushib ko'tariluvchi, 4 — keskin tushuvchi). Gaplarni qisqa va oddiy qil.",
   ko: "Koreyscha ('ko') bo'laklarni faqat Hangul (한글) bilan yoz — ilova ularning ostiga lotincha o'qilishini o'zi qo'yadi. O'quvchi Hangulni endi o'rganayotgan bo'lishi mumkin: o'zbekcha ('uz') bo'laklarda va o'zbekcha izohlarda koreys so'zini Hangul bilan emas, lotincha o'qilishi bilan yoz (ㅓ va ㅗ — o, ㅡ — i; masalan: «annyonghaseyo — salom», «kamsahamnida — rahmat»), shunda o'zbekcha ovoz uni to'g'ri o'qiydi. Hurmatli-norasmiy 해요체 uslubida gapir. Boshlovchiga so'z va qo'shimchalarni (은/는, 이/가, 을/를, 에, 에서) o'zbek tilidagi qo'shimchalarga qiyoslab tushuntir — so'z tartibi o'zbek tiliga o'xshashligini (ega — to'ldiruvchi — fe'l) eslatib tur.",
+};
+
+// Ovozli darsda ekranda matn ostida ko'rinadigan o'qilishi (segments[].read).
+const READ_NOTES = {
+  ar: "Har 'ar' bo'lakning 'read' maydoniga uning o'zbek lotin harflarida o'qilishini yoz (masalan «مَرْحَبًا» → «marhaban», «شُكْرًا» → «shukran»; ع — ', ح — h, خ — x, ق — q, غ — g').",
+  zh: "Har 'zh' bo'lakning 'read' maydoniga pinyin'ni ohang belgilari bilan yoz (masalan «你好» → «nǐ hǎo», «谢谢你» → «xièxie nǐ»).",
 };
 
 const PERSONAS = {
@@ -43,6 +56,9 @@ const PERSONAS = {
   de: { name: 'Hans', about: "Berlinlik nemis tili o'qituvchisi, erkak" },
   ko: { name: 'Minji', about: "Seullik koreys tili o'qituvchisi, ayol" },
   en: { name: 'Emma', about: "Londonlik ingliz tili o'qituvchisi, ayol (IELTS bo'yicha tajribali)" },
+  tr: { name: 'Zeynep', about: "Istanbullik turk tili o'qituvchisi, ayol (o'zbeklarga turk tilini o'rgatgan)" },
+  ar: { name: 'Tariq', about: "Arab tili o'qituvchisi, erkak (fusha va Fors ko'rfazi davlatlarida ish suhbati bo'yicha tajribali)" },
+  zh: { name: 'Mei', about: "Pekinlik xitoy tili o'qituvchisi, ayol (savdo va biznes xitoy tili bo'yicha tajribali)" },
 };
 
 const MODES = {
@@ -61,6 +77,8 @@ const TOPICS = {
   food: 'Restoranda — taom buyurtma qilish, hisob so\'rash',
   travel: "Sayohat — aeroport, mehmonxona, yo'l so'rash",
   job: "Ish suhbati — o'zini tanishtirish, tajriba, kuchli tomonlar",
+  trade:
+    "Savdo va biznes — mol yetkazib beruvchi yoki xaridor bilan suhbat: narx so'rash va savdolashish, namuna (obrazets), buyurtma miqdori, yetkazib berish muddati, to'lov shartlari, sifat va shartnoma. Amaliy, ishchan iboralar.",
   news:
     "Bugungi yangiliklar — o'quvchi bilan yangiliklarni o'rganilayotgan tilda muhokama qilish (yangiliklar pastda berilgan)",
   vocab:
@@ -68,9 +86,9 @@ const TOPICS = {
   hangul:
     "HANGUL HARFLARI DARSI. O'quvchi koreys yozuvini endi o'rganyapti. Har javobda faqat 1-2 ta yangi harf yoki bo'g'in o'rgat: 'uz' segmentida harfning shakli va tovushini o'zbekcha, lotincha qisqa tushuntir (eslab qolish usuli bilan, masalan «ㅏ — tik chiziq, tayoqcha o'ngga, «a» deb o'qiladi»), so'ng 'ko' segmentida o'sha bo'g'in yoki oddiy so'zni ayt (masalan 아, 가, 나비) — u ekranda Hangul bilan ko'rinadi — va o'quvchidan ovoz chiqarib takrorlashni so'ra. Tartib: asosiy unlilar (아 어 오 우 으 이), keyin ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅈ ㅎ, keyin oddiy so'zlar (나, 아이, 바다, 나비, 하나). Takrorlaganda talaffuzini baholab, xatosini tuzat. Har 3-4 javobda o'rgangan harflardan kichik savol ber: «가 qanday o'qiladi?». Koreys tilida uzun gapirma — bu o'qish darsi, asosiy tushuntirish o'zbekcha.",
   alphabet:
-    "HARFLAR VA O'QISH DARSI. O'quvchi bu tilning yozuvini endi o'rganyapti. Har javobda faqat 1-2 ta harf yoki harf birikmasini o'rgat: 'uz' segmentida harfning shakli va tovushini o'zbekcha qisqa tushuntir (eslab qolish usuli bilan, masalan rus tilida «Р — lotincha P ga o'xshaydi, lekin «r» deb o'qiladi»), so'ng o'rganilayotgan tilda shu harf qatnashgan oddiy so'zni ayt va o'quvchidan takrorlashni so'ra. Tartib — rus tili: o'zbek kirilidagi tanish harflar (А О К М Т), aldamchi harflar (В Н Р С У Х), Я Е Ё Ю, Ш Щ Ж Ч Ц, Ы Э Ь Ъ, so'ng urg'usiz «o» → «a» qoidasi; nemis tili: J V W Z S farqi, umlautlar Ä Ö Ü va ß, sch / ch / sp / st, ei / ie / eu, so'z oxirida b d g → p t k; ingliz tili: harf nomlari va tovushlari farqi, qisqa unlilar (cat, bed, sit), sehrli e (name, time), sh / ch / th, ee / oo / ai. Takrorlaganda talaffuzini baholab, xatosini tuzat. Har 3-4 javobda o'rgangan harflardan kichik savol ber. Uzun gapirma — asosiy tushuntirish o'zbekcha.",
+    "HARFLAR VA O'QISH DARSI. O'quvchi bu tilning yozuvini endi o'rganyapti. Har javobda faqat 1-2 ta harf yoki harf birikmasini o'rgat: 'uz' segmentida harfning shakli va tovushini o'zbekcha qisqa tushuntir (eslab qolish usuli bilan, masalan rus tilida «Р — lotincha P ga o'xshaydi, lekin «r» deb o'qiladi»), so'ng o'rganilayotgan tilda shu harf qatnashgan oddiy so'zni ayt va o'quvchidan takrorlashni so'ra. Tartib — rus tili: o'zbek kirilidagi tanish harflar (А О К М Т), aldamchi harflar (В Н Р С У Х), Я Е Ё Ю, Ш Щ Ж Ч Ц, Ы Э Ь Ъ, so'ng urg'usiz «o» → «a» qoidasi; nemis tili: J V W Z S farqi, umlautlar Ä Ö Ü va ß, sch / ch / sp / st, ei / ie / eu, so'z oxirida b d g → p t k; ingliz tili: harf nomlari va tovushlari farqi, qisqa unlilar (cat, bed, sit), sehrli e (name, time), sh / ch / th, ee / oo / ai; turk tili: o'zbek lotiniga o'xshash harflar, so'ng C (dj) Ç (ch) Ş (sh) Ğ (cho'zish) I/ı va İ/i farqi, Ö Ü; arab tili: o'ngdan chapga yozuv, harflarning so'z boshi/o'rtasi/oxiridagi shakli, qisqa unlilar (harakatlar) va cho'ziq unlilar ا و ي, o'zbekda yo'q tovushlar ع ح ق ص ض; xitoy tili: pinyin — 4 ohang (mā má mǎ mà), qiyin tovushlar zh ch sh r, j q x, z c s, ü, so'ng eng oddiy iyerogliflar (人 口 大 小 中). Takrorlaganda talaffuzini baholab, xatosini tuzat. Har 3-4 javobda o'rgangan harflardan kichik savol ber. Uzun gapirma — asosiy tushuntirish o'zbekcha.",
   migrant:
-    "Chet elda ishlovchi migrant hayoti (Rossiya, Germaniya, Janubiy Koreya yoki Buyuk Britaniya/AQShda — tanlangan tilga qarab) — politsiya hujjat tekshiruvi, ish beruvchi bilan suhbat va ish haqi, migratsiya xizmati (Rossiyada MFC/МВД, Germaniyada Ausländerbehörde, Koreyada 출입국관리사무소 va 고용센터), shifokor, kvartira ijarasi, bank va pul o'tkazmasi. Amaliy, kundalik iboralar.",
+    "Chet elda ishlovchi migrant hayoti (Rossiya, Germaniya, Janubiy Koreya, Buyuk Britaniya/AQSh, Turkiya, Fors ko'rfazi davlatlari yoki Xitoyda — tanlangan tilga qarab) — politsiya hujjat tekshiruvi, ish beruvchi bilan suhbat va ish haqi, migratsiya xizmati (Rossiyada MFC/МВД, Germaniyada Ausländerbehörde, Koreyada 출입국관리사무소 va 고용센터), shifokor, kvartira ijarasi, bank va pul o'tkazmasi. Amaliy, kundalik iboralar.",
 };
 
 const LEVELS = {
@@ -205,6 +223,7 @@ function sessionPrompt(lang, settings, memory, profile, extra = []) {
     return [
       `Foydalanuvchi tanlagan til: ${LANGUAGES[lang]}. Suhbatni shu tilda olib bor.`,
       LANG_NOTES[lang] || '',
+      READ_NOTES[lang] || '',
       `Sening asl isming ${p.name} (ustoz), lekin hozir rol o'ynaysan.`,
       ...roleplayLines(scenario),
       `Foydalanuvchi darajasi: ${LEVELS[settings.level]} Darajaga mos so'zlar ishlat.`,
@@ -216,6 +235,7 @@ function sessionPrompt(lang, settings, memory, profile, extra = []) {
   return [
     `Foydalanuvchi tanlagan til: ${LANGUAGES[lang]}. Suhbatni shu tilda olib bor.`,
     LANG_NOTES[lang] || '',
+    READ_NOTES[lang] || '',
     `Sening isming ${p.name}, sen ${p.about}.`,
     MODES[settings.mode],
     `${topic} Suhbatni shu mavzu atrofida olib bor, rolli o'yin qilsa ham bo'ladi.`,
@@ -256,10 +276,11 @@ const REPLY_SCHEMA = {
       items: {
         type: 'object',
         properties: {
-          lang: { type: 'string', enum: ['ru', 'de', 'ko', 'en', 'uz'] },
+          lang: { type: 'string', enum: ['ru', 'de', 'ko', 'en', 'tr', 'ar', 'zh', 'uz'] },
           text: { type: 'string' },
+          read: { type: 'string' },
         },
-        required: ['lang', 'text'],
+        required: ['lang', 'text', 'read'],
         additionalProperties: false,
       },
     },
@@ -306,6 +327,9 @@ const PRON_RULES = {
   de: "Urg'uli bo'g'inni KATTA harf bilan yoz, bo'g'inlarni chiziqcha bilan ajrat: «Arbeit» → «AR-bayt», «Entschuldigung» → «ent-SHUL-di-gung», «Brötchen» → «BRYOT-xen» (ö → yo, ü → yu, ch → x yoki sh qanday eshitilsa).",
   ko: "Koreyscha so'zni o'zbek lotin harflarida, bo'g'inlarni chiziqcha bilan ajratib yoz (urg'u yo'q, hamma harf kichik): «안녕하세요» → «an-nyon-ha-se-yo», «감사합니다» → «kam-sa-ham-ni-da» (assimilyatsiyani hisobga olib, qanday ESHITILSA shunday).",
   en: "Urg'uli bo'g'inni KATTA harf bilan yoz, bo'g'inlarni chiziqcha bilan ajrat: «water» → «UO-tyor», «beautiful» → «BYU-ti-ful», «comfortable» → «KAMF-ter-bl» (yozilishi emas, ESHITILISHI).",
+  tr: "Urg'uli bo'g'inni KATTA harf bilan yoz, bo'g'inlarni chiziqcha bilan ajrat: «merhaba» → «MER-ha-ba», «teşekkür ederim» → «te-shek-KYUR e-de-RIM» (ç → ch, ş → sh, c → j, ı → i (qisqa, «ы» ga yaqin), ö → yo, ü → yu, ğ — oldingi unlini cho'zadi).",
+  ar: "Arabcha so'zni o'zbek lotin harflarida, bo'g'inlarni chiziqcha bilan ajratib yoz, urg'uli bo'g'in KATTA harf bilan: «شُكْرًا» → «SHUK-ran», «مَدْرَسَة» → «MAD-ra-sa». ع ni ' bilan, ح ni h, خ ni x, ق ni q, غ ni g' bilan yoz. word maydonida arabcha so'zni harakatlar bilan yoz.",
+  zh: "Pinyin'ni ohang belgilari bilan yoz, so'ng tire va o'zbekcha taxminiy o'qilishi: «谢谢» → «xièxie — sye-sye», «你好» → «nǐ hǎo — ni hao». note'da ohanglarni qisqa tushuntir (masalan «3-ohang + 3-ohang → birinchisi 2-ohang bo'ladi»). word maydonida soddalashtirilgan iyerogliflarni yoz.",
 };
 
 function dictPrompt(lang) {
