@@ -7,6 +7,9 @@ Kod yoki nom bo'yicha kino topib beradigan Telegram bot.
 - **Kod bilan:** foydalanuvchi `125` yuboradi → bot kinoni darhol yuboradi.
 - **Nom bilan:** `gladiator` yozadi → mos kinolar ro'yxati tugmalar bilan chiqadi.
   Lotin/kirill farqi yo'q (`Гладиатор` = `gladiator`), `o‘`/`o'` farqi ham yo'q.
+- **Skrinshot / video orqali topish:** foydalanuvchi kinodan kadr yoki qisqa video
+  yuboradi → Claude qaysi kino ekanini aniqlaydi → bazada bo'lsa, darhol ko'rish tugmasi chiqadi.
+  Videodan 3 ta kadr olinadi (20 MB dan katta bo'lsa — muqovasi). `ANTHROPIC_API_KEY` kerak.
 - **Avtomatik qo'shish:** o'z kanalingizga (bot admin bo'lgan) video tashlasangiz,
   bot nomi, yili va kodini post matnidan o'zi ajratib, bazaga qo'shadi.
   Postni tahrirlasangiz — bazada ham yangilanadi.
@@ -32,6 +35,14 @@ Kod yoki nom bo'yicha kino topib beradigan Telegram bot.
 Telegram botlarga kanalning **eski** postlarini o'qishga ruxsat bermaydi — bot faqat
 u admin bo'lgandan keyingi postlarni ko'radi. Eski kinolarni qo'shish uchun ularni
 kanaldan botga **forward** qiling (admin sifatida) — bot har birini bazaga qo'shib, kodini aytadi.
+
+## Skrinshot orqali qidirish haqida
+
+- Mashhur kino va seriallarni yaxshi taniydi. Kam tanilgan yoki mahalliy filmlarda xato qilishi
+  yoki "aniqlay olmadim" deyishi mumkin — shuning uchun javobda ishonch darajasi ko'rsatiladi.
+- Har bir so'rov pullik (Claude API). Taxminan bir necha sent; xarajatni cheklash uchun
+  `AI_DAILY_LIMIT` (har foydalanuvchiga kunlik limit, standart 10). Adminlarga limit yo'q.
+- Admin botga video yuborsa, u **bazaga qo'shiladi** (aniqlash uchun emas). Admin aniqlashni rasm bilan sinashi mumkin.
 
 ## O'rnatish
 

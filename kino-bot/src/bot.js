@@ -2,6 +2,8 @@ require('dotenv').config();
 const { Telegraf, Markup } = require('telegraf');
 const db = require('./db');
 const { parseCaption } = require('./parse');
+const ai = require('./identify');
+const { extractFrames } = require('./frames');
 
 const token = process.env.BOT_TOKEN;
 if (!token) {
@@ -23,6 +25,8 @@ const PUBLIC_CHANNEL = process.env.PUBLIC_CHANNEL || '';
 const REQUIRED_CHANNELS = list(process.env.REQUIRED_CHANNELS);
 const ADMIN_IDS = list(process.env.ADMIN_IDS).map(Number);
 const PROTECT_CONTENT = process.env.PROTECT_CONTENT === '1';
+// Bir foydalanuvchi kuniga necha marta rasm/video orqali kino qidira oladi (API pullik).
+const AI_DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT || 10);
 
 const bot = new Telegraf(token);
 let botUsername = '';
@@ -198,7 +202,8 @@ bot.use(async (ctx, next) => {
 const HELP =
   '🎬 <b>Kino bot</b>\n\n' +
   '• Kino <b>kodini</b> yuboring (masalan: <code>125</code>) — kinoni darhol olasiz.\n' +
-  '• Kino <b>nomini</b> yozing (masalan: <code>gladiator</code>) — mos kinolar ro\'yxati chiqadi.\n\n' +
+  '• Kino <b>nomini</b> yozing (masalan: <code>gladiator</code>) — mos kinolar ro\'yxati chiqadi.\n' +
+  '• Kinodan <b>skrinshot yoki qisqa video</b> yuboring — qaysi kino ekanini topib beraman.\n\n' +
   '/yangi — yangi qo\'shilgan kinolar\n' +
   '/top — eng ko\'p ko\'rilgan kinolar';
 
@@ -298,6 +303,131 @@ bot.on(['video', 'document'], async (ctx, next) => {
     `${res.isNew ? "✅ Qo'shildi" : '♻️ Yangilandi'}: <b>${esc(movieLabel(res))}</b>\n🔢 Kod: <code>${res.code}</code>`,
     { parse_mode: 'HTML' }
   );
+});
+
+// ---------- Skrinshot yoki video parcha orqali kinoni aniqlash ----------
+
+const aiUsage = new Map(); // userId -> { day, count }
+
+function takeAiQuota(userId) {
+  if (isAdmin(userId)) return true;
+  const day = new Date().toISOString().slice(0, 10);
+  const u = aiUsage.get(userId);
+  if (!u || u.day !== day) {
+    aiUsage.set(userId, { day, count: 1 });
+    return true;
+  }
+  if (u.count >= AI_DAILY_LIMIT) return false;
+  u.count++;
+  return true;
+}
+
+const MAX_DOWNLOAD = 20 * 1024 * 1024; // Bot API orqali yuklab olish chegarasi
+
+async function download(fileId) {
+  const link = await bot.telegram.getFileLink(fileId);
+  const res = await fetch(link);
+  if (!res.ok) throw new Error(`Fayl yuklanmadi: ${res.status}`);
+  return Buffer.from(await res.arrayBuffer());
+}
+
+// Xabardan Claude'ga yuboriladigan rasmlarni tayyorlaydi.
+async function collectImages(msg) {
+  if (msg.photo) {
+    const best = msg.photo[msg.photo.length - 1];
+    return [{ data: await download(best.file_id), mediaType: 'image/jpeg' }];
+  }
+  if (msg.document && /^image\/(jpeg|png|webp|gif)$/.test(msg.document.mime_type || '')) {
+    return [{ data: await download(msg.document.file_id), mediaType: msg.document.mime_type }];
+  }
+  const vid = msg.video || msg.video_note || msg.animation || (msg.document && extractMedia(msg) && msg.document);
+  if (!vid) return [];
+  if (!vid.file_size || vid.file_size <= MAX_DOWNLOAD) {
+    try {
+      const frames = await extractFrames(await download(vid.file_id), vid.duration, 3);
+      if (frames.length > 0) return frames;
+    } catch (err) {
+      console.error('Videodan kadr olinmadi:', err.message);
+    }
+  }
+  // Video juda katta yoki kadr olinmadi — Telegram bergan kichik muqovadan foydalanamiz.
+  const thumb = vid.thumbnail || vid.thumb;
+  return thumb ? [{ data: await download(thumb.file_id), mediaType: 'image/jpeg' }] : [];
+}
+
+async function findInLibrary(result) {
+  const names = [result.title, result.original_title, ...(result.other_titles || [])].filter(Boolean);
+  const seen = new Map();
+  for (const name of names) {
+    for (const row of await db.search(name, 5)) seen.set(Number(row.code), row);
+  }
+  let rows = [...seen.values()];
+  if (result.year) {
+    const sameYear = rows.filter((r) => !r.year || Number(r.year) === result.year);
+    if (sameYear.length > 0) rows = sameYear;
+  }
+  return rows.slice(0, 8);
+}
+
+const CONFIDENCE = { high: 'yuqori', medium: "o'rtacha", low: 'past' };
+
+async function identifyFromMedia(ctx) {
+  if (!ai.enabled) {
+    return ctx.reply("Rasm orqali qidirish hozircha yoqilmagan. Kino nomini yoki kodini yozing.");
+  }
+  const missing = await missingSubscriptions(ctx.from.id);
+  if (missing.length > 0) return askToSubscribe(ctx, missing);
+  if (!takeAiQuota(ctx.from.id)) {
+    return ctx.reply(`Bugungi limit tugadi (kuniga ${AI_DAILY_LIMIT} ta). Ertaga qayta urinib ko'ring yoki kino nomini yozing.`);
+  }
+
+  const wait = await ctx.reply('🔎 Kadrni tahlil qilyapman, biroz kuting...');
+  const done = () => ctx.deleteMessage(wait.message_id).catch(() => {});
+  await ctx.sendChatAction('typing').catch(() => {});
+
+  let result;
+  try {
+    const images = await collectImages(ctx.message);
+    if (images.length === 0) {
+      await done();
+      return ctx.reply("Bu fayldan rasm ola olmadim. Skrinshot yoki qisqa video yuboring.");
+    }
+    result = await ai.identifyMovie(images, ctx.message.caption);
+  } catch (err) {
+    console.error('Kinoni aniqlashda xato:', err.message);
+    await done();
+    return ctx.reply("Hozir tahlil qilib bo'lmadi, birozdan so'ng qayta urinib ko'ring.");
+  }
+  await done();
+
+  if (!result || !result.identified || !result.title) {
+    return ctx.reply(
+      "😔 Bu kadrdan kinoni aniqlay olmadim.\n\nBoshqa, aniqroq kadr yuboring (aktyorlar yoki subtitr ko'rinib turgan), yoki kino nomini yozing."
+    );
+  }
+
+  const name = `${result.title}${result.year ? ` (${result.year})` : ''}`;
+  const orig = result.original_title && result.original_title !== result.title ? `\n🌐 ${esc(result.original_title)}` : '';
+  let text =
+    `🎬 Bu ${result.is_series ? 'serial' : 'kino'}: <b>${esc(name)}</b>${orig}\n` +
+    `📊 Ishonch: ${CONFIDENCE[result.confidence] || result.confidence}\n` +
+    (result.explanation ? `💬 ${esc(result.explanation)}\n` : '');
+
+  const rows = await findInLibrary(result);
+  if (rows.length === 0) {
+    text += "\n😔 Afsuski, bu kino hozircha bazamizda yo'q.";
+    return ctx.reply(text, { parse_mode: 'HTML' });
+  }
+  text += '\n✅ Bazamizda bor, ko\'rish uchun tanlang:';
+  await ctx.reply(text, { parse_mode: 'HTML', ...resultsKeyboard(rows) });
+}
+
+bot.on(['photo', 'video', 'video_note', 'animation', 'document'], async (ctx, next) => {
+  if (ctx.chat.type !== 'private') return next();
+  const msg = ctx.message;
+  const isImageDoc = msg.document && /^image\//.test(msg.document.mime_type || '');
+  if (msg.document && !isImageDoc && !extractMedia(msg)) return next();
+  return identifyFromMedia(ctx);
 });
 
 // ---------- Kod yoki nom bo'yicha qidiruv ----------
