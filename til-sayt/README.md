@@ -161,6 +161,10 @@ har tilda 8 bosqich — harflar (ovozi, o'zbekcha o'qilishi va izohi), qoidalar 
 eshitib so'zni tanlash); 6 ta to'g'ri javob bilan keyingi bosqich ochiladi. Barcha harflar
 jadvali, aralash test va ustoz bilan ovozli harflar darsi bor. «Noldan boshlayapman» degan
 o'quvchining «Bugungi dars» rejasiga alifbo bosqichi avtomatik qo'shiladi.
+**⌨️ So'z yozish** — ekranda so'zning o'zbekcha ma'nosi va ovozi beriladi, harflari (bir nechta
+ortiqcha harf bilan) aralashtirib ko'rsatiladi: o'quvchi ularni bosib so'zni yig'adi (kompyuterda
+oddiy klaviaturadan ham yozish mumkin, ⌫ — o'chirish, 💡 — o'qilishi). Har bosqich testida ham
+2 ta shunday savol bor.
 Ma'lumotlar: `public/alphabet-data.js`.
 
 ### Lug'at kitobi
