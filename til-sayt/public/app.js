@@ -215,6 +215,30 @@
       chip.classList.toggle('selected', Number(chip.dataset.goal) === goal);
     });
     Face.set($('setupFace'), settings.mode === 'strict' ? 'angry' : 'happy');
+    renderFacePicks();
+  }
+
+  // Ustoz qiyofasini tanlash: har variantning kichik jonli namunasi.
+  function renderFacePicks() {
+    const box = $('facePicks');
+    box.textContent = '';
+    for (const st of Face.STYLES) {
+      const on = st === Face.style();
+      const b = mk('button', `face-pick${on ? ' selected' : ''}`);
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', String(on));
+      const slot = mk('span', 'face-slot');
+      slot.dataset.faceStyle = st;
+      slot.dataset.state = 'idle';
+      Face.set(slot, on ? 'happy' : 'calm');
+      b.append(slot, mk('span', '', Face.STYLE_NAMES[st]));
+      b.addEventListener('click', () => {
+        Face.setStyle(st);
+        renderFacePicks();
+      });
+      box.appendChild(b);
+    }
   }
 
   document.querySelectorAll('.mode-card').forEach((card) => {

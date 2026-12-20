@@ -9,6 +9,8 @@ uslubida). Telefonda ham, kompyuterda ham ishlaydi:
   xitoy tilida ustoz **Mei** (soddalashtirilgan iyerogliflar, har gap ostida **ohangli pinyin**, savdo va
   import-eksport kursi, HSK sinovi). Arabcha matn o'ngdan chapga ko'rsatiladi, xitoycha gap so'zlarga
   ajratiladi (ustiga bosib tarjimasini ko'rish mumkin);
+- ustoz qiyofasi: **🐱 Mushukcha** (standart), **🤖 Robotcha** (ekranda yonadigan ko'zlar, antenna),
+  **☁️ Bulutcha** yoki **💊 Klassik** — sozlamalarda tanlanadi, har birida 6 ta kayfiyat;
 - til tanlanadi: rus tilida ustoz **Anna**, nemis tilida ustoz **Hans**, ingliz
   tilida ustoz **Emma** (IELTS va CEFR sinovlari bilan), koreys tilida ustoz **Minji** (Hangul bilan, hurmatli 해요체 uslubida; qo'shimchalarni
   o'zbek tili qo'shimchalariga qiyoslab tushuntiradi);
