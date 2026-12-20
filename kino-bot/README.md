@@ -10,6 +10,10 @@ Kod yoki nom bo'yicha kino topib beradigan Telegram bot.
 - **Skrinshot / video orqali topish:** foydalanuvchi kinodan kadr yoki qisqa video
   yuboradi → Claude qaysi kino ekanini aniqlaydi → bazada bo'lsa, darhol ko'rish tugmasi chiqadi.
   Videodan 3 ta kadr olinadi (20 MB dan katta bo'lsa — muqovasi). `ANTHROPIC_API_KEY` kerak.
+- **Internetdan ma'lumot:** aniqlashda Claude web qidiruv bilan tekshiradi va kino haqida
+  syujet, janr, reyting, aktyorlar, treyler hamda **qonuniy** ko'rish joylarini (Netflix, Kinopoisk,
+  Okko, rasmiy YouTube va h.k.) topadi. Nom bo'yicha bazada topilmasa, "🌐 Internetdan ma'lumot topish"
+  tugmasi chiqadi. Pirat sayt va torrent havolalari kod darajasida ham filtrlanadi.
 - **Avtomatik qo'shish:** o'z kanalingizga (bot admin bo'lgan) video tashlasangiz,
   bot nomi, yili va kodini post matnidan o'zi ajratib, bazaga qo'shadi.
   Postni tahrirlasangiz — bazada ham yangilanadi.
@@ -40,7 +44,8 @@ kanaldan botga **forward** qiling (admin sifatida) — bot har birini bazaga qo'
 
 - Mashhur kino va seriallarni yaxshi taniydi. Kam tanilgan yoki mahalliy filmlarda xato qilishi
   yoki "aniqlay olmadim" deyishi mumkin — shuning uchun javobda ishonch darajasi ko'rsatiladi.
-- Har bir so'rov pullik (Claude API). Taxminan bir necha sent; xarajatni cheklash uchun
+- Har bir so'rov pullik (Claude API + web qidiruv). Taxminan 3–10 sent;
+  web qidiruvni o'chirish uchun `AI_WEB_SEARCH=0` (arzonroq, lekin ma'lumot va havolalarsiz); xarajatni cheklash uchun
   `AI_DAILY_LIMIT` (har foydalanuvchiga kunlik limit, standart 10). Adminlarga limit yo'q.
 - Admin botga video yuborsa, u **bazaga qo'shiladi** (aniqlash uchun emas). Admin aniqlashni rasm bilan sinashi mumkin.
 

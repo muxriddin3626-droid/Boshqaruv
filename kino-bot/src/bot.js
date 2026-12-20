@@ -406,21 +406,73 @@ async function identifyFromMedia(ctx) {
     );
   }
 
-  const name = `${result.title}${result.year ? ` (${result.year})` : ''}`;
-  const orig = result.original_title && result.original_title !== result.title ? `\n🌐 ${esc(result.original_title)}` : '';
-  let text =
-    `🎬 Bu ${result.is_series ? 'serial' : 'kino'}: <b>${esc(name)}</b>${orig}\n` +
-    `📊 Ishonch: ${CONFIDENCE[result.confidence] || result.confidence}\n` +
-    (result.explanation ? `💬 ${esc(result.explanation)}\n` : '');
-
-  const rows = await findInLibrary(result);
-  if (rows.length === 0) {
-    text += "\n😔 Afsuski, bu kino hozircha bazamizda yo'q.";
-    return ctx.reply(text, { parse_mode: 'HTML' });
-  }
-  text += '\n✅ Bazamizda bor, ko\'rish uchun tanlang:';
-  await ctx.reply(text, { parse_mode: 'HTML', ...resultsKeyboard(rows) });
+  await sendInfo(ctx, result);
 }
+
+const clip = (t, n) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
+
+function renderInfo(result, rows) {
+  const name = `${result.title}${result.year ? ` (${result.year})` : ''}`;
+  const lines = [`🎬 Bu ${result.is_series ? 'serial' : 'kino'}: <b>${esc(name)}</b>`];
+  if (result.original_title && result.original_title !== result.title) lines.push(`🌐 ${esc(result.original_title)}`);
+  if (result.genres?.length) lines.push(`🎭 ${esc(result.genres.join(', '))}`);
+  if (result.rating) lines.push(`⭐ ${esc(result.rating)}`);
+  if (result.cast?.length) lines.push(`👥 ${esc(result.cast.slice(0, 5).join(', '))}`);
+  lines.push(`📊 Aniqlik: ${CONFIDENCE[result.confidence] || result.confidence}`);
+  if (result.plot) lines.push('', `📖 ${esc(clip(result.plot, 700))}`);
+  if (result.explanation) lines.push('', `<i>💬 ${esc(clip(result.explanation, 250))}</i>`);
+
+  const buttons = rows.map((m) => [Markup.button.callback(`▶️ ${movieLabel(m)}`.slice(0, 60), `movie:${m.code}`)]);
+  if (rows.length > 0) {
+    lines.push('', "✅ <b>Bazamizda bor</b>, ko'rish uchun tanlang:");
+  } else {
+    lines.push('', "😔 Bu kino hozircha bazamizda yo'q.");
+    if (result.legal_watch?.length) lines.push("📺 Uni quyidagi rasmiy xizmatlarda ko'rishingiz mumkin:");
+  }
+  for (const l of result.legal_watch || []) buttons.push([Markup.button.url(`📺 ${l.name}`.slice(0, 60), l.url)]);
+  if (result.trailer_url) buttons.push([Markup.button.url('🎞 Treyler', result.trailer_url)]);
+
+  return { text: lines.join('\n'), keyboard: Markup.inlineKeyboard(buttons) };
+}
+
+async function sendInfo(ctx, result) {
+  const rows = await findInLibrary(result);
+  const { text, keyboard } = renderInfo(result, rows);
+  await ctx.reply(text, { parse_mode: 'HTML', link_preview_options: { is_disabled: true }, ...keyboard });
+}
+
+// Nom bo'yicha bazadan topilmaganda — internetdan qidirish (tugma orqali, limitga kiradi).
+const webQueries = new Map();
+let webQueryId = 0;
+
+function rememberQuery(text) {
+  const id = String(++webQueryId);
+  webQueries.set(id, text);
+  if (webQueries.size > 5000) webQueries.delete(webQueries.keys().next().value);
+  return id;
+}
+
+bot.action(/^web:(\d+)$/, async (ctx) => {
+  const query = webQueries.get(ctx.match[1]);
+  if (!query) return ctx.answerCbQuery("So'rov eskirgan, nomni qaytadan yozing.", { show_alert: true });
+  if (!takeAiQuota(ctx.from.id)) {
+    return ctx.answerCbQuery(`Bugungi limit tugadi (kuniga ${AI_DAILY_LIMIT} ta).`, { show_alert: true });
+  }
+  await ctx.answerCbQuery('Qidiryapman...');
+  await ctx.editMessageReplyMarkup(undefined).catch(() => {});
+  const wait = await ctx.reply(`🌐 «${query}» ni internetdan qidiryapman...`);
+  let result;
+  try {
+    result = await ai.lookupByName(query);
+  } catch (err) {
+    console.error('Internetdan qidirishda xato:', err.message);
+  }
+  await ctx.deleteMessage(wait.message_id).catch(() => {});
+  if (!result || !result.identified || !result.title) {
+    return ctx.reply("😔 Bunday kinoni internetdan ham topa olmadim. Nomini boshqacha yozib ko'ring.");
+  }
+  await sendInfo(ctx, result);
+});
 
 bot.on(['photo', 'video', 'video_note', 'animation', 'document'], async (ctx, next) => {
   if (ctx.chat.type !== 'private') return next();
@@ -445,7 +497,12 @@ bot.on('text', async (ctx) => {
 
   const rows = await db.search(text, 10);
   if (rows.length === 0) {
-    return ctx.reply("😔 Bunday nomli kino topilmadi. Boshqacha yozib ko'ring yoki kino kodini yuboring.");
+    const msg = "😔 Bunday nomli kino bazamizda topilmadi. Boshqacha yozib ko'ring yoki kino kodini yuboring.";
+    if (!ai.enabled) return ctx.reply(msg);
+    return ctx.reply(
+      msg,
+      Markup.inlineKeyboard([Markup.button.callback("🌐 Internetdan ma'lumot topish", `web:${rememberQuery(text.slice(0, 100))}`)])
+    );
   }
   if (rows.length === 1) return giveByCode(ctx, Number(rows[0].code));
   await ctx.reply(`🔎 «${text}» bo'yicha topilgan kinolar:`, resultsKeyboard(rows));
