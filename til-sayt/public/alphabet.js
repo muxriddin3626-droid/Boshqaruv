@@ -46,6 +46,7 @@ window.Alphabet = (() => {
   // ---------- Bosh sahifa ----------
 
   function renderHome() {
+    typing = null;
     const lang = App.lang();
     const A = data(lang);
     const b = body();
@@ -81,6 +82,7 @@ window.Alphabet = (() => {
     extra.append(
       button('primary big', `🎙️ ${App.tutor().name} bilan ovozli harflar darsi`, () => App.startLesson({ topic: 'alphabet' })),
       button('secondary', '📋 Barcha harflar jadvali', renderTable),
+      button('secondary', "⌨️ So'z yozish mashqi", () => startSpell(reachable(lang))),
       button('secondary', '🎯 Aralash harf testi', () => startQuiz(A.lessons.length - 1, null))
     );
     b.appendChild(extra);
@@ -170,7 +172,11 @@ window.Alphabet = (() => {
     b.appendChild(ex);
 
     const actions = el('div', 'end-actions');
-    actions.append(button('primary big', `✍️ Mashq qilish (${QUESTIONS} savol)`, () => startQuiz(i, lesson.id)), button('secondary', '← Bosqichlar', renderHome));
+    actions.append(
+      button('primary big', `✍️ Mashq qilish (${QUESTIONS} savol)`, () => startQuiz(i, lesson.id)),
+      button('secondary', "⌨️ So'z yozish", () => startSpell(i)),
+      button('secondary', '← Bosqichlar', renderHome)
+    );
     b.appendChild(actions);
   }
 
@@ -194,8 +200,12 @@ window.Alphabet = (() => {
     const lesson = data().lessons[i];
     const letters = lessonOnly && lesson.letters ? lesson.letters : L.letters;
     const words = lessonOnly ? lesson.words : L.words;
-    const kinds = letters.length ? ['letter', 'read', 'listen'] : ['read', 'listen'];
+    const kinds = quiz && quiz.spell ? ['spell'] : letters.length ? ['letter', 'read', 'listen', 'spell'] : ['read', 'listen', 'spell'];
     const kind = kinds[n % kinds.length];
+    if (kind === 'spell') {
+      const pool = (quiz && quiz.spell ? L.words : words).filter((w) => spellable(w[0]));
+      if (pool.length) return { kind, word: pick(pool), hint: "So'zni harflardan yig'ing" };
+    }
     if (kind === 'letter') {
       const item = pick(letters);
       const opts = options(item[1], L.letters.map((x) => x[1]));
@@ -204,6 +214,133 @@ window.Alphabet = (() => {
     const w = pick(words);
     if (kind === 'listen') return { kind, say: w[0], right: w[0], options: options(w[0], L.words.map((x) => x[0])), hint: "Eshiting va to'g'ri so'zni tanlang", after: `${w[0]} — [${w[1]}] — ${w[2]}` };
     return { kind: 'read', show: w[0], say: w[0], right: w[1], options: options(w[1], L.words.map((x) => x[1])), hint: "Bu so'z qanday o'qiladi?", meaning: w[2] };
+  }
+
+  // ---------- So'z yozish (harflar klaviaturasi) ----------
+  // So'zning harflari (+ bir nechta ortiqcha harf) aralashtirib beriladi; o'quvchi ularni
+  // bosib so'zni yig'adi. Kompyuterda oddiy klaviaturadan ham yozish mumkin.
+
+  const LETTER_ONLY = /^[\p{L} ]+$/u;
+  const spellable = (w) => LETTER_ONLY.test(w) && [...w].length <= 14;
+  const lower = (c) => c.toLocaleLowerCase();
+
+  // Shu tilning barcha harflari (ortiqcha harflar uchun).
+  function alphabetChars(lang) {
+    const set = new Set();
+    for (const l of data(lang).lessons) for (const [w] of l.words) for (const c of lower(w)) if (/\p{L}/u.test(c)) set.add(c);
+    return [...set];
+  }
+
+  // Ochiq bo'lgan eng so'nggi bosqich (shu bosqichgacha bo'lgan so'zlar ishlatiladi).
+  function reachable(lang) {
+    const A = data(lang);
+    const i = A.lessons.findIndex((l) => !isDone(lang, l.id));
+    return i < 0 ? A.lessons.length - 1 : i;
+  }
+
+  let typing = null; // faol yozish mashqi — klaviatura tugmalarini shu oladi
+  document.addEventListener('keydown', (e) => {
+    if (!typing || e.ctrlKey || e.metaKey || e.altKey) return;
+    if ($('abcScreen').hidden || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+    if (e.key === 'Backspace') {
+      e.preventDefault();
+      typing.back();
+    } else if (e.key.length === 1 && /\p{L}/u.test(e.key)) {
+      typing.press(lower(e.key));
+    }
+  });
+
+  function spellBox(word, onResult) {
+    const [text, pron, uz] = word;
+    const target = [...lower(text)];
+    const lang = App.lang();
+    const box = el('div', 'spell');
+    const head = el('div', 'spell-head');
+    head.append(el('p', 'spell-uz', `«${uz}»`), button('round-btn', '🔊', () => say(text)), button('round-btn', '🐢', () => say(text, true)));
+    const hint = el('p', 'spell-hint');
+    const hintBtn = button('link-btn', "💡 O'qilishi", () => {
+      hint.textContent = `[${pron}]`;
+      hintBtn.hidden = true;
+    });
+    const slots = el('div', 'spell-slots');
+    const cells = target.map((c) => {
+      const cell = el('span', c === ' ' ? 'spell-gap' : 'spell-cell');
+      slots.appendChild(cell);
+      return cell;
+    });
+    const keys = el('div', 'spell-keys');
+    const letters = target.filter((c) => c !== ' ');
+    const extra = shuffle(alphabetChars(lang).filter((c) => !letters.includes(c))).slice(0, letters.length <= 4 ? 3 : 4);
+    const tiles = shuffle([...letters, ...extra]).map((c) => {
+      const t = button('spell-key', c, () => tap(t));
+      t.dataset.c = c;
+      keys.appendChild(t);
+      return t;
+    });
+    const typed = []; // { c, tile }
+    let done = false;
+    const result = el('p', 'spell-result');
+
+    const paint = () => {
+      cells.forEach((cell, k) => {
+        if (target[k] === ' ') return;
+        cell.textContent = typed[k] ? typed[k].c : '';
+        cell.classList.toggle('next', k === typed.length);
+      });
+    };
+    const skipSpaces = () => {
+      while (typed.length < target.length && target[typed.length] === ' ') typed.push({ c: ' ' });
+    };
+    function tap(tile) {
+      if (done || tile.disabled) return;
+      typed.push({ c: tile.dataset.c, tile });
+      tile.disabled = true;
+      skipSpaces();
+      paint();
+      if (typed.length >= target.length) check();
+    }
+    function back() {
+      if (done) return;
+      while (typed.length && typed[typed.length - 1].c === ' ') typed.pop();
+      const last = typed.pop();
+      if (last && last.tile) last.tile.disabled = false;
+      paint();
+    }
+    function check() {
+      done = true;
+      typing = null;
+      const ok = typed.map((x) => x.c).join('') === target.join('');
+      cells.forEach((cell, k) => {
+        if (target[k] === ' ') return;
+        cell.classList.remove('next');
+        cell.classList.add(typed[k].c === target[k] ? 'ok' : 'bad');
+      });
+      say(text);
+      result.textContent = ok ? `✅ To'g'ri! ${text} — [${pron}]` : `To'g'ri yozilishi: ${text} — [${pron}]`;
+      result.classList.add(ok ? 'ok' : 'bad');
+      onResult(ok);
+    }
+    const tools = el('div', 'spell-tools');
+    tools.append(button('secondary', '⌫ O\'chirish', back), hintBtn);
+    box.append(head, hint, slots, keys, tools, result);
+    typing = {
+      back,
+      press: (c) => {
+        const t = tiles.find((x) => !x.disabled && x.dataset.c === c);
+        if (t) tap(t);
+      },
+    };
+    skipSpaces();
+    paint();
+    setTimeout(() => say(text), 300);
+    return box;
+  }
+
+  function startSpell(i) {
+    quiz = { i, id: null, n: 0, correct: 0, total: 8, spell: true };
+    view = 'quiz';
+    $('abcBack').textContent = '← Bosqichlar';
+    nextQuestion();
   }
 
   function startQuiz(i, id) {
@@ -217,9 +354,21 @@ window.Alphabet = (() => {
     const b = body();
     b.textContent = '';
     if (quiz.n >= quiz.total) return finishQuiz();
+    typing = null;
     const q = makeQuestion(quiz.i, quiz.n, Boolean(quiz.id));
     const box = el('div', 'hg-quiz no-tr');
     box.appendChild(el('p', 'hint-left', `Savol ${quiz.n + 1} / ${quiz.total} · ${q.hint}`));
+    if (q.kind === 'spell') {
+      box.appendChild(
+        spellBox(q.word, (ok) => {
+          if (ok) quiz.correct++;
+          quiz.n++;
+          setTimeout(nextQuestion, ok ? 1400 : 2800);
+        })
+      );
+      b.appendChild(box);
+      return;
+    }
     const big = button(`hg-big${q.show && q.show.length > 3 ? ' word' : ''}`, q.kind === 'listen' ? '🔊' : q.show, () => q.say && say(q.say));
     box.appendChild(big);
     if (q.meaning) box.appendChild(el('p', 'hint-left', `Ma'nosi: ${q.meaning}`));
@@ -250,7 +399,8 @@ window.Alphabet = (() => {
     const A = data(lang);
     const b = body();
     const box = el('div', 'hg-quiz');
-    const passed = quiz.correct >= (quiz.id ? PASS : 8);
+    typing = null;
+    const passed = quiz.correct >= (quiz.id ? PASS : Math.ceil(quiz.total * 0.75));
     box.append(el('div', 'hg-big', passed ? '🎉' : '💪'), el('h2', '', `${quiz.correct} / ${quiz.total} to'g'ri`));
     const actions = el('div', 'end-actions');
     if (quiz.id) {
@@ -271,9 +421,9 @@ window.Alphabet = (() => {
         actions.append(button('primary', '🔁 Qayta mashq', () => startQuiz(i, id)), button('secondary', "👀 Harflarni ko'rish", () => renderLesson(i)));
       }
     } else {
-      if (quiz.correct) window.Practice.awardXp(quiz.correct * 2, 'Harf testi');
-      const { i } = quiz;
-      actions.appendChild(button('primary', '🔁 Yana test', () => startQuiz(i, null)));
+      if (quiz.correct) window.Practice.awardXp(quiz.correct * 2, quiz.spell ? "So'z yozish" : 'Harf testi');
+      const { i, spell } = quiz;
+      actions.appendChild(button('primary', spell ? "🔁 Yana yozish" : '🔁 Yana test', () => (spell ? startSpell(i) : startQuiz(i, null))));
     }
     actions.appendChild(button('secondary', '← Bosqichlar', renderHome));
     box.appendChild(actions);
