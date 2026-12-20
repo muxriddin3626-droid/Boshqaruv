@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: kino-bot
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_IDS
+        sync: false
+      - key: SOURCE_CHANNELS
+        sync: false
+      - key: PUBLIC_CHANNEL
+        sync: false
+      - key: REQUIRED_CHANNELS
+        sync: false
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
