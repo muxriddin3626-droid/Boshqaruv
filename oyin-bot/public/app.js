@@ -275,7 +275,7 @@ function renderFace(el, person) {
 }
 
 const passText = () => {
-  const p = g.extra?.passed;
+  const p = g.kind === 'nardi' && g.extra.passed;
   return p ? `${colorName(p.color)} o'tkazib yubordi (${p.dice.join('-')}). ` : '';
 };
 
