@@ -3,12 +3,14 @@ const db = require('./db');
 const games = require('./games');
 const lobby = require('./lobby');
 const live = require('./live');
+const tour = require('./tour');
 const DUEL_QUESTIONS = require('./questions');
 
 const GAME = { chess: '♟ Shaxmat', checkers: '⚫ Shashka' };
 const MENU = {
   CHESS: '♟ Shaxmat',
   CHECKERS: '⚫ Shashka',
+  TOUR: '👑 Kechki turnir',
   FRIEND: "👫 Do'st bilan",
   LOCAL: '📱 Bitta telefonda',
   DATING: '💬 Tanishish',
@@ -31,6 +33,7 @@ const html = (extra = {}) => ({ parse_mode: 'HTML', ...extra });
 
 const menu = Markup.keyboard([
   [MENU.CHESS, MENU.CHECKERS],
+  [MENU.TOUR],
   [MENU.FRIEND, MENU.LOCAL],
   [MENU.DATING, MENU.LIVE],
   [MENU.PROFILE, MENU.TOP],
@@ -59,11 +62,11 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   games.events.on('start', (g) => {
     for (const c of ['w', 'b']) {
       const rival = g.users[c === 'w' ? 'b' : 'w'];
-      const head = !g.robot ? '✅ Raqib topildi!' : g.auto ? 'Hozircha jonli raqib topilmadi, shu bilan oʻynab turing!' : '✅ Raqib tayyor!';
+      const head = g.tour ? '👑 Turnir oʻyini!' : !g.robot ? '✅ Raqib topildi!' : g.auto ? 'Hozircha jonli raqib topilmadi, shu bilan oʻynab turing!' : '✅ Raqib tayyor!';
       send(
         g.players[c],
         `${head}\n\n${GAME[g.kind]}\nRaqib: <b>${esc(rival.name)}</b>${g.robot ? ' (kompyuter raqib, reytingga taʼsir qilmaydi)' : ` (reyting ${rival[g.kind]})`}\n` +
-          `Siz: ${c === 'w' ? '⚪ oqlar' : '⚫ qoralar'}\n\nHar biringizga 10 daqiqa. Vaqt ${g.robot ? 'siz' : 'ikkalangiz ham'} doskani ochganda boshlanadi (5 daqiqa ichida oching).`,
+          `Siz: ${c === 'w' ? '⚪ oqlar' : '⚫ qoralar'}\n\nHar biringizga ${g.clock.w / 60000} daqiqa. Vaqt ${g.robot ? 'siz' : 'ikkalangiz ham'} doskani ochganda boshlanadi (${g.tour ? '1,5' : '5'} daqiqa ichida oching).`,
         boardButton(g)
       );
     }
@@ -79,6 +82,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   });
 
   games.events.on('end', async (g) => {
+    if (g.tour) return tourEnd(g);
     for (const c of ['w', 'b']) {
       if (g.status === 'cancelled') {
         await send(g.players[c], `Oʻyin bekor qilindi (${g.robot && g.reason === 'kelmadi' ? 'doska ochilmadi' : REASONS[g.reason]}). Reyting oʻzgarmadi.`, live.partnerOf(g.players[c]) ? liveMenu : menu);
@@ -106,6 +110,92 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     }
     await afterDuel(g);
   });
+
+  // ---------- Kechki turnir ----------
+
+  const tourButtons = Markup.inlineKeyboard([[btn('📊 Jadval', 'ttable'), btn('⏸ Toʻxtash', 'tleave')]]);
+  const joinButton = Markup.inlineKeyboard([btn('✅ Qatnashaman', 'tjoin')]);
+  const MEDALS = ['🥇', '🥈', '🥉'];
+
+  function tourTable(rows, meId) {
+    const line = (r, i) => `${MEDALS[i] || `${i + 1}.`} ${r.id === meId ? `<b>${esc(r.name)}</b>` : esc(r.name)} - ${r.points} ochko (${r.games} oʻyin)`;
+    const played = rows.filter((r) => r.games > 0);
+    const lines = played.slice(0, 10).map(line);
+    const mine = played.findIndex((r) => r.id === meId);
+    if (mine >= 10) lines.push('...', line(played[mine], mine));
+    return lines.join('\n') || 'Hali yakunlangan oʻyin yoʻq.';
+  }
+
+  async function tourEnd(g) {
+    for (const c of ['w', 'b']) {
+      const id = g.players[c];
+      if (g.fault.includes(c)) {
+        await tour.pause(g.tour, id);
+        await send(id, '⏸ Oʻyinga kirmaganingiz yoki yurmaganingiz uchun turnirda toʻxtatildingiz. Qaytmoqchimisiz?',
+          Markup.inlineKeyboard([btn('▶️ Davom etaman', 'tjoin')]));
+      } else if (g.status === 'cancelled') {
+        await send(id, 'Raqib kelmadi, oʻyin hisoblanmadi. Yangi raqib qidiryapman...', tourButtons);
+      } else {
+        const rival = g.users[c === 'w' ? 'b' : 'w'];
+        const head = !g.winner ? '🤝 Durang, +1 ochko' : g.winner === c ? '🏆 Gʻalaba, +2 ochko!' : '😔 Magʻlubiyat';
+        const d = g.delta?.[c] ?? 0;
+        await send(
+          id,
+          `${head} (${REASONS[g.reason]})\nRaqib: <b>${esc(rival.name)}</b>\nReyting: ${d >= 0 ? '+' : ''}${d}`,
+          Markup.inlineKeyboard([
+            [btn('📊 Jadval', 'ttable'), btn('⏸ Toʻxtash', 'tleave')],
+            [btn('🚫 Shikoyat va bloklash', `gr:${g.id}`)],
+          ])
+        );
+      }
+    }
+  }
+
+  // Ko'p odamga yuborishda Telegram chegarasidan (soniyasiga ~30 ta) oshmaslik uchun.
+  async function sendAll(ids, make) {
+    for (const id of ids) {
+      const [text, extra] = make(id);
+      await send(id, text, extra);
+      await new Promise((r) => setTimeout(r, 40));
+    }
+  }
+
+  const tourSay = {
+    remind: async (t, joined, fans) => {
+      await sendAll(joined, () => [`⏰ Turnir ${tour.START} da boshlanadi! Bugun: ${GAME[t.kind]}. Tayyor turing.`]);
+      await sendAll(fans, () => [`⏰ Bugungi turnir ${tour.START} da: ${GAME[t.kind]}. Qatnashasizmi?`, joinButton]);
+    },
+    start: (t, ids) =>
+      sendAll(ids, () => [
+        `👑 Turnir boshlandi! ${GAME[t.kind]}, ${tour.MINUTES} daqiqa.\n\nHozir raqib beraman. Oʻyin tugashi bilan keyingisi keladi.`,
+        tourButtons,
+      ]),
+    final: (t, rows) => {
+      const champion = rows[0].points > 0 && rows[0];
+      return sendAll(rows.map((r) => r.id), (id) => [
+        champion
+          ? `🏁 Turnir tugadi!\n\n👑 Kun chempioni: <b>${esc(champion.name)}</b>\n\n${tourTable(rows, id)}\n\nErtaga ${tour.START} da yana kutamiz!`
+          : `😕 Bugungi turnirda oʻyinlar boʻlmadi. Ertaga ${tour.START} da kutamiz, doʻstlaringizni ham chaqiring!`,
+        menu,
+      ]);
+    },
+  };
+
+  async function showTour(ctx) {
+    const t = await tour.info(ctx.from.id);
+    const when = t.live ? '🔴 Hozir ketyapti!' : `${t.today ? 'Bugun' : 'Ertaga'} soat ${tour.START} da (Toshkent vaqti)`;
+    const bell = ctx.user.tour_notify;
+    await ctx.reply(
+      `👑 <b>Kechki turnir</b>\n\n${when}\nOʻyin: ${GAME[t.kind]}\nYozilganlar: ${t.count}\n\n` +
+        `${tour.MINUTES} daqiqa davomida qancha koʻp yutsangiz, shuncha yaxshi: gʻalaba 2 ochko, durang 1. ` +
+        `Har oʻyinda 3 daqiqadan vaqt. Birinchi oʻrin - Kun chempioni 👑`,
+      html(Markup.inlineKeyboard([
+        [t.joined ? btn('✖️ Qatnashmayman', 'tleave') : btn('✅ Qatnashaman', 'tjoin')],
+        ...(t.live ? [[btn('📊 Jadval', 'ttable')]] : []),
+        [btn(bell ? '🔕 Eslatmani oʻchirish' : '🔔 Har kuni eslatish', bell ? 'tbell:0' : 'tbell:1')],
+      ]))
+    );
+  }
 
   // ---------- O'yinli uchrashuv ----------
 
@@ -188,6 +278,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     ctx.reply(
       [
         '♟ Shaxmat / ⚫ Shashka - reytingi yaqin onlayn raqib topadi. Yarim daqiqada odam chiqmasa, kompyuter raqib 🤖 qoʻshiladi.',
+        `👑 Kechki turnir - har kuni ${tour.START} da, ${tour.MINUTES} daqiqa.`,
         "👫 Do'st bilan - do'stingizga yuboriladigan taklif havolasi.",
         '📱 Bitta telefonda - yoningizdagi odam bilan bitta telefonda navbatma-navbat.',
         '💬 Tanishish - 18+ anketalar. Ikkalangiz ham ❤️ bossangiz, kontaktlar ochiladi.',
@@ -236,6 +327,36 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   bot.action('stop', async (ctx) => {
     await lobby.cancel(ctx.from.id);
     await ctx.editMessageText('Qidiruv bekor qilindi.').catch(() => {});
+  });
+
+  onMenu(MENU.TOUR, showTour);
+
+  bot.action('tjoin', async (ctx) => {
+    await dropButtons(ctx);
+    const t = await tour.join(ctx.from.id);
+    await ctx.reply(
+      t.live
+        ? '✅ Siz turnirdasiz! Boʻsh raqib chiqishi bilan oʻyin boshlanadi.'
+        : `✅ Yozildingiz! ${t.today ? 'Bugun' : 'Ertaga'} ${tour.START} da kutamiz. 15 daqiqa oldin eslataman.`,
+      t.live ? tourButtons : undefined
+    );
+  });
+
+  bot.action('tleave', async (ctx) => {
+    await dropButtons(ctx);
+    await tour.leave(ctx.from.id);
+    await ctx.reply('Turnirda sizga yangi oʻyin berilmaydi. Qaytmoqchi boʻlsangiz:', joinButton);
+  });
+
+  bot.action('ttable', async (ctx) => {
+    await ctx.reply(`📊 <b>Turnir jadvali</b>\n\n${tourTable(await tour.table(tour.currentDay()), ctx.from.id)}`, html());
+  });
+
+  bot.action(/^tbell:([01])$/, async (ctx) => {
+    await dropButtons(ctx);
+    const on = Number(ctx.match[1]);
+    await db.setUser(ctx.from.id, { tour_notify: on });
+    await ctx.reply(on ? '🔔 Har kuni turnirdan 15 daqiqa oldin eslataman.' : '🔕 Eslatma oʻchirildi.');
   });
 
   onMenu(MENU.FRIEND, (ctx) =>
@@ -641,7 +762,8 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
 
   onMenu(MENU.PROFILE, async (ctx) => {
     const u = ctx.user;
-    const stats = `🏆 ${u.wins} gʻalaba · ${u.losses} magʻlubiyat · ${u.draws} durang`;
+    const crowns = await tour.crowns(u.id);
+    const stats = `${crowns ? `👑 Kun chempioni: ${crowns} marta\n` : ''}🏆 ${u.wins} gʻalaba · ${u.losses} magʻlubiyat · ${u.draws} durang`;
     if (!u.about) {
       return ctx.reply(
         `<b>${esc(u.name)}</b>\n♟ ${u.chess} · ⚫ ${u.checkers}\n${stats}`,
@@ -745,7 +867,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     return ctx.reply('Menyudan tanlang 👇', menu);
   });
 
-  return { bot, closeStale };
+  return { bot, closeStale, tourSay };
 }
 
 module.exports = { createBot };

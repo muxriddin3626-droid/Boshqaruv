@@ -17,9 +17,9 @@ const locked = (fn) => (...args) => {
 
 const leaveQueue = (id) => db.run('DELETE FROM oyin_queue WHERE user_id = ?', id);
 
-async function begin(kind, a, b) {
+async function begin(kind, a, b, options) {
   await db.run('DELETE FROM oyin_queue WHERE user_id IN (?, ?)', a, b);
-  return games.create(kind, a, b);
+  return games.create(kind, a, b, options);
 }
 
 // Natija: 'playing' | 'waiting' | 'started'
@@ -117,4 +117,4 @@ const rematch = locked(async (userId, gameId) => {
   return { state: 'offered', rival: repeat ? null : rival.id };
 });
 
-module.exports = { search, cancel, addRobots, withRobot, invite, accept, rematch, duel, rivalIn };
+module.exports = { locked, begin, search, cancel, addRobots, withRobot, invite, accept, rematch, duel, rivalIn };

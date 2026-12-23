@@ -7,6 +7,7 @@ const db = require('./db');
 
 const CLOCK_MS = 10 * 60 * 1000;
 const JOIN_MS = 5 * 60 * 1000;
+const TOUR_JOIN_MS = 90 * 1000;
 const KEEP_MS = 10 * 60 * 1000;
 
 const events = new EventEmitter(); // 'start', 'update', 'turn', 'end'
@@ -50,6 +51,8 @@ function build(row, users) {
     clock: { w: row.white_ms, b: row.black_ms },
     turnAt: Date.now(),
     createdAt: row.created_at,
+    tour: row.tour || null,
+    fault: [], // o'yin bekor bo'lishiga sababchi tomonlar
     robot: isRobot(row.white) || isRobot(row.black),
     joined: new Set(['w', 'b'].filter((c) => isRobot(c === 'w' ? row.white : row.black))),
     chat: [],
@@ -64,17 +67,17 @@ function build(row, users) {
   return g;
 }
 
-async function create(kind, a, b, { auto = false } = {}) {
+async function create(kind, a, b, { auto = false, tour = null, clockMs = CLOCK_MS } = {}) {
   const [white, black] = crypto.randomInt(2) ? [a, b] : [b, a];
   const row = {
     id: crypto.randomBytes(8).toString('hex'),
     kind, white, black, status: 'waiting',
-    white_ms: CLOCK_MS, black_ms: CLOCK_MS, created_at: Date.now(),
+    white_ms: clockMs, black_ms: clockMs, tour, created_at: Date.now(),
   };
   const users = { w: await db.getUser(white), b: await db.getUser(black) };
   await db.run(
-    'INSERT INTO oyin_games (id, kind, white, black, status, white_ms, black_ms, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-    row.id, kind, white, black, row.status, CLOCK_MS, CLOCK_MS, row.created_at
+    'INSERT INTO oyin_games (id, kind, white, black, status, white_ms, black_ms, tour, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    row.id, kind, white, black, row.status, clockMs, clockMs, tour, row.created_at
   );
   const g = build(row, users);
   g.auto = auto; // odam topilmagani uchun robot qo'shildi
@@ -86,6 +89,7 @@ async function create(kind, a, b, { auto = false } = {}) {
 async function restore() {
   for (const row of await db.all("SELECT * FROM oyin_games WHERE status IN ('waiting', 'active')")) {
     const g = build(row, { w: await db.getUser(row.white), b: await db.getUser(row.black) });
+    g.createdAt = Date.now(); // kirish muddati restartdan keyin qaytadan boshlanadi
     register(g);
     const over = g.engine.over();
     if (over) await finish(g, over.winner, over.reason);
@@ -137,6 +141,7 @@ async function finish(g, winner, reason) {
   g.status = counts ? 'done' : 'cancelled';
   g.winner = counts ? winner : null;
   g.reason = reason;
+  if (!counts) g.fault = reason === 'kelmadi' ? ['w', 'b'].filter((c) => !g.joined.has(c)) : winner ? [rules.other(winner)] : [];
   g.drawFrom = null;
   for (const id of Object.values(g.players)) if (byUser.get(id) === g) byUser.delete(id);
   setTimeout(() => games.delete(g.id), KEEP_MS).unref();
@@ -220,12 +225,14 @@ function view(g, color) {
 function sweep() {
   for (const g of games.values()) {
     if (g.status === 'active' && clocks(g)[g.engine.turn] <= 0) flag(g);
-    if (g.status === 'waiting' && Date.now() - g.createdAt > JOIN_MS) finish(g, null, 'kelmadi');
+    if (g.status === 'waiting' && Date.now() - g.createdAt > (g.tour ? TOUR_JOIN_MS : JOIN_MS)) finish(g, null, 'kelmadi');
   }
 }
 
 module.exports = {
   events, create, restore, join, move, resign, offerDraw, say, view, sweep, colorOf, finish, isRobot,
   get: (id) => games.get(id),
+  // Shu turnirning tugamagan o'yini bormi?
+  tourBusy: (day) => [...games.values()].some((g) => g.tour === day && (g.status === 'waiting' || g.status === 'active')),
   activeOf: (userId) => byUser.get(userId) || null,
 };

@@ -10,6 +10,8 @@ bir-biri bilan tanishadi.
   Yarim daqiqada odam topilmasa, robot qo'shiladi (yoki darhol robot tanlanadi:
   oson, o'rta, kuchli). Robotlarning ismi bor (Malika, Jasur...), yonida doim 🤖
   belgisi turadi, tanishuvda qatnashmaydi va reytingga ta'sir qilmaydi. Shashka - rus shashkasi qoidasi bo'yicha.
+- **👑 Kechki turnir** - har kuni 21:00 da (Toshkent), 45 daqiqa, 3 daqiqalik o'yinlar.
+  Bir kun shaxmat, bir kun shashka. G'alaba 2, durang 1 ochko. Robotlar qatnashmaydi.
 - **👫 Do'st bilan** - 24 soat amal qiladigan bir martalik taklif havolasi.
 - **📱 Bitta telefonda** - yonma-yon turgan ikki kishi navbatma-navbat o'ynaydi: doska
   yurayotgan tomonga aylanadi, yurishni qaytarish mumkin, vaqt va reyting yo'q.
@@ -38,7 +40,12 @@ Admin buyruqlari: `/ban ID`, `/unban ID`.
    `ADMIN_IDS` (sizning Telegram ID raqamingiz, @userinfobot ko'rsatadi).
 
 Bepul Render xizmati 15 daqiqa harakatsizlikdan keyin uxlaydi, shuning uchun
-birinchi javob bir daqiqagacha kechikishi mumkin. Bot faqat bitta nusxada
+birinchi javob bir daqiqagacha kechikishi mumkin.
+
+**Turnir uchun muhim:** xizmat uxlab yotgan bo'lsa, eslatma va turnir o'z vaqtida
+boshlanmaydi. Buning uchun cron-job.org da bepul vazifa oching: har kuni
+20:30-22:00 (Asia/Tashkent) oralig'ida har 10 daqiqada
+`https://<xizmat-nomi>.onrender.com/` manzilini ochsin. Bot faqat bitta nusxada
 ishlashi kerak (jonli o'yinlar xotirada turadi).
 
 ## Lokal ishga tushirish

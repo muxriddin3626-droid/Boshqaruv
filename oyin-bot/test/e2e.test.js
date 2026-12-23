@@ -68,11 +68,11 @@ async function board(id, game, data = initData(id)) {
 const gameIdOf = (m) => new URL(m.reply_markup.inline_keyboard[0][0].web_app.url).searchParams.get('game');
 
 const dbPath = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'oyin-')), 't.db');
-async function boot() {
+async function boot(extra = {}) {
   child = spawn('node', [path.join(__dirname, '../src/index.js')], {
     env: {
       ...process.env, BOT_TOKEN: TOKEN, PUBLIC_URL: 'https://bot.test', ADMIN_IDS: String(ADMIN), PORT: String(port),
-      DB_PATH: dbPath, TURSO_DATABASE_URL: '', TELEGRAM_API_ROOT: `http://localhost:${api.address().port}`,
+      DB_PATH: dbPath, TURSO_DATABASE_URL: '', TELEGRAM_API_ROOT: `http://localhost:${api.address().port}`, ...extra,
     },
     stdio: ['ignore', 'pipe', 'inherit'],
   });
@@ -359,6 +359,32 @@ test('oʻyinli uchrashuv: taklif, rad etish, oʻyin, savol va durang', async () 
   await press(72, button(over, /Shikoyat/).callback_data);
   await saw(71, /Suhbat tugadi/);
   for (const id of [71, 72]) await press(id, 'wipeyes');
+});
+
+test('turnir: yozilish, jonli oʻyin, natija va toʻxtash', async () => {
+  // turnir hozir ketayotgan qilib qayta ishga tushiramiz
+  const now = new Date(Date.now() + 5 * 3600e3 - 60e3).toISOString();
+  await stop();
+  await boot({ TOUR_START: now.slice(11, 16) });
+  await msg(81, '👑 Kechki turnir');
+  assert.match(lastText(81), /Hozir ketyapti/);
+  await press(81, button(last(81), /eslatish/).callback_data);
+  assert.match(lastText(81), /eslataman/);
+  for (const id of [81, 82]) await press(id, 'tjoin');
+  const start = await until(() => sent.find((m) => m.chat_id === 81 && /Turnir oʻyini/.test(m.text)), 'turnir', 400);
+  assert.match(start.text, /Har biringizga 3 daqiqa/);
+  const [x, y] = [await board(81, gameIdOf(start)), await board(82, gameIdOf(start))];
+  const [w, b] = x.state.me === 'w' ? [x, y] : [y, x];
+  for (const side of [w, b]) {
+    await until(() => side.state.moves.length, 'navbat');
+    await move(side, side.state.moves[0].id);
+  }
+  x.send({ t: 'resign' });
+  await saw(82, /\+2 ochko/);
+  await press(82, 'ttable');
+  assert.match(lastText(82), /🥇 <b>U&lt;82&gt;<\/b> - 2 ochko/);
+  await press(82, 'tleave');
+  await press(81, 'tleave');
 });
 
 test('tanishuv: anketa, oʻzaro like, 18+ cheklovi, shikoyat va ban', async () => {
