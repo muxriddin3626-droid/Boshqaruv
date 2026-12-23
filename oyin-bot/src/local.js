@@ -5,7 +5,8 @@ const rules = require('./rules');
 const MAX_MOVES = 1000;
 
 function open(kind, moves, seed) {
-  if (!Object.hasOwn(rules.KINDS, kind)) return null;
+  // Qo'li yashirin o'yinni bitta telefonda o'ynab bo'lmaydi.
+  if (!Object.hasOwn(rules.KINDS, kind) || rules.KINDS[kind].hidden) return null;
   const l = { kind, engine: rules.create(kind, `local:${String(seed).slice(0, 64)}`), moves: [], over: null };
   for (const id of Array.isArray(moves) ? moves.slice(0, MAX_MOVES) : []) if (!move(l, id)) break;
   return l;

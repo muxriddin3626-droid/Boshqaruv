@@ -576,6 +576,59 @@ test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya
   assert.equal((await call(301, 'me')).complete, false);
 });
 
+test('durak, domino, dengiz jangi, besh qator: yashirin qoʻl, restart, yakun va robot', async () => {
+  for (const [i, label] of ['🃏 Durak', '🧩 Domino', '🚢 Dengiz jangi', '❌ Besh qator'].entries()) {
+    const [p, q] = [401 + i * 2, 402 + i * 2];
+    let g = await startGame(p, q, label);
+    const kind = g.w.state.kind;
+    if (kind === 'durak' || kind === 'domino') {
+      for (const [me, foe] of [[g.w, g.b], [g.b, g.w]]) {
+        assert.equal(me.state.extra.rival, null);
+        const open = JSON.stringify(me.state.extra);
+        for (const c of foe.state.extra.hand) if (c !== me.state.extra.trumpCard) assert.ok(!open.includes(`"${c}"`), `${kind} ${c}`);
+      }
+    }
+    const step = async () => {
+      const me = await until(() => [g.w, g.b].find((x) => x.state.status === 'done' || x.state.moves.length), 'navbat');
+      if (me.state.status === 'done') return false;
+      const before = JSON.stringify([me.state.extra, me.state.board, me.state.turn]);
+      me.send({ t: 'move', id: me.state.moves[me.state.moves.length >> 1].id });
+      await until(() => me.state.status === 'done' || JSON.stringify([me.state.extra, me.state.board, me.state.turn]) !== before, 'yurish');
+      return true;
+    };
+    for (let n = 0; n < 4; n++) await step();
+    const before = JSON.stringify([g.w.state.extra, g.w.state.board, g.w.state.turn]);
+    if (i % 2 === 0) {
+      await stop();
+      await boot();
+      g = { ...g, w: await board(g.wId, g.id), b: await board(g.bId, g.id) };
+      assert.equal(JSON.stringify([g.w.state.extra, g.w.state.board, g.w.state.turn]), before, 'restartdan keyin oʻsha holat');
+    }
+    while (await step());
+    await saw(p, /yutdingiz|yutqazdingiz|Durang/);
+    if (g.w.state.extra) assert.ok(kind === 'sea' ? g.w.state.extra.rival.ships : g.w.state.extra.rival, 'oxirida ochiladi');
+  }
+  await msg(401, "📱 Bitta telefonda");
+  const local = last(401).reply_markup.inline_keyboard.flat().map((b) => b.text);
+  assert.equal(local.length, 5, 'yashirin oʻyinlar bitta telefonda taklif qilinmaydi');
+  await msg(401, '🏆 Reyting');
+  assert.match(lastText(401), /Durak<\/b>\n1\./);
+
+  await Promise.all(['durak', 'domino', 'sea', 'gomoku'].map(async (kind, i) => {
+    const id = 411 + i;
+    await msg(id, '/start');
+    await press(id, `bot:${kind}:hard`);
+    const c = await board(id, gameIdOf(await until(() => last(id)?.reply_markup?.inline_keyboard?.flat().some((b) => b.web_app) && last(id), kind)));
+    for (let n = 0; n < 2; n++) {
+      await until(() => c.state.moves.length, `${kind}: robot yurishi`);
+      c.send({ t: 'move', id: c.state.moves[0].id });
+      await new Promise((r) => setTimeout(r, 60));
+    }
+    await until(() => c.state.moves.length || c.state.status === 'done', `${kind}: robot javobi`);
+    c.send({ t: 'resign' });
+  }));
+});
+
 test('nardi: zarlar restartdan keyin saqlanadi, oʻyin oxirigacha boradi', async () => {
   let g = await startGame(55, 56, '🎲 Nardi');
   const drive = async (limit) => {

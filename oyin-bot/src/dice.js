@@ -13,4 +13,14 @@ const makeDice = (seed) => (n) => {
   return res;
 };
 
-module.exports = { makeDice };
+// Xuddi shunday maxfiy va takrorlanadigan aralashtirish (karta, domino).
+function shuffle(seed, items) {
+  const res = items.slice();
+  for (let i = res.length - 1; i > 0; i--) {
+    const j = hmac(`aralash:${seed}:${i}`).readUIntBE(0, 6) % (i + 1);
+    [res[i], res[j]] = [res[j], res[i]];
+  }
+  return res;
+}
+
+module.exports = { makeDice, shuffle };

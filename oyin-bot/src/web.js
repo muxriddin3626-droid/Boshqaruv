@@ -15,6 +15,7 @@ const FILES = {
   '/app/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/app/pieces.js': ['pieces.js', 'text/javascript; charset=utf-8'],
   '/app/love': ['love.html', 'text/html; charset=utf-8'],
+  '/app/table.js': ['table.js', 'text/javascript; charset=utf-8'],
   '/app/pay.js': ['pay.js', 'text/javascript; charset=utf-8'],
   '/app/love-app.js': ['love-app.js', 'text/javascript; charset=utf-8'],
   '/app/love.css': ['love.css', 'text/css; charset=utf-8'],

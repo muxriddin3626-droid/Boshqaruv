@@ -12,7 +12,10 @@ const $ = (sel) => document.querySelector(sel);
 const view = $('#view');
 const layer = $('#layer');
 const query = new URLSearchParams(location.search);
-const GAMES = { chess: ['♟', 'Shaxmat'], checkers: ['⚫', 'Shashka'], four: ['🔴', "To'rtta qator"], nardi: ['🎲', 'Nardi'] };
+const GAMES = {
+  chess: ['♟', 'Shaxmat'], checkers: ['⚫', 'Shashka'], four: ['🔴', "To'rtta qator"], nardi: ['🎲', 'Nardi'],
+  durak: ['🃏', 'Durak'], domino: ['🧩', 'Domino'], sea: ['🚢', 'Dengiz jangi'], gomoku: ['❌', 'Besh qator'],
+};
 
 let me = null;
 let tab = 'cards';
@@ -453,7 +456,7 @@ function drawProfile() {
   } });
   view.replaceChildren(...[head('Profil'),
     el('div', { className: 'face pic' }, picture(me)),
-    el('div', { className: 'center' }, el('b', {}, `${me.name}, ${me.age}`), el('p', { className: 'hint' }, `♟ ${me.ratings.chess} · ⚫ ${me.ratings.checkers} · 🔴 ${me.ratings.four} · 🎲 ${me.ratings.nardi}`)),
+    el('div', { className: 'center' }, el('b', {}, `${me.name}, ${me.age}`), el('p', { className: 'hint' }, Object.keys(GAMES).map((k) => `${GAMES[k][0]} ${me.ratings[k]}`).join(' · '))),
     el('div', { className: 'stack', style: 'margin-top:14px' },
       el('button', { className: 'btn', type: 'button', onclick: () => file.click() }, me.photo ? '📷 Rasmni almashtirish' : "📷 Rasm qo'yish"), file,
       me.sub

@@ -2,6 +2,11 @@
 const { Chess } = require('chess.js');
 const draughts = require('./draughts');
 const four = require('./four');
+const guess = require('./guess-brain');
+const durak = require('./durak');
+const domino = require('./domino');
+const sea = require('./sea');
+const gomoku = require('./gomoku');
 const nardiBrain = require('./nardi-brain');
 
 const LEVELS = {
@@ -243,6 +248,10 @@ const ROOTS = { chess: chessRoots, checkers: draughtsRoots, four: fourRoots };
 
 function think(kind, state, level) {
   if (kind === 'nardi') return nardiBrain.think(state, level);
+  if (kind === 'durak') return guess.think(durak, state, level);
+  if (kind === 'domino') return guess.think(domino, state, level);
+  if (kind === 'sea') return sea.think(state, level);
+  if (kind === 'gomoku') return gomoku.think(state, level);
   const cfg = LEVELS[level];
   let roots = ROOTS[kind](state);
   // Teng yurishlar orasidan har safar har xil tanlansin.

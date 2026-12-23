@@ -5,12 +5,19 @@
 //             nardida 24 xona + 2 ta chiqqanlar soni: 'w3' - uchta oq tosh
 //   moves() - [{ id, path: [katak, ...], promo? }]
 //   play(id) - yurish qonuniy bo'lsa true
+//   extra(rang, ochiqmi) - o'yinga xos ma'lumot. Yashirin o'yinlarda (hidden) raqibning
+//             qo'li faqat o'yin tugagach (ochiqmi = true) beriladi
+//   state() - robotga beriladigan holat, yashirin narsalarsiz
 //   over()  - null yoki { winner: 'w' | 'b' | null, reason }
 const { Chess } = require('chess.js');
 const draughts = require('./draughts');
 const four = require('./four');
 const nardi = require('./nardi');
-const { makeDice } = require('./dice');
+const durak = require('./durak');
+const domino = require('./domino');
+const sea = require('./sea');
+const gomoku = require('./gomoku');
+const { makeDice, shuffle } = require('./dice');
 
 const toSq = (name) => (8 - Number(name[1])) * 8 + name.charCodeAt(0) - 97;
 const other = (color) => (color === 'w' ? 'b' : 'w');
@@ -270,6 +277,205 @@ class NardiGame {
   }
 }
 
-const KINDS = { chess: ChessGame, checkers: DraughtsGame, four: FourGame, nardi: NardiGame };
+class GomokuGame {
+  constructor() {
+    this.cells = Array(gomoku.CELLS).fill('');
+    this.turn = 'w';
+    this.last = null;
+    this.line = null;
+  }
+
+  state() {
+    return { cells: this.cells, turn: this.turn };
+  }
+
+  board() {
+    return this.cells.map((c) => c && c + (c === 'w' ? 'x' : 'o'));
+  }
+
+  moves() {
+    return this.line ? [] : this.cells.flatMap((c, sq) => (c ? [] : [{ id: String(sq), path: [sq] }]));
+  }
+
+  play(id) {
+    const move = this.moves().find((m) => m.id === id);
+    if (!move) return false;
+    const [sq] = move.path;
+    this.cells = this.cells.slice();
+    this.cells[sq] = this.turn;
+    this.line = gomoku.winLine(this.cells, sq);
+    this.last = this.line || [sq];
+    this.turn = other(this.turn);
+    return true;
+  }
+
+  check() {
+    return -1;
+  }
+
+  over() {
+    if (this.line) return { winner: other(this.turn), reason: 'besh' };
+    return this.cells.every(Boolean) ? { winner: null, reason: 'toldi' } : null;
+  }
+
+  canWin() {
+    return true;
+  }
+}
+
+// Yashirin o'yinlarda umumiy doska yo'q: hammasi extra() orqali, har kimga o'ziniki.
+class HiddenGame {
+  static hidden = true;
+  last = null;
+
+  board() {
+    return [];
+  }
+
+  check() {
+    return -1;
+  }
+
+  canWin() {
+    return true;
+  }
+}
+
+// Durak va domino: qoidasi core da, bu yerda faqat umumiy interfeys.
+class CardGame extends HiddenGame {
+  constructor(core, seed) {
+    super();
+    this.core = core;
+    this.s = core.start(shuffle(seed, core.ALL));
+  }
+
+  get turn() {
+    return this.s.turn;
+  }
+
+  state() {
+    return this.core.known(this.s);
+  }
+
+  moves() {
+    return this.core.legal(this.s).map((id) => ({ id, path: [] }));
+  }
+
+  play(id) {
+    if (!this.core.legal(this.s).includes(id)) return false;
+    this.core.apply(this.s, id);
+    return true;
+  }
+
+  over() {
+    return this.s.over;
+  }
+
+  hands(color, open) {
+    const rival = other(color);
+    return {
+      hand: this.s.hands[color],
+      rival: open ? this.s.hands[rival] : null,
+      counts: { w: this.s.hands.w.length, b: this.s.hands.b.length },
+    };
+  }
+}
+
+class DurakGame extends CardGame {
+  constructor(seed) {
+    super(durak, seed);
+  }
+
+  extra(color, open) {
+    const { table, trump, trumpCard, attacker, taking, prev, deck, out } = this.s;
+    return { ...this.hands(color, open), table, trump, trumpCard, attacker, taking, prev, deck: deck.length, out: out.length };
+  }
+}
+
+class DominoGame extends CardGame {
+  constructor(seed) {
+    super(domino, seed);
+  }
+
+  extra(color, open) {
+    const { chain, stock, drew, passed, last, over } = this.s;
+    const points = over && { w: domino.pips(this.s.hands.w), b: domino.pips(this.s.hands.b) };
+    return { ...this.hands(color, open), chain, stock: stock.length, drew, passed, lastTile: last, points };
+  }
+}
+
+class SeaGame extends HiddenGame {
+  constructor() {
+    super();
+    this.turn = 'w';
+    this.ships = { w: null, b: null };
+    this.marks = { w: Array(100).fill(''), b: Array(100).fill('') }; // shu tomonning dengiziga otilganlar
+    this.shot = null;
+  }
+
+  get stage() {
+    return this.ships.b ? 'fight' : 'place';
+  }
+
+  #left(color) {
+    return this.ships[color]?.filter((cells) => cells.some((c) => !this.marks[color][c])).map((cells) => cells.length) ?? sea.FLEET;
+  }
+
+  state() {
+    const rival = other(this.turn);
+    return { stage: this.stage, marks: this.marks[rival], left: this.#left(rival) };
+  }
+
+  // Joylashtirishda bitta tayyor namuna beriladi, o'yinchi o'zinikini ham yuborishi mumkin.
+  moves() {
+    if (this.over()) return [];
+    if (this.stage === 'place') return [{ id: sea.randomLayout(), path: [] }];
+    return this.marks[other(this.turn)].flatMap((m, i) => (m ? [] : [{ id: String(i), path: [i] }]));
+  }
+
+  play(id) {
+    if (typeof id !== 'string' || this.over()) return false;
+    const rival = other(this.turn);
+    if (this.stage === 'place') {
+      const ships = sea.parse(id);
+      if (!ships) return false;
+      this.ships[this.turn] = ships;
+      this.turn = rival;
+      return true;
+    }
+    const at = Number(id);
+    const marks = this.marks[rival];
+    if (!/^\d{1,2}$/.test(id) || id !== String(at) || marks[at]) return false;
+    const ship = this.ships[rival].find((cells) => cells.includes(at));
+    marks[at] = ship ? 'x' : 'o';
+    const sunk = Boolean(ship?.every((c) => marks[c]));
+    if (sunk) {
+      for (const c of ship) for (const x of sea.around[c]) marks[x] ||= 'o'; // atrofi aniq bo'sh
+      for (const c of ship) marks[c] = 'X';
+    }
+    this.shot = { by: this.turn, at, how: sunk ? 'choktirdi' : ship ? 'tegdi' : 'otmadi' };
+    if (!ship) this.turn = rival; // tekkizgan yana otadi
+    return true;
+  }
+
+  over() {
+    for (const c of ['w', 'b']) if (this.stage === 'fight' && !this.#left(c).length) return { winner: other(c), reason: 'flot' };
+    return null;
+  }
+
+  extra(color, open) {
+    const rival = other(color);
+    return {
+      stage: this.stage, placed: { w: Boolean(this.ships.w), b: Boolean(this.ships.b) }, shot: this.shot,
+      mine: { ships: this.ships[color], marks: this.marks[color], left: this.#left(color) },
+      rival: { ships: open ? this.ships[rival] : null, marks: this.marks[rival], left: this.#left(rival) },
+    };
+  }
+}
+
+const KINDS = {
+  chess: ChessGame, checkers: DraughtsGame, four: FourGame, nardi: NardiGame,
+  durak: DurakGame, domino: DominoGame, sea: SeaGame, gomoku: GomokuGame,
+};
 
 module.exports = { create: (kind, seed) => new KINDS[kind](seed), other, KINDS };

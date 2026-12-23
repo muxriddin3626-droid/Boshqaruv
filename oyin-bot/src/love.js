@@ -39,7 +39,7 @@ const listOf = (text) => (text ? text.split('|') : []);
 const person = (u) => ({
   id: seal(u.id), name: u.name, age: u.age, gender: u.gender, city: u.city, about: u.about || '',
   goal: GOALS[u.goal] || null, interests: listOf(u.interests), photo: faceUrl(u),
-  ratings: { chess: u.chess, checkers: u.checkers, four: u.four, nardi: u.nardi },
+  ratings: Object.fromEntries(Object.keys(KINDS).map((k) => [k, u[k]])),
 });
 
 const complete = (u) => Boolean(u.gender && u.want && u.city && u.about !== null);

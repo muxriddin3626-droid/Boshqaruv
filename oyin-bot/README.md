@@ -1,6 +1,6 @@
 # O'yin boti
 
-Shaxmat, shashka, nardi va to'rtta qator o'yinchilarini onlayn uchrashtiradigan Telegram bot. O'yin
+Shaxmat, shashka, nardi, durak, domino, dengiz jangi, to'rtta va besh qator o'yinchilarini onlayn uchrashtiradigan Telegram bot. O'yin
 Telegram ichida ochiladigan doskada (Mini App) jonli o'ynaladi, xohlaganlar esa
 bir-biri bilan tanishadi.
 
@@ -15,7 +15,8 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
   Yarim daqiqada odam topilmasa, robot qo'shiladi (yoki darhol robot tanlanadi:
   oson, o'rta, kuchli). Robotlarning ismi bor (Malika, Jasur...), yonida doim 🤖
   belgisi turadi, tanishuvda qatnashmaydi va reytingga ta'sir qilmaydi. Shashka - rus shashkasi,
-  nardi - uzun nardi qoidasi bo'yicha.
+  nardi - uzun nardi qoidasi bo'yicha. Durak, domino va dengiz jangida raqibning qo'li
+  telefonga umuman yuborilmaydi (robot ham ko'rmaydi).
 - **👑 Kechki turnir** - har kuni 21:00 da (Toshkent), 45 daqiqa, 3 daqiqalik o'yinlar.
   Bir kun shaxmat, bir kun shashka. G'alaba 2, durang 1 ochko.
   30-90 soniyada raqib chiqmasa, 🤖 bilan o'ynaydi (g'alaba 1 ochko, reytingsiz).

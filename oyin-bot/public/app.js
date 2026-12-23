@@ -1,5 +1,6 @@
 import { openPay, closePay } from './pay.js';
 import { figure, svg } from './pieces.js';
+import { TABLES } from './table.js';
 
 const tg = window.Telegram?.WebApp;
 tg?.ready();
@@ -9,7 +10,8 @@ tg?.disableVerticalSwipes?.();
 const $ = (sel) => document.querySelector(sel);
 const REASONS = {
   mat: 'mat', pat: 'pat', takror: 'takroriy holat', durang: 'durang holati', yutuq: 'yurish qolmadi', tort: "to'rtta qator", toldi: "doska to'ldi",
-  chiqdi: "toshlar chiqarildi", mars: 'mars!',
+  chiqdi: "toshlar chiqarildi", mars: 'mars!', durak: 'kartalar tugadi', toshsiz: 'toshlar tugadi', baliq: "baliq, ochko kam bo'lgan yutadi",
+  flot: "flot cho'ktirildi", besh: 'besh qator',
   vaqt: 'vaqt tugadi', taslim: 'taslim', kelishuv: 'kelishuv', kelmadi: 'raqib kirmadi',
 };
 const query = new URLSearchParams(location.search);
@@ -106,8 +108,8 @@ const matching = (p) => g.moves.filter((m) => p.every((sq, i) => m.path[i] === s
 
 function tap(sq) {
   if (!g?.moves.length) return;
-  if (g.kind === 'four') {
-    const move = g.moves.find((m) => m.path[0] % 7 === sq % 7);
+  if (g.kind === 'four' || g.kind === 'gomoku') {
+    const move = g.moves.find((m) => (g.kind === 'four' ? m.path[0] % 7 === sq % 7 : m.path[0] === sq));
     if (move) {
       play(move);
       render();
@@ -162,7 +164,7 @@ $('#promo').addEventListener('close', () => {
 });
 
 let cells = [];
-const flipped = () => g?.kind !== 'four' && side() === 'b';
+const flipped = () => ['chess', 'checkers'].includes(g?.kind) && side() === 'b';
 
 const buildNardi = () => {
   const middle = document.createElement('div');
@@ -185,7 +187,7 @@ const buildNardi = () => {
   });
 };
 
-const buildBoard = () => Array.from({ length: g.kind === 'four' ? 42 : 64 }, (_, i) => {
+const buildBoard = () => Array.from({ length: { four: 42, gomoku: 121 }[g.kind] || 64 }, (_, i) => {
   const b = document.createElement('button');
   b.type = 'button';
   b.onclick = () => tap(flipped() ? 63 - i : i);
@@ -195,7 +197,19 @@ const buildBoard = () => Array.from({ length: g.kind === 'four' ? 42 : 64 }, (_,
 
 const NAMES = { w: '⚪ Oqlar', b: '⚫ Qoralar' };
 const FOUR_NAMES = { w: '🔴 Qizillar', b: '🟡 Sariqlar' };
-const colorName = (c) => (g.kind === 'four' ? FOUR_NAMES : NAMES)[c];
+const XO_NAMES = { w: '❌ Xlar', b: '⭕ Olar' };
+const NO_NAMES = { w: '', b: '' }; // karta, domino va kemada rang yo'q
+const colorName = (c) => ({ four: FOUR_NAMES, gomoku: XO_NAMES, durak: NO_NAMES, domino: NO_NAMES, sea: NO_NAMES }[g.kind] || NAMES)[c];
+
+function renderXo() {
+  cells.forEach((el, sq) => {
+    const piece = g.board[sq];
+    el.className = ['xo', piece, g.last?.includes(sq) && 'last'].filter(Boolean).join(' ');
+    el.textContent = { wx: '✕', bo: '◯' }[piece] || '';
+    el.dataset.sq = sq;
+    el.ariaLabel = `${Math.floor(sq / 11) + 1}-qator ${(sq % 11) + 1}-ustun ${piece ? XO_NAMES[piece[0]] : "bo'sh"}`;
+  });
+}
 
 function renderFour() {
   const targets = new Set(g.moves.map((m) => m.path[0]));
@@ -280,7 +294,7 @@ function renderLocal() {
   $('#actions').hidden = true;
   $('#localActions').hidden = false;
   $('#undo').disabled = $('#again').disabled = !history.length;
-  $('#flip').hidden = g.kind === 'four';
+  $('#flip').hidden = g.kind === 'four' || g.kind === 'gomoku';
   $('#flip').textContent = autoFlip ? '🔄 Aylanadi' : '⏸ Aylanmaydi';
 }
 
@@ -295,6 +309,8 @@ function statusText() {
   if (g.drawFrom && g.drawFrom !== g.me) return 'Raqib durang taklif qilyapti';
   if (g.drawFrom) return 'Durang taklifi yuborildi';
   if (passText()) return passText() + (g.turn === g.me ? 'Sizning navbatingiz' : '');
+  const hint = TABLES[g.kind]?.hint(g);
+  if (hint) return hint;
   if (g.turn !== g.me) return g.robot ? `${g.players[g.turn].name} o'ylayapti...` : 'Raqib yurmoqda...';
   if (g.kind === 'checkers' && path.length > 1) return 'Urishni davom ettiring';
   return g.check >= 0 ? 'Shoh! Sizning navbatingiz' : 'Sizning navbatingiz';
@@ -304,11 +320,18 @@ function render() {
   const targets = new Set(path.length ? matching(path).map((m) => m.path[path.length]) : []);
   // Shashkada urish majburiy - yura oladigan toshlar doim ko'rsatiladi.
   const movable = new Set(g.kind === 'checkers' && !path.length ? g.moves.map((m) => m.path[0]) : []);
+  const table = TABLES[g.kind];
   if (!cells.length) {
-    cells = g.kind === 'nardi' ? buildNardi() : buildBoard();
+    if (!table) cells = g.kind === 'nardi' ? buildNardi() : buildBoard();
     $('#board').classList.add(g.kind);
   }
-  if (g.kind === 'four') renderFour();
+  if (table) {
+    table.render(g, $('#board'), (move) => {
+      play(move);
+      render();
+    });
+  } else if (g.kind === 'gomoku') renderXo();
+  else if (g.kind === 'four') renderFour();
   else if (g.kind === 'nardi') renderNardi(targets);
   else cells.forEach((el, i) => {
     const sq = flipped() ? 63 - i : i;
@@ -333,7 +356,7 @@ function render() {
 
   const rival = g.me === 'w' ? 'b' : 'w';
   for (const [id, c] of [['#mine', g.me], ['#rival', rival]]) {
-    $(`${id} .name`).textContent = `${colorName(c).split(' ')[0]} ${g.players[c].name}`;
+    $(`${id} .name`).textContent = `${colorName(c).split(' ')[0]} ${g.players[c].name}`.trim();
     renderFace($(`${id} .face`), g.players[c]);
     $(`${id} .rating`).textContent = g.players[c].rating;
   }

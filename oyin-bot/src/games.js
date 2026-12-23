@@ -7,7 +7,10 @@ const db = require('./db');
 const avatar = require('./avatar');
 const subs = require('./subs');
 
-const CLOCK_MS = { chess: 10 * 60 * 1000, checkers: 10 * 60 * 1000, four: 3 * 60 * 1000, nardi: 10 * 60 * 1000 };
+const CLOCK_MS = {
+  chess: 10 * 60 * 1000, checkers: 10 * 60 * 1000, four: 3 * 60 * 1000, nardi: 10 * 60 * 1000,
+  durak: 7 * 60 * 1000, domino: 5 * 60 * 1000, sea: 5 * 60 * 1000, gomoku: 5 * 60 * 1000,
+};
 const JOIN_MS = 5 * 60 * 1000;
 const TOUR_JOIN_MS = 90 * 1000;
 const KEEP_MS = 10 * 60 * 1000;
@@ -232,7 +235,7 @@ function view(g, color) {
   return {
     id: g.id, kind: g.kind, status: g.status, me: color,
     turn: g.engine.turn, board: g.engine.board(), last: g.engine.last, check: g.engine.check(),
-    extra: g.engine.extra?.(), moves: mine ? g.engine.moves() : [],
+    extra: g.engine.extra?.(color, g.status === 'done'), moves: mine ? g.engine.moves() : [],
     clock: clocks(g),
     players: { w: person('w'), b: person('b') },
     drawFrom: g.drawFrom, winner: g.winner, reason: g.reason, delta: g.delta || null,

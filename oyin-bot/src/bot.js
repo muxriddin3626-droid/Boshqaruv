@@ -6,18 +6,23 @@ const live = require('./live');
 const tour = require('./tour');
 const subs = require('./subs');
 const love = require('./love');
+const { KINDS } = require('./rules');
 const GIFTS = require('./gifts');
 const { seal } = require('./secret');
 const DUEL_QUESTIONS = require('./questions');
 
-const GAME = { chess: '♟ Shaxmat', checkers: '⚫ Shashka', four: '🔴 Toʻrtta qator', nardi: '🎲 Nardi' };
+const GAME = {
+  chess: '♟ Shaxmat', checkers: '⚫ Shashka', four: '🔴 Toʻrtta qator', nardi: '🎲 Nardi',
+  durak: '🃏 Durak', domino: '🧩 Domino', sea: '🚢 Dengiz jangi', gomoku: '❌ Besh qator',
+};
+const KIND = Object.keys(GAME).join('|');
+const pairs = (list) => Array.from({ length: Math.ceil(list.length / 2) }, (_, i) => list.slice(i * 2, i * 2 + 2));
 const SIDES = { w: '⚪ oqlar', b: '⚫ qoralar' };
 const FOUR_SIDES = { w: '🔴 qizillar', b: '🟡 sariqlar' };
+const XO_SIDES = { w: '❌ (birinchi yurasiz)', b: '⭕' };
+// Karta, domino va kemada rang yo'q.
+const sideText = (kind, c) => (KINDS[kind].hidden ? '' : `Siz: ${({ four: FOUR_SIDES, gomoku: XO_SIDES }[kind] || SIDES)[c]}\n`);
 const MENU = {
-  CHESS: '♟ Shaxmat',
-  CHECKERS: '⚫ Shashka',
-  FOUR: '🔴 Toʻrtta qator',
-  NARDI: '🎲 Nardi',
   TOUR: '👑 Kechki turnir',
   FRIEND: "👫 Do'st bilan",
   LOCAL: '📱 Bitta telefonda',
@@ -30,6 +35,8 @@ const REASONS = {
   mat: 'mat', pat: 'pat', takror: 'holat uch marta takrorlandi', durang: 'durang holati',
   tort: 'toʻrtta qator yigʻildi', toldi: 'doska toʻldi',
   chiqdi: 'hamma toshlar chiqarildi', mars: 'mars! Yutqazgan tomon bironta tosh chiqara olmadi',
+  durak: 'kartalar tugadi', toshsiz: 'toshlar tugadi', baliq: 'baliq: qoʻlida ochkosi kam boʻlgan yutadi',
+  flot: 'butun flot choʻktirildi', besh: 'besh qator yigʻildi',
   yutuq: 'raqibda yurish qolmadi', vaqt: 'vaqt tugadi', taslim: 'taslim boʻlish',
   kelishuv: 'kelishuv', kelmadi: 'raqib vaqtida kirmadi',
 };
@@ -43,15 +50,11 @@ const hasForm = (u) => Boolean(u.gender && u.want && u.city && u.about !== null)
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const btn = Markup.button.callback;
 const gameButtons = (prefix) =>
-  Markup.inlineKeyboard([
-    [btn(GAME.chess, `${prefix}:chess`), btn(GAME.checkers, `${prefix}:checkers`)],
-    [btn(GAME.four, `${prefix}:four`), btn(GAME.nardi, `${prefix}:nardi`)],
-  ]);
+  Markup.inlineKeyboard(pairs(Object.keys(GAME).map((kind) => btn(GAME[kind], `${prefix}:${kind}`))));
 const html = (extra = {}) => ({ parse_mode: 'HTML', ...extra });
 
 const menu = Markup.keyboard([
-  [MENU.CHESS, MENU.CHECKERS],
-  [MENU.FOUR, MENU.NARDI],
+  ...pairs(Object.values(GAME)),
   [MENU.TOUR],
   [MENU.FRIEND, MENU.LOCAL],
   [MENU.DATING, MENU.LIVE],
@@ -87,7 +90,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       send(
         g.players[c],
         `${head}\n\n${GAME[g.kind]}\nRaqib: <b>${esc(rival.name)}</b>${g.robot ? ' (kompyuter raqib, reytingga taʼsir qilmaydi)' : ` (reyting ${rival[g.kind]})`}\n` +
-          `Siz: ${(g.kind === 'four' ? FOUR_SIDES : SIDES)[c]}\n\nHar biringizga ${g.clock.w / 60000} daqiqa. Vaqt ${g.robot ? 'siz' : 'ikkalangiz ham'} doskani ochganda boshlanadi (${g.tour ? '1,5' : '5'} daqiqa ichida oching).`,
+          `${sideText(g.kind, c)}\nHar biringizga ${g.clock.w / 60000} daqiqa. Vaqt ${g.robot ? 'siz' : 'ikkalangiz ham'} doskani ochganda boshlanadi (${g.tour ? '1,5' : '5'} daqiqa ichida oching).`,
         boardButton(g)
       );
     }
@@ -300,7 +303,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   bot.start(async (ctx) => {
     await db.setUser(ctx.from.id, { step: null });
     await ctx.reply(
-      `Assalomu alaykum, ${ctx.user.name}!\n\nBu yerda shaxmat, shashka, nardi yoki toʻrtta qator uchun jonli raqib topasiz, ` +
+      `Assalomu alaykum, ${ctx.user.name}!\n\nBu yerda 8 xil oʻyin bor: shaxmat, shashka, nardi, durak, domino, dengiz jangi, toʻrtta va besh qator. Jonli raqib topasiz, ` +
         "oʻynaysiz va xohlasangiz tanishasiz.\n\nOʻyinni tanlang 👇",
       menu
     );
@@ -319,7 +322,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   bot.help((ctx) =>
     ctx.reply(
       [
-        '♟ Shaxmat / ⚫ Shashka / 🔴 Toʻrtta qator / 🎲 Nardi - reytingi yaqin onlayn raqib topadi. Yarim daqiqada odam chiqmasa, kompyuter raqib 🤖 qoʻshiladi.',
+        `${Object.values(GAME).join(' / ')} - reytingi yaqin onlayn raqib topadi. Yarim daqiqada odam chiqmasa, kompyuter raqib 🤖 qoʻshiladi.`,
         `👑 Kechki turnir - har kuni ${tour.START} da, ${tour.MINUTES} daqiqa.`,
         "👫 Do'st bilan - do'stingizga yuboriladigan taklif havolasi.",
         '📱 Bitta telefonda - yoningizdagi odam bilan bitta telefonda navbatma-navbat.',
@@ -330,6 +333,10 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
         "Shashka - rus shashkasi qoidasi: urish majburiy, damka uzoqqa yuradi.",
         'Toʻrtta qator - toshni ustunga tashlang, 4 tasini yonma-yon, tik yoki qiya yigʻgan yutadi.',
         'Nardi - uzun nardi: hamma tosh boshdan chiqadi, urish yoʻq, boshdan har yurishda bitta tosh olinadi. Zarni server tashlaydi.',
+        'Durak - 36 karta, tashlab beriladigan. Kartasi birinchi tugagan yutadi.',
+        'Domino - 7 tadan tosh, yurish boʻlmasa bozordan olinadi. Toshi birinchi tugagan yutadi, baliqda ochkosi kam yutadi.',
+        'Dengiz jangi - kemalar bir-biriga tegmaydi. Tekkizgan yana otadi.',
+        'Besh qator - 5 ta belgini yonma-yon, tik yoki qiya qoʻygan yutadi.',
       ].join('\n'),
       menu
     )
@@ -541,14 +548,11 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     }
   }
 
-  onMenu(MENU.CHESS, (ctx) => search(ctx, 'chess'));
-  onMenu(MENU.CHECKERS, (ctx) => search(ctx, 'checkers'));
-  onMenu(MENU.FOUR, (ctx) => search(ctx, 'four'));
-  onMenu(MENU.NARDI, (ctx) => search(ctx, 'nardi'));
+  for (const kind of Object.keys(GAME)) onMenu(GAME[kind], (ctx) => search(ctx, kind));
 
-  bot.action(/^find:(chess|checkers|four|nardi)$/, (ctx) => search(ctx, ctx.match[1]));
+  bot.action(new RegExp(`^find:(${KIND})$`), (ctx) => search(ctx, ctx.match[1]));
 
-  bot.action(/^bot:(chess|checkers|four|nardi):(easy|medium|hard)$/, async (ctx) => {
+  bot.action(new RegExp(`^bot:(${KIND}):(easy|medium|hard)$`), async (ctx) => {
     await dropButtons(ctx);
     if ((await lobby.withRobot(ctx.from.id, ctx.match[1], ctx.match[2])) === 'playing') await sayPlaying(ctx);
   });
@@ -599,11 +603,11 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const open = (kind) => Markup.button.webApp(GAME[kind], `${publicUrl}/app/?local=${kind}`);
     return ctx.reply(
       "Ikki kishi bitta telefonda navbatma-navbat o'ynaydi (vaqt va reytingsiz). O'yinni tanlang:",
-      Markup.inlineKeyboard([[open('chess'), open('checkers')], [open('four'), open('nardi')]])
+      Markup.inlineKeyboard(pairs(Object.keys(GAME).filter((kind) => !KINDS[kind].hidden).map(open)))
     );
   });
 
-  bot.action(/^inv:(chess|checkers|four|nardi)$/, async (ctx) => {
+  bot.action(new RegExp(`^inv:(${KIND})$`), async (ctx) => {
     const kind = ctx.match[1];
     const link = `https://t.me/${ctx.me}?start=g_${await lobby.invite(ctx.from.id, kind)}`;
     const share = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(`${GAME[kind]} o'ynaymizmi?`)}`;
@@ -638,7 +642,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       const rows = await db.all(
         `SELECT name, ${kind} AS r FROM oyin_users u WHERE banned = 0
            AND EXISTS (SELECT 1 FROM oyin_games g WHERE g.kind = ? AND g.status = 'done' AND min(g.white, g.black) > 0 AND (g.white = u.id OR g.black = u.id))
-         ORDER BY ${kind} DESC LIMIT 10`,
+         ORDER BY ${kind} DESC LIMIT 5`,
         kind
       );
       text += `<b>${GAME[kind]}</b>\n${rows.map((u, i) => `${i + 1}. ${esc(u.name)} - ${u.r}`).join('\n') || 'Hali oʻyinlar boʻlmagan.'}\n\n`;
@@ -648,8 +652,12 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
 
   // ---------- Tanishuv anketasi ----------
 
+  // Hali o'ynalmagan o'yinlar (1200) ko'rsatilmaydi.
+  const ratings = (u) =>
+    Object.keys(GAME).filter((k) => u[k] !== 1200).map((k) => `${GAME[k].split(' ')[0]} ${u[k]}`).join(' · ') || '🎮 Reyting: 1200';
+
   const card = (u) =>
-    `<b>${esc(u.name)}</b>, ${u.age} yosh\n${GENDERS[u.gender]} · 📍 ${esc(u.city)}\n♟ ${u.chess} · ⚫ ${u.checkers} · 🔴 ${u.four} · 🎲 ${u.nardi}\n\n${esc(u.about)}`;
+    `<b>${esc(u.name)}</b>, ${u.age} yosh\n${GENDERS[u.gender]} · 📍 ${esc(u.city)}\n${ratings(u)}\n\n${esc(u.about)}`;
 
   const sendCard = (id, u, text, extra) =>
     u.photo
@@ -886,7 +894,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
 
   const NOT_LIVE = 'Bu taklif eskirgan.';
 
-  bot.action(/^duel:(chess|checkers|four|nardi)$/, async (ctx) => {
+  bot.action(new RegExp(`^duel:(${KIND})$`), async (ctx) => {
     await dropButtons(ctx);
     const partner = live.partnerOf(ctx.from.id);
     if (!partner) return ctx.reply(NOT_LIVE);
@@ -901,7 +909,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await ctx.reply('Taklif yuborildi. Javobni kutib, suhbatni davom ettiravering.');
   });
 
-  bot.action(/^duelyes:(chess|checkers|four|nardi)$/, async (ctx) => {
+  bot.action(new RegExp(`^duelyes:(${KIND})$`), async (ctx) => {
     if (games.activeOf(ctx.from.id)) return sayPlaying(ctx);
     await dropButtons(ctx);
     const partner = live.partnerOf(ctx.from.id);
@@ -912,7 +920,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (result === 'busy') return ctx.reply('Suhbatdoshingiz hozir boshqa oʻyinda.');
   });
 
-  bot.action(/^duelno:(chess|checkers|four|nardi)$/, async (ctx) => {
+  bot.action(new RegExp(`^duelno:(${KIND})$`), async (ctx) => {
     await dropButtons(ctx);
     const partner = live.partnerOf(ctx.from.id);
     if (live.takeOffer(ctx.from.id, ctx.match[1])) await send(partner, 'Suhbatdoshingiz hozir oʻynamoqchi emas. Suhbat davom etadi 🙂');
@@ -1079,7 +1087,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const stats = `${sub}\n${crowns ? `👑 Kun chempioni: ${crowns} marta\n` : ''}🏆 ${u.wins} gʻalaba · ${u.losses} magʻlubiyat · ${u.draws} durang`;
     if (!hasForm(u)) {
       return ctx.reply(
-        `<b>${esc(u.name)}</b>\n♟ ${u.chess} · ⚫ ${u.checkers} · 🔴 ${u.four} · 🎲 ${u.nardi}\n${stats}`,
+        `<b>${esc(u.name)}</b>\n${ratings(u)}\n${stats}`,
         html(Markup.inlineKeyboard([buy, [btn('🖼 Doskadagi rasm', 'avatar')], [btn("📝 Tanishuv anketasini to'ldirish", 'edit')]]))
       );
     }
