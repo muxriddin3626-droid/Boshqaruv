@@ -4,6 +4,7 @@ const games = require('./games');
 const lobby = require('./lobby');
 const live = require('./live');
 const tour = require('./tour');
+const subs = require('./subs');
 const DUEL_QUESTIONS = require('./questions');
 
 const GAME = { chess: '♟ Shaxmat', checkers: '⚫ Shashka', four: '🔴 Toʻrtta qator', nardi: '🎲 Nardi' };
@@ -237,6 +238,8 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     live.touch(w);
     if (!g.winner) {
       const text = `🤝 Durang! Endi ikkalangiz ham javob berasiz:\n\n❓ <b>${DUEL_QUESTIONS[shuffled()[0]]}</b>`;
+      live.allowAnswer(w);
+      live.allowAnswer(b);
       await send(w, text, liveMenu);
       await send(b, text, liveMenu);
       return;
@@ -253,6 +256,16 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   bot.catch((e, ctx) => {
     console.error('Bot xatosi:', e);
     return ctx.reply?.("Xatolik yuz berdi, birozdan so'ng qayta urinib ko'ring.").catch(() => {});
+  });
+
+  // To'lovdan oldingi tekshiruv (bu so'rovda chat bo'lmaydi, shuning uchun eng boshida).
+  bot.on('pre_checkout_query', async (ctx) => {
+    const q = ctx.preCheckoutQuery;
+    const u = await db.getUser(ctx.from.id);
+    const ok = q.invoice_payload === subs.PAYLOAD && q.currency === 'XTR' && q.total_amount === subs.STARS;
+    if (!ok) return ctx.answerPreCheckoutQuery(false, 'Bu hisob eskirgan. Botdan yangisini oling.');
+    if (!db.isAdult(u) || u.banned) return ctx.answerPreCheckoutQuery(false, 'Obuna faqat 18+ foydalanuvchilar uchun.');
+    return ctx.answerPreCheckoutQuery(true);
   });
 
   bot.use(async (ctx, next) => {
@@ -330,6 +343,81 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       if (ctx.user.step) await db.setUser(ctx.from.id, { step: null });
       return fn(ctx);
     });
+
+  // ---------- Obuna ----------
+
+  const day = (ms) => new Date(ms + 5 * 3600e3).toISOString().slice(0, 10).split('-').reverse().join('.');
+  const buyButton = Markup.inlineKeyboard([btn(`💬 Obuna olish - ${subs.PRICE}`, 'buy')]);
+
+  const paywall = (ctx) =>
+    ctx.reply(
+      `🔒 Xabar yozish uchun obuna kerak: ${subs.PRICE}, ${subs.DAYS} kun.\n\n` +
+        'Oʻyinlar, ❤️ va kelgan xabarlarni oʻqish bepul.',
+      buyButton
+    );
+
+  bot.action('buy', async (ctx) => {
+    if (minor(ctx.user)) return ctx.reply('Erkin yozishish 18 yoshdan ochiladi.');
+    if (!db.isAdult(ctx.user)) return ctx.reply(`Erkin yozishish 18+. Avval «${MENU.DATING}» boʻlimida anketani toʻldiring.`);
+    await ctx.reply(
+      `💬 Obuna: ${subs.DAYS} kun, ${subs.STARS} ⭐ (taxminan ${subs.PRICE}).\n\n` +
+        '• Efirda va doskada erkin xabar yozasiz\n• Doskada erkin chat faqat ikkala oʻyinchi 18+ boʻlsa ochiladi\n' +
+        '• Muddat tugaganda pul oʻzi yechilmaydi\n\n⭐ yetmasa, Telegram uni shu yerning oʻzida sotib olishni taklif qiladi. Muammo boʻlsa: /paysupport'
+    );
+    await ctx.replyWithInvoice(subs.invoice());
+  });
+
+  const tellAdmins = async (text) => {
+    for (const id of adminIds) await send(id, text);
+  };
+
+  bot.on('successful_payment', async (ctx) => {
+    const p = ctx.message.successful_payment;
+    const charge = p.telegram_payment_charge_id;
+    for (let i = 1; ; i++) {
+      try {
+        const until = await subs.record(ctx.from.id, charge, p.total_amount);
+        games.setSub(ctx.from.id, until);
+        await ctx.reply(`✅ Obuna yoqildi! ${day(until)} gacha bemalol yozing.`);
+        await tellAdmins(`💰 Yangi obuna: ${contact(ctx.user)} - ${p.total_amount} ⭐`);
+        return;
+      } catch (e) {
+        console.error('Toʻlov yozilmadi:', charge, e.message);
+        if (i === 3) break;
+        await new Promise((r) => setTimeout(r, 500 * i));
+      }
+    }
+    // Pul olindi, lekin yozilmadi - odam yo'qotmasligi uchun admin qo'lda yoqadi.
+    await tellAdmins(`⚠️ Toʻlov olindi, lekin obuna yoqilmadi!\n<code>/obuna ${ctx.from.id} ${subs.DAYS}</code>\nToʻlov: <code>${esc(charge)}</code>`);
+    await ctx.reply('Toʻlov qabul qilindi, lekin obunani yoqishda xatolik boʻldi. Adminga xabar berildi.');
+  });
+
+  bot.hears(/^\/paysupport(?:@\w+)?(?:\s+([^]+))?$/, async (ctx) => {
+    if (!ctx.match[1]) return ctx.reply('Toʻlov boʻyicha muammoni shunday yozing:\n/paysupport pul yechildi, lekin yozolmayapman');
+    const list = (await subs.payments(ctx.from.id)).map((p) => `${day(p.created_at)}: ${p.stars} ⭐${p.refunded ? ' (qaytarilgan)' : ''}\n<code>/qaytar ${esc(p.charge_id)}</code>`);
+    await tellAdmins(`🆘 Toʻlov: ${contact(ctx.user)} (<code>${ctx.from.id}</code>)\n${esc(ctx.match[1].slice(0, 1000))}\n\n${list.join('\n') || 'Toʻlovlari yoʻq.'}`);
+    await ctx.reply(adminIds.length ? 'Xabaringiz adminga yuborildi.' : 'Hozircha admin ulanmagan, keyinroq urinib koʻring.');
+  });
+
+  bot.hears(/^\/obuna (\d+) (\d{1,4})$/, async (ctx) => {
+    if (!isAdmin(ctx.from.id)) return;
+    const id = Number(ctx.match[1]);
+    const until = await subs.extend(id, Number(ctx.match[2]));
+    if (!until) return ctx.reply('Bunday foydalanuvchi yoʻq.');
+    games.setSub(id, until);
+    await send(id, `🎁 Sizga xabar yozish obunasi berildi: ${day(until)} gacha.`);
+    await ctx.reply(`${id}: ${day(until)} gacha.`);
+  });
+
+  bot.hears(/^\/qaytar (\S+)$/, async (ctx) => {
+    if (!isAdmin(ctx.from.id)) return;
+    const p = await subs.payment(ctx.match[1]);
+    if (!p || p.refunded) return ctx.reply('Toʻlov topilmadi yoki allaqachon qaytarilgan.');
+    await bot.telegram.callApi('refundStarPayment', { user_id: p.user_id, telegram_payment_charge_id: p.charge_id });
+    games.setSub(p.user_id, await subs.markRefunded(p));
+    await send(p.user_id, `↩️ ${p.stars} ⭐ qaytarildi, obuna bekor qilindi.`);
+    await ctx.reply('Qaytarildi.');
+  });
 
   // ---------- Raqib topish ----------
 
@@ -634,7 +722,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       for (const [id, u] of [[ctx.from.id, partner], [partner.id, ctx.user]]) {
         await sendCard(
           id, u,
-          `📡 <b>Suhbatdosh topildi!</b>\n\n${card(u)}\n\nMatn, ovozli xabar yoki stiker yuboring, 💘 bilan esa oʻyinga chaqiring. ` +
+          `📡 <b>Suhbatdosh topildi!</b>\n\n${card(u)}\n\n${subs.active(id === partner.id ? partner : ctx.user) ? 'Matn, ovozli xabar yoki stiker yuboring' : `Xabar yozish - obuna bilan (${subs.PRICE})`}, 💘 bilan esa oʻyinga chaqiring. ` +
             'Ikkalangiz ham ❤️ bossangiz, kontaktlar ochiladi. Shikoyat qilinsa, soʻnggi xabarlar adminga boradi.',
           liveMenu
         );
@@ -716,6 +804,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const partner = live.partnerOf(ctx.from.id);
     if (!question || !live.takeAsk(ctx.from.id)) return ctx.reply('Bu savol eskirgan.');
     live.note(ctx.from.id, `[savol] ${question}`);
+    live.allowAnswer(partner);
     await send(partner, `❓ <b>${esc(ctx.user.name)} soʻrayapti:</b>\n\n${question}\n\nJavobingizni yozing yoki ovozli yuboring 👇`, liveMenu);
     await ctx.reply(`Savolingiz yuborildi: ${question}`);
   });
@@ -832,17 +921,20 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   onMenu(MENU.PROFILE, async (ctx) => {
     const u = ctx.user;
     const crowns = await tour.crowns(u.id);
-    const stats = `${crowns ? `👑 Kun chempioni: ${crowns} marta\n` : ''}🏆 ${u.wins} gʻalaba · ${u.losses} magʻlubiyat · ${u.draws} durang`;
+    const sub = subs.active(u) ? `💬 Obuna: ${day(u.sub_until)} gacha` : '💬 Obuna yoʻq';
+    const buy = [btn(subs.active(u) ? '💬 Obunani uzaytirish' : `💬 Obuna - ${subs.PRICE}`, 'buy')];
+    const stats = `${sub}\n${crowns ? `👑 Kun chempioni: ${crowns} marta\n` : ''}🏆 ${u.wins} gʻalaba · ${u.losses} magʻlubiyat · ${u.draws} durang`;
     if (!u.about) {
       return ctx.reply(
         `<b>${esc(u.name)}</b>\n♟ ${u.chess} · ⚫ ${u.checkers} · 🔴 ${u.four} · 🎲 ${u.nardi}\n${stats}`,
-        html(Markup.inlineKeyboard([[btn('🖼 Doskadagi rasm', 'avatar')], [btn("📝 Tanishuv anketasini to'ldirish", 'edit')]]))
+        html(Markup.inlineKeyboard([buy, [btn('🖼 Doskadagi rasm', 'avatar')], [btn("📝 Tanishuv anketasini to'ldirish", 'edit')]]))
       );
     }
     return sendCard(
       u.id, u, `${card(u)}\n\n${stats}\n${u.visible ? '👁 Anketa koʻrinadi' : '🙈 Anketa yashirilgan'}`,
       Markup.inlineKeyboard([
         [btn("✏️ O'zgartirish", 'edit'), u.visible ? btn('🙈 Yashirish', 'hide') : btn('👁 Koʻrsatish', 'show')],
+        buy,
         [btn('🖼 Doskadagi rasm', 'avatar')],
         [btn("🗑 Anketani o'chirish", 'wipe')],
       ])
@@ -897,6 +989,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (!text && !voice && !sticker) {
       return ctx.reply('Efirda faqat matn, ovozli xabar va stiker yuboriladi. Rasmni kontaktlar ochilgach yuborsangiz boʻladi.');
     }
+    if (!subs.active(ctx.user) && !live.takeAnswer(ctx.from.id)) return paywall(ctx);
     live.note(ctx.from.id, text || (voice ? '[ovozli xabar]' : '[stiker]'));
     try {
       // Matn ism bilan boradi - bot xabariga o'xshatib yozib bo'lmaydi.

@@ -3,6 +3,7 @@ const db = require('./db');
 const games = require('./games');
 const lobby = require('./lobby');
 const tour = require('./tour');
+const subs = require('./subs');
 const live = require('./live');
 const robot = require('./robot');
 const { createBot } = require('./bot');
@@ -27,6 +28,7 @@ async function main() {
   await bot.telegram.setMyCommands([
     { command: 'start', description: 'Bosh menyu' },
     { command: 'help', description: 'Yordam' },
+    { command: 'paysupport', description: 'Toʻlov boʻyicha yordam' },
   ]);
 
   setInterval(games.sweep, 1000);
@@ -44,8 +46,10 @@ async function main() {
     return Buffer.from(await res.arrayBuffer());
   };
 
+  const invoiceLink = () => bot.telegram.createInvoiceLink(subs.invoice());
+
   const port = process.env.PORT || 3000;
-  createServer({ token, webhook, loadPhoto }).listen(port, () => console.log(`Bot ishga tushdi: @${bot.botInfo.username}, port ${port}`));
+  createServer({ token, webhook, loadPhoto, invoiceLink }).listen(port, () => console.log(`Bot ishga tushdi: @${bot.botInfo.username}, port ${port}`));
 }
 
 main().catch((e) => {

@@ -12,6 +12,7 @@ const { WebSocket } = require('ws');
 const TOKEN = '123:TEST';
 const ADMIN = 900;
 const sent = [];
+const calls = [];
 let hook = null;
 let child;
 let port;
@@ -58,9 +59,11 @@ async function board(id, game, data = initData(id)) {
   ws.on('message', (raw) => {
     const m = JSON.parse(raw);
     if (m.t === 'state') c.state = m.g;
+    else if (m.t === 'invoice') c.link = m.url;
     else c.error = m.text;
   });
   await new Promise((r) => ws.on('open', r));
+  c.invoice = () => c.link;
   c.send({ t: 'join', game, initData: data });
   await until(() => c.state || c.error, 'doska');
   return c;
@@ -88,8 +91,9 @@ test.before(async () => {
     if (req.url.startsWith('/file/')) return res.end(`JPEG:${req.url.split('/').pop()}`);
     const method = req.url.split('/').pop();
     if (method === 'setWebhook') hook = { path: new URL(body.url).pathname, secret: body.secret_token };
-    if (method === 'sendMessage' || method === 'sendPhoto' || method === 'copyMessage') sent.push(body);
-    const result = method === 'getMe' ? { id: 1, is_bot: true, first_name: 'B', username: 'oyin_test_bot' } : method === 'getFile' ? { file_id: body.file_id, file_path: `photos/${body.file_id}` } : { message_id: 1 };
+    if (method === 'sendMessage' || method === 'sendPhoto' || method === 'copyMessage' || method === 'sendInvoice') sent.push(body);
+    if (/refund|PreCheckout/.test(method)) calls.push({ method, ...body });
+    const result = method === 'createInvoiceLink' ? 'https://t.me/$hisob' : method === 'getMe' ? { id: 1, is_bot: true, first_name: 'B', username: 'oyin_test_bot' } : method === 'getFile' ? { file_id: body.file_id, file_path: `photos/${body.file_id}` } : { message_id: 1 };
     res.setHeader('Content-Type', 'application/json');
     res.end(JSON.stringify({ ok: true, result }));
   });
@@ -285,6 +289,79 @@ test('doskadagi rasm: figura, 18+ rasm va himoyalangan havola', async () => {
   g.w.send({ t: 'resign' });
 });
 
+test('obuna: yozish pullik, toʻlov, takroriy toʻlov, qaytarish', async () => {
+  await form(65, 30, 'm', 'f', false);
+  await form(66, 28, 'f', 'm', false);
+  await msg(65, '📡 Efirda tanishish');
+  await msg(66, '📡 Efirda tanishish');
+  const count = () => sent.filter((m) => m.chat_id === 66).length;
+  let n = count();
+  await msg(65, 'salom');
+  assert.match(lastText(65), /obuna kerak: 15 000 soʻm/);
+  await msg(65, undefined, { voice: { file_id: 'v', duration: 1 } });
+  assert.equal(count(), n, 'obunasiz xabar yetib bormaydi');
+
+  await press(65, button(last(65), /Obuna olish/).callback_data);
+  const inv = last(65);
+  assert.deepEqual([inv.currency, inv.prices[0].amount], ['XTR', 60]);
+  const check = (id, amount = 60) =>
+    post({ pre_checkout_query: { id: 'q', from: who(id).from, currency: 'XTR', total_amount: amount, invoice_payload: inv.payload } });
+  await check(65, 1);
+  assert.equal(calls.at(-1).ok, false);
+  await check(23); // anketasi yo'q
+  assert.equal(calls.at(-1).ok, false);
+  await check(65);
+  assert.equal(calls.at(-1).ok, true);
+
+  const paid = { successful_payment: { currency: 'XTR', total_amount: 60, invoice_payload: inv.payload, telegram_payment_charge_id: 'tolov1', provider_payment_charge_id: '' } };
+  await msg(65, undefined, paid);
+  const date = lastText(65).match(/Obuna yoqildi! (\S+)/)[1];
+  await msg(65, undefined, paid);
+  assert.ok(lastText(65).includes(date), 'takroriy xabar muddatni ikki marta uzaytirmaydi');
+  await msg(65, 'endi yozaman');
+  assert.match(lastText(66), /endi yozaman/);
+  await msg(66, 'men ham');
+  assert.match(lastText(66), /obuna kerak/);
+
+  // doskada: 65 yozadi, 66 ga to'lov taklif qilinadi, tayyor ibora bepul
+  const g = await startGame(65, 66, '🔴 Toʻrtta qator');
+  const [a, b] = g.wId === 65 ? [g.w, g.b] : [g.b, g.w];
+  assert.deepEqual([a.state.canWrite, b.state.canWrite], [true, false]);
+  b.send({ t: 'chat', text: 'tekin matn' });
+  await new Promise((r) => setTimeout(r, 750));
+  b.send({ t: 'chat', text: 'Omad! 🍀' });
+  await until(() => a.state.chat.length, 'ibora');
+  assert.equal(a.state.chat[0].text, 'Omad! 🍀');
+  b.send({ t: 'pay' });
+  assert.equal(await until(b.invoice, 'hisob'), 'https://t.me/$hisob');
+  await msg(66, undefined, { successful_payment: { ...paid.successful_payment, telegram_payment_charge_id: 'tolov2' } });
+  await until(() => b.state.canWrite, 'doskada ochilishi');
+
+  await msg(66, '/paysupport pulimni qaytaring');
+  assert.match(lastText(ADMIN), /\/qaytar tolov2/);
+  await msg(66, '/qaytar tolov2');
+  assert.ok(!calls.some((c) => c.method === 'refundStarPayment'), 'faqat admin qaytaradi');
+  await msg(ADMIN, '/qaytar tolov2');
+  assert.deepEqual([calls.at(-1).method, calls.at(-1).user_id], ['refundStarPayment', 66]);
+  await until(() => !b.state.canWrite, 'doskada yopilishi');
+  await msg(ADMIN, '/qaytar tolov2');
+  assert.equal(calls.filter((c) => c.method === 'refundStarPayment').length, 1);
+
+  // o'yindagi savolga bitta javob bepul
+  for (const [side, col] of [[g.w, '0'], [g.b, '1']]) {
+    await until(() => side.state.moves.length, 'navbat');
+    await move(side, col);
+  }
+  b.send({ t: 'resign' });
+  const pick = await saw(65, /savol sizdan/);
+  await press(65, pick.reply_markup.inline_keyboard[0][0].callback_data);
+  await msg(66, 'bepul javobim');
+  assert.match(lastText(65), /bepul javobim/);
+  await msg(66, 'ikkinchisi');
+  assert.match(lastText(66), /obuna kerak/);
+  for (const id of [65, 66]) await press(id, 'wipeyes');
+});
+
 test('nardi: zarlar restartdan keyin saqlanadi, oʻyin oxirigacha boradi', async () => {
   let g = await startGame(55, 56, '🎲 Nardi');
   const drive = async (limit) => {
@@ -337,8 +414,9 @@ test("bitta telefonda ikki kishi: yurish, qaytarish va mat", async () => {
   assert.deepEqual([undone.status, undone.turn], ['active', 'b']);
 });
 
-async function form(id, age, gender, want) {
+async function form(id, age, gender, want, sub = true) {
   await msg(id, '💬 Tanishish');
+  if (sub) await msg(ADMIN, `/obuna ${id} 30`);
   await msg(id, String(age));
   if (age < 18) return;
   await press(id, `gender:${gender}`);

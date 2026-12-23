@@ -34,7 +34,11 @@ bir-biri bilan tanishadi.
   aytganicha olinadi, tekshirilmaydi); boshqalar uchun faqat tayyor iboralar.
   Shikoyat qilingan odam shu foydalanuvchiga boshqa tushmaydi, shikoyat adminlarga boradi.
 
-Admin buyruqlari: `/ban ID`, `/unban ID`.
+- **💬 Obuna** - efirda va doskada erkin xabar yozish pullik (30 kun, Telegram Stars).
+  O'qish, tayyor iboralar, ❤️ va o'yindagi savolga bitta javob bepul. Narx: `SUB_STARS`, `SUB_PRICE`.
+
+Admin buyruqlari: `/ban ID`, `/unban ID`, `/obuna ID KUN` (sovg'a yoki tuzatish),
+`/qaytar TOLOV_ID` (Stars'ni qaytarish).
 
 ## Joylashtirish (Render + Turso, bepul)
 

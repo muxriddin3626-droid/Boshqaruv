@@ -7,7 +7,7 @@ const IDLE_MS = 30 * 60 * 1000;
 const REPEAT_MS = 30 * 60 * 1000;
 const LOG_SIZE = 20;
 
-const people = new Map(); // id -> { user, partner, at, log, offer?, canAsk? }
+const people = new Map(); // id -> { user, partner, at, log, offer?, canAsk?, freeAnswer? }
 const recent = new Map(); // "kichikId:kattaId" -> oxirgi suhbat vaqti
 
 let chain = Promise.resolve();
@@ -104,6 +104,19 @@ function takeAsk(id) {
   return true;
 }
 
+// O'yindagi savolga bitta javob - obunasizlar uchun ham bepul.
+function allowAnswer(id) {
+  const p = people.get(id);
+  if (p) p.freeAnswer = true;
+}
+
+function takeAnswer(id) {
+  const p = people.get(id);
+  if (!p?.freeAnswer) return false;
+  p.freeAnswer = false;
+  return true;
+}
+
 const canAsk = (id) => Boolean(people.get(id)?.canAsk);
 const logOf = (id) => (people.get(id)?.log || []).join('\n');
 
@@ -114,4 +127,4 @@ function stale() {
   return [...people].filter(([, p]) => now - p.at > (p.partner ? IDLE_MS : WAIT_MS)).map(([id]) => id);
 }
 
-module.exports = { restore, start, leave, partnerOf, note, logOf, stale, touch, offer, takeOffer, allowAsk, takeAsk, canAsk };
+module.exports = { restore, start, leave, partnerOf, note, logOf, stale, touch, offer, takeOffer, allowAsk, takeAsk, canAsk, allowAnswer, takeAnswer };

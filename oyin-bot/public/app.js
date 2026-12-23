@@ -56,6 +56,11 @@ function connect() {
       $('#status').textContent = msg.text;
       return;
     }
+    if (msg.t === 'invoice') {
+      // To'lovdan keyin server chatni o'zi ochadi.
+      if (tg?.openInvoice) tg.openInvoice(msg.url);
+      return;
+    }
     const myTurn = g?.moves.length > 0;
     // Chat xabari kelganda tanlov saqlanadi, yurish bo'lganda tozalanadi.
     if (!g || g.moves.length !== msg.g.moves.length || String(g.board) !== String(msg.g.board) || msg.g.status !== 'active') {
@@ -334,7 +339,9 @@ function render() {
     })
   );
   $('#log').scrollTop = 1e6;
-  $('#chat').hidden = !g.freeChat;
+  $('#chat').hidden = !g.canWrite;
+  $('#pay').hidden = !g.freeChat || g.canWrite || g.robot || ended();
+  $('#pay').textContent = `🔒 Xabar yozish - obuna ${g.price}`;
   if (!$('#phrases').children.length) {
     for (const text of g.phrases) {
       const b = document.createElement('button');
@@ -360,6 +367,7 @@ function tick() {
 }
 setInterval(tick, 250);
 
+$('#pay').onclick = () => send({ t: 'pay' });
 $('#draw').onclick = () => send({ t: 'draw' });
 
 $('#undo').onclick = () => {

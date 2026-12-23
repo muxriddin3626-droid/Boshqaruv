@@ -75,6 +75,7 @@ main { max-width: min(520px, calc(100vh - 220px)); min-width: min(100%, 300px); 
 .actions, #phrases { display: flex; flex-wrap: wrap; gap: 8px; }
 .actions button { flex: 1; }
 button { font: inherit; color: inherit; cursor: pointer; }
+#pay { width: 100%; margin-top: 8px; min-height: 44px; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-text); }
 .actions button, #phrases button, #chat button { min-height: 44px; padding: 8px 12px; border: 0; border-radius: 10px; background: var(--panel); }
 #phrases button { font-size: 14px; }
 button:disabled { opacity: .45; cursor: default; }

@@ -5,6 +5,7 @@ const crypto = require('crypto');
 const rules = require('./rules');
 const db = require('./db');
 const avatar = require('./avatar');
+const subs = require('./subs');
 
 const CLOCK_MS = { chess: 10 * 60 * 1000, checkers: 10 * 60 * 1000, four: 3 * 60 * 1000, nardi: 10 * 60 * 1000 };
 const JOIN_MS = 5 * 60 * 1000;
@@ -202,9 +203,18 @@ const PHRASES = ['Salom! 👋', 'Omad! 🍀', "Zo'r yurish! 👏", "Rahmat, yaxs
 function say(g, color, text) {
   if (typeof text !== 'string') return;
   const clean = text.trim().slice(0, 200);
-  if (!clean || (!g.freeChat && !PHRASES.includes(clean))) return;
+  // Tayyor iboralar hammaga bepul, erkin matn - 18+ va obuna bilan.
+  if (!clean || (!PHRASES.includes(clean) && !(g.freeChat && subs.active(g.users[color])))) return;
   g.chat.push({ from: color, text: clean });
   if (g.chat.length > 50) g.chat.shift();
+  emit('update', g);
+}
+
+// Obuna olingach, ketayotgan o'yinda yozish darhol ochiladi.
+function setSub(userId, until) {
+  const g = byUser.get(userId);
+  if (!g) return;
+  g.users[colorOf(g, userId)].sub_until = until;
   emit('update', g);
 }
 
@@ -218,7 +228,7 @@ function view(g, color) {
     clock: clocks(g),
     players: { w: person('w'), b: person('b') },
     drawFrom: g.drawFrom, winner: g.winner, reason: g.reason, delta: g.delta || null,
-    robot: g.robot, chat: g.chat, freeChat: g.freeChat, phrases: PHRASES,
+    robot: g.robot, chat: g.chat, freeChat: g.freeChat, canWrite: g.freeChat && subs.active(g.users[color]), price: subs.PRICE, phrases: PHRASES,
   };
 }
 
@@ -231,7 +241,7 @@ function sweep() {
 }
 
 module.exports = {
-  events, create, restore, join, move, resign, offerDraw, say, view, sweep, colorOf, finish, isRobot,
+  events, create, restore, join, move, resign, offerDraw, say, view, sweep, colorOf, finish, isRobot, setSub,
   get: (id) => games.get(id),
   // Shu turnirning tugamagan o'yini bormi?
   tourBusy: (day) => [...games.values()].some((g) => g.tour === day && (g.status === 'waiting' || g.status === 'active')),
