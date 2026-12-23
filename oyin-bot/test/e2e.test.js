@@ -347,7 +347,7 @@ test('obuna: karta, chek, admin ruxsati, rad etish va bekor qilish', async () =>
   await until(() => a.state.chat.length, 'ibora');
   assert.equal(a.state.chat[0].text, 'Omad! 🍀');
   b.send({ t: 'pay' });
-  assert.match(await until(() => b.notice, 'eslatma'), /botga yuborildi/);
+  assert.match(await until(() => b.notice, 'eslatma'), /Botga xabar yubordim/);
   assert.match(lastText(66), /1111 2222/);
 
   // boshqa odamning cheki: ogohlantirish va rad etish, keyin PDF chek
@@ -382,6 +382,42 @@ test('obuna: karta, chek, admin ruxsati, rad etish va bekor qilish', async () =>
   await msg(66, 'ikkinchisi');
   assert.match(lastText(66), /obuna kerak/);
   for (const id of [65, 66]) await press(id, 'wipeyes');
+});
+
+test('yosh kiritilmagan ikki oʻyinchi: tugma yoshni soʻraydi, chat oʻyin ichida ochiladi', async () => {
+  const g = await startGame(67, 68, '⚫ Shashka');
+  const [a, b] = g.wId === 67 ? [g.w, g.b] : [g.b, g.w];
+  assert.deepEqual([a.state.canWrite, a.state.freeChat], [false, false]);
+  a.send({ t: 'pay' });
+  assert.match(await until(() => a.notice, 'eslatma'), /Botga xabar yubordim/);
+  assert.match(lastText(67), /Yoshingiz nechada/);
+  await msg(67, '25');
+  assert.match(lastText(67), /1111 2222 3333 4444/);
+  await msg(67, undefined, { photo: [{ file_id: 'c67', file_unique_id: 'c67', width: 900 }] });
+  await press(ADMIN, button(last(ADMIN), /Ruxsat/).callback_data);
+  await until(() => a.state.subscribed, 'obuna');
+  assert.equal(a.state.canWrite, false, 'raqib yoshi hali nomaʼlum');
+
+  a.notice = null;
+  await new Promise((r) => setTimeout(r, 2100));
+  a.send({ t: 'pay' });
+  assert.match(await until(() => a.notice, 'eslatma'), /ikkala oʻyinchi/);
+  await press(68, button(await saw(68, /yozishmoqchi/), /Yoshimni/).callback_data);
+  await msg(68, '30');
+  await until(() => a.state.canWrite, 'chat ochilishi');
+  a.send({ t: 'chat', text: 'salom raqib' });
+  await until(() => b.state.chat.length, 'xabar');
+  assert.equal(b.state.canWrite, false);
+  a.send({ t: 'resign' });
+
+  const h = await startGame(67, 69, '⚫ Shashka');
+  const c = h.wId === 69 ? h.w : h.b;
+  c.send({ t: 'pay' });
+  await until(() => c.notice, 'eslatma');
+  await msg(69, '15');
+  assert.match(lastText(69), /18 yoshdan/);
+  assert.equal(c.state.freeChat, false);
+  c.send({ t: 'resign' });
 });
 
 test('nardi: zarlar restartdan keyin saqlanadi, oʻyin oxirigacha boradi', async () => {

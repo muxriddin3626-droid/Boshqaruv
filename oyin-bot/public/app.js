@@ -340,8 +340,8 @@ function render() {
   );
   $('#log').scrollTop = 1e6;
   $('#chat').hidden = !g.canWrite;
-  $('#pay').hidden = !g.freeChat || g.canWrite || g.robot || ended();
-  $('#pay').textContent = `🔒 Xabar yozish - obuna ${g.price}`;
+  $('#pay').hidden = g.canWrite || g.robot || ended();
+  $('#pay').textContent = g.subscribed ? '✍️ Xabar yozish' : `🔒 Xabar yozish - obuna ${g.price}`;
   if (!$('#phrases').children.length) {
     for (const text of g.phrases) {
       const b = document.createElement('button');

@@ -60,7 +60,7 @@ function photoServer(loadPhoto) {
   };
 }
 
-function createServer({ token, webhook, loadPhoto, offerSub }) {
+function createServer({ token, webhook, loadPhoto, writeHelp }) {
   const servePhoto = photoServer(loadPhoto);
   const server = http.createServer((req, res) => {
     const url = req.url.split('?')[0];
@@ -129,12 +129,12 @@ function createServer({ token, webhook, loadPhoto, offerSub }) {
       if (msg.t === 'move' && !games.move(g, color, msg.id)) send(ws, { t: 'state', g: games.view(g, color) });
       if (msg.t === 'resign') games.resign(g, color);
       if (msg.t === 'draw') games.offerDraw(g, color);
-      if (msg.t === 'pay' && g.freeChat && Date.now() - (ws.payAt || 0) > 2000) {
+      if (msg.t === 'pay' && !g.robot && Date.now() - (ws.payAt || 0) > 2000) {
         ws.payAt = Date.now();
-        // Karta raqami va chek yuborish - bot suhbatida.
-        offerSub(g.players[color])
-          .then((ok) => send(ws, { t: 'notice', text: ok ? "Karta raqami botga yuborildi. To'lab, chekni o'sha yerga yuboring." : "Botga xabar yuborib bo'lmadi. Botda Profil bo'limidan obuna oling." }))
-          .catch((e) => console.error('Obuna taklifi ketmadi:', e.message));
+        // Yosh, karta raqami va chek - bot suhbatida.
+        writeHelp(g, color)
+          .then((text) => send(ws, { t: 'notice', text }))
+          .catch((e) => console.error('Yozish yordami ketmadi:', e.message));
       }
       if (msg.t === 'chat' && Date.now() - (ws.chatAt || 0) > 700) {
         ws.chatAt = Date.now();

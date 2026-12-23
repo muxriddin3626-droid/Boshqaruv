@@ -47,7 +47,7 @@ function build(row, users) {
     players: { w: row.white, b: row.black },
     users,
     // Erkin matnli chat faqat ikkalasi ham 18+ bo'lsa ochiq, aks holda tayyor iboralar.
-    freeChat: db.isAdult(users.w) && db.isAdult(users.b),
+    freeChat: bothAdult(users),
     engine: rules.create(row.kind, row.id),
     moves: [],
     clock: { w: row.white_ms, b: row.black_ms },
@@ -210,11 +210,15 @@ function say(g, color, text) {
   emit('update', g);
 }
 
-// Obuna olingach, ketayotgan o'yinda yozish darhol ochiladi.
-function setSub(userId, until) {
+const bothAdult = (users) => db.isAdult(users.w) && db.isAdult(users.b);
+
+// Yosh yoki obuna o'zgarsa, ketayotgan o'yinda chat darhol ochiladi (yopiladi).
+async function refresh(userId) {
+  const user = await db.getUser(userId);
   const g = byUser.get(userId);
-  if (!g) return;
-  g.users[colorOf(g, userId)].sub_until = until;
+  if (!g || !user) return;
+  g.users[colorOf(g, userId)] = user;
+  g.freeChat = bothAdult(g.users);
   emit('update', g);
 }
 
@@ -228,7 +232,7 @@ function view(g, color) {
     clock: clocks(g),
     players: { w: person('w'), b: person('b') },
     drawFrom: g.drawFrom, winner: g.winner, reason: g.reason, delta: g.delta || null,
-    robot: g.robot, chat: g.chat, freeChat: g.freeChat, canWrite: g.freeChat && subs.active(g.users[color]), price: subs.PRICE, phrases: PHRASES,
+    robot: g.robot, chat: g.chat, freeChat: g.freeChat, canWrite: g.freeChat && subs.active(g.users[color]), subscribed: subs.active(g.users[color]), price: subs.PRICE, phrases: PHRASES,
   };
 }
 
@@ -241,7 +245,7 @@ function sweep() {
 }
 
 module.exports = {
-  events, create, restore, join, move, resign, offerDraw, say, view, sweep, colorOf, finish, isRobot, setSub,
+  events, create, restore, join, move, resign, offerDraw, say, view, sweep, colorOf, finish, isRobot, refresh,
   get: (id) => games.get(id),
   // Shu turnirning tugamagan o'yini bormi?
   tourBusy: (day) => [...games.values()].some((g) => g.tour === day && (g.status === 'waiting' || g.status === 'active')),

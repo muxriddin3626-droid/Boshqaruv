@@ -32,6 +32,7 @@ const REASONS = {
 };
 const LEVELS = { easy: '🤖 Oson', medium: '🤖 Oʻrta', hard: '🤖 Kuchli' };
 const GENDERS = { m: 'Yigit', f: 'Qiz' };
+const AGE_TEXT = 'Yoshingiz nechada? (raqam bilan yozing)\n\nErkin yozishish faqat 18 yoshdan kattalar uchun.';
 const WANTS = { m: 'Yigitlar', f: 'Qizlar', any: 'Farqi yoʻq' };
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -350,7 +351,10 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   async function offerSub(userId) {
     const u = await db.getUser(userId);
     if (minor(u)) return Boolean(await send(userId, 'Erkin yozishish 18 yoshdan ochiladi.'));
-    if (!db.isAdult(u)) return Boolean(await send(userId, `Erkin yozishish 18+. Avval «${MENU.DATING}» boʻlimida anketani toʻldiring.`));
+    if (!db.isAdult(u)) {
+      await db.setUser(userId, { step: 'sub_age' });
+      return Boolean(await send(userId, AGE_TEXT));
+    }
     if (await subs.pendingOf(userId)) return Boolean(await send(userId, '⏳ Chekingiz adminda, tasdiqlanishini kuting.'));
     const card = await subs.card();
     if (!card || !adminIds.length) return Boolean(await send(userId, 'Obuna hozircha ulanmagan. Keyinroq urinib koʻring.'));
@@ -364,6 +368,30 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       Markup.inlineKeyboard([btn('✖️ Bekor qilish', 'paycancel')])
     ));
   }
+
+  // Doskada yozish yopiq bo'lganda "Xabar yozish" bosilsa - nima qilish kerakligi.
+  async function writeHelp(g, color) {
+    const me = await db.getUser(g.players[color]);
+    if (minor(me)) return 'Erkin yozishish 18 yoshdan ochiladi. Hozircha tayyor iboralardan foydalaning.';
+    if (!db.isAdult(me) || !subs.active(me)) {
+      return (await offerSub(me.id))
+        ? 'Botga xabar yubordim. Doskani kichraytirib, oʻsha yerda davom eting.'
+        : 'Botga xabar yuborib boʻlmadi. Botda Profil boʻlimidan obuna oling.';
+    }
+    const rival = await db.getUser(g.players[color === 'w' ? 'b' : 'w']);
+    if (!rival.age && !g.ageAsked) {
+      g.ageAsked = true;
+      await send(rival.id, `✍️ Raqibingiz <b>${esc(me.name)}</b> siz bilan yozishmoqchi. Buning uchun yoshingizni kiriting.`,
+        Markup.inlineKeyboard([btn('Yoshimni kiritish', 'agecheck')]));
+    }
+    return 'Obunangiz bor ✅ Chat ikkala oʻyinchi ham 18+ ekanini bildirganda ochiladi. Hozircha tayyor iboralardan foydalaning.';
+  }
+
+  bot.action('agecheck', async (ctx) => {
+    await dropButtons(ctx);
+    if (ctx.user.age) return ctx.reply('Yoshingiz allaqachon kiritilgan.');
+    return ask(ctx, 'age_only');
+  });
 
   bot.action('buy', (ctx) => offerSub(ctx.from.id));
 
@@ -405,7 +433,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (!done) return ctx.reply('Bu chek allaqachon koʻrib chiqilgan.');
     const { sub_until: until } = await db.getUser(r.user_id);
     if (approved) {
-      games.setSub(r.user_id, until);
+      await games.refresh(r.user_id);
       await send(r.user_id, `✅ Toʻlov tasdiqlandi! ${day(until)} gacha bemalol yozing.`);
     } else {
       await send(r.user_id, '❌ Toʻlov tasdiqlanmadi. Pul oʻtkazgan boʻlsangiz, toʻgʻri chekni qayta yuboring yoki /tolov orqali yozing.', buyButton);
@@ -442,7 +470,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const id = Number(ctx.match[1]);
     const until = await subs.extend(id, Number(ctx.match[2]));
     if (until === null) return ctx.reply('Bunday foydalanuvchi yoʻq.');
-    games.setSub(id, until);
+    await games.refresh(id);
     await send(id, until ? `🎁 Sizga xabar yozish obunasi berildi: ${day(until)} gacha.` : 'Xabar yozish obunangiz bekor qilindi.');
     await ctx.reply(until ? `${id}: ${day(until)} gacha.` : `${id}: obuna bekor qilindi.`);
   });
@@ -586,6 +614,8 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     want: (ctx) => ctx.reply('Kimlar bilan tanishmoqchisiz?', choices('want', WANTS)),
     city: (ctx) => ctx.reply('Qaysi shahardansiz?'),
     about: (ctx) => ctx.reply("O'zingiz haqingizda qisqacha yozing (300 belgigacha):"),
+    sub_age: (ctx) => ctx.reply(AGE_TEXT),
+    age_only: (ctx) => ctx.reply(AGE_TEXT),
     receipt: (ctx) => ctx.reply('📷 Toʻlov cheki skrinshotini rasm qilib yuboring. Fikringizdan qaytsangiz, menyudan boshqa boʻlimni tanlang.'),
     avatar: (ctx) => ctx.reply('📷 Doskada koʻrinadigan rasmingizni yuboring:'),
     avatar_age: (ctx) => ctx.reply('Yoshingiz nechada? (raqam bilan yozing)\n\nRasm qoʻyish 18 yoshdan ochiq.'),
@@ -1056,17 +1086,23 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const text = ctx.message.text.trim();
     const step = ctx.user.step;
     if (step && text.startsWith('/')) return ctx.reply('Savolga javob yozing yoki menyudan tanlang.', menu);
-    if (step === 'age' || step === 'avatar_age') {
+    if (['age', 'avatar_age', 'sub_age', 'age_only'].includes(step)) {
       const age = /^\d{1,2}$/.test(text) ? Number(text) : 0;
       if (age < 7) return ctx.reply('Yoshingizni raqam bilan yozing, masalan: 25');
       if (age < 18) {
         const from = new Date();
         from.setFullYear(from.getFullYear() + 18 - age);
         await db.setUser(ctx.from.id, { age, adult_from: from.getTime(), visible: 0, step: null });
+        await games.refresh(ctx.from.id);
+        if (step === 'sub_age' || step === 'age_only') return ctx.reply('Erkin yozishish 18 yoshdan ochiladi. Oʻyinda tayyor iboralardan foydalanishingiz mumkin.', menu);
         if (step === 'avatar_age') return ctx.reply('Rasm qoʻyish 18 yoshdan ochiladi. Profilda 👦 yoki 👧 figurani tanlashingiz mumkin.', menu);
         return tooYoung(ctx);
       }
-      return ask(ctx, step === 'age' ? 'gender' : 'avatar', { age, adult_from: Date.now() });
+      await db.setUser(ctx.from.id, { age, adult_from: Date.now(), step: null });
+      await games.refresh(ctx.from.id);
+      if (step === 'age_only') return ctx.reply('✅ Rahmat! Raqibingiz endi sizga yoza oladi.');
+      if (step === 'sub_age') return offerSub(ctx.from.id);
+      return ask(ctx, step === 'age' ? 'gender' : 'avatar');
     }
     if (step === 'city') return ask(ctx, 'about', { city: text.slice(0, 40) });
     if (step === 'about') return ask(ctx, 'photo', { about: text.slice(0, 300) });
@@ -1074,7 +1110,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     return ctx.reply('Menyudan tanlang 👇', menu);
   });
 
-  return { bot, closeStale, tourSay, offerSub };
+  return { bot, closeStale, tourSay, writeHelp };
 }
 
 module.exports = { createBot };
