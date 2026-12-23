@@ -72,7 +72,7 @@ function createServer({ token, webhook }) {
   function openLocal(ws, msg) {
     ws.verified ||= Boolean(verifyInitData(msg.initData, token));
     if (!ws.verified) return send(ws, { t: 'error', text: 'Doskani bot ichidagi tugma orqali qayta oching.' });
-    ws.local = local.open(msg.kind, msg.moves);
+    ws.local = local.open(msg.kind, msg.moves, msg.seed);
     if (!ws.local) return send(ws, { t: 'error', text: "O'yin turi noto'g'ri." });
     return send(ws, { t: 'state', g: local.view(ws.local) });
   }

@@ -1,13 +1,16 @@
 // Barcha o'yinlar uchun bir xil interfeys:
 //   turn    - 'w' | 'b'
 //   board() - 64 katak: '' yoki 'wk', 'bp' ... (shashkada 'wm' - tosh, 'wd' - damka);
-//             to'rtta qatorda 42 katak: 'wf' - qizil, 'bf' - sariq
+//             to'rtta qatorda 42 katak: 'wf' - qizil, 'bf' - sariq;
+//             nardida 24 xona + 2 ta chiqqanlar soni: 'w3' - uchta oq tosh
 //   moves() - [{ id, path: [katak, ...], promo? }]
 //   play(id) - yurish qonuniy bo'lsa true
 //   over()  - null yoki { winner: 'w' | 'b' | null, reason }
 const { Chess } = require('chess.js');
 const draughts = require('./draughts');
 const four = require('./four');
+const nardi = require('./nardi');
+const { makeDice } = require('./dice');
 
 const toSq = (name) => (8 - Number(name[1])) * 8 + name.charCodeAt(0) - 97;
 const other = (color) => (color === 'w' ? 'b' : 'w');
@@ -176,6 +179,97 @@ class FourGame {
   }
 }
 
-const KINDS = { chess: ChessGame, checkers: DraughtsGame, four: FourGame };
+class NardiGame {
+  constructor(seed) {
+    this.roll = makeDice(seed);
+    this.rolls = 0;
+    this.s = nardi.start();
+    this.last = null;
+    this.dice = null;
+    this.prev = null; // oldingi yurish zarlari
+    this.passed = null; // yurish topolmay navbatni o'tkazgan tomon
+    this.stuck = false;
+    this.#begin('w');
+  }
 
-module.exports = { create: (kind) => new KINDS[kind](), other, KINDS };
+  get turn() {
+    return this.s.turn;
+  }
+
+  #begin(turn) {
+    // Yurish bo'lmasa navbat o'zi o'tadi. Chegara - faqat cheksiz aylanishdan himoya.
+    for (let i = 0; i < 1000; i++) {
+      if (this.dice) this.prev = { color: this.s.turn, dice: this.dice };
+      this.dice = this.roll(this.rolls++);
+      this.s = nardi.withRoll(this.s, turn, this.dice);
+      this.legal = nardi.legal(this.s);
+      this.fresh = true;
+      if (this.legal.length) return;
+      this.passed = { color: turn, dice: this.dice };
+      turn = other(turn);
+    }
+    this.stuck = true;
+  }
+
+  // Oqning yo'li doskadagi raqamlash bilan bir xil, qora 12 xona siljigan.
+  #abs(p) {
+    return p > 23 ? 24 : this.turn === 'w' ? p : nardi.across(p);
+  }
+
+  state() {
+    return this.s;
+  }
+
+  board() {
+    const { w, b, off } = this.s;
+    const points = w.map((n, p) => (n ? `w${n}` : b[nardi.across(p)] ? `b${b[nardi.across(p)]}` : ''));
+    return [...points, `w${off.w}`, `b${off.b}`];
+  }
+
+  moves() {
+    if (this.over()) return [];
+    const seen = new Set();
+    return this.legal
+      .slice()
+      .sort((x, y) => x.d - y.d)
+      .map(({ p, d }) => ({ id: `${p}/${d}`, path: [this.#abs(p), this.#abs(p + d)] }))
+      .filter((m) => !seen.has(String(m.path)) && seen.add(String(m.path)));
+  }
+
+  play(id) {
+    const move = !this.over() && this.legal.find((m) => `${m.p}/${m.d}` === id);
+    if (!move) return false;
+    const path = [this.#abs(move.p), this.#abs(move.p + move.d)];
+    this.last = this.fresh || !this.last ? path : [...this.last, ...path];
+    this.fresh = false;
+    this.passed = null;
+    this.s = nardi.apply(this.s, move);
+    if (this.over()) return true;
+    this.legal = this.s.left.length ? nardi.legal(this.s) : [];
+    if (!this.legal.length) this.#begin(other(this.turn));
+    return true;
+  }
+
+  extra() {
+    return { dice: this.dice, left: this.s.left, prev: this.prev, passed: this.passed };
+  }
+
+  check() {
+    return -1;
+  }
+
+  over() {
+    for (const c of ['w', 'b']) {
+      if (this.s.off[c] === 15) return { winner: c, reason: this.s.off[other(c)] ? 'chiqdi' : 'mars' };
+    }
+    return this.stuck ? { winner: null, reason: 'durang' } : null;
+  }
+
+  canWin() {
+    return true;
+  }
+}
+
+const KINDS = { chess: ChessGame, checkers: DraughtsGame, four: FourGame, nardi: NardiGame };
+
+module.exports = { create: (kind, seed) => new KINDS[kind](seed), other, KINDS };

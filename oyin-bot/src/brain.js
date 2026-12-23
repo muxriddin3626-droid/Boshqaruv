@@ -2,6 +2,7 @@
 const { Chess } = require('chess.js');
 const draughts = require('./draughts');
 const four = require('./four');
+const nardiBrain = require('./nardi-brain');
 
 const LEVELS = {
   easy: { chess: 1, checkers: 1, four: 1, ms: 200, random: 0.3 },
@@ -241,6 +242,7 @@ const fourRoots = ({ cells, turn }) =>
 const ROOTS = { chess: chessRoots, checkers: draughtsRoots, four: fourRoots };
 
 function think(kind, state, level) {
+  if (kind === 'nardi') return nardiBrain.think(state, level);
   const cfg = LEVELS[level];
   let roots = ROOTS[kind](state);
   // Teng yurishlar orasidan har safar har xil tanlansin.

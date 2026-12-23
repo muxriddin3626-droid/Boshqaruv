@@ -5,7 +5,7 @@ const crypto = require('crypto');
 const rules = require('./rules');
 const db = require('./db');
 
-const CLOCK_MS = { chess: 10 * 60 * 1000, checkers: 10 * 60 * 1000, four: 3 * 60 * 1000 };
+const CLOCK_MS = { chess: 10 * 60 * 1000, checkers: 10 * 60 * 1000, four: 3 * 60 * 1000, nardi: 10 * 60 * 1000 };
 const JOIN_MS = 5 * 60 * 1000;
 const TOUR_JOIN_MS = 90 * 1000;
 const KEEP_MS = 10 * 60 * 1000;
@@ -46,7 +46,7 @@ function build(row, users) {
     users,
     // Erkin matnli chat faqat ikkalasi ham 18+ bo'lsa ochiq, aks holda tayyor iboralar.
     freeChat: db.isAdult(users.w) && db.isAdult(users.b),
-    engine: rules.create(row.kind),
+    engine: rules.create(row.kind, row.id),
     moves: [],
     clock: { w: row.white_ms, b: row.black_ms },
     turnAt: Date.now(),
@@ -213,7 +213,7 @@ function view(g, color) {
   return {
     id: g.id, kind: g.kind, status: g.status, me: color,
     turn: g.engine.turn, board: g.engine.board(), last: g.engine.last, check: g.engine.check(),
-    moves: mine ? g.engine.moves() : [],
+    extra: g.engine.extra?.(), moves: mine ? g.engine.moves() : [],
     clock: clocks(g),
     players: { w: person('w'), b: person('b') },
     drawFrom: g.drawFrom, winner: g.winner, reason: g.reason, delta: g.delta || null,

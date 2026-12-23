@@ -4,9 +4,9 @@ const rules = require('./rules');
 
 const MAX_MOVES = 1000;
 
-function open(kind, moves) {
+function open(kind, moves, seed) {
   if (!Object.hasOwn(rules.KINDS, kind)) return null;
-  const l = { kind, engine: rules.create(kind), moves: [], over: null };
+  const l = { kind, engine: rules.create(kind, `local:${String(seed).slice(0, 64)}`), moves: [], over: null };
   for (const id of Array.isArray(moves) ? moves.slice(0, MAX_MOVES) : []) if (!move(l, id)) break;
   return l;
 }
@@ -23,7 +23,7 @@ function view(l) {
   return {
     local: true, kind: l.kind, status: over ? 'done' : 'active', me: engine.turn, turn: engine.turn,
     board: engine.board(), last: engine.last, check: engine.check(), moves: over ? [] : engine.moves(),
-    winner: over?.winner ?? null, reason: over?.reason ?? null, history: l.moves,
+    extra: engine.extra?.(), winner: over?.winner ?? null, reason: over?.reason ?? null, history: l.moves,
   };
 }
 

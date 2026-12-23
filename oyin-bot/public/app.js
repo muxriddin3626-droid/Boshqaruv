@@ -8,6 +8,7 @@ tg?.disableVerticalSwipes?.();
 const $ = (sel) => document.querySelector(sel);
 const REASONS = {
   mat: 'mat', pat: 'pat', takror: 'takroriy holat', durang: 'durang holati', yutuq: 'yurish qolmadi', tort: "to'rtta qator", toldi: "doska to'ldi",
+  chiqdi: "toshlar chiqarildi", mars: 'mars!',
   vaqt: 'vaqt tugadi', taslim: 'taslim', kelishuv: 'kelishuv', kelmadi: 'raqib kirmadi',
 };
 const query = new URLSearchParams(location.search);
@@ -16,10 +17,13 @@ const gameId = query.get('game');
 // Bitta telefonda o'ynash: yurishlar shu telefonda saqlanadi, yopib ochilsa davom etadi.
 const localKind = query.get('local');
 const STORE = `oyin-${localKind}`;
+const newSeed = () => `${Date.now()}-${Math.random()}`; // bitta telefondagi nardi zarlari uchun
+let seed = newSeed();
 let history = [];
 let autoFlip = true;
 try {
   history = JSON.parse(localStorage.getItem(STORE)) || [];
+  seed = localStorage.getItem(`${STORE}-seed`) || seed;
   autoFlip = localStorage.getItem('oyin-flip') !== '0';
 } catch {
   // saqlash taqiqlangan bo'lsa, o'yin faqat ochiq turganda ishlaydi
@@ -40,7 +44,7 @@ let fatal = false;
 
 const send = (data) => ws?.readyState === 1 && ws.send(JSON.stringify(data));
 
-const openLocal = () => send({ t: 'local', initData: tg?.initData || '', kind: localKind, moves: history });
+const openLocal = () => send({ t: 'local', initData: tg?.initData || '', kind: localKind, moves: history, seed });
 
 function connect() {
   ws = new WebSocket(`${location.origin.replace('http', 'ws')}/ws`);
@@ -54,7 +58,7 @@ function connect() {
     }
     const myTurn = g?.moves.length > 0;
     // Chat xabari kelganda tanlov saqlanadi, yurish bo'lganda tozalanadi.
-    if (!g || String(g.board) !== String(msg.g.board) || msg.g.status !== 'active') {
+    if (!g || g.moves.length !== msg.g.moves.length || String(g.board) !== String(msg.g.board) || msg.g.status !== 'active') {
       path = [];
       $('#promo').close();
     }
@@ -63,6 +67,7 @@ function connect() {
     if (g.local) {
       history = g.history;
       store(STORE, JSON.stringify(history));
+      store(`${STORE}-seed`, seed);
     }
     if (!myTurn && g.moves.length) tg?.HapticFeedback?.impactOccurred('medium');
     render();
@@ -139,6 +144,27 @@ $('#promo').addEventListener('close', () => {
 let cells = [];
 const flipped = () => g?.kind !== 'four' && side() === 'b';
 
+const buildNardi = () => {
+  const middle = document.createElement('div');
+  middle.className = 'mid';
+  middle.innerHTML = '<span class="dice prev"></span><span class="dice now"></span>';
+  $('#board').append(middle);
+  return Array.from({ length: 25 }, (_, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.onclick = () => tap(nardiPoint(i));
+    if (i < 24) {
+      // Pastki o'ngda - o'z uyi, yuqori o'ngda - o'z boshi.
+      const col = i < 12 ? 12 - i : i - 11;
+      b.style.gridArea = `${i < 12 ? 1 : 3} / ${col + (col > 6 ? 1 : 0)}`;
+      $('#board').append(b);
+    } else {
+      middle.append(b);
+    }
+    return b;
+  });
+};
+
 const buildBoard = () => Array.from({ length: g.kind === 'four' ? 42 : 64 }, (_, i) => {
   const b = document.createElement('button');
   b.type = 'button';
@@ -164,10 +190,51 @@ function renderFour() {
   });
 }
 
+// Ekrandagi i-joy (qarab turgan tomonning yo'li bo'yicha) -> server raqami. 24 - tashqariga.
+const nardiPoint = (i) => (i < 24 && side() === 'b' ? (i + 12) % 24 : i);
+const FACES = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+
+function renderNardi(targets) {
+  const sources = new Set(path.length ? [] : g.moves.map((m) => m.path[0]));
+  cells.forEach((el, i) => {
+    const p = nardiPoint(i);
+    const marks = [targets.has(p) && 'to', sources.has(p) && 'can', path[0] === p && 'sel', g.last?.includes(p) && 'last'];
+    if (i === 24) {
+      el.className = ['out', targets.has(24) && 'to'].filter(Boolean).join(' ');
+      el.textContent = `Chiqqan: ⚪${g.board[24].slice(1)} ⚫${g.board[25].slice(1)}`;
+      return;
+    }
+    const n = Number(g.board[p].slice(1)) || 0;
+    const color = g.board[p][0];
+    el.className = ['pt', i < 12 ? 'top' : 'bot', i % 2 ? 'odd' : 'even', ...marks].filter(Boolean).join(' ');
+    el.dataset.sq = p;
+    el.ariaLabel = `${i + 1}-xona ${n ? `${n} ta ${color === 'w' ? 'oq' : 'qora'}` : "bo'sh"}`;
+    // Ko'p tosh bo'lsa, ustma-ust zichroq turadi.
+    const gap = Math.min(17, 80 / Math.max(1, n - 1));
+    el.innerHTML = Array.from({ length: n }, (_, k) =>
+      `<i class="chip c${color}" style="${i < 12 ? 'top' : 'bottom'}:${(k * gap).toFixed(1)}%">${k === n - 1 && n > 1 ? n : ''}</i>`).join('');
+  });
+  const { dice, left, prev } = g.extra;
+  const rest = [...left];
+  const all = dice[0] === dice[1] ? [...dice, ...dice] : dice;
+  // O'ynalgan zarlar xira ko'rinadi.
+  $('.now').innerHTML = g.status === 'done' ? '' : all.map((d) => {
+    const k = rest.indexOf(d);
+    if (k >= 0) rest.splice(k, 1);
+    return `<b class="d${g.turn}${k < 0 ? ' used' : ''}">${FACES[d]}</b>`;
+  }).join('');
+  $('.prev').innerHTML = prev ? prev.dice.map((d) => `<b class="d${prev.color}">${FACES[d]}</b>`).join('') : '';
+}
+
+const passText = () => {
+  const p = g.extra?.passed;
+  return p ? `${colorName(p.color)} o'tkazib yubordi (${p.dice.join('-')}). ` : '';
+};
+
 function localStatus() {
   if (g.status === 'done') return `${g.winner ? `🏆 ${colorName(g.winner)} yutdi!` : '🤝 Durang'} - ${REASONS[g.reason]}`;
   if (path.length > 1) return 'Urishni davom ettiring';
-  return `${g.check >= 0 ? 'Shoh! ' : ''}${colorName(g.turn)} yuradi`;
+  return `${passText()}${g.check >= 0 ? 'Shoh! ' : ''}${colorName(g.turn)} yuradi`;
 }
 
 function renderLocal() {
@@ -193,6 +260,7 @@ function statusText() {
   }
   if (g.drawFrom && g.drawFrom !== g.me) return 'Raqib durang taklif qilyapti';
   if (g.drawFrom) return 'Durang taklifi yuborildi';
+  if (passText()) return passText() + (g.turn === g.me ? 'Sizning navbatingiz' : '');
   if (g.turn !== g.me) return g.robot ? `${g.players[g.turn].name} o'ylayapti...` : 'Raqib yurmoqda...';
   if (g.kind === 'checkers' && path.length > 1) return 'Urishni davom ettiring';
   return g.check >= 0 ? 'Shoh! Sizning navbatingiz' : 'Sizning navbatingiz';
@@ -203,10 +271,11 @@ function render() {
   // Shashkada urish majburiy - yura oladigan toshlar doim ko'rsatiladi.
   const movable = new Set(g.kind === 'checkers' && !path.length ? g.moves.map((m) => m.path[0]) : []);
   if (!cells.length) {
-    cells = buildBoard();
-    $('#board').classList.toggle('four', g.kind === 'four');
+    cells = g.kind === 'nardi' ? buildNardi() : buildBoard();
+    $('#board').classList.add(g.kind);
   }
   if (g.kind === 'four') renderFour();
+  else if (g.kind === 'nardi') renderNardi(targets);
   else cells.forEach((el, i) => {
     const sq = flipped() ? 63 - i : i;
     const piece = g.board[sq];
@@ -290,6 +359,7 @@ $('#flip').onclick = () => {
 $('#again').onclick = () => {
   const restart = () => {
     history = [];
+    seed = newSeed();
     openLocal();
   };
   if (ended()) restart();

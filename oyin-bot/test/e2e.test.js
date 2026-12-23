@@ -232,6 +232,29 @@ test("to'rtta qator: onlayn o'yin va reyting", async () => {
   assert.match(lastText(51), /Toʻrtta qator<\/b>\n1\. U&lt;5[12]&gt; - 1216/);
 });
 
+test('nardi: zarlar restartdan keyin saqlanadi, oʻyin oxirigacha boradi', async () => {
+  let g = await startGame(55, 56, '🎲 Nardi');
+  const drive = async (limit) => {
+    for (let i = 0; i < limit && g.w.state.status === 'active'; i++) {
+      const me = await until(() => (g.w.state.status !== 'active' && g.w) || [g.w, g.b].find((x) => x.state.moves.length), 'navbat');
+      if (me.state.status !== 'active') return;
+      const before = String(me.state.board);
+      me.send({ t: 'move', id: me.state.moves[0].id });
+      await until(() => String(g.w.state.board) !== before && String(g.b.state.board) !== before, 'yurish');
+    }
+  };
+  await drive(7);
+  const { extra, board: cells, turn } = g.w.state;
+  await stop();
+  await boot();
+  g = { ...g, w: await board(g.wId, g.id), b: await board(g.bId, g.id) };
+  assert.deepEqual([g.w.state.extra, g.w.state.board, g.w.state.turn], [extra, cells, turn]);
+  await drive(1000);
+  assert.equal(g.w.state.status, 'done');
+  assert.match(g.w.state.reason, /chiqdi|mars/);
+  await saw(55, /chiqarildi|mars/);
+});
+
 test("bitta telefonda ikki kishi: yurish, qaytarish va mat", async () => {
   await msg(31, '📱 Bitta telefonda');
   assert.match(button(last(31), /Shashka/).web_app.url, /\?local=checkers$/);

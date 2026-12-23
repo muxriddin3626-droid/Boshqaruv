@@ -16,6 +16,7 @@ const SCHEMA = [
     chess INTEGER NOT NULL DEFAULT 1200,
     checkers INTEGER NOT NULL DEFAULT 1200,
     four INTEGER NOT NULL DEFAULT 1200,
+    nardi INTEGER NOT NULL DEFAULT 1200,
     wins INTEGER NOT NULL DEFAULT 0,
     losses INTEGER NOT NULL DEFAULT 0,
     draws INTEGER NOT NULL DEFAULT 0,
@@ -59,6 +60,7 @@ const SCHEMA = [
 const ADDED = [
   ['oyin_games', 'tour', 'TEXT'],
   ['oyin_users', 'four', 'INTEGER NOT NULL DEFAULT 1200'],
+  ['oyin_users', 'nardi', 'INTEGER NOT NULL DEFAULT 1200'],
   ['oyin_users', 'tour_notify', 'INTEGER NOT NULL DEFAULT 0'],
 ];
 
