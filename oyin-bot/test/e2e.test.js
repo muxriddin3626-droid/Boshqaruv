@@ -220,6 +220,18 @@ test('robot: darhol tanlash, restartdan keyin davom etish va odam topilmaganda q
   assert.doesNotMatch(lastText(42), /🤖|&lt;41&gt;/);
 });
 
+test("to'rtta qator: onlayn o'yin va reyting", async () => {
+  const g = await startGame(51, 52, '🔴 Toʻrtta qator');
+  assert.equal(g.w.state.clock.b, 180000);
+  for (const [side, col] of [['w', '0'], ['b', '1'], ['w', '0'], ['b', '1'], ['w', '0'], ['b', '1'], ['w', '0']]) {
+    await until(() => g[side].state.moves.length, 'navbat');
+    await move(g[side], col);
+  }
+  assert.match((await saw(g.wId, /yutdingiz/)).text, /toʻrtta qator yigʻildi[^]*\+16/);
+  await msg(51, '🏆 Reyting');
+  assert.match(lastText(51), /Toʻrtta qator<\/b>\n1\. U&lt;5[12]&gt; - 1216/);
+});
+
 test("bitta telefonda ikki kishi: yurish, qaytarish va mat", async () => {
   await msg(31, '📱 Bitta telefonda');
   assert.match(button(last(31), /Shashka/).web_app.url, /\?local=checkers$/);

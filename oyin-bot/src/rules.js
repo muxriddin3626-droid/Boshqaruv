@@ -1,11 +1,13 @@
-// Shaxmat va shashka uchun bir xil interfeys:
+// Barcha o'yinlar uchun bir xil interfeys:
 //   turn    - 'w' | 'b'
-//   board() - 64 katak: '' yoki 'wk', 'bp' ... (shashkada 'wm' - tosh, 'wd' - damka)
+//   board() - 64 katak: '' yoki 'wk', 'bp' ... (shashkada 'wm' - tosh, 'wd' - damka);
+//             to'rtta qatorda 42 katak: 'wf' - qizil, 'bf' - sariq
 //   moves() - [{ id, path: [katak, ...], promo? }]
 //   play(id) - yurish qonuniy bo'lsa true
 //   over()  - null yoki { winner: 'w' | 'b' | null, reason }
 const { Chess } = require('chess.js');
 const draughts = require('./draughts');
+const four = require('./four');
 
 const toSq = (name) => (8 - Number(name[1])) * 8 + name.charCodeAt(0) - 97;
 const other = (color) => (color === 'w' ? 'b' : 'w');
@@ -124,6 +126,56 @@ class DraughtsGame {
   }
 }
 
-const KINDS = { chess: ChessGame, checkers: DraughtsGame };
+class FourGame {
+  constructor() {
+    this.cells = Array(four.COLS * four.ROWS).fill('');
+    this.turn = 'w';
+    this.last = null;
+    this.line = null;
+  }
+
+  state() {
+    return { cells: this.cells, turn: this.turn };
+  }
+
+  board() {
+    return this.cells.map((c) => (c ? `${c}f` : ''));
+  }
+
+  moves() {
+    if (this.line) return [];
+    return Array.from({ length: four.COLS }, (_, col) => ({ id: String(col), path: [four.drop(this.cells, col)] })).filter(
+      (m) => m.path[0] >= 0
+    );
+  }
+
+  play(id) {
+    const move = this.moves().find((m) => m.id === id);
+    if (!move) return false;
+    const [sq] = move.path;
+    this.cells = this.cells.slice();
+    this.cells[sq] = this.turn;
+    this.line = four.winLine(this.cells, sq);
+    this.last = this.line || [sq]; // yutuqda to'rttala tosh belgilanadi
+    this.turn = other(this.turn);
+    return true;
+  }
+
+  check() {
+    return -1;
+  }
+
+  over() {
+    if (this.line) return { winner: other(this.turn), reason: 'tort' };
+    if (this.cells.every(Boolean)) return { winner: null, reason: 'toldi' };
+    return null;
+  }
+
+  canWin() {
+    return true;
+  }
+}
+
+const KINDS = { chess: ChessGame, checkers: DraughtsGame, four: FourGame };
 
 module.exports = { create: (kind) => new KINDS[kind](), other, KINDS };

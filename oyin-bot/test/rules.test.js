@@ -71,3 +71,39 @@ test('shaxmat: bolalar mati va piyodani aylantirish', () => {
   assert.ok(go('b7', 'a8', 'n'));
   assert.equal(p.board()[0], 'wn');
 });
+
+test("to'rtta qator: to'rt yo'nalishda yutuq, to'la ustun va durang", () => {
+  const play = (ids) => {
+    const g = rules.create('four');
+    for (const id of ids) assert.ok(g.play(id), id);
+    return g;
+  };
+  assert.equal(play('0011223').over().winner, 'w');
+  assert.equal(play('0101010').over().winner, 'w');
+  assert.equal(play('01123223633').over()?.winner, 'w');
+  assert.equal(play('65543443033').over()?.winner, 'w');
+  assert.deepEqual(play('0011223').last, [35, 36, 37, 38]);
+  assert.equal(play('0011223').play('5'), false);
+  const full = play('000000');
+  assert.equal(full.play('0'), false);
+  assert.equal(full.play('7'), false);
+  assert.equal(full.moves().length, 6);
+
+  // chekkadan o'tib ketadigan "qator" yutuq emas
+  const wrap = rules.create('four');
+  wrap.cells[34] = wrap.cells[33] = wrap.cells[32] = 'w';
+  for (const sq of [39, 40, 41, 35, 36]) wrap.cells[sq] = 'b';
+  assert.ok(wrap.play('0'));
+  assert.equal(wrap.over(), null);
+
+  let draws = 0;
+  for (let i = 0; i < 3000; i++) {
+    const g = rules.create('four');
+    while (!g.over()) {
+      const ms = g.moves();
+      g.play(ms[Math.floor(Math.random() * ms.length)].id);
+    }
+    if (!g.over().winner) draws++;
+  }
+  assert.ok(draws > 0);
+});

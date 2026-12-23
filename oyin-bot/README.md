@@ -1,12 +1,12 @@
 # O'yin boti
 
-Shaxmat va shashka o'yinchilarini onlayn uchrashtiradigan Telegram bot. O'yin
+Shaxmat, shashka va to'rtta qator o'yinchilarini onlayn uchrashtiradigan Telegram bot. O'yin
 Telegram ichida ochiladigan doskada (Mini App) jonli o'ynaladi, xohlaganlar esa
 bir-biri bilan tanishadi.
 
 ## Imkoniyatlar
 
-- **♟ Shaxmat / ⚫ Shashka** - navbatdagi reytingi eng yaqin odam bilan juftlaydi
+- **♟ Shaxmat / ⚫ Shashka / 🔴 To'rtta qator** - navbatdagi reytingi eng yaqin odam bilan juftlaydi
   Yarim daqiqada odam topilmasa, robot qo'shiladi (yoki darhol robot tanlanadi:
   oson, o'rta, kuchli). Robotlarning ismi bor (Malika, Jasur...), yonida doim 🤖
   belgisi turadi, tanishuvda qatnashmaydi va reytingga ta'sir qilmaydi. Shashka - rus shashkasi qoidasi bo'yicha.
@@ -17,14 +17,14 @@ bir-biri bilan tanishadi.
 - **👫 Do'st bilan** - 24 soat amal qiladigan bir martalik taklif havolasi.
 - **📱 Bitta telefonda** - yonma-yon turgan ikki kishi navbatma-navbat o'ynaydi: doska
   yurayotgan tomonga aylanadi, yurishni qaytarish mumkin, vaqt va reyting yo'q.
-- **Doska** - har kimga 10 daqiqa, chat, durang taklifi, taslim, revansh, reyting (Elo).
+- **Doska** - har kimga 10 daqiqa (to'rtta qatorda 3), chat, durang taklifi, taslim, revansh, reyting (Elo).
   Raqib 5 daqiqada kirmasa yoki 2 yurish ham bo'lmasa, o'yin hisobga olinmaydi.
 - **💬 Tanishish** - anketa (yosh, jins, shahar, rasm). Kontakt faqat ikkala tomon
   ham ❤️ bosganda ochiladi. O'yindan keyin raqibga ham taklif yuborish mumkin.
 - **📡 Efirda tanishish** - hozir onlayn turgan ikki mos odam bot ichida jonli
   suhbatlashadi (matn, ovozli xabar, stiker). Ikkalasi ❤️ bossa, kontaktlar ochiladi.
   Robotlar qatnashmaydi.
-- **💘 O'yinli uchrashuv** - efirdagi suhbatdoshni shaxmat yoki shashkaga chaqirish.
+- **💘 O'yinli uchrashuv** - efirdagi suhbatdoshni o'yinga chaqirish.
   Yutqazgan yutganning savoliga javob beradi, durangda ikkalasi ham.
   Savollar ro'yxati: `src/questions.js`.
 - **Xavfsizlik** - tanishuv va erkin matnli chat 18+ (yosh foydalanuvchining o'zi

@@ -35,6 +35,18 @@ main { max-width: min(520px, calc(100vh - 190px)); min-width: min(100%, 300px); 
 .pw .dot { fill: #222; } .pb .dot { fill: #e6e6e6; }
 .crown { fill: #e0aa1f; }
 
+#board.four { grid-template-columns: repeat(7, 1fr); aspect-ratio: 7 / 6; background: #2459b5; border-radius: 10px; padding: 1%; }
+.hole { position: relative; padding: 0; border: 0; background: none; aspect-ratio: 1; -webkit-tap-highlight-color: transparent; }
+.hole::before, .hole::after { content: ''; position: absolute; inset: 7%; border-radius: 50%; }
+.hole::before { background: var(--bg); }
+.hole.next::before { box-shadow: inset 0 0 0 3px rgba(80, 200, 120, .8); }
+.hole.wf::after { background: radial-gradient(circle, #e53935 55%, #b71c1c 57%); }
+.hole.bf::after { background: radial-gradient(circle, #fdd835 55%, #d79c00 57%); }
+.hole.last::after { box-shadow: 0 0 0 3px #fff; }
+.hole.fall::after { animation: fall .35s ease-in; }
+@keyframes fall { from { transform: translateY(calc(var(--row) * -116%)); } }
+@media (prefers-reduced-motion: reduce) { .hole.fall::after { animation: none; } }
+
 #status { min-height: 1.4em; margin: 4px 0 8px; text-align: center; font-weight: 600; }
 .actions, #phrases { display: flex; flex-wrap: wrap; gap: 8px; }
 .actions button { flex: 1; }

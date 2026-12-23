@@ -7,7 +7,7 @@ tg?.disableVerticalSwipes?.();
 
 const $ = (sel) => document.querySelector(sel);
 const REASONS = {
-  mat: 'mat', pat: 'pat', takror: 'takroriy holat', durang: 'durang holati', yutuq: 'yurish qolmadi',
+  mat: 'mat', pat: 'pat', takror: 'takroriy holat', durang: 'durang holati', yutuq: 'yurish qolmadi', tort: "to'rtta qator", toldi: "doska to'ldi",
   vaqt: 'vaqt tugadi', taslim: 'taslim', kelishuv: 'kelishuv', kelmadi: 'raqib kirmadi',
 };
 const query = new URLSearchParams(location.search);
@@ -81,6 +81,14 @@ const matching = (p) => g.moves.filter((m) => p.every((sq, i) => m.path[i] === s
 
 function tap(sq) {
   if (!g?.moves.length) return;
+  if (g.kind === 'four') {
+    const move = g.moves.find((m) => m.path[0] % 7 === sq % 7);
+    if (move) {
+      play(move);
+      render();
+    }
+    return;
+  }
   if (path.length) {
     // Keyingi qadam yoki (yagona bo'lsa) yakuniy katak bosilishi mumkin.
     let found = matching([...path, sq]);
@@ -128,31 +136,50 @@ $('#promo').addEventListener('close', () => {
   if (g) render();
 });
 
-const cells = Array.from({ length: 64 }, (_, i) => {
+let cells = [];
+const flipped = () => g?.kind !== 'four' && side() === 'b';
+
+const buildBoard = () => Array.from({ length: g.kind === 'four' ? 42 : 64 }, (_, i) => {
   const b = document.createElement('button');
   b.type = 'button';
-  b.onclick = () => tap(side() === 'b' ? 63 - i : i);
+  b.onclick = () => tap(flipped() ? 63 - i : i);
   $('#board').append(b);
   return b;
 });
 
-const COLORS = { w: '⚪ Oqlar', b: '⚫ Qoralar' };
+const NAMES = { w: '⚪ Oqlar', b: '⚫ Qoralar' };
+const FOUR_NAMES = { w: '🔴 Qizillar', b: '🟡 Sariqlar' };
+const colorName = (c) => (g.kind === 'four' ? FOUR_NAMES : NAMES)[c];
+
+function renderFour() {
+  const targets = new Set(g.moves.map((m) => m.path[0]));
+  cells.forEach((el, sq) => {
+    const piece = g.board[sq];
+    const fresh = piece && el.dataset.piece === '';
+    el.className = ['hole', piece, g.last?.includes(sq) && 'last', targets.has(sq) && 'next', fresh && 'fall'].filter(Boolean).join(' ');
+    el.style.setProperty('--row', Math.floor(sq / 7) + 1);
+    el.dataset.piece = piece;
+    el.dataset.sq = `${sq % 7}-${Math.floor(sq / 7)}`;
+    el.ariaLabel = `${(sq % 7) + 1}-ustun ${piece ? FOUR_NAMES[piece[0]] : "bo'sh"}`;
+  });
+}
 
 function localStatus() {
-  if (g.status === 'done') return `${g.winner ? `🏆 ${COLORS[g.winner]} yutdi!` : '🤝 Durang'} - ${REASONS[g.reason]}`;
+  if (g.status === 'done') return `${g.winner ? `🏆 ${colorName(g.winner)} yutdi!` : '🤝 Durang'} - ${REASONS[g.reason]}`;
   if (path.length > 1) return 'Urishni davom ettiring';
-  return `${g.check >= 0 ? 'Shoh! ' : ''}${COLORS[g.turn]} yuradi`;
+  return `${g.check >= 0 ? 'Shoh! ' : ''}${colorName(g.turn)} yuradi`;
 }
 
 function renderLocal() {
   for (const [id, c] of [['#mine', side()], ['#rival', side() === 'w' ? 'b' : 'w']]) {
-    $(`${id} .name`).textContent = COLORS[c];
+    $(`${id} .name`).textContent = colorName(c);
     $(`${id} .clock`).hidden = true;
   }
   $('#status').textContent = localStatus();
   $('#actions').hidden = true;
   $('#localActions').hidden = false;
   $('#undo').disabled = $('#again').disabled = !history.length;
+  $('#flip').hidden = g.kind === 'four';
   $('#flip').textContent = autoFlip ? '🔄 Aylanadi' : '⏸ Aylanmaydi';
 }
 
@@ -175,8 +202,13 @@ function render() {
   const targets = new Set(path.length ? matching(path).map((m) => m.path[path.length]) : []);
   // Shashkada urish majburiy - yura oladigan toshlar doim ko'rsatiladi.
   const movable = new Set(g.kind === 'checkers' && !path.length ? g.moves.map((m) => m.path[0]) : []);
-  cells.forEach((el, i) => {
-    const sq = side() === 'b' ? 63 - i : i;
+  if (!cells.length) {
+    cells = buildBoard();
+    $('#board').classList.toggle('four', g.kind === 'four');
+  }
+  if (g.kind === 'four') renderFour();
+  else cells.forEach((el, i) => {
+    const sq = flipped() ? 63 - i : i;
     const piece = g.board[sq];
     const cls = ['sq'];
     if (((sq >> 3) + (sq & 7)) % 2) cls.push('dk');
@@ -198,7 +230,7 @@ function render() {
 
   const rival = g.me === 'w' ? 'b' : 'w';
   for (const [id, c] of [['#mine', g.me], ['#rival', rival]]) {
-    $(`${id} .name`).textContent = `${c === 'w' ? '⚪' : '⚫'} ${g.players[c].name}`;
+    $(`${id} .name`).textContent = `${colorName(c).split(' ')[0]} ${g.players[c].name}`;
     $(`${id} .rating`).textContent = g.players[c].rating;
   }
   $('#status').textContent = statusText();

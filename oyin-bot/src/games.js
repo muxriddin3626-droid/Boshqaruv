@@ -5,7 +5,7 @@ const crypto = require('crypto');
 const rules = require('./rules');
 const db = require('./db');
 
-const CLOCK_MS = 10 * 60 * 1000;
+const CLOCK_MS = { chess: 10 * 60 * 1000, checkers: 10 * 60 * 1000, four: 3 * 60 * 1000 };
 const JOIN_MS = 5 * 60 * 1000;
 const TOUR_JOIN_MS = 90 * 1000;
 const KEEP_MS = 10 * 60 * 1000;
@@ -67,7 +67,7 @@ function build(row, users) {
   return g;
 }
 
-async function create(kind, a, b, { auto = false, tour = null, clockMs = CLOCK_MS } = {}) {
+async function create(kind, a, b, { auto = false, tour = null, clockMs = CLOCK_MS[kind] } = {}) {
   const [white, black] = crypto.randomInt(2) ? [a, b] : [b, a];
   const row = {
     id: crypto.randomBytes(8).toString('hex'),

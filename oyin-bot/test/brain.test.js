@@ -11,6 +11,18 @@ test('robot: bir yurishda mat, piyodani aylantirish, tekin donani olish', () => 
   }
 });
 
+test("robot: to'rtta qatorda yutadi va raqibni to'sadi", () => {
+  const after = (ids) => {
+    const g = rules.create('four');
+    for (const id of ids) assert.ok(g.play(id));
+    return g.state();
+  };
+  for (const level of ['medium', 'hard']) {
+    assert.equal(think('four', after(['0', '1', '0', '1', '0', '1']), level), '0');
+    assert.equal(think('four', after(['0', '1', '0', '6', '0']), level), '0');
+  }
+});
+
 function match(kind, white, black) {
   const g = rules.create(kind);
   let n = 0;
@@ -19,7 +31,7 @@ function match(kind, white, black) {
 }
 
 test('robot: qonuniy yuradi va oʻrta daraja osondan kuchli', () => {
-  for (const kind of ['chess', 'checkers']) {
+  for (const kind of ['chess', 'checkers', 'four']) {
     let points = 0;
     for (let i = 0; i < 6; i++) {
       const w = i % 2 ? 'easy' : 'medium';

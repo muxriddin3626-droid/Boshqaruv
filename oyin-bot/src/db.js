@@ -15,6 +15,7 @@ const SCHEMA = [
     username TEXT,
     chess INTEGER NOT NULL DEFAULT 1200,
     checkers INTEGER NOT NULL DEFAULT 1200,
+    four INTEGER NOT NULL DEFAULT 1200,
     wins INTEGER NOT NULL DEFAULT 0,
     losses INTEGER NOT NULL DEFAULT 0,
     draws INTEGER NOT NULL DEFAULT 0,
@@ -54,9 +55,10 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS oyin_reports (id INTEGER PRIMARY KEY AUTOINCREMENT, from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, note TEXT, created_at INTEGER NOT NULL)',
 ];
 
-// Turnirdan oldin yaratilgan bazalarga yangi ustunlar.
+// Eski bazalarga keyin qo'shilgan ustunlar.
 const ADDED = [
   ['oyin_games', 'tour', 'TEXT'],
+  ['oyin_users', 'four', 'INTEGER NOT NULL DEFAULT 1200'],
   ['oyin_users', 'tour_notify', 'INTEGER NOT NULL DEFAULT 0'],
 ];
 

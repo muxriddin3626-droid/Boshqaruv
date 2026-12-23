@@ -1,11 +1,12 @@
 // Robotning "miyasi": alfa-beta qidiruv, vaqt tugaguncha chuqurlashib boradi.
 const { Chess } = require('chess.js');
 const draughts = require('./draughts');
+const four = require('./four');
 
 const LEVELS = {
-  easy: { chess: 1, checkers: 1, ms: 200, random: 0.3 },
-  medium: { chess: 2, checkers: 4, ms: 500, random: 0 },
-  hard: { chess: 6, checkers: 12, ms: 1200, random: 0 },
+  easy: { chess: 1, checkers: 1, four: 1, ms: 200, random: 0.3 },
+  medium: { chess: 2, checkers: 4, four: 4, ms: 500, random: 0 },
+  hard: { chess: 6, checkers: 12, four: 20, ms: 1200, random: 0 },
 };
 const WIN = 100000;
 const TIMEOUT = Symbol('timeout');
@@ -183,11 +184,65 @@ const draughtsRoots = ({ cells, turn }) =>
       -draughtsSearch(draughts.applyMove(cells, m), other(turn), depth - 1, -WIN * 2, -alpha, 1, check),
   }));
 
+// ---------- To'rtta qator ----------
+const ORDER = [3, 2, 4, 1, 5, 0, 6]; // markaz kuchliroq
+const LINE_VALUE = [0, 1, 8, 40];
+
+function fourEval(b, side) {
+  let s = 0;
+  for (const line of four.LINES) {
+    let mine = 0;
+    let theirs = 0;
+    for (const sq of line) {
+      if (b[sq] === side) mine++;
+      else if (b[sq]) theirs++;
+    }
+    if (!theirs) s += LINE_VALUE[mine];
+    else if (!mine) s -= LINE_VALUE[theirs];
+  }
+  return s;
+}
+
+function fourSearch(b, side, depth, alpha, beta, ply, check) {
+  check();
+  if (b.every(Boolean)) return 0;
+  if (depth <= 0) return fourEval(b, side);
+  for (const col of ORDER) {
+    const sq = four.drop(b, col);
+    if (sq < 0) continue;
+    b[sq] = side;
+    let score;
+    try {
+      score = four.winLine(b, sq) ? WIN - ply : -fourSearch(b, other(side), depth - 1, -beta, -alpha, ply + 1, check);
+    } finally {
+      b[sq] = '';
+    }
+    if (score > alpha) alpha = score;
+    if (alpha >= beta) break;
+  }
+  return alpha;
+}
+
+const fourRoots = ({ cells, turn }) =>
+  ORDER.filter((col) => four.drop(cells, col) >= 0).map((col) => {
+    const b = cells.slice();
+    const sq = four.drop(b, col);
+    b[sq] = turn;
+    return {
+      id: String(col),
+      fixed: four.winLine(b, sq) ? WIN : null,
+      bonus: 0,
+      score: (depth, alpha, check) => -fourSearch(b, other(turn), depth - 1, -WIN * 2, -alpha, 1, check),
+    };
+  });
+
 // ---------- Umumiy ----------
+
+const ROOTS = { chess: chessRoots, checkers: draughtsRoots, four: fourRoots };
 
 function think(kind, state, level) {
   const cfg = LEVELS[level];
-  let roots = kind === 'chess' ? chessRoots(state) : draughtsRoots(state);
+  let roots = ROOTS[kind](state);
   // Teng yurishlar orasidan har safar har xil tanlansin.
   roots = roots.map((r) => [Math.random(), r]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
   if (roots.length === 1 || Math.random() < cfg.random) return roots[0].id;
