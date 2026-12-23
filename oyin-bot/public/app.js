@@ -201,11 +201,21 @@ const XO_NAMES = { w: '❌ Xlar', b: '⭕ Olar' };
 const NO_NAMES = { w: '', b: '' }; // karta, domino va kemada rang yo'q
 const colorName = (c) => ({ four: FOUR_NAMES, gomoku: XO_NAMES, durak: NO_NAMES, domino: NO_NAMES, sea: NO_NAMES }[g.kind] || NAMES)[c];
 
+// Qo'lda chizilgandek X va O.
+const XO = {
+  wx: '<path pathLength="1" d="M7 6.5q8 7.5 16.5 17"/><path pathLength="1" d="M23.5 7Q15 14 6.5 23.5"/>',
+  bo: '<path pathLength="1" d="M17 5.5C9 4.5 5 10 5.5 16s5.5 9.5 11 8.5 8.5-6 8-11S20 6 14.5 6.5"/>',
+};
+
 function renderXo() {
   cells.forEach((el, sq) => {
     const piece = g.board[sq];
     el.className = ['xo', piece, g.last?.includes(sq) && 'last'].filter(Boolean).join(' ');
-    el.textContent = { wx: '✕', bo: '◯' }[piece] || '';
+    if (el.dataset.piece !== piece) {
+      const first = el.dataset.piece === undefined;
+      el.dataset.piece = piece;
+      el.innerHTML = piece ? `<svg viewBox="0 0 30 30"${first ? '' : ' class="ink"'} aria-hidden="true">${XO[piece]}</svg>` : '';
+    }
     el.dataset.sq = sq;
     el.ariaLabel = `${Math.floor(sq / 11) + 1}-qator ${(sq % 11) + 1}-ustun ${piece ? XO_NAMES[piece[0]] : "bo'sh"}`;
   });

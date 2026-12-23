@@ -398,9 +398,9 @@ class DominoGame extends CardGame {
   }
 
   extra(color, open) {
-    const { chain, stock, drew, passed, last, over } = this.s;
+    const { chain, start, stock, drew, passed, last, over } = this.s;
     const points = over && { w: domino.pips(this.s.hands.w), b: domino.pips(this.s.hands.b) };
-    return { ...this.hands(color, open), chain, stock: stock.length, drew, passed, lastTile: last, points };
+    return { ...this.hands(color, open), chain, start, stock: stock.length, drew, passed, lastTile: last, points };
   }
 }
 

@@ -1,5 +1,6 @@
 // Durak, domino va dengiz jangi ko'rinishi. Bu yerga faqat server ma'lumoti (karta kodlari, raqamlar) keladi.
-const SUIT = { s: '♠', h: '♥', d: '♦', c: '♣' };
+import { cardFace, suitIcon, tileFace, chainSvg, shipSvg } from './cards.js';
+
 const other = (c) => (c === 'w' ? 'b' : 'w');
 const make = (tag, cls = '', html = '') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
 const button = (cls, html, onclick, label) => {
@@ -14,45 +15,89 @@ const canPlay = (g, id) => g.moves.find((m) => m.id === id);
 
 // ---------- Durak ----------
 
-const cardFace = (c) => `<b>${c[0] === 'T' ? 10 : c[0]}</b><i>${SUIT[c[1]]}\uFE0E</i>`;
-const cardClass = (c) => `card ${c[1] === 'h' || c[1] === 'd' ? 'red' : 'black'}`;
-const cardName = (c) => `${c[0] === 'T' ? 10 : c[0]} ${SUIT[c[1]]}`;
+const cardName = (c) => `${c[0] === 'T' ? 10 : c[0]} ${{ s: '♠', h: '♥', d: '♦', c: '♣' }[c[1]]}`;
 const RANKS = '6789TJQKA';
+let seen = { game: null, hand: new Set(), table: new Set() }; // faqat yangi karta uchib tushadi
+
+// Kartalarni yelpig'ich qilib joylaydi. Barmoq sig'ishi uchun bir qatorda ko'pi bilan `most` ta.
+function spread(cards, width, size, most = 99) {
+  const count = Math.max(1, Math.ceil(cards.length / most));
+  const per = Math.ceil(cards.length / count);
+  const rows = Array.from({ length: count }, (_, r) => cards.slice(r * per, (r + 1) * per));
+  rows.forEach((row, r) => {
+    const mid = (row.length - 1) / 2;
+    const step = Math.min(size * 0.86, (width - size - 8) / Math.max(1, row.length - 1));
+    const bend = Math.min(4, 24 / row.length);
+    row.forEach((el, i) => {
+      el.style.setProperty('--x', `${((i - mid) * step).toFixed(1)}px`);
+      el.style.setProperty('--y', `${((i - mid) ** 2 * bend * 0.22 + r * size * 0.9).toFixed(1)}px`);
+      el.style.setProperty('--r', `${((i - mid) * bend).toFixed(1)}deg`);
+    });
+  });
+  return rows.length;
+}
 
 function durak(g, root, play) {
   const x = g.extra;
   const mine = g.moves.length > 0;
-  const rival = make('div', 'fan');
-  if (x.rival) rival.append(...x.rival.map((c) => make('span', cardClass(c), cardFace(c))));
-  else rival.append(...Array.from({ length: Math.min(x.counts[other(g.me)], 12) }, () => make('span', 'card back')), make('span', 'num', `${x.counts[other(g.me)]} ta`));
+  const foe = other(g.me);
+  if (seen.game !== g.id) seen = { game: g.id, hand: new Set(), table: new Set() };
+  const width = root.clientWidth - 40;
 
-  const deck = make('div', 'deck');
-  deck.append(x.deck ? make('span', cardClass(x.trumpCard), cardFace(x.trumpCard)) : make('span', `card none ${cardClass(x.trumpCard).split(' ')[1]}`, `<i>${SUIT[x.trump]}\uFE0E</i>`),
-    make('small', '', x.deck ? `Kozir<br>${x.deck} ta qoldi` : 'Kozir<br>koloda tugadi'));
+  const rival = make('div', 'fan top');
+  const backs = x.rival
+    ? x.rival.map((c) => make('span', 'card', cardFace(c)))
+    : Array.from({ length: Math.min(x.counts[foe], 14) }, () => make('span', 'card back'));
+  spread(backs, width * (x.rival ? 1 : 0.62), x.rival ? 50 : 38);
+  if (x.rival?.length) rival.classList.add('open');
+  if (!x.rival) rival.append(make('span', 'count', String(x.counts[foe])));
+  rival.prepend(...backs);
+
+  // Koloda: kozir ostida ko'ndalang yotadi.
+  const deck = make('div', 'stock');
+  if (x.deck) deck.append(make('span', 'card trump', cardFace(x.trumpCard)));
+  if (x.deck > 1) deck.append(make('span', 'card back pile'));
+  deck.append(make('small', '', x.deck ? `${suitIcon(x.trump)} ${x.deck} ta` : `${suitIcon(x.trump)} kozir`));
+  if (!x.deck) deck.classList.add('empty');
+
   // Raund tugagach, oxirgi stol keyingi yurishgacha ko'rinib turadi.
   const old = !x.table.length && x.prev;
   const table = make('div', `felt${old ? ' old' : ''}`);
   for (const p of old ? x.prev.table : x.table) {
     const pair = make('div', 'pair');
-    pair.append(make('span', cardClass(p.a), cardFace(p.a)));
-    if (p.b) pair.append(make('span', `${cardClass(p.b)} over`, cardFace(p.b)));
+    [p.a, p.b].forEach((c, k) => {
+      if (!c) return;
+      const by = (k === 0) === ((old ? other(x.prev.by) : x.attacker) === g.me) ? 'up' : 'down';
+      pair.append(make('span', `card${k ? ' over' : ''}${seen.table.has(c) ? '' : ` fly-${by}`}`, cardFace(c)));
+    });
     table.append(pair);
   }
-  if (old) table.append(make('em', '', x.prev.how === 'bito' ? 'Bito' : x.prev.by === g.me ? 'Siz oldingiz' : 'Raqib oldi'));
+  if (old) table.append(make('em', x.prev.how, x.prev.how === 'bito' ? '✔ Bito' : x.prev.by === g.me ? 'Siz oldingiz' : 'Raqib oldi'));
+  seen.table = new Set((old ? x.prev.table : x.table).flatMap((p) => [p.a, p.b]));
+
+  const out = make('div', 'heap');
+  if (x.out) out.append(...Array.from({ length: Math.min(3, Math.ceil(x.out / 8)) }, () => make('span', 'card back')));
 
   const hand = make('div', 'fan own');
   const order = (c) => (c[1] === x.trump ? 100 : 'shcd'.indexOf(c[1]) * 10) + RANKS.indexOf(c[0]);
-  for (const c of x.hand.slice().sort((a, b) => order(a) - order(b))) {
+  const cards = x.hand.slice().sort((a, b) => order(a) - order(b)).map((c) => {
     const move = canPlay(g, c);
-    hand.append(button(`${cardClass(c)}${mine ? (move ? ' can' : ' cant') : ''}`, cardFace(c), move && (() => play(move)), cardName(c)));
-  }
+    const el = button(`card${mine ? (move ? ' can' : ' cant') : ''}${seen.hand.has(c) ? '' : ' deal'}`, cardFace(c), move && (() => play(move)), cardName(c));
+    el.dataset.card = c;
+    return el;
+  });
+  hand.style.setProperty('--rows', spread(cards, width, 66, 9) - 1);
+  hand.append(...cards);
+  seen.hand = new Set(x.hand);
+
   const acts = make('div', 'acts');
   const pass = canPlay(g, 'bito');
   const take = canPlay(g, 'oldi');
-  if (pass) acts.append(button('act', x.taking ? '✅ Boʻldi, olsin' : '✅ Bito', () => play(pass)));
+  if (pass) acts.append(button('act', x.taking ? 'Boʻldi, olsin' : '✔ Bito', () => play(pass)));
   if (take) acts.append(button('act take', '✋ Olaman', () => play(take)));
+  if (!pass && !take && g.status === 'active') acts.append(make('span', 'say', durakHint(g) || 'Raqib oʻylayapti...'));
   const mid = make('div', 'mid-row');
-  mid.append(deck, table);
+  mid.append(deck, table, out);
   root.replaceChildren(rival, mid, acts, hand);
 }
 
@@ -67,9 +112,6 @@ function durakHint(g) {
 
 // ---------- Domino ----------
 
-const DOTS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
-const half = (n) => `<svg viewBox="0 0 30 30" aria-hidden="true">${DOTS[n].map((d) => `<circle cx="${6.5 + (d % 3) * 8.5}" cy="${6.5 + Math.floor(d / 3) * 8.5}" r="2.9"/>`).join('')}</svg>`;
-const tileFace = (t) => half(t[0]) + half(t[1]);
 let chosen = null; // ikkala uchiga ham tushadigan tosh
 
 function domino(g, root, play) {
@@ -81,10 +123,7 @@ function domino(g, root, play) {
   else rival.append(...Array.from({ length: Math.min(x.counts[other(g.me)], 14) }, () => make('span', 'tile back')), make('span', 'num', `${x.counts[other(g.me)]} ta`));
 
   const chain = make('div', 'chain');
-  x.chain.forEach((t, i) => {
-    const fresh = x.lastTile && i === (x.lastTile[2] === 'L' ? 0 : x.chain.length - 1);
-    chain.append(make('span', `tile flat${fresh ? ' new' : ''}`, tileFace(t)));
-  });
+  if (x.chain.length) chain.innerHTML = chainSvg(x.chain, x.start, x.lastTile[2] === 'L' ? 0 : x.chain.length - 1);
   if (!x.chain.length) chain.append(make('em', '', 'Eng katta juft tosh boshlaydi'));
 
   const acts = make('div', 'acts');
@@ -146,12 +185,32 @@ function randomFleet() {
   }
 }
 
-function grid(cls, cellClass, onTap) {
+// Yonma-yon cho'kkan kataklardan raqib kemasini tiklaydi.
+function wrecks(marks) {
+  const res = [];
+  marks.forEach((m, i) => {
+    if (m !== 'X' || (i % 10 && marks[i - 1] === 'X') || marks[i - 10] === 'X') return;
+    const step = marks[i + 10] === 'X' ? 10 : 1;
+    const cells = [i];
+    while (marks[cells.at(-1) + step] === 'X' && (step === 10 || (cells.at(-1) + 1) % 10)) cells.push(cells.at(-1) + step);
+    res.push(cells);
+  });
+  return res;
+}
+const toBoats = (ships, marks) => ships.map((cells) => ({ cells, dir: cells[1] === cells[0] + 10 ? 'v' : 'h', sunk: cells.every((c) => marks[c] === 'X') }));
+
+function grid(cls, cellClass, onTap, boats = []) {
   const box = make('div', `sea-grid ${cls}`);
   for (let i = 0; i < 100; i++) {
     const c = button(cellClass(i), '', onTap(i), `${'ABCDEFGHIJ'[i % 10]}${Math.floor(i / 10) + 1}`);
     c.dataset.at = i;
     box.append(c);
+  }
+  for (const { cells, dir, sunk, sel } of boats) {
+    const el = make('span', `at${sel ? ' picked' : ''}`, shipSvg(cells.length, dir === 'v', sunk));
+    const [w, h] = dir === 'v' ? [1, cells.length] : [cells.length, 1];
+    el.style.cssText = `left:${(cells[0] % 10) * 10}%;top:${Math.floor(cells[0] / 10) * 10}%;width:${w * 10}%;height:${h * 10}%`;
+    box.append(el);
   }
   return box;
 }
@@ -181,7 +240,8 @@ function seaPlace(g, root, play) {
     }
     redraw();
   };
-  const sea = grid('big', (i) => (owner.has(i) ? `ship${owner.get(i) === picked && !done ? ' sel' : ''}` : ''), (i) => (done ? null : () => tap(i)));
+  const boats = layout.map((s, i) => ({ cells: cellsOf(s, FLEET[i]), dir: s.dir, sel: i === picked && !done }));
+  const sea = grid('big', (i) => (owner.has(i) ? `ship${owner.get(i) === picked && !done ? ' sel' : ''}` : ''), (i) => (done ? null : () => tap(i)), boats);
   const acts = make('div', 'acts');
   if (!done) {
     acts.append(
@@ -218,9 +278,9 @@ function sea(g, root, play) {
     grid(`big${g.moves.length ? ' aim' : ''}`, cls('rival'), (i) => {
       const move = canPlay(g, String(i));
       return move && (() => play(move));
-    }),
+    }, toBoats(x.rival.ships || wrecks(x.rival.marks), x.rival.marks)),
     make('p', 'num', `Sizning dengizingiz. Qoldi: ${fleetText(x.mine.left)}`),
-    grid('small', cls('mine'), () => null)
+    grid('small', cls('mine'), () => null, toBoats(x.mine.ships, x.mine.marks))
   );
 }
 

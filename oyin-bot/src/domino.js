@@ -7,7 +7,7 @@ const other = (c) => (c === 'w' ? 'b' : 'w');
 const pips = (hand) => hand.reduce((n, t) => n + Number(t[0]) + Number(t[1]), 0);
 
 function start(tiles) {
-  const s = { hands: { w: tiles.slice(0, HAND), b: tiles.slice(HAND, HAND * 2) }, stock: tiles.slice(HAND * 2), chain: [], drew: null, passed: null, over: null };
+  const s = { hands: { w: tiles.slice(0, HAND), b: tiles.slice(HAND, HAND * 2) }, stock: tiles.slice(HAND * 2), chain: [], start: 0, drew: null, passed: null, over: null };
   // Eng katta juft tosh boshlaydi, juft bo'lmasa - eng katta tosh.
   const weight = (t) => (t[0] === t[1] ? 100 : 0) + Number(t[0]) * 10 + Number(t[1]);
   const top = (c) => s.hands[c].slice().sort((x, y) => weight(y) - weight(x))[0];
@@ -34,6 +34,7 @@ function apply(s, id) {
   const me = s.turn;
   s.hands[me] = s.hands[me].filter((t) => t !== tile);
   const flip = tile[1] + tile[0];
+  if (id[2] === 'L') s.start++; // birinchi toshning zanjirdagi o'rni
   if (id[2] === 'L') s.chain = [tile[1] === left(s) ? tile : flip, ...s.chain];
   else s.chain = [...s.chain, !s.chain.length || tile[0] === right(s) ? tile : flip];
   s.last = id;
