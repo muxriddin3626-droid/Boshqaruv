@@ -64,7 +64,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     bot.telegram.sendMessage(id, text, html(extra)).catch((e) => console.error(`Xabar ketmadi (${id}):`, e.message));
 
   const boardButton = (g) =>
-    Markup.inlineKeyboard([Markup.button.webApp('♟ Doskani ochish', `${publicUrl}/app/?game=${g.id}`)]);
+    Markup.inlineKeyboard([Markup.button.webApp(`${GAME[g.kind]}: doskani ochish`, `${publicUrl}/app/?game=${g.id}`)]);
 
   const contact = (u) =>
     u.username ? `<a href="https://t.me/${u.username}">${esc(u.name)}</a>` : `<a href="tg://user?id=${u.id}">${esc(u.name)}</a>`;
@@ -267,8 +267,24 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
 
   async function sayPlaying(ctx) {
     const g = games.activeOf(ctx.from.id);
-    if (g) await ctx.reply("Sizda tugallanmagan o'yin bor:", boardButton(g));
+    if (!g) return;
+    const cost = g.moves.length >= 2 ? (g.robot ? ' Tugatsangiz, magʻlubiyat boʻladi.' : ' Tugatsangiz, magʻlubiyat boʻladi va reyting kamayadi.') : '';
+    await ctx.reply(
+      `Sizda tugallanmagan oʻyin bor: ${GAME[g.kind]}.\nBoshqa oʻyin boshlash uchun avval uni tugating.${cost}`,
+      Markup.inlineKeyboard([
+        [Markup.button.webApp('▶️ Davom ettirish', `${publicUrl}/app/?game=${g.id}`)],
+        [btn('🏳 Tugatish', `quit:${g.id}`)],
+      ])
+    );
   }
+
+  bot.action(/^quit:(\w+)$/, async (ctx) => {
+    await dropButtons(ctx);
+    const g = games.activeOf(ctx.from.id);
+    // Eski tugma yangi o'yinni tugatib qo'ymasin.
+    if (g?.id !== ctx.match[1]) return ctx.reply('Bu oʻyin allaqachon tugagan. Yangisini tanlang 👇', menu);
+    await games.resign(g, games.colorOf(g, ctx.from.id));
+  });
 
   bot.start(async (ctx) => {
     await db.setUser(ctx.from.id, { step: null });

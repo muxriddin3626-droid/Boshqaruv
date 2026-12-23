@@ -232,6 +232,24 @@ test("to'rtta qator: onlayn o'yin va reyting", async () => {
   assert.match(lastText(51), /Toʻrtta qator<\/b>\n1\. U&lt;5[12]&gt; - 1216/);
 });
 
+test("tugallanmagan o'yin boshqasini to'smaydi: tugatib, yangisini boshlash", async () => {
+  await press(57, 'bot:chess:easy');
+  const first = await until(() => last(57)?.reply_markup?.inline_keyboard && last(57), 'shaxmat');
+  assert.match(button(first, /doskani ochish/).text, /Shaxmat/);
+  await msg(57, '🎲 Nardi');
+  assert.match(lastText(57), /tugallanmagan oʻyin bor: ♟ Shaxmat/);
+  const quit = button(last(57), /Tugatish/).callback_data;
+  await press(57, quit);
+  await saw(57, /bekor qilindi/);
+  await press(57, 'bot:nardi:easy');
+  await until(() => /Nardi/.test(lastText(57)), 'nardi');
+  assert.match(button(last(57), /doskani ochish/).text, /Nardi/);
+  await press(57, quit);
+  assert.match(lastText(57), /allaqachon tugagan/);
+  await msg(57, '♟ Shaxmat');
+  assert.match(lastText(57), /oʻyin bor: 🎲 Nardi/);
+});
+
 test('nardi: zarlar restartdan keyin saqlanadi, oʻyin oxirigacha boradi', async () => {
   let g = await startGame(55, 56, '🎲 Nardi');
   const drive = async (limit) => {
