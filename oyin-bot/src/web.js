@@ -5,6 +5,7 @@ const http = require('http');
 const path = require('path');
 const { WebSocketServer } = require('ws');
 const games = require('./games');
+const local = require('./local');
 
 const DIR = path.join(__dirname, '..', 'public');
 const FILES = {
@@ -47,7 +48,7 @@ function createServer({ token, webhook }) {
     return res.end(url === '/' ? 'ok' : 'not found');
   });
 
-  const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 8192 });
+  const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 32768 });
   const send = (ws, data) => ws.readyState === 1 && ws.send(JSON.stringify(data));
 
   games.events.on('update', (g) => {
@@ -67,6 +68,15 @@ function createServer({ token, webhook }) {
     return send(ws, { t: 'state', g: games.view(g, color) });
   }
 
+  // Bitta telefondagi o'yin: ochish, yurishni qaytarish va yangidan boshlash ham shu xabar orqali.
+  function openLocal(ws, msg) {
+    ws.verified ||= Boolean(verifyInitData(msg.initData, token));
+    if (!ws.verified) return send(ws, { t: 'error', text: 'Doskani bot ichidagi tugma orqali qayta oching.' });
+    ws.local = local.open(msg.kind, msg.moves);
+    if (!ws.local) return send(ws, { t: 'error', text: "O'yin turi noto'g'ri." });
+    return send(ws, { t: 'state', g: local.view(ws.local) });
+  }
+
   wss.on('connection', (ws) => {
     ws.alive = true;
     ws.on('pong', () => (ws.alive = true));
@@ -80,7 +90,11 @@ function createServer({ token, webhook }) {
       }
       if (!msg || typeof msg !== 'object') return;
       if (!ws.game) {
-        if (msg.t === 'join') join(ws, msg);
+        if (msg.t === 'local') openLocal(ws, msg);
+        else if (ws.local && msg.t === 'move') {
+          local.move(ws.local, msg.id);
+          send(ws, { t: 'state', g: local.view(ws.local) });
+        } else if (msg.t === 'join') join(ws, msg);
         return;
       }
       const { game: g, color } = ws;

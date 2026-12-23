@@ -8,6 +8,7 @@ const MENU = {
   CHESS: '♟ Shaxmat',
   CHECKERS: '⚫ Shashka',
   FRIEND: "👫 Do'st bilan",
+  LOCAL: '📱 Bitta telefonda',
   DATING: '💬 Tanishish',
   PROFILE: '👤 Profil',
   TOP: '🏆 Reyting',
@@ -26,8 +27,9 @@ const html = (extra = {}) => ({ parse_mode: 'HTML', ...extra });
 
 const menu = Markup.keyboard([
   [MENU.CHESS, MENU.CHECKERS],
-  [MENU.FRIEND, MENU.DATING],
-  [MENU.PROFILE, MENU.TOP],
+  [MENU.FRIEND, MENU.LOCAL],
+  [MENU.DATING, MENU.PROFILE],
+  [MENU.TOP],
 ]).resize();
 
 function createBot({ token, publicUrl, adminIds, apiRoot }) {
@@ -133,6 +135,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       [
         '♟ Shaxmat / ⚫ Shashka - reytingi yaqin onlayn raqib topadi.',
         "👫 Do'st bilan - do'stingizga yuboriladigan taklif havolasi.",
+        '📱 Bitta telefonda - yoningizdagi odam bilan bitta telefonda navbatma-navbat.',
         '💬 Tanishish - 18+ anketalar. Ikkalangiz ham ❤️ bossangiz, kontaktlar ochiladi.',
         '👤 Profil - statistika va anketa.',
         '',
@@ -176,6 +179,14 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       Markup.inlineKeyboard([btn(GAME.chess, 'inv:chess'), btn(GAME.checkers, 'inv:checkers')])
     )
   );
+
+  onMenu(MENU.LOCAL, (ctx) => {
+    const open = (kind) => Markup.button.webApp(GAME[kind], `${publicUrl}/app/?local=${kind}`);
+    return ctx.reply(
+      "Ikki kishi bitta telefonda navbatma-navbat o'ynaydi (vaqt va reytingsiz). O'yinni tanlang:",
+      Markup.inlineKeyboard([open('chess'), open('checkers')])
+    );
+  });
 
   bot.action(/^inv:(chess|checkers)$/, async (ctx) => {
     const kind = ctx.match[1];

@@ -183,6 +183,35 @@ test("do'st havolasi va shashkada durang", async () => {
   await saw(11, /Durang/);
 });
 
+test("bitta telefonda ikki kishi: yurish, qaytarish va mat", async () => {
+  await msg(31, '📱 Bitta telefonda');
+  assert.match(button(last(31), /Shashka/).web_app.url, /\?local=checkers$/);
+
+  const open = async (data, kind, moves) => {
+    const ws = new WebSocket(`ws://localhost:${port}/ws`);
+    const c = { all: [], send: (m) => ws.send(JSON.stringify(m)) };
+    ws.on('message', (raw) => c.all.push(JSON.parse(raw)));
+    await new Promise((r) => ws.on('open', r));
+    c.ask = async (m) => {
+      const n = c.all.length;
+      c.send(m);
+      return (await until(() => c.all[n], 'javob')).g;
+    };
+    c.first = await c.ask({ t: 'local', initData: data, kind, moves });
+    return c;
+  };
+  assert.equal((await open('soxta', 'chess', [])).all[0].t, 'error');
+  assert.equal((await open(initData(31), 'constructor', [])).all[0].t, 'error');
+
+  const c = await open(initData(31), 'chess', ['53-45', '12-28', '54-38']);
+  assert.equal(c.first.turn, 'b');
+  assert.equal((await c.ask({ t: 'move', id: '0-1' })).history.length, 3);
+  const mate = await c.ask({ t: 'move', id: '3-39' });
+  assert.deepEqual([mate.winner, mate.reason, mate.moves.length], ['b', 'mat', 0]);
+  const undone = await c.ask({ t: 'local', kind: 'chess', moves: mate.history.slice(0, -1) });
+  assert.deepEqual([undone.status, undone.turn], ['active', 'b']);
+});
+
 async function form(id, age, gender, want) {
   await msg(id, '💬 Tanishish');
   await msg(id, String(age));

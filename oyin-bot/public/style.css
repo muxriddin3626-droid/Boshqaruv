@@ -36,10 +36,10 @@ main { max-width: min(520px, calc(100vh - 190px)); min-width: min(100%, 300px); 
 .crown { fill: #e0aa1f; }
 
 #status { min-height: 1.4em; margin: 4px 0 8px; text-align: center; font-weight: 600; }
-#actions, #phrases { display: flex; flex-wrap: wrap; gap: 8px; }
-#actions button { flex: 1; }
+.actions, #phrases { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions button { flex: 1; }
 button { font: inherit; color: inherit; cursor: pointer; }
-#actions button, #phrases button, #chat button { min-height: 44px; padding: 8px 12px; border: 0; border-radius: 10px; background: var(--panel); }
+.actions button, #phrases button, #chat button { min-height: 44px; padding: 8px 12px; border: 0; border-radius: 10px; background: var(--panel); }
 #phrases button { font-size: 14px; }
 button:disabled { opacity: .45; cursor: default; }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

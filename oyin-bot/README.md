@@ -9,6 +9,8 @@ bir-biri bilan tanishadi.
 - **♟ Shaxmat / ⚫ Shashka** - navbatdagi reytingi eng yaqin odam bilan juftlaydi
   (15 daqiqa kutadi). Shashka - rus shashkasi qoidasi bo'yicha.
 - **👫 Do'st bilan** - 24 soat amal qiladigan bir martalik taklif havolasi.
+- **📱 Bitta telefonda** - yonma-yon turgan ikki kishi navbatma-navbat o'ynaydi: doska
+  yurayotgan tomonga aylanadi, yurishni qaytarish mumkin, vaqt va reyting yo'q.
 - **Doska** - har kimga 10 daqiqa, chat, durang taklifi, taslim, revansh, reyting (Elo).
   Raqib 5 daqiqada kirmasa yoki 2 yurish ham bo'lmasa, o'yin hisobga olinmaydi.
 - **💬 Tanishish** - anketa (yosh, jins, shahar, rasm). Kontakt faqat ikkala tomon

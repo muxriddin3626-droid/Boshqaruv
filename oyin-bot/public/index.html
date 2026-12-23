@@ -13,9 +13,14 @@
   <div id="board" role="grid" aria-label="Doska"></div>
   <div class="player" id="mine"><span class="name"></span><span class="rating"></span><span class="clock"></span></div>
   <p id="status" role="status">Ulanmoqda...</p>
-  <div id="actions">
+  <div id="actions" class="actions">
     <button id="draw" type="button">🤝 Durang</button>
     <button id="resign" type="button">🏳 Taslim</button>
+  </div>
+  <div id="localActions" class="actions" hidden>
+    <button id="undo" type="button">↩️ Qaytarish</button>
+    <button id="flip" type="button"></button>
+    <button id="again" type="button">🆕 Yangi</button>
   </div>
   <div id="log" aria-live="polite"></div>
   <div id="phrases"></div>

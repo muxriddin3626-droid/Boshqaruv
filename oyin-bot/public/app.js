@@ -10,7 +10,27 @@ const REASONS = {
   mat: 'mat', pat: 'pat', takror: 'takroriy holat', durang: 'durang holati', yutuq: 'yurish qolmadi',
   vaqt: 'vaqt tugadi', taslim: 'taslim', kelishuv: 'kelishuv', kelmadi: 'raqib kirmadi',
 };
-const gameId = new URLSearchParams(location.search).get('game');
+const query = new URLSearchParams(location.search);
+const gameId = query.get('game');
+
+// Bitta telefonda o'ynash: yurishlar shu telefonda saqlanadi, yopib ochilsa davom etadi.
+const localKind = query.get('local');
+const STORE = `oyin-${localKind}`;
+let history = [];
+let autoFlip = true;
+try {
+  history = JSON.parse(localStorage.getItem(STORE)) || [];
+  autoFlip = localStorage.getItem('oyin-flip') !== '0';
+} catch {
+  // saqlash taqiqlangan bo'lsa, o'yin faqat ochiq turganda ishlaydi
+}
+const store = (key, value) => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // yuqoridagi kabi
+  }
+};
 
 let ws;
 let g = null;
@@ -20,9 +40,11 @@ let fatal = false;
 
 const send = (data) => ws?.readyState === 1 && ws.send(JSON.stringify(data));
 
+const openLocal = () => send({ t: 'local', initData: tg?.initData || '', kind: localKind, moves: history });
+
 function connect() {
   ws = new WebSocket(`${location.origin.replace('http', 'ws')}/ws`);
-  ws.onopen = () => send({ t: 'join', initData: tg?.initData || '', game: gameId });
+  ws.onopen = () => (localKind ? openLocal() : send({ t: 'join', initData: tg?.initData || '', game: gameId }));
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
     if (msg.t === 'error') {
@@ -38,17 +60,23 @@ function connect() {
     }
     g = msg.g;
     gotAt = Date.now();
+    if (g.local) {
+      history = g.history;
+      store(STORE, JSON.stringify(history));
+    }
     if (!myTurn && g.moves.length) tg?.HapticFeedback?.impactOccurred('medium');
     render();
   };
   ws.onclose = () => {
-    if (fatal || ended()) return;
+    if (fatal || (ended() && !g.local)) return;
     $('#status').textContent = 'Aloqa uzildi, qayta ulanmoqda...';
     setTimeout(connect, 1500);
   };
 }
 
 const ended = () => g && (g.status === 'done' || g.status === 'cancelled');
+// Doskaning pastida turgan tomon.
+const side = () => (g?.local ? (autoFlip ? g.turn : 'w') : g?.me);
 const matching = (p) => g.moves.filter((m) => p.every((sq, i) => m.path[i] === sq));
 
 function tap(sq) {
@@ -103,10 +131,30 @@ $('#promo').addEventListener('close', () => {
 const cells = Array.from({ length: 64 }, (_, i) => {
   const b = document.createElement('button');
   b.type = 'button';
-  b.onclick = () => tap(g?.me === 'b' ? 63 - i : i);
+  b.onclick = () => tap(side() === 'b' ? 63 - i : i);
   $('#board').append(b);
   return b;
 });
+
+const COLORS = { w: '⚪ Oqlar', b: '⚫ Qoralar' };
+
+function localStatus() {
+  if (g.status === 'done') return `${g.winner ? `🏆 ${COLORS[g.winner]} yutdi!` : '🤝 Durang'} - ${REASONS[g.reason]}`;
+  if (path.length > 1) return 'Urishni davom ettiring';
+  return `${g.check >= 0 ? 'Shoh! ' : ''}${COLORS[g.turn]} yuradi`;
+}
+
+function renderLocal() {
+  for (const [id, c] of [['#mine', side()], ['#rival', side() === 'w' ? 'b' : 'w']]) {
+    $(`${id} .name`).textContent = COLORS[c];
+    $(`${id} .clock`).hidden = true;
+  }
+  $('#status').textContent = localStatus();
+  $('#actions').hidden = true;
+  $('#localActions').hidden = false;
+  $('#undo').disabled = $('#again').disabled = !history.length;
+  $('#flip').textContent = autoFlip ? '🔄 Aylanadi' : '⏸ Aylanmaydi';
+}
 
 function statusText() {
   if (g.status === 'waiting') return 'Raqib doskani ochishi kutilmoqda...';
@@ -128,7 +176,7 @@ function render() {
   // Shashkada urish majburiy - yura oladigan toshlar doim ko'rsatiladi.
   const movable = new Set(g.kind === 'checkers' && !path.length ? g.moves.map((m) => m.path[0]) : []);
   cells.forEach((el, i) => {
-    const sq = g.me === 'b' ? 63 - i : i;
+    const sq = side() === 'b' ? 63 - i : i;
     const piece = g.board[sq];
     const cls = ['sq'];
     if (((sq >> 3) + (sq & 7)) % 2) cls.push('dk');
@@ -145,6 +193,8 @@ function render() {
       el.innerHTML = piece ? svg(piece) : '';
     }
   });
+
+  if (g.local) return renderLocal();
 
   const rival = g.me === 'w' ? 'b' : 'w';
   for (const [id, c] of [['#mine', g.me], ['#rival', rival]]) {
@@ -181,7 +231,7 @@ function render() {
 }
 
 function tick() {
-  if (!g) return;
+  if (!g || g.local) return;
   for (const [id, c] of [['#mine', g.me], ['#rival', g.me === 'w' ? 'b' : 'w']]) {
     const on = g.status === 'active' && g.turn === c;
     const ms = Math.max(0, g.clock[c] - (on ? Date.now() - gotAt : 0));
@@ -194,12 +244,32 @@ function tick() {
 setInterval(tick, 250);
 
 $('#draw').onclick = () => send({ t: 'draw' });
-$('#resign').onclick = () => {
-  const text = g?.status === 'waiting' ? "O'yindan chiqasizmi?" : 'Taslim bo‘lasizmi?';
-  const done = (ok) => ok && send({ t: 'resign' });
+
+$('#undo').onclick = () => {
+  history = history.slice(0, -1);
+  openLocal();
+};
+$('#flip').onclick = () => {
+  autoFlip = !autoFlip;
+  store('oyin-flip', autoFlip ? '1' : '0');
+  if (g) render();
+};
+$('#again').onclick = () => {
+  const restart = () => {
+    history = [];
+    openLocal();
+  };
+  if (ended()) restart();
+  else ask("O'yinni boshidan boshlaysizmi?", restart);
+};
+
+function ask(text, yes) {
+  const done = (ok) => ok && yes();
   if (tg?.initData && tg.isVersionAtLeast?.('6.2')) tg.showConfirm(text, done);
   else done(confirm(text));
-};
+}
+$('#resign').onclick = () =>
+  ask(g?.status === 'waiting' ? "O'yindan chiqasizmi?" : 'Taslim bo‘lasizmi?', () => send({ t: 'resign' }));
 $('#chat').onsubmit = (e) => {
   e.preventDefault();
   if (!$('#text').value.trim()) return;
