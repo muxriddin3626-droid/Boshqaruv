@@ -15,9 +15,12 @@ const byUser = new Map();
 
 const emit = (name, ...args) => events.emit(name, ...args);
 
+const isRobot = (id) => id < 0;
+
 function register(g) {
   games.set(g.id, g);
-  for (const id of Object.values(g.players)) byUser.set(id, g);
+  // Robot bir vaqtda ko'p o'yinda qatnashadi.
+  for (const id of Object.values(g.players)) if (!isRobot(id)) byUser.set(id, g);
 }
 
 function save(g) {
@@ -47,7 +50,8 @@ function build(row, users) {
     clock: { w: row.white_ms, b: row.black_ms },
     turnAt: Date.now(),
     createdAt: row.created_at,
-    joined: new Set(),
+    robot: isRobot(row.white) || isRobot(row.black),
+    joined: new Set(['w', 'b'].filter((c) => isRobot(c === 'w' ? row.white : row.black))),
     chat: [],
     drawFrom: null,
     winner: null,
@@ -60,7 +64,7 @@ function build(row, users) {
   return g;
 }
 
-async function create(kind, a, b) {
+async function create(kind, a, b, { auto = false } = {}) {
   const [white, black] = crypto.randomInt(2) ? [a, b] : [b, a];
   const row = {
     id: crypto.randomBytes(8).toString('hex'),
@@ -73,6 +77,7 @@ async function create(kind, a, b) {
     row.id, kind, white, black, row.status, CLOCK_MS, CLOCK_MS, row.created_at
   );
   const g = build(row, users);
+  g.auto = auto; // odam topilmagani uchun robot qo'shildi
   register(g);
   emit('start', g);
   return g;
@@ -84,6 +89,7 @@ async function restore() {
     register(g);
     const over = g.engine.over();
     if (over) await finish(g, over.winner, over.reason);
+    else emit('update', g); // navbat robotda bo'lsa davom etsin
   }
 }
 
@@ -136,7 +142,7 @@ async function finish(g, winner, reason) {
   setTimeout(() => games.delete(g.id), KEEP_MS).unref();
   emit('update', g);
   await save(g);
-  if (counts) {
+  if (counts && !g.robot) {
     await applyRatings(g).catch((e) => console.error('Reyting yangilanmadi:', e.message));
     emit('update', g);
   }
@@ -176,7 +182,7 @@ function resign(g, color) {
 }
 
 function offerDraw(g, color) {
-  if (g.status !== 'active') return;
+  if (g.status !== 'active' || g.robot) return;
   if (g.drawFrom === rules.other(color)) {
     finish(g, null, 'kelishuv');
     return;
@@ -198,7 +204,7 @@ function say(g, color, text) {
 
 function view(g, color) {
   const mine = g.status === 'active' && g.engine.turn === color;
-  const person = (c) => ({ name: g.users[c].name, rating: g.users[c][g.kind], here: g.joined.has(c) });
+  const person = (c) => ({ name: g.users[c].name, rating: isRobot(g.players[c]) ? '' : g.users[c][g.kind], here: g.joined.has(c) });
   return {
     id: g.id, kind: g.kind, status: g.status, me: color,
     turn: g.engine.turn, board: g.engine.board(), last: g.engine.last, check: g.engine.check(),
@@ -206,7 +212,7 @@ function view(g, color) {
     clock: clocks(g),
     players: { w: person('w'), b: person('b') },
     drawFrom: g.drawFrom, winner: g.winner, reason: g.reason, delta: g.delta || null,
-    chat: g.chat, freeChat: g.freeChat, phrases: PHRASES,
+    robot: g.robot, chat: g.chat, freeChat: g.freeChat, phrases: PHRASES,
   };
 }
 
@@ -219,7 +225,7 @@ function sweep() {
 }
 
 module.exports = {
-  events, create, restore, join, move, resign, offerDraw, say, view, sweep, colorOf, finish,
+  events, create, restore, join, move, resign, offerDraw, say, view, sweep, colorOf, finish, isRobot,
   get: (id) => games.get(id),
   activeOf: (userId) => byUser.get(userId) || null,
 };

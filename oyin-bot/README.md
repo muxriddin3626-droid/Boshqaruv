@@ -7,7 +7,9 @@ bir-biri bilan tanishadi.
 ## Imkoniyatlar
 
 - **♟ Shaxmat / ⚫ Shashka** - navbatdagi reytingi eng yaqin odam bilan juftlaydi
-  (15 daqiqa kutadi). Shashka - rus shashkasi qoidasi bo'yicha.
+  Yarim daqiqada odam topilmasa, robot qo'shiladi (yoki darhol robot tanlanadi:
+  oson, o'rta, kuchli). Robotlarning ismi bor (Malika, Jasur...), yonida doim 🤖
+  belgisi turadi, tanishuvda qatnashmaydi va reytingga ta'sir qilmaydi. Shashka - rus shashkasi qoidasi bo'yicha.
 - **👫 Do'st bilan** - 24 soat amal qiladigan bir martalik taklif havolasi.
 - **📱 Bitta telefonda** - yonma-yon turgan ikki kishi navbatma-navbat o'ynaydi: doska
   yurayotgan tomonga aylanadi, yurishni qaytarish mumkin, vaqt va reyting yo'q.

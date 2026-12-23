@@ -18,6 +18,7 @@ const REASONS = {
   yutuq: 'raqibda yurish qolmadi', vaqt: 'vaqt tugadi', taslim: 'taslim boʻlish',
   kelishuv: 'kelishuv', kelmadi: 'raqib vaqtida kirmadi',
 };
+const LEVELS = { easy: '🤖 Oson', medium: '🤖 Oʻrta', hard: '🤖 Kuchli' };
 const GENDERS = { m: 'Yigit', f: 'Qiz' };
 const WANTS = { m: 'Yigitlar', f: 'Qizlar', any: 'Farqi yoʻq' };
 
@@ -37,7 +38,8 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   const isAdmin = (id) => adminIds.includes(id);
 
   // Foydalanuvchi botni bloklagan bo'lishi mumkin - bitta xabar butun jarayonni to'xtatmasin.
-  const send = (id, text, extra) =>
+  const send = async (id, text, extra) =>
+    !games.isRobot(id) &&
     bot.telegram.sendMessage(id, text, html(extra)).catch((e) => console.error(`Xabar ketmadi (${id}):`, e.message));
 
   const boardButton = (g) =>
@@ -51,10 +53,11 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   games.events.on('start', (g) => {
     for (const c of ['w', 'b']) {
       const rival = g.users[c === 'w' ? 'b' : 'w'];
+      const head = !g.robot ? '✅ Raqib topildi!' : g.auto ? 'Hozircha jonli raqib topilmadi, shu bilan oʻynab turing!' : '✅ Raqib tayyor!';
       send(
         g.players[c],
-        `✅ Raqib topildi!\n\n${GAME[g.kind]}\nRaqib: <b>${esc(rival.name)}</b> (reyting ${rival[g.kind]})\n` +
-          `Siz: ${c === 'w' ? '⚪ oqlar' : '⚫ qoralar'}\n\nHar biringizga 10 daqiqa. Vaqt ikkalangiz ham doskani ochganda boshlanadi (5 daqiqa ichida oching).`,
+        `${head}\n\n${GAME[g.kind]}\nRaqib: <b>${esc(rival.name)}</b>${g.robot ? ' (kompyuter raqib, reytingga taʼsir qilmaydi)' : ` (reyting ${rival[g.kind]})`}\n` +
+          `Siz: ${c === 'w' ? '⚪ oqlar' : '⚫ qoralar'}\n\nHar biringizga 10 daqiqa. Vaqt ${g.robot ? 'siz' : 'ikkalangiz ham'} doskani ochganda boshlanadi (5 daqiqa ichida oching).`,
         boardButton(g)
       );
     }
@@ -72,11 +75,19 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   games.events.on('end', (g) => {
     for (const c of ['w', 'b']) {
       if (g.status === 'cancelled') {
-        send(g.players[c], `Oʻyin bekor qilindi (${REASONS[g.reason]}). Reyting oʻzgarmadi.`, menu);
+        send(g.players[c], `Oʻyin bekor qilindi (${g.robot && g.reason === 'kelmadi' ? 'doska ochilmadi' : REASONS[g.reason]}). Reyting oʻzgarmadi.`, menu);
         continue;
       }
       const rival = g.users[c === 'w' ? 'b' : 'w'];
       const head = !g.winner ? '🤝 Durang' : g.winner === c ? '🏆 Siz yutdingiz!' : '😔 Siz yutqazdingiz';
+      if (g.robot) {
+        send(
+          g.players[c],
+          `${head} (${REASONS[g.reason]})\n${GAME[g.kind]}, raqib: <b>${esc(rival.name)}</b>`,
+          Markup.inlineKeyboard([btn('🔁 Yana oʻynash', `rm:${g.id}`), btn('🔎 Odam qidirish', `find:${g.kind}`)])
+        );
+        continue;
+      }
       const d = g.delta?.[c] ?? 0;
       send(
         g.players[c],
@@ -133,7 +144,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   bot.help((ctx) =>
     ctx.reply(
       [
-        '♟ Shaxmat / ⚫ Shashka - reytingi yaqin onlayn raqib topadi.',
+        '♟ Shaxmat / ⚫ Shashka - reytingi yaqin onlayn raqib topadi. Yarim daqiqada odam chiqmasa, kompyuter raqib 🤖 qoʻshiladi.',
         "👫 Do'st bilan - do'stingizga yuboriladigan taklif havolasi.",
         '📱 Bitta telefonda - yoningizdagi odam bilan bitta telefonda navbatma-navbat.',
         '💬 Tanishish - 18+ anketalar. Ikkalangiz ham ❤️ bossangiz, kontaktlar ochiladi.',
@@ -159,14 +170,24 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (result === 'playing') return sayPlaying(ctx);
     if (result === 'waiting') {
       await ctx.reply(
-        `🔎 ${GAME[kind]}: raqib qidirilmoqda...\nTopilishi bilan xabar beraman (15 daqiqagacha).`,
-        Markup.inlineKeyboard([btn('✖️ Bekor qilish', 'stop')])
+        `🔎 ${GAME[kind]}: raqib qidirilmoqda...\nYarim daqiqada odam topilmasa, kompyuter raqib 🤖 qoʻshaman. Kutmasdan u bilan boshlash ham mumkin:`,
+        Markup.inlineKeyboard([
+          Object.entries(LEVELS).map(([level, text]) => btn(text, `bot:${kind}:${level}`)),
+          [btn('✖️ Bekor qilish', 'stop')],
+        ])
       );
     }
   }
 
   onMenu(MENU.CHESS, (ctx) => search(ctx, 'chess'));
   onMenu(MENU.CHECKERS, (ctx) => search(ctx, 'checkers'));
+
+  bot.action(/^find:(chess|checkers)$/, (ctx) => search(ctx, ctx.match[1]));
+
+  bot.action(/^bot:(chess|checkers):(easy|medium|hard)$/, async (ctx) => {
+    await dropButtons(ctx);
+    if ((await lobby.withRobot(ctx.from.id, ctx.match[1], ctx.match[2])) === 'playing') await sayPlaying(ctx);
+  });
 
   bot.action('stop', async (ctx) => {
     await lobby.cancel(ctx.from.id);
@@ -222,7 +243,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     for (const kind of ['chess', 'checkers']) {
       const rows = await db.all(
         `SELECT name, ${kind} AS r FROM oyin_users u WHERE banned = 0
-           AND EXISTS (SELECT 1 FROM oyin_games g WHERE g.kind = ? AND g.status = 'done' AND (g.white = u.id OR g.black = u.id))
+           AND EXISTS (SELECT 1 FROM oyin_games g WHERE g.kind = ? AND g.status = 'done' AND min(g.white, g.black) > 0 AND (g.white = u.id OR g.black = u.id))
          ORDER BY ${kind} DESC LIMIT 10`,
         kind
       );
@@ -511,13 +532,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     return ctx.reply('Menyudan tanlang 👇', menu);
   });
 
-  async function tick() {
-    for (const id of await lobby.expire()) {
-      await send(id, '😕 Hozircha raqib topilmadi. Birozdan soʻng qayta urinib koʻring yoki doʻstingizni taklif qiling.', menu);
-    }
-  }
-
-  return { bot, tick };
+  return { bot };
 }
 
 module.exports = { createBot };

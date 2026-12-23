@@ -1,6 +1,8 @@
 require('dotenv').config();
 const db = require('./db');
 const games = require('./games');
+const lobby = require('./lobby');
+const robot = require('./robot');
 const { createBot } = require('./bot');
 const { createServer } = require('./web');
 
@@ -14,7 +16,8 @@ const adminIds = (process.env.ADMIN_IDS || '').split(',').map(Number).filter(Boo
 
 async function main() {
   await db.ready;
-  const { bot, tick } = createBot({ token, publicUrl, adminIds, apiRoot: process.env.TELEGRAM_API_ROOT });
+  const { bot } = createBot({ token, publicUrl, adminIds, apiRoot: process.env.TELEGRAM_API_ROOT });
+  await robot.init();
   await games.restore();
   bot.botInfo = await bot.telegram.getMe();
   const webhook = await bot.createWebhook({ domain: publicUrl });
@@ -24,7 +27,11 @@ async function main() {
   ]);
 
   setInterval(games.sweep, 1000);
-  setInterval(() => tick().catch((e) => console.error('Navbat xatosi:', e.message)), 60000);
+  const fillQueue = async () => {
+    await lobby.addRobots().catch((e) => console.error('Navbat xatosi:', e.message));
+    setTimeout(fillQueue, 5000);
+  };
+  fillQueue();
 
   const port = process.env.PORT || 3000;
   createServer({ token, webhook }).listen(port, () => console.log(`Bot ishga tushdi: @${bot.botInfo.username}, port ${port}`));

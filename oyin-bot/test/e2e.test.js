@@ -18,8 +18,8 @@ let port;
 let api;
 let update = 1;
 
-const until = async (fn, what) => {
-  for (let i = 0; i < 200; i++) {
+const until = async (fn, what, tries = 200) => {
+  for (let i = 0; i < tries; i++) {
     const v = fn();
     if (v) return v;
     await new Promise((r) => setTimeout(r, 25));
@@ -181,6 +181,43 @@ test("do'st havolasi va shashkada durang", async () => {
   await until(() => b.state.drawFrom === 'w', 'taklif');
   b.send({ t: 'draw' });
   await saw(11, /Durang/);
+});
+
+test('robot: darhol tanlash, restartdan keyin davom etish va odam topilmaganda qo‘shilish', async () => {
+  await msg(41, '⚫ Shashka');
+  await press(41, button(last(41), /Kuchli/).callback_data);
+  const id = gameIdOf(await saw(41, /🤖.*kompyuter raqib/));
+  let c = await board(41, id);
+  const myMove = async () => {
+    await until(() => c.state.moves.length, 'navbat');
+    await move(c, c.state.moves[0].id);
+  };
+  await myMove();
+  await stop(); // robot o'ylayotgan paytda
+  await boot();
+  c = await board(41, id);
+  await myMove();
+  await until(() => c.state.moves.length, 'robot yurishi');
+  c.send({ t: 'resign' });
+  const end = await saw(41, /yutqazdingiz/);
+  assert.doesNotMatch(end.text, /Reyting/);
+  assert.equal(c.state.delta, null);
+  const n = sent.length;
+  await press(41, `rm:${id}`);
+  await until(() => sent.slice(n).some((m) => /kompyuter raqib,/.test(m.text)), 'robot revansh');
+  (await board(41, gameIdOf(last(41)))).send({ t: 'resign' });
+  await saw(41, /bekor qilindi/);
+
+  await msg(42, '♟ Shaxmat');
+  const { createClient } = require('@libsql/client');
+  const client = createClient({ url: `file:${dbPath}` });
+  await client.execute('UPDATE oyin_queue SET since = 0 WHERE user_id = 42');
+  client.close();
+  const auto = await until(() => sent.find((m) => m.chat_id === 42 && /jonli raqib topilmadi/.test(m.text)), 'avto robot', 400);
+  const d = await board(42, gameIdOf(auto));
+  assert.equal(d.state.status, 'active');
+  await msg(42, '🏆 Reyting');
+  assert.doesNotMatch(lastText(42), /🤖|&lt;41&gt;/);
 });
 
 test("bitta telefonda ikki kishi: yurish, qaytarish va mat", async () => {

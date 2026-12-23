@@ -166,7 +166,7 @@ function statusText() {
   }
   if (g.drawFrom && g.drawFrom !== g.me) return 'Raqib durang taklif qilyapti';
   if (g.drawFrom) return 'Durang taklifi yuborildi';
-  if (g.turn !== g.me) return 'Raqib yurmoqda...';
+  if (g.turn !== g.me) return g.robot ? `${g.players[g.turn].name} o'ylayapti...` : 'Raqib yurmoqda...';
   if (g.kind === 'checkers' && path.length > 1) return 'Urishni davom ettiring';
   return g.check >= 0 ? 'Shoh! Sizning navbatingiz' : 'Sizning navbatingiz';
 }
@@ -202,6 +202,7 @@ function render() {
     $(`${id} .rating`).textContent = g.players[c].rating;
   }
   $('#status').textContent = statusText();
+  $('#draw').hidden = $('#phrases').hidden = g.robot;
   $('#draw').disabled = g.status !== 'active' || g.drawFrom === g.me;
   $('#draw').textContent = g.drawFrom === rival ? '✅ Durangga rozi' : '🤝 Durang';
   $('#resign').disabled = ended();

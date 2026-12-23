@@ -3,8 +3,9 @@
 const crypto = require('crypto');
 const db = require('./db');
 const games = require('./games');
+const robot = require('./robot');
 
-const WAIT_MS = 15 * 60 * 1000;
+const ROBOT_WAIT_MS = 30 * 1000;
 const INVITE_MS = 24 * 60 * 60 * 1000;
 
 let chain = Promise.resolve();
@@ -43,9 +44,24 @@ const search = locked(async (userId, kind) => {
 
 const cancel = locked(leaveQueue);
 
-const expire = locked(async () => {
-  const rows = await db.all('DELETE FROM oyin_queue WHERE since < ? RETURNING user_id', Date.now() - WAIT_MS);
-  return rows.map((r) => r.user_id);
+// Yarim daqiqada odam topilmaganlarga robot qo'shadi.
+const addRobots = locked(async () => {
+  const rows = await db.all(
+    'DELETE FROM oyin_queue WHERE since < ? RETURNING user_id, kind',
+    Date.now() - ROBOT_WAIT_MS
+  );
+  for (const { user_id: id, kind } of rows) {
+    if (games.activeOf(id)) continue;
+    const user = await db.getUser(id);
+    await games.create(kind, id, robot.forRating(user[kind]), { auto: true });
+  }
+});
+
+// Natija: 'started' | 'playing'
+const withRobot = locked(async (userId, kind, level) => {
+  if (games.activeOf(userId)) return 'playing';
+  await begin(kind, userId, robot.pick(level));
+  return 'started';
 });
 
 async function invite(userId, kind) {
@@ -83,7 +99,7 @@ const rematch = locked(async (userId, gameId) => {
   if (!user || user.banned || (await db.blocked(userId, rival.id))) return { state: 'expired' };
   if (games.activeOf(userId)) return { state: 'playing' };
   if (games.activeOf(rival.id)) return { state: 'busy' };
-  if (offers.get(gameId) === rival.id) {
+  if (games.isRobot(rival.id) || offers.get(gameId) === rival.id) {
     offers.delete(gameId);
     await begin(rival.kind, userId, rival.id);
     return { state: 'started' };
@@ -93,4 +109,4 @@ const rematch = locked(async (userId, gameId) => {
   return { state: 'offered', rival: repeat ? null : rival.id };
 });
 
-module.exports = { search, cancel, expire, invite, accept, rematch, rivalIn };
+module.exports = { search, cancel, addRobots, withRobot, invite, accept, rematch, rivalIn };

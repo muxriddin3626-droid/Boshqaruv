@@ -20,6 +20,11 @@ class ChessGame {
     return this.chess.turn();
   }
 
+  // Robot uchun joriy holat.
+  state() {
+    return this.chess.fen();
+  }
+
   board() {
     return this.chess.board().flat().map((p) => (p ? p.color + p.type : ''));
   }
@@ -77,6 +82,10 @@ class DraughtsGame {
     const key = this.turn + this.cells.map((c) => c || '.').join('');
     this.repeats = (this.seen.get(key) || 0) + 1;
     this.seen.set(key, this.repeats);
+  }
+
+  state() {
+    return { cells: this.cells, turn: this.turn };
   }
 
   board() {
