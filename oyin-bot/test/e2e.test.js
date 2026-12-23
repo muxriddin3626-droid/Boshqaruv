@@ -306,6 +306,61 @@ test('efir: ulanish, suhbat, restart, like, keyingisi va shikoyat', async () => 
   for (const id of [61, 62, 63]) await press(id, 'wipeyes');
 });
 
+test('oʻyinli uchrashuv: taklif, rad etish, oʻyin, savol va durang', async () => {
+  await form(71, 30, 'm', 'f');
+  await form(72, 28, 'f', 'm');
+  await msg(71, '📡 Efirda tanishish');
+  await msg(72, '📡 Efirda tanishish');
+  await press(72, 'duelyes:chess');
+  assert.match(lastText(72), /eskirgan/, 'taklifsiz boshlab boʻlmaydi');
+
+  await msg(71, '💘 Oʻyin oʻynaymiz');
+  await press(71, button(last(71), /Shaxmat/).callback_data);
+  await press(72, button(last(72), /Hozir emas/).callback_data);
+  assert.match(lastText(71), /hozir oʻynamoqchi emas/);
+
+  const play = async (finish) => {
+    await press(71, 'duel:checkers');
+    const n = sent.length;
+    await press(72, button(last(72), /Roziman/).callback_data);
+    const start = await until(() => sent.slice(n).find((m) => m.chat_id === 71 && /Raqib topildi/.test(m.text)), 'start');
+    const [x, y] = [await board(71, gameIdOf(start)), await board(72, gameIdOf(start))];
+    const [w, b] = x.state.me === 'w' ? [x, y] : [y, x];
+    for (const side of [w, b]) {
+      await until(() => side.state.moves.length, 'navbat');
+      await move(side, side.state.moves[0].id);
+    }
+    await msg(71, 'oʻyin paytida ham suhbat');
+    assert.match(lastText(72), /oʻyin paytida ham suhbat/);
+    await finish(x, y);
+  };
+
+  await play((x) => x.send({ t: 'resign' })); // 71 yutqazdi, 72 so'raydi
+  const pick = await saw(72, /savol sizdan/);
+  const q = pick.reply_markup.inline_keyboard[0][0];
+  await press(71, q.callback_data);
+  assert.match(lastText(71), /eskirgan/, 'yutqazgan savol bera olmaydi');
+  await press(72, q.callback_data);
+  assert.ok(lastText(71).includes(pick.text.match(/^1\. (.+)$/m)[1]));
+  await press(72, q.callback_data);
+  assert.match(lastText(72), /eskirgan/, 'faqat bitta savol');
+  await msg(71, 'mening javobim');
+  assert.match(lastText(72), /mening javobim/);
+
+  await play(async (x, y) => {
+    x.send({ t: 'draw' });
+    await until(() => y.state.drawFrom, 'durang');
+    y.send({ t: 'draw' });
+  });
+  assert.equal((await saw(71, /ikkalangiz ham javob/)).text, (await saw(72, /ikkalangiz ham javob/)).text);
+
+  // o'yin natijasi ostidagi shikoyat suhbatni ham uzadi
+  const over = sent.findLast((m) => m.chat_id === 72 && /Durang.*kelishuv/.test(m.text));
+  await press(72, button(over, /Shikoyat/).callback_data);
+  await saw(71, /Suhbat tugadi/);
+  for (const id of [71, 72]) await press(id, 'wipeyes');
+});
+
 test('tanishuv: anketa, oʻzaro like, 18+ cheklovi, shikoyat va ban', async () => {
   await form(21, 25, 'm', 'f');
   assert.match(lastText(21), /yangi anketalar yo'q/);

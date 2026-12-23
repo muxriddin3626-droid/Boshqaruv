@@ -20,6 +20,9 @@ bir-biri bilan tanishadi.
 - **📡 Efirda tanishish** - hozir onlayn turgan ikki mos odam bot ichida jonli
   suhbatlashadi (matn, ovozli xabar, stiker). Ikkalasi ❤️ bossa, kontaktlar ochiladi.
   Robotlar qatnashmaydi.
+- **💘 O'yinli uchrashuv** - efirdagi suhbatdoshni shaxmat yoki shashkaga chaqirish.
+  Yutqazgan yutganning savoliga javob beradi, durangda ikkalasi ham.
+  Savollar ro'yxati: `src/questions.js`.
 - **Xavfsizlik** - tanishuv va erkin matnli chat 18+ (yosh foydalanuvchining o'zi
   aytganicha olinadi, tekshirilmaydi); boshqalar uchun faqat tayyor iboralar.
   Shikoyat qilingan odam shu foydalanuvchiga boshqa tushmaydi, shikoyat adminlarga boradi.

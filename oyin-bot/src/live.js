@@ -7,7 +7,7 @@ const IDLE_MS = 30 * 60 * 1000;
 const REPEAT_MS = 30 * 60 * 1000;
 const LOG_SIZE = 20;
 
-const people = new Map(); // id -> { user, partner, at, log }
+const people = new Map(); // id -> { user, partner, at, log, offer?, canAsk? }
 const recent = new Map(); // "kichikId:kattaId" -> oxirgi suhbat vaqti
 
 let chain = Promise.resolve();
@@ -69,11 +69,42 @@ const partnerOf = (id) => people.get(id)?.partner || null;
 function note(id, text) {
   const p = people.get(id);
   if (!p?.partner) return;
-  p.at = people.get(p.partner).at = Date.now();
+  touch(id);
   p.log.push(`${id}: ${text}`);
   if (p.log.length > LOG_SIZE) p.log.shift();
 }
 
+function touch(id) {
+  const p = people.get(id);
+  if (p?.partner) p.at = people.get(p.partner).at = Date.now();
+}
+
+// O'yin taklifi: suhbatdosh aynan shu turdagi taklifni bir marta qabul qila oladi.
+function offer(id, kind) {
+  people.get(id).offer = kind;
+}
+
+function takeOffer(id, kind) {
+  const from = people.get(partnerOf(id));
+  if (!from || from.offer !== kind) return false;
+  from.offer = null;
+  people.get(id).offer = null;
+  return true;
+}
+
+// Yutgan odam bitta savol berish huquqini oladi.
+function allowAsk(id) {
+  people.get(id).canAsk = true;
+}
+
+function takeAsk(id) {
+  const p = people.get(id);
+  if (!p?.partner || !p.canAsk) return false;
+  p.canAsk = false;
+  return true;
+}
+
+const canAsk = (id) => Boolean(people.get(id)?.canAsk);
 const logOf = (id) => (people.get(id)?.log || []).join('\n');
 
 // Uzoq kutgan yoki jim qolganlar.
@@ -83,4 +114,4 @@ function stale() {
   return [...people].filter(([, p]) => now - p.at > (p.partner ? IDLE_MS : WAIT_MS)).map(([id]) => id);
 }
 
-module.exports = { restore, start, leave, partnerOf, note, logOf, stale };
+module.exports = { restore, start, leave, partnerOf, note, logOf, stale, touch, offer, takeOffer, allowAsk, takeAsk, canAsk };

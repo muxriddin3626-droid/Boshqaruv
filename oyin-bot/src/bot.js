@@ -3,6 +3,7 @@ const db = require('./db');
 const games = require('./games');
 const lobby = require('./lobby');
 const live = require('./live');
+const DUEL_QUESTIONS = require('./questions');
 
 const GAME = { chess: '♟ Shaxmat', checkers: '⚫ Shashka' };
 const MENU = {
@@ -35,8 +36,8 @@ const menu = Markup.keyboard([
   [MENU.PROFILE, MENU.TOP],
 ]).resize();
 
-const LIVE = { LIKE: '❤️ Yoqdi', NEXT: '➡️ Keyingisi', STOP: '⏹ Tugatish', REPORT: '🚫 Shikoyat' };
-const liveMenu = Markup.keyboard([[LIVE.LIKE, LIVE.NEXT], [LIVE.STOP, LIVE.REPORT]]).resize();
+const LIVE = { LIKE: '❤️ Yoqdi', NEXT: '➡️ Keyingisi', STOP: '⏹ Tugatish', REPORT: '🚫 Shikoyat', GAME: '💘 Oʻyin oʻynaymiz' };
+const liveMenu = Markup.keyboard([[LIVE.GAME], [LIVE.LIKE, LIVE.NEXT], [LIVE.STOP, LIVE.REPORT]]).resize();
 
 function createBot({ token, publicUrl, adminIds, apiRoot }) {
   const bot = new Telegraf(token, apiRoot ? { telegram: { apiRoot } } : {});
@@ -77,16 +78,16 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     send(g.players[c], '⏳ Sizning navbatingiz! Vaqtingiz ketmoqda.', boardButton(g));
   });
 
-  games.events.on('end', (g) => {
+  games.events.on('end', async (g) => {
     for (const c of ['w', 'b']) {
       if (g.status === 'cancelled') {
-        send(g.players[c], `Oʻyin bekor qilindi (${g.robot && g.reason === 'kelmadi' ? 'doska ochilmadi' : REASONS[g.reason]}). Reyting oʻzgarmadi.`, menu);
+        await send(g.players[c], `Oʻyin bekor qilindi (${g.robot && g.reason === 'kelmadi' ? 'doska ochilmadi' : REASONS[g.reason]}). Reyting oʻzgarmadi.`, live.partnerOf(g.players[c]) ? liveMenu : menu);
         continue;
       }
       const rival = g.users[c === 'w' ? 'b' : 'w'];
       const head = !g.winner ? '🤝 Durang' : g.winner === c ? '🏆 Siz yutdingiz!' : '😔 Siz yutqazdingiz';
       if (g.robot) {
-        send(
+        await send(
           g.players[c],
           `${head} (${REASONS[g.reason]})\n${GAME[g.kind]}, raqib: <b>${esc(rival.name)}</b>`,
           Markup.inlineKeyboard([btn('🔁 Yana oʻynash', `rm:${g.id}`), btn('🔎 Odam qidirish', `find:${g.kind}`)])
@@ -94,7 +95,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
         continue;
       }
       const d = g.delta?.[c] ?? 0;
-      send(
+      await send(
         g.players[c],
         `${head} (${REASONS[g.reason]})\n${GAME[g.kind]}, raqib: <b>${esc(rival.name)}</b>\nReyting: ${d >= 0 ? '+' : ''}${d}`,
         Markup.inlineKeyboard([
@@ -103,7 +104,44 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
         ])
       );
     }
+    await afterDuel(g);
   });
+
+  // ---------- O'yinli uchrashuv ----------
+
+  const shuffled = () => DUEL_QUESTIONS.map((q, i) => [Math.random(), i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+
+  // Savollar matnda, tugmalarda faqat raqam - uzun savol tugmada kesilib qolardi.
+  function questionMenu() {
+    const picks = shuffled().slice(0, 4);
+    return {
+      text:
+        '💘 Siz yutdingiz - savol sizdan! Birini tanlang yoki oʻzingiz yozing:\n\n' +
+        picks.map((q, n) => `${n + 1}. ${DUEL_QUESTIONS[q]}`).join('\n'),
+      buttons: Markup.inlineKeyboard([
+        picks.map((q, n) => btn(String(n + 1), `q:${q}`)),
+        [btn('🔄 Boshqa savollar', 'qmore')],
+      ]),
+    };
+  }
+
+  // Efirdagi suhbatdoshlar o'ynagan bo'lsa, natijaga qarab savol beriladi.
+  async function afterDuel(g) {
+    const { w, b } = g.players;
+    if (g.status !== 'done' || live.partnerOf(w) !== b) return;
+    live.touch(w);
+    if (!g.winner) {
+      const text = `🤝 Durang! Endi ikkalangiz ham javob berasiz:\n\n❓ <b>${DUEL_QUESTIONS[shuffled()[0]]}</b>`;
+      await send(w, text, liveMenu);
+      await send(b, text, liveMenu);
+      return;
+    }
+    const winner = g.players[g.winner];
+    live.allowAsk(winner);
+    await send(live.partnerOf(winner), '💘 Kelishuv boʻyicha raqibingizning savoliga javob berasiz. Savolni kuting...', liveMenu);
+    const { text, buttons } = questionMenu();
+    await send(winner, text, buttons);
+  }
 
   // ---------- Umumiy ----------
 
@@ -438,7 +476,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       for (const [id, u] of [[ctx.from.id, partner], [partner.id, ctx.user]]) {
         await sendCard(
           id, u,
-          `📡 <b>Suhbatdosh topildi!</b>\n\n${card(u)}\n\nMatn, ovozli xabar yoki stiker yuboring. ` +
+          `📡 <b>Suhbatdosh topildi!</b>\n\n${card(u)}\n\nMatn, ovozli xabar yoki stiker yuboring, 💘 bilan esa oʻyinga chaqiring. ` +
             'Ikkalangiz ham ❤️ bossangiz, kontaktlar ochiladi. Shikoyat qilinsa, soʻnggi xabarlar adminga boradi.',
           liveMenu
         );
@@ -467,6 +505,63 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const text = LIKE_TEXT[await like(ctx.user, partner)];
     if (text) await ctx.reply(text);
   });
+  onLive(LIVE.GAME, (ctx) =>
+    ctx.reply(
+      '💘 Yutqazgan yutganning savoliga javob beradi. Nima oʻynaysiz?',
+      Markup.inlineKeyboard([btn(GAME.chess, 'duel:chess'), btn(GAME.checkers, 'duel:checkers')])
+    )
+  );
+
+  const NOT_LIVE = 'Bu taklif eskirgan.';
+
+  bot.action(/^duel:(chess|checkers)$/, async (ctx) => {
+    await dropButtons(ctx);
+    const partner = live.partnerOf(ctx.from.id);
+    if (!partner) return ctx.reply(NOT_LIVE);
+    if (games.activeOf(ctx.from.id)) return sayPlaying(ctx);
+    const kind = ctx.match[1];
+    live.offer(ctx.from.id, kind);
+    await send(
+      partner,
+      `💘 <b>${esc(ctx.user.name)}</b> sizni oʻyinga chaqiryapti: ${GAME[kind]}\nYutqazgan yutganning savoliga javob beradi!`,
+      Markup.inlineKeyboard([btn('✅ Roziman', `duelyes:${kind}`), btn('Hozir emas', `duelno:${kind}`)])
+    );
+    await ctx.reply('Taklif yuborildi. Javobni kutib, suhbatni davom ettiravering.');
+  });
+
+  bot.action(/^duelyes:(chess|checkers)$/, async (ctx) => {
+    if (games.activeOf(ctx.from.id)) return sayPlaying(ctx);
+    await dropButtons(ctx);
+    const partner = live.partnerOf(ctx.from.id);
+    if (!live.takeOffer(ctx.from.id, ctx.match[1])) return ctx.reply(NOT_LIVE);
+    live.touch(ctx.from.id);
+    const result = await lobby.duel(ctx.from.id, partner, ctx.match[1]);
+    if (result === 'playing') return sayPlaying(ctx);
+    if (result === 'busy') return ctx.reply('Suhbatdoshingiz hozir boshqa oʻyinda.');
+  });
+
+  bot.action(/^duelno:(chess|checkers)$/, async (ctx) => {
+    await dropButtons(ctx);
+    const partner = live.partnerOf(ctx.from.id);
+    if (live.takeOffer(ctx.from.id, ctx.match[1])) await send(partner, 'Suhbatdoshingiz hozir oʻynamoqchi emas. Suhbat davom etadi 🙂');
+  });
+
+  bot.action('qmore', async (ctx) => {
+    if (!live.canAsk(ctx.from.id)) return dropButtons(ctx);
+    const { text, buttons } = questionMenu();
+    await ctx.editMessageText(text, buttons).catch(() => {});
+  });
+
+  bot.action(/^q:(\d+)$/, async (ctx) => {
+    await dropButtons(ctx);
+    const question = DUEL_QUESTIONS[ctx.match[1]];
+    const partner = live.partnerOf(ctx.from.id);
+    if (!question || !live.takeAsk(ctx.from.id)) return ctx.reply('Bu savol eskirgan.');
+    live.note(ctx.from.id, `[savol] ${question}`);
+    await send(partner, `❓ <b>${esc(ctx.user.name)} soʻrayapti:</b>\n\n${question}\n\nJavobingizni yozing yoki ovozli yuboring 👇`, liveMenu);
+    await ctx.reply(`Savolingiz yuborildi: ${question}`);
+  });
+
   onLive(LIVE.NEXT, async (ctx) => {
     await quitLive(ctx.from.id);
     await ctx.reply('Suhbat tugadi, keyingisini qidiramiz.', menu);
@@ -495,6 +590,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   // ---------- Shikoyat ----------
 
   async function report(ctx, id, note) {
+    if (live.partnerOf(ctx.from.id) === id) await quitLive(ctx.from.id);
     if (await db.one('SELECT 1 FROM oyin_blocks WHERE from_id = ? AND to_id = ?', ctx.from.id, id)) return;
     await db.block(ctx.from.id, id);
     await db.run(
@@ -514,7 +610,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   bot.action(/^rep:(\d+)$/, async (ctx) => {
     await dropButtons(ctx);
     await report(ctx, Number(ctx.match[1]), 'Anketa');
-    await ctx.reply(REPORTED);
+    await ctx.reply(REPORTED, menu);
   });
 
   bot.action(/^gr:(\w+)$/, async (ctx) => {
@@ -523,7 +619,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await dropButtons(ctx);
     const chat = (games.get(ctx.match[1])?.chat || []).map((m) => `${m.from}: ${m.text}`).join('\n');
     await report(ctx, rival.id, `Oʻyin ${ctx.match[1]}\n${chat.slice(-600)}`);
-    await ctx.reply(REPORTED);
+    await ctx.reply(REPORTED, menu);
   });
 
   async function setBan(ctx, id, banned) {

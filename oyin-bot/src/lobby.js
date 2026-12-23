@@ -84,6 +84,14 @@ const accept = locked(async (userId, code) => {
   return 'started';
 });
 
+// Efirdagi ikki suhbatdosh o'yini. Natija: 'started' | 'playing' | 'busy'
+const duel = locked(async (userId, partnerId, kind) => {
+  if (games.activeOf(userId)) return 'playing';
+  if (games.activeOf(partnerId)) return 'busy';
+  await begin(kind, userId, partnerId);
+  return 'started';
+});
+
 const offers = new Map(); // tugagan o'yin id -> revansh so'ragan foydalanuvchi
 
 async function rivalIn(gameId, userId) {
@@ -109,4 +117,4 @@ const rematch = locked(async (userId, gameId) => {
   return { state: 'offered', rival: repeat ? null : rival.id };
 });
 
-module.exports = { search, cancel, addRobots, withRobot, invite, accept, rematch, rivalIn };
+module.exports = { search, cancel, addRobots, withRobot, invite, accept, rematch, duel, rivalIn };
