@@ -20,6 +20,7 @@ function parseCaption(caption, fileName) {
   const yearMatch = text.match(YEAR_RE) || (fileName || '').replace(/[._]/g, ' ').match(YEAR_RE);
 
   let title = '';
+  let source = 'caption';
   const named = text.match(/(?:nomi|kino nomi|название)\s*[:\-–]\s*(.+)/i);
   if (named) title = cleanLine(named[1]);
   if (!title) {
@@ -33,6 +34,7 @@ function parseCaption(caption, fileName) {
     }
   }
   if (!title && fileName) {
+    source = 'file';
     title = fileName
       .replace(/\.[a-z0-9]{2,4}$/i, '')
       .replace(/[._]+/g, ' ')
@@ -45,6 +47,7 @@ function parseCaption(caption, fileName) {
 
   return {
     title: title || 'Nomsiz kino',
+    source: title ? source : 'none', // caption | file | none
     year: yearMatch ? Number(yearMatch[1]) : null,
     code: codeMatch ? Number(codeMatch[1]) : null,
   };

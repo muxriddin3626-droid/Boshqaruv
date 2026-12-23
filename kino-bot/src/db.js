@@ -33,6 +33,12 @@ const ready = (async () => {
       joined_at TEXT NOT NULL DEFAULT (datetime('now'))
     )
   `);
+  // Eski bazalarda "info" ustuni bo'lmasligi mumkin.
+  try {
+    await client.execute('ALTER TABLE movies ADD COLUMN info TEXT');
+  } catch (e) {
+    // ustun allaqachon bor
+  }
 })();
 
 // Kirill -> lotin (o'zbekcha), shunda "Гладиатор" va "gladiator" bir xil topiladi.
@@ -80,7 +86,7 @@ async function upsertMovie(m) {
             WHERE code = ?`,
       args: [m.title, normalize(m.title), m.year, m.caption, m.fileId, m.fileType, existing.code],
     });
-    return { code: Number(existing.code), isNew: false };
+    return { code: Number(existing.code), isNew: false, prevTitle: existing.title };
   }
   let code = m.code;
   if (!code || (await getByCode(code))) code = await nextCode();
@@ -90,6 +96,14 @@ async function upsertMovie(m) {
     args: [code, m.title, normalize(m.title), m.year, m.caption, m.fileId, m.fileType, m.channelId, m.messageId],
   });
   return { code, isNew: true };
+}
+
+// AI aniqlagandan keyin nom, yil va qo'shimcha ma'lumotni (JSON) yangilaydi.
+async function updateMeta(code, { title, year, info }) {
+  await client.execute({
+    sql: 'UPDATE movies SET title = ?, title_norm = ?, year = ?, info = ? WHERE code = ?',
+    args: [title, normalize(title), year ?? null, info ? JSON.stringify(info) : null, code],
+  });
 }
 
 async function search(query, limit = 10) {
@@ -162,6 +176,7 @@ module.exports = {
   normalize,
   getByCode,
   upsertMovie,
+  updateMeta,
   search,
   addView,
   deleteMovie,

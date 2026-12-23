@@ -34,6 +34,19 @@ Kod yoki nom bo'yicha kino topib beradigan Telegram bot.
 - `Kod: 125` bo'lsa shu kod olinadi, bo'lmasa bot keyingi bo'sh raqamni o'zi beradi.
 - Matn bo'lmasa, nom fayl nomidan olinadi (`The.Batman.2022.1080p.mkv` → *The Batman*, 2022).
 
+## Kanalga matnsiz kino tashlasangiz (AI)
+
+`ANTHROPIC_API_KEY` bo'lsa, kanalga tashlangan har bir yangi kino fonda Claude orqali boyitiladi:
+
+- **Matn yo'q:** bot videodan kadrlar olib kinoni aniqlaydi, so'ng **kanal postini o'zi tahrirlaydi**:
+  nom, yil, janr, reyting, qisqa syujet va kodni yozib qo'yadi. Buning uchun botga kanalda
+  "Xabarlarni tahrirlash" huquqi kerak (o'chirish: `AI_EDIT_CAPTION=0`).
+- **Matn bor:** sizning matningizga tegilmaydi, faqat janr/reyting/syujet/treyler topilib e'longa qo'shiladi.
+- **Aniqlanmasa:** kino "Nomsiz kino" bo'lib saqlanadi va **e'lon qilinmaydi**, adminga xabar keladi.
+  Post matniga nomini yozsangiz, bot uni o'sha payt boyitib, e'lon chiqaradi.
+
+Har bir yangi kino uchun bitta AI so'rov ketadi (adminlar limiti hisoblanmaydi).
+
 ## Eski kinolarni qo'shish
 
 Telegram botlarga kanalning **eski** postlarini o'qishga ruxsat bermaydi — bot faqat

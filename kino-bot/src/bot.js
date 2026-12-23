@@ -27,12 +27,16 @@ const ADMIN_IDS = list(process.env.ADMIN_IDS).map(Number);
 const PROTECT_CONTENT = process.env.PROTECT_CONTENT === '1';
 // Bir foydalanuvchi kuniga necha marta rasm/video orqali kino qidira oladi (API pullik).
 const AI_DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT || 10);
+// Kanalga matnsiz kino tashlansa, bot post matnini o'zi yozib qo'yadi (0 — o'chirish).
+const AI_EDIT_CAPTION = process.env.AI_EDIT_CAPTION !== '0';
 
 const bot = new Telegraf(token);
 let botUsername = '';
 
 const isAdmin = (id) => ADMIN_IDS.includes(Number(id));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const clip = (t, n) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
 
 function esc(s) {
   return String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
@@ -56,7 +60,8 @@ function extractMedia(msg) {
 }
 
 // Kanal postini (yoki admin yuborgan videoni) bazaga qo'shadi.
-async function indexMovie(msg, channelId, messageId) {
+// notifyChat — natija haqida xabar yuboriladigan chat (admin botga yuborgan bo'lsa).
+async function indexMovie(msg, channelId, messageId, notifyChat = null) {
   const media = extractMedia(msg);
   if (!media) return null;
   const caption = msg.caption || '';
@@ -69,22 +74,119 @@ async function indexMovie(msg, channelId, messageId) {
     channelId,
     messageId,
   });
-  if (result.isNew) await announce({ ...info, code: result.code });
+  // Avval aniqlanmay qolgan kinoga admin keyinroq nom yozsa — endi boyitib, e'lon qilamiz.
+  const namedLater = !result.isNew && result.prevTitle === UNNAMED && info.source !== 'none';
+  if (result.isNew || namedLater) {
+    const job = { code: result.code, msg, media, info, caption, channelId, messageId, notifyChat };
+    if (ai.enabled) {
+      // Aniqlash 10-60 soniya olishi mumkin — Telegram'ni kutdirmaslik uchun fonda bajaramiz.
+      enrichMovie(job).catch((err) => console.error(`#${result.code} ni boyitishda xato:`, err));
+    } else {
+      await announce({ ...info, code: result.code });
+    }
+  }
   return { ...info, ...result };
+}
+
+const UNNAMED = 'Nomsiz kino';
+
+const infoOf = (r) => ({
+  original_title: r.original_title || '',
+  plot: r.plot || '',
+  genres: r.genres || [],
+  rating: r.rating || '',
+  trailer_url: r.trailer_url || '',
+});
+
+// Yangi kinoni Claude orqali aniqlaydi, bazani yangilaydi, kerak bo'lsa kanal postini
+// chiroyli qilib tahrirlaydi va e'lon chiqaradi.
+async function enrichMovie(job) {
+  const { code, info } = job;
+  const fromCaption = info.source === 'caption';
+  let r = null;
+  try {
+    if (fromCaption) {
+      r = await ai.lookupByName(`${info.title}${info.year ? ` (${info.year})` : ''}`);
+    } else {
+      const images = await collectImages(job.msg);
+      const hint = job.media.fileName ? `Fayl nomi: ${job.media.fileName}` : undefined;
+      if (images.length > 0) r = await ai.identifyMovie(images, hint);
+    }
+  } catch (err) {
+    console.error(`#${code} ni aniqlashda xato:`, err.message);
+  }
+
+  const ok = Boolean(r && r.identified && r.title && r.confidence !== 'low');
+  const title = ok && !fromCaption ? r.title : info.title;
+  const year = ok && !fromCaption ? r.year ?? info.year : info.year;
+  const extra = ok ? infoOf(r) : null;
+  await db.updateMeta(code, { title, year, info: extra });
+  const movie = { code, title, year, info: extra };
+  console.log(`#${code} ${ok ? `aniqlandi: ${title}` : 'aniqlanmadi'}`);
+
+  // Admin matn yozmagan bo'lsa — kanal postiga nom, janr, syujet va kodni yozib qo'yamiz.
+  const ownPost = job.channelId && !job.notifyChat && !job.caption.trim();
+  if (ok && ownPost && AI_EDIT_CAPTION) {
+    try {
+      await bot.telegram.editMessageCaption(job.channelId, job.messageId, undefined, channelCaption(movie), {
+        parse_mode: 'HTML',
+      });
+    } catch (err) {
+      console.error(`#${code} post matnini tahrirlab bo'lmadi (botda "tahrirlash" huquqi bormi?):`, err.description || err.message);
+    }
+  }
+
+  const admins = job.notifyChat ? [job.notifyChat] : ADMIN_IDS;
+  if (ok && job.notifyChat) {
+    await bot.telegram
+      .sendMessage(job.notifyChat, `✨ #${code} aniqlandi: <b>${esc(movieLabel(movie))}</b>`, { parse_mode: 'HTML' })
+      .catch(() => {});
+  } else if (!ok && !fromCaption) {
+    for (const id of admins) {
+      await bot.telegram
+        .sendMessage(
+          id,
+          `⚠️ #${code} kinoni aniqlay olmadim («${esc(info.title)}» nomi bilan saqlandi).\n` +
+            "Kanal postiga kino nomini yozib qo'ying — bot bazani avtomatik yangilaydi.",
+          { parse_mode: 'HTML' }
+        )
+        .catch(() => {});
+    }
+  }
+
+  // Nomi umuman yo'q kinoni e'lon qilmaymiz — admin nom yozgach e'lon chiqadi.
+  if (title !== UNNAMED) await announce(movie);
+}
+
+function infoLines(info) {
+  const lines = [];
+  if (!info) return lines;
+  if (info.genres?.length) lines.push(`🎭 ${esc(info.genres.join(', '))}`);
+  if (info.rating) lines.push(`⭐ ${esc(info.rating)}`);
+  return lines;
+}
+
+function channelCaption(movie) {
+  const lines = [`🎬 <b>${esc(movieLabel(movie))}</b>`, ...infoLines(movie.info)];
+  if (movie.info?.plot) lines.push('', `📖 ${esc(clip(movie.info.plot, 600))}`);
+  lines.push('', `🔢 Kod: <code>${movie.code}</code>`);
+  if (botUsername) lines.push(`🤖 @${botUsername}`);
+  return lines.join('\n');
 }
 
 async function announce(movie) {
   if (!PUBLIC_CHANNEL || !botUsername) return;
+  const lines = [`🆕 <b>${esc(movieLabel(movie))}</b>`, ...infoLines(movie.info)];
+  if (movie.info?.plot) lines.push('', `📖 ${esc(clip(movie.info.plot, 700))}`);
+  lines.push('', `🔢 Kod: <code>${movie.code}</code>`, '', "Kinoni ko'rish uchun pastdagi tugmani bosing yoki botga kodni yuboring.");
+  const buttons = [[Markup.button.url("🎬 Ko'rish", `https://t.me/${botUsername}?start=${movie.code}`)]];
+  if (movie.info?.trailer_url) buttons.push([Markup.button.url('🎞 Treyler', movie.info.trailer_url)]);
   try {
-    await bot.telegram.sendMessage(
-      PUBLIC_CHANNEL,
-      `🆕 <b>${esc(movieLabel(movie))}</b>\n\n🔢 Kod: <code>${movie.code}</code>\n\n` +
-        `Kinoni ko'rish uchun pastdagi tugmani bosing yoki botga kodni yuboring.`,
-      {
-        parse_mode: 'HTML',
-        ...Markup.inlineKeyboard([Markup.button.url("🎬 Ko'rish", `https://t.me/${botUsername}?start=${movie.code}`)]),
-      }
-    );
+    await bot.telegram.sendMessage(PUBLIC_CHANNEL, lines.join('\n'), {
+      parse_mode: 'HTML',
+      link_preview_options: { is_disabled: true },
+      ...Markup.inlineKeyboard(buttons),
+    });
   } catch (err) {
     console.error("E'lon kanalga yuborilmadi:", err.description || err.message);
   }
@@ -153,8 +255,12 @@ async function askToSubscribe(ctx, missing) {
 // ---------- Kinoni yuborish ----------
 
 async function sendMovie(chatId, movie) {
+  let info = null;
+  try {
+    info = movie.info ? JSON.parse(movie.info) : null;
+  } catch (_) {}
   const caption =
-    `🎬 <b>${esc(movieLabel(movie))}</b>\n🔢 Kod: <code>${movie.code}</code>` +
+    [`🎬 <b>${esc(movieLabel(movie))}</b>`, ...infoLines(info), `🔢 Kod: <code>${movie.code}</code>`].join('\n') +
     (botUsername ? `\n\n🤖 @${botUsername}` : '');
   const extra = { caption, parse_mode: 'HTML', protect_content: PROTECT_CONTENT };
   try {
@@ -296,11 +402,13 @@ bot.on(['video', 'document'], async (ctx, next) => {
   const res = await indexMovie(
     msg,
     fromChannel ? origin.chat.id : null,
-    fromChannel ? origin.message_id : null
+    fromChannel ? origin.message_id : null,
+    ctx.chat.id
   );
   if (!res) return ctx.reply('Bu fayl video emas.');
   await ctx.reply(
-    `${res.isNew ? "✅ Qo'shildi" : '♻️ Yangilandi'}: <b>${esc(movieLabel(res))}</b>\n🔢 Kod: <code>${res.code}</code>`,
+    `${res.isNew ? "✅ Qo'shildi" : '♻️ Yangilandi'}: <b>${esc(movieLabel(res))}</b>\n🔢 Kod: <code>${res.code}</code>` +
+      (res.isNew && ai.enabled ? '\n\n🔎 Kinoni aniqlayapman, natijani alohida yozaman...' : ''),
     { parse_mode: 'HTML' }
   );
 });
@@ -408,8 +516,6 @@ async function identifyFromMedia(ctx) {
 
   await sendInfo(ctx, result);
 }
-
-const clip = (t, n) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
 
 function renderInfo(result, rows) {
   const name = `${result.title}${result.year ? ` (${result.year})` : ''}`;
