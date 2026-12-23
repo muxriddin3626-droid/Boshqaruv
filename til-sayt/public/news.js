@@ -3,7 +3,7 @@
 window.News = (() => {
   const App = window.App;
   const $ = (id) => document.getElementById(id);
-  const COUNTRY = { ru: 'Rossiya', de: 'Germaniya', ko: 'Koreya', en: 'Britaniya va AQSh', tr: 'Turkiya', ar: 'Arab davlatlari', zh: 'Xitoy' };
+  const COUNTRY = { ru: 'Rossiya', de: 'Germaniya', ko: 'Koreya', en: 'Britaniya va AQSh', tr: 'Turkiya', ar: 'Arab davlatlari', zh: 'Xitoy', ja: 'Yaponiya', pl: 'Polsha', fr: 'Fransiya', es: 'Ispaniya' };
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);

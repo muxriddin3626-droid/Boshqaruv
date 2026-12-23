@@ -191,16 +191,20 @@ window.Games = (() => {
 
   // ---------- 3. Gap tuzish ----------
 
-  // Xitoy tilida so'zlar orasida bo'sh joy yo'q — brauzerning so'z ajratgichi bilan bo'lamiz.
-  const HAN = /\p{Script=Han}/u;
-  const PUNCT = /[.,!?;:«»"„“”¿¡()–—\-，。！？、：；（）「」《》…]/g;
-  const zhSeg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('zh', { granularity: 'word' }) : null;
+  // Xitoy va yapon tillarida so'zlar orasida bo'sh joy yo'q — brauzerning so'z ajratgichi bilan bo'lamiz.
+  const HAN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+  const KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/u;
+  const PUNCT = /[.,!?;:«»"„“”¿¡()–—\-，。！？、：；（）「」《》…・]/g;
+  const mkSeg = (l) => (typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter(l, { granularity: 'word' }) : null);
+  const zhSeg = mkSeg('zh');
+  const jaSeg = mkSeg('ja');
   // Gapni so'z bo'laklariga ajratadi (tinish belgisi oldingi so'zga yopishadi).
   function pieces(text) {
     const t = String(text || '');
     if (!HAN.test(t)) return t.split(/\s+/).filter(Boolean);
-    const parts = zhSeg
-      ? Array.from(zhSeg.segment(t), (x) => ({ s: x.segment, w: x.isWordLike }))
+    const seg = KANA.test(t) ? jaSeg : zhSeg;
+    const parts = seg
+      ? Array.from(seg.segment(t), (x) => ({ s: x.segment, w: x.isWordLike }))
       : Array.from(t, (c) => ({ s: c, w: /[\p{L}\p{N}]/u.test(c) }));
     const out = [];
     for (const { s: seg, w } of parts) {

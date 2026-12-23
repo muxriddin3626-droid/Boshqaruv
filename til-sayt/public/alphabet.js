@@ -1,4 +1,4 @@
-// Rus, nemis, ingliz, turk, arab alifbosi va xitoy pinyin'i: bosqichma-bosqich harflar, ovozi, o'zbekcha o'qilishi va
+// Rus, nemis, ingliz, turk, arab, polyak, fransuz, ispan alifbosi, yapon kana va xitoy pinyin'i: bosqichma-bosqich harflar, ovozi, o'zbekcha o'qilishi va
 // harf testi (koreys tili uchun alohida «Hangul» bo'limi bor). Ma'lumot: alphabet-data.js.
 window.Alphabet = (() => {
   const App = window.App;
@@ -227,6 +227,7 @@ window.Alphabet = (() => {
   function spellText(w, lang = App.lang()) {
     if (lang === 'zh') return String(w[1]).normalize('NFC');
     if (lang === 'ar') return String(w[0]).normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC');
+    if (lang === 'ja' && /\p{Script=Han}/u.test(w[0])) return ''; // kanji so'zlari kana tugmalari bilan yozilmaydi
     return w[0];
   }
   // Pinyin unlilarining boshqa ohangdagi shakllari (xitoy tilida ortiqcha harf sifatida).

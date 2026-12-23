@@ -77,7 +77,7 @@ const OPENAI_KEY = process.env.OPENAI_API_KEY;
 const OPENAI_BASE = (process.env.OPENAI_BASE_URL || 'https://api.openai.com').replace(/\/+$/, '');
 const OPENAI_TTS_MODEL = process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts';
 // Har ustozning bitta ovozi — u barcha tillarda (o'zbekcha izohlarda ham) shu ovozda gapiradi.
-const OPENAI_VOICES = { ru: 'coral', de: 'ash', ko: 'nova', en: 'sage', tr: 'shimmer', ar: 'onyx', zh: 'alloy' };
+const OPENAI_VOICES = { ru: 'coral', de: 'ash', ko: 'nova', en: 'sage', tr: 'shimmer', ar: 'onyx', zh: 'alloy', ja: 'nova', pl: 'coral', fr: 'echo', es: 'shimmer' };
 const OPENAI_STYLE = {
   ru: 'a warm, friendly female Russian teacher from Moscow',
   de: 'a calm, friendly male German teacher from Berlin',
@@ -86,6 +86,10 @@ const OPENAI_STYLE = {
   tr: 'a warm, cheerful female Turkish teacher from Istanbul',
   ar: 'a calm, kind male Arabic teacher (clear Modern Standard Arabic)',
   zh: 'a gentle, friendly female Mandarin Chinese teacher from Beijing (very clear tones)',
+  ja: 'a polite, gentle female Japanese teacher from Tokyo',
+  pl: 'a friendly, cheerful female Polish teacher from Warsaw',
+  fr: 'a warm, friendly male French teacher from Paris',
+  es: 'a lively, warm female Spanish teacher from Madrid',
 };
 const SPEECH_LANG = {
   ru: 'Russian',
@@ -95,6 +99,10 @@ const SPEECH_LANG = {
   tr: 'Turkish',
   ar: 'Arabic (Modern Standard Arabic)',
   zh: 'Mandarin Chinese (pronounce every tone clearly and correctly)',
+  ja: 'Japanese',
+  pl: 'Polish',
+  fr: 'French',
+  es: 'Spanish (Spain)',
   uz: 'Uzbek (Latin script, natural Uzbek pronunciation)',
 };
 const AZURE_KEY = process.env.AZURE_SPEECH_KEY;
@@ -108,13 +116,17 @@ const VOICES = {
   tr: { tr: 'tr-TR-EmelNeural', uz: 'uz-UZ-MadinaNeural' },
   ar: { ar: 'ar-SA-HamedNeural', uz: 'uz-UZ-SardorNeural' },
   zh: { zh: 'zh-CN-XiaoxiaoNeural', uz: 'uz-UZ-MadinaNeural' },
+  ja: { ja: 'ja-JP-NanamiNeural', uz: 'uz-UZ-MadinaNeural' },
+  pl: { pl: 'pl-PL-AgnieszkaNeural', uz: 'uz-UZ-MadinaNeural' },
+  fr: { fr: 'fr-FR-HenriNeural', uz: 'uz-UZ-SardorNeural' },
+  es: { es: 'es-ES-ElviraNeural', uz: 'uz-UZ-MadinaNeural' },
 };
 // Ustozning o'z ro'yxatida bo'lmagan til uchun standart ovoz.
 const BASE_VOICES = {
   ru: 'ru-RU-SvetlanaNeural', de: 'de-DE-KatjaNeural', ko: 'ko-KR-SunHiNeural', en: 'en-US-JennyNeural',
-  tr: 'tr-TR-EmelNeural', ar: 'ar-SA-ZariyahNeural', zh: 'zh-CN-XiaoxiaoNeural', uz: 'uz-UZ-MadinaNeural',
+  tr: 'tr-TR-EmelNeural', ar: 'ar-SA-ZariyahNeural', zh: 'zh-CN-XiaoxiaoNeural', ja: 'ja-JP-NanamiNeural', pl: 'pl-PL-AgnieszkaNeural', fr: 'fr-FR-DeniseNeural', es: 'es-ES-ElviraNeural', uz: 'uz-UZ-MadinaNeural',
 };
-const VOICE_LOCALES = { ru: 'ru-RU', de: 'de-DE', ko: 'ko-KR', en: 'en-GB', tr: 'tr-TR', ar: 'ar-SA', zh: 'zh-CN', uz: 'uz-UZ' };
+const VOICE_LOCALES = { ru: 'ru-RU', de: 'de-DE', ko: 'ko-KR', en: 'en-GB', tr: 'tr-TR', ar: 'ar-SA', zh: 'zh-CN', ja: 'ja-JP', pl: 'pl-PL', fr: 'fr-FR', es: 'es-ES', uz: 'uz-UZ' };
 const MAX_TTS_CHARS = 600;
 
 // Suhbat tarixi brauzerda saqlanadi va har so'rovda yuboriladi. Server suhbat
@@ -1061,7 +1073,7 @@ async function handleExamSection(req, res) {
   }
 }
 
-// ---------- Imtihonga tayyorgarlik: og'zaki sinov va yozma ish (7 til) ----------
+// ---------- Imtihonga tayyorgarlik: og'zaki sinov va yozma ish (11 til) ----------
 
 const PREP_LANGS = Object.keys(prep.PREP.EXAMS);
 const numIn = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));

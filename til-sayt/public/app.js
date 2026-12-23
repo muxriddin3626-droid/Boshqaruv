@@ -1,7 +1,7 @@
 (() => {
   const LESSON_SECONDS = 10 * 60;
   const ROLEPLAY_SECONDS = 5 * 60;
-  const LOCALES = { ru: 'ru-RU', de: 'de-DE', ko: 'ko-KR', en: 'en-GB', tr: 'tr-TR', ar: 'ar-SA', zh: 'zh-CN', uz: 'uz-UZ' };
+  const LOCALES = { ru: 'ru-RU', de: 'de-DE', ko: 'ko-KR', en: 'en-GB', tr: 'tr-TR', ar: 'ar-SA', zh: 'zh-CN', ja: 'ja-JP', pl: 'pl-PL', fr: 'fr-FR', es: 'es-ES', uz: 'uz-UZ' };
   const TUTORS = {
     ru: { name: 'Anna', speakLabel: 'Ruscha', lang: 'rus tili' },
     de: { name: 'Hans', speakLabel: 'Nemischa', lang: 'nemis tili' },
@@ -10,6 +10,10 @@
     tr: { name: 'Zeynep', speakLabel: 'Turkcha', lang: 'turk tili' },
     ar: { name: 'Tariq', speakLabel: 'Arabcha', lang: 'arab tili' },
     zh: { name: 'Mei', speakLabel: 'Xitoycha', lang: 'xitoy tili' },
+    ja: { name: 'Yuki', speakLabel: 'Yaponcha', lang: 'yapon tili' },
+    pl: { name: 'Kasia', speakLabel: 'Polyakcha', lang: 'polyak tili' },
+    fr: { name: 'Pierre', speakLabel: 'Fransuzcha', lang: 'fransuz tili' },
+    es: { name: 'Sofía', speakLabel: 'Ispancha', lang: 'ispan tili' },
   };
   // O'ngdan chapga yoziladigan tillar.
   const RTL = new Set(['ar']);
@@ -416,26 +420,34 @@
   // ---------- Ustoz gapi: subtitr, so'z tarjimasi, sekin takrorlash, javob yordamchisi ----------
 
   const normWord = (w) => String(w || '').toLowerCase().replace(/^[^\p{L}\p{N}\p{M}]+|[^\p{L}\p{N}\p{M}]+$/gu, '');
-  // Xitoy tilida so'zlar orasida bo'sh joy yo'q: brauzerning so'z ajratgichidan foydalanamiz.
-  const zhSeg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('zh', { granularity: 'word' }) : null;
-  const zhCut = (t) => (zhSeg ? Array.from(zhSeg.segment(t), (x) => x.segment) : Array.from(t));
+  // Xitoy va yapon tillarida so'zlar orasida bo'sh joy yo'q: brauzerning so'z ajratgichidan foydalanamiz.
+  const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+  const segs = {};
+  const segFor = (l) => {
+    if (!(l in segs)) segs[l] = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter(l, { granularity: 'word' }) : null;
+    return segs[l];
+  };
+  const cjkCut = (t, l) => {
+    const seg = segFor(l);
+    return seg ? Array.from(seg.segment(t), (x) => x.segment) : Array.from(t);
+  };
   // keys — ustoz lug'atidagi (gloss) so'zlar: avval ular bo'yicha eng uzun moslik bilan bo'lamiz.
   function splitParts(text, l, keys = []) {
     const t = String(text || '');
-    if (l !== 'zh' || !/\p{Script=Han}/u.test(t)) return t.split(/(\s+)/);
-    const words = keys.filter((k) => k && /\p{Script=Han}/u.test(k)).sort((a, b) => b.length - a.length);
+    if ((l !== 'zh' && l !== 'ja') || !CJK.test(t)) return t.split(/(\s+)/);
+    const words = keys.filter((k) => k && CJK.test(k)).sort((a, b) => b.length - a.length);
     const out = [];
     let rest = '';
     for (let i = 0; i < t.length; ) {
       const hit = words.find((k) => t.startsWith(k, i));
       if (hit) {
-        if (rest) out.push(...zhCut(rest));
+        if (rest) out.push(...cjkCut(rest, l));
         rest = '';
         out.push(hit);
         i += hit.length;
       } else rest += t[i++];
     }
-    if (rest) out.push(...zhCut(rest));
+    if (rest) out.push(...cjkCut(rest, l));
     return out;
   }
   const wordList = (text, l) => splitParts(text, l).filter((p) => normWord(p));

@@ -1,4 +1,4 @@
-// Imtihonga tayyorgarlik: og'zaki sinov (Speaking mock) va yozma ish tekshiruvi — 7 til uchun.
+// Imtihonga tayyorgarlik: og'zaki sinov (Speaking mock) va yozma ish tekshiruvi — 11 til uchun.
 // IELTS (ingliz) — band 0-9; ТРКИ / Goethe / TOPIK — CEFR shkalasi (1 = A1 ... 6 = C2).
 const PREP = require('../public/prep-data.js');
 const { LANGUAGES } = require('./prompt');

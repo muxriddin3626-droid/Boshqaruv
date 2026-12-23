@@ -1,4 +1,4 @@
-// Sinov imtihonlari: rasmiy imtihonlar (Goethe, ТРКИ, TOPIK, EPS-TOPIK, IELTS, CEFR, TYS, HSK) formatiga o'xshatilgan mashq.
+// Sinov imtihonlari: rasmiy imtihonlar (Goethe, ТРКИ, TOPIK, EPS-TOPIK, IELTS, CEFR, TYS, HSK, JLPT, JFT-Basic, DELF, DELE) formatiga o'xshatilgan mashq.
 // Bu fayl ham brauzerda, ham serverda ishlatiladi.
 (function (root) {
   const SECTION_INFO = {
@@ -281,6 +281,169 @@
         { id: 'reading', minutes: 12, format: "阅读: qisqa matnlar va gaplar (faqat iyeroglif), bo'sh joyga so'z, mazmun savollari, 4 variant." },
         { id: 'grammar', minutes: 8, format: "语法: 了, 过, 着, 把, 被, 比, hisob so'zlari (量词) — to'g'ri variantni tanlash, 4 variant." },
         { id: 'writing', minutes: 10, format: "书写: berilgan so'zlardan gap tuzish va mavzu bo'yicha qisqa matn (≈40 so'z)." },
+      ],
+    },
+  ];
+
+  EXAMS.ja = [
+    {
+      id: 'jft-basic',
+      name: 'JFT-Basic (Yaponiyada ishlash uchun yapon tili testi)',
+      short: 'JFT-Basic',
+      level: 'A2',
+      pass: 0.6,
+      rule: 'total',
+      options: 4,
+      about: "Tokutei Ginou (malakali ishchi) vizasi uchun topshiriladigan yapon tili testi (Japan Foundation): kundalik va ish joyidagi vaziyatlar, kompyuterda.",
+      note: "Haqiqiy testda 250 balldan 200 ball (A2) kerak. Sanalar va ro'yxatdan o'tish — Japan Foundation rasmiy saytida.",
+      sections: [
+        { id: 'grammar', minutes: 10, format: "文字と語彙・会話と表現 (so'z va iboralar): kanji o'qilishi, so'z ma'nosi, vaziyatga mos ibora (ish joyi, do'kon, shifokor). 4 variant." },
+        { id: 'listening', minutes: 10, format: "聴解 (tinglash): ish joyidagi ko'rsatmalar, e'lonlar, qisqa suhbatlar. 4 variant." },
+        { id: 'reading', minutes: 12, format: "読解 (o'qish): e'lon, belgi, jadval, qisqa xabar (furigana bilan). 4 variant." },
+      ],
+    },
+    {
+      id: 'jlpt-n5',
+      name: 'JLPT N5 (sinov)',
+      short: 'JLPT N5',
+      level: 'A1',
+      pass: 0.5,
+      rule: 'total',
+      options: 4,
+      about: "Yapon tilini bilish darajasi bo'yicha xalqaro imtihon (eng boshlang'ich daraja). O'qish va ishga kirishda foydali.",
+      note: "N5 da 180 balldan 80 ball kerak. Toshkentda yiliga 2 marta o'tkaziladi — rasmiy manbadan tekshiring.",
+      sections: [
+        { id: 'grammar', minutes: 12, format: "言語知識 (文字・語彙・文法): hiragana/katakana/kanji o'qilishi, so'z ma'nosi, yuklama va grammatika (は、が、を、に、で). 4 variant." },
+        { id: 'reading', minutes: 10, format: "読解: qisqa matn va e'lon, mazmun bo'yicha savollar. 4 variant." },
+        { id: 'listening', minutes: 10, format: "聴解: qisqa dialoglar — vazifani bajarish, asosiy fikr, to'g'ri javob. 4 variant." },
+      ],
+    },
+    {
+      id: 'jlpt-n4',
+      name: 'JLPT N4 (sinov)',
+      short: 'JLPT N4',
+      level: 'A2',
+      pass: 0.5,
+      rule: 'total',
+      options: 4,
+      about: "Kundalik vaziyatlarda oddiy muloqot darajasi. Ko'p ish beruvchilar va texnik stajyor dasturlari N4 ni so'raydi.",
+      note: "N4 da 180 balldan 90 ball kerak.",
+      sections: [
+        { id: 'grammar', minutes: 14, format: "言語知識: kanji, so'z, fe'l shakllari (て形、ない形、たい、たら), grammatika. 4 variant." },
+        { id: 'reading', minutes: 12, format: "読解: qisqa va o'rta matnlar, e'lonlar. 4 variant." },
+        { id: 'listening', minutes: 10, format: "聴解: dialoglar va ko'rsatmalar. 4 variant." },
+      ],
+    },
+  ];
+
+  EXAMS.pl = [
+    {
+      id: 'pl-b1',
+      name: 'Polyak tili davlat sertifikati B1 (sinov)',
+      short: 'Polski B1',
+      level: 'B1',
+      pass: 0.5,
+      rule: 'each',
+      options: 4,
+      about: "Polshada doimiy yashash va fuqarolik uchun so'raladigan davlat imtihoni (Państwowa Komisja). Har qismdan kamida 50% kerak.",
+      note: "Format taxminiy, sanalar va talablarni rasmiy manbadan (certyfikatpolski.pl) tekshiring.",
+      sections: [
+        { id: 'listening', minutes: 10, format: "Rozumienie ze słuchu: radio, e'lonlar, suhbatlar — mazmun va tafsilot. 4 variant." },
+        { id: 'reading', minutes: 12, format: "Rozumienie tekstów pisanych: maqola, e'lon, xat — asosiy fikr va tafsilot. 4 variant." },
+        { id: 'grammar', minutes: 10, format: "Poprawność gramatyczna: kelishiklar, fe'l turlari (aspekt), sonlar — to'g'ri shakl. 4 variant." },
+        { id: 'writing', minutes: 15, format: "Pisanie: rasmiy yoki norasmiy xat (80-120 so'z), 3 ta nuqta." },
+        { id: 'speaking', minutes: 6, format: "Mówienie: o'zi haqida, rasmni tasvirlash va vaziyatli dialog." },
+      ],
+    },
+    {
+      id: 'pl-a2',
+      name: 'Polyak tili A1-A2 (ish uchun sinov)',
+      short: 'Polski A2',
+      level: 'A1-A2',
+      pass: 0.6,
+      rule: 'total',
+      options: 4,
+      about: "Polshada ishlash va kundalik hayot uchun boshlang'ich daraja: ish joyi, do'kon, idora.",
+      note: "Bu mashq sinovi, rasmiy sertifikat emas.",
+      sections: [
+        { id: 'reading', minutes: 8, format: "Czytanie: e'lon, ish jadvali, SMS, belgi — aniq ma'lumot. 4 variant." },
+        { id: 'listening', minutes: 8, format: "Słuchanie: ish joyidagi ko'rsatma, do'kon, telefon suhbati. 4 variant." },
+        { id: 'grammar', minutes: 8, format: "Gramatyka: kelishiklar (w Polsce, do pracy), fe'l shakli, sonlar. 4 variant." },
+        { id: 'speaking', minutes: 5, format: "Mówienie: o'zi, ishi va oilasi haqida savollar, kundalik vaziyat." },
+      ],
+    },
+  ];
+
+  EXAMS.fr = [
+    {
+      id: 'delf-a2',
+      name: 'DELF A2 (sinov)',
+      short: 'DELF A2',
+      level: 'A2',
+      pass: 0.5,
+      rule: 'total',
+      options: 4,
+      about: "Fransiya ta'lim vazirligining rasmiy diplomi (A2). Umrbod amal qiladi; viza va o'qish uchun foydali.",
+      note: "Haqiqiy imtihonda 100 balldan 50 ball va har qismdan kamida 5/25 kerak. Sanalar — Toshkentdagi Alliance Française.",
+      sections: [
+        { id: 'listening', minutes: 10, format: "Compréhension de l'oral: e'lonlar, xabarlar, qisqa suhbatlar. 4 variant." },
+        { id: 'reading', minutes: 12, format: "Compréhension des écrits: xat, e'lon, reklama, yo'riqnoma. 4 variant." },
+        { id: 'writing', minutes: 15, format: "Production écrite: do'stga xat yoki voqea haqida yozish (60-80 so'z)." },
+        { id: 'speaking', minutes: 6, format: "Production orale: o'zini tanishtirish, monolog va vaziyatli dialog (do'kon, sayohat)." },
+      ],
+    },
+    {
+      id: 'delf-b1',
+      name: 'DELF B1 (sinov)',
+      short: 'DELF B1',
+      level: 'B1',
+      pass: 0.5,
+      rule: 'total',
+      options: 4,
+      about: "Mustaqil foydalanuvchi darajasi: Fransiyada o'qish (ko'pincha B1-B2) va fuqarolik uchun so'raladi.",
+      note: "Haqiqiy imtihonda 100 balldan 50 ball kerak.",
+      sections: [
+        { id: 'listening', minutes: 10, format: "Compréhension de l'oral: radio, intervyu, suhbat. 4 variant." },
+        { id: 'reading', minutes: 14, format: "Compréhension des écrits: maqola va xat — asosiy fikr va tafsilot. 4 variant." },
+        { id: 'writing', minutes: 20, format: "Production écrite: fikr bildiruvchi matn (160-180 so'z) — forum yoki xat." },
+        { id: 'speaking', minutes: 8, format: "Production orale: suhbat, vaziyatli dialog va hujjat asosida fikr bildirish." },
+      ],
+    },
+  ];
+
+  EXAMS.es = [
+    {
+      id: 'dele-a2',
+      name: 'DELE A2 (sinov)',
+      short: 'DELE A2',
+      level: 'A2',
+      pass: 0.6,
+      rule: 'total',
+      options: 4,
+      about: "Instituto Cervantes'ning rasmiy diplomi (A2). Umrbod amal qiladi; Ispaniya fuqaroligi uchun ham so'raladi.",
+      note: "Haqiqiy imtihonda har guruhdan 60% kerak. Sanalar — Instituto Cervantes rasmiy saytida.",
+      sections: [
+        { id: 'reading', minutes: 12, format: "Comprensión de lectura: e'lon, xabar, qisqa matn. 4 variant." },
+        { id: 'listening', minutes: 10, format: "Comprensión auditiva: e'lonlar, dialoglar, xabarlar. 4 variant." },
+        { id: 'writing', minutes: 15, format: "Expresión escrita: xat yoki e-mail (70-80 so'z), 3 ta nuqta." },
+        { id: 'speaking', minutes: 6, format: "Expresión oral: monolog, rasm bo'yicha gapirish va vaziyatli dialog." },
+      ],
+    },
+    {
+      id: 'dele-b1',
+      name: 'DELE B1 (sinov)',
+      short: 'DELE B1',
+      level: 'B1',
+      pass: 0.6,
+      rule: 'total',
+      options: 4,
+      about: "Mustaqil foydalanuvchi darajasi: Ispaniyada o'qish va ishlash uchun keng so'raladi.",
+      note: "Haqiqiy imtihonda har guruhdan 60% kerak.",
+      sections: [
+        { id: 'reading', minutes: 14, format: "Comprensión de lectura: maqola, xat, e'lon — asosiy fikr va tafsilot. 4 variant." },
+        { id: 'listening', minutes: 10, format: "Comprensión auditiva: suhbat, radio, intervyu. 4 variant." },
+        { id: 'grammar', minutes: 8, format: "Gramática: ser/estar, pretérito indefinido va imperfecto, subjuntivo asoslari. 4 variant." },
+        { id: 'speaking', minutes: 8, format: "Expresión oral: mavzu bo'yicha monolog, suhbat va vaziyatli dialog." },
       ],
     },
   ];

@@ -373,11 +373,11 @@
       box.appendChild(mem);
     }
 
-    for (const lang of ['ru', 'de', 'ko', 'en', 'tr', 'ar', 'zh']) {
+    for (const lang of ['ru', 'de', 'ko', 'en', 'tr', 'ar', 'zh', 'ja', 'pl', 'fr', 'es']) {
       const l = d.langs[lang];
       if (!l.profile && !l.words && !l.lessons) continue;
       const sec = el('div', 'user-lang');
-      sec.appendChild(el('h3', '', { ru: '🇷🇺 Rus tili', de: '🇩🇪 Nemis tili', ko: '🇰🇷 Koreys tili', en: '🇬🇧 Ingliz tili', tr: '🇹🇷 Turk tili', ar: '🇦🇪 Arab tili', zh: '🇨🇳 Xitoy tili' }[lang]));
+      sec.appendChild(el('h3', '', { ru: '🇷🇺 Rus tili', de: '🇩🇪 Nemis tili', ko: '🇰🇷 Koreys tili', en: '🇬🇧 Ingliz tili', tr: '🇹🇷 Turk tili', ar: '🇦🇪 Arab tili', zh: '🇨🇳 Xitoy tili', ja: '🇯🇵 Yapon tili', pl: '🇵🇱 Polyak tili', fr: '🇫🇷 Fransuz tili', es: '🇪🇸 Ispan tili' }[lang]));
       const p = l.profile || {};
       const lines = [
         p.name ? `Anketa: ${p.name}${p.city ? `, ${p.city}` : ''}${p.age ? `, ${LABELS.age[p.age] || p.age}` : ''}` : 'Anketa to\'ldirilmagan',
@@ -722,7 +722,7 @@
 
   // ---------- Bilim bazasi ----------
 
-  const KB_LANG = { all: '🌍 Hamma tillar', ru: '🇷🇺 Rus', de: '🇩🇪 Nemis', ko: '🇰🇷 Koreys', en: '🇬🇧 Ingliz', tr: '🇹🇷 Turk', ar: '🇦🇪 Arab', zh: '🇨🇳 Xitoy' };
+  const KB_LANG = { all: '🌍 Hamma tillar', ru: '🇷🇺 Rus', de: '🇩🇪 Nemis', ko: '🇰🇷 Koreys', en: '🇬🇧 Ingliz', tr: '🇹🇷 Turk', ar: '🇦🇪 Arab', zh: '🇨🇳 Xitoy', ja: '🇯🇵 Yapon', pl: '🇵🇱 Polyak', fr: '🇫🇷 Fransuz', es: '🇪🇸 Ispan' };
   let kbLang = '';
 
   async function loadKnowledge() {
@@ -734,7 +734,7 @@
     }
     const ref = $('kbRefresh');
     ref.textContent = '';
-    for (const l of ['ru', 'de', 'ko', 'en', 'tr', 'ar', 'zh']) {
+    for (const l of ['ru', 'de', 'ko', 'en', 'tr', 'ar', 'zh', 'ja', 'pl', 'fr', 'es']) {
       const at = r.rulesUpdated[l];
       const b = button('secondary', `🔄 ${KB_LANG[l]} — ${at ? `yangilangan: ${fmtDate(at)}` : 'hali yangilanmagan'}`, async () => {
         b.disabled = true;
@@ -835,7 +835,7 @@
     }
     const box = $('insightsBox');
     box.textContent = '';
-    for (const l of ['ru', 'de', 'ko', 'en', 'tr', 'ar', 'zh']) {
+    for (const l of ['ru', 'de', 'ko', 'en', 'tr', 'ar', 'zh', 'ja', 'pl', 'fr', 'es']) {
       const list = r.weak[l] || [];
       const col = el('div', 'dist');
       col.appendChild(el('h3', '', KB_LANG[l]));

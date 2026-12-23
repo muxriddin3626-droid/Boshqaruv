@@ -120,9 +120,9 @@ async function handleStats(req, res) {
   // Anketa va tillar bo'yicha taqsimot (kirgan foydalanuvchilar ma'lumotidan).
   const states = await db.allStates();
   const profiles = [];
-  const langs = { ru: 0, de: 0, ko: 0, en: 0, tr: 0, ar: 0, zh: 0 };
+  const langs = { ru: 0, de: 0, ko: 0, en: 0, tr: 0, ar: 0, zh: 0, ja: 0, pl: 0, fr: 0, es: 0 };
   for (const { data } of states) {
-    for (const lang of ['ru', 'de', 'ko', 'en', 'tr', 'ar', 'zh']) {
+    for (const lang of ['ru', 'de', 'ko', 'en', 'tr', 'ar', 'zh', 'ja', 'pl', 'fr', 'es']) {
       const p = data[`tu-profile-${lang}`] && data[`tu-profile-${lang}`].v;
       if (p && p.done) {
         profiles.push(p);
@@ -171,7 +171,7 @@ async function handleUser(req, res) {
   const data = await db.getState(id);
   const v = (k) => data[k] && data[k].v;
   const langs = {};
-  for (const lang of ['ru', 'de', 'ko', 'en', 'tr', 'ar', 'zh']) {
+  for (const lang of ['ru', 'de', 'ko', 'en', 'tr', 'ar', 'zh', 'ja', 'pl', 'fr', 'es']) {
     const deck = v(`tu-deck-${lang}`) || {};
     const course = v(`tu-course-${lang}`) || {};
     langs[lang] = {
@@ -315,7 +315,7 @@ async function handleCosts(req, res) {
 
 // ---------- Bilim bazasi va o'quvchilar qiynaladigan joylar ----------
 
-const KB_LANGS = ['all', 'ru', 'de', 'ko', 'en', 'tr', 'ar', 'zh'];
+const KB_LANGS = ['all', 'ru', 'de', 'ko', 'en', 'tr', 'ar', 'zh', 'ja', 'pl', 'fr', 'es'];
 
 async function handleKnowledge(req, res) {
   if (!(await guard(req, res))) return;

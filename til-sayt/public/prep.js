@@ -1,4 +1,4 @@
-// Imtihonga tayyorgarlik (7 til): maqsad imtihon va sana, og'zaki sinov (Speaking mock) va yozma ish tekshiruvi.
+// Imtihonga tayyorgarlik (11 til): maqsad imtihon va sana, og'zaki sinov (Speaking mock) va yozma ish tekshiruvi.
 // Ingliz tili — IELTS band (0-9); rus, nemis, koreys — ТРКИ / Goethe / TOPIK formatida, CEFR daraja (A1-C2).
 window.Prep = (() => {
   const App = window.App;

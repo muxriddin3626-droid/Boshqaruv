@@ -1,11 +1,14 @@
-# Til Ustoz — 7 tilning ovozli o'qituvchisi (rus, nemis, koreys, ingliz, turk, arab, xitoy)
+# Til Ustoz — 11 tilning ovozli o'qituvchisi (rus, nemis, koreys, ingliz, turk, arab, xitoy, yapon, polyak, fransuz, ispan)
 
-Rus, nemis, koreys, ingliz, turk, arab yoki xitoy tilini **ovozli suhbat** orqali o'rgatadigan veb-sayt (goprep.gg
+Rus, nemis, koreys, ingliz, turk, arab, xitoy, yapon, polyak, fransuz yoki ispan tilini **ovozli suhbat** orqali o'rgatadigan veb-sayt (goprep.gg
 uslubida). Telefonda ham, kompyuterda ham ishlaydi:
 
 - yangi tillar: turk tilida ustoz **Zeynep** (o'zbek tiliga o'xshash so'z va qo'shimchalarni eslatadi,
   Turkiyada ishlash/o'qish va savdo kurslari, TYS sinovi), arab tilida ustoz **Tariq** (fusha + kundalik
   va ish suhbati, har arabcha gap ostida **lotincha o'qilishi**, Fors ko'rfazi davlatlarida ishlash kursi),
+  yapon tilida ustoz **Yuki** (kana + oddiy kanji, har gap ostida **romaji**, Yaponiyada ishlash — Tokutei Ginou
+  kursi, JFT-Basic va JLPT sinovlari), polyak tilida **Kasia** (Polshada ishlash: zavod, ombor, haydovchi,
+  karta pobytu), fransuz tilida **Pierre** va ispan tilida **Sofía** (chet elda o'qish, DELF / DELE sinovlari);
   xitoy tilida ustoz **Mei** (soddalashtirilgan iyerogliflar, har gap ostida **ohangli pinyin**, savdo va
   import-eksport kursi, HSK sinovi). Arabcha matn o'ngdan chapga ko'rsatiladi, xitoycha gap so'zlarga
   ajratiladi (ustiga bosib tarjimasini ko'rish mumkin);
@@ -160,10 +163,12 @@ kasbiy kurs). Anketani sozlamalardan qayta to'ldirish mumkin (`public/survey.js`
 
 Bu ma'lumotlarning hammasi foydalanuvchi brauzerida (localStorage) saqlanadi.
 
-### Alifbo (rus, nemis, ingliz, turk, arab, xitoy pinyin)
+### Alifbo (rus, nemis, ingliz, turk, arab, polyak, fransuz, ispan, yapon kana, xitoy pinyin)
 
 Turk alifbosi (C, Ç, Ş, Ğ, I/İ, Ö, Ü), arab alifbosi (shakli o'xshash harflar guruhlari, qalin harflar,
 harakatlar, quyosh/oy harflari) va xitoy tili uchun pinyin va 4 ta ohang + birinchi iyerogliflar.
+Yapon tili uchun hiragana, katakana va birinchi kanjilar (8 bosqich); polyak (W, C, Ł, cz/sz/rz, ą/ę), fransuz
+(o'qilmaydigan harflar, ou/oi/eau, burun unlilari) va ispan (ñ, j, ll, urg'u qoidalari) o'qish darslari.
 Xitoy tilida «So'z yozish» mashqida pinyin ohang belgisi bilan yig'iladi (ortiqcha harflar — o'sha
 unlining boshqa ohanglari), arab tilida — harakatsiz harflar o'ngdan chapga.
 
