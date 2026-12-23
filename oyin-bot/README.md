@@ -42,7 +42,7 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
 - **💬 Obuna** - 3 ta ❤️ va 1 ta xabar bepul (bir martalik, `FREE_LIKES`, `FREE_MSGS`), keyin obuna (30 kun).
 - **🎁 Sovg'alar** - matchga pullik rasm-sovg'a; ro'yxat va narxlar `src/gifts.js` da.
   To'lov ikkalasida bir xil.
-  Bot karta raqamini beradi, odam chek skrinshotini yuboradi, admin ✅ yoki ❌ bosadi.
+  To'lov ilovaning ichida: karta raqami, chek yuborish (rasm yoki PDF), keyin admin ✅ yoki ❌ bosadi.
   O'qish, tayyor iboralar, ❤️ va o'yindagi savolga bitta javob bepul. Narx: `SUB_PRICE`.
 
 Admin buyruqlari: `/ban ID`, `/unban ID`, `/karta 0000000000000000 Ism` (to'lov kartasi),

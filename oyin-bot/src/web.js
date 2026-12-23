@@ -15,6 +15,7 @@ const FILES = {
   '/app/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/app/pieces.js': ['pieces.js', 'text/javascript; charset=utf-8'],
   '/app/love': ['love.html', 'text/html; charset=utf-8'],
+  '/app/pay.js': ['pay.js', 'text/javascript; charset=utf-8'],
   '/app/love-app.js': ['love-app.js', 'text/javascript; charset=utf-8'],
   '/app/love.css': ['love.css', 'text/css; charset=utf-8'],
   '/app/style.css': ['style.css', 'text/css; charset=utf-8'],
@@ -158,9 +159,9 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
       if (msg.t === 'draw') games.offerDraw(g, color);
       if (msg.t === 'pay' && !g.robot && Date.now() - (ws.payAt || 0) > 2000) {
         ws.payAt = Date.now();
-        // Yosh, karta raqami va chek - bot suhbatida.
+        // Obuna kerak bo'lsa doskada to'lov oynasi ochiladi, aks holda sababi aytiladi.
         writeHelp(g, color)
-          .then((text) => send(ws, { t: 'notice', text }))
+          .then((text) => send(ws, text ? { t: 'notice', text } : { t: 'pay' }))
           .catch((e) => console.error('Yozish yordami ketmadi:', e.message));
       }
       if (msg.t === 'chat' && Date.now() - (ws.chatAt || 0) > 700) {

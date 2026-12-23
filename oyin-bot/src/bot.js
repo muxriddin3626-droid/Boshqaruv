@@ -368,19 +368,14 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     );
   }
 
-  // Sovg'a uchun to'lov. Suhbat borligi love.js da tekshirilgan.
-  const offerGift = (userId, peer, key) =>
-    askPayment(
-      userId, `🎁 <b>${GIFTS[key].title}</b> - ${esc(peer.name)} uchun`, GIFTS[key].cost,
-      'Sovgʻa suhbatda rasm boʻlib chiqadi (haqiqiy buyum emas).', `${key}:${peer.id}`
-    );
+  // To'lov qabul qilinadigan karta. Karta yoki admin yo'q bo'lsa - null.
+  const payCard = async () => (adminIds.length ? subs.card() : null);
 
-  // payFor: null - obuna, aks holda "sovg'a:kimga".
-  async function askPayment(userId, title, price, note, payFor = null) {
+  async function askPayment(userId, title, price, note) {
     if (await subs.pendingOf(userId)) return Boolean(await send(userId, '⏳ Oldingi chekingiz adminda, tasdiqlanishini kuting.'));
-    const card = await subs.card();
-    if (!card || !adminIds.length) return Boolean(await send(userId, 'Toʻlov hozircha ulanmagan. Keyinroq urinib koʻring.'));
-    await db.setUser(userId, { step: 'receipt', pay_for: payFor });
+    const card = await payCard();
+    if (!card) return Boolean(await send(userId, 'Toʻlov hozircha ulanmagan. Keyinroq urinib koʻring.'));
+    await db.setUser(userId, { step: 'receipt' });
     return Boolean(await send(
       userId,
       `${title}\n\n1. Shu kartaga <b>${esc(price)}</b> oʻtkazing:\n` +
@@ -395,17 +390,13 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   async function writeHelp(g, color) {
     const me = await db.getUser(g.players[color]);
     if (minor(me)) return 'Erkin yozishish 18 yoshdan ochiladi. Hozircha tayyor iboralardan foydalaning.';
-    if (!db.isAdult(me) && subs.canWrite(me)) {
+    if (!db.isAdult(me)) {
       await db.setUser(me.id, { step: 'age_only' });
       return (await send(me.id, AGE_TEXT))
         ? 'Botga xabar yubordim: yoshingizni oʻsha yerda kiriting.'
         : 'Botga xabar yuborib boʻlmadi. Avval botga /start yozing.';
     }
-    if (!subs.canWrite(me)) {
-      return (await offerSub(me.id))
-        ? 'Botga xabar yubordim. Doskani kichraytirib, oʻsha yerda davom eting.'
-        : 'Botga xabar yuborib boʻlmadi. Botda Profil boʻlimidan obuna oling.';
-    }
+    if (!subs.canWrite(me)) return null; // doska to'lov oynasini ochadi
     const rival = await db.getUser(g.players[color === 'w' ? 'b' : 'w']);
     if (!rival.age && !g.ageAsked) {
       g.ageAsked = true;
@@ -449,10 +440,9 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   async function takeReceipt(ctx, file, kind) {
     await db.setUser(ctx.from.id, { step: null });
     if (await subs.pendingOf(ctx.from.id)) return ctx.reply('⏳ Chekingiz adminda, tasdiqlanishini kuting.');
-    const [gift, peerId] = ctx.user.pay_for ? ctx.user.pay_for.split(':') : [];
-    const r = await subs.addReceipt(ctx.from.id, { fileId: file.file_id, uniqueId: file.file_unique_id, kind, gift, peerId: peerId && Number(peerId) });
+    const r = await subs.addReceipt(ctx.from.id, { fileId: file.file_id, uniqueId: file.file_unique_id, kind });
     await showReceipt(r, adminIds);
-    await ctx.reply(gift ? '✅ Chek adminga yuborildi. Tasdiqlansa, sovgʻangiz darhol yetkaziladi.' : '✅ Chek adminga yuborildi. Tasdiqlansa, sizga xabar keladi va yozish ochiladi.');
+    await ctx.reply('✅ Chek adminga yuborildi. Tasdiqlansa, sizga xabar keladi va yozish ochiladi.');
   }
 
   bot.action(/^pay(ok|no):(\d+)$/, async (ctx) => {
@@ -466,8 +456,10 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const { sub_until: until } = await db.getUser(r.user_id);
     if (approved) {
       await games.refresh(r.user_id);
+      love.events.emit('pay', r.user_id, true);
       await send(r.user_id, `✅ Toʻlov tasdiqlandi! ${day(until)} gacha bemalol yozing.`);
     } else {
+      love.events.emit('pay', r.user_id, false);
       await send(r.user_id, '❌ Toʻlov tasdiqlanmadi. Pul oʻtkazgan boʻlsangiz, toʻgʻri chekni qayta yuboring yoki /tolov orqali yozing.', buyButton);
     }
     await ctx.reply(`Chek №${r.id}: ${approved ? `ruxsat berildi, ${day(until)} gacha` : 'rad etildi'}.`);
@@ -484,11 +476,13 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (deliver) {
       const from = await db.getUser(r.user_id);
       love.events.emit('gift', r.user_id, r.peer_id);
+      love.events.emit('pay', r.user_id, true);
       await send(r.peer_id, `🎁 <b>${esc(from.name)}</b> sizga ${gift.title} sovgʻa qildi!`,
         Markup.inlineKeyboard([loveButton('Suhbatni ochish', `?chat=${seal(from.id)}`)]));
       await send(r.user_id, `✅ ${gift.title} yetkazildi: ${esc(peer.name)} uni suhbatda koʻradi.`);
       return ctx.reply(`Chek №${r.id}: sovgʻa yetkazildi.`);
     }
+    love.events.emit('pay', r.user_id, false);
     if (approved) {
       await send(r.user_id, `Bu suhbat yopilgan, shuning uchun ${gift.title} yetkazilmadi. Pulni qaytarish uchun /tolov orqali yozing.`);
       return ctx.reply(`Chek №${r.id}: suhbat yopilgan, sovgʻa yetkazilmadi. Pul tushgan boʻlsa, uni egasiga qaytaring.`);
@@ -1004,12 +998,22 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   // Tanishuv ilovasi (src/love.js) uchun bot amallari.
   const asCtx = (me) => ({ from: { id: me.id }, user: me, reply: (text, extra) => send(me.id, text, extra) });
   const social = {
-    like, offerSub, offerGift, quitLive,
+    like, payCard, quitLive,
     report: (me, id, note) => report(asCtx(me), id, note),
     goLive: (me) => goLive(asCtx(me)),
     notifyMessage: (me, id, sealed, kind) =>
       send(id, kind === 'game' ? `🎲 <b>${esc(me.name)}</b> sizni oʻyinga chaqiryapti!` : `💬 <b>${esc(me.name)}</b> sizga yozdi.`,
         Markup.inlineKeyboard([loveButton('Ochish', `?chat=${sealed}`)])),
+    // Ilovadan kelgan chek: Telegramga yuklab file_id olinadi va adminlarga ko'rsatiladi.
+    submitReceipt: async (me, buffer, { pdf, uniqueId, gift, peerId }) => {
+      const m = pdf
+        ? await bot.telegram.sendDocument(me.id, { source: buffer, filename: 'chek.pdf' }, { disable_notification: true, caption: 'Yuborgan chekingiz' })
+        : await bot.telegram.sendPhoto(me.id, { source: buffer }, { disable_notification: true, caption: 'Yuborgan chekingiz' });
+      const fileId = pdf ? m.document.file_id : m.photo.at(-1).file_id;
+      const r = await subs.addReceipt(me.id, { fileId, uniqueId, kind: pdf ? 'document' : 'photo', gift, peerId });
+      if (me.step === 'receipt') await db.setUser(me.id, { step: null });
+      await showReceipt(r, adminIds);
+    },
     // Rasm Telegramda saqlanadi: o'zining suhbatiga yuborib, file_id olinadi va xabar o'chiriladi.
     savePhoto: async (id, buffer) => {
       const m = await bot.telegram.sendPhoto(id, { source: buffer }, { disable_notification: true });

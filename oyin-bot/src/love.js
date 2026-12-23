@@ -1,4 +1,5 @@
 // Tanishuv ilovasi (Mini App) uchun API: anketa, kartalar, matchlar, suhbatlar.
+const { createHash } = require('crypto');
 const { EventEmitter } = require('events');
 const db = require('./db');
 const games = require('./games');
@@ -11,9 +12,9 @@ const { hmac, seal, unseal } = require('./secret');
 const GOALS = { serious: 'Jiddiy munosabat', friend: "Do'stlik", talk: 'Suhbatlashish', game: "O'yin sherigi" };
 const INTERESTS = ['Sport', 'Musiqa', 'Kino', 'Kitob', 'Sayohat', 'Oshpazlik', 'Texnologiya', "O'yinlar", 'Rasm chizish', 'Tabiat', 'Moda', 'Til oʻrganish', 'Avtomobil', 'Raqs', 'Biznes'];
 const NOTIFY_MS = 5 * 60 * 1000;
-const PHOTO_MAX = 3 * 1024 * 1024;
+const FILES = { photo: 3 * 1024 * 1024, receipt: 5 * 1024 * 1024 }; // fayl qabul qiladigan so'rovlar
 
-const events = new EventEmitter(); // 'gift' (kimdan, kimga)
+const events = new EventEmitter(); // 'gift' (kimdan, kimga), 'pay' (kim, tasdiqlandimi)
 
 class ApiError extends Error {
   constructor(status, text) {
@@ -90,6 +91,7 @@ function createApi({ auth, social, push, online }) {
   const hits = new Map();
   setInterval(() => hits.clear(), 1000).unref();
 
+  events.on('pay', (id, ok) => push(id, { t: 'paid', ok }));
   events.on('gift', (from, to) => {
     push(to, { t: 'dm', from: seal(from) });
     push(from, { t: 'dm', from: seal(to) });
@@ -116,6 +118,20 @@ function createApi({ auth, social, push, online }) {
   const needProfile = (me) => {
     if (!db.isAdult(me) || !me.visible) fail("Avval anketangizni to'ldiring va ko'rinadigan qiling.", 403);
   };
+
+  const sending = new Set(); // cheki yuklanayotganlar
+
+  async function orderOf(me, { gift, id }) {
+    if (!db.isAdult(me)) fail('Obuna 18+ uchun. Avval yoshingizni kiriting.', 403);
+    if (!gift) return { title: `💎 Obuna: ${subs.DAYS} kun`, price: subs.PRICE, note: 'Cheksiz ❤️ va xabarlar.' };
+    if (!Object.hasOwn(GIFTS, gift)) fail("Sovg'ani tanlang.");
+    const u = await needMatch(me, { id });
+    return {
+      title: `${GIFTS[gift].title} - ${u.name} uchun`, price: GIFTS[gift].cost,
+      note: "Suhbatda rasm bo'lib chiqadi (haqiqiy buyum emas).", gift, peerId: u.id,
+    };
+  }
+  const needCard = async () => (await social.payCard()) || fail("To'lov hozircha ulanmagan. Keyinroq urinib ko'ring.", 503);
 
   const methods = {
     async me(me) {
@@ -251,10 +267,29 @@ function createApi({ auth, social, push, online }) {
       return { id };
     },
 
-    async gift(me, body) {
-      const u = await needMatch(me, body);
-      if (!Object.hasOwn(GIFTS, body.gift)) fail("Sovg'ani tanlang.");
-      return { ok: await social.offerGift(me.id, u, body.gift) };
+    // To'lov oynasi uchun: nima, qancha, qaysi kartaga. body.gift bo'lmasa - obuna.
+    async pay(me, body) {
+      const order = await orderOf(me, body);
+      if (await subs.pendingOf(me.id)) return { pending: true };
+      const card = await needCard();
+      return { title: order.title, price: order.price, note: order.note, card };
+    },
+
+    async receipt(me, buffer, headers) {
+      const order = await orderOf(me, { gift: headers['x-gift'], id: headers['x-peer'] });
+      await needCard();
+      const pdf = buffer.subarray(0, 5).toString('latin1') === '%PDF-';
+      const image = buffer.length > 100 && [0xffd8ff, 0x89504e].includes(buffer.readUIntBE(0, 3));
+      if (!pdf && !image) fail('Chekni rasm yoki PDF qilib yuboring.');
+      if (sending.has(me.id) || (await subs.pendingOf(me.id))) fail('Oldingi chekingiz hali tekshirilmoqda.');
+      sending.add(me.id);
+      try {
+        const uniqueId = createHash('sha256').update(buffer).digest('hex');
+        await social.submitReceipt(me, buffer, { pdf, uniqueId, gift: order.gift, peerId: order.peerId });
+      } finally {
+        sending.delete(me.id);
+      }
+      return {};
     },
 
     // Matchni o'yinga chaqirish - obunasiz ham mumkin.
@@ -298,10 +333,6 @@ function createApi({ auth, social, push, online }) {
       return {};
     },
 
-    async buy(me) {
-      return { ok: await social.offerSub(me.id) };
-    },
-
     async play(me, body) {
       if (!Object.hasOwn(KINDS, body.kind)) fail("O'yinni tanlang.");
       const state = await lobby.search(me.id, body.kind);
@@ -338,9 +369,9 @@ function createApi({ auth, social, push, online }) {
       hits.set(from.id, n);
       if (n > 15) fail('Biroz sekinroq.', 429);
       if (!Object.hasOwn(methods, name)) fail('Topilmadi.', 404);
-      const raw = await read(req, name === 'photo' ? PHOTO_MAX : 16384);
+      const raw = await read(req, FILES[name] || 16384);
       let body = raw;
-      if (name !== 'photo') {
+      if (!FILES[name]) {
         try {
           body = raw.length ? JSON.parse(raw) : {};
         } catch {
@@ -350,7 +381,7 @@ function createApi({ auth, social, push, online }) {
       }
       const me = (await db.getUser(from.id)) || (await db.touchUser(from));
       if (me.banned) fail('Siz bloklangansiz.', 403);
-      reply(200, await methods[name](me, body));
+      reply(200, await methods[name](me, body, req.headers));
     } catch (e) {
       if (!(e instanceof ApiError)) console.error('API xatosi:', name, e);
       reply(e.status || 500, { error: e instanceof ApiError ? e.message : "Xatolik yuz berdi, qayta urinib ko'ring." });

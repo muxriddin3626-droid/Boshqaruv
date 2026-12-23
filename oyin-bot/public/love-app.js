@@ -1,4 +1,5 @@
 import { figure } from './pieces.js';
+import { openPay, closePay } from './pay.js';
 
 const tg = window.Telegram?.WebApp;
 tg?.ready();
@@ -464,15 +465,7 @@ function drawProfile() {
     form(false)].filter(Boolean));
 }
 
-async function buy() {
-  await toBot(await api('buy'));
-}
-
-// To'lov botda davom etadi: karta raqami va chek.
-async function toBot({ ok }) {
-  if (!ok) return toast("Botga xabar yuborib bo'lmadi.");
-  if (tg?.initData && (await ask("Karta raqami botga yuborildi. To'lab, chekni o'sha yerga yuborasiz. Hozir botga o'tasizmi?"))) tg.close();
-}
+const buy = () => openPay();
 
 // ---------- Suhbat ----------
 
@@ -576,9 +569,8 @@ function pickGift(peer) {
     el('p', { className: 'hint' }, "Suhbatda rasm bo'lib chiqadi (haqiqiy buyum emas). To'lov tasdiqlangach yetkaziladi."),
     (close) => el('div', { className: 'games gifts' }, Object.entries(me.options.gifts).map(([gift, g]) =>
       el('button', { type: 'button', onclick: act(async () => {
-        const res = await api('gift', { id: peer.id, gift });
+        await openPay({ gift, id: peer.id });
         close();
-        await toBot(res);
       }) }, el('span', {}, g.emoji), g.name, el('small', { className: 'hint' }, g.cost)))),
     (close) => el('button', { className: 'btn', type: 'button', onclick: close }, 'Yopish'));
 }
@@ -657,6 +649,15 @@ function connect() {
       if (msg.t === 'game') {
         if (seeking || chat) board(msg.id);
         else me.game = msg.id;
+      }
+      if (msg.t === 'paid') {
+        closePay();
+        me = await api('me');
+        toast(msg.ok ? "✅ To'lov tasdiqlandi!" : "❌ To'lov tasdiqlanmadi. Botdagi xabarni ko'ring.");
+        const write = layer.querySelector('.write');
+        if (write && chat) write.replaceWith(writer(chat.id));
+        else if (!chat && tab === 'profile') drawProfile();
+        else if (!chat && tab === 'cards' && deck.length) drawDeck();
       }
       if (msg.t === 'dm') {
         if (chat?.id === msg.from) await refreshChat();

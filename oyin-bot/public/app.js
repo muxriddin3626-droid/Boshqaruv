@@ -1,3 +1,4 @@
+import { openPay, closePay } from './pay.js';
 import { figure, svg } from './pieces.js';
 
 const tg = window.Telegram?.WebApp;
@@ -12,6 +13,11 @@ const REASONS = {
   vaqt: 'vaqt tugadi', taslim: 'taslim', kelishuv: 'kelishuv', kelmadi: 'raqib kirmadi',
 };
 const query = new URLSearchParams(location.search);
+
+function notice(text) {
+  if (tg?.initData && tg.isVersionAtLeast?.('6.2')) tg.showAlert(text);
+  else alert(text);
+}
 
 // Tanishuv ilovasidan kelingan bo'lsa, orqaga qaytish tugmasi.
 if (query.get('from') === 'app' && tg?.BackButton) {
@@ -62,9 +68,12 @@ function connect() {
       $('#status').textContent = msg.text;
       return;
     }
+    if (msg.t === 'pay') {
+      openPay().catch((e) => notice(e.message));
+      return;
+    }
     if (msg.t === 'notice') {
-      if (tg?.initData && tg.isVersionAtLeast?.('6.2')) tg.showAlert(msg.text);
-      else alert(msg.text);
+      notice(msg.text);
       return;
     }
     const myTurn = g?.moves.length > 0;
@@ -345,6 +354,7 @@ function render() {
     })
   );
   $('#log').scrollTop = 1e6;
+  if (g.canWrite && $('#chat').hidden) closePay(); // admin ruxsat berdi
   $('#chat').hidden = !g.canWrite;
   $('#text').placeholder = g.freeMsgs ? `Xabar... (${g.freeMsgs} ta bepul)` : 'Xabar...';
   $('#pay').hidden = g.canWrite || g.robot || ended();

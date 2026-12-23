@@ -59,6 +59,7 @@ async function board(id, game, data = initData(id)) {
     const m = JSON.parse(raw);
     if (m.t === 'state') c.state = m.g;
     else if (m.t === 'notice') c.notice = m.text;
+    else if (m.t === 'pay') c.payOpen = true;
     else c.error = m.text;
   });
   await new Promise((r) => ws.on('open', r));
@@ -91,7 +92,7 @@ test.before(async () => {
     const method = req.url.split('/').pop();
     if (method === 'setWebhook') hook = { path: new URL(body.url).pathname, secret: body.secret_token };
     if (method === 'sendMessage' || method === 'sendPhoto' || method === 'copyMessage' || method === 'sendDocument') sent.push(body);
-    const result = multipart ? { message_id: 7, photo: [{ file_id: 'yuklangan' }] } : method === 'getMe' ? { id: 1, is_bot: true, first_name: 'B', username: 'oyin_test_bot' } : method === 'getFile' ? { file_id: body.file_id, file_path: `photos/${body.file_id}` } : { message_id: 1 };
+    const result = multipart ? { message_id: 7, photo: [{ file_id: 'yuklangan' }], document: { file_id: 'yuklangan-pdf' } } : method === 'getMe' ? { id: 1, is_bot: true, first_name: 'B', username: 'oyin_test_bot' } : method === 'getFile' ? { file_id: body.file_id, file_path: `photos/${body.file_id}` } : { message_id: 1 };
     res.setHeader('Content-Type', 'application/json');
     res.end(JSON.stringify({ ok: true, result }));
   });
@@ -354,7 +355,8 @@ test('obuna: karta, chek, admin ruxsati, rad etish va bekor qilish', async () =>
   await until(() => a.state.chat.length > 1, 'ibora');
   assert.deepEqual(a.state.chat.map((x) => x.text), ['bitta bepul', 'Omad! 🍀']);
   b.send({ t: 'pay' });
-  assert.match(await until(() => b.notice, 'eslatma'), /Botga xabar yubordim/);
+  await until(() => b.payOpen, 'doskada toʻlov oynasi');
+  await press(66, buy);
   assert.match(lastText(66), /1111 2222/);
 
   // boshqa odamning cheki: ogohlantirish va rad etish, keyin PDF chek
@@ -489,11 +491,19 @@ test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya
   assert.equal(m.unread, 0);
 
   // sovg'a: to'lov, admin ruxsati, yetkazish
-  const pay = async (u) => msg(301, undefined, { photo: [{ file_id: u, file_unique_id: u, width: 900 }] });
-  assert.equal((await call(301, 'gift', { id: p302, gift: 'soxta' })).status, 400);
-  assert.ok((await call(301, 'gift', { id: p302, gift: 'bear' })).ok);
-  assert.match(lastText(301), /Ayiqcha[^]*10 000 soʻm[^]*1111 2222/);
-  await pay('g1');
+  const jpegOf = (text) => Buffer.concat([jpeg, Buffer.from(text)]);
+  const pay = (gift, file) => fetch(`http://localhost:${port}/api/receipt`, {
+    method: 'POST', headers: { 'X-Init-Data': initData(301), ...(gift && { 'X-Gift': gift, 'X-Peer': p302 }) }, body: file,
+  }).then((r) => r.status);
+  assert.equal((await call(301, 'pay', { id: p302, gift: 'soxta' })).status, 400);
+  assert.equal((await call(303, 'pay')).status, 403, 'oʻsmirga toʻlov yoʻq');
+  const order = await call(301, 'pay', { id: p302, gift: 'bear' });
+  assert.match(order.title, /Ayiqcha/);
+  assert.deepEqual([order.price, order.card.number], ['10 000 soʻm', '1111222233334444']);
+  assert.equal((await call(301, 'pay')).price, '15 000 soʻm');
+  assert.equal(await pay('bear', Buffer.alloc(300)), 400, 'chek emas');
+  assert.deepEqual((await Promise.all([pay('bear', jpegOf('g1')), pay('bear', jpegOf('g1'))])).sort(), [200, 400], 'ikki marta bosilsa bitta chek');
+  assert.ok((await call(301, 'pay')).pending);
   assert.match(last(ADMIN).caption, /Sovgʻa: 🧸[^]*10 000/);
   const giftOk = button(last(ADMIN), /Ruxsat/).callback_data;
   assert.equal((await call(302, 'messages', { id: p301, after: messages[1].id })).messages.length, 0);
@@ -541,20 +551,23 @@ test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya
   const c = await board(302, game);
   c.send({ t: 'resign' });
   await saw(302, /bekor qilindi/);
-  ws.close();
-
   const burst = await Promise.all(Array.from({ length: 20 }, () => once(301, 'playing')));
   assert.ok(burst.some((x) => x.status === 429), 'juda tez soʻrovlar cheklanadi');
   const play = await call(301, 'play', { kind: 'nardi' });
   assert.equal(play.state, 'waiting', JSON.stringify(play));
   await call(301, 'stop');
 
-  await call(301, 'gift', { id: p302, gift: 'rose' });
-  await pay('g2');
+  assert.equal(await pay('rose', jpegOf('g1')), 200);
+  assert.match(last(ADMIN).caption, /avval ham yuborilgan/);
+  await press(ADMIN, button(last(ADMIN), /Rad/).callback_data);
+  await until(() => got.some((x) => x.t === 'paid' && !x.ok), 'rad signali');
+  assert.equal(await pay('rose', Buffer.concat([Buffer.from('%PDF-1.4'), Buffer.alloc(200)])), 200);
+  assert.equal(last(ADMIN).document, 'yuklangan-pdf');
   const late = button(last(ADMIN), /Ruxsat/).callback_data;
   await call(302, 'report', { id: p301 });
   assert.match(lastText(ADMIN), /301: salom &lt;b&gt;/);
   await press(ADMIN, late);
+  ws.close();
   assert.match(lastText(ADMIN), /suhbat yopilgan/);
   assert.match(lastText(301), /yetkazilmadi/);
   assert.equal((await call(301, 'say', { id: p302, text: 'yana' })).status, 404);
