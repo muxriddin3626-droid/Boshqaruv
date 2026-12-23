@@ -52,7 +52,17 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS oyin_queue (user_id INTEGER PRIMARY KEY, kind TEXT NOT NULL, since INTEGER NOT NULL)',
   "CREATE TABLE IF NOT EXISTS oyin_tours (day TEXT PRIMARY KEY, kind TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', champion INTEGER)",
   'CREATE TABLE IF NOT EXISTS oyin_tour_players (day TEXT NOT NULL, user_id INTEGER NOT NULL, active INTEGER NOT NULL DEFAULT 1, PRIMARY KEY (day, user_id))',
-  'CREATE TABLE IF NOT EXISTS oyin_payments (charge_id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, stars INTEGER NOT NULL, refunded INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS oyin_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
+  `CREATE TABLE IF NOT EXISTS oyin_receipts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    file_id TEXT NOT NULL,
+    unique_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    reused INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL
+  )`,
   'CREATE TABLE IF NOT EXISTS oyin_live (user_id INTEGER PRIMARY KEY, partner INTEGER)',
   'CREATE TABLE IF NOT EXISTS oyin_invites (code TEXT PRIMARY KEY, user_id INTEGER NOT NULL, kind TEXT NOT NULL, created_at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS oyin_likes (from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, val INTEGER NOT NULL, PRIMARY KEY (from_id, to_id))',

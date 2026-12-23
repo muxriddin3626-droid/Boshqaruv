@@ -258,16 +258,6 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     return ctx.reply?.("Xatolik yuz berdi, birozdan so'ng qayta urinib ko'ring.").catch(() => {});
   });
 
-  // To'lovdan oldingi tekshiruv (bu so'rovda chat bo'lmaydi, shuning uchun eng boshida).
-  bot.on('pre_checkout_query', async (ctx) => {
-    const q = ctx.preCheckoutQuery;
-    const u = await db.getUser(ctx.from.id);
-    const ok = q.invoice_payload === subs.PAYLOAD && q.currency === 'XTR' && q.total_amount === subs.STARS;
-    if (!ok) return ctx.answerPreCheckoutQuery(false, 'Bu hisob eskirgan. Botdan yangisini oling.');
-    if (!db.isAdult(u) || u.banned) return ctx.answerPreCheckoutQuery(false, 'Obuna faqat 18+ foydalanuvchilar uchun.');
-    return ctx.answerPreCheckoutQuery(true);
-  });
-
   bot.use(async (ctx, next) => {
     if (ctx.chat?.type !== 'private' || !ctx.from) return;
     ctx.user = await db.touchUser(ctx.from);
@@ -356,67 +346,105 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       buyButton
     );
 
-  bot.action('buy', async (ctx) => {
-    if (minor(ctx.user)) return ctx.reply('Erkin yozishish 18 yoshdan ochiladi.');
-    if (!db.isAdult(ctx.user)) return ctx.reply(`Erkin yozishish 18+. Avval «${MENU.DATING}» boʻlimida anketani toʻldiring.`);
-    await ctx.reply(
-      `💬 Obuna: ${subs.DAYS} kun, ${subs.STARS} ⭐ (taxminan ${subs.PRICE}).\n\n` +
-        '• Efirda va doskada erkin xabar yozasiz\n• Doskada erkin chat faqat ikkala oʻyinchi 18+ boʻlsa ochiladi\n' +
-        '• Muddat tugaganda pul oʻzi yechilmaydi\n\n⭐ yetmasa, Telegram uni shu yerning oʻzida sotib olishni taklif qiladi. Muammo boʻlsa: /paysupport'
-    );
-    await ctx.replyWithInvoice(subs.invoice());
+  // Karta raqamini yuboradi va chekni kutadi. Xabar yetib borsa true.
+  async function offerSub(userId) {
+    const u = await db.getUser(userId);
+    if (minor(u)) return Boolean(await send(userId, 'Erkin yozishish 18 yoshdan ochiladi.'));
+    if (!db.isAdult(u)) return Boolean(await send(userId, `Erkin yozishish 18+. Avval «${MENU.DATING}» boʻlimida anketani toʻldiring.`));
+    if (await subs.pendingOf(userId)) return Boolean(await send(userId, '⏳ Chekingiz adminda, tasdiqlanishini kuting.'));
+    const card = await subs.card();
+    if (!card || !adminIds.length) return Boolean(await send(userId, 'Obuna hozircha ulanmagan. Keyinroq urinib koʻring.'));
+    await db.setUser(userId, { step: 'receipt' });
+    return Boolean(await send(
+      userId,
+      `💬 <b>Xabar yozish obunasi: ${subs.DAYS} kun</b>\n\n1. Shu kartaga <b>${esc(subs.PRICE)}</b> oʻtkazing:\n` +
+        `💳 <code>${card.number.replace(/(\d{4})(?=\d)/g, '$1 ')}</code>\n👤 ${esc(card.owner)}\n\n` +
+        '2. Toʻlov cheki skrinshotini <b>shu yerga yuboring</b>.\n3. Admin tekshirib ruxsat beradi, sizga xabar keladi.\n\n' +
+        'Doskada erkin chat faqat ikkala oʻyinchi 18+ boʻlsa ochiladi. Muammo boʻlsa: /tolov',
+      Markup.inlineKeyboard([btn('✖️ Bekor qilish', 'paycancel')])
+    ));
+  }
+
+  bot.action('buy', (ctx) => offerSub(ctx.from.id));
+
+  bot.action('paycancel', async (ctx) => {
+    await dropButtons(ctx);
+    if (ctx.user.step === 'receipt') await db.setUser(ctx.from.id, { step: null });
+    await ctx.reply('Bekor qilindi.');
   });
 
-  const tellAdmins = async (text) => {
-    for (const id of adminIds) await send(id, text);
-  };
-
-  bot.on('successful_payment', async (ctx) => {
-    const p = ctx.message.successful_payment;
-    const charge = p.telegram_payment_charge_id;
-    for (let i = 1; ; i++) {
-      try {
-        const until = await subs.record(ctx.from.id, charge, p.total_amount);
-        games.setSub(ctx.from.id, until);
-        await ctx.reply(`✅ Obuna yoqildi! ${day(until)} gacha bemalol yozing.`);
-        await tellAdmins(`💰 Yangi obuna: ${contact(ctx.user)} - ${p.total_amount} ⭐`);
-        return;
-      } catch (e) {
-        console.error('Toʻlov yozilmadi:', charge, e.message);
-        if (i === 3) break;
-        await new Promise((r) => setTimeout(r, 500 * i));
-      }
+  // Chekni adminlarga yuboradi, nechtasiga yetganini qaytaradi.
+  async function showReceipt(r, ids) {
+    const u = await db.getUser(r.user_id);
+    const caption =
+      `💰 <b>Chek №${r.id}</b>\nKimdan: ${contact(u)} (<code>${u.id}</code>)\nSumma: ${esc(subs.PRICE)}\n` +
+      `${r.reused ? '\n⚠️ Bu rasm avval ham yuborilgan!\n' : ''}\nAvval pul kartaga tushganini bank ilovasida tekshiring.`;
+    const extra = html({ caption, ...Markup.inlineKeyboard([btn('✅ Ruxsat berish', `payok:${r.id}`), btn('❌ Rad etish', `payno:${r.id}`)]) });
+    let n = 0;
+    for (const id of ids) {
+      const sending = r.kind === 'photo' ? bot.telegram.sendPhoto(id, r.file_id, extra) : bot.telegram.sendDocument(id, r.file_id, extra);
+      await sending.then(() => n++, (e) => console.error(`Chek ketmadi (${id}):`, e.message));
     }
-    // Pul olindi, lekin yozilmadi - odam yo'qotmasligi uchun admin qo'lda yoqadi.
-    await tellAdmins(`⚠️ Toʻlov olindi, lekin obuna yoqilmadi!\n<code>/obuna ${ctx.from.id} ${subs.DAYS}</code>\nToʻlov: <code>${esc(charge)}</code>`);
-    await ctx.reply('Toʻlov qabul qilindi, lekin obunani yoqishda xatolik boʻldi. Adminga xabar berildi.');
+    return n;
+  }
+
+  async function takeReceipt(ctx, file, kind) {
+    await db.setUser(ctx.from.id, { step: null });
+    if (await subs.pendingOf(ctx.from.id)) return ctx.reply('⏳ Chekingiz adminda, tasdiqlanishini kuting.');
+    const r = await subs.addReceipt(ctx.from.id, { fileId: file.file_id, uniqueId: file.file_unique_id, kind });
+    await showReceipt(r, adminIds);
+    await ctx.reply('✅ Chek adminga yuborildi. Tasdiqlansa, sizga xabar keladi va yozish ochiladi.');
+  }
+
+  bot.action(/^pay(ok|no):(\d+)$/, async (ctx) => {
+    if (!isAdmin(ctx.from.id)) return;
+    const approved = ctx.match[1] === 'ok';
+    const r = await subs.receipt(Number(ctx.match[2]));
+    const done = r && (await subs.decide(r.id, approved));
+    await dropButtons(ctx);
+    if (!done) return ctx.reply('Bu chek allaqachon koʻrib chiqilgan.');
+    const { sub_until: until } = await db.getUser(r.user_id);
+    if (approved) {
+      games.setSub(r.user_id, until);
+      await send(r.user_id, `✅ Toʻlov tasdiqlandi! ${day(until)} gacha bemalol yozing.`);
+    } else {
+      await send(r.user_id, '❌ Toʻlov tasdiqlanmadi. Pul oʻtkazgan boʻlsangiz, toʻgʻri chekni qayta yuboring yoki /tolov orqali yozing.', buyButton);
+    }
+    await ctx.reply(`Chek №${r.id}: ${approved ? `ruxsat berildi, ${day(until)} gacha` : 'rad etildi'}.`);
   });
 
-  bot.hears(/^\/paysupport(?:@\w+)?(?:\s+([^]+))?$/, async (ctx) => {
-    if (!ctx.match[1]) return ctx.reply('Toʻlov boʻyicha muammoni shunday yozing:\n/paysupport pul yechildi, lekin yozolmayapman');
-    const list = (await subs.payments(ctx.from.id)).map((p) => `${day(p.created_at)}: ${p.stars} ⭐${p.refunded ? ' (qaytarilgan)' : ''}\n<code>/qaytar ${esc(p.charge_id)}</code>`);
-    await tellAdmins(`🆘 Toʻlov: ${contact(ctx.user)} (<code>${ctx.from.id}</code>)\n${esc(ctx.match[1].slice(0, 1000))}\n\n${list.join('\n') || 'Toʻlovlari yoʻq.'}`);
+  bot.hears('/cheklar', async (ctx) => {
+    if (!isAdmin(ctx.from.id)) return;
+    const list = await subs.pending();
+    if (!list.length) return ctx.reply('Kutayotgan chek yoʻq.');
+    for (const r of list) await showReceipt(r, [ctx.from.id]);
+  });
+
+  bot.hears(/^\/karta(?:\s+([\d ]+?)\s+(\D.*))?$/, async (ctx) => {
+    if (!isAdmin(ctx.from.id)) return;
+    const number = (ctx.match[1] || '').replace(/ /g, '');
+    if (number.length !== 16) return ctx.reply('Shunday yozing (16 raqam va karta egasining ismi):\n/karta 0000 0000 0000 0000 Ism Familiya');
+    await subs.setCard({ number, owner: ctx.match[2].trim().slice(0, 60) });
+    await ctx.reply('✅ Karta saqlandi. Obuna olmoqchi boʻlganlarga shu karta koʻrsatiladi.');
+  });
+
+  bot.hears(/^\/tolov(?:@\w+)?(?:\s+([^]+))?$/, async (ctx) => {
+    if (!ctx.match[1]) return ctx.reply('Toʻlov boʻyicha muammoni shunday yozing:\n/tolov pul oʻtkazdim, lekin yozolmayapman');
+    for (const id of adminIds) {
+      await send(id, `🆘 Toʻlov: ${contact(ctx.user)} (<code>${ctx.from.id}</code>)\n${esc(ctx.match[1].slice(0, 1000))}`);
+    }
     await ctx.reply(adminIds.length ? 'Xabaringiz adminga yuborildi.' : 'Hozircha admin ulanmagan, keyinroq urinib koʻring.');
   });
 
+  // /obuna ID KUN - qo'lda berish, 0 kun - bekor qilish.
   bot.hears(/^\/obuna (\d+) (\d{1,4})$/, async (ctx) => {
     if (!isAdmin(ctx.from.id)) return;
     const id = Number(ctx.match[1]);
     const until = await subs.extend(id, Number(ctx.match[2]));
-    if (!until) return ctx.reply('Bunday foydalanuvchi yoʻq.');
+    if (until === null) return ctx.reply('Bunday foydalanuvchi yoʻq.');
     games.setSub(id, until);
-    await send(id, `🎁 Sizga xabar yozish obunasi berildi: ${day(until)} gacha.`);
-    await ctx.reply(`${id}: ${day(until)} gacha.`);
-  });
-
-  bot.hears(/^\/qaytar (\S+)$/, async (ctx) => {
-    if (!isAdmin(ctx.from.id)) return;
-    const p = await subs.payment(ctx.match[1]);
-    if (!p || p.refunded) return ctx.reply('Toʻlov topilmadi yoki allaqachon qaytarilgan.');
-    await bot.telegram.callApi('refundStarPayment', { user_id: p.user_id, telegram_payment_charge_id: p.charge_id });
-    games.setSub(p.user_id, await subs.markRefunded(p));
-    await send(p.user_id, `↩️ ${p.stars} ⭐ qaytarildi, obuna bekor qilindi.`);
-    await ctx.reply('Qaytarildi.');
+    await send(id, until ? `🎁 Sizga xabar yozish obunasi berildi: ${day(until)} gacha.` : 'Xabar yozish obunangiz bekor qilindi.');
+    await ctx.reply(until ? `${id}: ${day(until)} gacha.` : `${id}: obuna bekor qilindi.`);
   });
 
   // ---------- Raqib topish ----------
@@ -558,6 +586,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     want: (ctx) => ctx.reply('Kimlar bilan tanishmoqchisiz?', choices('want', WANTS)),
     city: (ctx) => ctx.reply('Qaysi shahardansiz?'),
     about: (ctx) => ctx.reply("O'zingiz haqingizda qisqacha yozing (300 belgigacha):"),
+    receipt: (ctx) => ctx.reply('📷 Toʻlov cheki skrinshotini rasm qilib yuboring. Fikringizdan qaytsangiz, menyudan boshqa boʻlimni tanlang.'),
     avatar: (ctx) => ctx.reply('📷 Doskada koʻrinadigan rasmingizni yuboring:'),
     avatar_age: (ctx) => ctx.reply('Yoshingiz nechada? (raqam bilan yozing)\n\nRasm qoʻyish 18 yoshdan ochiq.'),
     photo: (ctx) => ctx.reply('Rasmingizni yuboring:', Markup.inlineKeyboard([btn("O'tkazib yuborish", 'nophoto')])),
@@ -1006,6 +1035,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   });
 
   bot.on('photo', async (ctx) => {
+    if (ctx.user.step === 'receipt') return takeReceipt(ctx, ctx.message.photo.at(-1), 'photo');
     if (ctx.user.step === 'avatar') {
       // Doskada kichik chiqadi - katta nusxasi shart emas.
       const size = ctx.message.photo.find((p) => p.width >= 200) || ctx.message.photo.at(-1);
@@ -1013,6 +1043,13 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       await ctx.reply('✅ Rasm qoʻyildi! Keyingi oʻyindan boshlab doskada koʻrinadi.', menu);
     }
     if (ctx.user.step === 'photo') await finishForm(ctx, ctx.message.photo.at(-1).file_id);
+  });
+
+  bot.on('document', async (ctx) => {
+    if (ctx.user.step !== 'receipt') return;
+    const doc = ctx.message.document;
+    if (!/^image\/|^application\/pdf$/.test(doc.mime_type || '')) return ctx.reply('Chekni rasm yoki PDF qilib yuboring.');
+    await takeReceipt(ctx, doc, 'document');
   });
 
   bot.on('text', async (ctx) => {
@@ -1037,7 +1074,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     return ctx.reply('Menyudan tanlang 👇', menu);
   });
 
-  return { bot, closeStale, tourSay };
+  return { bot, closeStale, tourSay, offerSub };
 }
 
 module.exports = { createBot };

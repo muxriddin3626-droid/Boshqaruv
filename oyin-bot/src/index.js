@@ -3,7 +3,6 @@ const db = require('./db');
 const games = require('./games');
 const lobby = require('./lobby');
 const tour = require('./tour');
-const subs = require('./subs');
 const live = require('./live');
 const robot = require('./robot');
 const { createBot } = require('./bot');
@@ -19,7 +18,7 @@ const adminIds = (process.env.ADMIN_IDS || '').split(',').map(Number).filter(Boo
 
 async function main() {
   await db.ready;
-  const { bot, closeStale, tourSay } = createBot({ token, publicUrl, adminIds, apiRoot: process.env.TELEGRAM_API_ROOT });
+  const { bot, closeStale, tourSay, offerSub } = createBot({ token, publicUrl, adminIds, apiRoot: process.env.TELEGRAM_API_ROOT });
   await robot.init();
   await games.restore();
   await live.restore();
@@ -28,7 +27,7 @@ async function main() {
   await bot.telegram.setMyCommands([
     { command: 'start', description: 'Bosh menyu' },
     { command: 'help', description: 'Yordam' },
-    { command: 'paysupport', description: 'Toʻlov boʻyicha yordam' },
+    { command: 'tolov', description: 'Toʻlov boʻyicha yordam' },
   ]);
 
   setInterval(games.sweep, 1000);
@@ -46,10 +45,8 @@ async function main() {
     return Buffer.from(await res.arrayBuffer());
   };
 
-  const invoiceLink = () => bot.telegram.createInvoiceLink(subs.invoice());
-
   const port = process.env.PORT || 3000;
-  createServer({ token, webhook, loadPhoto, invoiceLink }).listen(port, () => console.log(`Bot ishga tushdi: @${bot.botInfo.username}, port ${port}`));
+  createServer({ token, webhook, loadPhoto, offerSub }).listen(port, () => console.log(`Bot ishga tushdi: @${bot.botInfo.username}, port ${port}`));
 }
 
 main().catch((e) => {

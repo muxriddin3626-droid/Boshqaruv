@@ -56,9 +56,9 @@ function connect() {
       $('#status').textContent = msg.text;
       return;
     }
-    if (msg.t === 'invoice') {
-      // To'lovdan keyin server chatni o'zi ochadi.
-      if (tg?.openInvoice) tg.openInvoice(msg.url);
+    if (msg.t === 'notice') {
+      if (tg?.initData && tg.isVersionAtLeast?.('6.2')) tg.showAlert(msg.text);
+      else alert(msg.text);
       return;
     }
     const myTurn = g?.moves.length > 0;

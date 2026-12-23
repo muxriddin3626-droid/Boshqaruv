@@ -34,11 +34,12 @@ bir-biri bilan tanishadi.
   aytganicha olinadi, tekshirilmaydi); boshqalar uchun faqat tayyor iboralar.
   Shikoyat qilingan odam shu foydalanuvchiga boshqa tushmaydi, shikoyat adminlarga boradi.
 
-- **💬 Obuna** - efirda va doskada erkin xabar yozish pullik (30 kun, Telegram Stars).
-  O'qish, tayyor iboralar, ❤️ va o'yindagi savolga bitta javob bepul. Narx: `SUB_STARS`, `SUB_PRICE`.
+- **💬 Obuna** - efirda va doskada erkin xabar yozish pullik (30 kun).
+  Bot karta raqamini beradi, odam chek skrinshotini yuboradi, admin ✅ yoki ❌ bosadi.
+  O'qish, tayyor iboralar, ❤️ va o'yindagi savolga bitta javob bepul. Narx: `SUB_PRICE`.
 
-Admin buyruqlari: `/ban ID`, `/unban ID`, `/obuna ID KUN` (sovg'a yoki tuzatish),
-`/qaytar TOLOV_ID` (Stars'ni qaytarish).
+Admin buyruqlari: `/ban ID`, `/unban ID`, `/karta 0000000000000000 Ism` (to'lov kartasi),
+`/cheklar` (kutayotgan cheklar), `/obuna ID KUN` (qo'lda berish, 0 - bekor qilish).
 
 ## Joylashtirish (Render + Turso, bepul)
 

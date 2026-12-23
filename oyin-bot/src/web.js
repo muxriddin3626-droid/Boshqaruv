@@ -60,7 +60,7 @@ function photoServer(loadPhoto) {
   };
 }
 
-function createServer({ token, webhook, loadPhoto, invoiceLink }) {
+function createServer({ token, webhook, loadPhoto, offerSub }) {
   const servePhoto = photoServer(loadPhoto);
   const server = http.createServer((req, res) => {
     const url = req.url.split('?')[0];
@@ -131,9 +131,10 @@ function createServer({ token, webhook, loadPhoto, invoiceLink }) {
       if (msg.t === 'draw') games.offerDraw(g, color);
       if (msg.t === 'pay' && g.freeChat && Date.now() - (ws.payAt || 0) > 2000) {
         ws.payAt = Date.now();
-        invoiceLink()
-          .then((url) => send(ws, { t: 'invoice', url }))
-          .catch((e) => console.error('Hisob yaratilmadi:', e.message));
+        // Karta raqami va chek yuborish - bot suhbatida.
+        offerSub(g.players[color])
+          .then((ok) => send(ws, { t: 'notice', text: ok ? "Karta raqami botga yuborildi. To'lab, chekni o'sha yerga yuboring." : "Botga xabar yuborib bo'lmadi. Botda Profil bo'limidan obuna oling." }))
+          .catch((e) => console.error('Obuna taklifi ketmadi:', e.message));
       }
       if (msg.t === 'chat' && Date.now() - (ws.chatAt || 0) > 700) {
         ws.chatAt = Date.now();
