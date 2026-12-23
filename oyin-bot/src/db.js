@@ -29,6 +29,11 @@ const SCHEMA = [
     photo TEXT,
     avatar TEXT,
     figure TEXT,
+    goal TEXT,
+    interests TEXT,
+    f_min INTEGER,
+    f_max INTEGER,
+    f_city INTEGER NOT NULL DEFAULT 0,
     sub_until INTEGER NOT NULL DEFAULT 0,
     visible INTEGER NOT NULL DEFAULT 0,
     step TEXT,
@@ -63,9 +68,13 @@ const SCHEMA = [
     reused INTEGER NOT NULL DEFAULT 0,
     created_at INTEGER NOT NULL
   )`,
+  'CREATE TABLE IF NOT EXISTS oyin_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, a INTEGER NOT NULL, b INTEGER NOT NULL, from_id INTEGER NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL, created_at INTEGER NOT NULL)',
+  'CREATE INDEX IF NOT EXISTS oyin_messages_pair ON oyin_messages (a, b, id)',
+  'CREATE TABLE IF NOT EXISTS oyin_reads (user_id INTEGER NOT NULL, peer_id INTEGER NOT NULL, last_id INTEGER NOT NULL, PRIMARY KEY (user_id, peer_id))',
   'CREATE TABLE IF NOT EXISTS oyin_live (user_id INTEGER PRIMARY KEY, partner INTEGER)',
   'CREATE TABLE IF NOT EXISTS oyin_invites (code TEXT PRIMARY KEY, user_id INTEGER NOT NULL, kind TEXT NOT NULL, created_at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS oyin_likes (from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, val INTEGER NOT NULL, PRIMARY KEY (from_id, to_id))',
+  'CREATE INDEX IF NOT EXISTS oyin_likes_to ON oyin_likes (to_id)',
   'CREATE TABLE IF NOT EXISTS oyin_blocks (from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, PRIMARY KEY (from_id, to_id))',
   'CREATE TABLE IF NOT EXISTS oyin_reports (id INTEGER PRIMARY KEY AUTOINCREMENT, from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, note TEXT, created_at INTEGER NOT NULL)',
 ];
@@ -78,6 +87,11 @@ const ADDED = [
   ['oyin_users', 'avatar', 'TEXT'],
   ['oyin_users', 'figure', 'TEXT'],
   ['oyin_users', 'sub_until', 'INTEGER NOT NULL DEFAULT 0'],
+  ['oyin_users', 'goal', 'TEXT'],
+  ['oyin_users', 'interests', 'TEXT'],
+  ['oyin_users', 'f_min', 'INTEGER'],
+  ['oyin_users', 'f_max', 'INTEGER'],
+  ['oyin_users', 'f_city', 'INTEGER NOT NULL DEFAULT 0'],
   ['oyin_users', 'tour_notify', 'INTEGER NOT NULL DEFAULT 0'],
 ];
 
@@ -134,18 +148,29 @@ async function blocked(a, b) {
 
 const block = (from, to) => run('INSERT OR IGNORE INTO oyin_blocks VALUES (?, ?)', from, to);
 
-function nextProfile(me) {
-  return one(
+// Yosh va 18 ga to'lish sanasi (o'smir uchun - kelajakda).
+function ageFields(age) {
+  const from = new Date();
+  if (age < 18) from.setFullYear(from.getFullYear() + 18 - age);
+  return { age, adult_from: from.getTime() };
+}
+
+function profiles(me, limit) {
+  return all(
     `SELECT * FROM oyin_users u
      WHERE u.id != ? AND u.visible = 1 AND u.banned = 0
        AND (? = 'any' OR u.gender = ?)
        AND (u.want = 'any' OR u.want = ?)
+       AND u.age >= ? AND u.age <= ?
+       AND (? = 0 OR u.city = ? COLLATE NOCASE)
        AND NOT EXISTS (SELECT 1 FROM oyin_likes l WHERE l.from_id = ? AND l.to_id = u.id)
        AND NOT EXISTS (SELECT 1 FROM oyin_blocks b
          WHERE (b.from_id = ? AND b.to_id = u.id) OR (b.from_id = u.id AND b.to_id = ?))
-     ORDER BY (u.city = ? COLLATE NOCASE) DESC, random() LIMIT 1`,
-    me.id, me.want, me.want, me.gender, me.id, me.id, me.id, me.city
+     ORDER BY (u.city = ? COLLATE NOCASE) DESC, random() LIMIT ?`,
+    me.id, me.want, me.want, me.gender, me.f_min || 18, me.f_max || 99, me.f_city, me.city, me.id, me.id, me.id, me.city, limit
   );
 }
 
-module.exports = { ready, batch, run, all, one, getUser, touchUser, setUser, isAdult, blocked, block, nextProfile };
+const nextProfile = async (me) => (await profiles(me, 1))[0] || null;
+
+module.exports = { ready, batch, run, all, one, getUser, touchUser, setUser, isAdult, blocked, block, ageFields, profiles, nextProfile };

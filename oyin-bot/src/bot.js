@@ -35,6 +35,8 @@ const GENDERS = { m: 'Yigit', f: 'Qiz' };
 const AGE_TEXT = 'Yoshingiz nechada? (raqam bilan yozing)\n\nErkin yozishish faqat 18 yoshdan kattalar uchun.';
 const WANTS = { m: 'Yigitlar', f: 'Qizlar', any: 'Farqi yoʻq' };
 
+// Anketa oxirigacha to'ldirilganmi ("o'zim haqimda" bo'sh qolishi mumkin).
+const hasForm = (u) => Boolean(u.gender && u.want && u.city && u.about !== null);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const btn = Markup.button.callback;
 const gameButtons = (prefix) =>
@@ -67,6 +69,8 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
 
   const boardButton = (g) =>
     Markup.inlineKeyboard([Markup.button.webApp(`${GAME[g.kind]}: doskani ochish`, `${publicUrl}/app/?game=${g.id}`)]);
+
+  const loveButton = (text, query = '') => Markup.button.webApp(text, `${publicUrl}/app/love${query}`);
 
   const contact = (u) =>
     u.username ? `<a href="https://t.me/${u.username}">${esc(u.name)}</a>` : `<a href="tg://user?id=${u.id}">${esc(u.name)}</a>`;
@@ -668,7 +672,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       return false;
     }
     if (ctx.user.visible) return true;
-    if (ctx.user.about) {
+    if (hasForm(ctx.user)) {
       await ctx.reply('Anketangiz yashirilgan.', Markup.inlineKeyboard([btn('👁 Koʻrsatish', 'show')]));
     } else {
       await ctx.reply("Avval qisqa anketa to'ldiramiz.");
@@ -704,8 +708,9 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await db.run('INSERT OR REPLACE INTO oyin_likes VALUES (?, ?, 1)', me.id, id);
     if (await db.one('SELECT 1 FROM oyin_likes WHERE from_id = ? AND to_id = ? AND val = 1', id, me.id)) {
       const text = (x) => `🎉 Siz va ${contact(x)} bir-biringiz bilan tanishmoqchisiz! Birinchi boʻlib yozing 👋`;
-      await send(me.id, text(u));
-      await send(id, text(me));
+      const open = Markup.inlineKeyboard([loveButton('💬 Suhbatni ochish', '?tab=chats')]);
+      await send(me.id, text(u), open);
+      await send(id, text(me), open);
       return 'match';
     }
     await sendCard(id, me, `💌 Siz bilan tanishmoqchi:\n\n${card(me)}`, likeButtons(me.id));
@@ -718,7 +723,14 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     gone: 'Bu anketa endi mavjud emas.',
   };
 
-  onMenu(MENU.DATING, async (ctx) => {
+  onMenu(MENU.DATING, (ctx) =>
+    ctx.reply(
+      '💘 Tanishuv: anketalarni suring, yoqtiring va suhbatlashing (18+).',
+      Markup.inlineKeyboard([[loveButton('💘 Tanishuvni ochish')], [btn('Botning oʻzida koʻrish', 'datebot')]])
+    )
+  );
+
+  bot.action('datebot', async (ctx) => {
     if (await canDate(ctx)) await browse(ctx);
   });
 
@@ -928,6 +940,23 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await ctx.reply(REPORTED, menu);
   });
 
+  // Tanishuv ilovasi (src/love.js) uchun bot amallari.
+  const asCtx = (me) => ({ from: { id: me.id }, user: me, reply: (text, extra) => send(me.id, text, extra) });
+  const social = {
+    like, offerSub, quitLive,
+    report: (me, id, note) => report(asCtx(me), id, note),
+    goLive: (me) => goLive(asCtx(me)),
+    notifyMessage: (me, id, sealed, kind) =>
+      send(id, kind === 'game' ? `🎲 <b>${esc(me.name)}</b> sizni oʻyinga chaqiryapti!` : `💬 <b>${esc(me.name)}</b> sizga yozdi.`,
+        Markup.inlineKeyboard([loveButton('Ochish', `?chat=${sealed}`)])),
+    // Rasm Telegramda saqlanadi: o'zining suhbatiga yuborib, file_id olinadi va xabar o'chiriladi.
+    savePhoto: async (id, buffer) => {
+      const m = await bot.telegram.sendPhoto(id, { source: buffer }, { disable_notification: true });
+      await bot.telegram.deleteMessage(id, m.message_id).catch(() => {});
+      return m.photo.at(-1).file_id;
+    },
+  };
+
   async function setBan(ctx, id, banned) {
     if (!isAdmin(ctx.from.id)) return;
     await db.setUser(id, { banned: banned ? 1 : 0 });
@@ -983,7 +1012,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const sub = subs.active(u) ? `💬 Obuna: ${day(u.sub_until)} gacha` : '💬 Obuna yoʻq';
     const buy = [btn(subs.active(u) ? '💬 Obunani uzaytirish' : `💬 Obuna - ${subs.PRICE}`, 'buy')];
     const stats = `${sub}\n${crowns ? `👑 Kun chempioni: ${crowns} marta\n` : ''}🏆 ${u.wins} gʻalaba · ${u.losses} magʻlubiyat · ${u.draws} durang`;
-    if (!u.about) {
+    if (!hasForm(u)) {
       return ctx.reply(
         `<b>${esc(u.name)}</b>\n♟ ${u.chess} · ⚫ ${u.checkers} · 🔴 ${u.four} · 🎲 ${u.nardi}\n${stats}`,
         html(Markup.inlineKeyboard([buy, [btn('🖼 Doskadagi rasm', 'avatar')], [btn("📝 Tanishuv anketasini to'ldirish", 'edit')]]))
@@ -1014,7 +1043,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
 
   bot.action('show', async (ctx) => {
     if (minor(ctx.user)) return tooYoung(ctx);
-    if (!ctx.user.about) return startForm(ctx);
+    if (!hasForm(ctx.user)) return startForm(ctx);
     await db.setUser(ctx.from.id, { visible: 1 });
     await dropButtons(ctx);
     await ctx.reply('Anketangiz yana koʻrinadi.');
@@ -1032,8 +1061,9 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await quitLive(id);
     // Voyaga yetmaganlik belgisi saqlanadi, aks holda cheklovni chetlab o'tish mumkin bo'lardi.
     const keep = minor(ctx.user) ? {} : { age: null, adult_from: null };
-    await db.setUser(id, { ...keep, gender: null, want: null, city: null, about: null, photo: null, avatar: null, visible: 0, step: null });
+    await db.setUser(id, { ...keep, gender: null, want: null, city: null, about: null, goal: null, interests: null, photo: null, avatar: null, visible: 0, step: null });
     await db.run('DELETE FROM oyin_likes WHERE from_id = ? OR to_id = ?', id, id);
+    await db.run('DELETE FROM oyin_messages WHERE a = ? OR b = ?', id, id);
     await dropButtons(ctx);
     await ctx.reply("Anketangiz o'chirildi.", menu);
   });
@@ -1110,7 +1140,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     return ctx.reply('Menyudan tanlang 👇', menu);
   });
 
-  return { bot, closeStale, tourSay, writeHelp };
+  return { bot, closeStale, tourSay, writeHelp, social };
 }
 
 module.exports = { createBot };

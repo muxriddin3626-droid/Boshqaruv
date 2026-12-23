@@ -85,12 +85,13 @@ test.before(async () => {
   api = http.createServer(async (req, res) => {
     let raw = '';
     for await (const c of req) raw += c;
-    const body = raw ? JSON.parse(raw) : {};
+    const multipart = /multipart/.test(req.headers['content-type']);
+    const body = raw && !multipart ? JSON.parse(raw) : {};
     if (req.url.startsWith('/file/')) return res.end(`JPEG:${req.url.split('/').pop()}`);
     const method = req.url.split('/').pop();
     if (method === 'setWebhook') hook = { path: new URL(body.url).pathname, secret: body.secret_token };
     if (method === 'sendMessage' || method === 'sendPhoto' || method === 'copyMessage' || method === 'sendDocument') sent.push(body);
-    const result = method === 'getMe' ? { id: 1, is_bot: true, first_name: 'B', username: 'oyin_test_bot' } : method === 'getFile' ? { file_id: body.file_id, file_path: `photos/${body.file_id}` } : { message_id: 1 };
+    const result = multipart ? { message_id: 7, photo: [{ file_id: 'yuklangan' }] } : method === 'getMe' ? { id: 1, is_bot: true, first_name: 'B', username: 'oyin_test_bot' } : method === 'getFile' ? { file_id: body.file_id, file_path: `photos/${body.file_id}` } : { message_id: 1 };
     res.setHeader('Content-Type', 'application/json');
     res.end(JSON.stringify({ ok: true, result }));
   });
@@ -420,6 +421,99 @@ test('yosh kiritilmagan ikki oʻyinchi: tugma yoshni soʻraydi, chat oʻyin ichi
   c.send({ t: 'resign' });
 });
 
+test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya', async () => {
+  const call = async (id, name, body = {}, data = initData(id)) => {
+    const res = await fetch(`http://localhost:${port}/api/${name}`, { method: 'POST', headers: { 'X-Init-Data': data }, body: Buffer.isBuffer(body) ? body : JSON.stringify(body) });
+    return { status: res.status, ...(await res.json()) };
+  };
+  const reg = (id, gender, want, extra = {}) => call(id, 'save', { age: 25, gender, want, city: 'Buxoro', about: '', ...extra });
+  for (const id of [301, 302, 303, 304]) await msg(id, '/start');
+  assert.equal((await call(301, 'me', {}, 'soxta')).status, 401);
+  assert.equal((await call(301, 'constructor')).status, 404);
+  assert.equal((await call(301, 'deck')).status, 403);
+  assert.equal((await call(301, 'save', { age: 25, gender: 'x' })).status, 400);
+  assert.equal((await call(303, 'save', { age: 16 })).status, 403);
+  assert.equal((await reg(303, 'f', 'm')).status, 403, 'yoshni qayta yozib aylanib oʻtib boʻlmaydi');
+  assert.ok((await call(303, 'me')).minor);
+
+  const a = await reg(301, 'm', 'f', { interests: ['Kino', 'soxta'], goal: 'friend' });
+  assert.deepEqual([a.complete, a.visible, a.interests, a.goal], [true, true, ['Kino'], 'friend']);
+  await reg(302, 'f', 'm');
+  const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(200)]);
+  assert.equal((await call(302, 'photo', Buffer.alloc(300))).status, 400);
+  const pic = (await call(302, 'photo', jpeg)).photo;
+  const get = (u) => fetch(`http://localhost:${port}/app/${u}`);
+  assert.equal(await (await get(pic)).text(), 'JPEG:yuklangan');
+  assert.equal((await get(pic.replace(/.$/, (c) => (c === '0' ? '1' : '0')))).status, 404);
+
+  const deck = await call(301, 'deck');
+  assert.equal(deck.people.length, 1);
+  assert.ok(!JSON.stringify(deck).includes('302"') && !JSON.stringify(deck).includes('user'), 'Telegram ID va username chiqmaydi');
+  const p302 = deck.people[0].id;
+  assert.equal((await call(301, 'save', { filters: { min: 30, max: 40 } })).filters.min, 30);
+  assert.equal((await call(301, 'deck')).people.length, 0);
+  await call(301, 'save', { filters: {} });
+
+  assert.equal((await call(301, 'messages', { id: p302 })).status, 404, 'matchsiz suhbat yoʻq');
+  assert.equal((await call(301, 'swipe', { id: 'x' })).status, 404);
+  assert.deepEqual(await call(301, 'swipe', { id: p302, like: true }), { status: 200, gone: false });
+  await saw(302, /Siz bilan tanishmoqchi/);
+  const { likers } = await call(302, 'matches');
+  assert.equal(likers.length, 1);
+  const p301 = likers[0].id;
+  assert.equal((await call(302, 'swipe', { id: p301, like: true })).match.id, p301);
+  await saw(301, /bir-biringiz bilan/);
+
+  assert.equal((await call(301, 'say', { id: p302, text: 'salom' })).status, 402);
+  await msg(ADMIN, '/obuna 301 30');
+  assert.equal((await call(301, 'say', { id: p302, text: 'salom <b>' })).status, 200);
+  await saw(302, /sizga yozdi/);
+  let m = (await call(302, 'matches')).matches[0];
+  assert.deepEqual([m.unread, m.last.text, m.last.mine], [1, 'salom <b>', false]);
+  const { messages } = await call(302, 'messages', { id: p301 });
+  assert.equal(messages[0].text, 'salom <b>');
+  m = (await call(302, 'matches')).matches[0];
+  assert.equal(m.unread, 0);
+
+  // begona odam suhbatni oʻqiy olmaydi
+  await reg(304, 'm', 'f');
+  assert.equal((await call(304, 'messages', { id: p302 })).status, 404);
+
+  // obunasiz ham oʻyinga chaqirish mumkin; ochiq ilovaga signal keladi
+  const ws = new WebSocket(`ws://localhost:${port}/ws`);
+  const got = [];
+  ws.on('message', (raw) => got.push(JSON.parse(raw)));
+  await new Promise((r) => ws.on('open', r));
+  ws.send(JSON.stringify({ t: 'app', initData: initData(301) }));
+  await until(() => got.length === 0, 'ws');
+  await new Promise((r) => setTimeout(r, 100));
+  assert.equal((await call(302, 'invite', { id: p301, kind: 'four' })).status, 200);
+  assert.equal((await call(302, 'invite', { id: p301, kind: 'four' })).status, 400);
+  await until(() => got.some((x) => x.t === 'dm'), 'signal');
+  const inv = (await call(301, 'messages', { id: p302, after: messages[0].id })).messages[0];
+  assert.equal(inv.kind, 'game');
+  const { game } = await call(301, 'accept', { code: inv.text.split(':')[1] });
+  await until(() => got.some((x) => x.t === 'game' && x.id === game), 'oʻyin signali');
+  const c = await board(302, game);
+  c.send({ t: 'resign' });
+  await saw(302, /bekor qilindi/);
+  ws.close();
+
+  const burst = await Promise.all(Array.from({ length: 20 }, () => call(301, 'playing')));
+  assert.ok(burst.some((x) => x.status === 429), 'juda tez soʻrovlar cheklanadi');
+  await new Promise((r) => setTimeout(r, 1100));
+  const play = await call(301, 'play', { kind: 'nardi' });
+  assert.equal(play.state, 'waiting', JSON.stringify(play));
+  await call(301, 'stop');
+
+  await call(302, 'report', { id: p301 });
+  assert.match(lastText(ADMIN), /301: salom &lt;b&gt;/);
+  assert.equal((await call(301, 'say', { id: p302, text: 'yana' })).status, 404);
+  assert.equal((await call(301, 'matches')).matches.length, 0);
+  for (const id of [301, 302, 304]) await press(id, 'wipeyes');
+  assert.equal((await call(301, 'me')).complete, false);
+});
+
 test('nardi: zarlar restartdan keyin saqlanadi, oʻyin oxirigacha boradi', async () => {
   let g = await startGame(55, 56, '🎲 Nardi');
   const drive = async (limit) => {
@@ -473,7 +567,7 @@ test("bitta telefonda ikki kishi: yurish, qaytarish va mat", async () => {
 });
 
 async function form(id, age, gender, want, sub = true) {
-  await msg(id, '💬 Tanishish');
+  await press(id, 'datebot');
   if (sub) await msg(ADMIN, `/obuna ${id} 30`);
   await msg(id, String(age));
   if (age < 18) return;
@@ -625,7 +719,7 @@ test('tanishuv: anketa, oʻzaro like, 18+ cheklovi, shikoyat va ban', async () =
 
   await form(23, 16);
   assert.match(lastText(23), /18 yoshdan/);
-  await msg(23, '💬 Tanishish');
+  await press(23, 'datebot');
   assert.match(lastText(23), /18 yoshdan/);
   await press(23, 'show');
   assert.match(lastText(23), /18 yoshdan/);

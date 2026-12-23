@@ -4,6 +4,11 @@ Shaxmat, shashka, nardi va to'rtta qator o'yinchilarini onlayn uchrashtiradigan 
 Telegram ichida ochiladigan doskada (Mini App) jonli o'ynaladi, xohlaganlar esa
 bir-biri bilan tanishadi.
 
+
+**Tanishuv ilovasi** (`/app/love`, bot menyusidagi «💘 Tanishuv» tugmasi): anketa, suriladigan
+kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`, ko'rinishi
+`public/love*`. Telegram ID va username ilovaga berilmaydi, suhbat faqat o'zaro ❤️ dan keyin.
+
 ## Imkoniyatlar
 
 - **♟ Shaxmat / ⚫ Shashka / 🔴 To'rtta qator / 🎲 Nardi** - navbatdagi reytingi eng yaqin odam bilan juftlaydi

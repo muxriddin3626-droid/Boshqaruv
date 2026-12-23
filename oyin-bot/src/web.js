@@ -7,19 +7,23 @@ const { WebSocketServer } = require('ws');
 const games = require('./games');
 const local = require('./local');
 const avatar = require('./avatar');
+const love = require('./love');
 
 const DIR = path.join(__dirname, '..', 'public');
 const FILES = {
   '/app/': ['index.html', 'text/html; charset=utf-8'],
   '/app/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/app/pieces.js': ['pieces.js', 'text/javascript; charset=utf-8'],
+  '/app/love': ['love.html', 'text/html; charset=utf-8'],
+  '/app/love-app.js': ['love-app.js', 'text/javascript; charset=utf-8'],
+  '/app/love.css': ['love.css', 'text/css; charset=utf-8'],
   '/app/style.css': ['style.css', 'text/css; charset=utf-8'],
 };
 const MAX_AGE_S = 24 * 60 * 60;
 
-// Telegram imzosini tekshiradi va foydalanuvchi ID sini qaytaradi (yoki null).
+// Telegram imzosini tekshiradi va foydalanuvchini qaytaradi (yoki null).
 // https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app
-function verifyInitData(initData, token, now = Date.now()) {
+function verifyUser(initData, token, now = Date.now()) {
   const params = new URLSearchParams(String(initData));
   const hash = params.get('hash') || '';
   params.delete('hash');
@@ -30,23 +34,26 @@ function verifyInitData(initData, token, now = Date.now()) {
   if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) return null;
   if (now / 1000 - Number(params.get('auth_date')) > MAX_AGE_S) return null;
   try {
-    return JSON.parse(params.get('user')).id || null;
+    const user = JSON.parse(params.get('user'));
+    return user?.id ? user : null;
   } catch {
     return null;
   }
 }
 
+const verifyInitData = (initData, token) => verifyUser(initData, token)?.id || null;
+
 // loadPhoto(file_id) -> Buffer. Telegram havolasida bot tokeni bor, shuning
 // uchun rasm brauzerga faqat shu server orqali beriladi.
 function photoServer(loadPhoto) {
   const cache = new Map();
-  return async (res, gameId, color, sig) => {
-    const g = games.get(gameId);
-    const id = g && sig === avatar.sign(gameId, color) && avatar.photoOf(g, color);
+  return async (res, find) => {
+    let id;
     try {
+      id = await find();
       if (!id) throw new Error("rasm yo'q");
       if (!cache.has(id)) {
-        if (cache.size >= 50) cache.delete(cache.keys().next().value);
+        if (cache.size >= 100) cache.delete(cache.keys().next().value);
         cache.set(id, loadPhoto(id));
       }
       const body = await cache.get(id);
@@ -60,13 +67,27 @@ function photoServer(loadPhoto) {
   };
 }
 
-function createServer({ token, webhook, loadPhoto, writeHelp }) {
+function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
   const servePhoto = photoServer(loadPhoto);
+  const gamePhoto = (gameId, color, sig) => {
+    const g = games.get(gameId);
+    return g && sig === avatar.sign(gameId, color) && avatar.photoOf(g, color);
+  };
+  const appSockets = (userId) => [...wss.clients].filter((ws) => ws.userId === userId && ws.readyState === 1);
+  const push = (userId, data) => appSockets(userId).forEach((ws) => send(ws, data));
+  const api = love.createApi({
+    auth: (initData) => verifyUser(initData || '', token),
+    social, push, online: (userId) => appSockets(userId).length > 0,
+  });
+
   const server = http.createServer((req, res) => {
     const url = req.url.split('?')[0];
+    if (req.method === 'POST' && url.startsWith('/api/')) return api(req, res, url.slice(5));
     if (req.method === 'POST') return webhook(req, res);
     const photo = url.match(/^\/app\/photo\/(\w+)\/([wb])\/(\w+)$/);
-    if (photo) return servePhoto(res, photo[1], photo[2], photo[3]);
+    if (photo) return servePhoto(res, () => gamePhoto(photo[1], photo[2], photo[3]));
+    const face = url.match(/^\/app\/face\/(\w+)\/(\w+)$/);
+    if (face) return servePhoto(res, () => love.facePhoto(face[1], face[2]));
     const file = FILES[url];
     if (file) {
       res.writeHead(200, { 'Content-Type': file[1], 'Cache-Control': 'no-cache' });
@@ -81,6 +102,11 @@ function createServer({ token, webhook, loadPhoto, writeHelp }) {
 
   games.events.on('update', (g) => {
     for (const ws of wss.clients) if (ws.game === g) send(ws, { t: 'state', g: games.view(g, ws.color) });
+  });
+
+  // Tanishuv ilovasi ochiq turganlarga o'yin boshlanganini bildirish.
+  games.events.on('start', (g) => {
+    for (const id of Object.values(g.players)) push(id, { t: 'game', id: g.id });
   });
 
   function join(ws, msg) {
@@ -118,7 +144,8 @@ function createServer({ token, webhook, loadPhoto, writeHelp }) {
       }
       if (!msg || typeof msg !== 'object') return;
       if (!ws.game) {
-        if (msg.t === 'local') openLocal(ws, msg);
+        if (msg.t === 'app') ws.userId = verifyInitData(msg.initData, token);
+        else if (msg.t === 'local') openLocal(ws, msg);
         else if (ws.local && msg.t === 'move') {
           local.move(ws.local, msg.id);
           send(ws, { t: 'state', g: local.view(ws.local) });

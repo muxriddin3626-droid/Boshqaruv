@@ -18,12 +18,15 @@ const adminIds = (process.env.ADMIN_IDS || '').split(',').map(Number).filter(Boo
 
 async function main() {
   await db.ready;
-  const { bot, closeStale, tourSay, writeHelp } = createBot({ token, publicUrl, adminIds, apiRoot: process.env.TELEGRAM_API_ROOT });
+  const { bot, closeStale, tourSay, writeHelp, social } = createBot({ token, publicUrl, adminIds, apiRoot: process.env.TELEGRAM_API_ROOT });
   await robot.init();
   await games.restore();
   await live.restore();
   bot.botInfo = await bot.telegram.getMe();
   const webhook = await bot.createWebhook({ domain: publicUrl });
+  await bot.telegram.setChatMenuButton({
+    menuButton: { type: 'web_app', text: '💘 Tanishuv', web_app: { url: `${publicUrl}/app/love` } },
+  });
   await bot.telegram.setMyCommands([
     { command: 'start', description: 'Bosh menyu' },
     { command: 'help', description: 'Yordam' },
@@ -46,7 +49,7 @@ async function main() {
   };
 
   const port = process.env.PORT || 3000;
-  createServer({ token, webhook, loadPhoto, writeHelp }).listen(port, () => console.log(`Bot ishga tushdi: @${bot.botInfo.username}, port ${port}`));
+  createServer({ token, webhook, loadPhoto, writeHelp, social }).listen(port, () => console.log(`Bot ishga tushdi: @${bot.botInfo.username}, port ${port}`));
 }
 
 main().catch((e) => {

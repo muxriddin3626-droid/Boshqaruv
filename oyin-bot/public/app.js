@@ -12,6 +12,12 @@ const REASONS = {
   vaqt: 'vaqt tugadi', taslim: 'taslim', kelishuv: 'kelishuv', kelmadi: 'raqib kirmadi',
 };
 const query = new URLSearchParams(location.search);
+
+// Tanishuv ilovasidan kelingan bo'lsa, orqaga qaytish tugmasi.
+if (query.get('from') === 'app' && tg?.BackButton) {
+  tg.BackButton.show();
+  tg.BackButton.onClick(() => (location.href = 'love?tab=play'));
+}
 const gameId = query.get('game');
 
 // Bitta telefonda o'ynash: yurishlar shu telefonda saqlanadi, yopib ochilsa davom etadi.
