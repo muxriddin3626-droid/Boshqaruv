@@ -1,0 +1,225 @@
+// Jonli o'yinlar: holat xotirada turadi, har bir yurishdan keyin bazaga yoziladi
+// va server qayta ishga tushganda yurishlar bo'yicha tiklanadi.
+const { EventEmitter } = require('events');
+const crypto = require('crypto');
+const rules = require('./rules');
+const db = require('./db');
+
+const CLOCK_MS = 10 * 60 * 1000;
+const JOIN_MS = 5 * 60 * 1000;
+const KEEP_MS = 10 * 60 * 1000;
+
+const events = new EventEmitter(); // 'start', 'update', 'turn', 'end'
+const games = new Map();
+const byUser = new Map();
+
+const emit = (name, ...args) => events.emit(name, ...args);
+
+function register(g) {
+  games.set(g.id, g);
+  for (const id of Object.values(g.players)) byUser.set(id, g);
+}
+
+function save(g) {
+  const args = [g.status, g.moves.join(' '), g.clock.w, g.clock.b, g.winner, g.reason, g.id];
+  g.saving = g.saving
+    .then(() =>
+      db.run(
+        'UPDATE oyin_games SET status = ?, moves = ?, white_ms = ?, black_ms = ?, winner = ?, reason = ? WHERE id = ?',
+        ...args
+      )
+    )
+    .catch((e) => console.error('O‘yin saqlanmadi:', g.id, e.message));
+  return g.saving;
+}
+
+function build(row, users) {
+  const g = {
+    id: row.id,
+    kind: row.kind,
+    status: row.status,
+    players: { w: row.white, b: row.black },
+    users,
+    // Erkin matnli chat faqat ikkalasi ham 18+ bo'lsa ochiq, aks holda tayyor iboralar.
+    freeChat: db.isAdult(users.w) && db.isAdult(users.b),
+    engine: rules.create(row.kind),
+    moves: [],
+    clock: { w: row.white_ms, b: row.black_ms },
+    turnAt: Date.now(),
+    createdAt: row.created_at,
+    joined: new Set(),
+    chat: [],
+    drawFrom: null,
+    winner: null,
+    reason: null,
+    saving: Promise.resolve(),
+  };
+  for (const id of (row.moves || '').split(' ').filter(Boolean)) {
+    if (g.engine.play(id)) g.moves.push(id);
+  }
+  return g;
+}
+
+async function create(kind, a, b) {
+  const [white, black] = crypto.randomInt(2) ? [a, b] : [b, a];
+  const row = {
+    id: crypto.randomBytes(8).toString('hex'),
+    kind, white, black, status: 'waiting',
+    white_ms: CLOCK_MS, black_ms: CLOCK_MS, created_at: Date.now(),
+  };
+  const users = { w: await db.getUser(white), b: await db.getUser(black) };
+  await db.run(
+    'INSERT INTO oyin_games (id, kind, white, black, status, white_ms, black_ms, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+    row.id, kind, white, black, row.status, CLOCK_MS, CLOCK_MS, row.created_at
+  );
+  const g = build(row, users);
+  register(g);
+  emit('start', g);
+  return g;
+}
+
+async function restore() {
+  for (const row of await db.all("SELECT * FROM oyin_games WHERE status IN ('waiting', 'active')")) {
+    const g = build(row, { w: await db.getUser(row.white), b: await db.getUser(row.black) });
+    register(g);
+    const over = g.engine.over();
+    if (over) await finish(g, over.winner, over.reason);
+  }
+}
+
+const colorOf = (g, userId) => (g.players.w === userId ? 'w' : g.players.b === userId ? 'b' : null);
+
+function clocks(g) {
+  const c = { ...g.clock };
+  if (g.status === 'active') c[g.engine.turn] = Math.max(0, c[g.engine.turn] - (Date.now() - g.turnAt));
+  return c;
+}
+
+function join(g, color) {
+  if (g.status !== 'waiting') return;
+  g.joined.add(color);
+  if (g.joined.size === 2) {
+    g.status = 'active';
+    g.turnAt = Date.now();
+    save(g);
+  }
+  emit('update', g);
+}
+
+async function applyRatings(g) {
+  const w = await db.getUser(g.players.w);
+  const b = await db.getUser(g.players.b);
+  const score = g.winner === 'w' ? 1 : g.winner === 'b' ? 0 : 0.5;
+  const expected = 1 / (1 + 10 ** ((b[g.kind] - w[g.kind]) / 400));
+  const delta = Math.round(32 * (score - expected));
+  const field = (s) => (s === 1 ? 'wins' : s === 0 ? 'losses' : 'draws');
+  for (const [u, d, s] of [[w, delta, score], [b, -delta, 1 - score]]) {
+    const f = field(s);
+    await db.run(
+      `UPDATE oyin_users SET ${g.kind} = ${g.kind} + ?, ${f} = ${f} + 1 WHERE id = ?`,
+      d, u.id
+    );
+  }
+  g.delta = { w: delta, b: -delta };
+}
+
+async function finish(g, winner, reason) {
+  if (g.status === 'done' || g.status === 'cancelled') return;
+  g.clock = clocks(g);
+  // Ikkala tomon ham yurib ulgurmagan bo'lsa, o'yin hisobga olinmaydi.
+  const counts = g.status === 'active' && g.moves.length >= 2;
+  g.status = counts ? 'done' : 'cancelled';
+  g.winner = counts ? winner : null;
+  g.reason = reason;
+  g.drawFrom = null;
+  for (const id of Object.values(g.players)) if (byUser.get(id) === g) byUser.delete(id);
+  setTimeout(() => games.delete(g.id), KEEP_MS).unref();
+  emit('update', g);
+  await save(g);
+  if (counts) {
+    await applyRatings(g).catch((e) => console.error('Reyting yangilanmadi:', e.message));
+    emit('update', g);
+  }
+  emit('end', g);
+}
+
+function move(g, color, id) {
+  if (g.status !== 'active' || g.engine.turn !== color) return false;
+  const left = clocks(g)[color];
+  if (left <= 0) {
+    flag(g);
+    return false;
+  }
+  if (!g.engine.play(id)) return false;
+  g.moves.push(id);
+  g.clock[color] = left;
+  g.turnAt = Date.now();
+  if (g.drawFrom !== color) g.drawFrom = null;
+  const over = g.engine.over();
+  if (over) {
+    finish(g, over.winner, over.reason);
+  } else {
+    save(g);
+    emit('update', g);
+    emit('turn', g);
+  }
+  return true;
+}
+
+function flag(g) {
+  const winner = rules.other(g.engine.turn);
+  return finish(g, g.engine.canWin(winner) ? winner : null, 'vaqt');
+}
+
+function resign(g, color) {
+  return finish(g, rules.other(color), 'taslim');
+}
+
+function offerDraw(g, color) {
+  if (g.status !== 'active') return;
+  if (g.drawFrom === rules.other(color)) {
+    finish(g, null, 'kelishuv');
+    return;
+  }
+  g.drawFrom = color;
+  emit('update', g);
+}
+
+const PHRASES = ['Salom! 👋', 'Omad! 🍀', "Zo'r yurish! 👏", "Rahmat, yaxshi o'yin 🤝"];
+
+function say(g, color, text) {
+  if (typeof text !== 'string') return;
+  const clean = text.trim().slice(0, 200);
+  if (!clean || (!g.freeChat && !PHRASES.includes(clean))) return;
+  g.chat.push({ from: color, text: clean });
+  if (g.chat.length > 50) g.chat.shift();
+  emit('update', g);
+}
+
+function view(g, color) {
+  const mine = g.status === 'active' && g.engine.turn === color;
+  const person = (c) => ({ name: g.users[c].name, rating: g.users[c][g.kind], here: g.joined.has(c) });
+  return {
+    id: g.id, kind: g.kind, status: g.status, me: color,
+    turn: g.engine.turn, board: g.engine.board(), last: g.engine.last, check: g.engine.check(),
+    moves: mine ? g.engine.moves() : [],
+    clock: clocks(g),
+    players: { w: person('w'), b: person('b') },
+    drawFrom: g.drawFrom, winner: g.winner, reason: g.reason, delta: g.delta || null,
+    chat: g.chat, freeChat: g.freeChat, phrases: PHRASES,
+  };
+}
+
+// Vaqti tugagan va raqib kirmagan o'yinlarni yakunlaydi.
+function sweep() {
+  for (const g of games.values()) {
+    if (g.status === 'active' && clocks(g)[g.engine.turn] <= 0) flag(g);
+    if (g.status === 'waiting' && Date.now() - g.createdAt > JOIN_MS) finish(g, null, 'kelmadi');
+  }
+}
+
+module.exports = {
+  events, create, restore, join, move, resign, offerDraw, say, view, sweep, colorOf, finish,
+  get: (id) => games.get(id),
+  activeOf: (userId) => byUser.get(userId) || null,
+};

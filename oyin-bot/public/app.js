@@ -1,0 +1,210 @@
+import { svg } from './pieces.js';
+
+const tg = window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
+tg?.disableVerticalSwipes?.();
+
+const $ = (sel) => document.querySelector(sel);
+const REASONS = {
+  mat: 'mat', pat: 'pat', takror: 'takroriy holat', durang: 'durang holati', yutuq: 'yurish qolmadi',
+  vaqt: 'vaqt tugadi', taslim: 'taslim', kelishuv: 'kelishuv', kelmadi: 'raqib kirmadi',
+};
+const gameId = new URLSearchParams(location.search).get('game');
+
+let ws;
+let g = null;
+let path = []; // tanlangan kataklar (shashkada bir necha urish qadami bo'lishi mumkin)
+let gotAt = 0;
+let fatal = false;
+
+const send = (data) => ws?.readyState === 1 && ws.send(JSON.stringify(data));
+
+function connect() {
+  ws = new WebSocket(`${location.origin.replace('http', 'ws')}/ws`);
+  ws.onopen = () => send({ t: 'join', initData: tg?.initData || '', game: gameId });
+  ws.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    if (msg.t === 'error') {
+      fatal = true;
+      $('#status').textContent = msg.text;
+      return;
+    }
+    const myTurn = g?.moves.length > 0;
+    // Chat xabari kelganda tanlov saqlanadi, yurish bo'lganda tozalanadi.
+    if (!g || String(g.board) !== String(msg.g.board) || msg.g.status !== 'active') {
+      path = [];
+      $('#promo').close();
+    }
+    g = msg.g;
+    gotAt = Date.now();
+    if (!myTurn && g.moves.length) tg?.HapticFeedback?.impactOccurred('medium');
+    render();
+  };
+  ws.onclose = () => {
+    if (fatal || ended()) return;
+    $('#status').textContent = 'Aloqa uzildi, qayta ulanmoqda...';
+    setTimeout(connect, 1500);
+  };
+}
+
+const ended = () => g && (g.status === 'done' || g.status === 'cancelled');
+const matching = (p) => g.moves.filter((m) => p.every((sq, i) => m.path[i] === sq));
+
+function tap(sq) {
+  if (!g?.moves.length) return;
+  if (path.length) {
+    // Keyingi qadam yoki (yagona bo'lsa) yakuniy katak bosilishi mumkin.
+    let found = matching([...path, sq]);
+    if (found.length) {
+      path = [...path, sq];
+    } else {
+      found = matching(path).filter((m) => m.path.at(-1) === sq);
+      if (found.length !== 1) found = [];
+      else path = found[0].path;
+    }
+    if (found.length) {
+      const done = found.filter((m) => m.path.length === path.length);
+      if (done.length > 1) return choosePromo(done);
+      if (done.length === 1) play(done[0]);
+      return render();
+    }
+  }
+  path = path[0] !== sq && matching([sq]).length ? [sq] : [];
+  render();
+}
+
+function play(move) {
+  send({ t: 'move', id: move.id });
+  g.moves = [];
+}
+
+function choosePromo(moves) {
+  const box = $('#promo div');
+  box.replaceChildren(
+    ...moves.map((m) => {
+      const b = document.createElement('button');
+      b.innerHTML = svg(g.me + m.promo);
+      b.ariaLabel = { q: 'Farzin', r: 'Ruh', b: 'Fil', n: 'Ot' }[m.promo];
+      b.onclick = () => {
+        play(m);
+        $('#promo').close();
+      };
+      return b;
+    })
+  );
+  $('#promo').showModal();
+}
+$('#promo').addEventListener('close', () => {
+  path = [];
+  if (g) render();
+});
+
+const cells = Array.from({ length: 64 }, (_, i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.onclick = () => tap(g?.me === 'b' ? 63 - i : i);
+  $('#board').append(b);
+  return b;
+});
+
+function statusText() {
+  if (g.status === 'waiting') return 'Raqib doskani ochishi kutilmoqda...';
+  if (g.status === 'cancelled') return `O'yin bekor qilindi (${REASONS[g.reason]})`;
+  if (g.status === 'done') {
+    const head = !g.winner ? '🤝 Durang' : g.winner === g.me ? '🏆 Siz yutdingiz!' : '😔 Yutqazdingiz';
+    const d = g.delta?.[g.me];
+    return `${head} - ${REASONS[g.reason]}${d === undefined ? '' : ` (${d >= 0 ? '+' : ''}${d})`}`;
+  }
+  if (g.drawFrom && g.drawFrom !== g.me) return 'Raqib durang taklif qilyapti';
+  if (g.drawFrom) return 'Durang taklifi yuborildi';
+  if (g.turn !== g.me) return 'Raqib yurmoqda...';
+  if (g.kind === 'checkers' && path.length > 1) return 'Urishni davom ettiring';
+  return g.check >= 0 ? 'Shoh! Sizning navbatingiz' : 'Sizning navbatingiz';
+}
+
+function render() {
+  const targets = new Set(path.length ? matching(path).map((m) => m.path[path.length]) : []);
+  // Shashkada urish majburiy - yura oladigan toshlar doim ko'rsatiladi.
+  const movable = new Set(g.kind === 'checkers' && !path.length ? g.moves.map((m) => m.path[0]) : []);
+  cells.forEach((el, i) => {
+    const sq = g.me === 'b' ? 63 - i : i;
+    const piece = g.board[sq];
+    const cls = ['sq'];
+    if (((sq >> 3) + (sq & 7)) % 2) cls.push('dk');
+    if (g.last?.includes(sq)) cls.push('last');
+    if (sq === g.check) cls.push('check');
+    if (movable.has(sq)) cls.push('can');
+    if (path.includes(sq)) cls.push('sel');
+    if (targets.has(sq)) cls.push('to');
+    el.className = cls.join(' ');
+    el.dataset.sq = 'abcdefgh'[sq & 7] + (8 - (sq >> 3));
+    el.ariaLabel = `${el.dataset.sq} ${piece}`;
+    if (el.dataset.piece !== piece) {
+      el.dataset.piece = piece;
+      el.innerHTML = piece ? svg(piece) : '';
+    }
+  });
+
+  const rival = g.me === 'w' ? 'b' : 'w';
+  for (const [id, c] of [['#mine', g.me], ['#rival', rival]]) {
+    $(`${id} .name`).textContent = `${c === 'w' ? '⚪' : '⚫'} ${g.players[c].name}`;
+    $(`${id} .rating`).textContent = g.players[c].rating;
+  }
+  $('#status').textContent = statusText();
+  $('#draw').disabled = g.status !== 'active' || g.drawFrom === g.me;
+  $('#draw').textContent = g.drawFrom === rival ? '✅ Durangga rozi' : '🤝 Durang';
+  $('#resign').disabled = ended();
+  $('#resign').textContent = g.status === 'waiting' ? '✖️ Chiqish' : '🏳 Taslim';
+
+  $('#log').replaceChildren(
+    ...g.chat.map((m) => {
+      const row = document.createElement('div');
+      const who = document.createElement('b');
+      who.textContent = `${m.from === g.me ? 'Siz' : g.players[m.from].name}: `;
+      row.append(who, m.text);
+      return row;
+    })
+  );
+  $('#log').scrollTop = 1e6;
+  $('#chat').hidden = !g.freeChat;
+  if (!$('#phrases').children.length) {
+    for (const text of g.phrases) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = text;
+      b.onclick = () => send({ t: 'chat', text });
+      $('#phrases').append(b);
+    }
+  }
+  tick();
+}
+
+function tick() {
+  if (!g) return;
+  for (const [id, c] of [['#mine', g.me], ['#rival', g.me === 'w' ? 'b' : 'w']]) {
+    const on = g.status === 'active' && g.turn === c;
+    const ms = Math.max(0, g.clock[c] - (on ? Date.now() - gotAt : 0));
+    const s = Math.ceil(ms / 1000);
+    const el = $(`${id} .clock`);
+    el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    el.className = `clock${on ? ' on' : ''}${on && s <= 30 ? ' low' : ''}`;
+  }
+}
+setInterval(tick, 250);
+
+$('#draw').onclick = () => send({ t: 'draw' });
+$('#resign').onclick = () => {
+  const text = g?.status === 'waiting' ? "O'yindan chiqasizmi?" : 'Taslim bo‘lasizmi?';
+  const done = (ok) => ok && send({ t: 'resign' });
+  if (tg?.initData && tg.isVersionAtLeast?.('6.2')) tg.showConfirm(text, done);
+  else done(confirm(text));
+};
+$('#chat').onsubmit = (e) => {
+  e.preventDefault();
+  if (!$('#text').value.trim()) return;
+  send({ t: 'chat', text: $('#text').value });
+  $('#text').value = '';
+};
+
+connect();

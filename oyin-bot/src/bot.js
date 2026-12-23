@@ -1,0 +1,512 @@
+const { Telegraf, Markup } = require('telegraf');
+const db = require('./db');
+const games = require('./games');
+const lobby = require('./lobby');
+
+const GAME = { chess: '♟ Shaxmat', checkers: '⚫ Shashka' };
+const MENU = {
+  CHESS: '♟ Shaxmat',
+  CHECKERS: '⚫ Shashka',
+  FRIEND: "👫 Do'st bilan",
+  DATING: '💬 Tanishish',
+  PROFILE: '👤 Profil',
+  TOP: '🏆 Reyting',
+};
+const REASONS = {
+  mat: 'mat', pat: 'pat', takror: 'holat uch marta takrorlandi', durang: 'durang holati',
+  yutuq: 'raqibda yurish qolmadi', vaqt: 'vaqt tugadi', taslim: 'taslim boʻlish',
+  kelishuv: 'kelishuv', kelmadi: 'raqib vaqtida kirmadi',
+};
+const GENDERS = { m: 'Yigit', f: 'Qiz' };
+const WANTS = { m: 'Yigitlar', f: 'Qizlar', any: 'Farqi yoʻq' };
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const btn = Markup.button.callback;
+const html = (extra = {}) => ({ parse_mode: 'HTML', ...extra });
+
+const menu = Markup.keyboard([
+  [MENU.CHESS, MENU.CHECKERS],
+  [MENU.FRIEND, MENU.DATING],
+  [MENU.PROFILE, MENU.TOP],
+]).resize();
+
+function createBot({ token, publicUrl, adminIds, apiRoot }) {
+  const bot = new Telegraf(token, apiRoot ? { telegram: { apiRoot } } : {});
+  const isAdmin = (id) => adminIds.includes(id);
+
+  // Foydalanuvchi botni bloklagan bo'lishi mumkin - bitta xabar butun jarayonni to'xtatmasin.
+  const send = (id, text, extra) =>
+    bot.telegram.sendMessage(id, text, html(extra)).catch((e) => console.error(`Xabar ketmadi (${id}):`, e.message));
+
+  const boardButton = (g) =>
+    Markup.inlineKeyboard([Markup.button.webApp('♟ Doskani ochish', `${publicUrl}/app/?game=${g.id}`)]);
+
+  const contact = (u) =>
+    u.username ? `<a href="https://t.me/${u.username}">${esc(u.name)}</a>` : `<a href="tg://user?id=${u.id}">${esc(u.name)}</a>`;
+
+  // ---------- O'yin xabarlari ----------
+
+  games.events.on('start', (g) => {
+    for (const c of ['w', 'b']) {
+      const rival = g.users[c === 'w' ? 'b' : 'w'];
+      send(
+        g.players[c],
+        `✅ Raqib topildi!\n\n${GAME[g.kind]}\nRaqib: <b>${esc(rival.name)}</b> (reyting ${rival[g.kind]})\n` +
+          `Siz: ${c === 'w' ? '⚪ oqlar' : '⚫ qoralar'}\n\nHar biringizga 10 daqiqa. Vaqt ikkalangiz ham doskani ochganda boshlanadi (5 daqiqa ichida oching).`,
+        boardButton(g)
+      );
+    }
+  });
+
+  games.events.on('turn', (g) => {
+    const c = g.engine.turn;
+    if (g.online?.(c)) return;
+    g.pinged ||= {};
+    if (Date.now() - (g.pinged[c] || 0) < 30000) return;
+    g.pinged[c] = Date.now();
+    send(g.players[c], '⏳ Sizning navbatingiz! Vaqtingiz ketmoqda.', boardButton(g));
+  });
+
+  games.events.on('end', (g) => {
+    for (const c of ['w', 'b']) {
+      if (g.status === 'cancelled') {
+        send(g.players[c], `Oʻyin bekor qilindi (${REASONS[g.reason]}). Reyting oʻzgarmadi.`, menu);
+        continue;
+      }
+      const rival = g.users[c === 'w' ? 'b' : 'w'];
+      const head = !g.winner ? '🤝 Durang' : g.winner === c ? '🏆 Siz yutdingiz!' : '😔 Siz yutqazdingiz';
+      const d = g.delta?.[c] ?? 0;
+      send(
+        g.players[c],
+        `${head} (${REASONS[g.reason]})\n${GAME[g.kind]}, raqib: <b>${esc(rival.name)}</b>\nReyting: ${d >= 0 ? '+' : ''}${d}`,
+        Markup.inlineKeyboard([
+          [btn('🔁 Revansh', `rm:${g.id}`), btn('💬 Tanishish', `fr:${g.id}`)],
+          [btn('🚫 Shikoyat va bloklash', `gr:${g.id}`)],
+        ])
+      );
+    }
+  });
+
+  // ---------- Umumiy ----------
+
+  bot.catch((e, ctx) => {
+    console.error('Bot xatosi:', e);
+    return ctx.reply?.("Xatolik yuz berdi, birozdan so'ng qayta urinib ko'ring.").catch(() => {});
+  });
+
+  bot.use(async (ctx, next) => {
+    if (ctx.chat?.type !== 'private' || !ctx.from) return;
+    ctx.user = await db.touchUser(ctx.from);
+    if (ctx.user.banned) return;
+    await next();
+    if (ctx.callbackQuery) await ctx.answerCbQuery().catch(() => {});
+  });
+
+  const dropButtons = (ctx) => ctx.editMessageReplyMarkup(undefined).catch(() => {});
+
+  async function sayPlaying(ctx) {
+    const g = games.activeOf(ctx.from.id);
+    if (g) await ctx.reply("Sizda tugallanmagan o'yin bor:", boardButton(g));
+  }
+
+  bot.start(async (ctx) => {
+    await db.setUser(ctx.from.id, { step: null });
+    await ctx.reply(
+      `Assalomu alaykum, ${ctx.user.name}!\n\nBu yerda shaxmat yoki shashka uchun jonli raqib topasiz, ` +
+        "oʻynaysiz va xohlasangiz tanishasiz.\n\nOʻyinni tanlang 👇",
+      menu
+    );
+    const code = ctx.payload?.startsWith('g_') && ctx.payload.slice(2);
+    if (!code) return;
+    const result = await lobby.accept(ctx.from.id, code);
+    if (result === 'playing') return sayPlaying(ctx);
+    const text = {
+      expired: 'Bu taklif eskirgan yoki allaqachon ishlatilgan.',
+      own: "Bu sizning taklifingiz - uni do'stingizga yuboring.",
+      busy: "Do'stingiz hozir boshqa o'yinda. Keyinroq havolani qayta bosing.",
+    }[result];
+    if (text) await ctx.reply(text);
+  });
+
+  bot.help((ctx) =>
+    ctx.reply(
+      [
+        '♟ Shaxmat / ⚫ Shashka - reytingi yaqin onlayn raqib topadi.',
+        "👫 Do'st bilan - do'stingizga yuboriladigan taklif havolasi.",
+        '💬 Tanishish - 18+ anketalar. Ikkalangiz ham ❤️ bossangiz, kontaktlar ochiladi.',
+        '👤 Profil - statistika va anketa.',
+        '',
+        "Shashka - rus shashkasi qoidasi: urish majburiy, damka uzoqqa yuradi.",
+      ].join('\n'),
+      menu
+    )
+  );
+
+  // Menyu tugmasi bosilsa, chala qolgan anketa savoli bekor bo'ladi.
+  const onMenu = (label, fn) =>
+    bot.hears(label, async (ctx) => {
+      if (ctx.user.step) await db.setUser(ctx.from.id, { step: null });
+      return fn(ctx);
+    });
+
+  // ---------- Raqib topish ----------
+
+  async function search(ctx, kind) {
+    const result = await lobby.search(ctx.from.id, kind);
+    if (result === 'playing') return sayPlaying(ctx);
+    if (result === 'waiting') {
+      await ctx.reply(
+        `🔎 ${GAME[kind]}: raqib qidirilmoqda...\nTopilishi bilan xabar beraman (15 daqiqagacha).`,
+        Markup.inlineKeyboard([btn('✖️ Bekor qilish', 'stop')])
+      );
+    }
+  }
+
+  onMenu(MENU.CHESS, (ctx) => search(ctx, 'chess'));
+  onMenu(MENU.CHECKERS, (ctx) => search(ctx, 'checkers'));
+
+  bot.action('stop', async (ctx) => {
+    await lobby.cancel(ctx.from.id);
+    await ctx.editMessageText('Qidiruv bekor qilindi.').catch(() => {});
+  });
+
+  onMenu(MENU.FRIEND, (ctx) =>
+    ctx.reply(
+      "Do'stingiz bilan nima o'ynaysiz?",
+      Markup.inlineKeyboard([btn(GAME.chess, 'inv:chess'), btn(GAME.checkers, 'inv:checkers')])
+    )
+  );
+
+  bot.action(/^inv:(chess|checkers)$/, async (ctx) => {
+    const kind = ctx.match[1];
+    const link = `https://t.me/${ctx.me}?start=g_${await lobby.invite(ctx.from.id, kind)}`;
+    const share = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(`${GAME[kind]} o'ynaymizmi?`)}`;
+    await ctx.reply(
+      `Shu havolani do'stingizga yuboring (24 soat amal qiladi):\n${link}`,
+      Markup.inlineKeyboard([Markup.button.url('📤 Yuborish', share)])
+    );
+  });
+
+  bot.action(/^rm:(\w+)$/, async (ctx) => {
+    const { state, rival } = await lobby.rematch(ctx.from.id, ctx.match[1]);
+    if (state === 'playing') return sayPlaying(ctx);
+    if (state === 'busy') return ctx.reply("Raqib hozir boshqa o'yinda.");
+    if (state === 'expired') return ctx.reply("Bu raqib bilan revansh o'ynab bo'lmaydi.");
+    if (state === 'offered') {
+      if (rival) {
+        await send(
+          rival,
+          `🔁 <b>${esc(ctx.user.name)}</b> revansh soʻrayapti!`,
+          Markup.inlineKeyboard([btn('✅ Qabul qilish', `rm:${ctx.match[1]}`)])
+        );
+      }
+      await ctx.reply('Revansh taklifi yuborildi. Raqib rozi boʻlsa, oʻyin boshlanadi.');
+    }
+  });
+
+  // ---------- Reyting ----------
+
+  onMenu(MENU.TOP, async (ctx) => {
+    let text = '';
+    for (const kind of ['chess', 'checkers']) {
+      const rows = await db.all(
+        `SELECT name, ${kind} AS r FROM oyin_users u WHERE banned = 0
+           AND EXISTS (SELECT 1 FROM oyin_games g WHERE g.kind = ? AND g.status = 'done' AND (g.white = u.id OR g.black = u.id))
+         ORDER BY ${kind} DESC LIMIT 10`,
+        kind
+      );
+      text += `<b>${GAME[kind]}</b>\n${rows.map((u, i) => `${i + 1}. ${esc(u.name)} - ${u.r}`).join('\n') || 'Hali oʻyinlar boʻlmagan.'}\n\n`;
+    }
+    await ctx.reply(text, html());
+  });
+
+  // ---------- Tanishuv anketasi ----------
+
+  const card = (u) =>
+    `<b>${esc(u.name)}</b>, ${u.age} yosh\n${GENDERS[u.gender]} · 📍 ${esc(u.city)}\n♟ ${u.chess} · ⚫ ${u.checkers}\n\n${esc(u.about)}`;
+
+  const sendCard = (id, u, text, extra) =>
+    u.photo
+      ? bot.telegram.sendPhoto(id, u.photo, html({ caption: text, ...extra })).catch((e) => console.error('Anketa ketmadi:', e.message))
+      : send(id, text, extra);
+
+  const choices = (prefix, map) => Markup.inlineKeyboard(Object.entries(map).map(([k, v]) => btn(v, `${prefix}:${k}`)));
+
+  const QUESTIONS = {
+    age: (ctx) => ctx.reply("Yoshingiz nechada? (raqam bilan yozing)\n\nTanishuv bo'limi faqat 18 yoshdan kattalar uchun."),
+    gender: (ctx) => ctx.reply('Jinsingiz:', choices('gender', GENDERS)),
+    want: (ctx) => ctx.reply('Kimlar bilan tanishmoqchisiz?', choices('want', WANTS)),
+    city: (ctx) => ctx.reply('Qaysi shahardansiz?'),
+    about: (ctx) => ctx.reply("O'zingiz haqingizda qisqacha yozing (300 belgigacha):"),
+    photo: (ctx) => ctx.reply('Rasmingizni yuboring:', Markup.inlineKeyboard([btn("O'tkazib yuborish", 'nophoto')])),
+  };
+
+  async function ask(ctx, step, fields = {}) {
+    await db.setUser(ctx.from.id, { ...fields, step });
+    await QUESTIONS[step](ctx);
+  }
+
+  const minor = (u) => u.age && u.adult_from > Date.now();
+  const tooYoung = (ctx) => ctx.reply("Tanishuv bo'limi 18 yoshdan ochiladi. Shaxmat va shashka esa siz uchun ochiq! ♟", menu);
+
+  function startForm(ctx) {
+    if (minor(ctx.user)) return tooYoung(ctx);
+    return ask(ctx, 'age');
+  }
+
+  async function finishForm(ctx, photo) {
+    await db.setUser(ctx.from.id, { photo, step: null, visible: 1 });
+    await ctx.reply('✅ Anketangiz tayyor! Endi boshqalarga koʻrinadi.', menu);
+    await browse(ctx);
+  }
+
+  bot.action(/^gender:(m|f)$/, async (ctx) => {
+    if (ctx.user.step !== 'gender') return;
+    await dropButtons(ctx);
+    await ask(ctx, 'want', { gender: ctx.match[1] });
+  });
+
+  bot.action(/^want:(m|f|any)$/, async (ctx) => {
+    if (ctx.user.step !== 'want') return;
+    await dropButtons(ctx);
+    await ask(ctx, 'city', { want: ctx.match[1] });
+  });
+
+  bot.action('nophoto', async (ctx) => {
+    if (ctx.user.step !== 'photo') return;
+    await dropButtons(ctx);
+    await finishForm(ctx, null);
+  });
+
+  // ---------- Tanishish ----------
+
+  // Anketa to'liq va ko'rinadigan bo'lsa true, aks holda nima qilishni aytadi.
+  async function canDate(ctx) {
+    if (minor(ctx.user)) {
+      await tooYoung(ctx);
+      return false;
+    }
+    if (ctx.user.visible) return true;
+    if (ctx.user.about) {
+      await ctx.reply('Anketangiz yashirilgan.', Markup.inlineKeyboard([btn('👁 Koʻrsatish', 'show')]));
+    } else {
+      await ctx.reply("Avval qisqa anketa to'ldiramiz.");
+      await startForm(ctx);
+    }
+    return false;
+  }
+
+  const likeButtons = (id) =>
+    Markup.inlineKeyboard([
+      [btn('❤️ Tanishish', `like:${id}`), btn('➡️ Keyingisi', `skip:${id}`)],
+      [btn('🚫 Shikoyat', `rep:${id}`)],
+    ]);
+
+  async function browse(ctx) {
+    const me = await db.getUser(ctx.from.id);
+    const u = await db.nextProfile(me);
+    if (!u) {
+      return ctx.reply(
+        "Hozircha yangi anketalar yo'q. Keyinroq qaytib ko'ring!",
+        Markup.inlineKeyboard([btn("🔄 O'tkazilganlarni qayta ko'rish", 'again')])
+      );
+    }
+    return sendCard(ctx.from.id, u, card(u), likeButtons(u.id));
+  }
+
+  // Natija: 'match' | 'liked' | 'repeat' | 'gone'
+  async function like(me, id) {
+    const u = await db.getUser(id);
+    if (!u || !u.visible || u.banned || (await db.blocked(me.id, id))) return 'gone';
+    const before = await db.one('SELECT val FROM oyin_likes WHERE from_id = ? AND to_id = ?', me.id, id);
+    if (before?.val === 1) return 'repeat';
+    await db.run('INSERT OR REPLACE INTO oyin_likes VALUES (?, ?, 1)', me.id, id);
+    if (await db.one('SELECT 1 FROM oyin_likes WHERE from_id = ? AND to_id = ? AND val = 1', id, me.id)) {
+      const text = (x) => `🎉 Siz va ${contact(x)} bir-biringiz bilan tanishmoqchisiz! Birinchi boʻlib yozing 👋`;
+      await send(me.id, text(u));
+      await send(id, text(me));
+      return 'match';
+    }
+    await sendCard(id, me, `💌 Siz bilan tanishmoqchi:\n\n${card(me)}`, likeButtons(me.id));
+    return 'liked';
+  }
+
+  const LIKE_TEXT = {
+    liked: '❤️ Yuborildi. Javob ijobiy boʻlsa, kontaktlaringiz ochiladi.',
+    repeat: 'Siz allaqachon taklif yuborgansiz, javobni kuting.',
+    gone: 'Bu anketa endi mavjud emas.',
+  };
+
+  onMenu(MENU.DATING, async (ctx) => {
+    if (await canDate(ctx)) await browse(ctx);
+  });
+
+  bot.action(/^like:(\d+)$/, async (ctx) => {
+    if (!(await canDate(ctx))) return;
+    await dropButtons(ctx);
+    const text = LIKE_TEXT[await like(ctx.user, Number(ctx.match[1]))];
+    if (text) await ctx.reply(text);
+    await browse(ctx);
+  });
+
+  bot.action(/^skip:(\d+)$/, async (ctx) => {
+    if (!(await canDate(ctx))) return;
+    await dropButtons(ctx);
+    await db.run('INSERT OR IGNORE INTO oyin_likes VALUES (?, ?, -1)', ctx.from.id, Number(ctx.match[1]));
+    await browse(ctx);
+  });
+
+  bot.action('again', async (ctx) => {
+    if (!(await canDate(ctx))) return;
+    await dropButtons(ctx);
+    await db.run('DELETE FROM oyin_likes WHERE from_id = ? AND val = -1', ctx.from.id);
+    await browse(ctx);
+  });
+
+  bot.action(/^fr:(\w+)$/, async (ctx) => {
+    if (!(await canDate(ctx))) return;
+    const rival = await lobby.rivalIn(ctx.match[1], ctx.from.id);
+    if (!rival) return;
+    const result = await like(ctx.user, rival.id);
+    const text = result === 'gone' ? 'Raqibingiz tanishuv boʻlimida emas.' : LIKE_TEXT[result];
+    if (text) await ctx.reply(text);
+  });
+
+  // ---------- Shikoyat ----------
+
+  async function report(ctx, id, note) {
+    if (await db.one('SELECT 1 FROM oyin_blocks WHERE from_id = ? AND to_id = ?', ctx.from.id, id)) return;
+    await db.block(ctx.from.id, id);
+    await db.run(
+      'INSERT INTO oyin_reports (from_id, to_id, note, created_at) VALUES (?, ?, ?, ?)',
+      ctx.from.id, id, note, Date.now()
+    );
+    const u = await db.getUser(id);
+    const n = await db.one('SELECT COUNT(*) AS n FROM oyin_reports WHERE to_id = ?', id);
+    const text = `🚨 Shikoyat (jami ${n.n} ta)\nKimga: ${contact(u)} (<code>${id}</code>)\nKimdan: ${contact(ctx.user)}\n${esc(note)}\n\n${esc(u.about || '')}`;
+    for (const admin of adminIds) {
+      await sendCard(admin, u, text.slice(0, 1000 + 2000 * !u.photo), Markup.inlineKeyboard([btn('⛔️ Bloklash', `ban:${id}`)]));
+    }
+  }
+
+  const REPORTED = "Shikoyat qabul qilindi. Bu odam sizga boshqa ko'rinmaydi va raqib bo'lib tushmaydi.";
+
+  bot.action(/^rep:(\d+)$/, async (ctx) => {
+    await dropButtons(ctx);
+    await report(ctx, Number(ctx.match[1]), 'Anketa');
+    await ctx.reply(REPORTED);
+  });
+
+  bot.action(/^gr:(\w+)$/, async (ctx) => {
+    const rival = await lobby.rivalIn(ctx.match[1], ctx.from.id);
+    if (!rival) return;
+    await dropButtons(ctx);
+    const chat = (games.get(ctx.match[1])?.chat || []).map((m) => `${m.from}: ${m.text}`).join('\n');
+    await report(ctx, rival.id, `Oʻyin ${ctx.match[1]}\n${chat.slice(-600)}`);
+    await ctx.reply(REPORTED);
+  });
+
+  async function setBan(ctx, id, banned) {
+    if (!isAdmin(ctx.from.id)) return;
+    await db.setUser(id, { banned: banned ? 1 : 0 });
+    if (banned) {
+      await lobby.cancel(id);
+      const g = games.activeOf(id);
+      if (g) await games.resign(g, games.colorOf(g, id));
+    }
+    await ctx.reply(`${id}: ${banned ? 'bloklandi' : 'blokdan chiqarildi'}.`);
+  }
+
+  bot.action(/^ban:(\d+)$/, (ctx) => setBan(ctx, Number(ctx.match[1]), true));
+  bot.hears(/^\/(ban|unban) (\d+)$/, (ctx) => setBan(ctx, Number(ctx.match[2]), ctx.match[1] === 'ban'));
+
+  // ---------- Profil ----------
+
+  onMenu(MENU.PROFILE, async (ctx) => {
+    const u = ctx.user;
+    const stats = `🏆 ${u.wins} gʻalaba · ${u.losses} magʻlubiyat · ${u.draws} durang`;
+    if (!u.about) {
+      return ctx.reply(
+        `<b>${esc(u.name)}</b>\n♟ ${u.chess} · ⚫ ${u.checkers}\n${stats}`,
+        html(Markup.inlineKeyboard([btn("📝 Tanishuv anketasini to'ldirish", 'edit')]))
+      );
+    }
+    return sendCard(
+      u.id, u, `${card(u)}\n\n${stats}\n${u.visible ? '👁 Anketa koʻrinadi' : '🙈 Anketa yashirilgan'}`,
+      Markup.inlineKeyboard([
+        [btn("✏️ O'zgartirish", 'edit'), u.visible ? btn('🙈 Yashirish', 'hide') : btn('👁 Koʻrsatish', 'show')],
+        [btn("🗑 Anketani o'chirish", 'wipe')],
+      ])
+    );
+  });
+
+  bot.action('edit', startForm);
+
+  bot.action('hide', async (ctx) => {
+    await db.setUser(ctx.from.id, { visible: 0 });
+    await dropButtons(ctx);
+    await ctx.reply('Anketangiz yashirildi.');
+  });
+
+  bot.action('show', async (ctx) => {
+    if (minor(ctx.user)) return tooYoung(ctx);
+    if (!ctx.user.about) return startForm(ctx);
+    await db.setUser(ctx.from.id, { visible: 1 });
+    await dropButtons(ctx);
+    await ctx.reply('Anketangiz yana koʻrinadi.');
+  });
+
+  bot.action('wipe', (ctx) =>
+    ctx.reply(
+      "Anketa, rasm va barcha ❤️ lar o'chiriladi. O'yin reytingi qoladi. Davom etaymi?",
+      Markup.inlineKeyboard([btn("Ha, o'chirish", 'wipeyes'), btn("Yo'q", 'wipeno')])
+    )
+  );
+  bot.action('wipeno', dropButtons);
+  bot.action('wipeyes', async (ctx) => {
+    const id = ctx.from.id;
+    // Voyaga yetmaganlik belgisi saqlanadi, aks holda cheklovni chetlab o'tish mumkin bo'lardi.
+    const keep = minor(ctx.user) ? {} : { age: null, adult_from: null };
+    await db.setUser(id, { ...keep, gender: null, want: null, city: null, about: null, photo: null, visible: 0, step: null });
+    await db.run('DELETE FROM oyin_likes WHERE from_id = ? OR to_id = ?', id, id);
+    await dropButtons(ctx);
+    await ctx.reply("Anketangiz o'chirildi.", menu);
+  });
+
+  // ---------- Anketa javoblari ----------
+
+  bot.on('photo', async (ctx) => {
+    if (ctx.user.step === 'photo') await finishForm(ctx, ctx.message.photo.at(-1).file_id);
+  });
+
+  bot.on('text', async (ctx) => {
+    const text = ctx.message.text.trim();
+    const step = ctx.user.step;
+    if (step && text.startsWith('/')) return ctx.reply('Savolga javob yozing yoki menyudan tanlang.', menu);
+    if (step === 'age') {
+      const age = /^\d{1,2}$/.test(text) ? Number(text) : 0;
+      if (age < 7) return ctx.reply('Yoshingizni raqam bilan yozing, masalan: 25');
+      if (age < 18) {
+        const from = new Date();
+        from.setFullYear(from.getFullYear() + 18 - age);
+        await db.setUser(ctx.from.id, { age, adult_from: from.getTime(), visible: 0, step: null });
+        return tooYoung(ctx);
+      }
+      return ask(ctx, 'gender', { age, adult_from: Date.now() });
+    }
+    if (step === 'city') return ask(ctx, 'about', { city: text.slice(0, 40) });
+    if (step === 'about') return ask(ctx, 'photo', { about: text.slice(0, 300) });
+    if (step) return QUESTIONS[step](ctx);
+    return ctx.reply('Menyudan tanlang 👇', menu);
+  });
+
+  async function tick() {
+    for (const id of await lobby.expire()) {
+      await send(id, '😕 Hozircha raqib topilmadi. Birozdan soʻng qayta urinib koʻring yoki doʻstingizni taklif qiling.', menu);
+    }
+  }
+
+  return { bot, tick };
+}
+
+module.exports = { createBot };

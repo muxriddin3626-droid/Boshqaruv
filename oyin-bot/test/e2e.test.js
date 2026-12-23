@@ -1,0 +1,235 @@
+// Botni to'liq ishga tushiradi: soxta Telegram API + haqiqiy webhook va WebSocket.
+const test = require('node:test');
+const assert = require('node:assert');
+const crypto = require('crypto');
+const fs = require('fs');
+const http = require('http');
+const os = require('os');
+const path = require('path');
+const { spawn } = require('child_process');
+const { WebSocket } = require('ws');
+
+const TOKEN = '123:TEST';
+const ADMIN = 900;
+const sent = [];
+let hook = null;
+let child;
+let port;
+let api;
+let update = 1;
+
+const until = async (fn, what) => {
+  for (let i = 0; i < 200; i++) {
+    const v = fn();
+    if (v) return v;
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  throw new Error(`Kutilgan hodisa bo'lmadi: ${what}`);
+};
+const last = (id) => sent.filter((m) => m.chat_id === id).at(-1);
+const lastText = (id) => last(id)?.text || last(id)?.caption || '';
+const saw = (id, re) => until(() => sent.find((m) => m.chat_id === id && re.test(m.text || m.caption || '')), `${id} ${re}`);
+const button = (m, re) => m.reply_markup.inline_keyboard.flat().find((b) => re.test(b.text));
+
+async function post(body) {
+  const res = await fetch(`http://localhost:${port}${hook.path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Telegram-Bot-Api-Secret-Token': hook.secret || '' },
+    body: JSON.stringify({ update_id: update++, ...body }),
+  });
+  assert.equal(res.status, 200);
+}
+const who = (id) => ({ from: { id, first_name: `U<${id}>`, username: id % 2 ? `user${id}` : undefined }, chat: { id, type: 'private' } });
+const msg = (id, text, extra = {}) =>
+  post({ message: { message_id: update, date: 1, ...who(id), text, ...(text?.startsWith('/') ? { entities: [{ type: 'bot_command', offset: 0, length: text.split(' ')[0].length }] } : {}), ...extra } });
+const press = (id, data) =>
+  post({ callback_query: { id: String(update), from: who(id).from, chat_instance: '1', data, message: { message_id: 1, date: 1, chat: who(id).chat, text: 'x' } } });
+
+function initData(id) {
+  const p = new URLSearchParams({ auth_date: String(Math.floor(Date.now() / 1000)), user: JSON.stringify({ id }) });
+  const secret = crypto.createHmac('sha256', 'WebAppData').update(TOKEN).digest();
+  const text = [...p].map(([k, v]) => `${k}=${v}`).sort().join('\n');
+  p.set('hash', crypto.createHmac('sha256', secret).update(text).digest('hex'));
+  return p.toString();
+}
+async function board(id, game, data = initData(id)) {
+  const ws = new WebSocket(`ws://localhost:${port}/ws`);
+  const c = { ws, state: null, error: null, send: (m) => ws.send(JSON.stringify(m)) };
+  ws.on('message', (raw) => {
+    const m = JSON.parse(raw);
+    if (m.t === 'state') c.state = m.g;
+    else c.error = m.text;
+  });
+  await new Promise((r) => ws.on('open', r));
+  c.send({ t: 'join', game, initData: data });
+  await until(() => c.state || c.error, 'doska');
+  return c;
+}
+const gameIdOf = (m) => new URL(m.reply_markup.inline_keyboard[0][0].web_app.url).searchParams.get('game');
+
+const dbPath = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'oyin-')), 't.db');
+async function boot() {
+  child = spawn('node', [path.join(__dirname, '../src/index.js')], {
+    env: {
+      ...process.env, BOT_TOKEN: TOKEN, PUBLIC_URL: 'https://bot.test', ADMIN_IDS: String(ADMIN), PORT: String(port),
+      DB_PATH: dbPath, TURSO_DATABASE_URL: '', TELEGRAM_API_ROOT: `http://localhost:${api.address().port}`,
+    },
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  await new Promise((r) => child.stdout.on('data', (d) => /ishga tushdi/.test(d) && r()));
+}
+const stop = () => new Promise((r) => { child.on('exit', r); child.kill('SIGKILL'); });
+
+test.before(async () => {
+  api = http.createServer(async (req, res) => {
+    let raw = '';
+    for await (const c of req) raw += c;
+    const body = raw ? JSON.parse(raw) : {};
+    const method = req.url.split('/').pop();
+    if (method === 'setWebhook') hook = { path: new URL(body.url).pathname, secret: body.secret_token };
+    if (method === 'sendMessage' || method === 'sendPhoto') sent.push(body);
+    const result = method === 'getMe' ? { id: 1, is_bot: true, first_name: 'B', username: 'oyin_test_bot' } : { message_id: 1 };
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({ ok: true, result }));
+  });
+  await new Promise((r) => api.listen(0, r));
+  const probe = http.createServer().listen(0);
+  port = probe.address().port;
+  await new Promise((r) => probe.close(r));
+  await boot();
+});
+test.after(async () => {
+  await stop();
+  api.closeAllConnections();
+  api.close();
+});
+
+async function startGame(a, b, label) {
+  await msg(a, label);
+  await msg(b, label);
+  const id = gameIdOf(await until(() => /Raqib topildi/.test(lastText(a)) && last(a), 'raqib'));
+  const [x, y] = [await board(a, id), await board(b, id)];
+  await until(() => x.state.status === 'active' && y.state.status === 'active', 'boshlanish');
+  return { id, w: x.state.me === 'w' ? x : y, b: x.state.me === 'w' ? y : x, wId: x.state.me === 'w' ? a : b, bId: x.state.me === 'w' ? b : a };
+}
+async function move(me, id) {
+  const n = String(me.state.board);
+  me.send({ t: 'move', id });
+  await until(() => String(me.state.board) !== n, `yurish ${id}`);
+}
+
+test("shaxmat: raqib topish, o'yin, restart, mat, reyting va revansh", async () => {
+  await msg(1, '/start');
+  let g = await startGame(1, 2, '♟ Shaxmat');
+
+  // begona odam va soxta imzo kira olmaydi
+  assert.ok((await board(3, g.id)).error);
+  assert.ok((await board(1, g.id, initData(1).replace('%22id%22%3A1', '%22id%22%3A2'))).error);
+
+  await move(g.w, '52-36');
+  assert.equal(g.b.state.moves.length, 20);
+  g.w.send({ t: 'move', id: '51-35' }); // navbatsiz yurish
+  g.w.send({ t: 'chat', text: 'erkin matn' }); // anketasiz - faqat tayyor iboralar
+  await new Promise((r) => setTimeout(r, 800));
+  g.w.send({ t: 'chat', text: 'Salom! 👋' });
+  await until(() => g.b.state.chat.length, 'chat');
+  assert.equal(g.b.state.chat[0].text, 'Salom! 👋');
+  assert.equal(g.b.state.chat.length, 1);
+  assert.equal(g.b.state.board[35], '');
+
+  await stop();
+  await boot();
+  g = { ...g, w: await board(g.wId, g.id), b: await board(g.bId, g.id) };
+  assert.equal(g.w.state.board[36], 'wp');
+
+  for (const [side, id] of [['b', '12-28'], ['w', '61-34'], ['b', '1-18'], ['w', '59-31'], ['b', '6-21'], ['w', '31-13']]) await move(g[side], id);
+  await until(() => g.b.state.delta, 'reyting');
+  assert.deepEqual([g.b.state.winner, g.b.state.reason, g.b.state.delta], ['w', 'mat', { w: 16, b: -16 }]);
+  await saw(g.wId, /yutdingiz/);
+  await saw(g.bId, /yutqazdingiz/);
+
+  await press(1, `rm:${g.id}`);
+  await saw(2, /revansh soʻrayapti/);
+  await press(2, `rm:${g.id}`);
+  const re = await until(() => /Raqib topildi/.test(lastText(2)) && last(2), 'revansh');
+  assert.notEqual(gameIdOf(re), g.id);
+  await msg(1, '♟ Shaxmat');
+  assert.match(lastText(1), /tugallanmagan/);
+  const c = await board(1, gameIdOf(re));
+  c.send({ t: 'resign' });
+  await saw(1, /bekor qilindi/);
+});
+
+test("do'st havolasi va shashkada durang", async () => {
+  await press(11, 'inv:checkers');
+  const code = lastText(11).match(/start=(g_\w+)/)[1];
+  await msg(11, `/start ${code}`);
+  assert.match(lastText(11), /sizning taklifingiz/);
+  await msg(12, `/start ${code}`);
+  await saw(12, /Raqib topildi/);
+  await msg(13, `/start ${code}`);
+  assert.match(lastText(13), /eskirgan/);
+  const id = gameIdOf(last(12));
+  const [x, y] = [await board(11, id), await board(12, id)];
+  await until(() => y.state.status === 'active' && x.state.status === 'active', 'start');
+  const [w, b] = x.state.me === 'w' ? [x, y] : [y, x];
+  assert.equal(w.state.moves.length, 7);
+  await move(w, w.state.moves[0].id);
+  await until(() => b.state.moves.length, 'navbat');
+  await move(b, b.state.moves[0].id);
+  w.send({ t: 'draw' });
+  await until(() => b.state.drawFrom === 'w', 'taklif');
+  b.send({ t: 'draw' });
+  await saw(11, /Durang/);
+});
+
+async function form(id, age, gender, want) {
+  await msg(id, '💬 Tanishish');
+  await msg(id, String(age));
+  if (age < 18) return;
+  await press(id, `gender:${gender}`);
+  await press(id, `want:${want}`);
+  await msg(id, 'Toshkent');
+  await msg(id, 'Shaxmatni <yaxshi> koʻraman');
+  await press(id, 'nophoto');
+}
+
+test('tanishuv: anketa, oʻzaro like, 18+ cheklovi, shikoyat va ban', async () => {
+  await form(21, 25, 'm', 'f');
+  assert.match(lastText(21), /yangi anketalar yo'q/);
+  await form(22, 24, 'f', 'm');
+  assert.match(lastText(22), /&lt;21&gt;/);
+  assert.ok(!/t\.me|tg:\/\//.test(lastText(22)), 'kontakt oldindan ochilmasligi kerak');
+  await press(22, 'like:21');
+  assert.match(lastText(21), /Siz bilan tanishmoqchi/);
+  await press(21, button(last(21), /Tanishish/).callback_data);
+  await saw(22, /https:\/\/t\.me\/user21/);
+  await saw(21, /tg:\/\/user\?id=22/);
+
+  await form(23, 16);
+  assert.match(lastText(23), /18 yoshdan/);
+  await msg(23, '💬 Tanishish');
+  assert.match(lastText(23), /18 yoshdan/);
+  await press(23, 'show');
+  assert.match(lastText(23), /18 yoshdan/);
+
+  // ikkala 18+ o'yinchi uchun erkin chat ochiq
+  const g = await startGame(21, 22, '⚫ Shashka');
+  assert.equal(g.w.state.freeChat, true);
+  g.w.send({ t: 'resign' });
+  await saw(21, /bekor qilindi/);
+
+  await press(22, 'rep:21');
+  await saw(ADMIN, /Shikoyat \(jami 1 ta\)/);
+  await msg(21, '⚫ Shashka');
+  await msg(22, '⚫ Shashka');
+  assert.match(lastText(22), /qidirilmoqda/, 'bloklanganlar juftlashmaydi');
+  await press(22, 'ban:21');
+  const n = sent.length;
+  await msg(21, '👤 Profil');
+  assert.ok(sent.length > n, 'oddiy foydalanuvchi ban qila olmaydi');
+  await press(ADMIN, 'ban:21');
+  const k = sent.length;
+  await msg(21, '👤 Profil');
+  assert.equal(sent.length, k);
+});

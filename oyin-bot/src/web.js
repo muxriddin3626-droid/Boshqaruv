@@ -1,0 +1,112 @@
+// Mini App fayllari va doska uchun WebSocket.
+const crypto = require('crypto');
+const fs = require('fs');
+const http = require('http');
+const path = require('path');
+const { WebSocketServer } = require('ws');
+const games = require('./games');
+
+const DIR = path.join(__dirname, '..', 'public');
+const FILES = {
+  '/app/': ['index.html', 'text/html; charset=utf-8'],
+  '/app/app.js': ['app.js', 'text/javascript; charset=utf-8'],
+  '/app/pieces.js': ['pieces.js', 'text/javascript; charset=utf-8'],
+  '/app/style.css': ['style.css', 'text/css; charset=utf-8'],
+};
+const MAX_AGE_S = 24 * 60 * 60;
+
+// Telegram imzosini tekshiradi va foydalanuvchi ID sini qaytaradi (yoki null).
+// https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app
+function verifyInitData(initData, token, now = Date.now()) {
+  const params = new URLSearchParams(String(initData));
+  const hash = params.get('hash') || '';
+  params.delete('hash');
+  const text = [...params].map(([k, v]) => `${k}=${v}`).sort().join('\n');
+  const secret = crypto.createHmac('sha256', 'WebAppData').update(token).digest();
+  const expected = crypto.createHmac('sha256', secret).update(text).digest();
+  const given = Buffer.from(hash, 'hex');
+  if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) return null;
+  if (now / 1000 - Number(params.get('auth_date')) > MAX_AGE_S) return null;
+  try {
+    return JSON.parse(params.get('user')).id || null;
+  } catch {
+    return null;
+  }
+}
+
+function createServer({ token, webhook }) {
+  const server = http.createServer((req, res) => {
+    const url = req.url.split('?')[0];
+    if (req.method === 'POST') return webhook(req, res);
+    const file = FILES[url];
+    if (file) {
+      res.writeHead(200, { 'Content-Type': file[1], 'Cache-Control': 'no-cache' });
+      return fs.createReadStream(path.join(DIR, file[0])).pipe(res);
+    }
+    res.writeHead(url === '/' ? 200 : 404, { 'Content-Type': 'text/plain' });
+    return res.end(url === '/' ? 'ok' : 'not found');
+  });
+
+  const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 8192 });
+  const send = (ws, data) => ws.readyState === 1 && ws.send(JSON.stringify(data));
+
+  games.events.on('update', (g) => {
+    for (const ws of wss.clients) if (ws.game === g) send(ws, { t: 'state', g: games.view(g, ws.color) });
+  });
+
+  function join(ws, msg) {
+    const userId = verifyInitData(msg.initData, token);
+    if (!userId) return send(ws, { t: 'error', text: "Doskani bot ichidagi tugma orqali qayta oching." });
+    const g = games.get(msg.game);
+    const color = g && games.colorOf(g, userId);
+    if (!color) return send(ws, { t: 'error', text: "O'yin topilmadi yoki allaqachon tugagan." });
+    ws.game = g;
+    ws.color = color;
+    g.online = (c) => [...wss.clients].some((s) => s.game === g && s.color === c && s.readyState === 1);
+    games.join(g, color);
+    return send(ws, { t: 'state', g: games.view(g, color) });
+  }
+
+  wss.on('connection', (ws) => {
+    ws.alive = true;
+    ws.on('pong', () => (ws.alive = true));
+    ws.on('error', () => {});
+    ws.on('message', (raw) => {
+      let msg;
+      try {
+        msg = JSON.parse(raw);
+      } catch {
+        return;
+      }
+      if (!msg || typeof msg !== 'object') return;
+      if (!ws.game) {
+        if (msg.t === 'join') join(ws, msg);
+        return;
+      }
+      const { game: g, color } = ws;
+      if (msg.t === 'move' && !games.move(g, color, msg.id)) send(ws, { t: 'state', g: games.view(g, color) });
+      if (msg.t === 'resign') games.resign(g, color);
+      if (msg.t === 'draw') games.offerDraw(g, color);
+      if (msg.t === 'chat' && Date.now() - (ws.chatAt || 0) > 700) {
+        ws.chatAt = Date.now();
+        games.say(g, color, msg.text);
+      }
+    });
+  });
+
+  // Uzilib qolgan telefonlarni aniqlash.
+  setInterval(() => {
+    for (const ws of wss.clients) {
+      if (!ws.alive) {
+        ws.terminate();
+        continue;
+      }
+      ws.alive = false;
+      ws.ping();
+    }
+  }, 20000).unref();
+
+  return server;
+}
+
+module.exports = { createServer, verifyInitData };

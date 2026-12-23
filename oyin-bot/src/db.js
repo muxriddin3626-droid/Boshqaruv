@@ -1,0 +1,111 @@
+const path = require('path');
+const { createClient } = require('@libsql/client');
+
+const url =
+  process.env.TURSO_DATABASE_URL || `file:${process.env.DB_PATH || path.join(__dirname, '..', 'oyin.db')}`;
+const authToken = process.env.TURSO_AUTH_TOKEN;
+const client = createClient(authToken ? { url, authToken } : { url });
+
+// Jadval nomlari "oyin_" bilan boshlanadi - boshqa botlar bilan bitta bazada
+// turganda ham to'qnashmaydi.
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS oyin_users (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    username TEXT,
+    chess INTEGER NOT NULL DEFAULT 1200,
+    checkers INTEGER NOT NULL DEFAULT 1200,
+    wins INTEGER NOT NULL DEFAULT 0,
+    losses INTEGER NOT NULL DEFAULT 0,
+    draws INTEGER NOT NULL DEFAULT 0,
+    age INTEGER,
+    adult_from INTEGER,
+    gender TEXT,
+    want TEXT,
+    city TEXT,
+    about TEXT,
+    photo TEXT,
+    visible INTEGER NOT NULL DEFAULT 0,
+    step TEXT,
+    banned INTEGER NOT NULL DEFAULT 0
+  )`,
+  `CREATE TABLE IF NOT EXISTS oyin_games (
+    id TEXT PRIMARY KEY,
+    kind TEXT NOT NULL,
+    white INTEGER NOT NULL,
+    black INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    moves TEXT NOT NULL DEFAULT '',
+    white_ms INTEGER NOT NULL,
+    black_ms INTEGER NOT NULL,
+    winner TEXT,
+    reason TEXT,
+    created_at INTEGER NOT NULL
+  )`,
+  'CREATE TABLE IF NOT EXISTS oyin_queue (user_id INTEGER PRIMARY KEY, kind TEXT NOT NULL, since INTEGER NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS oyin_invites (code TEXT PRIMARY KEY, user_id INTEGER NOT NULL, kind TEXT NOT NULL, created_at INTEGER NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS oyin_likes (from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, val INTEGER NOT NULL, PRIMARY KEY (from_id, to_id))',
+  'CREATE TABLE IF NOT EXISTS oyin_blocks (from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, PRIMARY KEY (from_id, to_id))',
+  'CREATE TABLE IF NOT EXISTS oyin_reports (id INTEGER PRIMARY KEY AUTOINCREMENT, from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, note TEXT, created_at INTEGER NOT NULL)',
+];
+
+const ready = client.batch(SCHEMA, 'write');
+
+const run = (sql, ...args) => client.execute({ sql, args });
+const all = async (sql, ...args) => (await run(sql, ...args)).rows;
+const one = async (sql, ...args) => (await all(sql, ...args))[0] || null;
+
+const getUser = (id) => one('SELECT * FROM oyin_users WHERE id = ?', id);
+
+async function touchUser(from) {
+  const name = (from.first_name || 'Oʻyinchi').slice(0, 40);
+  return (
+    await all(
+      `INSERT INTO oyin_users (id, name, username) VALUES (?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET name = excluded.name, username = excluded.username
+       RETURNING *`,
+      from.id,
+      name,
+      from.username || null
+    )
+  )[0];
+}
+
+// fields kalitlari faqat kod ichida beriladi (foydalanuvchidan kelmaydi).
+function setUser(id, fields) {
+  const keys = Object.keys(fields);
+  return run(
+    `UPDATE oyin_users SET ${keys.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`,
+    ...keys.map((k) => fields[k]),
+    id
+  );
+}
+
+const isAdult = (user) => Boolean(user && user.age && user.adult_from <= Date.now());
+
+async function blocked(a, b) {
+  return Boolean(
+    await one(
+      'SELECT 1 FROM oyin_blocks WHERE (from_id = ? AND to_id = ?) OR (from_id = ? AND to_id = ?)',
+      a, b, b, a
+    )
+  );
+}
+
+const block = (from, to) => run('INSERT OR IGNORE INTO oyin_blocks VALUES (?, ?)', from, to);
+
+function nextProfile(me) {
+  return one(
+    `SELECT * FROM oyin_users u
+     WHERE u.id != ? AND u.visible = 1 AND u.banned = 0
+       AND (? = 'any' OR u.gender = ?)
+       AND (u.want = 'any' OR u.want = ?)
+       AND NOT EXISTS (SELECT 1 FROM oyin_likes l WHERE l.from_id = ? AND l.to_id = u.id)
+       AND NOT EXISTS (SELECT 1 FROM oyin_blocks b
+         WHERE (b.from_id = ? AND b.to_id = u.id) OR (b.from_id = u.id AND b.to_id = ?))
+     ORDER BY (u.city = ? COLLATE NOCASE) DESC, random() LIMIT 1`,
+    me.id, me.want, me.want, me.gender, me.id, me.id, me.id, me.city
+  );
+}
+
+module.exports = { ready, run, all, one, getUser, touchUser, setUser, isAdult, blocked, block, nextProfile };

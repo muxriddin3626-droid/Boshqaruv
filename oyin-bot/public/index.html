@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>O'yin</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="player" id="rival"><span class="name"></span><span class="rating"></span><span class="clock"></span></div>
+  <div id="board" role="grid" aria-label="Doska"></div>
+  <div class="player" id="mine"><span class="name"></span><span class="rating"></span><span class="clock"></span></div>
+  <p id="status" role="status">Ulanmoqda...</p>
+  <div id="actions">
+    <button id="draw" type="button">🤝 Durang</button>
+    <button id="resign" type="button">🏳 Taslim</button>
+  </div>
+  <div id="log" aria-live="polite"></div>
+  <div id="phrases"></div>
+  <form id="chat" hidden>
+    <input id="text" maxlength="200" placeholder="Xabar..." autocomplete="off" aria-label="Xabar">
+    <button>➤</button>
+  </form>
+</main>
+<dialog id="promo"><p>Piyoda nimaga aylansin?</p><div></div></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

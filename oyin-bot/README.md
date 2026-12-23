@@ -1,0 +1,46 @@
+# O'yin boti
+
+Shaxmat va shashka o'yinchilarini onlayn uchrashtiradigan Telegram bot. O'yin
+Telegram ichida ochiladigan doskada (Mini App) jonli o'ynaladi, xohlaganlar esa
+bir-biri bilan tanishadi.
+
+## Imkoniyatlar
+
+- **♟ Shaxmat / ⚫ Shashka** - navbatdagi reytingi eng yaqin odam bilan juftlaydi
+  (15 daqiqa kutadi). Shashka - rus shashkasi qoidasi bo'yicha.
+- **👫 Do'st bilan** - 24 soat amal qiladigan bir martalik taklif havolasi.
+- **Doska** - har kimga 10 daqiqa, chat, durang taklifi, taslim, revansh, reyting (Elo).
+  Raqib 5 daqiqada kirmasa yoki 2 yurish ham bo'lmasa, o'yin hisobga olinmaydi.
+- **💬 Tanishish** - anketa (yosh, jins, shahar, rasm). Kontakt faqat ikkala tomon
+  ham ❤️ bosganda ochiladi. O'yindan keyin raqibga ham taklif yuborish mumkin.
+- **Xavfsizlik** - tanishuv va erkin matnli chat 18+ (yosh foydalanuvchining o'zi
+  aytganicha olinadi, tekshirilmaydi); boshqalar uchun faqat tayyor iboralar.
+  Shikoyat qilingan odam shu foydalanuvchiga boshqa tushmaydi, shikoyat adminlarga boradi.
+
+Admin buyruqlari: `/ban ID`, `/unban ID`.
+
+## Joylashtirish (Render + Turso, bepul)
+
+1. @BotFather da `/newbot` orqali **yangi** bot oching va tokenni oling.
+2. Turso'da baza yarating (qadamlar `hisob-bot/README.md` da).
+3. Render'da "New +" → "Blueprint" → shu repo, Blueprint Path: `oyin-bot/render.yaml`.
+4. O'zgaruvchilarni kiriting: `BOT_TOKEN`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`,
+   `ADMIN_IDS` (sizning Telegram ID raqamingiz, @userinfobot ko'rsatadi).
+
+Bepul Render xizmati 15 daqiqa harakatsizlikdan keyin uxlaydi, shuning uchun
+birinchi javob bir daqiqagacha kechikishi mumkin. Bot faqat bitta nusxada
+ishlashi kerak (jonli o'yinlar xotirada turadi).
+
+## Lokal ishga tushirish
+
+Mini App uchun HTTPS manzil shart, shuning uchun tunnel (masalan
+`cloudflared tunnel --url http://localhost:3000`) kerak bo'ladi:
+
+```bash
+cd oyin-bot
+npm install
+cp .env.example .env   # BOT_TOKEN va PUBLIC_URL (tunnel manzili) ni kiriting
+npm start
+```
+
+Testlar: `npm test`

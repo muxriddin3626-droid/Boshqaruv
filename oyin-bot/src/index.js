@@ -1,0 +1,36 @@
+require('dotenv').config();
+const db = require('./db');
+const games = require('./games');
+const { createBot } = require('./bot');
+const { createServer } = require('./web');
+
+const token = process.env.BOT_TOKEN;
+const publicUrl = (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/+$/, '');
+if (!token || !publicUrl.startsWith('https://')) {
+  console.error('BOT_TOKEN va PUBLIC_URL (https://...) kerak. .env.example ga qarang.');
+  process.exit(1);
+}
+const adminIds = (process.env.ADMIN_IDS || '').split(',').map(Number).filter(Boolean);
+
+async function main() {
+  await db.ready;
+  const { bot, tick } = createBot({ token, publicUrl, adminIds, apiRoot: process.env.TELEGRAM_API_ROOT });
+  await games.restore();
+  bot.botInfo = await bot.telegram.getMe();
+  const webhook = await bot.createWebhook({ domain: publicUrl });
+  await bot.telegram.setMyCommands([
+    { command: 'start', description: 'Bosh menyu' },
+    { command: 'help', description: 'Yordam' },
+  ]);
+
+  setInterval(games.sweep, 1000);
+  setInterval(() => tick().catch((e) => console.error('Navbat xatosi:', e.message)), 60000);
+
+  const port = process.env.PORT || 3000;
+  createServer({ token, webhook }).listen(port, () => console.log(`Bot ishga tushdi: @${bot.botInfo.username}, port ${port}`));
+}
+
+main().catch((e) => {
+  console.error('Bot ishga tushmadi:', e.message);
+  process.exit(1);
+});
