@@ -17,6 +17,9 @@ bir-biri bilan tanishadi.
   Raqib 5 daqiqada kirmasa yoki 2 yurish ham bo'lmasa, o'yin hisobga olinmaydi.
 - **💬 Tanishish** - anketa (yosh, jins, shahar, rasm). Kontakt faqat ikkala tomon
   ham ❤️ bosganda ochiladi. O'yindan keyin raqibga ham taklif yuborish mumkin.
+- **📡 Efirda tanishish** - hozir onlayn turgan ikki mos odam bot ichida jonli
+  suhbatlashadi (matn, ovozli xabar, stiker). Ikkalasi ❤️ bossa, kontaktlar ochiladi.
+  Robotlar qatnashmaydi.
 - **Xavfsizlik** - tanishuv va erkin matnli chat 18+ (yosh foydalanuvchining o'zi
   aytganicha olinadi, tekshirilmaydi); boshqalar uchun faqat tayyor iboralar.
   Shikoyat qilingan odam shu foydalanuvchiga boshqa tushmaydi, shikoyat adminlarga boradi.

@@ -2,6 +2,7 @@ const { Telegraf, Markup } = require('telegraf');
 const db = require('./db');
 const games = require('./games');
 const lobby = require('./lobby');
+const live = require('./live');
 
 const GAME = { chess: '♟ Shaxmat', checkers: '⚫ Shashka' };
 const MENU = {
@@ -10,6 +11,7 @@ const MENU = {
   FRIEND: "👫 Do'st bilan",
   LOCAL: '📱 Bitta telefonda',
   DATING: '💬 Tanishish',
+  LIVE: '📡 Efirda tanishish',
   PROFILE: '👤 Profil',
   TOP: '🏆 Reyting',
 };
@@ -29,9 +31,12 @@ const html = (extra = {}) => ({ parse_mode: 'HTML', ...extra });
 const menu = Markup.keyboard([
   [MENU.CHESS, MENU.CHECKERS],
   [MENU.FRIEND, MENU.LOCAL],
-  [MENU.DATING, MENU.PROFILE],
-  [MENU.TOP],
+  [MENU.DATING, MENU.LIVE],
+  [MENU.PROFILE, MENU.TOP],
 ]).resize();
+
+const LIVE = { LIKE: '❤️ Yoqdi', NEXT: '➡️ Keyingisi', STOP: '⏹ Tugatish', REPORT: '🚫 Shikoyat' };
+const liveMenu = Markup.keyboard([[LIVE.LIKE, LIVE.NEXT], [LIVE.STOP, LIVE.REPORT]]).resize();
 
 function createBot({ token, publicUrl, adminIds, apiRoot }) {
   const bot = new Telegraf(token, apiRoot ? { telegram: { apiRoot } } : {});
@@ -148,6 +153,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
         "👫 Do'st bilan - do'stingizga yuboriladigan taklif havolasi.",
         '📱 Bitta telefonda - yoningizdagi odam bilan bitta telefonda navbatma-navbat.',
         '💬 Tanishish - 18+ anketalar. Ikkalangiz ham ❤️ bossangiz, kontaktlar ochiladi.',
+        '📡 Efirda tanishish - 18+, hozir onlayn odam bilan bot ichida jonli suhbat.',
         '👤 Profil - statistika va anketa.',
         '',
         "Shashka - rus shashkasi qoidasi: urish majburiy, damka uzoqqa yuradi.",
@@ -378,14 +384,14 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await dropButtons(ctx);
     const text = LIKE_TEXT[await like(ctx.user, Number(ctx.match[1]))];
     if (text) await ctx.reply(text);
-    await browse(ctx);
+    if (!live.partnerOf(ctx.from.id)) await browse(ctx);
   });
 
   bot.action(/^skip:(\d+)$/, async (ctx) => {
     if (!(await canDate(ctx))) return;
     await dropButtons(ctx);
     await db.run('INSERT OR IGNORE INTO oyin_likes VALUES (?, ?, -1)', ctx.from.id, Number(ctx.match[1]));
-    await browse(ctx);
+    if (!live.partnerOf(ctx.from.id)) await browse(ctx);
   });
 
   bot.action('again', async (ctx) => {
@@ -403,6 +409,88 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const text = result === 'gone' ? 'Raqibingiz tanishuv boʻlimida emas.' : LIKE_TEXT[result];
     if (text) await ctx.reply(text);
   });
+
+  // ---------- Efir (jonli suhbat) ----------
+
+  const again = Markup.inlineKeyboard([btn('📡 Yangi suhbatdosh', 'live')]);
+
+  // Efirdan chiqaradi va suhbatdoshga xabar beradi. Efirda bo'lmagan bo'lsa null.
+  async function quitLive(id) {
+    const left = await live.leave(id);
+    if (left?.partner) {
+      await send(left.partner, 'Suhbat tugadi.', menu);
+      await send(left.partner, 'Yana kim bilandir gaplashasizmi?', again);
+    }
+    return left;
+  }
+
+  async function goLive(ctx) {
+    if (!(await canDate(ctx))) return;
+    const { state, partner } = await live.start(ctx.user);
+    if (state === 'chatting') {
+      await ctx.reply('Siz hozir suhbatdasiz. Yozavering 👇', liveMenu);
+    } else if (state === 'waiting') {
+      await ctx.reply(
+        '📡 Siz efirdasiz! Mos suhbatdosh kirishi bilan ulayman (10 daqiqagacha).',
+        Markup.inlineKeyboard([btn('✖️ Efirdan chiqish', 'livestop')])
+      );
+    } else {
+      for (const [id, u] of [[ctx.from.id, partner], [partner.id, ctx.user]]) {
+        await sendCard(
+          id, u,
+          `📡 <b>Suhbatdosh topildi!</b>\n\n${card(u)}\n\nMatn, ovozli xabar yoki stiker yuboring. ` +
+            'Ikkalangiz ham ❤️ bossangiz, kontaktlar ochiladi. Shikoyat qilinsa, soʻnggi xabarlar adminga boradi.',
+          liveMenu
+        );
+      }
+    }
+  }
+
+  onMenu(MENU.LIVE, goLive);
+  bot.action('live', goLive);
+
+  bot.action('livestop', async (ctx) => {
+    await dropButtons(ctx);
+    // Eski tugma davom etayotgan suhbatni uzib qo'ymasin.
+    if (live.partnerOf(ctx.from.id)) return;
+    await live.leave(ctx.from.id);
+    await ctx.reply('Efirdan chiqdingiz.', menu);
+  });
+
+  const onLive = (label, fn) =>
+    bot.hears(label, (ctx) => {
+      const partner = live.partnerOf(ctx.from.id);
+      return partner ? fn(ctx, partner) : ctx.reply('Siz hozir suhbatda emassiz.', menu);
+    });
+
+  onLive(LIVE.LIKE, async (ctx, partner) => {
+    const text = LIKE_TEXT[await like(ctx.user, partner)];
+    if (text) await ctx.reply(text);
+  });
+  onLive(LIVE.NEXT, async (ctx) => {
+    await quitLive(ctx.from.id);
+    await ctx.reply('Suhbat tugadi, keyingisini qidiramiz.', menu);
+    await goLive(ctx);
+  });
+  onLive(LIVE.STOP, async (ctx) => {
+    await quitLive(ctx.from.id);
+    await ctx.reply('Suhbat tugadi.', menu);
+  });
+  onLive(LIVE.REPORT, async (ctx, partner) => {
+    const log = live.logOf(ctx.from.id);
+    await quitLive(ctx.from.id);
+    await report(ctx, partner, `Efir\n${log.slice(-600)}`);
+    await ctx.reply(REPORTED, menu);
+  });
+
+  async function closeStale() {
+    for (const id of live.stale()) {
+      const left = await quitLive(id);
+      if (!left) continue;
+      await send(id, left.partner ? 'Suhbat uzoq jim qolgani uchun tugatildi.' : '😕 Hozircha efirda mos odam yoʻq.', menu);
+      if (!left.partner) await send(id, 'Birozdan soʻng yana urinib koʻring:', again);
+    }
+  }
 
   // ---------- Shikoyat ----------
 
@@ -443,6 +531,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await db.setUser(id, { banned: banned ? 1 : 0 });
     if (banned) {
       await lobby.cancel(id);
+      await quitLive(id);
       const g = games.activeOf(id);
       if (g) await games.resign(g, games.colorOf(g, id));
     }
@@ -472,9 +561,13 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     );
   });
 
-  bot.action('edit', startForm);
+  bot.action('edit', async (ctx) => {
+    await quitLive(ctx.from.id);
+    await startForm(ctx);
+  });
 
   bot.action('hide', async (ctx) => {
+    await quitLive(ctx.from.id);
     await db.setUser(ctx.from.id, { visible: 0 });
     await dropButtons(ctx);
     await ctx.reply('Anketangiz yashirildi.');
@@ -497,6 +590,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   bot.action('wipeno', dropButtons);
   bot.action('wipeyes', async (ctx) => {
     const id = ctx.from.id;
+    await quitLive(id);
     // Voyaga yetmaganlik belgisi saqlanadi, aks holda cheklovni chetlab o'tish mumkin bo'lardi.
     const keep = minor(ctx.user) ? {} : { age: null, adult_from: null };
     await db.setUser(id, { ...keep, gender: null, want: null, city: null, about: null, photo: null, visible: 0, step: null });
@@ -506,6 +600,29 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   });
 
   // ---------- Anketa javoblari ----------
+
+  // Efirdagi suhbat: xabarni suhbatdoshga yetkazadi.
+  bot.on('message', async (ctx, next) => {
+    const { text, voice, sticker } = ctx.message;
+    const partner = live.partnerOf(ctx.from.id);
+    if (!partner || ctx.user.step || text?.startsWith('/')) return next();
+    if (!text && !voice && !sticker) {
+      return ctx.reply('Efirda faqat matn, ovozli xabar va stiker yuboriladi. Rasmni kontaktlar ochilgach yuborsangiz boʻladi.');
+    }
+    live.note(ctx.from.id, text || (voice ? '[ovozli xabar]' : '[stiker]'));
+    try {
+      // Matn ism bilan boradi - bot xabariga o'xshatib yozib bo'lmaydi.
+      if (text) await bot.telegram.sendMessage(partner, `<b>${esc(ctx.user.name)}:</b> ${esc(text.slice(0, 3500))}`, html({ link_preview_options: { is_disabled: true } }));
+      else await bot.telegram.copyMessage(partner, ctx.chat.id, ctx.message.message_id);
+    } catch (e) {
+      if (e.response?.error_code !== 403) {
+        console.error('Efir xabari ketmadi:', e.message);
+        return ctx.reply('Xabar yetib bormadi, qayta yuboring.');
+      }
+      await quitLive(ctx.from.id);
+      return ctx.reply('Suhbatdosh botdan chiqib ketgan. Suhbat tugadi.', menu);
+    }
+  });
 
   bot.on('photo', async (ctx) => {
     if (ctx.user.step === 'photo') await finishForm(ctx, ctx.message.photo.at(-1).file_id);
@@ -532,7 +649,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     return ctx.reply('Menyudan tanlang 👇', menu);
   });
 
-  return { bot };
+  return { bot, closeStale };
 }
 
 module.exports = { createBot };

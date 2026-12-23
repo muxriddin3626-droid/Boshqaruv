@@ -43,6 +43,7 @@ const SCHEMA = [
     created_at INTEGER NOT NULL
   )`,
   'CREATE TABLE IF NOT EXISTS oyin_queue (user_id INTEGER PRIMARY KEY, kind TEXT NOT NULL, since INTEGER NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS oyin_live (user_id INTEGER PRIMARY KEY, partner INTEGER)',
   'CREATE TABLE IF NOT EXISTS oyin_invites (code TEXT PRIMARY KEY, user_id INTEGER NOT NULL, kind TEXT NOT NULL, created_at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS oyin_likes (from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, val INTEGER NOT NULL, PRIMARY KEY (from_id, to_id))',
   'CREATE TABLE IF NOT EXISTS oyin_blocks (from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, PRIMARY KEY (from_id, to_id))',

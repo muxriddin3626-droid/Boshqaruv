@@ -87,7 +87,7 @@ test.before(async () => {
     const body = raw ? JSON.parse(raw) : {};
     const method = req.url.split('/').pop();
     if (method === 'setWebhook') hook = { path: new URL(body.url).pathname, secret: body.secret_token };
-    if (method === 'sendMessage' || method === 'sendPhoto') sent.push(body);
+    if (method === 'sendMessage' || method === 'sendPhoto' || method === 'copyMessage') sent.push(body);
     const result = method === 'getMe' ? { id: 1, is_bot: true, first_name: 'B', username: 'oyin_test_bot' } : { message_id: 1 };
     res.setHeader('Content-Type', 'application/json');
     res.end(JSON.stringify({ ok: true, result }));
@@ -259,6 +259,52 @@ async function form(id, age, gender, want) {
   await msg(id, 'Shaxmatni <yaxshi> koʻraman');
   await press(id, 'nophoto');
 }
+
+test('efir: ulanish, suhbat, restart, like, keyingisi va shikoyat', async () => {
+  await form(61, 30, 'm', 'f');
+  await form(62, 28, 'f', 'm');
+  await form(63, 27, 'm', 'any');
+  await msg(61, '📡 Efirda tanishish');
+  assert.match(lastText(61), /Siz efirdasiz/);
+  await msg(63, '📡 Efirda tanishish'); // 61 faqat qizlarni qidiryapti
+  assert.match(lastText(63), /Siz efirdasiz/);
+  await msg(62, '📡 Efirda tanishish');
+  assert.match(lastText(61), /Suhbatdosh topildi/);
+  assert.match(lastText(62), /&lt;61&gt;/);
+
+  await msg(61, 'salom <b>');
+  assert.equal(lastText(62), '<b>U&lt;61&gt;:</b> salom &lt;b&gt;');
+  await stop();
+  await boot();
+  await msg(62, undefined, { voice: { file_id: 'v', duration: 1 } });
+  assert.equal(last(61).from_chat_id, 62);
+  const n = sent.filter((m) => m.chat_id === 61).length;
+  await msg(62, undefined, { photo: [{ file_id: 'p' }] });
+  assert.equal(sent.filter((m) => m.chat_id === 61).length, n, 'rasm yetkazilmaydi');
+
+  await msg(61, '❤️ Yoqdi');
+  assert.match(lastText(62), /Siz bilan tanishmoqchi/);
+  await msg(62, '❤️ Yoqdi');
+  assert.match(lastText(62), /t\.me\/user61/);
+
+  await msg(62, '➡️ Keyingisi'); // endi kutib turgan 63 bilan ulanadi
+  await saw(61, /Suhbat tugadi/);
+  assert.match(lastText(62), /&lt;63&gt;/);
+  await msg(61, 'bu hech kimga bormaydi');
+  assert.match(lastText(61), /Menyudan tanlang/);
+
+  await msg(63, 'yomon gap');
+  await msg(62, '🚫 Shikoyat');
+  assert.match(lastText(ADMIN), /63: yomon gap/);
+  assert.match(lastText(63), /gaplashasizmi/);
+  await msg(62, '📡 Efirda tanishish');
+  await msg(63, '📡 Efirda tanishish');
+  assert.match(lastText(63), /Siz efirdasiz/, 'bloklanganlar ulanmaydi');
+  await press(62, 'hide');
+  await press(63, 'livestop');
+  assert.match(lastText(63), /Efirdan chiqdingiz/);
+  for (const id of [61, 62, 63]) await press(id, 'wipeyes');
+});
 
 test('tanishuv: anketa, oʻzaro like, 18+ cheklovi, shikoyat va ban', async () => {
   await form(21, 25, 'm', 'f');
