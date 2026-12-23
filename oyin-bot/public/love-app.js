@@ -192,7 +192,9 @@ async function swipe(like) {
   tg?.HapticFeedback?.impactOccurred(like ? 'medium' : 'light');
   try {
     const [res] = await Promise.all([api('swipe', { id: p.id, like }), new Promise((r) => setTimeout(r, 280))]);
-    deck.shift();
+    if (res.limit) likeLimit();
+    else deck.shift();
+    if (like && !me.sub && !res.limit && !res.gone) me.free.likes = Math.max(0, me.free.likes - 1);
     if (res.match) showMatch(res.match);
     if (res.gone) toast('Bu anketa endi mavjud emas.');
   } catch (e) {
@@ -212,7 +214,7 @@ function drawDeck() {
   if (tab !== 'cards') return;
   const done = [me.photo, me.about, me.interests.length, me.goal].filter(Boolean).length + 4;
   const top = [
-    head('💘 Tanishuv', el('button', { className: 'icon', type: 'button', ariaLabel: 'Filtr', html: icon('filter'), onclick: openFilters })),
+    head('💘 Tanishuv', !me.sub && el('span', { className: 'chip' }, `❤️ ${me.free.likes} ta bepul`), el('button', { className: 'icon', type: 'button', ariaLabel: 'Filtr', html: icon('filter'), onclick: openFilters })),
     done < 8 && el('button', { className: 'fill', type: 'button', onclick: () => show('profile') },
       el('span', {}, `✨ Anketangiz ${done}/8 to'ldirilgan`), el('span', { className: 'bar' }, Object.assign(el('i'), { style: `width:${(done / 8) * 100}%` }))),
   ];
@@ -227,6 +229,15 @@ function drawDeck() {
     el('div', { className: 'acts' },
       el('button', { type: 'button', ariaLabel: "O'tkazish", onclick: () => swipe(false) }, '✖️'),
       el('button', { type: 'button', className: 'heart', ariaLabel: 'Yoqdi', onclick: () => swipe(true) }, '❤️')));
+}
+
+function likeLimit() {
+  me.free.likes = 0;
+  openLayer('shade', el('div', { className: 'sheet stack' },
+    el('h1', {}, `${me.free.maxLikes} ta bepul ❤️ tugadi`),
+    el('p', { className: 'hint' }, `Obuna bilan ❤️ va xabarlar cheksiz: ${me.price}, ${me.days} kun.`),
+    el('button', { className: 'btn main', type: 'button', onclick: act(async () => { closeLayer(); await buy(); }) }, '💎 Obuna olish'),
+    el('button', { className: 'btn', type: 'button', onclick: closeLayer }, 'Keyinroq')));
 }
 
 function showMatch(p) {
@@ -352,6 +363,8 @@ function drawMatches() {
 function openPerson(p) {
   const choose = (like) => act(async () => {
     const res = await api('swipe', { id: p.id, like });
+    if (res.limit) return likeLimit();
+    if (like && !me.sub) me.free.likes = Math.max(0, me.free.likes - 1);
     deck = deck.filter((x) => x.id !== p.id);
     closeLayer();
     if (res.match) showMatch(res.match);
@@ -437,20 +450,26 @@ function drawProfile() {
       toast(err.message);
     }
   } });
-  view.replaceChildren(head('Profil'),
+  view.replaceChildren(...[head('Profil'),
     el('div', { className: 'face pic' }, picture(me)),
     el('div', { className: 'center' }, el('b', {}, `${me.name}, ${me.age}`), el('p', { className: 'hint' }, `♟ ${me.ratings.chess} · ⚫ ${me.ratings.checkers} · 🔴 ${me.ratings.four} · 🎲 ${me.ratings.nardi}`)),
     el('div', { className: 'stack', style: 'margin-top:14px' },
       el('button', { className: 'btn', type: 'button', onclick: () => file.click() }, me.photo ? '📷 Rasmni almashtirish' : "📷 Rasm qo'yish"), file,
       me.sub
         ? el('p', { className: 'hint center' }, `💬 Obuna: ${new Date(me.sub).toLocaleDateString('ru-RU')} gacha`)
-        : el('button', { className: 'btn main', type: 'button', onclick: act(buy) }, `💬 Xabar yozish: ${me.price} / ${me.days} kun`)),
+        : el('button', { className: 'btn main', type: 'button', onclick: act(buy) }, `💎 Obuna: ${me.price}, ${me.days} kun`)),
     el('label', { className: 'switch' }, "Anketam boshqalarga ko'rinsin", shown),
-    form(false));
+    me.gifts.length > 0 && el('h2', {}, "🎁 Sizga kelgan sovg'alar"),
+    me.gifts.length > 0 && el('div', { className: 'chips' }, me.gifts.map((g) => el('span', { className: 'chip' }, `${me.options.gifts[g.gift].title} × ${g.n}`))),
+    form(false)].filter(Boolean));
 }
 
 async function buy() {
-  const { ok } = await api('buy');
+  await toBot(await api('buy'));
+}
+
+// To'lov botda davom etadi: karta raqami va chek.
+async function toBot({ ok }) {
   if (!ok) return toast("Botga xabar yuborib bo'lmadi.");
   if (tg?.initData && (await ask("Karta raqami botga yuborildi. To'lab, chekni o'sha yerga yuborasiz. Hozir botga o'tasizmi?"))) tg.close();
 }
@@ -471,6 +490,7 @@ async function openChat(id) {
       el('div', { className: 'top' },
         el('button', { className: 'icon', type: 'button', ariaLabel: 'Orqaga', onclick: () => { closeLayer(); show(tab); } }, '‹'),
         avatar(peer), el('div', { className: 'mid' }, el('b', {}, `${peer.name}, ${peer.age}`), el('span', { className: 'hint' }, peer.online ? 'onlayn' : peer.city || '')),
+        el('button', { className: 'icon', type: 'button', ariaLabel: "Sovg'a yuborish", onclick: () => pickGift(peer) }, '🎁'),
         el('button', { className: 'icon', type: 'button', ariaLabel: "O'yinga chaqirish", onclick: () => pickGame(peer) }, '🎲'),
         el('button', { className: 'icon', type: 'button', ariaLabel: 'Boshqa', onclick: () => chatMenu(peer) }, '⋯')),
       log, writer(id));
@@ -482,10 +502,10 @@ async function openChat(id) {
 }
 
 function writer(id) {
-  if (!me.sub) {
+  if (!me.sub && !me.free.msgs) {
     return el('div', { className: 'write' }, el('button', { className: 'btn main wide', type: 'button', onclick: act(buy) }, `🔒 Xabar yozish - obuna ${me.price}`));
   }
-  const input = el('input', { className: 'field', maxLength: 1000, placeholder: 'Xabar...', ariaLabel: 'Xabar', autocomplete: 'off' });
+  const input = el('input', { className: 'field', maxLength: 1000, placeholder: me.sub ? 'Xabar...' : `Xabar... (${me.free.msgs} ta bepul)`, ariaLabel: 'Xabar', autocomplete: 'off' });
   return el('form', { className: 'write', onsubmit: async (e) => {
     e.preventDefault();
     const text = input.value.trim();
@@ -494,6 +514,10 @@ function writer(id) {
     try {
       await api('say', { id, text });
       await refreshChat();
+      if (!me.sub) {
+        me = await api('me');
+        e.target.replaceWith(writer(id));
+      }
     } catch (err) {
       input.value = text;
       if (err.status === 402) {
@@ -511,6 +535,10 @@ function append(messages) {
   chat.lastId = fresh.at(-1).id;
   chat.log.append(...fresh.map((m) => {
     const time = el('time', {}, when(m.at));
+    if (m.kind === 'gift') {
+      const g = me.options.gifts[m.text];
+      return el('div', { className: `msg gift${m.mine ? ' mine' : ''}` }, el('span', {}, g.emoji), g.name, time);
+    }
     if (m.kind !== 'game') return el('div', { className: `msg${m.mine ? ' mine' : ''}` }, m.text, time);
     const [kind, code] = m.text.split(':');
     return el('div', { className: `msg${m.mine ? ' mine' : ''}` }, `${GAMES[kind][0]} ${GAMES[kind][1]} o'ynaymizmi?`,
@@ -541,6 +569,18 @@ function pickGame(peer) {
         close();
         await refreshChat();
       }) }, el('span', {}, emoji), name))));
+}
+
+function pickGift(peer) {
+  sheetOver(el('h1', {}, `${peer.name}ga sovg'a`),
+    el('p', { className: 'hint' }, "Suhbatda rasm bo'lib chiqadi (haqiqiy buyum emas). To'lov tasdiqlangach yetkaziladi."),
+    (close) => el('div', { className: 'games gifts' }, Object.entries(me.options.gifts).map(([gift, g]) =>
+      el('button', { type: 'button', onclick: act(async () => {
+        const res = await api('gift', { id: peer.id, gift });
+        close();
+        await toBot(res);
+      }) }, el('span', {}, g.emoji), g.name, el('small', { className: 'hint' }, g.cost)))),
+    (close) => el('button', { className: 'btn', type: 'button', onclick: close }, 'Yopish'));
 }
 
 function chatMenu(peer) {
@@ -596,7 +636,10 @@ async function show(name) {
     else if (name === 'play') {
       me.game = (await api('playing')).game;
       if (tab === name) drawPlay();
-    } else drawProfile();
+    } else {
+      me = await api('me');
+      if (tab === name) drawProfile();
+    }
   } catch (e) {
     if (tab === name) {
       view.replaceChildren(head(TABS[name]), empty('⚠️', e.message, el('button', { className: 'btn main', type: 'button', onclick: () => show(name) }, 'Qayta urinish')));

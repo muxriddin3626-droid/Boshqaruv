@@ -165,7 +165,7 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
       }
       if (msg.t === 'chat' && Date.now() - (ws.chatAt || 0) > 700) {
         ws.chatAt = Date.now();
-        games.say(g, color, msg.text);
+        games.say(g, color, msg.text).catch((e) => console.error('Chat xatosi:', e.message));
       }
     });
   });

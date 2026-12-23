@@ -5,6 +5,9 @@ const lobby = require('./lobby');
 const live = require('./live');
 const tour = require('./tour');
 const subs = require('./subs');
+const love = require('./love');
+const GIFTS = require('./gifts');
+const { seal } = require('./secret');
 const DUEL_QUESTIONS = require('./questions');
 
 const GAME = { chess: '♟ Shaxmat', checkers: '⚫ Shashka', four: '🔴 Toʻrtta qator', nardi: '🎲 Nardi' };
@@ -346,8 +349,8 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
 
   const paywall = (ctx) =>
     ctx.reply(
-      `🔒 Xabar yozish uchun obuna kerak: ${subs.PRICE}, ${subs.DAYS} kun.\n\n` +
-        'Oʻyinlar, ❤️ va kelgan xabarlarni oʻqish bepul.',
+      `🔒 Bepul xabar tugadi. Yozish uchun obuna kerak: ${subs.PRICE}, ${subs.DAYS} kun.\n\n` +
+        'Obuna bilan ❤️ va xabarlar cheksiz. Oʻyinlar va kelgan xabarlarni oʻqish bepul.',
       buyButton
     );
 
@@ -359,16 +362,31 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       await db.setUser(userId, { step: 'sub_age' });
       return Boolean(await send(userId, AGE_TEXT));
     }
-    if (await subs.pendingOf(userId)) return Boolean(await send(userId, '⏳ Chekingiz adminda, tasdiqlanishini kuting.'));
+    return askPayment(
+      userId, `💬 <b>Obuna: ${subs.DAYS} kun</b>\nCheksiz ❤️ va xabarlar`, subs.PRICE,
+      'Doskada erkin chat faqat ikkala oʻyinchi 18+ boʻlsa ochiladi.'
+    );
+  }
+
+  // Sovg'a uchun to'lov. Suhbat borligi love.js da tekshirilgan.
+  const offerGift = (userId, peer, key) =>
+    askPayment(
+      userId, `🎁 <b>${GIFTS[key].title}</b> - ${esc(peer.name)} uchun`, GIFTS[key].cost,
+      'Sovgʻa suhbatda rasm boʻlib chiqadi (haqiqiy buyum emas).', `${key}:${peer.id}`
+    );
+
+  // payFor: null - obuna, aks holda "sovg'a:kimga".
+  async function askPayment(userId, title, price, note, payFor = null) {
+    if (await subs.pendingOf(userId)) return Boolean(await send(userId, '⏳ Oldingi chekingiz adminda, tasdiqlanishini kuting.'));
     const card = await subs.card();
-    if (!card || !adminIds.length) return Boolean(await send(userId, 'Obuna hozircha ulanmagan. Keyinroq urinib koʻring.'));
-    await db.setUser(userId, { step: 'receipt' });
+    if (!card || !adminIds.length) return Boolean(await send(userId, 'Toʻlov hozircha ulanmagan. Keyinroq urinib koʻring.'));
+    await db.setUser(userId, { step: 'receipt', pay_for: payFor });
     return Boolean(await send(
       userId,
-      `💬 <b>Xabar yozish obunasi: ${subs.DAYS} kun</b>\n\n1. Shu kartaga <b>${esc(subs.PRICE)}</b> oʻtkazing:\n` +
+      `${title}\n\n1. Shu kartaga <b>${esc(price)}</b> oʻtkazing:\n` +
         `💳 <code>${card.number.replace(/(\d{4})(?=\d)/g, '$1 ')}</code>\n👤 ${esc(card.owner)}\n\n` +
         '2. Toʻlov cheki skrinshotini <b>shu yerga yuboring</b>.\n3. Admin tekshirib ruxsat beradi, sizga xabar keladi.\n\n' +
-        'Doskada erkin chat faqat ikkala oʻyinchi 18+ boʻlsa ochiladi. Muammo boʻlsa: /tolov',
+        `${note} Muammo boʻlsa: /tolov`,
       Markup.inlineKeyboard([btn('✖️ Bekor qilish', 'paycancel')])
     ));
   }
@@ -377,7 +395,13 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   async function writeHelp(g, color) {
     const me = await db.getUser(g.players[color]);
     if (minor(me)) return 'Erkin yozishish 18 yoshdan ochiladi. Hozircha tayyor iboralardan foydalaning.';
-    if (!db.isAdult(me) || !subs.active(me)) {
+    if (!db.isAdult(me) && subs.canWrite(me)) {
+      await db.setUser(me.id, { step: 'age_only' });
+      return (await send(me.id, AGE_TEXT))
+        ? 'Botga xabar yubordim: yoshingizni oʻsha yerda kiriting.'
+        : 'Botga xabar yuborib boʻlmadi. Avval botga /start yozing.';
+    }
+    if (!subs.canWrite(me)) {
       return (await offerSub(me.id))
         ? 'Botga xabar yubordim. Doskani kichraytirib, oʻsha yerda davom eting.'
         : 'Botga xabar yuborib boʻlmadi. Botda Profil boʻlimidan obuna oling.';
@@ -388,7 +412,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       await send(rival.id, `✍️ Raqibingiz <b>${esc(me.name)}</b> siz bilan yozishmoqchi. Buning uchun yoshingizni kiriting.`,
         Markup.inlineKeyboard([btn('Yoshimni kiritish', 'agecheck')]));
     }
-    return 'Obunangiz bor ✅ Chat ikkala oʻyinchi ham 18+ ekanini bildirganda ochiladi. Hozircha tayyor iboralardan foydalaning.';
+    return 'Siz yoza olasiz ✅ Chat ikkala oʻyinchi ham 18+ ekanini bildirganda ochiladi. Hozircha tayyor iboralardan foydalaning.';
   }
 
   bot.action('agecheck', async (ctx) => {
@@ -408,8 +432,10 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   // Chekni adminlarga yuboradi, nechtasiga yetganini qaytaradi.
   async function showReceipt(r, ids) {
     const u = await db.getUser(r.user_id);
+    const gift = r.gift && GIFTS[r.gift];
+    const what = gift ? `Sovgʻa: ${gift.title} → ${contact(await db.getUser(r.peer_id))}` : `Obuna: ${subs.DAYS} kun`;
     const caption =
-      `💰 <b>Chek №${r.id}</b>\nKimdan: ${contact(u)} (<code>${u.id}</code>)\nSumma: ${esc(subs.PRICE)}\n` +
+      `💰 <b>Chek №${r.id}</b>\nKimdan: ${contact(u)} (<code>${u.id}</code>)\n${what}\nSumma: <b>${esc(gift ? gift.cost : subs.PRICE)}</b>\n` +
       `${r.reused ? '\n⚠️ Bu rasm avval ham yuborilgan!\n' : ''}\nAvval pul kartaga tushganini bank ilovasida tekshiring.`;
     const extra = html({ caption, ...Markup.inlineKeyboard([btn('✅ Ruxsat berish', `payok:${r.id}`), btn('❌ Rad etish', `payno:${r.id}`)]) });
     let n = 0;
@@ -423,15 +449,17 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   async function takeReceipt(ctx, file, kind) {
     await db.setUser(ctx.from.id, { step: null });
     if (await subs.pendingOf(ctx.from.id)) return ctx.reply('⏳ Chekingiz adminda, tasdiqlanishini kuting.');
-    const r = await subs.addReceipt(ctx.from.id, { fileId: file.file_id, uniqueId: file.file_unique_id, kind });
+    const [gift, peerId] = ctx.user.pay_for ? ctx.user.pay_for.split(':') : [];
+    const r = await subs.addReceipt(ctx.from.id, { fileId: file.file_id, uniqueId: file.file_unique_id, kind, gift, peerId: peerId && Number(peerId) });
     await showReceipt(r, adminIds);
-    await ctx.reply('✅ Chek adminga yuborildi. Tasdiqlansa, sizga xabar keladi va yozish ochiladi.');
+    await ctx.reply(gift ? '✅ Chek adminga yuborildi. Tasdiqlansa, sovgʻangiz darhol yetkaziladi.' : '✅ Chek adminga yuborildi. Tasdiqlansa, sizga xabar keladi va yozish ochiladi.');
   }
 
   bot.action(/^pay(ok|no):(\d+)$/, async (ctx) => {
     if (!isAdmin(ctx.from.id)) return;
     const approved = ctx.match[1] === 'ok';
     const r = await subs.receipt(Number(ctx.match[2]));
+    if (r?.gift) return decideGift(ctx, r, approved);
     const done = r && (await subs.decide(r.id, approved));
     await dropButtons(ctx);
     if (!done) return ctx.reply('Bu chek allaqachon koʻrib chiqilgan.');
@@ -445,6 +473,30 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await ctx.reply(`Chek №${r.id}: ${approved ? `ruxsat berildi, ${day(until)} gacha` : 'rad etildi'}.`);
   });
 
+  async function decideGift(ctx, r, approved) {
+    const gift = GIFTS[r.gift];
+    // To'lovdan keyin suhbat yopilgan bo'lsa, sovg'ani yetkazib bo'lmaydi.
+    const peer = await love.matched(r.user_id, r.peer_id);
+    const deliver = approved && Boolean(peer);
+    const done = await subs.decide(r.id, deliver);
+    await dropButtons(ctx);
+    if (!done) return ctx.reply('Bu chek allaqachon koʻrib chiqilgan.');
+    if (deliver) {
+      const from = await db.getUser(r.user_id);
+      love.events.emit('gift', r.user_id, r.peer_id);
+      await send(r.peer_id, `🎁 <b>${esc(from.name)}</b> sizga ${gift.title} sovgʻa qildi!`,
+        Markup.inlineKeyboard([loveButton('Suhbatni ochish', `?chat=${seal(from.id)}`)]));
+      await send(r.user_id, `✅ ${gift.title} yetkazildi: ${esc(peer.name)} uni suhbatda koʻradi.`);
+      return ctx.reply(`Chek №${r.id}: sovgʻa yetkazildi.`);
+    }
+    if (approved) {
+      await send(r.user_id, `Bu suhbat yopilgan, shuning uchun ${gift.title} yetkazilmadi. Pulni qaytarish uchun /tolov orqali yozing.`);
+      return ctx.reply(`Chek №${r.id}: suhbat yopilgan, sovgʻa yetkazilmadi. Pul tushgan boʻlsa, uni egasiga qaytaring.`);
+    }
+    await send(r.user_id, '❌ Toʻlov tasdiqlanmadi. Pul oʻtkazgan boʻlsangiz, sovgʻani qayta tanlab toʻgʻri chekni yuboring yoki /tolov orqali yozing.');
+    return ctx.reply(`Chek №${r.id}: rad etildi.`);
+  }
+
   bot.hears('/cheklar', async (ctx) => {
     if (!isAdmin(ctx.from.id)) return;
     const list = await subs.pending();
@@ -457,7 +509,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const number = (ctx.match[1] || '').replace(/ /g, '');
     if (number.length !== 16) return ctx.reply('Shunday yozing (16 raqam va karta egasining ismi):\n/karta 0000 0000 0000 0000 Ism Familiya');
     await subs.setCard({ number, owner: ctx.match[2].trim().slice(0, 60) });
-    await ctx.reply('✅ Karta saqlandi. Obuna olmoqchi boʻlganlarga shu karta koʻrsatiladi.');
+    await ctx.reply('✅ Karta saqlandi. Obuna va sovgʻa uchun toʻlovda shu karta koʻrsatiladi.');
   });
 
   bot.hears(/^\/tolov(?:@\w+)?(?:\s+([^]+))?$/, async (ctx) => {
@@ -705,6 +757,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (!u || !u.visible || u.banned || (await db.blocked(me.id, id))) return 'gone';
     const before = await db.one('SELECT val FROM oyin_likes WHERE from_id = ? AND to_id = ?', me.id, id);
     if (before?.val === 1) return 'repeat';
+    if (!(await subs.useLike(me.id))) return 'limit';
     await db.run('INSERT OR REPLACE INTO oyin_likes VALUES (?, ?, 1)', me.id, id);
     if (await db.one('SELECT 1 FROM oyin_likes WHERE from_id = ? AND to_id = ? AND val = 1', id, me.id)) {
       const text = (x) => `🎉 Siz va ${contact(x)} bir-biringiz bilan tanishmoqchisiz! Birinchi boʻlib yozing 👋`;
@@ -721,7 +774,9 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     liked: '❤️ Yuborildi. Javob ijobiy boʻlsa, kontaktlaringiz ochiladi.',
     repeat: 'Siz allaqachon taklif yuborgansiz, javobni kuting.',
     gone: 'Bu anketa endi mavjud emas.',
+    limit: `🔒 ${subs.FREE_LIKES} ta bepul ❤️ tugadi. Obuna bilan ❤️ va xabarlar cheksiz: ${subs.PRICE}, ${subs.DAYS} kun.`,
   };
+  const tellLike = (ctx, text) => text && ctx.reply(text, text === LIKE_TEXT.limit ? buyButton : undefined);
 
   onMenu(MENU.DATING, (ctx) =>
     ctx.reply(
@@ -737,8 +792,9 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   bot.action(/^like:(\d+)$/, async (ctx) => {
     if (!(await canDate(ctx))) return;
     await dropButtons(ctx);
-    const text = LIKE_TEXT[await like(ctx.user, Number(ctx.match[1]))];
-    if (text) await ctx.reply(text);
+    const result = await like(ctx.user, Number(ctx.match[1]));
+    await tellLike(ctx, LIKE_TEXT[result]);
+    if (result === 'limit') return;
     if (!live.partnerOf(ctx.from.id)) await browse(ctx);
   });
 
@@ -762,7 +818,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (!rival) return;
     const result = await like(ctx.user, rival.id);
     const text = result === 'gone' ? 'Raqibingiz tanishuv boʻlimida emas.' : LIKE_TEXT[result];
-    if (text) await ctx.reply(text);
+    await tellLike(ctx, text);
   });
 
   // ---------- Efir (jonli suhbat) ----------
@@ -779,6 +835,12 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     return left;
   }
 
+  const writeHint = (u) => {
+    if (subs.active(u)) return 'Matn, ovozli xabar yoki stiker yuboring';
+    if (subs.msgsLeft(u)) return `${subs.msgsLeft(u)} ta xabar bepul, keyin obuna bilan (${subs.PRICE})`;
+    return `Xabar yozish - obuna bilan (${subs.PRICE})`;
+  };
+
   async function goLive(ctx) {
     if (!(await canDate(ctx))) return;
     const { state, partner } = await live.start(ctx.user);
@@ -793,7 +855,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       for (const [id, u] of [[ctx.from.id, partner], [partner.id, ctx.user]]) {
         await sendCard(
           id, u,
-          `📡 <b>Suhbatdosh topildi!</b>\n\n${card(u)}\n\n${subs.active(id === partner.id ? partner : ctx.user) ? 'Matn, ovozli xabar yoki stiker yuboring' : `Xabar yozish - obuna bilan (${subs.PRICE})`}, 💘 bilan esa oʻyinga chaqiring. ` +
+          `📡 <b>Suhbatdosh topildi!</b>\n\n${card(u)}\n\n${writeHint(id === partner.id ? partner : ctx.user)}, 💘 bilan esa oʻyinga chaqiring. ` +
             'Ikkalangiz ham ❤️ bossangiz, kontaktlar ochiladi. Shikoyat qilinsa, soʻnggi xabarlar adminga boradi.',
           liveMenu
         );
@@ -819,8 +881,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     });
 
   onLive(LIVE.LIKE, async (ctx, partner) => {
-    const text = LIKE_TEXT[await like(ctx.user, partner)];
-    if (text) await ctx.reply(text);
+    await tellLike(ctx, LIKE_TEXT[await like(ctx.user, partner)]);
   });
   onLive(LIVE.GAME, (ctx) =>
     ctx.reply(
@@ -943,7 +1004,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   // Tanishuv ilovasi (src/love.js) uchun bot amallari.
   const asCtx = (me) => ({ from: { id: me.id }, user: me, reply: (text, extra) => send(me.id, text, extra) });
   const social = {
-    like, offerSub, quitLive,
+    like, offerSub, offerGift, quitLive,
     report: (me, id, note) => report(asCtx(me), id, note),
     goLive: (me) => goLive(asCtx(me)),
     notifyMessage: (me, id, sealed, kind) =>
@@ -1009,7 +1070,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   onMenu(MENU.PROFILE, async (ctx) => {
     const u = ctx.user;
     const crowns = await tour.crowns(u.id);
-    const sub = subs.active(u) ? `💬 Obuna: ${day(u.sub_until)} gacha` : '💬 Obuna yoʻq';
+    const sub = subs.active(u) ? `💬 Obuna: ${day(u.sub_until)} gacha` : `💬 Obuna yoʻq. Bepul qoldi: ❤️ ${subs.likesLeft(u)} ta, xabar ${subs.msgsLeft(u)} ta`;
     const buy = [btn(subs.active(u) ? '💬 Obunani uzaytirish' : `💬 Obuna - ${subs.PRICE}`, 'buy')];
     const stats = `${sub}\n${crowns ? `👑 Kun chempioni: ${crowns} marta\n` : ''}🏆 ${u.wins} gʻalaba · ${u.losses} magʻlubiyat · ${u.draws} durang`;
     if (!hasForm(u)) {
@@ -1078,7 +1139,9 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (!text && !voice && !sticker) {
       return ctx.reply('Efirda faqat matn, ovozli xabar va stiker yuboriladi. Rasmni kontaktlar ochilgach yuborsangiz boʻladi.');
     }
-    if (!subs.active(ctx.user) && !live.takeAnswer(ctx.from.id)) return paywall(ctx);
+    // Obunachining javob huquqi sarflanmaydi; obunasizda avval o'yin javobi, keyin bepul xabar.
+    const answer = !subs.active(ctx.user) && live.takeAnswer(ctx.from.id);
+    if (!answer && !(await subs.useMsg(ctx.from.id))) return paywall(ctx);
     live.note(ctx.from.id, text || (voice ? '[ovozli xabar]' : '[stiker]'));
     try {
       // Matn ism bilan boradi - bot xabariga o'xshatib yozib bo'lmaydi.
@@ -1087,6 +1150,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     } catch (e) {
       if (e.response?.error_code !== 403) {
         console.error('Efir xabari ketmadi:', e.message);
+        if (!answer && !subs.active(ctx.user)) await subs.refundMsg(ctx.from.id);
         return ctx.reply('Xabar yetib bormadi, qayta yuboring.');
       }
       await quitLive(ctx.from.id);
@@ -1130,7 +1194,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       }
       await db.setUser(ctx.from.id, { age, adult_from: Date.now(), step: null });
       await games.refresh(ctx.from.id);
-      if (step === 'age_only') return ctx.reply('✅ Rahmat! Raqibingiz endi sizga yoza oladi.');
+      if (step === 'age_only') return ctx.reply('✅ Rahmat! Ikkala oʻyinchi ham yoshini kiritgan boʻlsa, doskada yozish ochiladi.');
       if (step === 'sub_age') return offerSub(ctx.from.id);
       return ask(ctx, step === 'age' ? 'gender' : 'avatar');
     }

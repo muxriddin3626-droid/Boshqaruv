@@ -200,11 +200,15 @@ function offerDraw(g, color) {
 
 const PHRASES = ['Salom! 👋', 'Omad! 🍀', "Zo'r yurish! 👏", "Rahmat, yaxshi o'yin 🤝"];
 
-function say(g, color, text) {
+async function say(g, color, text) {
   if (typeof text !== 'string') return;
   const clean = text.trim().slice(0, 200);
-  // Tayyor iboralar hammaga bepul, erkin matn - 18+ va obuna bilan.
-  if (!clean || (!PHRASES.includes(clean) && !(g.freeChat && subs.active(g.users[color])))) return;
+  if (!clean) return;
+  // Tayyor iboralar hammaga bepul, erkin matn - 18+ va obuna (yoki bepul xabar) bilan.
+  if (!PHRASES.includes(clean)) {
+    if (!g.freeChat || !(await subs.useMsg(g.players[color]))) return;
+    g.users[color] = await db.getUser(g.players[color]);
+  }
   g.chat.push({ from: color, text: clean });
   if (g.chat.length > 50) g.chat.shift();
   emit('update', g);
@@ -232,7 +236,8 @@ function view(g, color) {
     clock: clocks(g),
     players: { w: person('w'), b: person('b') },
     drawFrom: g.drawFrom, winner: g.winner, reason: g.reason, delta: g.delta || null,
-    robot: g.robot, chat: g.chat, freeChat: g.freeChat, canWrite: g.freeChat && subs.active(g.users[color]), subscribed: subs.active(g.users[color]), price: subs.PRICE, phrases: PHRASES,
+    robot: g.robot, chat: g.chat, freeChat: g.freeChat, canWrite: g.freeChat && subs.canWrite(g.users[color]), subscribed: subs.canWrite(g.users[color]),
+    freeMsgs: subs.active(g.users[color]) ? null : subs.msgsLeft(g.users[color]), price: subs.PRICE, phrases: PHRASES,
   };
 }
 

@@ -293,6 +293,9 @@ test('obuna: karta, chek, admin ruxsati, rad etish va bekor qilish', async () =>
   await msg(65, '📡 Efirda tanishish');
   await msg(66, '📡 Efirda tanishish');
   const count = () => sent.filter((m) => m.chat_id === 66).length;
+  assert.match(lastText(65), /1 ta xabar bepul/);
+  await msg(65, 'bepul salom');
+  assert.match(lastText(66), /bepul salom/);
   const n = count();
   await msg(65, 'salom');
   assert.match(lastText(65), /obuna kerak: 15 000 soʻm/);
@@ -341,12 +344,15 @@ test('obuna: karta, chek, admin ruxsati, rad etish va bekor qilish', async () =>
   // doskada: 65 yozadi, 66 ga karta botga yuboriladi, tayyor ibora bepul
   const g = await startGame(65, 66, '🔴 Toʻrtta qator');
   const [a, b] = g.wId === 65 ? [g.w, g.b] : [g.b, g.w];
-  assert.deepEqual([a.state.canWrite, b.state.canWrite], [true, false]);
+  assert.deepEqual([a.state.canWrite, b.state.canWrite, b.state.freeMsgs], [true, true, 1]);
+  b.send({ t: 'chat', text: 'bitta bepul' });
+  await until(() => !b.state.canWrite && a.state.chat.length, 'bepul xabar');
+  await new Promise((r) => setTimeout(r, 750));
   b.send({ t: 'chat', text: 'tekin matn' });
   await new Promise((r) => setTimeout(r, 750));
   b.send({ t: 'chat', text: 'Omad! 🍀' });
-  await until(() => a.state.chat.length, 'ibora');
-  assert.equal(a.state.chat[0].text, 'Omad! 🍀');
+  await until(() => a.state.chat.length > 1, 'ibora');
+  assert.deepEqual(a.state.chat.map((x) => x.text), ['bitta bepul', 'Omad! 🍀']);
   b.send({ t: 'pay' });
   assert.match(await until(() => b.notice, 'eslatma'), /Botga xabar yubordim/);
   assert.match(lastText(66), /1111 2222/);
@@ -393,10 +399,8 @@ test('yosh kiritilmagan ikki oʻyinchi: tugma yoshni soʻraydi, chat oʻyin ichi
   assert.match(await until(() => a.notice, 'eslatma'), /Botga xabar yubordim/);
   assert.match(lastText(67), /Yoshingiz nechada/);
   await msg(67, '25');
-  assert.match(lastText(67), /1111 2222 3333 4444/);
-  await msg(67, undefined, { photo: [{ file_id: 'c67', file_unique_id: 'c67', width: 900 }] });
-  await press(ADMIN, button(last(ADMIN), /Ruxsat/).callback_data);
-  await until(() => a.state.subscribed, 'obuna');
+  assert.match(lastText(67), /Rahmat/);
+  assert.equal(a.state.subscribed, true, 'bepul xabari bor');
   assert.equal(a.state.canWrite, false, 'raqib yoshi hali nomaʼlum');
 
   a.notice = null;
@@ -408,7 +412,7 @@ test('yosh kiritilmagan ikki oʻyinchi: tugma yoshni soʻraydi, chat oʻyin ichi
   await until(() => a.state.canWrite, 'chat ochilishi');
   a.send({ t: 'chat', text: 'salom raqib' });
   await until(() => b.state.chat.length, 'xabar');
-  assert.equal(b.state.canWrite, false);
+  assert.deepEqual([a.state.canWrite, b.state.canWrite], [false, true]);
   a.send({ t: 'resign' });
 
   const h = await startGame(67, 69, '⚫ Shashka');
@@ -422,9 +426,17 @@ test('yosh kiritilmagan ikki oʻyinchi: tugma yoshni soʻraydi, chat oʻyin ichi
 });
 
 test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya', async () => {
-  const call = async (id, name, body = {}, data = initData(id)) => {
+  const once = async (id, name, body = {}, data = initData(id)) => {
     const res = await fetch(`http://localhost:${port}/api/${name}`, { method: 'POST', headers: { 'X-Init-Data': data }, body: Buffer.isBuffer(body) ? body : JSON.stringify(body) });
     return { status: res.status, ...(await res.json()) };
+  };
+  // Test odamdan tez ishlaydi: tezlik cheklovida kutib qayta uradi.
+  const call = async (...args) => {
+    for (;;) {
+      const res = await once(...args);
+      if (res.status !== 429) return res;
+      await new Promise((r) => setTimeout(r, 250));
+    }
   };
   const reg = (id, gender, want, extra = {}) => call(id, 'save', { age: 25, gender, want, city: 'Buxoro', about: '', ...extra });
   for (const id of [301, 302, 303, 304]) await msg(id, '/start');
@@ -464,16 +476,48 @@ test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya
   assert.equal((await call(302, 'swipe', { id: p301, like: true })).match.id, p301);
   await saw(301, /bir-biringiz bilan/);
 
+  assert.equal((await call(301, 'say', { id: p302, text: 'salom' })).status, 200, 'birinchi xabar bepul');
   assert.equal((await call(301, 'say', { id: p302, text: 'salom' })).status, 402);
   await msg(ADMIN, '/obuna 301 30');
   assert.equal((await call(301, 'say', { id: p302, text: 'salom <b>' })).status, 200);
   await saw(302, /sizga yozdi/);
   let m = (await call(302, 'matches')).matches[0];
-  assert.deepEqual([m.unread, m.last.text, m.last.mine], [1, 'salom <b>', false]);
+  assert.deepEqual([m.unread, m.last.text, m.last.mine], [2, 'salom <b>', false]);
   const { messages } = await call(302, 'messages', { id: p301 });
-  assert.equal(messages[0].text, 'salom <b>');
+  assert.equal(messages[1].text, 'salom <b>');
   m = (await call(302, 'matches')).matches[0];
   assert.equal(m.unread, 0);
+
+  // sovg'a: to'lov, admin ruxsati, yetkazish
+  const pay = async (u) => msg(301, undefined, { photo: [{ file_id: u, file_unique_id: u, width: 900 }] });
+  assert.equal((await call(301, 'gift', { id: p302, gift: 'soxta' })).status, 400);
+  assert.ok((await call(301, 'gift', { id: p302, gift: 'bear' })).ok);
+  assert.match(lastText(301), /Ayiqcha[^]*10 000 soʻm[^]*1111 2222/);
+  await pay('g1');
+  assert.match(last(ADMIN).caption, /Sovgʻa: 🧸[^]*10 000/);
+  const giftOk = button(last(ADMIN), /Ruxsat/).callback_data;
+  assert.equal((await call(302, 'messages', { id: p301, after: messages[1].id })).messages.length, 0);
+  await Promise.all([press(ADMIN, giftOk), press(ADMIN, giftOk)]);
+  await saw(302, /sizga 🧸 Ayiqcha sovgʻa qildi/);
+  const gifts = (await call(302, 'messages', { id: p301, after: messages[1].id })).messages;
+  assert.deepEqual(gifts.map((x) => [x.kind, x.text]), [['gift', 'bear']], 'bir marta yetkaziladi');
+  assert.deepEqual((await call(302, 'me')).gifts, [{ gift: 'bear', n: 1 }]);
+
+  // 3 ta ❤️ bepul, keyin obuna
+  for (const id of [305, 306, 307, 308]) {
+    await msg(id, '/start');
+    await reg(id, 'f', 'm');
+  }
+  await msg(305, '/start');
+  await msg(309, '/start');
+  await reg(309, 'm', 'f');
+  const girls = (await call(309, 'deck')).people;
+  const liked = [];
+  for (const p of girls.slice(0, 4)) liked.push(await call(309, 'swipe', { id: p.id, like: true }));
+  assert.deepEqual(liked.map((x) => Boolean(x.limit)), [false, false, false, true]);
+  assert.equal((await call(309, 'me')).free.likes, 0);
+  assert.equal((await call(309, 'swipe', { id: girls[3].id, like: false })).status, 200, 'oʻtkazish cheklanmaydi');
+  for (const id of [305, 306, 307, 308, 309]) await press(id, 'wipeyes');
 
   // begona odam suhbatni oʻqiy olmaydi
   await reg(304, 'm', 'f');
@@ -490,7 +534,7 @@ test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya
   assert.equal((await call(302, 'invite', { id: p301, kind: 'four' })).status, 200);
   assert.equal((await call(302, 'invite', { id: p301, kind: 'four' })).status, 400);
   await until(() => got.some((x) => x.t === 'dm'), 'signal');
-  const inv = (await call(301, 'messages', { id: p302, after: messages[0].id })).messages[0];
+  const inv = (await call(301, 'messages', { id: p302, after: gifts[0].id })).messages[0];
   assert.equal(inv.kind, 'game');
   const { game } = await call(301, 'accept', { code: inv.text.split(':')[1] });
   await until(() => got.some((x) => x.t === 'game' && x.id === game), 'oʻyin signali');
@@ -499,15 +543,20 @@ test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya
   await saw(302, /bekor qilindi/);
   ws.close();
 
-  const burst = await Promise.all(Array.from({ length: 20 }, () => call(301, 'playing')));
+  const burst = await Promise.all(Array.from({ length: 20 }, () => once(301, 'playing')));
   assert.ok(burst.some((x) => x.status === 429), 'juda tez soʻrovlar cheklanadi');
-  await new Promise((r) => setTimeout(r, 1100));
   const play = await call(301, 'play', { kind: 'nardi' });
   assert.equal(play.state, 'waiting', JSON.stringify(play));
   await call(301, 'stop');
 
+  await call(301, 'gift', { id: p302, gift: 'rose' });
+  await pay('g2');
+  const late = button(last(ADMIN), /Ruxsat/).callback_data;
   await call(302, 'report', { id: p301 });
   assert.match(lastText(ADMIN), /301: salom &lt;b&gt;/);
+  await press(ADMIN, late);
+  assert.match(lastText(ADMIN), /suhbat yopilgan/);
+  assert.match(lastText(301), /yetkazilmadi/);
   assert.equal((await call(301, 'say', { id: p302, text: 'yana' })).status, 404);
   assert.equal((await call(301, 'matches')).matches.length, 0);
   for (const id of [301, 302, 304]) await press(id, 'wipeyes');

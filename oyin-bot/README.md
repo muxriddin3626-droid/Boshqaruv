@@ -39,7 +39,9 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
   aytganicha olinadi, tekshirilmaydi); boshqalar uchun faqat tayyor iboralar.
   Shikoyat qilingan odam shu foydalanuvchiga boshqa tushmaydi, shikoyat adminlarga boradi.
 
-- **💬 Obuna** - efirda va doskada erkin xabar yozish pullik (30 kun).
+- **💬 Obuna** - 3 ta ❤️ va 1 ta xabar bepul (bir martalik, `FREE_LIKES`, `FREE_MSGS`), keyin obuna (30 kun).
+- **🎁 Sovg'alar** - matchga pullik rasm-sovg'a; ro'yxat va narxlar `src/gifts.js` da.
+  To'lov ikkalasida bir xil.
   Bot karta raqamini beradi, odam chek skrinshotini yuboradi, admin ✅ yoki ❌ bosadi.
   O'qish, tayyor iboralar, ❤️ va o'yindagi savolga bitta javob bepul. Narx: `SUB_PRICE`.
 

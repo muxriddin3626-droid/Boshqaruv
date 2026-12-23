@@ -1,8 +1,10 @@
 // Tanishuv ilovasi (Mini App) uchun API: anketa, kartalar, matchlar, suhbatlar.
+const { EventEmitter } = require('events');
 const db = require('./db');
 const games = require('./games');
 const lobby = require('./lobby');
 const subs = require('./subs');
+const GIFTS = require('./gifts');
 const { KINDS } = require('./rules');
 const { hmac, seal, unseal } = require('./secret');
 
@@ -10,6 +12,8 @@ const GOALS = { serious: 'Jiddiy munosabat', friend: "Do'stlik", talk: 'Suhbatla
 const INTERESTS = ['Sport', 'Musiqa', 'Kino', 'Kitob', 'Sayohat', 'Oshpazlik', 'Texnologiya', "O'yinlar", 'Rasm chizish', 'Tabiat', 'Moda', 'Til oʻrganish', 'Avtomobil', 'Raqs', 'Biznes'];
 const NOTIFY_MS = 5 * 60 * 1000;
 const PHOTO_MAX = 3 * 1024 * 1024;
+
+const events = new EventEmitter(); // 'gift' (kimdan, kimga)
 
 class ApiError extends Error {
   constructor(status, text) {
@@ -58,6 +62,9 @@ const matches = (id) =>
     id
   );
 
+const lastText = (u) =>
+  ({ game: "🎲 O'yinga taklif", gift: `🎁 ${GIFTS[u.last_text]?.title}` })[u.last_kind] || u.last_text;
+
 const likers = (id) =>
   db.all(
     `SELECT u.* FROM oyin_likes l JOIN oyin_users u ON u.id = l.from_id AND u.banned = 0 AND u.visible = 1
@@ -82,6 +89,11 @@ function createApi({ auth, social, push, online }) {
   const notified = new Map();
   const hits = new Map();
   setInterval(() => hits.clear(), 1000).unref();
+
+  events.on('gift', (from, to) => {
+    push(to, { t: 'dm', from: seal(from) });
+    push(from, { t: 'dm', from: seal(to) });
+  });
 
   async function addMessage(me, id, kind, text) {
     const [a, b] = pair(me.id, id);
@@ -111,8 +123,8 @@ function createApi({ auth, social, push, online }) {
         ...person(me), age: me.age, want: me.want, goal: me.goal, visible: Boolean(me.visible),
         minor: Boolean(me.age && me.adult_from > Date.now()), complete: db.isAdult(me) && complete(me),
         filters: { min: me.f_min, max: me.f_max, city: Boolean(me.f_city) },
-        sub: subs.active(me) ? me.sub_until : null, price: subs.PRICE, days: subs.DAYS,
-        options: { goals: GOALS, interests: INTERESTS },
+        sub: subs.active(me) ? me.sub_until : null, free: { likes: subs.likesLeft(me), msgs: subs.msgsLeft(me), maxLikes: subs.FREE_LIKES }, price: subs.PRICE, days: subs.DAYS,
+        options: { goals: GOALS, interests: INTERESTS, gifts: GIFTS }, gifts: await subs.received(me.id),
         game: games.activeOf(me.id)?.id || null,
       };
     },
@@ -186,6 +198,7 @@ function createApi({ auth, social, push, online }) {
         return {};
       }
       const result = await social.like(me, id);
+      if (result === 'limit') return { limit: true };
       if (result === 'match') {
         push(id, { t: 'dm', from: seal(me.id) });
         return { match: person(await db.getUser(id)) };
@@ -203,7 +216,7 @@ function createApi({ auth, social, push, online }) {
       return {
         matches: list.map((u) => ({
           ...person(u), unread: u.unread, online: online(u.id),
-          last: u.last_at && { mine: u.last_from === me.id, at: u.last_at, text: u.last_kind === 'game' ? "🎲 O'yinga taklif" : u.last_text },
+          last: u.last_at && { mine: u.last_from === me.id, at: u.last_at, text: lastText(u) },
         })),
         likers: me.visible ? (await likers(me.id)).map(person) : [],
       };
@@ -232,8 +245,16 @@ function createApi({ auth, social, push, online }) {
     async say(me, body) {
       const u = await needMatch(me, body);
       const text = String(body.text || '').trim().slice(0, 1000) || fail('Xabar yozing.');
-      if (!subs.active(me)) fail('obuna', 402);
-      return { id: await addMessage(me, u.id, 'text', text) };
+      if (!(await subs.useMsg(me.id))) fail('obuna', 402);
+      const id = await addMessage(me, u.id, 'text', text);
+      if (!subs.active(me)) await games.refresh(me.id);
+      return { id };
+    },
+
+    async gift(me, body) {
+      const u = await needMatch(me, body);
+      if (!Object.hasOwn(GIFTS, body.gift)) fail("Sovg'ani tanlang.");
+      return { ok: await social.offerGift(me.id, u, body.gift) };
     },
 
     // Matchni o'yinga chaqirish - obunasiz ham mumkin.
@@ -337,4 +358,4 @@ function createApi({ auth, social, push, online }) {
   };
 }
 
-module.exports = { createApi, facePhoto };
+module.exports = { createApi, facePhoto, matched, events };

@@ -346,6 +346,7 @@ function render() {
   );
   $('#log').scrollTop = 1e6;
   $('#chat').hidden = !g.canWrite;
+  $('#text').placeholder = g.freeMsgs ? `Xabar... (${g.freeMsgs} ta bepul)` : 'Xabar...';
   $('#pay').hidden = g.canWrite || g.robot || ended();
   $('#pay').textContent = g.subscribed ? '✍️ Xabar yozish' : `🔒 Xabar yozish - obuna ${g.price}`;
   if (!$('#phrases').children.length) {
