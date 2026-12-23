@@ -12,9 +12,9 @@ if (!isMainThread) {
   // Ismi bor, lekin 🤖 belgisi doim ko'rinadi: odamlar jonli odam bilan
   // o'ynayapman deb o'ylamasligi kerak. Tanishuv bo'limida qatnashmaydi.
   const ROBOTS = {
-    easy: [{ id: -1, name: 'Malika 🤖' }, { id: -2, name: 'Jasur 🤖' }],
-    medium: [{ id: -3, name: 'Nilufar 🤖' }, { id: -4, name: 'Bekzod 🤖' }],
-    hard: [{ id: -5, name: 'Zarina 🤖' }, { id: -6, name: 'Sardor 🤖' }],
+    easy: [{ id: -1, name: 'Malika 🤖', figure: 'f' }, { id: -2, name: 'Jasur 🤖', figure: 'm' }],
+    medium: [{ id: -3, name: 'Nilufar 🤖', figure: 'f' }, { id: -4, name: 'Bekzod 🤖', figure: 'm' }],
+    hard: [{ id: -5, name: 'Zarina 🤖', figure: 'f' }, { id: -6, name: 'Sardor 🤖', figure: 'm' }],
   };
   const levelOf = (id) => Object.keys(ROBOTS).find((k) => ROBOTS[k].some((r) => r.id === id));
   const pick = (level) => ROBOTS[level][Math.floor(Math.random() * ROBOTS[level].length)].id;
@@ -64,7 +64,10 @@ if (!isMainThread) {
   }
 
   async function init() {
-    for (const { id, name } of Object.values(ROBOTS).flat()) await db.touchUser({ id, first_name: name });
+    for (const { id, name, figure } of Object.values(ROBOTS).flat()) {
+      await db.touchUser({ id, first_name: name });
+      await db.setUser(id, { figure });
+    }
     games.events.on('update', (g) => play(g).catch((e) => console.error('Robot yurmadi:', e)));
   }
 

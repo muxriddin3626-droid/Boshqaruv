@@ -38,8 +38,14 @@ async function main() {
   };
   fillQueue();
 
+  const loadPhoto = async (fileId) => {
+    const res = await fetch(await bot.telegram.getFileLink(fileId), { signal: AbortSignal.timeout(10000) });
+    if (!res.ok) throw new Error(`rasm: ${res.status}`);
+    return Buffer.from(await res.arrayBuffer());
+  };
+
   const port = process.env.PORT || 3000;
-  createServer({ token, webhook }).listen(port, () => console.log(`Bot ishga tushdi: @${bot.botInfo.username}, port ${port}`));
+  createServer({ token, webhook, loadPhoto }).listen(port, () => console.log(`Bot ishga tushdi: @${bot.botInfo.username}, port ${port}`));
 }
 
 main().catch((e) => {

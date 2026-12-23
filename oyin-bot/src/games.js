@@ -4,6 +4,7 @@ const { EventEmitter } = require('events');
 const crypto = require('crypto');
 const rules = require('./rules');
 const db = require('./db');
+const avatar = require('./avatar');
 
 const CLOCK_MS = { chess: 10 * 60 * 1000, checkers: 10 * 60 * 1000, four: 3 * 60 * 1000, nardi: 10 * 60 * 1000 };
 const JOIN_MS = 5 * 60 * 1000;
@@ -209,7 +210,7 @@ function say(g, color, text) {
 
 function view(g, color) {
   const mine = g.status === 'active' && g.engine.turn === color;
-  const person = (c) => ({ name: g.users[c].name, rating: isRobot(g.players[c]) ? '' : g.users[c][g.kind], here: g.joined.has(c) });
+  const person = (c) => ({ name: g.users[c].name, rating: isRobot(g.players[c]) ? '' : g.users[c][g.kind], here: g.joined.has(c), ...avatar.view(g, c) });
   return {
     id: g.id, kind: g.kind, status: g.status, me: color,
     turn: g.engine.turn, board: g.engine.board(), last: g.engine.last, check: g.engine.check(),

@@ -1,4 +1,4 @@
-import { svg } from './pieces.js';
+import { figure, svg } from './pieces.js';
 
 const tg = window.Telegram?.WebApp;
 tg?.ready();
@@ -226,6 +226,20 @@ function renderNardi(targets) {
   $('.prev').innerHTML = prev ? prev.dice.map((d) => `<b class="d${prev.color}">${FACES[d]}</b>`).join('') : '';
 }
 
+function renderFace(el, person) {
+  const key = person.photo || person.figure;
+  if (el.dataset.key === key) return;
+  el.dataset.key = key;
+  el.hidden = false;
+  el.innerHTML = figure(person.figure);
+  if (!person.photo) return;
+  // Rasm yuklanguncha (yoki yuklanmasa) figura turadi.
+  const img = new Image();
+  img.alt = '';
+  img.onload = () => el.dataset.key === key && el.replaceChildren(img);
+  img.src = person.photo;
+}
+
 const passText = () => {
   const p = g.extra?.passed;
   return p ? `${colorName(p.color)} o'tkazib yubordi (${p.dice.join('-')}). ` : '';
@@ -300,6 +314,7 @@ function render() {
   const rival = g.me === 'w' ? 'b' : 'w';
   for (const [id, c] of [['#mine', g.me], ['#rival', rival]]) {
     $(`${id} .name`).textContent = `${colorName(c).split(' ')[0]} ${g.players[c].name}`;
+    renderFace($(`${id} .face`), g.players[c]);
     $(`${id} .rating`).textContent = g.players[c].rating;
   }
   $('#status').textContent = statusText();

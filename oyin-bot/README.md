@@ -20,6 +20,8 @@ bir-biri bilan tanishadi.
   yurayotgan tomonga aylanadi, yurishni qaytarish mumkin, vaqt va reyting yo'q.
 - **Doska** - har kimga 10 daqiqa (to'rtta qatorda 3), chat, durang taklifi, taslim, revansh, reyting (Elo).
   Raqib 5 daqiqada kirmasa yoki 2 yurish ham bo'lmasa, o'yin hisobga olinmaydi.
+- **🖼 Doskadagi rasm** - Profil bo'limida qo'yiladi. Rasm bo'lmasa odamcha yoki qizcha chiqadi.
+  Rasm faqat ikkala o'yinchi ham 18+ bo'lsa ko'rinadi.
 - **💬 Tanishish** - anketa (yosh, jins, shahar, rasm). Kontakt faqat ikkala tomon
   ham ❤️ bosganda ochiladi. O'yindan keyin raqibga ham taklif yuborish mumkin.
 - **📡 Efirda tanishish** - hozir onlayn turgan ikki mos odam bot ichida jonli

@@ -27,6 +27,8 @@ const SCHEMA = [
     city TEXT,
     about TEXT,
     photo TEXT,
+    avatar TEXT,
+    figure TEXT,
     visible INTEGER NOT NULL DEFAULT 0,
     step TEXT,
     tour_notify INTEGER NOT NULL DEFAULT 0,
@@ -61,6 +63,8 @@ const ADDED = [
   ['oyin_games', 'tour', 'TEXT'],
   ['oyin_users', 'four', 'INTEGER NOT NULL DEFAULT 1200'],
   ['oyin_users', 'nardi', 'INTEGER NOT NULL DEFAULT 1200'],
+  ['oyin_users', 'avatar', 'TEXT'],
+  ['oyin_users', 'figure', 'TEXT'],
   ['oyin_users', 'tour_notify', 'INTEGER NOT NULL DEFAULT 0'],
 ];
 

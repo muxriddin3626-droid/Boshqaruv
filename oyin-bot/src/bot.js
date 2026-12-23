@@ -470,6 +470,8 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     want: (ctx) => ctx.reply('Kimlar bilan tanishmoqchisiz?', choices('want', WANTS)),
     city: (ctx) => ctx.reply('Qaysi shahardansiz?'),
     about: (ctx) => ctx.reply("O'zingiz haqingizda qisqacha yozing (300 belgigacha):"),
+    avatar: (ctx) => ctx.reply('📷 Doskada koʻrinadigan rasmingizni yuboring:'),
+    avatar_age: (ctx) => ctx.reply('Yoshingiz nechada? (raqam bilan yozing)\n\nRasm qoʻyish 18 yoshdan ochiq.'),
     photo: (ctx) => ctx.reply('Rasmingizni yuboring:', Markup.inlineKeyboard([btn("O'tkazib yuborish", 'nophoto')])),
   };
 
@@ -757,7 +759,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const n = await db.one('SELECT COUNT(*) AS n FROM oyin_reports WHERE to_id = ?', id);
     const text = `🚨 Shikoyat (jami ${n.n} ta)\nKimga: ${contact(u)} (<code>${id}</code>)\nKimdan: ${contact(ctx.user)}\n${esc(note)}\n\n${esc(u.about || '')}`;
     for (const admin of adminIds) {
-      await sendCard(admin, u, text.slice(0, 1000 + 2000 * !u.photo), Markup.inlineKeyboard([btn('⛔️ Bloklash', `ban:${id}`)]));
+      await sendCard(admin, { ...u, photo: u.photo || u.avatar }, text.slice(0, u.photo || u.avatar ? 1000 : 3000), Markup.inlineKeyboard([btn('⛔️ Bloklash', `ban:${id}`)]));
     }
   }
 
@@ -793,6 +795,38 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   bot.action(/^ban:(\d+)$/, (ctx) => setBan(ctx, Number(ctx.match[1]), true));
   bot.hears(/^\/(ban|unban) (\d+)$/, (ctx) => setBan(ctx, Number(ctx.match[2]), ctx.match[1] === 'ban'));
 
+  // ---------- Doskadagi rasm ----------
+
+  bot.action('avatar', async (ctx) => {
+    const u = ctx.user;
+    await ctx.reply(
+      '🖼 Oʻyin paytida ismingiz yonida nima koʻrinsin?\n\nRasm faqat ikkala oʻyinchi ham 18+ boʻlsa koʻrinadi, aks holda figura chiqadi.',
+      Markup.inlineKeyboard([
+        [btn('👦 Odamcha', 'fig:m'), btn('👧 Qizcha', 'fig:f')],
+        [btn('📷 Rasm qoʻyish', 'avset')],
+        ...(u.avatar ? [[btn('🗑 Rasmni olib tashlash', 'avdel')]] : []),
+      ])
+    );
+  });
+
+  bot.action(/^fig:(m|f)$/, async (ctx) => {
+    await dropButtons(ctx);
+    await db.setUser(ctx.from.id, { figure: ctx.match[1] });
+    await ctx.reply(`✅ Tanlandi: ${ctx.match[1] === 'f' ? '👧 Qizcha' : '👦 Odamcha'}.${ctx.user.avatar ? ' Hozircha rasmingiz koʻrinadi, figura uchun rasmni olib tashlang.' : ''}`);
+  });
+
+  bot.action('avset', async (ctx) => {
+    await dropButtons(ctx);
+    if (minor(ctx.user)) return ctx.reply('Rasm qoʻyish 18 yoshdan ochiladi. Hozircha 👦 yoki 👧 figurani tanlang.');
+    return ask(ctx, db.isAdult(ctx.user) ? 'avatar' : 'avatar_age');
+  });
+
+  bot.action('avdel', async (ctx) => {
+    await dropButtons(ctx);
+    await db.setUser(ctx.from.id, { avatar: null });
+    await ctx.reply('Rasm olib tashlandi.');
+  });
+
   // ---------- Profil ----------
 
   onMenu(MENU.PROFILE, async (ctx) => {
@@ -802,13 +836,14 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (!u.about) {
       return ctx.reply(
         `<b>${esc(u.name)}</b>\n♟ ${u.chess} · ⚫ ${u.checkers} · 🔴 ${u.four} · 🎲 ${u.nardi}\n${stats}`,
-        html(Markup.inlineKeyboard([btn("📝 Tanishuv anketasini to'ldirish", 'edit')]))
+        html(Markup.inlineKeyboard([[btn('🖼 Doskadagi rasm', 'avatar')], [btn("📝 Tanishuv anketasini to'ldirish", 'edit')]]))
       );
     }
     return sendCard(
       u.id, u, `${card(u)}\n\n${stats}\n${u.visible ? '👁 Anketa koʻrinadi' : '🙈 Anketa yashirilgan'}`,
       Markup.inlineKeyboard([
         [btn("✏️ O'zgartirish", 'edit'), u.visible ? btn('🙈 Yashirish', 'hide') : btn('👁 Koʻrsatish', 'show')],
+        [btn('🖼 Doskadagi rasm', 'avatar')],
         [btn("🗑 Anketani o'chirish", 'wipe')],
       ])
     );
@@ -846,7 +881,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await quitLive(id);
     // Voyaga yetmaganlik belgisi saqlanadi, aks holda cheklovni chetlab o'tish mumkin bo'lardi.
     const keep = minor(ctx.user) ? {} : { age: null, adult_from: null };
-    await db.setUser(id, { ...keep, gender: null, want: null, city: null, about: null, photo: null, visible: 0, step: null });
+    await db.setUser(id, { ...keep, gender: null, want: null, city: null, about: null, photo: null, avatar: null, visible: 0, step: null });
     await db.run('DELETE FROM oyin_likes WHERE from_id = ? OR to_id = ?', id, id);
     await dropButtons(ctx);
     await ctx.reply("Anketangiz o'chirildi.", menu);
@@ -878,6 +913,12 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   });
 
   bot.on('photo', async (ctx) => {
+    if (ctx.user.step === 'avatar') {
+      // Doskada kichik chiqadi - katta nusxasi shart emas.
+      const size = ctx.message.photo.find((p) => p.width >= 200) || ctx.message.photo.at(-1);
+      await db.setUser(ctx.from.id, { avatar: size.file_id, step: null });
+      await ctx.reply('✅ Rasm qoʻyildi! Keyingi oʻyindan boshlab doskada koʻrinadi.', menu);
+    }
     if (ctx.user.step === 'photo') await finishForm(ctx, ctx.message.photo.at(-1).file_id);
   });
 
@@ -885,16 +926,17 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const text = ctx.message.text.trim();
     const step = ctx.user.step;
     if (step && text.startsWith('/')) return ctx.reply('Savolga javob yozing yoki menyudan tanlang.', menu);
-    if (step === 'age') {
+    if (step === 'age' || step === 'avatar_age') {
       const age = /^\d{1,2}$/.test(text) ? Number(text) : 0;
       if (age < 7) return ctx.reply('Yoshingizni raqam bilan yozing, masalan: 25');
       if (age < 18) {
         const from = new Date();
         from.setFullYear(from.getFullYear() + 18 - age);
         await db.setUser(ctx.from.id, { age, adult_from: from.getTime(), visible: 0, step: null });
+        if (step === 'avatar_age') return ctx.reply('Rasm qoʻyish 18 yoshdan ochiladi. Profilda 👦 yoki 👧 figurani tanlashingiz mumkin.', menu);
         return tooYoung(ctx);
       }
-      return ask(ctx, 'gender', { age, adult_from: Date.now() });
+      return ask(ctx, step === 'age' ? 'gender' : 'avatar', { age, adult_from: Date.now() });
     }
     if (step === 'city') return ask(ctx, 'about', { city: text.slice(0, 40) });
     if (step === 'about') return ask(ctx, 'photo', { about: text.slice(0, 300) });

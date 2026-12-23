@@ -85,10 +85,11 @@ test.before(async () => {
     let raw = '';
     for await (const c of req) raw += c;
     const body = raw ? JSON.parse(raw) : {};
+    if (req.url.startsWith('/file/')) return res.end(`JPEG:${req.url.split('/').pop()}`);
     const method = req.url.split('/').pop();
     if (method === 'setWebhook') hook = { path: new URL(body.url).pathname, secret: body.secret_token };
     if (method === 'sendMessage' || method === 'sendPhoto' || method === 'copyMessage') sent.push(body);
-    const result = method === 'getMe' ? { id: 1, is_bot: true, first_name: 'B', username: 'oyin_test_bot' } : { message_id: 1 };
+    const result = method === 'getMe' ? { id: 1, is_bot: true, first_name: 'B', username: 'oyin_test_bot' } : method === 'getFile' ? { file_id: body.file_id, file_path: `photos/${body.file_id}` } : { message_id: 1 };
     res.setHeader('Content-Type', 'application/json');
     res.end(JSON.stringify({ ok: true, result }));
   });
@@ -248,6 +249,40 @@ test("tugallanmagan o'yin boshqasini to'smaydi: tugatib, yangisini boshlash", as
   assert.match(lastText(57), /allaqachon tugagan/);
   await msg(57, '♟ Shaxmat');
   assert.match(lastText(57), /oʻyin bor: 🎲 Nardi/);
+});
+
+test('doskadagi rasm: figura, 18+ rasm va himoyalangan havola', async () => {
+  const photo = { photo: [{ file_id: 'kichik', width: 90 }, { file_id: 'orta', width: 320 }, { file_id: 'katta', width: 1280 }] };
+  const setPhoto = async (id, age) => {
+    await msg(id, '👤 Profil');
+    await press(id, button(last(id), /Doskadagi rasm/).callback_data);
+    await press(id, button(last(id), /Rasm qoʻyish/).callback_data);
+    await msg(id, String(age));
+    if (age >= 18) await msg(id, undefined, photo);
+  };
+  await setPhoto(91, 25);
+  assert.match(lastText(91), /Rasm qoʻyildi/);
+  await setPhoto(92, 15);
+  assert.match(lastText(92), /18 yoshdan/);
+  await press(92, 'fig:f');
+
+  const face = (c, id) => Object.values(c.state.players).find((p) => p.name === `U<${id}>`);
+  let g = await startGame(91, 92, '🔴 Toʻrtta qator');
+  assert.deepEqual([face(g.w, 91).photo, face(g.w, 91).figure], [null, 'm'], '18 ga toʻlmaganga rasm koʻrinmaydi');
+  assert.equal(face(g.w, 92).figure, 'f');
+  g.w.send({ t: 'resign' });
+  await saw(91, /bekor qilindi/);
+
+  await setPhoto(93, 30);
+  g = await startGame(91, 93, '🔴 Toʻrtta qator');
+  const url = face(g.b, 91).photo;
+  const get = (u) => fetch(`http://localhost:${port}/app/${u}`);
+  const res = await get(url);
+  assert.equal(res.headers.get('content-type'), 'image/jpeg');
+  assert.equal(await res.text(), 'JPEG:orta');
+  assert.equal((await get(url.slice(0, -1) + (url.endsWith('0') ? '1' : '0'))).status, 404);
+  assert.ok(!JSON.stringify(g.b.state).includes(TOKEN));
+  g.w.send({ t: 'resign' });
 });
 
 test('nardi: zarlar restartdan keyin saqlanadi, oʻyin oxirigacha boradi', async () => {

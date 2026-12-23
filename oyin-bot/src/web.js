@@ -6,6 +6,7 @@ const path = require('path');
 const { WebSocketServer } = require('ws');
 const games = require('./games');
 const local = require('./local');
+const avatar = require('./avatar');
 
 const DIR = path.join(__dirname, '..', 'public');
 const FILES = {
@@ -35,10 +36,37 @@ function verifyInitData(initData, token, now = Date.now()) {
   }
 }
 
-function createServer({ token, webhook }) {
+// loadPhoto(file_id) -> Buffer. Telegram havolasida bot tokeni bor, shuning
+// uchun rasm brauzerga faqat shu server orqali beriladi.
+function photoServer(loadPhoto) {
+  const cache = new Map();
+  return async (res, gameId, color, sig) => {
+    const g = games.get(gameId);
+    const id = g && sig === avatar.sign(gameId, color) && avatar.photoOf(g, color);
+    try {
+      if (!id) throw new Error("rasm yo'q");
+      if (!cache.has(id)) {
+        if (cache.size >= 50) cache.delete(cache.keys().next().value);
+        cache.set(id, loadPhoto(id));
+      }
+      const body = await cache.get(id);
+      res.writeHead(200, { 'Content-Type': 'image/jpeg', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, max-age=3600' });
+      res.end(body);
+    } catch {
+      if (id) cache.delete(id);
+      res.writeHead(404);
+      res.end();
+    }
+  };
+}
+
+function createServer({ token, webhook, loadPhoto }) {
+  const servePhoto = photoServer(loadPhoto);
   const server = http.createServer((req, res) => {
     const url = req.url.split('?')[0];
     if (req.method === 'POST') return webhook(req, res);
+    const photo = url.match(/^\/app\/photo\/(\w+)\/([wb])\/(\w+)$/);
+    if (photo) return servePhoto(res, photo[1], photo[2], photo[3]);
     const file = FILES[url];
     if (file) {
       res.writeHead(200, { 'Content-Type': file[1], 'Cache-Control': 'no-cache' });
