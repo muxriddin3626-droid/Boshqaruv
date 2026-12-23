@@ -12,13 +12,14 @@ delete process.env.TOUR_MINUTES;
 const db = require('../src/db');
 const games = require('../src/games');
 const tour = require('../src/tour');
+const robot = require('../src/robot');
 
 const at = (time, day = '2030-01-10') => Date.parse(`${day}T${time}:00+05:00`);
 const log = [];
 const say = {
   remind: async (t, ids, fans) => log.push(['remind', ids, fans]),
   start: async (t, ids) => log.push(['start', ids]),
-  final: async (t, rows) => log.push(['final', rows]),
+  final: async (t, rows, champion) => log.push(['final', rows, champion]),
 };
 const ended = (g) => new Promise((r) => games.events.on('end', (x) => x === g && r()));
 
@@ -40,6 +41,7 @@ test('turnir: kun va oʻyin turi', () => {
 
 test('turnir: eslatma, juftlash, ochko, kelmagan odam va chempion', async () => {
   await db.ready;
+  await robot.init();
   for (const id of [1, 2, 3, 4]) await db.touchUser({ id, first_name: `U${id}` });
   await db.setUser(4, { tour_notify: 1 });
   for (const id of [1, 2]) await tour.join(id, at('12:00'));
@@ -68,7 +70,15 @@ test('turnir: eslatma, juftlash, ochko, kelmagan odam va chempion', async () => 
 
   // kelmagan tomon belgilanadi va ochko berilmaydi
   await tour.tick(say, at('21:10'));
-  const g3 = [1, 2, 3].map(games.activeOf).find(Boolean);
+  const g3 = [1, 2, 3].map(games.activeOf).find((g) => g && !g.robot);
+  // uchinchi odam: boshqalar o'ynayotganda 90 soniya kutadi, keyin robot oladi
+  const third = [1, 2, 3].find((id) => !games.activeOf(id));
+  await tour.tick(say, at('21:11'));
+  assert.equal(games.activeOf(third), null);
+  await tour.tick(say, at('21:12'));
+  const spare = games.activeOf(third);
+  assert.ok(spare.robot);
+  await games.resign(spare, games.colorOf(spare, third));
   games.join(g3, 'w');
   g3.createdAt -= 91000;
   const done = ended(g3);
@@ -102,4 +112,33 @@ test('turnir: server uxlab qolgan boʻlsa, eski turnir yopiladi', async () => {
   await tour.tick(say, at('09:00', '2030-01-12'));
   assert.equal(log.length, 1);
   assert.equal(log[0][1][0].points, 0);
+});
+
+test('turnir: yolgʻiz qatnashchi robot bilan oʻynaydi, chempion boʻlmaydi', async () => {
+  const day = '2030-01-14';
+  await tour.join(1, at('12:00', day));
+  log.length = 0;
+  await tour.tick(say, at('21:00', day));
+  assert.equal(games.activeOf(1), null);
+  await tour.tick(say, at('21:01', day));
+  const g = games.activeOf(1);
+  assert.ok(g.robot);
+  assert.equal(g.tour, day);
+  const me = games.colorOf(g, 1);
+  games.join(g, me);
+  const done = ended(g);
+  for (let n = 0; n < 200 && g.moves.length < 2; n++) {
+    if (g.engine.turn === me && g.moves.length < 2) games.move(g, me, g.engine.moves()[0].id);
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  await games.finish(g, me, 'taslim');
+  await done;
+  assert.equal(g.delta, undefined);
+  const [row] = await tour.table(day);
+  assert.deepEqual([row.points, row.wins, row.humans, row.games], [1, 0, 0, 1]);
+  const before = await tour.crowns(1);
+  await tour.tick(say, at('21:50', day));
+  assert.equal(log.at(-1)[0], 'final');
+  assert.equal(log.at(-1)[2], null);
+  assert.equal(await tour.crowns(1), before);
 });

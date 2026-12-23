@@ -11,7 +11,9 @@ bir-biri bilan tanishadi.
   oson, o'rta, kuchli). Robotlarning ismi bor (Malika, Jasur...), yonida doim 🤖
   belgisi turadi, tanishuvda qatnashmaydi va reytingga ta'sir qilmaydi. Shashka - rus shashkasi qoidasi bo'yicha.
 - **👑 Kechki turnir** - har kuni 21:00 da (Toshkent), 45 daqiqa, 3 daqiqalik o'yinlar.
-  Bir kun shaxmat, bir kun shashka. G'alaba 2, durang 1 ochko. Robotlar qatnashmaydi.
+  Bir kun shaxmat, bir kun shashka. G'alaba 2, durang 1 ochko.
+  30-90 soniyada raqib chiqmasa, 🤖 bilan o'ynaydi (g'alaba 1 ochko, reytingsiz).
+  Faqat robot bilan o'ynalgan kunda chempion e'lon qilinmaydi.
 - **👫 Do'st bilan** - 24 soat amal qiladigan bir martalik taklif havolasi.
 - **📱 Bitta telefonda** - yonma-yon turgan ikki kishi navbatma-navbat o'ynaydi: doska
   yurayotgan tomonga aylanadi, yurishni qaytarish mumkin, vaqt va reyting yo'q.

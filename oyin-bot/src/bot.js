@@ -137,14 +137,14 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
         await send(id, 'Raqib kelmadi, oʻyin hisoblanmadi. Yangi raqib qidiryapman...', tourButtons);
       } else {
         const rival = g.users[c === 'w' ? 'b' : 'w'];
-        const head = !g.winner ? '🤝 Durang, +1 ochko' : g.winner === c ? '🏆 Gʻalaba, +2 ochko!' : '😔 Magʻlubiyat';
+        const head = !g.winner ? `🤝 Durang${g.robot ? '' : ', +1 ochko'}` : g.winner === c ? `🏆 Gʻalaba, +${g.robot ? 1 : 2} ochko!` : '😔 Magʻlubiyat';
         const d = g.delta?.[c] ?? 0;
         await send(
           id,
-          `${head} (${REASONS[g.reason]})\nRaqib: <b>${esc(rival.name)}</b>\nReyting: ${d >= 0 ? '+' : ''}${d}`,
+          `${head} (${REASONS[g.reason]})\nRaqib: <b>${esc(rival.name)}</b>${g.robot ? '' : `\nReyting: ${d >= 0 ? '+' : ''}${d}`}`,
           Markup.inlineKeyboard([
             [btn('📊 Jadval', 'ttable'), btn('⏸ Toʻxtash', 'tleave')],
-            [btn('🚫 Shikoyat va bloklash', `gr:${g.id}`)],
+            ...(g.robot ? [] : [[btn('🚫 Shikoyat va bloklash', `gr:${g.id}`)]]),
           ])
         );
       }
@@ -170,12 +170,14 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
         `👑 Turnir boshlandi! ${GAME[t.kind]}, ${tour.MINUTES} daqiqa.\n\nHozir raqib beraman. Oʻyin tugashi bilan keyingisi keladi.`,
         tourButtons,
       ]),
-    final: (t, rows) => {
-      const champion = rows[0].points > 0 && rows[0];
+    final: (t, rows, champion) => {
+      const none = rows.some((r) => r.games)
+        ? '🏁 Turnir tugadi! Bugun odamlar bir-biri bilan oʻynamagani uchun chempion aniqlanmadi.'
+        : '😕 Bugungi turnirda oʻyinlar boʻlmadi.';
       return sendAll(rows.map((r) => r.id), (id) => [
         champion
           ? `🏁 Turnir tugadi!\n\n👑 Kun chempioni: <b>${esc(champion.name)}</b>\n\n${tourTable(rows, id)}\n\nErtaga ${tour.START} da yana kutamiz!`
-          : `😕 Bugungi turnirda oʻyinlar boʻlmadi. Ertaga ${tour.START} da kutamiz, doʻstlaringizni ham chaqiring!`,
+          : `${none} Ertaga ${tour.START} da kutamiz, doʻstlaringizni ham chaqiring!`,
         menu,
       ]);
     },
@@ -188,6 +190,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await ctx.reply(
       `👑 <b>Kechki turnir</b>\n\n${when}\nOʻyin: ${GAME[t.kind]}\nYozilganlar: ${t.count}\n\n` +
         `${tour.MINUTES} daqiqa davomida qancha koʻp yutsangiz, shuncha yaxshi: gʻalaba 2 ochko, durang 1. ` +
+        `Raqib chiqmasa, kompyuter 🤖 bilan oʻynaysiz (gʻalaba 1 ochko). ` +
         `Har oʻyinda 3 daqiqadan vaqt. Birinchi oʻrin - Kun chempioni 👑`,
       html(Markup.inlineKeyboard([
         [t.joined ? btn('✖️ Qatnashmayman', 'tleave') : btn('✅ Qatnashaman', 'tjoin')],
@@ -336,7 +339,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const t = await tour.join(ctx.from.id);
     await ctx.reply(
       t.live
-        ? '✅ Siz turnirdasiz! Boʻsh raqib chiqishi bilan oʻyin boshlanadi.'
+        ? '✅ Siz turnirdasiz! Boʻsh raqib chiqishi bilan oʻyin boshlanadi, chiqmasa kompyuter 🤖 bilan oʻynaysiz.'
         : `✅ Yozildingiz! ${t.today ? 'Bugun' : 'Ertaga'} ${tour.START} da kutamiz. 15 daqiqa oldin eslataman.`,
       t.live ? tourButtons : undefined
     );
