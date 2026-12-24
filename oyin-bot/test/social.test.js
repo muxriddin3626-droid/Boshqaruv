@@ -115,3 +115,28 @@ test('tugagan oʻyin: gʻolib, jonli raqib va doʻst sanaladi', async () => {
   assert.equal(await of(8), 'friend,human,k:chess,play');
   assert.equal(await of(9), 'k:ludo,party,play,win');
 });
+
+test('video efir: Cloudflare kalitlari tekshiriladi, kalit javobda chiqmaydi', async (t) => {
+  const { check } = require('../src/stream');
+  const real = global.fetch;
+  t.after(() => {
+    global.fetch = real;
+    delete process.env.CF_TURN_ID;
+    delete process.env.CF_TURN_TOKEN;
+  });
+  assert.match(await check(), /ulanmagan/);
+  process.env.CF_TURN_ID = ' abc\n';
+  assert.match(await check(), /CF_TURN_TOKEN yozilmagan/);
+  process.env.CF_TURN_TOKEN = 'sirli ';
+  let asked;
+  global.fetch = async (url, o) => ((asked = [url, o.headers.Authorization]), { ok: true, json: async () => ({ iceServers: [{ urls: ['stun:a:3478'] }, { urls: ['turn:a:3478', 'turn:a:53'], username: 'u', credential: 'c' }] }) });
+  assert.match(await check(), /🟢/);
+  assert.match(asked[0], /keys\/abc\/credentials/);
+  assert.equal(asked[1], 'Bearer sirli');
+  global.fetch = async () => ({ ok: false, status: 401 });
+  const bad = await check();
+  assert.match(bad, /notoʻgʻri/);
+  assert.ok(!bad.includes('sirli'));
+  global.fetch = async () => { throw new Error('timeout'); };
+  assert.match(await check(), /javob bermadi/);
+});

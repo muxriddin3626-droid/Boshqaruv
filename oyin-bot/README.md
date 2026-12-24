@@ -72,7 +72,7 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
   O'qish, tayyor iboralar, ❤️ va o'yindagi savolga bitta javob bepul. Narx: `SUB_PRICE`.
 
 Admin buyruqlari: `/ban ID`, `/unban ID`, `/karta 0000000000000000 Ism` (to'lov kartasi),
-`/cheklar` (kutayotgan cheklar), `/tasdiqlar` (kutayotgan selfilar), `/obuna ID KUN` (qo'lda berish, 0 - bekor qilish).
+`/cheklar` (kutayotgan cheklar), `/tasdiqlar` (kutayotgan selfilar), `/efir` (Cloudflare TURN ulanganini tekshirish), `/obuna ID KUN` (qo'lda berish, 0 - bekor qilish).
 
 ## Joylashtirish (Render + Turso, bepul)
 

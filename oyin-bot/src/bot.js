@@ -1333,6 +1333,9 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     love.events.emit('check', c.user_id);
     return ctx.reply(`Tasdiqlash №${c.id}: ${ok ? 'belgi berildi' : 'rad etildi'}.`);
   });
+  bot.hears('/efir', async (ctx) => {
+    if (isAdmin(ctx.from.id)) await ctx.reply(await stream.check());
+  });
   bot.hears('/tasdiqlar', async (ctx) => {
     if (!isAdmin(ctx.from.id)) return;
     const list = await match.pendingChecks();

@@ -25,19 +25,38 @@ const send = (ws, a, data = {}) => ws.readyState === 1 && ws.send(JSON.stringify
 // ---------- Ulanish serverlari ----------
 
 // Cloudflare TURN ulangan bo'lsa, hamma video u orqali o'tadi: istalgan tarmoqda ishlaydi va IP ko'rinmaydi.
-const TURN = process.env.CF_TURN_ID && process.env.CF_TURN_TOKEN;
+const key = (name) => (process.env[name] || '').trim(); // nusxalaganda bo'sh joy qo'shilib qolishi mumkin
+const relayed = () => Boolean(key('CF_TURN_ID') && key('CF_TURN_TOKEN'));
 let turn = { until: 0 };
 async function ice() {
-  if (!TURN) return { iceServers: [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }] };
+  if (!relayed()) return { iceServers: [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }] };
   if (turn.until < Date.now()) {
-    const res = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${process.env.CF_TURN_ID}/credentials/generate-ice-servers`, {
-      method: 'POST', headers: { Authorization: `Bearer ${process.env.CF_TURN_TOKEN}`, 'Content-Type': 'application/json' },
+    const res = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${encodeURIComponent(key('CF_TURN_ID'))}/credentials/generate-ice-servers`, {
+      method: 'POST', headers: { Authorization: `Bearer ${key('CF_TURN_TOKEN')}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ ttl: 86400 }), signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) throw new Error(`TURN: ${res.status}`);
     turn = { until: Date.now() + 12 * 60 * 60 * 1000, servers: (await res.json()).iceServers.map((s) => ({ ...s, urls: [s.urls].flat().filter((u) => !/:53(\?|$)/.test(u)) })) }; // brauzer 53-portni yopadi
   }
   return { iceServers: turn.servers, iceTransportPolicy: 'relay' };
+}
+
+// Admin uchun: kalitlar to'g'ri ulanganmi. Kalitning o'zi hech qachon ko'rsatilmaydi.
+async function check() {
+  const [id, token] = [key('CF_TURN_ID'), key('CF_TURN_TOKEN')];
+  if (!id && !token) return '⚪️ Cloudflare hali ulanmagan. Efir ishlaydi, lekin ayrim mobil internetda ulanmasligi mumkin.';
+  if (!id || !token) return `🟡 ${id ? 'CF_TURN_TOKEN' : 'CF_TURN_ID'} yozilmagan. Render → Environment boʻlimida qoʻshing.`;
+  turn = { until: 0 };
+  try {
+    const { iceServers } = await ice();
+    if (iceServers.some((s) => s.credential && s.urls.some((u) => u.startsWith('turn')))) return '🟢 Cloudflare ulandi! Efir istalgan internetda ishlaydi, IP manzillar koʻrinmaydi.';
+    turn = { until: 0 };
+    return '🔴 Cloudflare javob berdi, lekin server bermadi. TURN kalitini qaytadan yarating.';
+  } catch (e) {
+    return /TURN: 4/.test(e.message)
+      ? '🔴 Kalit notoʻgʻri. Ikkalasini Cloudflare’dan qayta nusxalab, Render’ga yozing (joyi almashib qolmasin).'
+      : '🔴 Cloudflare javob bermadi, birozdan keyin yana /efir yozing.';
+  }
 }
 
 // ---------- Efir va tomoshabinlar ----------
@@ -245,4 +264,4 @@ const methods = (fail, social) => ({
   },
 });
 
-module.exports = { init, handle, closed, stop, methods };
+module.exports = { check, init, handle, closed, stop, methods };
