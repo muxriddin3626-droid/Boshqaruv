@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Shaxmat ikkovga</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Havolani do‘stingizga yuboring va onlayn shaxmat o‘ynang.">
+<meta property="og:title" content="Kel, shaxmat o‘ynaymiz!">
+<meta property="og:description" content="Havolani oching, ismingizni yozing va o‘ynang. Ro‘yxatdan o‘tish shart emas.">
+<meta name="theme-color" content="#12316e">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="pieces.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="home">
+  <form id="form">
+    <h1 id="title">Do‘stingiz bilan shaxmat o‘ynang</h1>
+    <p id="lead">O‘yin oching, havolani yuboring. U kirishi bilan boshlaysiz, yozishib ham turasiz.</p>
+    <div id="nameBox">
+      <label for="name">Ismingiz</label>
+      <input id="name" maxlength="20" autocomplete="given-name">
+      <p id="nameErr" role="alert" hidden>Avval ismingizni yozing.</p>
+    </div>
+    <fieldset id="colors">
+      <legend>Qaysi donalarda o‘ynaysiz?</legend>
+      <label><input type="radio" name="color" value="w"><span><i class="pc wk"></i>Oq</span></label>
+      <label><input type="radio" name="color" value="r" checked><span><i class="pc wn"></i>Tasodifiy</span></label>
+      <label><input type="radio" name="color" value="b"><span><i class="pc bk"></i>Qora</span></label>
+    </fieldset>
+    <button type="button" class="main" id="create">O‘yin ochish</button>
+    <button type="button" class="main" id="join" hidden>O‘yinga kirish</button>
+    <div id="full" hidden>
+      <button type="button" class="main" id="asH"></button>
+      <button type="button" class="main" id="asG"></button>
+      <button type="button" id="watch">Faqat tomosha qilaman</button>
+    </div>
+    <a id="resume" hidden>Oxirgi o‘yinga qaytish</a>
+  </form>
+  <div id="art" aria-hidden="true"><i class="pc wq"></i><i class="pc bn"></i><i class="pc wp"></i></div>
+</main>
+
+<main id="game" hidden>
+  <section id="table">
+    <div class="who" id="top"></div>
+    <div id="wrap">
+      <div id="board" role="group" aria-label="Shaxmat taxtasi"></div>
+      <div id="promo" role="group" aria-label="Piyoda nimaga aylansin?" hidden></div>
+    </div>
+    <div class="who" id="bot"></div>
+  </section>
+  <aside>
+    <header><h2 id="status" role="status"></h2><span id="score"></span></header>
+    <div id="invite" hidden>
+      <p>Bu havolani do‘stingizga yuboring:</p>
+      <div class="row"><input id="link" readonly aria-label="O‘yin havolasi"><button type="button" id="copy">Nusxalash</button></div>
+      <div class="row"><button type="button" class="main" id="tg">Telegramda yuborish</button><button type="button" id="share">Boshqa ilova</button></div>
+    </div>
+    <div id="acts">
+      <button type="button" class="main" id="again" hidden></button>
+      <button type="button" id="draw">Durang</button>
+      <button type="button" id="resign">Taslim</button>
+      <button type="button" id="flip">Taxtani aylantirish</button>
+    </div>
+    <div id="moves" aria-label="Yurishlar"></div>
+    <div id="chat" role="log" aria-label="Yozishma"></div>
+    <form id="say">
+      <input id="text" maxlength="300" placeholder="Xabar yozing" aria-label="Xabar" autocomplete="off" enterkeyhint="send">
+      <button class="main">Yuborish</button>
+    </form>
+  </aside>
+</main>
+
+<dialog id="ask"><form method="dialog"><p id="askText"></p><div class="row"><button value="no">Bekor qilish</button><button class="main" value="yes" id="askYes"></button></div></form></dialog>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

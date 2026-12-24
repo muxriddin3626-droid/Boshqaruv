@@ -1,0 +1,4 @@
+# public/ tayyor holda saqlanadi, Netlify'da build kerak emas.
+[build]
+  publish = "public"
+  command = ""
