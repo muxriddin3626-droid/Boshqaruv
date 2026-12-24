@@ -49,6 +49,11 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
   qaytarish, ovozli xabar (60 soniyagacha), "yozmoqda", o'qildi belgisi, reaksiyalar. Qoidalar `src/match.js`.
 - **✓ Haqiqiy odam** - odam tasodifiy holatda selfi yuboradi, admin anketa rasmi bilan solishtirib tasdiqlaydi.
   Yangi rasm qo'yilsa belgi olinadi. Selfini faqat admin ko'radi, bazada havolasi qolmaydi.
+- **🔴 Video efir** - `src/stream.js`, `public/cast.js`. Efir qilish, efirlarni birma-bir ko'rish (suriladi), ❤️, tayyor
+  iboralar (bepul) va yozish (xabar hisobidan). Yangi efir boshlansa, kutayotganlar o'zi ulanadi. Bitta efirni 6 kishigacha ko'radi.
+  Shikoyatda ekrandagi kadr adminga boradi, 3 ta shikoyatda efir o'chadi va 24 soat yopiladi.
+  Video server orqali o'tmaydi (Render bepul tarifida oyiga 5 GB). Hamma tarmoqda ishlashi va IP ko'rinmasligi uchun
+  Cloudflare Realtime TURN kerak: `CF_TURN_ID`, `CF_TURN_TOKEN` (oyiga 1000 GB bepul).
 - **📡 Efirda tanishish** - hozir onlayn turgan ikki mos odam bot ichida jonli
   suhbatlashadi (matn, ovozli xabar, stiker). Ikkalasi ❤️ bossa, ilovada suhbat ochiladi.
   Telegram profili va username hech kimga ko'rsatilmaydi (faqat admin ko'radi).

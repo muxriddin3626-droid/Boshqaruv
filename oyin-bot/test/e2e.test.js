@@ -294,8 +294,8 @@ test('doskadagi rasm: figura, 18+ rasm va himoyalangan havola', async () => {
 test('obuna: karta, chek, admin ruxsati, rad etish va bekor qilish', async () => {
   await form(65, 30, 'm', 'f', false);
   await form(66, 28, 'f', 'm', false);
-  await msg(65, '📡 Efirda tanishish');
-  await msg(66, '📡 Efirda tanishish');
+  await press(65, 'live');
+  await press(66, 'live');
   const count = () => sent.filter((m) => m.chat_id === 66).length;
   assert.match(lastText(65), /1 ta xabar bepul/);
   await msg(65, 'bepul salom');
@@ -831,11 +831,11 @@ test('efir: ulanish, suhbat, restart, like, keyingisi va shikoyat', async () => 
   await form(61, 30, 'm', 'f');
   await form(62, 28, 'f', 'm');
   await form(63, 27, 'm', 'any');
-  await msg(61, '📡 Efirda tanishish');
+  await press(61, 'live');
   assert.match(lastText(61), /Siz efirdasiz/);
-  await msg(63, '📡 Efirda tanishish'); // 61 faqat qizlarni qidiryapti
+  await press(63, 'live'); // 61 faqat qizlarni qidiryapti
   assert.match(lastText(63), /Siz efirdasiz/);
-  await msg(62, '📡 Efirda tanishish');
+  await press(62, 'live');
   assert.match(lastText(61), /Suhbatdosh topildi/);
   assert.match(lastText(62), /&lt;61&gt;/);
 
@@ -865,8 +865,8 @@ test('efir: ulanish, suhbat, restart, like, keyingisi va shikoyat', async () => 
   await msg(62, '🚫 Shikoyat');
   assert.match(lastText(ADMIN), /63: yomon gap/);
   assert.match(lastText(63), /gaplashasizmi/);
-  await msg(62, '📡 Efirda tanishish');
-  await msg(63, '📡 Efirda tanishish');
+  await press(62, 'live');
+  await press(63, 'live');
   assert.match(lastText(63), /Siz efirdasiz/, 'bloklanganlar ulanmaydi');
   await press(62, 'hide');
   await press(63, 'livestop');
@@ -877,8 +877,8 @@ test('efir: ulanish, suhbat, restart, like, keyingisi va shikoyat', async () => 
 test('oʻyinli uchrashuv: taklif, rad etish, oʻyin, savol va durang', async () => {
   await form(71, 30, 'm', 'f');
   await form(72, 28, 'f', 'm');
-  await msg(71, '📡 Efirda tanishish');
-  await msg(72, '📡 Efirda tanishish');
+  await press(71, 'live');
+  await press(72, 'live');
   await press(72, 'duelyes:chess');
   assert.match(lastText(72), /eskirgan/, 'taklifsiz boshlab boʻlmaydi');
 
@@ -1221,4 +1221,108 @@ test('tanishuv 2: rasm, moslik, juftlik, super like, qaytarish, ovoz, reaksiya v
   const gone = await call(802, 'me');
   assert.deepEqual([gone.photo, gone.quiz, gone.verified], [null, null, false]);
   assert.ok(other);
+});
+
+test('video efir: boshlash, koʻrish, oʻtkazish, oʻzi ulanish, signal, yozish va shikoyat', async () => {
+  const call = async (id, name, body = {}, headers = {}) => {
+    const res = await fetch(`http://localhost:${port}/api/${name}`, { method: 'POST', headers: { 'X-Init-Data': initData(id), ...headers }, body: Buffer.isBuffer(body) ? body : JSON.stringify(body) });
+    return { status: res.status, ...(await res.json()) };
+  };
+  const join = async (id) => {
+    const ws = new WebSocket(`ws://localhost:${port}/ws`);
+    const c = { got: [], ws, send: (a, data) => ws.send(JSON.stringify({ t: 'cast', a, ...data })) };
+    c.last = (a) => c.got.filter((m) => m.a === a).at(-1);
+    c.count = (a) => c.got.filter((m) => m.a === a).length;
+    c.wait = (a, n = 1) => until(() => c.count(a) >= n && c.last(a), `${id}: ${a} ${n}`);
+    ws.on('message', (raw) => {
+      const m = JSON.parse(raw);
+      if (m.t === 'cast') c.got.push(m);
+    });
+    await new Promise((r) => ws.on('open', r));
+    ws.send(JSON.stringify({ t: 'app', initData: initData(id) }));
+    return c;
+  };
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  for (const id of [901, 902, 903, 904, 905, 906]) {
+    await msg(id, '/start');
+    if (id < 906) await call(id, 'save', { age: 25, gender: id % 2 ? 'f' : 'm', want: 'any', city: 'Nukus', about: '' });
+  }
+  await msg(901, '📡 Efirda tanishish');
+  await saw(901, /Video efir/);
+  const [a, b, v, w, teen] = await Promise.all([901, 902, 903, 904, 906].map(join));
+  teen.send('start');
+  assert.match((await teen.wait('error')).text, /18\+/);
+  v.send('next');
+  await v.wait('none');
+  a.send('start');
+  assert.ok((await a.wait('live')).config.iceServers.length);
+  const first = await v.wait('watch'); // kutib turgan odam o'zi ulanadi
+  assert.equal(first.person.name, 'U<901>');
+  assert.ok(!JSON.stringify(first).includes('901,') && !JSON.stringify(first).includes('user901'));
+  const { peer } = await a.wait('viewer');
+
+  // signal faqat shu ikki kishi orasida
+  a.send('sig', { peer, data: { sdp: 'x' } });
+  assert.deepEqual((await v.wait('sig')).data, { sdp: 'x' });
+  v.send('sig', { data: { candidate: 1 } });
+  assert.equal((await a.wait('sig')).peer, peer);
+  w.send('sig', { peer, data: { sdp: 'begona' } });
+  await pause(100);
+  assert.equal(v.count('sig'), 1);
+
+  v.send('heart');
+  await a.wait('heart');
+  v.send('say', { text: 'Salom! 👋' });
+  assert.equal((await a.wait('say')).peer, peer);
+  assert.equal((await v.wait('say')).peer, undefined);
+  await pause(750);
+  v.send('say', { text: 'bepul' });
+  await a.wait('say', 2);
+  await pause(750);
+  v.send('say', { text: 'pullik' });
+  await v.wait('pay');
+
+  // yagona efirni o'tkazdi: qaytarilmaydi, yangisi boshlansa ulanadi
+  v.send('next');
+  assert.equal((await v.wait('none', 2)).only, true);
+  await a.wait('gone');
+  w.send('next');
+  await w.wait('watch');
+  w.send('leave');
+  await a.wait('gone', 2);
+  await pause(150);
+  assert.equal(v.count('watch'), 1);
+  assert.equal((await call(903, 'streams')).n, 1);
+  b.send('start');
+  assert.equal((await v.wait('watch', 2)).person.name, 'U<902>');
+  await pause(320);
+  v.send('next');
+  assert.equal((await v.wait('watch', 3)).person.name, 'U<901>', 'navbat bilan aylanadi');
+  // efirchi bloklasa, qayta kirolmaydi
+  a.send('kick', { peer: a.last('viewer').peer });
+  await v.wait('end');
+  v.send('next');
+  assert.equal((await v.wait('watch', 4)).person.name, 'U<902>');
+  // efirchi uzilib qolsa, tomoshabin xabar oladi
+  b.ws.close();
+  await v.wait('end', 2);
+
+  // 3 ta shikoyat: efir o'chadi va 24 soat yopiladi
+  const p901 = first.person.id;
+  const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(200)]);
+  assert.equal((await call(905, 'snap', jpeg, { 'X-Peer': p901 })).status, 400, 'koʻrmagan odam shikoyat qila olmaydi');
+  const x = await join(905);
+  x.send('next');
+  await x.wait('watch');
+  for (const id of [903, 904]) assert.equal((await call(id, 'snap', jpeg, { 'X-Peer': p901 })).status, 200);
+  assert.equal((await call(903, 'snap', jpeg, { 'X-Peer': p901 })).status, 200);
+  assert.equal(a.count('over'), 0, 'bir odamning ikki shikoyati bitta sanaladi');
+  assert.equal((await call(905, 'snap', Buffer.alloc(0), { 'X-Peer': p901 })).status, 200);
+  assert.match((await a.wait('over')).text, /shikoyat/);
+  await x.wait('end');
+  await saw(ADMIN, /24 soat efir qila olmaydi/);
+  a.send('start');
+  assert.match((await a.wait('error')).text, /Shikoyatlar/);
+  for (const c of [a, v, w, x, teen]) c.ws.close();
+  for (const id of [901, 902, 903, 904, 905]) await press(id, 'wipeyes');
 });

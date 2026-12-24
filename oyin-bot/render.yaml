@@ -15,3 +15,7 @@ services:
         sync: false
       - key: TURSO_AUTH_TOKEN
         sync: false
+      - key: CF_TURN_ID
+        sync: false
+      - key: CF_TURN_TOKEN
+        sync: false

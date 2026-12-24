@@ -11,6 +11,7 @@ const party = require('./party');
 const friends = require('./friends');
 const daily = require('./daily');
 const match = require('./match');
+const stream = require('./stream');
 const group = require('./group');
 const { KINDS } = require('./rules');
 const GIFTS = require('./gifts');
@@ -504,7 +505,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
         "👫 Do'st bilan - do'stingizga yuboriladigan taklif havolasi.",
         '📱 Bitta telefonda - yoningizdagi odam bilan bitta telefonda navbatma-navbat.',
         '💬 Tanishish - 18+ anketalar. Ikkalangiz ham ❤️ bossangiz, suhbat ochiladi. Telegram profilingiz hech kimga koʻrinmaydi.',
-        '📡 Efirda tanishish - 18+, hozir onlayn odam bilan bot ichida jonli suhbat.',
+        '📡 Efirda tanishish - 18+. Jonli video efir qilish va koʻrish yoki onlayn odam bilan yozishish.',
         '👤 Profil - statistika va anketa.',
         '',
         "Shashka - rus shashkasi qoidasi: urish majburiy, damka uzoqqa yuradi.",
@@ -1078,6 +1079,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
 
   // Efirdan chiqaradi va suhbatdoshga xabar beradi. Efirda bo'lmagan bo'lsa null.
   async function quitLive(id) {
+    stream.stop(id);
     const left = await live.leave(id);
     if (left?.partner) {
       await send(left.partner, 'Suhbat tugadi.', menu);
@@ -1114,7 +1116,14 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     }
   }
 
-  onMenu(MENU.LIVE, goLive);
+  onMenu(MENU.LIVE, async (ctx) => {
+    if (!(await canDate(ctx))) return;
+    if (live.partnerOf(ctx.from.id)) return goLive(ctx);
+    await ctx.reply(
+      '📡 <b>Efir</b>\n\n🔴 <b>Video efir</b> - oʻzingiz efir qilasiz yoki efirdagilarni birma-bir koʻrasiz, yoqmasa keyingisiga oʻtasiz.\n💬 <b>Yozishib tanishish</b> - bot sizni onlayn odam bilan ulaydi.',
+      html(Markup.inlineKeyboard([[loveButton('🔴 Video efir', '?tab=live')], [btn('💬 Yozishib tanishish', 'live')]]))
+    );
+  });
   bot.action('live', goLive);
 
   bot.action('livestop', async (ctx) => {
@@ -1275,6 +1284,16 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     submitSelfie: async (me, buffer) => {
       const check = await match.submitCheck(me.id, await social.savePhoto(me.id, buffer));
       if (check) await showCheck(check, adminIds);
+    },
+    notifyLive: (me, id, sealed) =>
+      send(id, `🔴 <b>${esc(me.name)}</b> hozir jonli efirda!`, Markup.inlineKeyboard([loveButton('👀 Efirga kirish', `?tab=live&watch=${sealed}`)])),
+    reportStream: async (me, id, shot, stopped) => {
+      const caption = `🔴 Jonli efirdan kadr (<code>${id}</code>)${stopped ? '\n⏹ 3 ta shikoyat: efir oʻchirildi, 24 soat efir qila olmaydi.' : ''}`;
+      for (const admin of adminIds) {
+        if (shot) await bot.telegram.sendPhoto(admin, { source: shot }, html({ caption })).catch((e) => console.error('Kadr ketmadi:', e.message));
+        else await send(admin, caption);
+      }
+      await report(asCtx(me), id, 'Jonli video efir');
     },
     saveVoice: async (id, buffer) => {
       const m = await bot.telegram.sendDocument(id, { source: buffer, filename: 'ovoz.wav' }, { disable_notification: true, disable_content_type_detection: true });

@@ -10,6 +10,7 @@ const party = require('./party');
 const friends = require('./friends');
 const daily = require('./daily');
 const match = require('./match');
+const stream = require('./stream');
 const GIFTS = require('./gifts');
 const { KINDS } = require('./rules');
 const { hmac, seal, unseal } = require('./secret');
@@ -19,7 +20,7 @@ const INTERESTS = ['Sport', 'Musiqa', 'Kino', 'Kitob', 'Sayohat', 'Oshpazlik', '
 const NOTIFY_MS = 5 * 60 * 1000;
 const VOICE = { rate: 16000, max: 60 }; // 16 kHz mono WAV, soniya
 const REACTS = ['❤️', '😂', '👍', '😮', '😢', '🔥'];
-const FILES = { photo: 3 * 1024 * 1024, selfie: 3 * 1024 * 1024, voice: 2 * 1024 * 1024, receipt: 5 * 1024 * 1024 }; // fayl qabul qiladigan so'rovlar
+const FILES = { snap: 1024 * 1024, photo: 3 * 1024 * 1024, selfie: 3 * 1024 * 1024, voice: 2 * 1024 * 1024, receipt: 5 * 1024 * 1024 }; // fayl qabul qiladigan so'rovlar
 
 const events = new EventEmitter(); // 'gift' (kimdan, kimga), 'pay' (kim, tasdiqlandimi)
 
@@ -166,6 +167,7 @@ function createApi({ auth, social, push, online }) {
   const methods = {
     ...rewards.methods(fail),
     ...daily.methods(fail),
+    ...stream.methods(fail, social),
     ...friends.methods(fail, social),
     async me(me) {
       return {
@@ -520,4 +522,6 @@ function createApi({ auth, social, push, online }) {
   };
 }
 
-module.exports = { createApi, facePhoto, voiceFile, matched, events };
+const matchIds = async (id) => (await matches(id)).slice(0, 30).map((u) => u.id);
+
+module.exports = { createApi, person, matchIds, facePhoto, voiceFile, matched, events };

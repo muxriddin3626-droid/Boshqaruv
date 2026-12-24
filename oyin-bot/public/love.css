@@ -155,3 +155,17 @@ label { display: block; margin: 14px 0 6px; font-weight: 600; }
 .reacts { display: flex; gap: 2px; margin-top: 6px; } .reacts button { width: 40px; height: 44px; padding: 0; font-size: 22px; border-radius: 12px; } .reacts .on { background: rgba(255, 255, 255, .25); }
 .chat .top { gap: 7px; } .chat .top .icon { width: 42px; height: 42px; } .chat .top .name { display: flex; align-items: center; } .chat .top .name b { min-width: 0; } .chat .top .ok { flex: none; margin-left: 4px; width: 18px; height: 18px; font-size: 11px; }
 .chat .top .hint { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.cast { position: relative; flex: 1; min-height: 0; width: 100%; max-width: 560px; margin: 0 auto; overflow: hidden; background: #000; touch-action: none; }
+.cast video { width: 100%; height: 100%; object-fit: cover; display: block; } .cast .mirror { transform: scaleX(-1); } .cast.idle video { visibility: hidden; }
+.cast .shadow { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(0, 0, 0, .55), transparent 18%, transparent 60%, rgba(0, 0, 0, .7)); }
+.cast .bar-top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; } .cast .gap { flex: 1; }
+.cast .icon { background: rgba(10, 10, 28, .6); border-color: rgba(255, 255, 255, .2); } .cast .chip { background: rgba(10, 10, 28, .6); white-space: nowrap; } .cast .on-air { background: #e0203f; font-weight: 700; }
+.cast .who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; } .cast .who > div:last-child { min-width: 0; } .cast .who b, .cast .who small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cast .ava { width: 42px; height: 42px; }
+.cast .note { position: absolute; inset: 70px 24px 150px; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center; z-index: 1; pointer-events: none; } .cast .note:empty { display: none; } .cast .note > * { pointer-events: auto; } .cast .note .big { font-size: 56px; } .cast .note small { color: var(--hint); font-size: 14px; }
+.cast .low { position: absolute; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: grid; gap: 10px; } .cast.idle .low, .cast.idle .bar-top .chip, .cast.idle [aria-label="Shikoyat"] { display: none; }
+.lines { display: grid; gap: 4px; justify-items: start; max-width: 78%; } .lines p { padding: 5px 11px; border-radius: 14px; background: rgba(10, 10, 28, .6); overflow-wrap: anywhere; font-size: 15px; }
+.quick { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; } .quick .chip { flex: none; }
+.cast .tools { display: flex; gap: 8px; } .cast .tools form { flex: 1; min-width: 0; } .cast .tools .field { background: rgba(10, 10, 28, .6); border-color: rgba(255, 255, 255, .2); } .cast .tools .btn { padding: 10px 14px; white-space: nowrap; }
+.cast .ready { position: absolute; left: 12px; right: 12px; bottom: 80px; padding: 16px; border-radius: 20px; background: rgba(10, 10, 28, .85); z-index: 2; }
+.fly-heart { position: absolute; bottom: 130px; font-size: 30px; font-style: normal; pointer-events: none; animation: flyheart 1.9s ease-out forwards; } @keyframes flyheart { to { transform: translateY(-46vh) scale(1.5); opacity: 0; } }

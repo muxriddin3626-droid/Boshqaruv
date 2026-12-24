@@ -1,6 +1,7 @@
 import { figure } from './pieces.js';
 import { openPay, closePay } from './pay.js';
 import { record, player, clock } from './voice.js';
+import { makeCast } from './cast.js';
 
 const tg = window.Telegram?.WebApp;
 tg?.ready();
@@ -25,6 +26,7 @@ let pair = null; // bugungi juftlik
 let skipped = null; // oxirgi o'tkazilgan odam (qaytarish uchun)
 let lists = { matches: [], likers: [] };
 let chat = null; // { id, lastId, log }
+let asked = null; // havola bilan kelingan efir
 let seeking = null; // qidirilayotgan o'yin turi
 
 // ---------- Yordamchilar ----------
@@ -123,7 +125,8 @@ function openLayer(cls, node) {
   tg?.BackButton?.show();
 }
 tg?.BackButton?.onClick(() => {
-  const wasChat = chat;
+  const wasChat = chat || cast.open();
+  cast.shut();
   closeLayer();
   if (wasChat) show(tab);
 });
@@ -450,14 +453,39 @@ function drawChats() {
     el('input', { className: 'search', type: 'search', placeholder: "Ism yoki xabar bo'yicha qidirish...", ariaLabel: 'Qidirish', value: searchText, oninput: (e) => { searchText = e.target.value; fill(); } }), rows);
 }
 
-function drawLive() {
-  view.replaceChildren(head('Efir'), empty('📡', 'Hozir onlayn turgan odam bilan jonli suhbat.',
-    el('p', { className: 'hint' }, "Efir botning o'zida ketadi: suhbatdosh topilishi bilan ulaymiz."),
-    el('button', { className: 'btn main', type: 'button', onclick: act(async () => {
-      await api('live');
-      if (tg?.initData) tg.close();
-      else toast('Botga qayting.');
-    }) }, 'Efirga chiqish')));
+let socket = null;
+const cast = makeCast({
+  el, act, api, ask, toast, picture, title, openLayer,
+  closeLayer: () => {
+    closeLayer();
+    show(tab);
+  },
+  send: (data) => socket?.readyState === 1 && socket.send(JSON.stringify(data)),
+  onPay: () => {
+    toast('Bepul xabar tugadi. Tayyor iboralar va ❤️ bepul, yozish uchun obuna kerak.');
+  },
+  onLike: async (p) => {
+    const res = await api('swipe', { id: p.id, like: true });
+    if (res.limit) throw new Error('Bepul ❤️ tugadi, obuna kerak.');
+    if (!me.sub) me.free.likes = Math.max(0, me.free.likes - 1);
+    toast(res.match ? `🎉 ${p.name} bilan bir-biringizga yoqdingiz! Suhbat ochildi.` : '💘 Yuborildi!');
+  },
+});
+
+async function drawLive() {
+  if (!me.visible) return view.replaceChildren(head('Efir'), empty('🙈', 'Efir uchun anketangiz koʻrinadigan boʻlsin.', el('button', { className: 'btn main', type: 'button', onclick: () => show('profile') }, 'Profilni ochish')));
+  const { n } = await api('streams');
+  if (tab !== 'live') return undefined;
+  return view.replaceChildren(head('Efir'), empty('🔴', n ? `Hozir ${n} kishi jonli efirda` : 'Hozir efirda hech kim yoʻq, birinchi boʻling!',
+    el('div', { className: 'stack', style: 'width:min(320px,82vw)' },
+      el('button', { className: 'btn main', type: 'button', onclick: act(async () => cast.watch()) }, '👀 Efirlarni koʻrish'),
+      el('button', { className: 'btn', type: 'button', onclick: act(() => cast.host()) }, '🔴 Oʻzim efir qilaman'),
+      el('p', { className: 'hint' }, 'Yoqmasa, «Keyingisi» ni bosing yoki ekranni suring.'),
+      el('button', { className: 'btn plain', type: 'button', onclick: act(async () => {
+        await api('live');
+        if (tg?.initData) tg.close();
+        else toast('Botga qayting.');
+      }) }, '💬 Videosiz, botda yozishib tanishish'))));
 }
 
 const board = (id) => (location.href = `./?game=${id}&from=app`);
@@ -872,7 +900,7 @@ async function show(name) {
       view.replaceChildren(head(TABS[name] === 'Suhbat' ? 'Suhbatlar' : TABS[name]), spinner());
       await loadLists();
       if (tab === name) draw();
-    } else if (name === 'live') drawLive();
+    } else if (name === 'live') await drawLive();
     else if (name === 'play') {
       me.game = (await api('playing')).game;
       if (tab === name) drawPlay();
@@ -890,9 +918,17 @@ async function show(name) {
 // Yangi xabar va o'yin boshlangani haqida signal.
 function connect() {
   const ws = new WebSocket(`${location.origin.replace('http', 'ws')}/ws`);
-  ws.onopen = () => ws.send(JSON.stringify({ t: 'app', initData: tg?.initData || '' }));
+  socket = ws;
+  ws.onopen = () => {
+    ws.send(JSON.stringify({ t: 'app', initData: tg?.initData || '' }));
+    if (asked) {
+      cast.watch(asked);
+      asked = null;
+    } else cast.back();
+  };
   ws.onmessage = async (e) => {
     const msg = JSON.parse(e.data);
+    if (msg.t === 'cast') return cast.on(msg);
     try {
       if (msg.t === 'game') {
         if (seeking || chat) board(msg.id);
@@ -983,6 +1019,7 @@ async function boot() {
   loadLists().catch(() => {});
   await show(Object.hasOwn(TABS, query.get('tab') || '') ? query.get('tab') : query.get('chat') ? 'chats' : 'cards');
   if (query.get('chat')) await openChat(query.get('chat'));
+  if (query.get('watch') && me.visible) asked = query.get('watch');
   return true;
 }
 

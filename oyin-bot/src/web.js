@@ -10,6 +10,7 @@ const avatar = require('./avatar');
 const love = require('./love');
 const party = require('./party');
 const friends = require('./friends');
+const stream = require('./stream');
 
 const DIR = path.join(__dirname, '..', 'public');
 const FILES = {
@@ -35,6 +36,7 @@ const FILES = {
   '/app/table.js': ['table.js', 'text/javascript; charset=utf-8'],
   '/app/pay.js': ['pay.js', 'text/javascript; charset=utf-8'],
   '/app/love-app.js': ['love-app.js', 'text/javascript; charset=utf-8'],
+  '/app/cast.js': ['cast.js', 'text/javascript; charset=utf-8'],
   '/app/voice.js': ['voice.js', 'text/javascript; charset=utf-8'],
   '/app/love.css': ['love.css', 'text/css; charset=utf-8'],
   '/app/style.css': ['style.css', 'text/css; charset=utf-8'],
@@ -100,6 +102,8 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
     auth: (initData) => verifyUser(initData || '', token),
     social, push, online: (userId) => appSockets(userId).length > 0,
   });
+
+  stream.init({ person: love.person, fans: love.matchIds, notify: (me, id, sealed) => social.notifyLive(me, id, sealed) });
 
   const server = http.createServer((req, res) => {
     const url = req.url.split('?')[0];
@@ -215,6 +219,7 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
       if (id) friends.touch(id); // oyna ochiq ekan, do'stlariga "onlayn" ko'rinadi
     });
     ws.on('error', () => {});
+    ws.on('close', () => ws.userId && stream.closed(ws));
     ws.on('message', (raw) => {
       let msg;
       try {
@@ -226,7 +231,8 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
       if (ws.party) return partyMessage(ws, msg);
       if (!ws.game) {
         if (msg.t === 'party') return joinParty(ws, msg);
-        if (msg.t === 'app') ws.userId = verifyInitData(msg.initData, token);
+        if (msg.t === 'app') ws.userId ||= verifyInitData(msg.initData, token);
+        else if (msg.t === 'cast' && ws.userId) stream.handle(ws, msg);
         else if (msg.t === 'local') openLocal(ws, msg);
         else if (ws.local && msg.t === 'move') {
           local.move(ws.local, msg.id);
