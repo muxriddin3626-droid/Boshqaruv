@@ -454,7 +454,7 @@ foydalanuvchilar bo'yicha (kirmaganlarning ma'lumoti faqat ularning telefonida).
 
 | Tarif | Kunlik ovozli dars | 1 oy | 3 oy | 1 yil |
 |---|---|---|---|---|
-| **Premium · To'liq** | 10 daqiqa | 149 000 | 402 000 | 1 341 000 |
+| **Premium · To'liq** | 10 daqiqa | 199 000 | 537 000 | 1 791 000 |
 
 Sotuvda bitta tarif. Eski tariflar (Mini, Light, Standard, Pro) sotilmaydi, lekin ularni
 avval olganlar muddati tugaguncha o'z daqiqalarida qoladi (`public/plans.js` → `LEGACY`).
@@ -500,7 +500,7 @@ xabar bilan o'tadi, obunani admin foydalanuvchi oynasidan qo'lda yoqadi.
 
 ### Sotuvga yordam beradigan qismlar
 
-- **Kunlik narx** — narxlar yonida «≈ kuniga 5 000 so'm» va bosh sahifada repetitor bilan solishtirish
+- **Kunlik narx** — narxlar yonida «≈ kuniga 6 600 so'm» va bosh sahifada repetitor bilan solishtirish
   (repetitor narxi taxminiy: bir soati ~100 000 so'm, `public/index.html` → `landCompare`).
 - **Shaxsiy reja** — daraja testidan keyin: A2, B1 va kurs oxirigacha taxminiy muddat va sana
   (har bosqich ≈ 3 kun, `public/study.js` → `personalPlan`).
