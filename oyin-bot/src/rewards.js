@@ -1,0 +1,223 @@
+// Tanga, tajriba (daraja), kunlik sovg'a, do'kon, haftalik liga va nishonlar.
+// Tanga faqat o'yin ichida: pulga sotilmaydi va pulga almashmaydi.
+const db = require('./db');
+const ITEMS = require('./items');
+
+const DAY_MS = 24 * 3600e3;
+const TASHKENT_MS = 5 * 3600e3;
+const GIFT = [20, 30, 40, 50, 60, 70, 100]; // ketma-ket 1..7-kun, keyin doim oxirgisi
+const DAILY_GAMES = 20; // kuniga shuncha o'yin uchun mukofot beriladi
+const PAIR_GAMES = 5; // bitta raqib bilan (kelishib yutishga qarshi)
+const MIN_MOVES = 7;
+const PRIZES = [300, 200, 100]; // liganing dastlabki uch o'rni
+const PAY = {
+  win: { coins: 20, xp: 20, points: 3 },
+  draw: { coins: 10, xp: 10, points: 1 },
+  loss: { coins: 5, xp: 5, points: 0 },
+};
+const ROBOT_PAY = {
+  win: { coins: 5, xp: 5, points: 0 },
+  draw: { coins: 2, xp: 2, points: 0 },
+  loss: { coins: 1, xp: 1, points: 0 },
+};
+const LEVELS = [
+  [0, '🌱', 'Yangi'], [100, '🌿', 'Shogird'], [300, '⭐', 'Oʻyinchi'], [700, '🌟', 'Tajribali'],
+  [1500, '💎', 'Usta'], [3000, '🔥', 'Katta usta'], [6000, '🦁', 'Grossmeyster'], [12000, '👑', 'Afsona'],
+];
+
+const dayOf = (ms = Date.now()) => new Date(ms + TASHKENT_MS).toISOString().slice(0, 10);
+const dayStart = (day) => Date.parse(`${day}T00:00:00+05:00`);
+// Hafta dushanbadan boshlanadi va shu kun bilan belgilanadi.
+const weekOf = (ms = Date.now()) => {
+  const weekday = (new Date(ms + TASHKENT_MS).getUTCDay() + 6) % 7;
+  return dayOf(ms - weekday * DAY_MS);
+};
+
+function level(xp = 0) {
+  const i = LEVELS.findLastIndex(([from]) => xp >= from);
+  const [from, icon, name] = LEVELS[i];
+  return { n: i + 1, icon, name, xp, from, to: LEVELS[i + 1]?.[0] ?? null };
+}
+
+// ---------- O'yin uchun mukofot ----------
+
+async function pay(id, { coins, xp, points }, now = Date.now()) {
+  const day = dayOf(now);
+  const [u] = await db.all(
+    `UPDATE oyin_users SET paid_games = CASE WHEN paid_day = ?1 THEN paid_games + 1 ELSE 1 END, paid_day = ?1,
+       coins = coins + CASE WHEN paid_day = ?1 AND paid_games >= ?2 THEN 0 ELSE ?3 END,
+       xp = xp + CASE WHEN paid_day = ?1 AND paid_games >= ?2 THEN 0 ELSE ?4 END
+     WHERE id = ?5 RETURNING paid_games, xp`,
+    day, DAILY_GAMES, coins, xp, id
+  );
+  if (!u || u.paid_games > DAILY_GAMES) return null;
+  if (points) {
+    await db.run(
+      `INSERT INTO oyin_league (week, user_id, points, updated) VALUES (?1, ?2, ?3, ?4)
+       ON CONFLICT(week, user_id) DO UPDATE SET points = points + ?3, updated = ?4`,
+      weekOf(now), id, points, now
+    );
+  }
+  const [was, is] = [level(u.xp - xp), level(u.xp)];
+  return { coins, xp, points, up: is.n > was.n ? `${is.icon} ${is.name}` : null };
+}
+
+// Tugagan o'yin (games.js) uchun. Natija: { w, b } - har kimga berilgani.
+async function game(g) {
+  if (g.moves.length < MIN_MOVES) return {};
+  if (!g.robot) {
+    const { n } = await db.one(
+      `SELECT COUNT(*) AS n FROM oyin_games WHERE status = 'done' AND created_at >= ?1
+         AND ((white = ?2 AND black = ?3) OR (white = ?3 AND black = ?2))`,
+      dayStart(dayOf()), g.players.w, g.players.b
+    );
+    if (n > PAIR_GAMES) return {};
+  }
+  const res = {};
+  for (const c of ['w', 'b']) {
+    if (g.players[c] < 0) continue;
+    const how = !g.winner ? 'draw' : g.winner === c ? 'win' : 'loss';
+    res[c] = await pay(g.players[c], (g.robot ? ROBOT_PAY : PAY)[how]);
+  }
+  return res;
+}
+
+const text = (r) =>
+  r ? `\n+${r.coins} 🪙 · +${r.xp} tajriba${r.points ? ` · liga +${r.points}` : ''}${r.up ? `\n🎉 Yangi daraja: <b>${r.up}</b>!` : ''}` : '';
+
+// ---------- Kunlik sovg'a ----------
+
+// Hozir olsa ketma-ketlik nechanchi kun bo'ladi (0 - bugun olingan).
+function nextStreak(u, now = Date.now()) {
+  if (u.gift_day === dayOf(now)) return 0;
+  return u.gift_day === dayOf(now - DAY_MS) ? u.streak + 1 : 1;
+}
+const giftFor = (streak) => GIFT[Math.min(streak, GIFT.length) - 1];
+
+// Natija: { coins, streak } yoki null (bugun olingan).
+async function claim(id, now = Date.now()) {
+  const u = await db.getUser(id);
+  const streak = nextStreak(u, now);
+  if (!streak) return null;
+  const coins = giftFor(streak);
+  const done = await db.all(
+    `UPDATE oyin_users SET coins = coins + ?, streak = ?, best_streak = max(best_streak, ?), gift_day = ?
+     WHERE id = ? AND gift_day IS NOT ? RETURNING id`,
+    coins, streak, streak, dayOf(now), id, dayOf(now)
+  );
+  return done.length ? { coins, streak } : null;
+}
+
+// ---------- Do'kon ----------
+
+const known = (type, key) => Object.hasOwn(ITEMS, type) && Object.hasOwn(ITEMS[type].list, key);
+const owns = (u, type, key) => ITEMS[type].list[key][1] === 0 || (u.items || '').split('|').includes(`${type}:${key}`);
+const wearing = (u, type) => u[`skin_${type}`] || Object.keys(ITEMS[type].list)[0];
+
+// Natija: 'ok' | 'own' | 'poor' | 'unknown'
+async function buy(id, type, key) {
+  if (!known(type, key)) return 'unknown';
+  if (owns(await db.getUser(id), type, key)) return 'own';
+  const price = ITEMS[type].list[key][1];
+  const tag = `${type}:${key}|`;
+  const done = await db.all(
+    `UPDATE oyin_users SET coins = coins - ?1, items = COALESCE(items, '') || ?2, skin_${type} = ?3
+     WHERE id = ?4 AND coins >= ?1 AND instr('|' || COALESCE(items, ''), '|' || ?2) = 0 RETURNING id`,
+    price, tag, key, id
+  );
+  return done.length ? 'ok' : 'poor';
+}
+
+async function wear(id, type, key) {
+  if (!known(type, key) || !owns(await db.getUser(id), type, key)) return false;
+  await db.setUser(id, { [`skin_${type}`]: key });
+  return true;
+}
+
+// ---------- Haftalik liga ----------
+
+const board = (week, limit = 10) =>
+  db.all(
+    `SELECT u.id, u.name, u.xp, l.points FROM oyin_league l JOIN oyin_users u ON u.id = l.user_id AND u.banned = 0
+     WHERE l.week = ? ORDER BY l.points DESC, l.updated, u.id LIMIT ?`,
+    week, limit
+  );
+
+async function league(id, now = Date.now()) {
+  const week = weekOf(now);
+  const all = await board(week, 1000);
+  const at = all.findIndex((r) => r.id === id);
+  return {
+    rows: all.slice(0, 10).map((r, i) => ({ place: i + 1, name: r.name, icon: level(r.xp).icon, points: r.points, me: r.id === id })),
+    mine: at < 0 ? null : { place: at + 1, points: all[at].points },
+    ends: dayStart(week) + 7 * DAY_MS, prizes: PRIZES,
+  };
+}
+
+// Tugagan haftalarni yakunlaydi: sovrin va e'lon. Bitta tranzaksiya - ikki marta berilmaydi.
+async function closeWeeks(announce, now = Date.now()) {
+  const weeks = await db.all(
+    'SELECT DISTINCT week FROM oyin_league WHERE week < ? AND week NOT IN (SELECT week FROM oyin_weeks) ORDER BY week',
+    weekOf(now)
+  );
+  for (const { week } of weeks) {
+    const rows = await board(week);
+    await db.batch([
+      { sql: 'INSERT INTO oyin_weeks (week, winner) VALUES (?, ?)', args: [week, rows[0]?.id ?? null] },
+      ...rows.slice(0, PRIZES.length).map((r, i) => ({ sql: 'UPDATE oyin_users SET coins = coins + ? WHERE id = ?', args: [PRIZES[i], r.id] })),
+    ]);
+    if (rows.length) await announce(rows, PRIZES);
+  }
+}
+
+// ---------- Nishonlar ----------
+
+async function badges(u) {
+  const { n: crowns } = await db.one('SELECT COUNT(*) AS n FROM oyin_tours WHERE champion = ?', u.id);
+  const { n: cups } = await db.one('SELECT COUNT(*) AS n FROM oyin_weeks WHERE winner = ?', u.id);
+  const { n: kinds } = await db.one(
+    "SELECT COUNT(DISTINCT kind) AS n FROM oyin_games WHERE status = 'done' AND (white = ?1 OR black = ?1)", u.id
+  );
+  return [
+    ['🎯', 'Birinchi gʻalaba', u.wins, 1], ['🏅', '10 ta gʻalaba', u.wins, 10], ['🎖', '50 ta gʻalaba', u.wins, 50], ['💯', '100 ta gʻalaba', u.wins, 100],
+    ['🔥', '7 kun ketma-ket kirish', u.best_streak, 7], ['🌋', '30 kun ketma-ket kirish', u.best_streak, 30],
+    ['🎮', '5 xil oʻyin oʻynash', kinds, 5], ['👑', 'Kun chempioni', crowns, 1], ['🏆', 'Hafta gʻolibi', cups, 1],
+  ].map(([icon, title, have, need]) => ({ icon, title, have: Math.min(have, need), need, got: have >= need }));
+}
+
+// ---------- Ilova uchun API ----------
+
+function methods(fail) {
+  const club = async (id) => {
+    const u = await db.getUser(id);
+    const next = nextStreak(u);
+    return {
+      coins: u.coins, level: level(u.xp), streak: next ? next - 1 : u.streak, claim: next > 0, gifts: GIFT,
+      shop: Object.entries(ITEMS).map(([type, { title, list }]) => ({
+        type, title,
+        list: Object.entries(list).map(([key, [name, price]]) => ({ key, name, price, own: owns(u, type, key), on: wearing(u, type) === key })),
+      })),
+      league: await league(id), badges: await badges(u), limits: { games: DAILY_GAMES, win: PAY.win, robot: ROBOT_PAY.win },
+    };
+  };
+  return {
+    club: (me) => club(me.id),
+    async claim(me) {
+      const got = (await claim(me.id)) || fail("Bugungi sovg'ani olgansiz. Ertaga yana keling!");
+      return { got, club: await club(me.id) };
+    },
+    async buyskin(me, { type, key }) {
+      const state = await buy(me.id, type, key);
+      if (state === 'unknown') fail('Bunday buyum yoʻq.');
+      if (state === 'poor') fail('Tanga yetmaydi. Oʻynab yoki kunlik sovgʻadan yigʻing.');
+      if (state === 'own') await wear(me.id, type, key);
+      return { club: await club(me.id) };
+    },
+    async wear(me, { type, key }) {
+      if (!(await wear(me.id, type, key))) fail('Avval sotib oling.');
+      return { club: await club(me.id) };
+    },
+  };
+}
+
+module.exports = { DAY_MS, dayOf, weekOf, level, pay, game, text, claim, nextStreak, giftFor, buy, wear, wearing, board, league, closeWeeks, badges, methods, PAY, ROBOT_PAY };

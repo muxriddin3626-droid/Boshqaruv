@@ -60,6 +60,7 @@ async function board(id, game, data = initData(id)) {
     if (m.t === 'state') c.state = m.g;
     else if (m.t === 'notice') c.notice = m.text;
     else if (m.t === 'pay') c.payOpen = true;
+    else if (m.t === 'react') (c.reacts ||= []).push(m);
     else c.error = m.text;
   });
   await new Promise((r) => ws.on('open', r));
@@ -494,7 +495,11 @@ test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya
   const jpegOf = (text) => Buffer.concat([jpeg, Buffer.from(text)]);
   const pay = (gift, file) => fetch(`http://localhost:${port}/api/receipt`, {
     method: 'POST', headers: { 'X-Init-Data': initData(301), ...(gift && { 'X-Gift': gift, 'X-Peer': p302 }) }, body: file,
-  }).then((r) => r.status);
+  }).then(async (r) => {
+    if (r.status !== 429) return r.status;
+    await new Promise((done) => setTimeout(done, 500)); // API chegarasi: soniyasiga 15 ta
+    return pay(gift, file);
+  });
   assert.equal((await call(301, 'pay', { id: p302, gift: 'soxta' })).status, 400);
   assert.equal((await call(303, 'pay')).status, 403, 'oʻsmirga toʻlov yoʻq');
   const order = await call(301, 'pay', { id: p302, gift: 'bear' });
@@ -574,6 +579,45 @@ test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya
   assert.equal((await call(301, 'matches')).matches.length, 0);
   for (const id of [301, 302, 304]) await press(id, 'wipeyes');
   assert.equal((await call(301, 'me')).complete, false);
+});
+
+test("tanga, kunlik sovg'a, do'kon va reaksiya", async () => {
+  await msg(451, '/start');
+  await msg(451, '🎁 Kunlik sovgʻa');
+  await saw(451, /\+20 🪙! Ketma-ket 1-kun/);
+  await msg(451, '🎁 Kunlik sovgʻa');
+  await saw(451, /Bugungi sovgʻani olgansiz/);
+  const club = async (name, body) => {
+    const res = await fetch(`http://localhost:${port}/api/${name}`, { method: 'POST', headers: { 'X-Init-Data': initData(451) }, body: JSON.stringify(body || {}) });
+    return { status: res.status, ...(await res.json()) };
+  };
+  assert.equal((await club('claim')).status, 400);
+  assert.equal((await club('buyskin', { type: 'back', key: 'gold' })).status, 400, 'tanga yetmaydi');
+  assert.equal((await club('buyskin', { type: 'constructor', key: 'x' })).status, 400);
+
+  // 7 ta yurishli g'alaba: 4 qator
+  const g = await startGame(451, 452, '🔴 Toʻrtta qator');
+  g.w.send({ t: 'react', emoji: '😂' });
+  await until(() => g.b.reacts?.length && g.w.reacts?.length, 'reaksiya');
+  assert.deepEqual([g.b.reacts[0], g.w.reacts[0]], [{ t: 'react', emoji: '😂', mine: false }, { t: 'react', emoji: '😂', mine: true }]);
+  assert.ok(!g.w.state.reactions.includes('🌹'), 'yoshi nomaʼlum - gul yoʻq');
+  await new Promise((r) => setTimeout(r, 750));
+  g.b.send({ t: 'react', emoji: '🌹' });
+  g.b.send({ t: 'react', emoji: '<b>' });
+  for (const [side, col] of [['w', 0], ['b', 1], ['w', 0], ['b', 1], ['w', 0], ['b', 1], ['w', 0]]) {
+    await until(() => g[side].state.moves.length, 'navbat');
+    g[side].send({ t: 'move', id: String(col) });
+  }
+  await saw(g.wId, /yutdingiz.*[^]*\+20 🪙 · \+20 tajriba · liga \+3/);
+  await saw(g.bId, /yutqazdingiz.*[^]*\+5 🪙/);
+  assert.equal(g.w.reacts.length, 1);
+  assert.equal(g.w.state.reward.coins, 20);
+  const c = await club('club');
+  assert.equal(c.coins, 20 + (g.wId === 451 ? 20 : 5));
+  await msg(451, '🏆 Reyting');
+  await saw(451, /Haftalik liga<\/b>\n🥇 [^]*U&lt;45[12]&gt; - 3/);
+  await msg(451, '👤 Profil');
+  await saw(451, /🌱 Yangi · \d+ 🪙/);
 });
 
 test('durak, domino, dengiz jangi, besh qator: yashirin qoʻl, restart, yakun va robot', async () => {

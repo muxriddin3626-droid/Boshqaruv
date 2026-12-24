@@ -15,6 +15,11 @@ const FILES = {
   '/app/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/app/pieces.js': ['pieces.js', 'text/javascript; charset=utf-8'],
   '/app/love': ['love.html', 'text/html; charset=utf-8'],
+  '/app/club': ['club.html', 'text/html; charset=utf-8'],
+  '/app/club.js': ['club.js', 'text/javascript; charset=utf-8'],
+  '/app/club.css': ['club.css', 'text/css; charset=utf-8'],
+  '/app/skins.css': ['skins.css', 'text/css; charset=utf-8'],
+  '/app/fx.js': ['fx.js', 'text/javascript; charset=utf-8'],
   '/app/cards.js': ['cards.js', 'text/javascript; charset=utf-8'],
   '/app/table.js': ['table.js', 'text/javascript; charset=utf-8'],
   '/app/pay.js': ['pay.js', 'text/javascript; charset=utf-8'],
@@ -107,6 +112,10 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
     for (const ws of wss.clients) if (ws.game === g) send(ws, { t: 'state', g: games.view(g, ws.color) });
   });
 
+  games.events.on('react', (g, from, emoji) => {
+    for (const ws of wss.clients) if (ws.game === g) send(ws, { t: 'react', emoji, mine: ws.color === from });
+  });
+
   // Tanishuv ilovasi ochiq turganlarga o'yin boshlanganini bildirish.
   games.events.on('start', (g) => {
     for (const id of Object.values(g.players)) push(id, { t: 'game', id: g.id });
@@ -159,6 +168,10 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
       if (msg.t === 'move' && !games.move(g, color, msg.id)) send(ws, { t: 'state', g: games.view(g, color) });
       if (msg.t === 'resign') games.resign(g, color);
       if (msg.t === 'draw') games.offerDraw(g, color);
+      if (msg.t === 'react' && Date.now() - (ws.reactAt || 0) > 700) {
+        ws.reactAt = Date.now();
+        games.react(g, color, msg.emoji);
+      }
       if (msg.t === 'pay' && !g.robot && Date.now() - (ws.payAt || 0) > 2000) {
         ws.payAt = Date.now();
         // Obuna kerak bo'lsa doskada to'lov oynasi ochiladi, aks holda sababi aytiladi.

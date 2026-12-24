@@ -5,6 +5,7 @@ const db = require('./db');
 const games = require('./games');
 const lobby = require('./lobby');
 const subs = require('./subs');
+const rewards = require('./rewards');
 const GIFTS = require('./gifts');
 const { KINDS } = require('./rules');
 const { hmac, seal, unseal } = require('./secret');
@@ -39,6 +40,7 @@ const listOf = (text) => (text ? text.split('|') : []);
 const person = (u) => ({
   id: seal(u.id), name: u.name, age: u.age, gender: u.gender, city: u.city, about: u.about || '',
   goal: GOALS[u.goal] || null, interests: listOf(u.interests), photo: faceUrl(u),
+  level: rewards.level(u.xp), frame: rewards.wearing(u, 'frame'),
   ratings: Object.fromEntries(Object.keys(KINDS).map((k) => [k, u[k]])),
 });
 
@@ -134,6 +136,7 @@ function createApi({ auth, social, push, online }) {
   const needCard = async () => (await social.payCard()) || fail("To'lov hozircha ulanmagan. Keyinroq urinib ko'ring.", 503);
 
   const methods = {
+    ...rewards.methods(fail),
     async me(me) {
       return {
         ...person(me), age: me.age, want: me.want, goal: me.goal, visible: Boolean(me.visible),
@@ -281,9 +284,11 @@ function createApi({ auth, social, push, online }) {
       const pdf = buffer.subarray(0, 5).toString('latin1') === '%PDF-';
       const image = buffer.length > 100 && [0xffd8ff, 0x89504e].includes(buffer.readUIntBE(0, 3));
       if (!pdf && !image) fail('Chekni rasm yoki PDF qilib yuboring.');
-      if (sending.has(me.id) || (await subs.pendingOf(me.id))) fail('Oldingi chekingiz hali tekshirilmoqda.');
-      sending.add(me.id);
+      const wait = 'Oldingi chekingiz hali tekshirilmoqda.';
+      if (sending.has(me.id)) fail(wait);
+      sending.add(me.id); // bazani kutishdan oldin - ikkinchi bosish shu yerda to'xtaydi
       try {
+        if (await subs.pendingOf(me.id)) fail(wait);
         const uniqueId = createHash('sha256').update(buffer).digest('hex');
         await social.submitReceipt(me, buffer, { pdf, uniqueId, gift: order.gift, peerId: order.peerId });
       } finally {

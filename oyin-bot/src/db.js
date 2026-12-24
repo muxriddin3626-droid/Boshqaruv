@@ -44,6 +44,17 @@ const SCHEMA = [
     visible INTEGER NOT NULL DEFAULT 0,
     step TEXT,
     tour_notify INTEGER NOT NULL DEFAULT 0,
+    coins INTEGER NOT NULL DEFAULT 0,
+    xp INTEGER NOT NULL DEFAULT 0,
+    streak INTEGER NOT NULL DEFAULT 0,
+    best_streak INTEGER NOT NULL DEFAULT 0,
+    gift_day TEXT,
+    paid_day TEXT,
+    paid_games INTEGER NOT NULL DEFAULT 0,
+    items TEXT,
+    skin_back TEXT,
+    skin_felt TEXT,
+    skin_frame TEXT,
     banned INTEGER NOT NULL DEFAULT 0
   )`,
   `CREATE TABLE IF NOT EXISTS oyin_games (
@@ -63,6 +74,9 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS oyin_queue (user_id INTEGER PRIMARY KEY, kind TEXT NOT NULL, since INTEGER NOT NULL)',
   "CREATE TABLE IF NOT EXISTS oyin_tours (day TEXT PRIMARY KEY, kind TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', champion INTEGER)",
   'CREATE TABLE IF NOT EXISTS oyin_tour_players (day TEXT NOT NULL, user_id INTEGER NOT NULL, active INTEGER NOT NULL DEFAULT 1, PRIMARY KEY (day, user_id))',
+  'CREATE INDEX IF NOT EXISTS oyin_games_pair ON oyin_games (white, black)',
+  'CREATE TABLE IF NOT EXISTS oyin_league (week TEXT NOT NULL, user_id INTEGER NOT NULL, points INTEGER NOT NULL, updated INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (week, user_id))',
+  'CREATE TABLE IF NOT EXISTS oyin_weeks (week TEXT PRIMARY KEY, winner INTEGER)',
   'CREATE TABLE IF NOT EXISTS oyin_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
   `CREATE TABLE IF NOT EXISTS oyin_receipts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -109,6 +123,17 @@ const ADDED = [
   ['oyin_users', 'f_max', 'INTEGER'],
   ['oyin_users', 'f_city', 'INTEGER NOT NULL DEFAULT 0'],
   ['oyin_users', 'tour_notify', 'INTEGER NOT NULL DEFAULT 0'],
+  ['oyin_users', 'coins', 'INTEGER NOT NULL DEFAULT 0'],
+  ['oyin_users', 'xp', 'INTEGER NOT NULL DEFAULT 0'],
+  ['oyin_users', 'streak', 'INTEGER NOT NULL DEFAULT 0'],
+  ['oyin_users', 'best_streak', 'INTEGER NOT NULL DEFAULT 0'],
+  ['oyin_users', 'gift_day', 'TEXT'],
+  ['oyin_users', 'paid_day', 'TEXT'],
+  ['oyin_users', 'paid_games', 'INTEGER NOT NULL DEFAULT 0'],
+  ['oyin_users', 'items', 'TEXT'],
+  ['oyin_users', 'skin_back', 'TEXT'],
+  ['oyin_users', 'skin_felt', 'TEXT'],
+  ['oyin_users', 'skin_frame', 'TEXT'],
 ];
 
 const ready = (async () => {

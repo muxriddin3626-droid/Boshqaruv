@@ -6,6 +6,7 @@ const live = require('./live');
 const tour = require('./tour');
 const subs = require('./subs');
 const love = require('./love');
+const rewards = require('./rewards');
 const { KINDS } = require('./rules');
 const GIFTS = require('./gifts');
 const { seal } = require('./secret');
@@ -24,6 +25,7 @@ const XO_SIDES = { w: '❌ (birinchi yurasiz)', b: '⭕' };
 const sideText = (kind, c) => (KINDS[kind].hidden ? '' : `Siz: ${({ four: FOUR_SIDES, gomoku: XO_SIDES }[kind] || SIDES)[c]}\n`);
 const MENU = {
   TOUR: '👑 Kechki turnir',
+  GIFT: '🎁 Kunlik sovgʻa',
   FRIEND: "👫 Do'st bilan",
   LOCAL: '📱 Bitta telefonda',
   DATING: '💬 Tanishish',
@@ -55,7 +57,7 @@ const html = (extra = {}) => ({ parse_mode: 'HTML', ...extra });
 
 const menu = Markup.keyboard([
   ...pairs(Object.values(GAME)),
-  [MENU.TOUR],
+  [MENU.TOUR, MENU.GIFT],
   [MENU.FRIEND, MENU.LOCAL],
   [MENU.DATING, MENU.LIVE],
   [MENU.PROFILE, MENU.TOP],
@@ -117,7 +119,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       if (g.robot) {
         await send(
           g.players[c],
-          `${head} (${REASONS[g.reason]})\n${GAME[g.kind]}, raqib: <b>${esc(rival.name)}</b>`,
+          `${head} (${REASONS[g.reason]})\n${GAME[g.kind]}, raqib: <b>${esc(rival.name)}</b>${rewards.text(g.reward?.[c])}`,
           Markup.inlineKeyboard([btn('🔁 Yana oʻynash', `rm:${g.id}`), btn('🔎 Odam qidirish', `find:${g.kind}`)])
         );
         continue;
@@ -125,7 +127,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       const d = g.delta?.[c] ?? 0;
       await send(
         g.players[c],
-        `${head} (${REASONS[g.reason]})\n${GAME[g.kind]}, raqib: <b>${esc(rival.name)}</b>\nReyting: ${d >= 0 ? '+' : ''}${d}`,
+        `${head} (${REASONS[g.reason]})\n${GAME[g.kind]}, raqib: <b>${esc(rival.name)}</b>\nReyting: ${d >= 0 ? '+' : ''}${d}${rewards.text(g.reward?.[c])}`,
         Markup.inlineKeyboard([
           [btn('🔁 Revansh', `rm:${g.id}`), btn('💬 Tanishish', `fr:${g.id}`)],
           [btn('🚫 Shikoyat va bloklash', `gr:${g.id}`)],
@@ -165,7 +167,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
         const d = g.delta?.[c] ?? 0;
         await send(
           id,
-          `${head} (${REASONS[g.reason]})\nRaqib: <b>${esc(rival.name)}</b>${g.robot ? '' : `\nReyting: ${d >= 0 ? '+' : ''}${d}`}`,
+          `${head} (${REASONS[g.reason]})\nRaqib: <b>${esc(rival.name)}</b>${g.robot ? '' : `\nReyting: ${d >= 0 ? '+' : ''}${d}`}${rewards.text(g.reward?.[c])}`,
           Markup.inlineKeyboard([
             [btn('📊 Jadval', 'ttable'), btn('⏸ Toʻxtash', 'tleave')],
             ...(g.robot ? [] : [[btn('🚫 Shikoyat va bloklash', `gr:${g.id}`)]]),
@@ -206,6 +208,34 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       ]);
     },
   };
+
+  // ---------- Tanga, liga ----------
+
+  const clubButton = (text, tab = '') => Markup.button.webApp(text, `${publicUrl}/app/club${tab && `?tab=${tab}`}`);
+
+  const leagueSay = (rows, prizes) =>
+    sendAll(rows.map((r) => r.id), (id) => {
+      const place = rows.findIndex((r) => r.id === id);
+      const prize = prizes[place] ? `\n\nSizga sovrin: +${prizes[place]} 🪙` : '';
+      return [
+        `🏁 <b>Haftalik liga tugadi!</b>\n\n${rows.map((r, i) => `${MEDALS[i] || `${i + 1}.`} ${esc(r.name)} - ${r.points}`).join('\n')}\n\nSizning oʻrningiz: ${place + 1}${prize}\n\nYangi hafta boshlandi, omad!`,
+        Markup.inlineKeyboard([clubButton('🏆 Ligani ochish', 'league')]),
+      ];
+    });
+
+  async function showGift(ctx) {
+    const got = await rewards.claim(ctx.from.id);
+    const u = await db.getUser(ctx.from.id);
+    const head = got
+      ? `🎁 +${got.coins} 🪙! Ketma-ket ${got.streak}-kun 🔥\nErtaga kirsangiz: +${rewards.giftFor(got.streak + 1)} 🪙`
+      : `Bugungi sovgʻani olgansiz ✅\nErtaga kirsangiz: +${rewards.giftFor(u.streak + 1)} 🪙`;
+    const lvl = rewards.level(u.xp);
+    await ctx.reply(
+      `${head}\n\nHisobingiz: <b>${u.coins} 🪙</b>\nDaraja: ${lvl.icon} ${lvl.name}${lvl.to ? ` (${lvl.xp}/${lvl.to})` : ''}\n\n` +
+        `Gʻalaba: +${rewards.PAY.win.coins} 🪙, kompyuterni yutsangiz +${rewards.ROBOT_PAY.win.coins} 🪙. Tangaga doʻkondan bezak olinadi (pulga almashmaydi).`,
+      html(Markup.inlineKeyboard([[clubButton('🛍 Doʻkon', 'shop'), clubButton('🏆 Liga', 'league')], [clubButton('🎖 Nishonlarim', 'badges')]]))
+    );
+  }
 
   async function showTour(ctx) {
     const t = await tour.info(ctx.from.id);
@@ -324,6 +354,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       [
         `${Object.values(GAME).join(' / ')} - reytingi yaqin onlayn raqib topadi. Yarim daqiqada odam chiqmasa, kompyuter raqib 🤖 qoʻshiladi.`,
         `👑 Kechki turnir - har kuni ${tour.START} da, ${tour.MINUTES} daqiqa.`,
+        '🎁 Kunlik sovgʻa - har kuni tanga. Doʻkon, haftalik liga va nishonlar ham shu yerda.',
         "👫 Do'st bilan - do'stingizga yuboriladigan taklif havolasi.",
         '📱 Bitta telefonda - yoningizdagi odam bilan bitta telefonda navbatma-navbat.',
         '💬 Tanishish - 18+ anketalar. Ikkalangiz ham ❤️ bossangiz, kontaktlar ochiladi.',
@@ -563,6 +594,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   });
 
   onMenu(MENU.TOUR, showTour);
+  onMenu(MENU.GIFT, showGift);
 
   bot.action('tjoin', async (ctx) => {
     await dropButtons(ctx);
@@ -637,7 +669,8 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   // ---------- Reyting ----------
 
   onMenu(MENU.TOP, async (ctx) => {
-    let text = '';
+    const { rows: top, mine } = await rewards.league(ctx.from.id);
+    let text = `<b>🏆 Haftalik liga</b>\n${top.map((r) => `${MEDALS[r.place - 1] || `${r.place}.`} ${r.icon} ${esc(r.name)} - ${r.points}`).join('\n') || 'Bu hafta hali hech kim ochko olmadi. Birinchi boʻling!'}\n${mine && mine.place > 10 ? `...\n${mine.place}. Siz - ${mine.points}\n` : ''}\n`;
     for (const kind of Object.keys(GAME)) {
       const rows = await db.all(
         `SELECT name, ${kind} AS r FROM oyin_users u WHERE banned = 0
@@ -647,7 +680,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       );
       text += `<b>${GAME[kind]}</b>\n${rows.map((u, i) => `${i + 1}. ${esc(u.name)} - ${u.r}`).join('\n') || 'Hali oʻyinlar boʻlmagan.'}\n\n`;
     }
-    await ctx.reply(text, html());
+    await ctx.reply(text, html(Markup.inlineKeyboard([clubButton('🏆 Liga va sovrinlar', 'league')])));
   });
 
   // ---------- Tanishuv anketasi ----------
@@ -1084,7 +1117,9 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const crowns = await tour.crowns(u.id);
     const sub = subs.active(u) ? `💬 Obuna: ${day(u.sub_until)} gacha` : `💬 Obuna yoʻq. Bepul qoldi: ❤️ ${subs.likesLeft(u)} ta, xabar ${subs.msgsLeft(u)} ta`;
     const buy = [btn(subs.active(u) ? '💬 Obunani uzaytirish' : `💬 Obuna - ${subs.PRICE}`, 'buy')];
-    const stats = `${sub}\n${crowns ? `👑 Kun chempioni: ${crowns} marta\n` : ''}🏆 ${u.wins} gʻalaba · ${u.losses} magʻlubiyat · ${u.draws} durang`;
+    const lvl = rewards.level(u.xp);
+    const got = (await rewards.badges(u)).filter((b) => b.got).map((b) => b.icon).join(' ');
+    const stats = `${lvl.icon} ${lvl.name} · ${u.coins} 🪙${got ? ` · ${got}` : ''}\n${sub}\n${crowns ? `👑 Kun chempioni: ${crowns} marta\n` : ''}🏆 ${u.wins} gʻalaba · ${u.losses} magʻlubiyat · ${u.draws} durang`;
     if (!hasForm(u)) {
       return ctx.reply(
         `<b>${esc(u.name)}</b>\n${ratings(u)}\n${stats}`,
@@ -1216,7 +1251,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     return ctx.reply('Menyudan tanlang 👇', menu);
   });
 
-  return { bot, closeStale, tourSay, writeHelp, social };
+  return { bot, closeStale, tourSay, leagueSay, writeHelp, social };
 }
 
 module.exports = { createBot };

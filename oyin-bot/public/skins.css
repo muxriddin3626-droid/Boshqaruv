@@ -1,0 +1,20 @@
+/* Do'kon bezaklari: karta orqasi, stol, rasm ramkasi. */
+.bk-blue { --b1: #3f86e8; --b2: #14408f; } .bk-green { --b1: #2fb37c; --b2: #0b5a3a; } .bk-violet { --b1: #9a62f0; --b2: #47209a; }
+.bk-gold { --b1: #ffdc6b; --b2: #a56a00; }
+.bk-night { --b1: #35408f; --b2: #0a0e2c; }
+.card.back { border: 3px solid #fff; background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .14) 0 2px, transparent 2px 7px), repeating-linear-gradient(-45deg, rgba(255, 255, 255, .14) 0 2px, transparent 2px 7px), radial-gradient(circle, var(--b1, #d2354b), var(--b2, #8a1428)); }
+.bk-night .card.back { background: radial-gradient(circle at 25% 20%, #fff 0 1px, transparent 2px), radial-gradient(circle at 70% 35%, #ffe08a 0 1.5px, transparent 2.5px), radial-gradient(circle at 40% 65%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 80% 80%, #fff 0 1px, transparent 2px), linear-gradient(160deg, var(--b1), var(--b2)); }
+.bk-gold .card.back { border-color: #fff3c4; }
+
+.ft-blue { --f1: #2c86b8; --f2: #11517e; --f3: #082c4a; } .ft-wine { --f1: #b03a50; --f2: #741a2d; --f3: #3e0a16; }
+.ft-violet { --f1: #7a55c7; --f2: #452686; --f3: #22104a; } .ft-night { --f1: #34406f; --f2: #171d3d; --f3: #080b1c; }
+.ft-gold { --f1: #c89b3c; --f2: #7d5512; --f3: #402804; }
+.cloth { background: radial-gradient(ellipse at 50% 42%, var(--f1, #2c9a63), var(--f2, #14623d) 62%, var(--f3, #0b4128)); }
+
+.fr-silver { box-shadow: 0 0 0 3px #cfd6de, 0 0 0 4px #7f8b98; }
+.fr-rose { box-shadow: 0 0 0 3px #ff6f9d, 0 0 10px 2px rgba(255, 90, 145, .75); }
+.fr-gold { box-shadow: 0 0 0 3px #ffcf4a, 0 0 0 4px #a56a00, 0 0 8px 2px rgba(255, 200, 60, .55); }
+.fr-fire { box-shadow: 0 0 0 3px #ff7a1a, 0 0 12px 4px rgba(255, 60, 0, .75); animation: frfire 1.1s ease-in-out infinite alternate; }
+.fr-crown { box-shadow: 0 0 0 3px #b98cff, 0 0 0 5px #ffd54f, 0 0 14px 4px rgba(170, 110, 255, .8); }
+@keyframes frfire { to { box-shadow: 0 0 0 3px #ffc23a, 0 0 18px 6px rgba(255, 110, 0, .85); } }
+@media (prefers-reduced-motion: reduce) { .fr-fire { animation: none; } }

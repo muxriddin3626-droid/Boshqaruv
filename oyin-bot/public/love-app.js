@@ -137,6 +137,7 @@ function details(p) {
   return [
     el('b', {}, `${p.name}, ${p.age}`),
     el('p', {}, `📍 ${p.city}`),
+    p.level.n > 1 && el('p', {}, `${p.level.icon} ${p.level.name}`),
     p.about && el('p', {}, p.about),
     el('div', { className: 'chips' }, p.goal && el('span', { className: 'chip' }, `🎯 ${p.goal}`), p.interests.map((x) => el('span', { className: 'chip' }, x))),
   ];
@@ -432,6 +433,7 @@ function drawPlay() {
         seeking = kind;
         drawPlay();
       }) }, el('span', {}, emoji), name))),
+    el('button', { className: 'btn wide', type: 'button', style: 'margin-top:14px', onclick: () => (location.href = 'club?from=app') }, "🎁 Kunlik sovg'a, do'kon va liga"),
     el('p', { className: 'hint center', style: 'margin-top:16px' }, "Match bilan o'ynash uchun suhbatdagi 🎲 tugmasini bosing.")].filter(Boolean));
 }
 
@@ -456,7 +458,7 @@ function drawProfile() {
   } });
   view.replaceChildren(...[head('Profil'),
     el('div', { className: 'face pic' }, picture(me)),
-    el('div', { className: 'center' }, el('b', {}, `${me.name}, ${me.age}`), el('p', { className: 'hint' }, Object.keys(GAMES).map((k) => `${GAMES[k][0]} ${me.ratings[k]}`).join(' · '))),
+    el('div', { className: 'center' }, el('b', {}, `${me.name}, ${me.age}`), el('p', {}, `${me.level.icon} ${me.level.name}`), el('p', { className: 'hint' }, Object.keys(GAMES).map((k) => `${GAMES[k][0]} ${me.ratings[k]}`).join(' · '))),
     el('div', { className: 'stack', style: 'margin-top:14px' },
       el('button', { className: 'btn', type: 'button', onclick: () => file.click() }, me.photo ? '📷 Rasmni almashtirish' : "📷 Rasm qo'yish"), file,
       me.sub

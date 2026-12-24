@@ -98,6 +98,9 @@ function durak(g, root, play) {
   if (!pass && !take && g.status === 'active') acts.append(make('span', 'say', durakHint(g) || 'Raqib oʻylayapti...'));
   const mid = make('div', 'mid-row');
   mid.append(deck, table, out);
+  rival.classList.add(`bk-${g.players[foe].back}`);
+  mid.classList.add(`bk-${g.players[g.me].back}`);
+  root.classList.add('cloth', `ft-${g.felt}`);
   root.replaceChildren(rival, mid, acts, hand);
 }
 

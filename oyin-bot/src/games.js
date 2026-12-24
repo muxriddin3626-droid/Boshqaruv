@@ -6,6 +6,7 @@ const rules = require('./rules');
 const db = require('./db');
 const avatar = require('./avatar');
 const subs = require('./subs');
+const rewards = require('./rewards');
 
 const CLOCK_MS = {
   chess: 10 * 60 * 1000, checkers: 10 * 60 * 1000, four: 3 * 60 * 1000, nardi: 10 * 60 * 1000,
@@ -15,7 +16,7 @@ const JOIN_MS = 5 * 60 * 1000;
 const TOUR_JOIN_MS = 90 * 1000;
 const KEEP_MS = 10 * 60 * 1000;
 
-const events = new EventEmitter(); // 'start', 'update', 'turn', 'end'
+const events = new EventEmitter(); // 'start', 'update', 'turn', 'react', 'end'
 const games = new Map();
 const byUser = new Map();
 
@@ -152,8 +153,9 @@ async function finish(g, winner, reason) {
   setTimeout(() => games.delete(g.id), KEEP_MS).unref();
   emit('update', g);
   await save(g);
-  if (counts && !g.robot) {
-    await applyRatings(g).catch((e) => console.error('Reyting yangilanmadi:', e.message));
+  if (counts) {
+    if (!g.robot) await applyRatings(g).catch((e) => console.error('Reyting yangilanmadi:', e.message));
+    g.reward = await rewards.game(g).catch((e) => console.error('Mukofot berilmadi:', e.message));
     emit('update', g);
   }
   emit('end', g);
@@ -203,6 +205,21 @@ function offerDraw(g, color) {
 
 const PHRASES = ['Salom! 👋', 'Omad! 🍀', "Zo'r yurish! 👏", "Rahmat, yaxshi o'yin 🤝"];
 
+// ❤️ va 🌹 faqat ikkala o'yinchi ham 18+ bo'lsa.
+const REACTIONS = ['😂', '👏', '😱', '😡', '🔥'];
+const WARM = ['❤️', '🌹'];
+const reactions = (g) => [...(g.freeChat ? WARM : []), ...REACTIONS];
+
+function react(g, color, emoji) {
+  if (g.status === 'cancelled' || !reactions(g).includes(emoji)) return;
+  emit('react', g, color, emoji);
+  // Kompyuter raqib ham ba'zan javob qaytaradi.
+  if (g.robot && Math.random() < 0.6) {
+    const back = REACTIONS[crypto.randomInt(REACTIONS.length)];
+    setTimeout(() => emit('react', g, rules.other(color), back), 1500).unref();
+  }
+}
+
 async function say(g, color, text) {
   if (typeof text !== 'string') return;
   const clean = text.trim().slice(0, 200);
@@ -229,18 +246,21 @@ async function refresh(userId) {
   emit('update', g);
 }
 
+// O'yinchining darajasi va do'kondan olgan bezaklari.
+const look = (u, id) => ({ level: isRobot(id) ? '' : rewards.level(u.xp).icon, frame: rewards.wearing(u, 'frame'), back: rewards.wearing(u, 'back') });
+
 function view(g, color) {
   const mine = g.status === 'active' && g.engine.turn === color;
-  const person = (c) => ({ name: g.users[c].name, rating: isRobot(g.players[c]) ? '' : g.users[c][g.kind], here: g.joined.has(c), ...avatar.view(g, c) });
+  const person = (c) => ({ name: g.users[c].name, rating: isRobot(g.players[c]) ? '' : g.users[c][g.kind], here: g.joined.has(c), ...avatar.view(g, c), ...look(g.users[c], g.players[c]) });
   return {
     id: g.id, kind: g.kind, status: g.status, me: color,
     turn: g.engine.turn, board: g.engine.board(), last: g.engine.last, check: g.engine.check(),
     extra: g.engine.extra?.(color, g.status === 'done'), moves: mine ? g.engine.moves() : [],
     clock: clocks(g),
     players: { w: person('w'), b: person('b') },
-    drawFrom: g.drawFrom, winner: g.winner, reason: g.reason, delta: g.delta || null,
+    drawFrom: g.drawFrom, winner: g.winner, reason: g.reason, delta: g.delta || null, reward: g.reward?.[color] || null, felt: rewards.wearing(g.users[color], 'felt'),
     robot: g.robot, chat: g.chat, freeChat: g.freeChat, canWrite: g.freeChat && subs.canWrite(g.users[color]), subscribed: subs.canWrite(g.users[color]),
-    freeMsgs: subs.active(g.users[color]) ? null : subs.msgsLeft(g.users[color]), price: subs.PRICE, phrases: PHRASES,
+    freeMsgs: subs.active(g.users[color]) ? null : subs.msgsLeft(g.users[color]), price: subs.PRICE, phrases: PHRASES, reactions: reactions(g),
   };
 }
 
@@ -253,7 +273,7 @@ function sweep() {
 }
 
 module.exports = {
-  events, create, restore, join, move, resign, offerDraw, say, view, sweep, colorOf, finish, isRobot, refresh,
+  events, create, restore, join, move, resign, offerDraw, say, react, view, sweep, colorOf, finish, isRobot, refresh,
   get: (id) => games.get(id),
   // Shu turnirning tugamagan o'yini bormi?
   tourBusy: (day) => [...games.values()].some((g) => g.tour === day && (g.status === 'waiting' || g.status === 'active')),

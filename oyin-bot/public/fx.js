@@ -1,0 +1,132 @@
+// Ovoz, titrash va uchadigan emojilar. Ovoz fayllari yo'q - hammasi shu yerda hosil qilinadi.
+const tg = window.Telegram?.WebApp;
+const KEY = 'oyin-ovoz';
+let on = true;
+try {
+  on = localStorage.getItem(KEY) !== '0';
+} catch {
+  // saqlash taqiqlangan bo'lsa, ovoz yoniq turadi
+}
+let ctx;
+// Brauzer ovozni faqat birinchi bosishdan keyin ruxsat beradi.
+const unlock = () => {
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) return;
+  ctx ||= new Audio();
+  if (ctx.state === 'suspended') ctx.resume();
+};
+addEventListener('pointerdown', unlock);
+
+function tone(freq, at, len, { type = 'sine', to = freq, vol = 0.2 } = {}) {
+  const t = ctx.currentTime + at;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  osc.frequency.exponentialRampToValueAtTime(to, t + len);
+  gain.gain.setValueAtTime(vol, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + len);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + len);
+}
+let hiss;
+function noise(at, len, freq, vol = 0.3, to = freq) {
+  if (!hiss) {
+    hiss = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const data = hiss.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  const t = ctx.currentTime + at;
+  const src = ctx.createBufferSource();
+  const filter = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+  src.buffer = hiss;
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(freq, t);
+  filter.frequency.exponentialRampToValueAtTime(to, t + len);
+  gain.gain.setValueAtTime(vol, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + len);
+  src.connect(filter).connect(gain).connect(ctx.destination);
+  src.start(t, 0, len);
+}
+const tune = (notes, step, opts) => notes.forEach((n, i) => tone(n, i * step, step * 2.2, opts));
+
+const SOUNDS = {
+  move: () => { tone(240, 0, 0.07, { type: 'triangle', to: 120, vol: 0.35 }); noise(0, 0.04, 1800, 0.18); },
+  card: () => noise(0, 0.11, 5000, 0.28, 900),
+  check: () => tune([660, 880], 0.1, { type: 'square', vol: 0.07 }),
+  miss: () => noise(0, 0.35, 900, 0.3, 200),
+  hit: () => { noise(0, 0.5, 2600, 0.55, 90); tone(130, 0, 0.4, { type: 'sawtooth', to: 40, vol: 0.25 }); },
+  win: () => tune([523, 659, 784, 1047], 0.13, { type: 'triangle', vol: 0.22 }),
+  loss: () => tune([392, 330, 262], 0.2, { type: 'triangle', vol: 0.18 }),
+  draw: () => tune([440, 440], 0.18, { type: 'triangle', vol: 0.16 }),
+  pop: () => tone(420, 0, 0.12, { to: 900, vol: 0.18 }),
+  coin: () => tune([988, 1319], 0.08, { type: 'square', vol: 0.07 }),
+};
+export function sound(name) {
+  if (!on || !ctx || ctx.state !== 'running') return;
+  SOUNDS[name]();
+}
+export function buzz(kind) {
+  const h = tg?.HapticFeedback;
+  if (kind === 'win') h?.notificationOccurred('success');
+  else if (kind === 'loss') h?.notificationOccurred('error');
+  else h?.impactOccurred(kind === 'hit' ? 'heavy' : 'medium');
+}
+
+export function soundButton(b) {
+  const draw = () => {
+    b.textContent = on ? '🔊' : '🔇';
+    b.ariaLabel = on ? 'Ovozni oʻchirish' : 'Ovozni yoqish';
+  };
+  b.onclick = () => {
+    on = !on;
+    try {
+      localStorage.setItem(KEY, on ? '1' : '0');
+    } catch {
+      // yuqoridagi kabi
+    }
+    draw();
+    unlock();
+    sound('pop');
+  };
+  draw();
+}
+
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+function fly(emoji, css, frames, ms) {
+  const el = document.createElement('span');
+  el.textContent = emoji;
+  el.className = 'fly-emoji';
+  el.ariaHidden = 'true';
+  el.style.cssText = `position:fixed;z-index:20;pointer-events:none;line-height:1;${css}`;
+  document.body.append(el);
+  el.animate(frames, { duration: ms, easing: 'ease-out', fill: 'forwards' }).finished.then(() => el.remove(), () => el.remove());
+}
+// Yuborilgan reaksiya: from elementdan ekran o'rtasiga uchadi.
+export function react(emoji, from) {
+  const r = from.getBoundingClientRect();
+  const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
+  const [dx, dy] = still.matches ? [0, 0] : [innerWidth / 2 - x, Math.min(innerHeight * 0.4, 330) - y];
+  fly(emoji, `left:${x - 32}px;top:${y - 32}px;font-size:64px`, [
+    { transform: 'scale(.3)', opacity: 0.4 },
+    { transform: `translate(${dx}px, ${dy}px) scale(1.5) rotate(-8deg)`, opacity: 1, offset: 0.35 },
+    { transform: `translate(${dx}px, ${dy - 12}px) scale(1.35) rotate(8deg)`, opacity: 1, offset: 0.75 },
+    { transform: `translate(${dx}px, ${dy - 70}px) scale(1)`, opacity: 0 },
+  ], 1700);
+  sound('pop');
+}
+export function burst(emojis, n = 18) {
+  if (still.matches) return;
+  const list = [...emojis];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    const d = 90 + Math.random() * 130;
+    fly(list[i % list.length], `left:50%;top:38%;font-size:${20 + Math.random() * 18}px`, [
+      { transform: 'translate(-50%, -50%) scale(.2)', opacity: 1 },
+      { transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d}px) rotate(${Math.random() * 360}deg)`, opacity: 1, offset: 0.5 },
+      { transform: `translate(${Math.cos(a) * d * 1.15}px, ${Math.sin(a) * d + 230}px) rotate(${Math.random() * 720}deg)`, opacity: 0 },
+    ], 1500 + Math.random() * 600);
+  }
+}

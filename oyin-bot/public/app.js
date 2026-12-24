@@ -1,6 +1,7 @@
 import { openPay, closePay } from './pay.js';
 import { figure, svg } from './pieces.js';
 import { TABLES } from './table.js';
+import { sound, buzz, react, burst, soundButton } from './fx.js';
 
 const tg = window.Telegram?.WebApp;
 tg?.ready();
@@ -78,6 +79,11 @@ function connect() {
       notice(msg.text);
       return;
     }
+    if (msg.t === 'react') {
+      react(msg.emoji, $(`${msg.mine ? '#mine' : '#rival'} .face`));
+      return;
+    }
+    const was = g;
     const myTurn = g?.moves.length > 0;
     // Chat xabari kelganda tanlov saqlanadi, yurish bo'lganda tozalanadi.
     if (!g || g.moves.length !== msg.g.moves.length || String(g.board) !== String(msg.g.board) || msg.g.status !== 'active') {
@@ -91,7 +97,8 @@ function connect() {
       store(STORE, JSON.stringify(history));
       store(`${STORE}-seed`, seed);
     }
-    if (!myTurn && g.moves.length) tg?.HapticFeedback?.impactOccurred('medium');
+    if (!myTurn && g.moves.length) buzz('turn');
+    if (was) effects(was);
     render();
   };
   ws.onclose = () => {
@@ -99,6 +106,26 @@ function connect() {
     $('#status').textContent = 'Aloqa uzildi, qayta ulanmoqda...';
     setTimeout(connect, 1500);
   };
+}
+
+// Yangi holatga mos ovoz, titrash va bayram.
+const stamp = (x) => JSON.stringify([x.turn, x.board, x.last, x.extra?.table, x.extra?.prev, x.extra?.chain, x.extra?.shot]);
+function effects(was) {
+  if (g.status === 'done' && was.status !== 'done') {
+    const how = !g.winner ? 'draw' : g.local || g.winner === g.me ? 'win' : 'loss';
+    sound(how);
+    buzz(how);
+    if (how === 'win') burst('🎉🏆✨🪙', 24);
+    return;
+  }
+  if (g.status !== 'active' || stamp(was) === stamp(g)) return;
+  const { shot } = g.extra || {};
+  if (g.kind === 'sea') {
+    if (!shot) return;
+    const hit = shot.how !== 'otmadi';
+    sound(hit ? 'hit' : 'miss');
+    if (hit) buzz('hit');
+  } else sound(g.check >= 0 ? 'check' : TABLES[g.kind] ? 'card' : 'move');
 }
 
 const ended = () => g && (g.status === 'done' || g.status === 'cancelled');
@@ -368,9 +395,22 @@ function render() {
   for (const [id, c] of [['#mine', g.me], ['#rival', rival]]) {
     $(`${id} .name`).textContent = `${colorName(c).split(' ')[0]} ${g.players[c].name}`.trim();
     renderFace($(`${id} .face`), g.players[c]);
-    $(`${id} .rating`).textContent = g.players[c].rating;
+    $(`${id} .face`).className = `face fr-${g.players[c].frame}`;
+    $(`${id} .rating`).textContent = `${g.players[c].level} ${g.players[c].rating}`;
   }
   $('#status').textContent = statusText();
+  if (g.reward) $('#status').textContent += ` · +${g.reward.coins} 🪙${g.reward.up ? ` · 🎉 ${g.reward.up}` : ''}`;
+  $('#reactions').hidden = g.status !== 'active' && g.status !== 'done';
+  if ($('#reactions').children.length !== g.reactions.length) {
+    $('#reactions').replaceChildren(...g.reactions.map((emoji) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = emoji;
+      b.ariaLabel = `Reaksiya ${emoji}`;
+      b.onclick = () => send({ t: 'react', emoji });
+      return b;
+    }));
+  }
   $('#draw').hidden = $('#phrases').hidden = g.robot;
   $('#draw').disabled = g.status !== 'active' || g.drawFrom === g.me;
   $('#draw').textContent = g.drawFrom === rival ? '✅ Durangga rozi' : '🤝 Durang';
@@ -416,6 +456,7 @@ function tick() {
   }
 }
 setInterval(tick, 250);
+soundButton($('#sound'));
 
 $('#pay').onclick = () => send({ t: 'pay' });
 $('#draw').onclick = () => send({ t: 'draw' });

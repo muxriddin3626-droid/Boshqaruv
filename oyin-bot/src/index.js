@@ -5,6 +5,7 @@ const lobby = require('./lobby');
 const tour = require('./tour');
 const live = require('./live');
 const robot = require('./robot');
+const rewards = require('./rewards');
 const { createBot } = require('./bot');
 const { createServer } = require('./web');
 
@@ -18,7 +19,7 @@ const adminIds = (process.env.ADMIN_IDS || '').split(',').map(Number).filter(Boo
 
 async function main() {
   await db.ready;
-  const { bot, closeStale, tourSay, writeHelp, social } = createBot({ token, publicUrl, adminIds, apiRoot: process.env.TELEGRAM_API_ROOT });
+  const { bot, closeStale, tourSay, leagueSay, writeHelp, social } = createBot({ token, publicUrl, adminIds, apiRoot: process.env.TELEGRAM_API_ROOT });
   await robot.init();
   await games.restore();
   await live.restore();
@@ -38,6 +39,7 @@ async function main() {
     await lobby.addRobots().catch((e) => console.error('Navbat xatosi:', e.message));
     await closeStale().catch((e) => console.error('Efir xatosi:', e.message));
     await tour.tick(tourSay).catch((e) => console.error('Turnir xatosi:', e.message));
+    await rewards.closeWeeks(leagueSay).catch((e) => console.error('Liga xatosi:', e.message));
     setTimeout(fillQueue, 5000);
   };
   fillQueue();
