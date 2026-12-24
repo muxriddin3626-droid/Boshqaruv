@@ -1,0 +1,339 @@
+// Rus tili — qo'shimcha so'zlar, gaplar va savollar
+@w:basics
+может быть = balki
+всегда = doim
+никогда = hech qachon
+здесь = bu yerda
+там = u yerda
+сейчас = hozir
+тоже = ham
+очень = juda
+@w:greet
+до встречи = uchrashguncha
+до завтра = ertagacha
+добро пожаловать = xush kelibsiz
+что вы сказали? = nima dedingiz?
+ничего страшного = hechqisi yo'q
+всего хорошего! = hammasi yaxshi bo'lsin!
+удачи! = omad!
+не за что = arzimaydi
+@w:verbs
+видеть = ko'rmoq
+слышать = eshitmoq
+ехать = (transportda) bormoq
+помогать = yordam bermoq
+ждать = kutmoq
+спрашивать = so'ramoq
+отвечать = javob bermoq
+понимать = tushunmoq
+@w:adjectives
+красивый = chiroyli
+быстрый = tez
+медленный = sekin
+лёгкий = oson, yengil
+тяжёлый = og'ir
+чистый = toza
+грязный = iflos
+белый = oq
+@w:numbers
+шесть = olti
+семь = yetti
+восемь = sakkiz
+девять = to'qqiz
+тридцать = o'ttiz
+тысяча = ming
+неделя = hafta
+месяц = oy
+@w:family
+дядя = amaki, tog'a
+тётя = xola, amma
+двоюродный брат = amakivachcha
+внучка = nevara (qiz)
+женат = uylangan
+холост = bo'ydoq
+свадьба = to'y
+родственники = qarindoshlar
+@w:body
+нос = burun
+ухо = quloq
+рот = og'iz
+палец = barmoq
+кожа = teri
+колено = tizza
+плечо = yelka
+кровь = qon
+@w:hospital
+простуда = shamollash
+кашель = yo'tal
+рана = yara
+поликлиника = poliklinika
+приёмный покой = qabul bo'limi
+стоматолог = tish shifokori
+осмотр = ko'rik
+анализ = tahlil
+@w:food
+курица = tovuq
+помидор = pomidor
+огурец = bodring
+лук = piyoz
+сахар = shakar
+соль = tuz
+сок = sharbat
+фрукты = mevalar
+@w:shop
+часы работы = ish vaqti
+открыто = ochiq
+закрыто = yopiq
+поменять = almashtirmoq
+акция = aksiya
+супермаркет = supermarket
+штука = dona
+упаковка = qadoq
+@w:home
+гостиная = mehmonxona xona
+диван = divan
+стиральная машина = kir yuvish mashinasi
+плита = plita
+отопление = isitish
+свет = chiroq, elektr
+хозяин квартиры = uy egasi
+балкон = balkon
+@w:clothes
+ремень = kamar
+юбка = yubka
+футболка = futbolka
+сапоги = etik
+шарф = sharf
+примерить = kiyib ko'rmoq
+примерочная = kiyinish xonasi
+подходит = to'g'ri keladi
+@w:city
+почта = pochta
+мечеть = masjid
+парк = park
+перекрёсток = chorraha
+мост = ko'prik
+такси = taksi
+пересадка = boshqa transportga o'tish
+центр = markaz
+@w:work
+вакансия = bo'sh ish o'rni
+рабочий день = ish kuni
+работодатель = ish beruvchi
+сотрудник = xodim
+уволиться = ishdan bo'shamoq
+испытательный срок = sinov muddati
+аванс = avans
+трудовой договор = mehnat shartnomasi
+@w:safety
+жилет = signal jilet
+беруши = quloq tiqinlari
+скользко = sirpanchiq
+опасность = xavf
+огнетушитель = o't o'chirgich
+курить запрещено = chekish taqiqlangan
+ремень безопасности = xavfsizlik kamari
+травма = jarohat
+@w:construction
+лопата = belkurak
+песок = qum
+бетон = beton
+пила = arra
+кран = kran
+красить = bo'yamoq
+краска = bo'yoq
+леса = havoza
+@w:factory
+доставка = yetkazib berish
+грузовик = yuk mashinasi
+грузить = yuklamoq
+разгружать = tushirmoq
+сканер = skaner
+заказ = buyurtma
+этикетка = yorliq
+смена закончилась = smena tugadi
+@w:docs
+удостоверение = guvohnoma
+свидетельство о рождении = tug'ilganlik guvohnomasi
+диплом = diplom
+ИНН = soliq raqami (INN)
+медицинская справка = tibbiy ma'lumotnoma
+очередь = navbat
+госпошлина = davlat boji
+печать = muhr
+@w:phone
+баланс = hisob qoldig'i
+сим-карта = SIM-karta
+батарея = batareya
+зарядить = quvvatlamoq
+занято = band
+код = kod
+скачать = yuklab olmoq
+видеозвонок = video qo'ng'iroq
+@w:daily
+одеваться = kiyinmoq
+чистить зубы = tish yuvmoq
+стирать = kir yuvmoq
+мыть посуду = idish yuvmoq
+гулять = sayr qilmoq
+рано = erta
+поздно = kech
+отдыхать = dam olmoq
+@w:weather
+туман = tuman
+гроза = momaqaldiroq
+мокрый = ho'l
+сухой = quruq
+температура воздуха = havo harorati
+солнечно = quyoshli
+пасмурно = bulutli
+мороз = ayoz
+@w:feelings
+любовь = sevgi
+смеяться = kulmoq
+плакать = yig'lamoq
+доволен = mamnun
+одиноко = yolg'iz
+радоваться = xursand bo'lmoq
+волноваться = xavotirlanmoq
+смелый = jasur
+@w:travel
+граница = chegara
+таможня = bojxona
+одноместный номер = bir kishilik xona
+расписание = jadval
+опоздание = kechikish
+место = o'rin
+платформа = perron
+карта города = shahar xaritasi
+@w:sport
+кататься на велосипеде = velosiped haydamoq
+танцевать = raqsga tushmoq
+гол = gol
+тренер = murabbiy
+петь = qo'shiq aytmoq
+рисовать = rasm chizmoq
+концерт = konsert
+кино = kino
+@w:animals
+осёл = eshak
+верблюд = tuya
+коза = echki
+заяц = quyon
+лев = sher
+змея = ilon
+пчела = ari
+утка = o'rdak
+@w:study
+оценка = baho
+ошибка = xato
+ответ = javob
+вопрос = savol
+сертификат = sertifikat
+повторять = takrorlamoq
+библиотека = kutubxona
+перевод = tarjima
+@s:u1
+Это мой друг Бекзод. = Bu mening do'stim Bekzod.
+Я немного говорю по-русски. = Men ozroq ruscha gapiraman.
+Вы говорите по-английски? = Inglizcha gapirasizmi?
+Повторите, пожалуйста. = Takrorlang, iltimos.
+@s:u2
+Мой дом номер двенадцать. = Uyim o'n ikkinchi raqamli.
+Нас четыре человека. = Biz to'rt kishimiz.
+Билет стоит пятьдесят рублей. = Chipta ellik rubl turadi.
+Я живу здесь два года. = Ikki yildan beri shu yerda yashayman.
+@s:u3
+Мой дядя живёт в Самарканде. = Amakim Samarqandda yashaydi.
+Моя дочь ходит в школу. = Qizim maktabga boradi.
+В воскресенье мы едем к родителям. = Yakshanba kuni ota-onamnikiga boramiz.
+Мой сын очень умный. = O'g'lim juda aqlli.
+@s:u4
+В выходные я долго сплю. = Dam olish kunlari uzoq uxlayman.
+Каждое утро я делаю зарядку. = Har tong badantarbiya qilaman.
+Работа начинается в восемь часов. = Ish soat sakkizda boshlanadi.
+После работы я иду в магазин. = Ishdan keyin do'konga boraman.
+@s:u5
+Я хочу есть. = Qornim och.
+Дайте, пожалуйста, стакан воды. = Bir stakan suv bering, iltimos.
+Это мясо халяль? = Bu go'sht halolmi?
+Мы ужинаем вместе. = Birga kechki ovqat yeymiz.
+@s:u6
+У вас есть такая же синего цвета? = Xuddi shunaqasining ko'ki bormi?
+Можно примерить? = Kiyib ko'rsam bo'ladimi?
+Брюки мне не подходят. = Shim menga to'g'ri kelmaydi.
+Когда открывается магазин? = Do'kon qachon ochiladi?
+@s:u7
+Где ближайшая остановка? = Eng yaqin bekat qayerda?
+Мне нужно сделать пересадку. = Boshqa transportga o'tishim kerak.
+Как доехать до центра? = Markazga qanday borsa bo'ladi?
+Это прямо за углом. = Bu shundoq burilishda.
+@s:u8
+Мы ходили в кино. = Biz kinoga bordik.
+В воскресенье я убирал квартиру. = Yakshanba kuni kvartirani yig'ishtirdim.
+Я прочитал новую книгу. = Yangi kitob o'qib chiqdim.
+Погода была хорошая. = Havo yaxshi edi.
+@s:u9
+Сегодня ветрено. = Bugun shamol.
+Осенью часто идут дожди. = Kuzda tez-tez yomg'ir yog'adi.
+Надень шарф! = Sharf o'rab ol!
+Сегодня двадцать градусов. = Bugun yigirma daraja.
+@s:u10
+У меня кашель и насморк. = Yo'talim va tumovim bor.
+Я простудился. = Shamollab qoldim.
+Вызовите скорую помощь! = Tez yordam chaqiring!
+У меня аллергия на пенициллин. = Menda penitsillinga allergiya bor.
+@s:u11
+Я ищу работу водителем. = Haydovchi bo'lib ish qidiryapman.
+У меня есть водительские права. = Haydovchilik guvohnomam bor.
+Я работаю сорок часов в неделю. = Haftasiga qirq soat ishlayman.
+Завтра у меня собеседование. = Ertaga ish suhbatim bor.
+@s:u12
+Я забронировал номер. = Men xona band qildim.
+Где мой чемодан? = Chamadonim qayerda?
+Поезд опаздывает на десять минут. = Poyezd o'n daqiqa kechikyapti.
+Мне билет до Москвы, пожалуйста. = Menga Moskvagacha chipta, iltimos.
+@q1
+Как долго вы изучаете русский язык? = Qancha vaqtdan beri rus tilini o'rganyapsiz?
+Что вы любите есть? = Nima yeyishni yoqtirasiz?
+У вас есть братья или сёстры? = Aka-uka yoki opa-singillaringiz bormi?
+Что вы делали в прошлые выходные? = O'tgan dam olish kunlari nima qildingiz?
+@q3
+Нужно ли детям рано учить иностранные языки? = Bolalar erta chet tili o'rganishi kerakmi?
+Интернет — это хорошо или плохо для семьи? = Internet oila uchun yaxshimi yoki yomonmi?
+Что помогает справиться со стрессом? = Stressni yengishga nima yordam beradi?
+Как изменится работа в будущем? = Kelajakda ish qanday o'zgaradi?
+@task:2
+Расскажите о своём родном городе. = Tug'ilgan shahringiz haqida gapirib bering.
+- Где находится город?
+- Что там можно посмотреть?
+- Что вам там нравится?
+- Что бы вы изменили?
+> Хотите ли вы потом жить там?
+@task:3
+Расскажите об одном празднике в Узбекистане. = O'zbekistondagi bir bayram haqida gapirib bering.
+- Когда его отмечают?
+- Что делают в этот день?
+- Что едят?
+- Почему вам нравится этот праздник?
+> Какие русские праздники вы знаете?
+@write:0
+Вы заболели и не можете прийти на работу. Напишите начальнику. = Kasal bo'lib qoldingiz va ishga bora olmaysiz. Boshlig'ingizga yozing.
+- Почему вы не придёте?
+- Сколько дней вы будете дома?
+- Кто сделает вашу работу?
+@write:1
+Что лучше в свободное время: спорт или чтение? Напишите своё мнение. = Bo'sh vaqtda nima yaxshi: sportmi yoki kitob o'qishmi? Fikringizni yozing.
+- плюсы спорта
+- плюсы чтения
+- что делаете вы сами
+@x:history
+В каком году Юрий Гагарин полетел в космос? | в 1961 году | в 1957 году | в 1969 году | в 1945 году | Gagarin 1961-yil 12-aprelda uchgan.
+Какая река самая длинная в европейской части России? | Волга | Дон | Обь | Енисей | Volga — Yevropadagi eng uzun daryo.
+Как называется главная площадь Москвы? | Красная площадь | Дворцовая площадь | Сенатская площадь | Площадь Победы | Qizil maydon — Moskvaning bosh maydoni.
+Кто написал «Евгения Онегина»? | Александр Пушкин | Лев Толстой | Николай Гоголь | Михаил Лермонтов | «Yevgeniy Onegin» — Pushkin asari.
+@x:law
+С какого возраста в России можно голосовать? | с 18 лет | с 16 лет | с 21 года | с 25 лет | Rossiyada 18 yoshdan ovoz berish mumkin.
+Кто глава государства в России? | президент | премьер-министр | мэр Москвы | председатель суда | Davlat rahbari — prezident.
+Как называется парламент России? | Федеральное собрание | Верховный совет | Сенат | Конгресс | Parlament — Federal majlis.
+Что нужно иметь при себе иностранцу на улице? | паспорт и миграционные документы | только телефон | диплом | ничего | Hujjatlarni doim yonda olib yurish kerak.

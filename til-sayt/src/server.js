@@ -1310,7 +1310,7 @@ async function handleWriteTask(req, res) {
   try {
     const kindIndex = Math.max(0, prep.PREP.EXAMS[body.lang].writing.findIndex((w) => w.id === kind.id));
     const task = bank.has(body.lang)
-      ? await fromBank('write', key, () => bank.writeTask(body.lang, kindIndex), (it) => !seen.includes(it.data.task.slice(0, 160)))
+      ? await fromBank('write', key, () => bank.writeTask(body.lang, kindIndex, seen), (it) => !seen.includes(it.data.task.slice(0, 160)))
       : await pooled('write', key, 15, seen, (d) => d.task.slice(0, 160), () => buildWriteTask(body.lang, level, kind.id, seen));
     if (!task) {
       sendJson(res, 502, { error: "Topshiriqni tayyorlab bo'lmadi, qayta urinib ko'ring." });

@@ -18,14 +18,23 @@ const THEMES = require('../public/themes.js');
 const DIR = path.join(__dirname, '..', 'data', 'bank');
 const banks = {};
 
+const KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/u;
+// Yaponcha matndagi bo'g'in bo'shliqlari ko'rsatishda olib tashlanadi.
+const unspace = (t) => (KANA.test(t) ? t.replace(/\s+/g, '') : t);
+
 function parse(text) {
   const b = { words: {}, sentences: {}, q1: [], q3: [], tasks: [], write: [], x: {} };
   let sec = '';
+  let cur = null;
   for (const raw of text.split('\n')) {
     const line = raw.trim();
     if (!line || line.startsWith('//')) continue;
     if (line.startsWith('@')) {
       sec = line.slice(1);
+      // Har bir @task / @write sarlavhasi — yangi topshiriq (bir turdan bir nechtasi bo'lishi mumkin).
+      const [k, n] = sec.split(':');
+      if (k === 'task') b.tasks.push((cur = { bullets: [] }));
+      if (k === 'write') (b.write[+n || 0] = b.write[+n || 0] || []).push((cur = { bullets: [] }));
       continue;
     }
     const pair = () => {
@@ -39,32 +48,36 @@ function parse(text) {
       const map = kind === 'w' ? b.words : b.sentences;
       // Yaponcha gaplarda bo'g'inlar (bunsetsu) bo'shliq bilan belgilanadi: ko'rsatishda olib tashlanadi,
       // «Gap tuzish» o'yini uchun esa bo'laklar sifatida saqlanadi.
-      if (kind === 's' && /[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(p[0]) && p[0].includes(' ')) p.push(p[0].split(/\s+/), (p[0] = p[0].replace(/\s+/g, '')));
+      if (kind === 's' && KANA.test(p[0]) && p[0].includes(' ')) p.push(p[0].split(/\s+/), (p[0] = p[0].replace(/\s+/g, '')));
       (map[id] = map[id] || []).push(p);
     } else if (kind === 'q1' || kind === 'q3') {
       const p = pair();
-      if (p) b[kind].push(p);
+      if (p) b[kind].push([unspace(p[0]), p[1]]);
     } else if (kind === 'task' || kind === 'write') {
-      const list = kind === 'task' ? b.tasks : b.write;
-      const target = (list[+id || 0] = list[+id || 0] || { bullets: [] });
-      if (line.startsWith('- ')) target.bullets.push(line.slice(2));
-      else if (line.startsWith('> ')) target.followup = line.slice(2);
+      const target = cur;
+      if (line.startsWith('- ')) target.bullets.push(unspace(line.slice(2)));
+      else if (line.startsWith('> ')) target.followup = unspace(line.slice(2));
       else {
         const p = pair();
-        if (p) [target.text, target.uz] = p;
+        if (p) [target.text, target.uz] = [unspace(p[0]), p[1]];
       }
     } else if (kind === 'x') {
       const parts = line.split(' | ').map((s) => s.trim());
       if (parts.length >= 5) (b.x[id] = b.x[id] || []).push({ question: parts[0], correct: parts[1], wrong: parts.slice(2, 5), explanation: parts[5] || '' });
     }
   }
+  for (const [t, list] of Object.entries(b.words)) b.words[t] = uniqBy(list, (w) => w[0]);
+  for (const [u, list] of Object.entries(b.sentences)) b.sentences[u] = uniqBy(list, (x) => x[0]);
+  b.themeOf = new Map();
+  for (const [t, list] of Object.entries(b.words)) for (const w of list) if (!b.themeOf.has(w[0])) b.themeOf.set(w[0], t);
   return b;
 }
 
 function get(lang) {
   if (!Object.hasOwn(banks, lang)) {
-    const file = path.join(DIR, `${lang}.txt`);
-    banks[lang] = fs.existsSync(file) ? parse(fs.readFileSync(file, 'utf8')) : null;
+    // Asosiy fayl (<til>.txt) va qo'shimchalari (<til>.<nom>.txt) bitta bazaga birlashtiriladi.
+    const files = fs.existsSync(DIR) ? fs.readdirSync(DIR).filter((f) => f === `${lang}.txt` || (f.startsWith(`${lang}.`) && f.endsWith('.txt'))).sort() : [];
+    banks[lang] = files.length ? parse(files.map((f) => fs.readFileSync(path.join(DIR, f), 'utf8')).join('\n@end\n')) : null;
   }
   return banks[lang];
 }
@@ -80,7 +93,7 @@ const shuffle = (list) => {
   return a;
 };
 const sample = (list, n) => shuffle(list).slice(0, n);
-const uniqBy = (list, f) => {
+function uniqBy(list, f) {
   const seen = new Set();
   return list.filter((x) => {
     const k = f(x).toLowerCase();
@@ -88,11 +101,12 @@ const uniqBy = (list, f) => {
     seen.add(k);
     return true;
   });
-};
+}
 // Noto'g'ri variantlar: to'g'ri javobdan farqli, imkon qadar uzunligi yaqin.
-function distractors(pool, correct, n = 3) {
-  const c = correct.toLowerCase();
-  const cand = uniqBy(pool.filter((x) => x && x.toLowerCase() !== c), (x) => x);
+// exclude — to'g'ri deb ham hisoblanishi mumkin bo'lgan variantlar (bir xil yozilgan so'zning boshqa ma'nosi).
+function distractors(pool, correct, n = 3, exclude = []) {
+  const bad = new Set([correct, ...exclude].map((x) => x.toLowerCase()));
+  const cand = uniqBy(pool.filter((x) => x && !bad.has(x.toLowerCase())), (x) => x);
   const near = shuffle(cand).sort((a, b) => Math.abs(a.length - correct.length) - Math.abs(b.length - correct.length));
   return shuffle(near.slice(0, Math.max(n * 2, 6))).slice(0, n);
 }
@@ -117,6 +131,21 @@ const TOPIC_THEMES = { meet: ['greet', 'family'], shop: ['shop', 'clothes'], foo
 
 const allWords = (b) => Object.values(b.words).flat();
 const allSentences = (b) => Object.values(b.sentences).flat();
+
+// Bir xil yozilgan so'zlar (yap. はち — sakkiz / ari) va bir xil tarjimalar: noto'g'ri variantga tushmasligi uchun.
+function senses(b) {
+  if (!b.senses) {
+    const meanings = new Map();
+    const spellings = new Map();
+    const push = (m, k, v) => m.set(k.toLowerCase(), [...(m.get(k.toLowerCase()) || []), v]);
+    for (const [w, uz] of allWords(b)) {
+      push(meanings, w, uz);
+      push(spellings, uz, w);
+    }
+    b.senses = { meaningsOf: (w) => meanings.get(w.toLowerCase()) || [], spellingsOf: (uz) => spellings.get(uz.toLowerCase()) || [] };
+  }
+  return b.senses;
+}
 
 // Sozlamaga qarab so'zlar va gaplar to'plami.
 function scope(b, settings = {}) {
@@ -153,28 +182,63 @@ const sentenceTokens = (list) => list.flatMap((s) => [...s[0].matchAll(TOKEN)].m
 
 // ---------- o'yinlar ----------
 
+// Test savollari — 7 xil: so'z ma'nosi, tarjimadan so'z, ortiqcha so'z, gap ma'nosi, tarjimadan gap,
+// bo'sh joyni to'ldirish va gapdagi so'z ma'nosi. Har testda turlari aralash keladi.
 function quizItems(b, lang, words, sentences, n) {
-  const items = [];
   const trPool = allWords(b).map((w) => w[1]);
   const wPool = allWords(b).map((w) => w[0]);
-  const tokens = sentenceTokens(allSentences(b));
-  for (const w of sample(words, Math.ceil(n / 2))) {
-    if (Math.random() < 0.5) {
-      items.push({ question: `«${w[0]}» so'zining ma'nosi qanday?`, correct: w[1], wrong: distractors(trPool, w[1]), explanation: `${w[0]} — ${w[1]}.` });
-    } else {
-      items.push({ question: `«${w[1]}» qanday bo'ladi?`, correct: w[0], wrong: distractors(wPool, w[0]), explanation: `${w[1]} — ${w[0]}.` });
+  const sPool = allSentences(b);
+  const tokens = sentenceTokens(sPool);
+  const THEME_TITLE = Object.fromEntries(THEMES.THEMES.map((t) => [t.id, t.title]));
+  const { meaningsOf, spellingsOf } = senses(b);
+  const makers = {
+    meaning: (w) => ({ question: `«${w[0]}» so'zining ma'nosi qanday?`, correct: w[1], wrong: distractors(trPool, w[1], 3, meaningsOf(w[0])), explanation: `${w[0]} — ${w[1]}.` }),
+    reverse: (w) => ({ question: `«${w[1]}» qanday bo'ladi?`, correct: w[0], wrong: distractors(wPool, w[0], 3, spellingsOf(w[1])), explanation: `${w[1]} — ${w[0]}.` }),
+    odd: (w) => {
+      const theme = b.themeOf.get(w[0]);
+      const inTheme = new Set((b.words[theme] || []).map((x) => x[0].toLowerCase()));
+      const others = Object.entries(b.words).filter(([t]) => t !== theme).flatMap(([, l]) => l).filter((x) => !inTheme.has(x[0].toLowerCase()));
+      const odd = others[Math.floor(Math.random() * others.length)];
+      const mates = sample((b.words[theme] || []).filter((x) => x[0] !== w[0]), 2);
+      if (!odd || mates.length < 2) return null;
+      return {
+        question: `Qaysi so'z boshqalariga mos kelmaydi? (${THEME_TITLE[theme] || 'mavzu'})`,
+        correct: odd[0],
+        wrong: [w[0], ...mates.map((x) => x[0])],
+        explanation: `${odd[0]} — ${odd[1]}; qolganlari «${THEME_TITLE[theme] || theme}» mavzusidan: ${[w, ...mates].map((x) => `${x[0]} — ${x[1]}`).join(', ')}.`,
+      };
+    },
+    sentMeaning: (s) => ({ question: `«${s[0]}» — bu gap nimani anglatadi?`, correct: s[1], wrong: distractors(sPool.map((x) => x[1]), s[1]), explanation: `${s[0]} — ${s[1]}` }),
+    sentReverse: (s) => ({ question: `«${s[1]}» — qaysi gap to'g'ri tarjima?`, correct: s[0], wrong: distractors(sPool.map((x) => x[0]), s[0]), explanation: `${s[0]} — ${s[1]}` }),
+    blank: (s) => {
+      const bl = blank(s[0], lang);
+      return bl && { question: `Bo'sh joyni to'ldiring: ${bl.text}\n(${s[1]})`, correct: bl.answer, wrong: distractors(tokens, bl.answer), explanation: `To'liq gap: ${s[0]} — ${s[1]}` };
+    },
+    inSentence: (s) => {
+      const opts = glossFor(s[0], allWords(b).filter((x) => b.themeOf.get(x[0]) !== 'basics'), lang);
+      const w = opts[Math.floor(Math.random() * opts.length)];
+      return w && { question: `«${s[0]}» gapidagi «${w.form}» so'zi nimani bildiradi?`, correct: w.translation, wrong: distractors(trPool, w.translation, 3, meaningsOf(w.base)), explanation: `${w.base} — ${w.translation}. Gap: ${s[1]}` };
+    },
+  };
+  const wordKinds = ['meaning', 'reverse', 'odd'];
+  const sentKinds = ['sentMeaning', 'sentReverse', 'blank', 'inSentence'];
+  const items = [];
+  const ws = sample(words, n);
+  const ss = sample(sentences, n);
+  for (let i = 0; items.length < n && i < n * 3; i++) {
+    const useWord = i % 2 === 0 ? ws.length : !ss.length;
+    const src = useWord ? ws.shift() : ss.shift();
+    if (!src) continue;
+    const kinds = shuffle(useWord ? wordKinds : sentKinds);
+    for (const k of kinds) {
+      const q = makers[k](src);
+      if (q && q.wrong.length === 3 && !items.some((x) => x.question === q.question)) {
+        items.push(q);
+        break;
+      }
     }
   }
-  for (const s of sample(sentences, n)) {
-    if (items.length >= n) break;
-    const bl = blank(s[0], lang);
-    if (bl) {
-      items.push({ question: `Bo'sh joyni to'ldiring: ${bl.text}\n(${s[1]})`, correct: bl.answer, wrong: distractors(tokens, bl.answer), explanation: `To'liq gap: ${s[0]} — ${s[1]}` });
-    } else {
-      items.push({ question: `«${s[1]}» — qaysi gap to'g'ri tarjima?`, correct: s[0], wrong: distractors(allSentences(b).map((x) => x[0]), s[0]), explanation: `${s[0]} — ${s[1]}` });
-    }
-  }
-  return shuffle(items.filter((q) => q.wrong.length === 3)).slice(0, n);
+  return shuffle(items).slice(0, n);
 }
 
 function game(lang, type, settings = {}) {
@@ -284,7 +348,7 @@ function placement(lang) {
   const easy = ['basics', 'greet', 'numbers', 'family', 'food'].flatMap((t) => b.words[t] || []);
   const harder = ['docs', 'work', 'hospital', 'feelings', 'safety', 'study'].flatMap((t) => b.words[t] || []);
   const mk = (level, list, n) =>
-    sample(list, n).map((w) => ({ level, question: `«${w[0]}» so'zining ma'nosi qanday?`, correct: w[1], wrong: distractors(trPool, w[1]), explanation: `${w[0]} — ${w[1]}.` }));
+    sample(list, n).map((w) => ({ level, question: `«${w[0]}» so'zining ma'nosi qanday?`, correct: w[1], wrong: distractors(trPool, w[1], 3, senses(b).meaningsOf(w[0])), explanation: `${w[0]} — ${w[1]}.` }));
   const sent = (level, units, n) =>
     sample(units.flatMap((u) => b.sentences[u] || []), n).map((s) => ({ level, question: `«${s[0]}» — bu gap nimani anglatadi?`, correct: s[1], wrong: distractors(sPool.map((x) => x[1]), s[1]), explanation: `${s[0]} — ${s[1]}` }));
   const items = [...mk('A1', easy, 5), ...mk('A2', harder, 5), ...sent('B1', ['u4', 'u5', 'u6', 'u7', 'u8'], 5), ...sent('B2', ['u9', 'u10', 'u11', 'u12'], 5)];
@@ -330,7 +394,7 @@ function examSection(lang, exam, section, kind) {
     };
   }
   if (kind === 'writing') {
-    const w = sample(b.write.filter(Boolean), 1)[0];
+    const w = sample(b.write.filter(Boolean).flat(), 1)[0];
     if (!w) return null;
     return { instructions_uz: "Topshiriqni o'qing va barcha bandlarga javob yozing.", task: w.text, task_uz: w.uz, points: w.bullets, min_words: late ? 80 : 40 };
   }
@@ -357,9 +421,11 @@ function speakTest(lang, seen = []) {
   };
 }
 
-function writeTask(lang, index) {
+function writeTask(lang, index, seen = []) {
   const b = get(lang);
-  const w = b && (b.write[index] || b.write.find(Boolean));
+  const list = b ? b.write[index] || b.write.find(Boolean) || [] : [];
+  const fresh = list.filter((w) => !seen.includes(w.text.slice(0, 160)));
+  const w = sample(fresh.length ? fresh : list, 1)[0];
   return w ? { task: w.text, task_uz: w.uz, points: w.bullets } : null;
 }
 
@@ -373,7 +439,8 @@ function lookup(lang, q) {
   const hit = allWords(b).find((w) => bare(w[0]) === bare(s) || w[1].toLowerCase().split(/[,;]\s*/).includes(s));
   if (!hit) return null;
   const ex = allSentences(b).find((x) => x[0].toLowerCase().includes(bare(hit[0])));
-  return { found: true, word: hit[0], translation: hit[1], pron: '', note: '', example: ex ? ex[0] : '', example_uz: ex ? ex[1] : '' };
+  const all = [...new Set(senses(b).meaningsOf(hit[0]).flatMap((m) => m.split(/;\s*/)))];
+  return { found: true, word: hit[0], translation: all.join('; ') || hit[1], pron: '', note: '', example: ex ? ex[0] : '', example_uz: ex ? ex[1] : '' };
 }
 
 const has = (lang) => Boolean(get(lang));

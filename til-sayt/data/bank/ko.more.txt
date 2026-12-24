@@ -1,0 +1,329 @@
+// Koreys tili — qo'shimcha so'zlar, gaplar va savollar
+@w:basics
+아마 = balki
+항상 = doim
+여기 = bu yer
+거기 = u yer
+지금 = hozir
+도 = ham
+아주 = juda
+없어요 = yo'q (mavjud emas)
+@w:greet
+또 만나요 = yana ko'rishamiz
+내일 봐요 = ertaga ko'rishamiz
+어서 오세요 = xush kelibsiz
+네? = nima dedingiz?
+천만에요 = arzimaydi
+잘 부탁드립니다 = sizga umid bog'layman
+축하해요 = tabriklayman
+수고하세요 = ishingizga omad
+@w:verbs
+듣다 = eshitmoq
+운전하다 = mashina haydamoq
+돕다 = yordam bermoq
+기다리다 = kutmoq
+묻다 = so'ramoq
+대답하다 = javob bermoq
+이해하다 = tushunmoq
+만나다 = uchrashmoq
+@w:adjectives
+예쁘다 = chiroyli
+빠르다 = tez
+느리다 = sekin
+쉽다 = oson
+어렵다 = qiyin
+깨끗하다 = toza
+더럽다 = iflos
+하얀색 = oq
+@w:numbers
+넷 = to'rt (koreyscha)
+다섯 = besh (koreyscha)
+여섯 = olti (koreyscha)
+일곱 = yetti (koreyscha)
+여덟 = sakkiz (koreyscha)
+천 = ming
+주 = hafta
+달 = oy
+@w:family
+삼촌 = amaki, tog'a
+이모 = xola
+사촌 = amakivachcha
+할머니 = buvi
+할아버지 = bobo
+결혼식 = to'y
+친척 = qarindosh
+남동생 = uka
+@w:body
+코 = burun
+귀 = quloq
+입 = og'iz
+발 = oyoq panjasi
+손가락 = barmoq
+피부 = teri
+무릎 = tizza
+어깨 = yelka
+@w:hospital
+기침 = yo'tal
+상처 = yara
+치과 = tish shifoxonasi
+응급실 = shoshilinch bo'lim
+검사 = tekshiruv
+간호사 = hamshira
+진통제 = og'riq qoldiruvchi dori
+건강 보험 = tibbiy sug'urta
+@w:food
+닭고기 = tovuq go'shti
+토마토 = pomidor
+오이 = bodring
+양파 = piyoz
+설탕 = shakar
+소금 = tuz
+주스 = sharbat
+과일 = meva
+@w:shop
+영업시간 = ish vaqti
+열려 있어요 = ochiq
+닫혔어요 = yopiq
+환불 = pulni qaytarish
+편의점 = kichik do'kon (24 soat)
+마트 = supermarket
+개 = dona
+포장 = qadoq
+@w:home
+거실 = mehmonxona xona
+소파 = divan
+세탁기 = kir yuvish mashinasi
+가스레인지 = gaz plita
+난방 = isitish
+전기 = elektr
+집주인 = uy egasi
+보증금 = garov puli
+@w:clothes
+벨트 = kamar
+티셔츠 = futbolka
+부츠 = etik
+목도리 = sharf
+입어 봐도 돼요? = kiyib ko'rsam bo'ladimi?
+탈의실 = kiyinish xonasi
+맞아요 = to'g'ri keladi
+작업복 = ish kiyimi
+@w:city
+우체국 = pochta
+공원 = park
+사거리 = chorraha
+다리 = ko'prik
+택시 = taksi
+갈아타다 = boshqa transportga o'tmoq
+시청 = shahar hokimligi
+편의점 = kichik do'kon
+@w:work
+일자리 = ish o'rni
+근무 시간 = ish vaqti
+고용주 = ish beruvchi
+직원 = xodim
+그만두다 = ishdan ketmoq
+퇴직금 = ishdan ketish puli
+기숙사 = yotoqxona
+잔업 = qo'shimcha ish
+@w:safety
+미끄러워요 = sirpanchiq
+위험 = xavf
+소화기 = o't o'chirgich
+금연 = chekish mumkin emas
+안전벨트 = xavfsizlik kamari
+다쳤어요 = jarohatlandim
+귀마개 = quloq tiqini
+안전 교육 = xavfsizlik bo'yicha o'quv
+@w:construction
+삽 = belkurak
+모래 = qum
+콘크리트 = beton
+톱 = arra
+크레인 = kran
+페인트 = bo'yoq
+비계 = havoza
+철근 = armatura
+@w:factory
+배달 = yetkazib berish
+트럭 = yuk mashinasi
+싣다 = yuklamoq
+내리다 = tushirmoq
+주문 = buyurtma
+라벨 = yorliq
+야간 근무 = tungi smena
+작업 = ish, operatsiya
+@w:docs
+신분증 = shaxsiy guvohnoma
+출생증명서 = tug'ilganlik guvohnomasi
+졸업장 = diplom
+근로 계약서 = mehnat shartnomasi
+체류 기간 = yashash muddati
+연장 = uzaytirish
+수수료 = yig'im
+도장 = muhr
+@w:phone
+요금 = to'lov (tarif)
+유심 = SIM-karta
+배터리 = batareya
+충전하다 = quvvatlamoq
+통화 중 = band
+다운로드 = yuklab olish
+영상 통화 = video qo'ng'iroq
+카톡 = KakaoTalk
+@w:daily
+옷을 입다 = kiyinmoq
+이를 닦다 = tish yuvmoq
+빨래하다 = kir yuvmoq
+설거지하다 = idish yuvmoq
+산책하다 = sayr qilmoq
+일찍 = erta
+늦게 = kech
+쉬다 = dam olmoq
+@w:weather
+안개 = tuman
+천둥 = momaqaldiroq
+태풍 = to'fon
+젖다 = ho'l bo'lmoq
+건조하다 = quruq
+기온 = harorat
+맑다 = ochiq (havo)
+흐리다 = bulutli
+@w:feelings
+사랑 = sevgi
+웃다 = kulmoq
+울다 = yig'lamoq
+만족해요 = mamnunman
+외로워요 = yolg'izman
+용감하다 = jasur
+부끄러워요 = uyalaman
+답답해요 = siqilyapman
+@w:travel
+국경 = chegara
+세관 = bojxona
+1인실 = bir kishilik xona
+시간표 = jadval
+지연 = kechikish
+좌석 = o'rindiq
+지도 = xarita
+환전 = valyuta ayirboshlash
+@w:sport
+자전거 타기 = velosiped haydash
+춤 = raqs
+골 = gol
+코치 = murabbiy
+노래 = qo'shiq
+그림 = rasm
+콘서트 = konsert
+영화관 = kinoteatr
+@w:animals
+당나귀 = eshak
+낙타 = tuya
+염소 = echki
+토끼 = quyon
+사자 = sher
+뱀 = ilon
+벌 = ari
+오리 = o'rdak
+@w:study
+점수 = ball
+실수 = xato
+질문 = savol
+대답 = javob
+자격증 = sertifikat
+연습하다 = mashq qilmoq
+도서관 = kutubxona
+한국어 = koreys tili
+@s:u1
+이 사람은 제 친구 베크조드예요. = Bu mening do'stim Bekzod.
+한국어를 조금 해요. = Ozroq koreyscha gapiraman.
+영어 할 수 있어요? = Inglizcha gapira olasizmi?
+다시 한번 말해 주세요. = Yana bir marta aytib bering.
+@s:u2
+우리 집은 십이 번지예요. = Uyim o'n ikkinchi raqam.
+우리 가족은 네 명이에요. = Oilamiz to'rt kishi.
+표는 삼천 원이에요. = Chipta uch ming von.
+여기에서 이 년 살았어요. = Bu yerda ikki yil yashadim.
+@s:u3
+삼촌은 사마르칸트에 살아요. = Amakim Samarqandda yashaydi.
+딸은 학교에 다녀요. = Qizim maktabga qatnaydi.
+일요일에 부모님 집에 가요. = Yakshanba kuni ota-onamnikiga boraman.
+아들은 아주 똑똑해요. = O'g'lim juda aqlli.
+@s:u4
+주말에는 늦게 일어나요. = Dam olish kunlari kech turaman.
+매일 아침 운동해요. = Har tong sport qilaman.
+일은 여덟 시에 시작해요. = Ish sakkizda boshlanadi.
+퇴근 후에 마트에 가요. = Ishdan keyin supermarketga boraman.
+@s:u5
+배고파요. = Qornim och.
+물 한 잔 주세요. = Bir stakan suv bering.
+이 고기는 할랄이에요? = Bu go'sht halolmi?
+같이 저녁 먹어요. = Birga kechki ovqat yeymiz.
+@s:u6
+파란색도 있어요? = Ko'k rangi ham bormi?
+입어 봐도 돼요? = Kiyib ko'rsam bo'ladimi?
+바지가 안 맞아요. = Shim to'g'ri kelmaydi.
+가게는 몇 시에 열어요? = Do'kon soat nechada ochiladi?
+@s:u7
+제일 가까운 정류장이 어디예요? = Eng yaqin bekat qayerda?
+지하철로 갈아타야 해요. = Metroga o'tishim kerak.
+시청까지 어떻게 가요? = Shahar hokimligiga qanday boriladi?
+바로 저기 있어요. = Ana u yerda.
+@s:u8
+영화관에 갔어요. = Kinoteatrga bordim.
+일요일에 집을 청소했어요. = Yakshanba kuni uyni tozaladim.
+새 책을 읽었어요. = Yangi kitob o'qidim.
+날씨가 좋았어요. = Havo yaxshi edi.
+@s:u9
+오늘은 바람이 불어요. = Bugun shamol esyapti.
+가을에는 비가 자주 와요. = Kuzda tez-tez yomg'ir yog'adi.
+목도리를 하세요. = Sharf o'rang.
+오늘은 이십 도예요. = Bugun yigirma daraja.
+@s:u10
+기침이 나고 콧물이 나요. = Yo'talim va tumovim bor.
+일하다가 다쳤어요. = Ishlayotib jarohatlandim.
+구급차를 불러 주세요! = Tez yordam chaqiring!
+약 알레르기가 있어요. = Dori allergiyam bor.
+@s:u11
+운전 일을 찾고 있어요. = Haydovchilik ishini qidiryapman.
+운전면허증이 있어요. = Haydovchilik guvohnomam bor.
+일주일에 사십 시간 일해요. = Haftasiga qirq soat ishlayman.
+내일 면접이 있어요. = Ertaga ish suhbatim bor.
+@s:u12
+방을 예약했어요. = Xona band qildim.
+제 가방이 어디 있어요? = Sumkam qayerda?
+기차가 십 분 늦어요. = Poyezd o'n daqiqa kechikyapti.
+부산행 표 한 장 주세요. = Pusanga bitta chipta bering.
+@q1
+한국어를 얼마나 배웠어요? = Koreys tilini qancha o'rgandingiz?
+무슨 음식을 좋아해요? = Qanday taomni yoqtirasiz?
+형제가 있어요? = Aka-ukangiz bormi?
+지난 주말에 뭐 했어요? = O'tgan dam olish kunlari nima qildingiz?
+@q3
+아이들이 외국어를 일찍 배워야 해요? = Bolalar chet tilini erta o'rganishi kerakmi?
+인터넷은 가족에게 좋아요, 나빠요? = Internet oila uchun yaxshimi, yomonmi?
+스트레스를 어떻게 풀어요? = Stressni qanday chiqarasiz?
+한국 회사와 우즈베키스탄 회사는 어떻게 달라요? = Koreya va O'zbekiston kompaniyalari qanday farq qiladi?
+@task:2
+고향을 소개해 보세요. = Tug'ilgan joyingizni tanishtiring.
+- 고향은 어디예요?
+- 거기에서 뭘 볼 수 있어요?
+- 고향의 좋은 점은 뭐예요?
+- 고향에서 뭐가 그리워요?
+> 나중에 고향에 돌아가고 싶어요?
+@task:3
+우즈베키스탄의 명절을 소개해 보세요. = O'zbekistondagi bir bayramni tanishtiring.
+- 언제예요?
+- 그날 뭐 해요?
+- 무슨 음식을 먹어요?
+- 왜 그 명절을 좋아해요?
+> 한국 명절도 알아요?
+@write:0
+아파서 회사에 못 가요. 사장님께 문자를 쓰세요. = Kasal bo'lib ishga bora olmaysiz. Xo'jayinga xabar yozing.
+- 왜 못 가요?
+- 며칠 쉬어야 해요?
+- 언제 다시 일할 수 있어요?
+@write:1
+휴일에 운동하는 것이 좋아요, 책을 읽는 것이 좋아요? 생각을 쓰세요. = Dam olishda sport yaxshimi yoki kitob o'qishmi? Fikringizni yozing.
+- 운동의 좋은 점
+- 독서의 좋은 점
+- 나의 생각

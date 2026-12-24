@@ -1,0 +1,329 @@
+// Ingliz tili — qo'shimcha so'zlar, gaplar va savollar
+@w:basics
+maybe = balki
+always = doim
+never = hech qachon
+here = bu yerda
+there = u yerda
+now = hozir
+also = ham
+very = juda
+@w:greet
+see you soon = tez orada ko'rishamiz
+see you tomorrow = ertaga ko'rishamiz
+welcome = xush kelibsiz
+pardon? = nima dedingiz?
+no problem = muammo yo'q
+all the best! = hammasi yaxshi bo'lsin!
+good luck! = omad!
+you're welcome = arzimaydi
+@w:verbs
+see = ko'rmoq
+hear = eshitmoq
+drive = mashina haydamoq
+help = yordam bermoq
+wait = kutmoq
+ask = so'ramoq
+answer = javob bermoq
+understand = tushunmoq
+@w:adjectives
+beautiful = chiroyli
+fast = tez
+slow = sekin
+easy = oson
+difficult = qiyin
+clean = toza
+dirty = iflos
+white = oq
+@w:numbers
+six = olti
+seven = yetti
+eight = sakkiz
+nine = to'qqiz
+thirty = o'ttiz
+thousand = ming
+week = hafta
+month = oy
+@w:family
+uncle = amaki, tog'a
+aunt = xola, amma
+cousin = amakivachcha
+granddaughter = nevara (qiz)
+married = turmush qurgan
+single = bo'ydoq
+wedding = to'y
+relatives = qarindoshlar
+@w:body
+nose = burun
+ear = quloq
+mouth = og'iz
+foot = oyoq panjasi
+finger = barmoq
+skin = teri
+knee = tizza
+shoulder = yelka
+@w:hospital
+cold = shamollash
+cough = yo'tal
+injection = ukol
+wound = yara
+clinic = klinika
+emergency room = shoshilinch bo'lim
+dentist = tish shifokori
+check-up = tibbiy ko'rik
+@w:food
+chicken = tovuq
+tomato = pomidor
+cucumber = bodring
+onion = piyoz
+sugar = shakar
+salt = tuz
+juice = sharbat
+fruit = meva
+@w:shop
+opening hours = ish vaqti
+open = ochiq
+closed = yopiq
+exchange = almashtirmoq
+special offer = maxsus taklif
+supermarket = supermarket
+piece = dona
+packet = qadoq
+@w:home
+living room = mehmonxona xona
+sofa = divan
+washing machine = kir yuvish mashinasi
+cooker = plita
+heating = isitish tizimi
+electricity = elektr
+landlord = uy egasi
+balcony = balkon
+@w:clothes
+belt = kamar
+skirt = yubka
+T-shirt = futbolka
+boots = etik
+scarf = sharf
+try on = kiyib ko'rmoq
+fitting room = kiyinish xonasi
+fit = to'g'ri kelmoq
+@w:city
+town hall = shahar hokimligi
+post office = pochta bo'limi
+mosque = masjid
+park = park
+crossroads = chorraha
+bridge = ko'prik
+taxi rank = taksi to'xtash joyi
+change buses = boshqa avtobusga o'tmoq
+@w:work
+vacancy = bo'sh ish o'rni
+working hours = ish vaqti
+employer = ish beruvchi
+employee = xodim
+resign = ishdan bo'shamoq
+probation = sinov muddati
+wage = (soatbay) ish haqi
+training = o'qitish, trening
+@w:safety
+hi-vis vest = signal jilet
+ear protection = quloq himoyasi
+slippery = sirpanchiq
+danger = xavf
+fire extinguisher = o't o'chirgich
+no smoking = chekish mumkin emas
+seat belt = xavfsizlik kamari
+injured = jarohatlangan
+@w:construction
+shovel = belkurak
+sand = qum
+concrete = beton
+saw = arra
+crane = kran
+paint = bo'yamoq, bo'yoq
+plaster = suvoq
+scaffolding = havoza
+@w:factory
+delivery = yetkazib berish
+lorry = yuk mashinasi
+load = yuklamoq
+unload = tushirmoq
+scanner = skaner
+order = buyurtma
+label = yorliq
+night shift = tungi smena
+@w:docs
+ID card = shaxsiy guvohnoma
+birth certificate = tug'ilganlik guvohnomasi
+diploma = diplom
+national insurance number = sug'urta raqami
+residence permit = yashash ruxsatnomasi
+fee = yig'im
+certified copy = tasdiqlangan nusxa
+deadline = muddat
+@w:phone
+top-up = hisobni to'ldirish
+SIM card = SIM-karta
+battery = batareya
+charge = quvvatlamoq
+voicemail = ovozli pochta
+engaged = band
+download = yuklab olmoq
+video call = video qo'ng'iroq
+@w:daily
+get dressed = kiyinmoq
+brush your teeth = tish yuvmoq
+tidy up = yig'ishtirmoq
+go for a walk = sayr qilmoq
+do the laundry = kir yuvmoq
+wash the dishes = idish yuvmoq
+early = erta
+late = kech
+@w:weather
+fog = tuman
+thunderstorm = momaqaldiroq
+storm = bo'ron
+wet = ho'l
+dry = quruq
+temperature = harorat
+sunny = quyoshli
+cloudy = bulutli
+@w:feelings
+love = sevgi
+laugh = kulmoq
+cry = yig'lamoq
+pleased = mamnun
+lonely = yolg'iz
+worried = xavotirli
+brave = jasur
+relaxed = xotirjam
+@w:travel
+border = chegara
+customs = bojxona
+single room = bir kishilik xona
+timetable = jadval
+delay = kechikish
+seat = o'rindiq
+platform = perron
+map = xarita
+@w:sport
+ride a bike = velosiped haydamoq
+dance = raqsga tushmoq
+goal = gol
+coach = murabbiy
+sing = qo'shiq aytmoq
+draw = rasm chizmoq
+concert = konsert
+cinema = kinoteatr
+@w:animals
+donkey = eshak
+camel = tuya
+goat = echki
+rabbit = quyon
+lion = sher
+snake = ilon
+bee = ari
+duck = o'rdak
+@w:study
+mark = baho
+mistake = xato
+question = savol
+certificate = sertifikat
+practise = mashq qilmoq
+library = kutubxona
+subject = fan
+degree = ilmiy daraja, diplom
+@s:u1
+This is my friend Bekzod. = Bu mening do'stim Bekzod.
+I speak a little English. = Men ozroq inglizcha gapiraman.
+Do you speak Russian? = Ruscha gapirasizmi?
+Could you repeat that, please? = Iltimos, takrorlay olasizmi?
+@s:u2
+My house number is twelve. = Uyimning raqami o'n ikki.
+There are four people in my family. = Oilamda to'rt kishi bor.
+The ticket costs three pounds fifty. = Chipta uch funt ellik pens turadi.
+I have lived here for two years. = Ikki yildan beri shu yerda yashayman.
+@s:u3
+My uncle lives in Samarkand. = Amakim Samarqandda yashaydi.
+My daughter goes to school. = Qizim maktabga boradi.
+We visit my parents on Sundays. = Yakshanbalari ota-onamnikiga boramiz.
+My son is very clever. = O'g'lim juda aqlli.
+@s:u4
+I sleep late at the weekend. = Dam olish kunlari kech turaman.
+I do exercise every morning. = Har tong mashq qilaman.
+Work starts at eight o'clock. = Ish soat sakkizda boshlanadi.
+After work I go shopping. = Ishdan keyin xarid qilgani boraman.
+@s:u5
+I'm hungry. = Qornim och.
+Could I have a glass of water? = Bir stakan suv bersangiz bo'ladimi?
+Is this meat halal? = Bu go'sht halolmi?
+We have dinner together. = Birga kechki ovqat yeymiz.
+@s:u6
+Do you have this in blue? = Buning ko'ki bormi?
+Can I try it on? = Kiyib ko'rsam bo'ladimi?
+These trousers don't fit me. = Bu shim menga to'g'ri kelmaydi.
+What time does the shop open? = Do'kon soat nechada ochiladi?
+@s:u7
+Where is the nearest bus stop? = Eng yaqin avtobus bekati qayerda?
+I need to change buses. = Boshqa avtobusga o'tishim kerak.
+How do I get to the town hall? = Shahar hokimligiga qanday boraman?
+It's just around the corner. = Shundoq burilishda.
+@s:u8
+We went to the cinema. = Biz kinoteatrga bordik.
+On Sunday I cleaned my flat. = Yakshanba kuni kvartiramni tozaladim.
+I read a new book. = Yangi kitob o'qidim.
+The weather was lovely. = Havo ajoyib edi.
+@s:u9
+It's windy today. = Bugun shamol.
+It often rains in autumn. = Kuzda tez-tez yomg'ir yog'adi.
+Put on a scarf! = Sharf o'rab ol!
+It's twenty degrees today. = Bugun yigirma daraja.
+@s:u10
+I have a cough and a runny nose. = Yo'talim va tumovim bor.
+I've caught a cold. = Shamollab qoldim.
+Please call an ambulance! = Iltimos, tez yordam chaqiring!
+I'm allergic to penicillin. = Menda penitsillinga allergiya bor.
+@s:u11
+I'm looking for a job as a driver. = Haydovchi bo'lib ish qidiryapman.
+I have a driving licence. = Haydovchilik guvohnomam bor.
+I work forty hours a week. = Haftasiga qirq soat ishlayman.
+I have a job interview tomorrow. = Ertaga ish suhbatim bor.
+@s:u12
+I have booked a room. = Men xona band qilganman.
+Where is my suitcase? = Chamadonim qayerda?
+The train is ten minutes late. = Poyezd o'n daqiqa kechikyapti.
+A ticket to London, please. = Londonga bitta chipta, iltimos.
+@q1
+How long have you been learning English? = Qancha vaqtdan beri ingliz tilini o'rganyapsiz?
+What kind of food do you like? = Qanday ovqatni yoqtirasiz?
+Do you have any brothers or sisters? = Aka-uka yoki opa-singillaringiz bormi?
+What did you do last weekend? = O'tgan dam olish kunlari nima qildingiz?
+@q3
+Should children start learning languages at an early age? = Bolalar tillarni erta yoshdan o'rganishni boshlashi kerakmi?
+Is the internet good or bad for family life? = Internet oilaviy hayot uchun yaxshimi yoki yomonmi?
+What are the best ways to deal with stress? = Stressni yengishning eng yaxshi yo'llari qanday?
+How will jobs change in the next twenty years? = Keyingi yigirma yilda kasblar qanday o'zgaradi?
+@task:2
+Describe your favourite day of the year. = Yildagi eng sevimli kuningizni tasvirlab bering.
+- what day it is
+- what you usually do
+- who you spend it with
+- and explain why you like it so much
+> Has this day changed since you were a child?
+@task:3
+Describe a skill you would like to learn. = O'rganmoqchi bo'lgan bir mahoratingiz haqida gapiring.
+- what the skill is
+- how you would learn it
+- how long it would take
+- and explain why you want to learn it
+> Is it easier to learn new skills when you are young?
+@write:0
+Many people now work from home. Discuss the advantages and disadvantages of this trend. = Ko'p odamlar hozir uydan ishlaydi. Bu holatning afzallik va kamchiliklarini muhokama qiling.
+- advantages
+- disadvantages
+- your own opinion
+@write:1
+You were ill and missed an important meeting at work. Write a letter to your manager. = Kasal bo'lib, ishdagi muhim yig'ilishni o'tkazib yubordingiz. Rahbaringizga xat yozing.
+- explain why you missed it
+- apologise
+- suggest what you can do now
