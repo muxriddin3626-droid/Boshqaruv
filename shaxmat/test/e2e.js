@@ -2,6 +2,8 @@
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import assert from 'node:assert/strict';
 import { Aedes } from 'aedes';
 import { WebSocketServer, createWebSocketStream } from 'ws';
@@ -22,7 +24,11 @@ async function user(opt) {
   const cx = await br.newContext(opt);
   // ikkita ulanish: haqiqiy sozlamadagidek bir xabar bir necha marta keladi; uchinchisi ishlamaydi
   await cx.route('**/config.js', r => r.fulfill({ contentType: 'text/javascript', body: `window.BROKERS=['ws://localhost:${port}','ws://localhost:${port}','ws://localhost:1']` }));
-  cx.setDefaultTimeout(8000); const p = await cx.newPage(); p.on('pageerror', e => errors.push(e.message)); return p;
+  cx.setDefaultTimeout(8000);
+  await cx.addInitScript(() => { // eshitilgan tovushlarni sanaymiz
+    window.played = 0;
+    for (const C of [OscillatorNode, AudioBufferSourceNode]) { const f = C.prototype.start; C.prototype.start = function (...a) { window.played++; return f.apply(this, a); }; }
+  }); const p = await cx.newPage(); p.on('pageerror', e => errors.push(e.message)); return p;
 }
 const shot = (p, n) => process.env.SHOTS && p.screenshot({ path: `${process.env.SHOTS}/${n}.png` });
 const status = (p, t) => p.waitForFunction(t => document.getElementById('status').textContent.includes(t), t, { timeout: 8000 });
@@ -113,6 +119,32 @@ async function zanjir() {
     for (const x of [P, Q]) await x.waitForFunction(([i, m]) => document.querySelectorAll('#moves span')[i]?.textContent === m, [i, m]);
   }
 }
+// Har bir ovoz eshitiladigan darajada va buzilmasdan (peak < 1) chiqishini o'lchaydi.
+async function ovoz() {
+  const p = await user(); await p.goto(url);
+  const { stdout } = await promisify(execFile)('npx', ['esbuild', 'src/sound.js', '--bundle', '--format=iife', '--global-name=S']);
+  await p.addScriptTag({ content: stdout.replace('var S', 'window.S') });
+  const peaks = await p.evaluate(async () => {
+    const r = {};
+    for (const [n, f] of Object.entries(S.SOUNDS)) {
+      const ac = new OfflineAudioContext(1, 66150, 44100); f(ac, ac.destination, .005);
+      r[n] = +(await ac.startRendering()).getChannelData(0).reduce((a, v) => Math.max(a, Math.abs(v)), 0).toFixed(2);
+    }
+    return r;
+  });
+  console.log('ovoz balandligi', JSON.stringify(peaks));
+  for (const v of Object.values(peaks)) assert(v > .12 && v < 1);
+  // o'zining va raqibning yurishi eshitiladi; o'chirilganda jim
+  const [P, Q] = await start('chess'), n = x => x.evaluate(() => window.played);
+  let a = await n(P), b = await n(Q);
+  await mv(P, 'e2', 'e4'); await has(Q, 'e4', 'wp');
+  assert(await n(P) > a && await n(Q) > b);
+  await Q.click('#sound'); assert.match(await Q.textContent('#sound'), /chiq/); a = await n(P); b = await n(Q);
+  await mv(Q, 'e7', 'e5'); await has(P, 'e5', 'bp'); await shot(Q, 'ovoz');
+  assert(await n(P) > a); assert.equal(await n(Q), b);
+  a = await n(P); await Q.click('#resign'); await Q.click('#askYes'); await status(P, 'yutdingiz'); assert.equal(await n(P), a + 4);
+  await Q.reload(); await status(Q, 'yutqazdingiz'); assert.match(await Q.textContent('#sound'), /chiq/);
+}
 async function xo() {
 const [K, L] = await start('xo');
 for (let i = 0; i < 4; i++) {
@@ -128,7 +160,7 @@ assert(await L.evaluate(() => document.documentElement.scrollWidth <= innerWidth
 }
 
 // Sinovlar bir-biriga bog'liq emas, shuning uchun parallel sinaladi.
-const res = await Promise.allSettled([chess(), shashka(), zanjir(), xo()]);
-res.forEach((r, i) => console.log(['shaxmat', 'shashka', 'zanjirli olish', 'besh qator'][i], r.status === 'fulfilled' ? 'o‘tdi' : r.reason.stack));
+const res = await Promise.allSettled([chess(), shashka(), zanjir(), ovoz(), xo()]);
+res.forEach((r, i) => console.log(['shaxmat', 'shashka', 'zanjirli olish', 'ovoz', 'besh qator'][i], r.status === 'fulfilled' ? 'o‘tdi' : r.reason.stack));
 if (errors.length) console.log('sahifa xatolari:', [...new Set(errors)]);
 process.exit(errors.length || res.some(r => r.status === 'rejected') ? 1 : 0);

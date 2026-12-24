@@ -1,5 +1,6 @@
 import { connect, newSecret } from './net.js';
 import { GAMES } from './games.js';
+import { playSound, sound } from './sound.js';
 import { other, newGame, colorOf, replay, result, merge, offerActive } from './state.js';
 
 const $ = id => document.getElementById(id);
@@ -74,7 +75,7 @@ function onMessage(sub, d) {
   if (docs.h) take(r);
   if (r === 'h' && first && docs.g) take('g');
   const fresh = addChat(r, d.chat);
-  if (r !== me && fresh && !first) { unread += document.hidden || !chatVisible() ? fresh : 0; beep(660, .08); }
+  if (r !== me && fresh && !first) { unread += document.hidden || !chatVisible() ? fresh : 0; playSound('message'); }
   if (r !== me && me) beat();
   checkRematch();
   save(); render();
@@ -177,14 +178,19 @@ function draw() {
 }
 
 /* ---------- ovoz ---------- */
-let ac;
-addEventListener('pointerdown', () => { try { ac ||= new AudioContext(); ac.resume(); } catch {} });
-function beep(f, len) {
-  if (!ac || ac.state !== 'running') return;
-  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
-  o.type = 'triangle'; o.frequency.value = f; o.connect(g).connect(ac.destination);
-  g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
-  o.start(t); o.stop(t + len);
+sound.on = load('sound', true);
+function moveSound(pos) {
+  if (kind() === 'xo') return playSound(game.moves.length % 2 ? 'x' : 'o');
+  // Shashkada zanjirning har bir sakrashi alohida eshitiladi.
+  if (pos.captured) for (let i = 0; i < pos.last.length - 1; i++) playSound('take', i * .17);
+  else playSound('move');
+  if (pos.check && !pos.over) playSound('check');
+}
+let heardEnd;
+function endSound() {
+  const over = outcome(), now = over ? game.n : 0;
+  if (now && heardEnd !== undefined && heardEnd !== now) playSound(over.draw ? 'draw' : !me || over.win === me ? 'win' : 'lose');
+  heardEnd = now;
 }
 
 /* ---------- ko'rinish ---------- */
@@ -196,7 +202,7 @@ function render() {
   $('game').hidden = !inGame;
   if (!inGame) return renderHome();
   const pos = position();
-  renderBoard(pos); renderPeople(pos); renderPanel(pos); renderChat();
+  renderBoard(pos); renderPeople(pos); renderPanel(pos); renderChat(); endSound();
 }
 
 function renderHome() {
@@ -268,7 +274,7 @@ function renderBoard(pos) {
 
   if (moved) {
     if (game.n === prevN && game.moves.length === prevPly + 1) {
-      beep(pos.captured ? 220 : 330, .12);
+      moveSound(pos);
       if (!reduced && !dropped && pos.last.length > 1) {
         const at = q => b.querySelector(`[data-sq=${q}]`), end = at(pos.last.at(-1)), z = end.getBoundingClientRect();
         end.querySelector('.pc').animate(pos.last.map(q => {
@@ -426,6 +432,9 @@ for (const x of document.querySelectorAll('[name=kind]')) {
 }
 $('name').oninput = () => { $('nameErr').hidden = true; };
 $('flip').onclick = () => { flipped = !flipped; render(); };
+const showSound = () => { $('sound').textContent = sound.on ? 'Ovoz: yoniq' : 'Ovoz: o‘chiq'; };
+showSound();
+$('sound').onclick = () => { sound.on = !sound.on; store('sound', sound.on); showSound(); playSound('move'); };
 $('resign').onclick = resign;
 $('draw').onclick = draw;
 $('again').onclick = () => { mine().again = game.n + 1; checkRematch(); push(); };
