@@ -1,0 +1,375 @@
+// Xitoy tili — uchinchi to'plam
+@w:basics
+什么时候 = qachon
+为什么 = nega
+多少 = qancha
+怎么 = qanday qilib
+他 = u (erkak)
+她 = u (ayol)
+他们 = ular
+这个 = bu
+有 = bor
+没有 = yo'q
+@w:greet
+非常感谢 = katta rahmat
+周末愉快 = dam olish kunlari yaxshi o'tsin
+一路平安 = oq yo'l
+恭喜 = tabriklayman
+等一下 = bir daqiqa kuting
+你叫什么名字？ = ismingiz nima?
+慢走 = ehtiyot bo'lib boring
+欢迎再来 = yana keling
+请慢用 = yoqimli ishtaha
+麻烦你了 = sizni bezovta qildim
+@w:verbs
+拿 = olmoq (qo'lga)
+给 = bermoq
+住 = yashamoq
+喜欢 = yoqtirmoq
+觉得 = deb o'ylamoq
+写字 = yozmoq
+打开 = ochmoq
+关上 = yopmoq
+开始 = boshlamoq
+找 = qidirmoq
+@w:adjectives
+高 = baland
+矮 = past (bo'yi)
+长 = uzun
+短 = qisqa
+宽 = keng
+窄 = tor
+聪明 = aqlli
+重要 = muhim
+简单 = oddiy
+黄色 = sariq
+@w:numbers
+十一 = o'n bir
+十二 = o'n ikki
+五十 = ellik
+一万 = o'n ming
+分钟 = daqiqa
+年 = yil
+星期一 = dushanba
+星期五 = juma
+星期天 = yakshanba
+半 = yarim
+@w:family
+孙子 = nevara (o'g'il)
+侄子 = jiyan
+婆婆 = qaynona (erning onasi)
+岳父 = qaynota (xotinning otasi)
+双胞胎 = egizaklar
+邻居 = qo'shni
+年轻 = yosh
+老人 = keksa odam
+离婚 = ajrashmoq
+家人 = oila a'zolari
+@w:body
+脖子 = bo'yin
+脸 = yuz
+头发 = soch
+胸 = ko'krak
+额头 = peshona
+胳膊肘 = tirsak
+舌头 = til
+肺 = o'pka
+胃 = oshqozon
+血 = qon
+@w:hospital
+症状 = alomat
+疾病 = kasallik
+手术 = operatsiya
+绷带 = bint
+体温计 = termometr
+创可贴 = plastir
+诊断 = tashxis
+血压 = qon bosimi
+打吊针 = tomchi dori qo'yish
+中药 = xitoy an'anaviy dorisi
+@w:food
+胡萝卜 = sabzi
+黄油 = sariyog'
+牛肉 = mol go'shti
+羊肉 = qo'y go'shti
+葡萄 = uzum
+西瓜 = tarvuz
+勺子 = qoshiq
+筷子 = cho'p tayoqcha
+刀 = pichoq
+好吃 = mazali
+@w:shop
+顾客 = xaridor
+售货员 = sotuvchi
+免费 = bepul
+保修 = kafolat
+排队 = navbatda turmoq
+购物车 = xarid aravachasi
+多少钱？ = qancha turadi?
+讲价 = savdolashmoq
+便宜点儿 = arzonroq qiling
+支付宝 = Alipay
+@w:home
+衣柜 = shkaf
+镜子 = ko'zgu
+枕头 = yostiq
+被子 = ko'rpa
+地板 = pol
+楼 = bino; qavat
+电梯 = lift
+水电费 = suv-elektr to'lovi
+押金 = garov puli
+垃圾 = axlat
+@w:clothes
+运动鞋 = krossovka
+牛仔裤 = jinsi shim
+内衣 = ichki kiyim
+口袋 = cho'ntak
+扣子 = tugma
+拉链 = zamok (kiyimda)
+短裤 = kalta shim
+衬衣 = ko'ylak
+羽绒服 = paxtali kurtka
+眼镜 = ko'zoynak
+@w:city
+广场 = maydon
+商场 = savdo markazi
+咖啡馆 = kafe
+行人 = piyoda
+人行道 = trotuar
+小区 = turar-joy mavzesi
+派出所 = politsiya bo'limi
+停车场 = avtoturargoh
+斑马线 = piyodalar o'tish joyi
+附近 = yaqin atrof
+@w:work
+升职 = lavozim oshishi
+工作地点 = ish joyi
+食堂 = oshxona
+简历 = rezyume
+实习 = amaliyot
+兼职 = yarim stavka ish
+全职 = to'liq stavka
+工资单 = ish haqi varaqasi
+请假 = javob so'ramoq
+出差 = xizmat safari
+@w:safety
+疏散 = evakuatsiya
+急救 = birinchi yordam
+高处 = baland joy
+摔倒 = yiqilmoq
+集合点 = yig'ilish joyi
+警告 = ogohlantirish
+请勿触摸 = tegmang
+高压电 = yuqori kuchlanish
+口罩 = niqob
+安全培训 = xavfsizlik bo'yicha o'quv
+@w:construction
+水桶 = chelak
+螺丝刀 = otvyortka
+刷子 = mo'yqalam
+瓷砖 = kafel
+管子 = quvur
+电线 = sim
+水平仪 = shoviz
+卷尺 = ruletka
+搅拌机 = beton qorgich
+地基 = poydevor
+@w:factory
+生产线 = ishlab chiqarish liniyasi
+操作工 = operator
+零件 = detal
+工具 = asbob
+质检 = sifat nazorati
+组装 = yig'ish
+次品 = nuqsonli mahsulot
+数量 = miqdor
+白班 = kunduzgi smena
+产量 = ishlab chiqarish hajmi
+@w:docs
+有效期 = amal qilish muddati
+翻译 = tarjima
+公证 = notarial tasdiq
+住址 = yashash manzili
+指纹 = barmoq izi
+照片 = surat
+警察 = politsiya
+延期 = uzaytirish
+报关 = bojxona deklaratsiyasi
+原件 = asl nusxa
+@w:phone
+屏幕 = ekran
+耳机 = quloqchin
+语音消息 = ovozli xabar
+发 = jo'natmoq
+拍照 = suratga olmoq
+转账 = pul o'tkazmoq
+没信号 = signal yo'q
+信号不好 = aloqa yomon
+流量 = mobil internet trafik
+没电了 = zaryad tugadi
+@w:daily
+给妈妈打电话 = onaga qo'ng'iroq qilmoq
+做礼拜 = ibodat qilmoq
+着急 = shoshilmoq, xavotirlanmoq
+迟到 = kechikmoq
+刮胡子 = soqol olmoq
+倒垃圾 = axlatni tashlamoq
+午睡 = tushki uyqu
+逛街 = ko'chalarda sayr qilmoq
+睡懒觉 = uzoq uxlamoq
+@w:weather
+天空 = osmon
+山 = tog'
+河 = daryo
+海 = dengiz
+森林 = o'rmon
+树 = daraxt
+花 = gul
+很热 = juda issiq
+冰 = muz
+下大雨 = kuchli yomg'ir yog'moq
+@w:feelings
+害羞 = uyatchan
+吃醋 = rashk qilmoq
+希望 = umid qilmoq
+相信 = ishonmoq
+伤心 = qayg'urmoq
+失望 = hafsalasi pir bo'lmoq
+感谢 = minnatdor bo'lmoq
+想家 = uyni sog'inmoq
+着迷 = maftun bo'lmoq
+放心 = xotirjam bo'lmoq
+@w:travel
+登机 = samolyotga chiqish
+起飞 = uchish
+降落 = qo'nish
+随身行李 = qo'l yuki
+往返 = borib-kelish
+办理登机 = ro'yxatdan o'tish
+旅游团 = sayyohlar guruhi
+游客 = sayyoh
+景点 = diqqatga sazovor joy
+住宿 = turar joy
+@w:sport
+拳击 = boks
+摔跤 = kurash
+象棋 = shaxmat (xitoy)
+排球 = voleybol
+篮球 = basketbol
+体育场 = stadion
+俱乐部 = klub
+爬山 = tog'ga chiqish
+空闲时间 = bo'sh vaqt
+乒乓球 = stol tennisi
+@w:animals
+公鸡 = xo'roz
+猪 = cho'chqa
+鸽子 = kaptar
+老鹰 = burgut
+狐狸 = tulki
+大象 = fil
+猴子 = maymun
+乌龟 = toshbaqa
+蚂蚁 = chumoli
+蚊子 = chivin
+@w:study
+讲座 = ma'ruza
+教授 = professor
+课程表 = dars jadvali
+学期 = semestr
+课本 = darslik
+生词 = yangi so'z
+语法 = grammatika
+奖学金 = stipendiya
+HSK考试 = HSK imtihoni
+@s:u1
+我汉语不太好。 = Xitoychani unchalik yaxshi bilmayman.
+请说慢一点儿。 = Iltimos, sekinroq gapiring.
+你在哪儿工作？ = Qayerda ishlaysiz?
+我是新来的。 = Men yangi kelganman.
+@s:u2
+今天星期一。 = Bugun dushanba.
+现在两点半。 = Hozir soat ikki yarim.
+我的电话号码是一三八…… = Telefon raqamim bir uch sakkiz…
+@s:u3
+我哥哥比我大。 = Akam mendan katta.
+我妹妹学医。 = Singlim tibbiyotda o'qiydi.
+@s:u4
+中午我休息一个小时。 = Tushda bir soat dam olaman.
+星期六我洗衣服。 = Shanba kuni kir yuvaman.
+晚上我给家人做饭。 = Kechqurun oilamga ovqat pishiraman.
+@s:u5
+我渴了。 = Chanqadim.
+再来一点儿米饭。 = Yana ozroq guruch bering.
+我不吃猪肉。 = Cho'chqa go'shti yemayman.
+@s:u6
+请给我一个袋子。 = Menga bitta paket bering.
+有大一号的吗？ = Bir o'lcham kattasi bormi?
+我要这个。 = Shuni olaman.
+可以刷卡吗？ = Karta bilan to'lasa bo'ladimi?
+@s:u7
+车票多少钱？ = Chipta qancha?
+我要去火车站。 = Vokzalga borishim kerak.
+下一站是这儿吗？ = Keyingi bekat shu yermi?
+@s:u8
+昨天我在家。 = Kecha uyda edim.
+夏天我们去了海边。 = Yozda dengiz bo'yiga bordik.
+我们踢了足球。 = Futbol o'ynadik.
+我遇到了一个老朋友。 = Eski do'stimni uchratdim.
+@s:u9
+外面零下十度。 = Tashqarida minus o'n daraja.
+明天会下雪。 = Ertaga qor yog'adi.
+夏天特别热。 = Yozda juda issiq.
+带上雨伞吧！ = Soyabon olib ol!
+@s:u10
+我牙疼。 = Tishim og'riyapti.
+我需要病假条。 = Menga kasallik varaqasi kerak.
+我不舒服。 = Mazam yo'q.
+我想挂个号。 = Shifokorga yozilmoqchiman.
+@s:u11
+我在工地工作。 = Qurilishda ishlayman.
+什么时候发工资？ = Maosh qachon beriladi?
+我想请一天假。 = Bir kunlik javob so'ramoqchiman.
+请戴好安全帽！ = Kaskani kiying!
+@s:u12
+在哪儿办理出境？ = Chiqish rasmiyatchiligi qayerda?
+我的航班八点起飞。 = Reysim soat sakkizda uchadi.
+还有空房间吗？ = Bo'sh xona bormi?
+打车去机场多少钱？ = Aeroportgacha taksi qancha?
+@q1
+你是哪国人？ = Qaysi davlatdansiz?
+你做什么工作？ = Nima ish qilasiz?
+你晚上一般做什么？ = Kechqurun odatda nima qilasiz?
+你最喜欢哪个季节？ = Qaysi faslni eng yoqtirasiz?
+你想去中国哪个城市？ = Xitoyning qaysi shahriga bormoqchisiz?
+@q3
+为什么很多人去国外工作？ = Nega ko'p odamlar chet elga ishlagani boradi?
+钱和家人，哪个更重要？ = Pul va oila, qaysi biri muhimroq?
+怎么学外语最快？ = Chet tilini qanday qilib eng tez o'rganish mumkin?
+住在大城市好还是农村好？ = Katta shaharda yashash yaxshimi yoki qishloqda?
+好同事应该是什么样的？ = Yaxshi hamkasb qanday bo'lishi kerak?
+@task:4
+请介绍一下你的工作。 = Ishingizni tanishtiring.
+- 你在哪儿工作？
+- 你每天做什么？
+- 你的工作时间怎么样？
+- 你喜欢什么，不喜欢什么？
+> 以后你想做什么工作？
+@task:5
+请介绍一下你的好朋友。 = Yaxshi do'stingizni tanishtiring.
+- 他叫什么名字？
+- 你们怎么认识的？
+- 他是什么样的人？
+- 你们一起做什么？
+> 在国外交朋友容易吗？
+@write:0
+你想租房子。给房东写一条短信。 = Uy ijaraga olmoqchisiz. Uy egasiga xabar yozing.
+- 什么时候搬进去？
+- 几个人住？
+- 问一问房租和水电费。
+@write:1
+在国外工作好不好？写一写你的看法。 = Chet elda ishlash yaxshimi? Fikringizni yozing.
+- 好处
+- 坏处
+- 你的经历

@@ -1,0 +1,376 @@
+// Yapon tili — uchinchi to'plam (gaplarda bo'g'inlar bo'shliq bilan ajratilgan)
+@w:basics
+いつ = qachon
+どうして = nega
+いくら = qancha (narx)
+どうやって = qanday qilib
+かれ = u (erkak)
+かのじょ = u (ayol)
+かれら = ular
+これ = bu narsa
+あります = bor (narsa)
+いっしょに = birga
+@w:greet
+どうもありがとうございます = katta rahmat
+いってきます = borib kelaman
+いってらっしゃい = yaxshi borib keling
+ただいま = qaytdim
+おかえりなさい = xush kelibsiz (uyga)
+おめでとうございます = tabriklayman
+ちょっとまってください = bir daqiqa kuting
+おなまえは？ = ismingiz nima?
+おひさしぶりです = ko'rishmaganimizga ancha bo'ldi
+しつれいします = kechirasiz (kirishda/chiqishda)
+@w:verbs
+とります = olaman
+あげます = beraman
+すみます = yashayman
+すきです = yoqtiraman
+おもいます = o'ylayman
+よみます = o'qiyman
+あけます = ochaman
+しめます = yopaman
+はじめます = boshlayman
+さがします = qidiraman
+@w:adjectives
+ひくい = past
+みじかい = qisqa
+ひろい = keng
+せまい = tor
+あたまがいい = aqlli
+たいせつ = muhim, qadrli
+かんたん = oddiy, oson
+きいろい = sariq
+おもい = og'ir
+かるい = yengil
+@w:numbers
+じゅういち = o'n bir
+じゅうに = o'n ikki
+ごじゅう = ellik
+まん = o'n ming
+ふん = daqiqa
+ねん = yil
+げつようび = dushanba
+きんようび = juma
+にちようび = yakshanba
+はん = yarim
+@w:family
+まご = nevara
+おい = jiyan (o'g'il)
+めい = jiyan (qiz)
+ぎりのはは = qaynona
+ふたご = egizaklar
+となりのひと = qo'shni
+わかい = yosh
+おとしより = keksa odam
+りこん = ajrashish
+ごかぞく = (sizning) oilangiz
+@w:body
+くび = bo'yin
+かお = yuz
+かみ = soch
+むね = ko'krak
+ひたい = peshona
+ひじ = tirsak
+した = til
+い = oshqozon
+せなか = orqa
+@w:hospital
+しょうじょう = alomat
+しゅじゅつ = operatsiya
+ほうたい = bint
+たいおんけい = termometr
+ばんそうこう = plastir
+しんだん = tashxis
+けつあつ = qon bosimi
+いたみどめ = og'riq qoldiruvchi
+ないか = ichki kasalliklar bo'limi
+うけつけ = registratura
+@w:food
+にんじん = sabzi
+バター = sariyog'
+ぎゅうにく = mol go'shti
+ひつじのにく = qo'y go'shti
+ぶどう = uzum
+すいか = tarvuz
+スプーン = qoshiq
+おはし = cho'p tayoqcha
+ナイフ = pichoq
+おにぎり = guruch bo'lagi (onigiri)
+@w:shop
+おきゃくさん = mijoz
+てんいん = sotuvchi
+むりょう = bepul
+ほしょう = kafolat
+ならびます = navbatda turaman
+カート = xarid aravachasi
+これはいくらですか = bu qancha?
+ポイントカード = bonus karta
+ぜいこみ = soliq bilan
+やすくしてください = arzonroq qiling
+@w:home
+クローゼット = shkaf
+かがみ = ko'zgu
+まくら = yostiq
+ふとん = futon (to'shak)
+ゆか = pol
+てんじょう = shift
+かい = qavat
+エレベーター = lift
+こうねつひ = kommunal to'lovlar
+しききん = garov puli
+@w:clothes
+スニーカー = krossovka
+ジーンズ = jinsi shim
+したぎ = ichki kiyim
+ポケット = cho'ntak
+ボタン = tugma
+ファスナー = zamok (kiyimda)
+ハーフパンツ = kalta shim
+ブラウス = bluzka
+ダウンジャケット = paxtali kurtka
+めがね = ko'zoynak
+@w:city
+ひろば = maydon
+デパート = univermag
+きっさてん = kafe
+ほこうしゃ = piyoda
+ほどう = trotuar
+まち = shahar, mahalla
+こうばん = politsiya posti
+ちゅうしゃじょう = avtoturargoh
+おうだんほどう = piyodalar o'tish joyi
+ちかく = yaqin atrof
+@w:work
+しょうしん = lavozim oshishi
+しょくば = ish joyi
+しょくどう = oshxona
+りれきしょ = rezyume
+インターン = amaliyotchi
+アルバイト = yarim kunlik ish
+せいしゃいん = doimiy xodim
+きゅうよめいさい = ish haqi varaqasi
+ゆうきゅう = haq to'lanadigan ta'til
+ちこく = kechikish
+@w:safety
+ひなん = evakuatsiya
+おうきゅうてあて = birinchi yordam
+たかいところ = baland joy
+ころびます = yiqilaman
+しゅうごうばしょ = yig'ilish joyi
+けいこく = ogohlantirish
+さわらないで = tegmang
+こうあつ = yuqori kuchlanish
+マスク = niqob
+あんぜんきょういく = xavfsizlik bo'yicha o'quv
+@w:construction
+バケツ = chelak
+ドライバー = otvyortka
+ブラシ = cho'tka
+タイル = kafel
+パイプ = quvur
+でんせん = sim
+すいへいき = shoviz
+メジャー = ruletka
+ミキサー = beton qorgich
+きそ = poydevor
+@w:factory
+さぎょういん = ishchi
+ぶひん = detal
+こうぐ = asbob
+かくにん = tekshirish
+くみたて = yig'ish
+すうりょう = miqdor
+にっきん = kunduzgi smena
+もくひょう = maqsad, reja
+ひんしつ = sifat
+ふりょう = nuqson
+@w:docs
+ゆうこうきげん = amal qilish muddati
+ほんやく = tarjima
+しめい = ism-familiya
+しもん = barmoq izi
+しょうめいしゃしん = hujjat uchun surat
+けいさつ = politsiya
+きかんこうしん = muddatni uzaytirish
+とくていぎのう = Tokutei Ginou (malakali ishchi)
+にゅうこくかんりきょく = immigratsiya byurosi
+げんぽん = asl nusxa
+@w:phone
+がめん = ekran
+イヤホン = quloqchin
+ボイスメッセージ = ovozli xabar
+おくります = jo'nataman
+しゃしん = surat
+そうきん = pul o'tkazish
+けんがい = aloqa yo'q
+でんぱがわるい = signal yomon
+データ = mobil internet
+じゅうでんがない = zaryad yo'q
+@w:daily
+ほんをよみます = kitob o'qiyman
+ははにでんわします = onamga qo'ng'iroq qilaman
+おいのりします = ibodat qilaman
+いそぎます = shoshilaman
+おくれます = kechikaman
+ひげをそります = soqol olaman
+ゴミをだします = axlatni chiqaraman
+ひるね = kunduzgi uyqu
+アイロン = dazmol
+はやねはやおき = erta yotib erta turish
+@w:weather
+そら = osmon
+やま = tog'
+かわ = daryo
+うみ = dengiz
+もり = o'rmon
+き = daraxt
+はなみ = gullarni tomosha qilish
+あつさ = issiqlik
+こおり = muz
+つゆ = yomg'ir fasli
+@w:feelings
+やきもち = rashk
+きぼう = umid
+しんじます = ishonaman
+くやしい = alamli
+しあわせなきもち = baxt hissi
+がっかり = hafsalasi pir
+かんしゃ = minnatdorlik
+ホームシック = vatan sog'inchi
+ふあん = xavotir
+わくわく = hayajon
+@w:travel
+とうじょう = samolyotga chiqish
+りりく = uchish
+ちゃくりく = qo'nish
+てにもつ = qo'l yuki
+おうふく = borib-kelish
+チェックイン = ro'yxatdan o'tish
+かんこうきゃく = sayyoh
+めいしょ = mashhur joy
+やど = turar joy
+しゅっこくしんさ = chiqish nazorati
+@w:sport
+ボクシング = boks
+すもう = sumo kurashi
+しょうぎ = sho'gi (yapon shaxmati)
+バレーボール = voleybol
+バスケットボール = basketbol
+スタジアム = stadion
+クラブ = klub
+とざん = tog'ga chiqish
+ひまなとき = bo'sh vaqt
+やきゅう = beysbol
+@w:animals
+おんどり = xo'roz
+ぶた = cho'chqa
+はと = kaptar
+わし = burgut
+きつね = tulki
+ぞう = fil
+さる = maymun
+かめ = toshbaqa
+あり = chumoli
+か = chivin
+@w:study
+クラス = sinf
+こうぎ = ma'ruza
+きょうじゅ = professor
+じかんわり = dars jadvali
+がっき = semestr
+きょうかしょ = darslik
+たんご = so'z
+ルール = qoida
+ぶんぽう = grammatika
+しょうがくきん = stipendiya
+@s:u1
+にほんごが まだ よく わかりません。 = Yaponchani hali yaxshi tushunmayman.
+もうすこし ゆっくり はなしてください。 = Biroz sekinroq gapiring.
+どこで はたらいていますか？ = Qayerda ishlaysiz?
+わたしは あたらしく きました。 = Men yangi keldim.
+@s:u2
+きょうは げつようびです。 = Bugun dushanba.
+いま にじはんです。 = Hozir soat ikki yarim.
+でんわばんごうは ゼロ きゅう ゼロです。 = Telefon raqamim nol to'qqiz nol.
+@s:u3
+あには わたしより みっつ うえです。 = Akam mendan uch yosh katta.
+うちは だいかぞくです。 = Oilamiz katta.
+いもうとは いがくを べんきょうしています。 = Singlim tibbiyotni o'rganyapti.
+@s:u4
+ひるやすみは いちじかんです。 = Tushlik tanaffusi bir soat.
+どようびに せんたくを します。 = Shanba kuni kir yuvaman.
+ろくじに おきます。 = Oltida turaman.
+よる かぞくの ために りょうりを します。 = Kechqurun oilam uchun ovqat pishiraman.
+@s:u5
+のどが かわきました。 = Chanqadim.
+ごはんを もうすこし ください。 = Yana ozroq guruch bering.
+ぶたにくは たべません。 = Cho'chqa go'shti yemayman.
+@s:u6
+ふくろを ください。 = Paket bering.
+もっと おおきい サイズは ありますか？ = Kattaroq o'lcham bormi?
+これに します。 = Shuni olaman.
+カードで はらえますか？ = Karta bilan to'lasa bo'ladimi?
+@s:u7
+うんちんは いくらですか？ = Yo'l haqi qancha?
+えきに いかなければ なりません。 = Bekatga borishim kerak.
+つぎは この えきですか？ = Keyingi bekat shumi?
+@s:u8
+きのうは うちに いました。 = Kecha uyda edim.
+なつに うみへ いきました。 = Yozda dengizga bordim.
+サッカーを しました。 = Futbol o'ynadim.
+むかしの ともだちに あいました。 = Eski do'stimni uchratdim.
+@s:u9
+そとは マイナス じゅうどです。 = Tashqarida minus o'n daraja.
+あしたは ゆきが ふります。 = Ertaga qor yog'adi.
+@s:u10
+はが いたいです。 = Tishim og'riyapti.
+しんだんしょが ひつようです。 = Tibbiy ma'lumotnoma kerak.
+ぐあいが わるいです。 = Mazam yo'q.
+しんさつの よやくを したいです。 = Ko'rikka yozilmoqchiman.
+@s:u11
+けんせつげんばで はたらいています。 = Qurilish maydonida ishlayman.
+きゅうりょうは いつ でますか？ = Maosh qachon beriladi?
+いちにち やすみが ほしいです。 = Bir kun dam olmoqchiman.
+ヘルメットを かぶってください！ = Kaskani kiying!
+@s:u12
+しゅっこくしんさは どこですか？ = Chiqish nazorati qayerda?
+わたしの びんは はちじです。 = Reysim soat sakkizda.
+あいている へやは ありますか？ = Bo'sh xona bormi?
+くうこうまで タクシーで いくらですか？ = Aeroportgacha taksi qancha?
+@q1
+どこから きましたか？ = Qayerdan keldingiz?
+おしごとは なんですか？ = Kasbingiz nima?
+よるは たいてい なにを しますか？ = Kechqurun odatda nima qilasiz?
+どの きせつが いちばん すきですか？ = Qaysi faslni eng yoqtirasiz?
+にほんの どこに いきたいですか？ = Yaponiyaning qayeriga bormoqchisiz?
+@q3
+どうして おおくの ひとが がいこくで はたらきますか？ = Nega ko'p odamlar chet elda ishlaydi?
+おかねと かぞくと、どちらが たいせつですか？ = Pul bilan oiladan qaysi biri muhim?
+がいこくごを はやく おぼえる ほうほうは なんですか？ = Chet tilini tez o'rganish usuli qanday?
+とかいと いなかと、どちらが すみやすいですか？ = Shahar bilan qishloqdan qaysi birida yashash qulay?
+いい どうりょうは どんな ひとですか？ = Yaxshi hamkasb qanday odam?
+@task:4
+いまの しごとを しょうかいしてください。 = Hozirgi ishingizni tanishtiring.
+- どこで はたらいていますか？
+- まいにち なにを しますか？
+- きんむじかんは どうですか？
+- いいところと たいへんなところは？
+> しょうらい どんな しごとを したいですか？
+@task:5
+しんゆうを しょうかいしてください。 = Eng yaqin do'stingizni tanishtiring.
+- なまえは なんですか？
+- どうやって しりあいましたか？
+- どんな ひとですか？
+- いっしょに なにを しますか？
+> がいこくで ともだちを つくるのは かんたんですか？
+@write:0
+へやを さがしています。おおやさんに メールを かいてください。 = Uy qidiryapsiz. Uy egasiga xat yozing.
+- いつ ひっこしたいですか？
+- なんにんで すみますか？
+- やちんと こうねつひを きいてください。
+@write:1
+がいこくで はたらくのは いいことですか。いけんを かいてください。 = Chet elda ishlash yaxshimi? Fikringizni yozing.
+- いいところ
+- わるいところ
+- じぶんの けいけん

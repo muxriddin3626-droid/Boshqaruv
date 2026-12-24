@@ -313,10 +313,10 @@ bo'limlari, og'zaki va yozma sinov topshiriqlari, lug'at qidiruvi va subtitrdagi
 uchun Claude kreditlari tugasa ham bu bo'limlar ishlayveradi, ularning har bir so'rovi esa bepul.
 
 Baza `data/bank/<til>.txt` fayllarida (11 til). Qo'shimchalarni `<til>.<nom>.txt` fayliga yozish mumkin
-(masalan, `de.more.txt`), ular avtomatik qo'shiladi. Har tilda 26 mavzu bo'yicha 520 so'z (har mavzuda
-20 ta) va kursning 12 bosqichi bo'yicha 144 gap (har bosqichda 12 ta, tarjimasi bilan) bor. Shuningdek,
-og'zaki sinov uchun 10 tadan oddiy va murakkab savol, 4 ta monolog topshirig'i va har yozma ish turi uchun
-2 tadan topshiriq kiritilgan. Rus tili uchun patent imtihonining tarix (12) va qonunchilik (10) savollari
+(masalan, `de.more.txt`, `de.extra.txt`), ular avtomatik qo'shiladi. Har tilda 26 mavzu bo'yicha ~780 so'z
+(har mavzuda ~30 ta) va kursning 12 bosqichi bo'yicha ~185 gap (tarjimasi bilan) bor. Shuningdek, og'zaki
+sinov uchun 15 tadan oddiy va murakkab savol, 6 ta monolog topshirig'i va har yozma ish turi uchun 3 tadan
+topshiriq kiritilgan. Rus tili uchun patent imtihonining tarix (16) va qonunchilik (14) savollari
 ham bor. Test 7 xil savoldan aralash tuziladi: so'z ma'nosi, tarjimadan so'z, ortiqcha so'z, gap ma'nosi,
 tarjimadan gap, bo'sh joyni to'ldirish, gapdagi so'z ma'nosi. Bir xil yozilib, ma'nosi boshqa so'zlar
 (yap. はち — sakkiz / ari) noto'g'ri variant sifatida chiqmaydi, lug'atda esa ikkala ma'nosi ko'rsatiladi.

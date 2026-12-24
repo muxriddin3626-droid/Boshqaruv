@@ -1,0 +1,454 @@
+// Rus tili — uchinchi to'plam
+@w:basics
+когда = qachon
+почему = nega
+сколько = qancha
+можно = mumkin
+нельзя = mumkin emas
+@w:greet
+приятно познакомиться = tanishganimdan xursandman
+спасибо большое = katta rahmat
+поздравляю = tabriklayman
+счастливого пути = oq yo'l
+@w:verbs
+@w:adjectives
+@w:numbers
+утром = ertalab
+вечером = kechqurun
+@w:family
+мать = ona
+отец = ota
+дети = bolalar
+сосед = qo'shni
+@w:body
+@w:hospital
+медсестра = hamshira
+страховка = sug'urta
+давление = qon bosimi
+@w:food
+вкусно = mazali
+@w:shop
+сколько стоит? = qancha turadi?
+@w:home
+коммунальные услуги = kommunal xizmatlar
+@w:clothes
+одежда = kiyim
+@w:city
+рядом = yonida
+далеко = uzoq
+@w:work
+график = grafik, jadval
+@w:safety
+стоп! = to'xta!
+выход = chiqish
+перчатки рабочие = ish qo'lqoplari
+защитные очки = himoya ko'zoynagi
+внимание = diqqat
+@w:construction
+измерять = o'lchamoq
+@w:factory
+груз = yuk
+упаковать = qadoqlamoq
+@w:docs
+@w:phone
+номер телефона = telefon raqami
+Wi-Fi = Wi-Fi
+не слышно = eshitilmayapti
+@w:daily
+просыпаться = uyg'onmoq
+обедать = tushlik qilmoq
+ужинать = kechki ovqat yemoq
+мыться = yuvinmoq
+@w:weather
+жарко = issiq
+холодно = sovuq
+@w:feelings
+боюсь = qo'rqaman
+скучаю = sog'indim
+весёлый = quvnoq
+нервничать = asabiylashmoq
+@w:travel
+бронь = bron
+@w:sport
+проиграть = yutqazmoq
+отдыхать на природе = tabiatda dam olmoq
+@w:animals
+@w:study
+@s:u1
+Меня зовут Алишер. = Ismim Alisher.
+Очень приятно. = Juda xursandman.
+@s:u2
+Сколько времени? = Soat necha?
+Сейчас три часа. = Hozir soat uch.
+У меня два ребёнка. = Ikki farzandim bor.
+@s:u3
+Это моя мама. = Bu mening onam.
+У меня большая семья. = Oilam katta.
+Мой брат работает в Москве. = Akam Moskvada ishlaydi.
+Мы живём вместе. = Biz birga yashaymiz.
+@s:u4
+Утром я пью чай. = Ertalab choy ichaman.
+Вечером я смотрю телевизор. = Kechqurun televizor ko'raman.
+@s:u5
+Можно меню? = Menyu bersangiz?
+Я не ем свинину. = Men cho'chqa go'shti yemayman.
+@s:u6
+Сколько стоит этот хлеб? = Bu non qancha turadi?
+@s:u7
+Остановите здесь, пожалуйста. = Shu yerda to'xtating, iltimos.
+@s:u8
+Вчера я был дома. = Kecha uyda edim.
+Летом мы ездили на море. = Yozda dengizga bordik.
+Мы играли в футбол. = Futbol o'ynadik.
+Я встретил старого друга. = Eski do'stimni uchratdim.
+@s:u9
+Завтра будет снег. = Ertaga qor yog'adi.
+Возьми зонт. = Soyabon ol.
+Весной тепло. = Bahorda iliq.
+@s:u10
+Мне нужен врач. = Menga shifokor kerak.
+Где аптека? = Dorixona qayerda?
+@s:u11
+Я работаю на стройке. = Qurilishda ishlayman.
+Когда будет зарплата? = Ish haqi qachon beriladi?
+Мне нужен выходной. = Menga dam olish kuni kerak.
+Наденьте каску! = Kaskani kiying!
+@s:u12
+Где паспортный контроль? = Pasport nazorati qayerda?
+Мой рейс в восемь утра. = Reysim ertalab soat sakkizda.
+У вас есть свободные номера? = Bo'sh xonalaringiz bormi?
+Сколько стоит такси до аэропорта? = Aeroportgacha taksi qancha turadi?
+@q1
+Откуда вы? = Qayerdansiz?
+Где вы живёте в России? = Rossiyada qayerda yashaysiz?
+Какая у вас профессия? = Kasbingiz nima?
+Что вы делаете вечером? = Kechqurun nima qilasiz?
+Какое время года вам нравится? = Qaysi fasl sizga yoqadi?
+@q3
+Почему люди уезжают работать за границу? = Nega odamlar chet elga ishlagani ketishadi?
+Что важнее: деньги или семья? = Nima muhimroq: pulmi yoki oila?
+Как выучить язык быстрее? = Tilni qanday tezroq o'rganish mumkin?
+Хорошо ли жить в большом городе? = Katta shaharda yashash yaxshimi?
+Какие качества нужны хорошему работнику? = Yaxshi ishchiga qanday fazilatlar kerak?
+@task:4
+Расскажите о своей работе. = Ishingiz haqida gapirib bering.
+- Где вы работаете?
+- Что вы делаете на работе?
+- Какой у вас график?
+- Что вам нравится и не нравится?
+> Какую работу вы хотите в будущем?
+@task:5
+Расскажите о своём лучшем друге. = Eng yaqin do'stingiz haqida gapirib bering.
+- Как его зовут?
+- Как вы познакомились?
+- Какой он человек?
+- Что вы делаете вместе?
+> Легко ли найти друзей в другой стране?
+@write:0
+Вы хотите снять квартиру. Напишите хозяину. = Kvartira ijaraga olmoqchisiz. Uy egasiga yozing.
+- Когда вы хотите въехать?
+- Сколько человек будет жить?
+- Спросите о цене и коммунальных услугах.
+@write:1
+Хорошо ли работать в другой стране? Напишите своё мнение. = Boshqa davlatda ishlash yaxshimi? Fikringizni yozing.
+- плюсы
+- минусы
+- ваш опыт
+@x:history
+Как называлась столица России до 1918 года? | Санкт-Петербург | Москва | Казань | Новгород | 1918-yilgacha poytaxt Sankt-Peterburg edi.
+В каком году закончилась Великая Отечественная война? | в 1945 году | в 1941 году | в 1950 году | в 1939 году | Urush 1945-yilda tugagan.
+Кто основал Санкт-Петербург? | Пётр Первый | Иван Грозный | Екатерина Вторая | Ленин | Shaharni Pyotr I asos solgan.
+Как называется денежная единица России? | рубль | доллар | сум | евро | Rossiya puli — rubl.
+@x:law
+Куда звонить при пожаре? | 101 | 103 | 102 | 104 | Yong'in xizmati — 101 (yagona raqam 112).
+Какой документ даёт иностранцу право работать в России? | патент или разрешение на работу | туристическая виза | водительские права | диплом | Ishlash uchun patent yoki ishlash ruxsatnomasi kerak.
+Кто может постоянно жить в России? | имеющий вид на жительство | любой турист | только студенты | только дети | Doimiy yashash uchun yashash guvohnomasi kerak.
+Сколько дней иностранец может быть без регистрации? | 7 рабочих дней (обычно) | 1 год | 30 дней | без ограничений | Odatda 7 ish kuni ichida ro'yxatdan o'tish kerak.
+
+@w:basics
+какой = qanday, qaysi
+куда = qayerga
+откуда = qayerdan
+он = u (erkak)
+она = u (ayol)
+они = ular
+вы = siz
+этот = bu
+@w:greet
+счастливо! = baxtli bo'ling!
+спасибо за помощь = yordamingiz uchun rahmat
+простите = kechiring
+рад вас видеть = sizni ko'rganimdan xursandman
+передавайте привет = salom ayting
+с праздником! = bayram muborak!
+@w:numbers
+одиннадцать = o'n bir
+двенадцать = o'n ikki
+пятьдесят = ellik
+миллион = million
+минута = daqiqa
+год = yil
+понедельник = dushanba
+пятница = juma
+воскресенье = yakshanba
+@w:family
+внук = nevara (o'g'il)
+тёща = qaynona (xotinning onasi)
+племянник = jiyan
+семья = oila
+молодой = yosh
+пожилой = keksa
+двоюродная сестра = xolavachcha (qiz)
+@w:hospital
+жалоба = shikoyat
+болезнь = kasallik
+операция = operatsiya
+бинт = bint
+градусник = termometr
+пластырь = plastir
+диагноз = tashxis
+@w:food
+морковь = sabzi
+масло = sariyog', yog'
+лепёшка = non (lepyoshka)
+говядина = mol go'shti
+баранина = qo'y go'shti
+виноград = uzum
+арбуз = tarvuz
+сахар-песок = qum shakar
+каша = bo'tqa
+вилка = vilka
+нож = pichoq
+ложка = qoshiq
+@w:shop
+покупатель = xaridor
+продавец = sotuvchi
+дорого = qimmat
+дёшево = arzon
+бесплатно = bepul
+очередь в кассу = kassa navbati
+гарантия = kafolat
+вернуть деньги = pulni qaytarmoq
+рынок одежды = kiyim bozori
+скидочная карта = chegirma kartasi
+@w:home
+шкаф = shkaf
+зеркало = oyna, ko'zgu
+подушка = yostiq
+одеяло = ko'rpa
+пол = pol
+потолок = shift
+этаж = qavat
+лифт = lift
+соседи = qo'shnilar
+снимать квартиру = kvartira ijaraga olmoq
+@w:clothes
+куртка зимняя = qishki kurtka
+кроссовки = krossovka
+туфли = tufli
+джинсы = jinsi shim
+трусы = ichki kiyim
+халат = xalat
+карман = cho'ntak
+пуговица = tugma
+молния = zamok (kiyimda)
+шорты = kalta shim
+@w:city
+площадь = maydon
+больница городская = shahar kasalxonasi
+торговый центр = savdo markazi
+кафе = kafe
+трамвай = tramvay
+маршрутка = marshrutka
+пешеход = piyoda
+тротуар = trotuar
+район = tuman
+@w:work
+опыт работы = ish tajribasi
+собеседование = ish suhbati
+премия = mukofot puli
+переработка = qo'shimcha ish
+увольнение = ishdan bo'shatish
+повышение = lavozimni oshirish
+обед на работе = ishdagi tushlik
+рабочее место = ish joyi
+штраф = jarima
+трудовая книжка = mehnat daftarchasi
+@w:safety
+эвакуация = evakuatsiya
+первая помощь = birinchi yordam
+электричество опасно = elektr xavfli
+высота = balandlik
+падение = yiqilish
+шлем = dubulg'a
+инструктаж = yo'riqnoma
+@w:construction
+ведро = chelak
+отвёртка = otvyortka
+кисть = mo'yqalam
+плитка = kafel
+труба = quvur
+провод = sim
+уровень = shoviz (daraja asbobi)
+рулетка = ruletka
+бетономешалка = beton qorgich
+фундамент = poydevor
+@w:factory
+линия = liniya
+оператор = operator
+деталь = detal
+инструмент = asbob
+качество = sifat
+проверять = tekshirmoq
+план = reja
+сборка = yig'ish
+рабочая смена = ish smenasi
+@w:phone
+экран = ekran
+наушники = quloqchin
+звонок = qo'ng'iroq
+голосовое сообщение = ovozli xabar
+отправить = jo'natmoq
+фото = surat
+перевести деньги = pul o'tkazmoq
+@w:daily
+читать книгу = kitob o'qimoq
+ходить в магазин = do'konga bormoq
+звонить маме = onaga qo'ng'iroq qilmoq
+молиться = namoz o'qimoq
+спешить = shoshilmoq
+опаздывать = kechikmoq
+бриться = soqol olmoq
+@w:weather
+небо = osmon
+гора = tog'
+река = daryo
+море = dengiz
+лес = o'rmon
+дерево = daraxt
+цветок = gul
+жара = jazirama
+лужа = ko'lmak
+@w:feelings
+стыдно = uyat
+ревновать = rashk qilmoq
+надеяться = umid qilmoq
+верить = ishonmoq
+обиделся = xafa bo'ldi
+счастье = baxt
+спокойно = xotirjam
+@w:travel
+посадка = samolyotga chiqish
+вылет = uchish
+прилёт = qo'nish
+ручная кладь = qo'l yuki
+обратный билет = qaytish chiptasi
+туда и обратно = borib-kelish
+регистрация на рейс = reysga ro'yxatdan o'tish
+экскурсия = ekskursiya
+турист = sayyoh
+@w:sport
+бокс = boks
+борьба = kurash
+шахматы = shaxmat
+волейбол = voleybol
+баскетбол = basketbol
+бег = yugurish
+матч = o'yin, match
+стадион = stadion
+@w:verbs
+брать = olmoq
+давать = bermoq
+жить = yashamoq
+любить = sevmoq
+думать = o'ylamoq
+открывать = ochmoq
+закрывать = yopmoq
+начинать = boshlamoq
+@w:adjectives
+высокий = baland
+низкий = past
+длинный = uzun
+короткий = qisqa
+широкий = keng
+узкий = tor
+умный = aqlli
+важный = muhim
+простой = oddiy
+жёлтый = sariq
+@w:body
+шея = bo'yin
+лицо = yuz
+волосы = soch
+грудь = ko'krak
+лоб = peshona
+локоть = tirsak
+язык = til
+лёгкие = o'pka
+желудок = oshqozon
+почки = buyrak
+@w:docs
+вид на жительство = yashash guvohnomasi
+разрешение на работу = ishlash ruxsatnomasi
+продлить = uzaytirmoq
+срок действия = amal qilish muddati
+нотариус = notarius
+перевод паспорта = pasport tarjimasi
+СНИЛС = SNILS (sug'urta raqami)
+полиция = politsiya
+штамп = shtamp
+справка = ma'lumotnoma
+@w:animals
+петух = xo'roz
+свинья = cho'chqa
+голубь = kaptar
+орёл = burgut
+лиса = tulki
+слон = fil
+обезьяна = maymun
+черепаха = toshbaqa
+муравей = chumoli
+комар = chivin
+@w:study
+класс = sinf
+аудитория = auditoriya
+лекция = ma'ruza
+преподаватель = domla, o'qituvchi
+расписание уроков = dars jadvali
+каникулы = ta'til (o'quv)
+учебник = darslik
+слово = so'z
+правило = qoida
+грамматика = grammatika
+@s:u1
+Я плохо понимаю по-русски. = Ruschani yomon tushunaman.
+Говорите медленнее, пожалуйста. = Sekinroq gapiring, iltimos.
+Где вы работаете? = Qayerda ishlaysiz?
+@s:u2
+Мой телефон восемь девятьсот… = Telefonim sakkiz to'qqiz yuz…
+Сегодня понедельник. = Bugun dushanba.
+@s:u4
+В обед я отдыхаю час. = Tushlikda bir soat dam olaman.
+По субботам я стираю. = Shanbalari kir yuvaman.
+@s:u5
+Я хочу пить. = Chanqadim.
+Можно ещё хлеба? = Yana non bersangiz bo'ladimi?
+@s:u6
+Дайте пакет, пожалуйста. = Paket bering, iltimos.
+Есть размер побольше? = Kattaroq o'lchami bormi?
+Я возьму это. = Shuni olaman.
+@s:u7
+Сколько стоит проезд? = Yo'l haqi qancha?
+Мне нужно на вокзал. = Menga vokzalga borish kerak.
+Это следующая остановка? = Bu keyingi bekatmi?
+@s:u9
+На улице минус десять. = Tashqarida minus o'n daraja.
+@s:u10
+У меня болит зуб. = Tishim og'riyapti.
+@w:verbs
+показывать = ko'rsatmoq
+искать = qidirmoq
+найти = topmoq
+@s:u10
+Я плохо себя чувствую. = O'zimni yomon his qilyapman.
+Запишите меня к врачу. = Meni shifokorga yozib qo'ying.

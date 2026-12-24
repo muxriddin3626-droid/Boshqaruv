@@ -1,0 +1,374 @@
+// Ispan tili — uchinchi to'plam
+@w:basics
+cuándo = qachon
+por qué = nega
+cuánto = qancha
+cómo = qanday
+él = u (erkak)
+ella = u (ayol)
+ellos = ular
+esto = bu
+hay = bor
+adónde = qayerga
+@w:greet
+muchas gracias = katta rahmat
+¡buen fin de semana! = yaxshi dam oling!
+¡buen viaje! = oq yo'l!
+un momento, por favor = bir daqiqa, iltimos
+¿cómo se llama? = ismingiz nima?
+¡cuídate! = o'zingni ehtiyot qil!
+¡cuánto tiempo! = ko'rishmaganimizga ancha bo'ldi!
+¡que tenga un buen día! = kuningiz yaxshi o'tsin!
+con mucho gusto = mamnuniyat bilan
+disculpe = kechirasiz
+@w:verbs
+tomar = olmoq
+dar = bermoq
+vivir = yashamoq
+amar = sevmoq
+pensar = o'ylamoq
+abrir = ochmoq
+cerrar = yopmoq
+empezar = boshlamoq
+buscar = qidirmoq
+encontrar = topmoq
+@w:adjectives
+alto = baland
+bajo = past
+largo = uzun
+corto = qisqa
+ancho = keng
+estrecho = tor
+listo = aqlli
+importante = muhim
+sencillo = oddiy
+amarillo = sariq
+@w:numbers
+once = o'n bir
+doce = o'n ikki
+cincuenta = ellik
+un millón = million
+el minuto = daqiqa
+el año = yil
+lunes = dushanba
+viernes = juma
+domingo = yakshanba
+y media = yarim (vaqt)
+@w:family
+el nieto = nevara (o'g'il)
+el sobrino = jiyan (o'g'il)
+la sobrina = jiyan (qiz)
+la suegra = qaynona
+el suegro = qaynota
+los gemelos = egizaklar
+el vecino = qo'shni
+joven = yosh
+divorciado = ajrashgan
+la familia = oila
+@w:body
+el cuello = bo'yin
+la cara = yuz
+el pelo = soch
+el pecho = ko'krak
+la frente = peshona
+el codo = tirsak
+la lengua = til
+los pulmones = o'pka
+el riñón = buyrak
+la sangre = qon
+@w:hospital
+los síntomas = alomatlar
+la enfermedad = kasallik
+la operación = operatsiya
+la venda = bint
+el termómetro = termometr
+la tirita = plastir
+el diagnóstico = tashxis
+la tensión = qon bosimi
+la alergia = allergiya
+la enfermera = hamshira
+@w:food
+la zanahoria = sabzi
+la mantequilla = sariyog'
+la ternera = mol go'shti
+el cordero = qo'zi go'shti
+las uvas = uzum
+la sandía = tarvuz
+la cuchara = qoshiq
+el tenedor = vilka
+el cuchillo = pichoq
+delicioso = mazali
+@w:shop
+el cliente = mijoz
+el dependiente = sotuvchi
+gratis = bepul
+la garantía = kafolat
+la devolución = qaytarish
+la cola = navbat
+el carro = xarid aravachasi
+¿cuánto cuesta? = qancha turadi?
+más barato = arzonroq
+la tarjeta de cliente = bonus karta
+@w:home
+el armario = shkaf
+el espejo = ko'zgu
+la almohada = yostiq
+la manta = ko'rpa
+el suelo = pol
+el techo = shift
+la planta = qavat
+el ascensor = lift
+los gastos = kommunal xarajatlar
+la fianza = garov puli
+@w:clothes
+las zapatillas = krossovka
+los vaqueros = jinsi shim
+la ropa interior = ichki kiyim
+el bolsillo = cho'ntak
+el botón = tugma
+la cremallera = zamok (kiyimda)
+los pantalones cortos = kalta shim
+la ropa de trabajo = ish kiyimi
+la blusa = bluzka
+la moda = moda
+@w:city
+la plaza = maydon
+el centro comercial = savdo markazi
+la cafetería = kafe
+el peatón = piyoda
+la acera = trotuar
+el barrio = mahalla
+la comisaría = politsiya bo'limi
+el aparcamiento = avtoturargoh
+el paso de peatones = piyodalar o'tish joyi
+el tranvía = tramvay
+@w:work
+la paga extra = mukofot puli
+el ascenso = lavozim oshishi
+el lugar de trabajo = ish joyi
+el comedor = oshxona
+el currículum = rezyume
+el becario = stajyor
+la jornada completa = to'liq stavka
+la nómina = ish haqi varaqasi
+el salario mínimo = eng kam ish haqi
+el permiso = javob, ruxsat
+@w:safety
+la evacuación = evakuatsiya
+los primeros auxilios = birinchi yordam
+la altura = balandlik
+caerse = yiqilmoq
+el punto de encuentro = yig'ilish joyi
+el aviso = ogohlantirish
+no tocar = tegmang
+alta tensión = yuqori kuchlanish
+la mascarilla = niqob
+la prevención de riesgos = xavfning oldini olish
+@w:construction
+el cubo = chelak
+el destornillador = otvyortka
+la brocha = mo'yqalam
+el azulejo = kafel
+la tubería = quvur
+el cable = kabel
+el nivel = shoviz
+el metro de cinta = ruletka
+la hormigonera = beton qorgich
+los cimientos = poydevor
+@w:factory
+la línea = liniya
+el operario = operator
+la pieza = detal
+la herramienta = asbob
+revisar = tekshirmoq
+el montaje = yig'ish
+el defecto = nuqson
+la cantidad = miqdor
+el turno de mañana = ertalabki smena
+el objetivo = maqsad, reja
+@w:docs
+renovar = yangilamoq
+válido hasta = ... gacha amal qiladi
+el notario = notarius
+la huella = barmoq izi
+la foto de carné = hujjat uchun surat
+la policía = politsiya
+la matrícula = o'qishga yozilish
+la homologación = diplomni tan olish
+el certificado de notas = baholar varaqasi
+el original = asl nusxa
+@w:phone
+la pantalla = ekran
+los auriculares = quloqchin
+el mensaje de voz = ovozli xabar
+enviar = jo'natmoq
+la foto = surat
+la transferencia = pul o'tkazmasi
+no hay cobertura = aloqa yo'q
+se corta = aloqa uzilyapti
+los datos = mobil internet
+me quedé sin batería = zaryadim tugadi
+@w:daily
+leer un libro = kitob o'qimoq
+llamar a mamá = onaga qo'ng'iroq qilmoq
+rezar = ibodat qilmoq
+darse prisa = shoshilmoq
+llegar tarde = kechikmoq
+afeitarse = soqol olmoq
+sacar la basura = axlatni chiqarmoq
+descansar = dam olmoq
+despertarse = uyg'onmoq
+planchar = dazmollamoq
+@w:weather
+el cielo = osmon
+la montaña = tog'
+el río = daryo
+el mar = dengiz
+el bosque = o'rmon
+el árbol = daraxt
+la flor = gul
+el hielo = muz
+llueve = yomg'ir yog'yapti
+hace calor = issiq
+@w:feelings
+tener vergüenza = uyalmoq
+celoso = rashkchi
+la esperanza = umid
+creer = ishonmoq
+ofendido = xafa bo'lgan
+la felicidad = baxt
+decepcionado = hafsalasi pir
+agradecido = minnatdor
+echar de menos = sog'inmoq
+ilusionado = intiq, umidli
+@w:travel
+el embarque = samolyotga chiqish
+el despegue = uchish
+el aterrizaje = qo'nish
+el equipaje de mano = qo'l yuki
+ida y vuelta = borib-kelish
+facturar = bagaj topshirmoq
+la visita guiada = ekskursiya
+el turista = sayyoh
+los monumentos = obidalar
+el alojamiento = turar joy
+@w:sport
+el boxeo = boks
+la lucha = kurash
+el ajedrez = shaxmat
+el voleibol = voleybol
+el baloncesto = basketbol
+el estadio = stadion
+el club = klub
+el senderismo = piyoda sayr
+el tiempo libre = bo'sh vaqt
+ver un partido = o'yin tomosha qilmoq
+@w:animals
+el gallo = xo'roz
+el cerdo = cho'chqa
+la paloma = kaptar
+el águila = burgut
+el zorro = tulki
+el elefante = fil
+el mono = maymun
+la tortuga = toshbaqa
+la hormiga = chumoli
+el mosquito = chivin
+@w:study
+el aula = auditoriya
+la clase magistral = ma'ruza
+el horario de clases = dars jadvali
+el semestre = semestr
+el libro de texto = darslik
+la palabra = so'z
+la regla = qoida
+la gramática = grammatika
+el máster = magistratura
+@s:u1
+No entiendo bien el español. = Ispanchani yaxshi tushunmayman.
+Hable más despacio, por favor. = Sekinroq gapiring, iltimos.
+¿Dónde trabaja usted? = Qayerda ishlaysiz?
+Soy nuevo aquí. = Men bu yerda yangiman.
+@s:u2
+Hoy es lunes. = Bugun dushanba.
+Son las dos y media. = Soat ikki yarim.
+Mi número es el seis…  = Raqamim olti…
+@s:u3
+Mi hermano es mayor que yo. = Akam mendan katta.
+Tenemos una familia grande. = Oilamiz katta.
+Mi hermana estudia Medicina. = Singlim tibbiyotda o'qiydi.
+@s:u4
+A mediodía tengo una hora de descanso. = Tushda bir soat tanaffusim bor.
+Los sábados pongo la lavadora. = Shanbalari kir yuvaman.
+Por la noche cocino para mi familia. = Kechqurun oilam uchun ovqat pishiraman.
+@s:u5
+Tengo sed. = Chanqadim.
+Un poco más de pan, por favor. = Yana ozroq non, iltimos.
+No como cerdo. = Cho'chqa go'shti yemayman.
+@s:u6
+¿Me da una bolsa? = Paket berasizmi?
+Me lo llevo. = Shuni olaman.
+@s:u7
+¿Cuánto cuesta el billete? = Chipta qancha turadi?
+Tengo que ir a la estación. = Vokzalga borishim kerak.
+¿Es esta la próxima parada? = Bu keyingi bekatmi?
+@s:u8
+Ayer me quedé en casa. = Kecha uyda qoldim.
+En verano fuimos a la playa. = Yozda plyajga bordik.
+Jugamos al fútbol. = Futbol o'ynadik.
+Me encontré con un viejo amigo. = Eski do'stimni uchratdim.
+@s:u9
+Fuera hace diez bajo cero. = Tashqarida minus o'n.
+Mañana va a nevar. = Ertaga qor yog'adi.
+¡Llévate el paraguas! = Soyabonni olib ket!
+@s:u10
+Me duele una muela. = Tishim og'riyapti.
+Necesito la baja. = Menga kasallik varaqasi kerak.
+No me encuentro bien. = O'zimni yaxshi his qilmayapman.
+Quiero pedir cita con el médico. = Shifokorga yozilmoqchiman.
+@s:u11
+Busco unas prácticas. = Amaliyot joyi qidiryapman.
+¿Cuándo cobro? = Maoshni qachon olaman?
+Necesito un día libre. = Menga bir kun dam kerak.
+¡Póngase el casco! = Kaskani kiying!
+@s:u12
+¿Dónde está el control de pasaportes? = Pasport nazorati qayerda?
+Mi vuelo sale a las ocho. = Reysim soat sakkizda uchadi.
+¿Tienen una habitación libre? = Bo'sh xonangiz bormi?
+¿Cuánto cuesta un taxi al aeropuerto? = Aeroportgacha taksi qancha?
+@q1
+¿De dónde es usted? = Qayerdansiz?
+¿A qué se dedica? = Nima bilan shug'ullanasiz?
+¿Qué suele hacer por la noche? = Kechqurun odatda nima qilasiz?
+¿Qué estación del año prefiere? = Qaysi faslni afzal ko'rasiz?
+¿Qué ciudad española le gustaría visitar? = Qaysi Ispaniya shahriga bormoqchisiz?
+@q3
+¿Por qué mucha gente se va a trabajar al extranjero? = Nega ko'p odamlar chet elga ishlagani ketadi?
+¿Qué es más importante: el dinero o la familia? = Nima muhimroq: pulmi yoki oila?
+¿Cuál es la mejor forma de aprender un idioma? = Til o'rganishning eng yaxshi yo'li qaysi?
+¿Es mejor vivir en la ciudad o en el campo? = Shaharda yashash yaxshimi yoki qishloqda?
+¿Qué cualidades hacen falta para estudiar bien? = Yaxshi o'qish uchun qanday fazilatlar kerak?
+@task:4
+Hable de sus estudios o de su trabajo. = O'qishingiz yoki ishingiz haqida gapiring.
+- ¿Dónde estudia o trabaja?
+- ¿Qué hace cada día?
+- ¿Qué le gusta?
+- ¿Qué es difícil?
+> ¿Qué planes tiene para el futuro?
+@task:5
+Hable de su mejor amigo. = Eng yaqin do'stingiz haqida gapiring.
+- ¿Cómo se llama?
+- ¿Cómo se conocieron?
+- ¿Cómo es?
+- ¿Qué hacen juntos?
+> ¿Es fácil hacer amigos en el extranjero?
+@write:0
+Busca un piso para alquilar. Escriba al casero. = Ijaraga kvartira qidiryapsiz. Uy egasiga yozing.
+- diga cuándo quiere entrar
+- preséntese
+- pregunte por el alquiler y los gastos
+@write:1
+Estudiar en el extranjero: ¿ventaja o dificultad? Escriba su opinión. = Chet elda o'qish: afzallikmi yoki qiyinchilik? Fikringizni yozing.
+- las ventajas
+- las dificultades
+- su conclusión

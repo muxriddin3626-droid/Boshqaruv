@@ -1,0 +1,373 @@
+// Koreys tili — uchinchi to'plam
+@w:basics
+언제 = qachon
+왜 = nega
+얼마 = qancha
+어떻게 = qanday qilib
+그 사람 = u kishi
+그들 = ular
+이것 = bu narsa
+저것 = ana u narsa
+안 = emas (inkor)
+같이 = birga
+@w:greet
+정말 감사합니다 = katta rahmat
+주말 잘 보내세요 = dam olish kunlarini yaxshi o'tkazing
+안녕히 다녀오세요 = yaxshi borib keling
+생일 축하해요 = tug'ilgan kuningiz bilan
+잠깐만요 = bir daqiqa
+이름이 뭐예요? = ismingiz nima?
+조심히 가세요 = ehtiyot bo'lib boring
+오랜만이에요 = ko'rishmaganimizga ancha bo'ldi
+맛있게 드세요 = yoqimli ishtaha
+실례합니다 = kechirasiz (bezovta qilsam)
+@w:verbs
+받다 = olmoq (qabul qilmoq)
+주다 = bermoq
+살다 = yashamoq
+좋아하다 = yoqtirmoq
+생각하다 = o'ylamoq
+쓰다 = yozmoq; ishlatmoq
+열다 = ochmoq
+닫다 = yopmoq
+시작하다 = boshlamoq
+찾다 = qidirmoq, topmoq
+@w:adjectives
+높다 = baland
+낮다 = past
+길다 = uzun
+짧다 = qisqa
+넓다 = keng
+좁다 = tor
+똑똑하다 = aqlli
+중요하다 = muhim
+간단하다 = oddiy
+노란색 = sariq
+@w:numbers
+아홉 = to'qqiz (koreyscha)
+스물 = yigirma (koreyscha)
+만 = o'n ming
+분 = daqiqa
+년 = yil
+월요일 = dushanba
+금요일 = juma
+일요일 = yakshanba
+반 = yarim
+@w:family
+손자 = nevara (o'g'il)
+조카 = jiyan
+시어머니 = qaynona (erning onasi)
+장인 = qaynota (xotinning otasi)
+쌍둥이 = egizaklar
+이웃 = qo'shni
+젊다 = yosh
+이혼하다 = ajrashmoq
+여동생 = singil
+언니 = opa (qiz uchun)
+@w:body
+얼굴 = yuz
+머리카락 = soch
+이마 = peshona
+팔꿈치 = tirsak
+혀 = til
+폐 = o'pka
+위 = oshqozon
+피 = qon
+목구멍 = tomoq
+발목 = to'piq
+@w:hospital
+증상 = alomat
+병 = kasallik
+수술 = operatsiya
+붕대 = bint
+체온계 = termometr
+반창고 = plastir
+진단 = tashxis
+혈압 = qon bosimi
+알레르기 = allergiya
+소화제 = hazm dorisi
+@w:food
+당근 = sabzi
+버터 = sariyog'
+소고기 = mol go'shti
+양고기 = qo'y go'shti
+포도 = uzum
+수박 = tarvuz
+숟가락 = qoshiq
+젓가락 = cho'p tayoqcha
+칼 = pichoq
+라면 = ramyon
+@w:shop
+손님 = mijoz
+점원 = sotuvchi
+무료 = bepul
+보증 = kafolat
+포인트 카드 = bonus karta
+줄 = navbat
+카트 = xarid aravachasi
+세일 = chegirmali sotuv
+비닐봉지 = selofan paket
+싸게 해 주세요 = arzonroq qilib bering
+@w:home
+옷장 = shkaf
+거울 = ko'zgu
+베개 = yostiq
+이불 = ko'rpa
+바닥 = pol
+천장 = shift
+층 = qavat
+엘리베이터 = lift
+관리비 = kommunal to'lov
+쓰레기 = axlat
+@w:clothes
+운동화 = krossovka
+청바지 = jinsi shim
+속옷 = ichki kiyim
+주머니 = cho'ntak
+단추 = tugma
+지퍼 = zamok (kiyimda)
+반바지 = kalta shim
+블라우스 = bluzka
+패딩 = qishki kurtka
+안경 = ko'zoynak
+@w:city
+광장 = maydon
+백화점 = univermag
+카페 = kafe
+보행자 = piyoda
+인도 = trotuar
+동네 = mahalla
+경찰서 = politsiya bo'limi
+주차장 = avtoturargoh
+횡단보도 = piyodalar o'tish joyi
+병원 근처 = kasalxona yonida
+@w:work
+보너스 = mukofot puli
+승진 = lavozim oshishi
+작업장 = ish joyi
+식당 = oshxona
+이력서 = rezyume
+인턴 = amaliyotchi
+아르바이트 = yarim kunlik ish
+정규직 = doimiy ish
+월급날 = maosh kuni
+사업장 변경 = ish joyini almashtirish
+@w:safety
+대피 = evakuatsiya
+응급처치 = birinchi yordam
+높은 곳 = baland joy
+떨어지다 = yiqilmoq
+집합 장소 = yig'ilish joyi
+주의 = diqqat
+만지지 마세요 = tegmang
+고압 = yuqori kuchlanish
+마스크 = niqob
+환기 = shamollatish
+@w:construction
+양동이 = chelak
+드라이버 = otvyortka
+붓 = mo'yqalam
+타일 = kafel
+파이프 = quvur
+전선 = sim
+수평계 = shoviz
+줄자 = ruletka
+레미콘 = beton qorgich
+기초 = poydevor
+@w:factory
+라인 = liniya
+부품 = detal
+공구 = asbob
+확인하다 = tekshirmoq
+조립 = yig'ish
+수량 = miqdor
+주간 근무 = kunduzgi smena
+목표 = me'yor, maqsad
+반장 = brigadir
+품질 = sifat
+@w:docs
+유효 기간 = amal qilish muddati
+번역 = tarjima
+공증 = notarial tasdiq
+거주지 = yashash joyi
+신고 = xabar berish (ro'yxat)
+지문 = barmoq izi
+사진 = surat
+재입국 = qayta kirish
+고용허가제 = EPS (ishga ruxsat tizimi)
+경찰 = politsiya
+@w:phone
+화면 = ekran
+이어폰 = quloqchin
+음성 메시지 = ovozli xabar
+사진을 보내다 = surat jo'natmoq
+송금하다 = pul o'tkazmoq
+신호 = signal
+연결이 안 돼요 = ulanmayapti
+알뜰폰 = arzon tarif telefon
+데이터 = mobil internet
+충전기 빌려 주세요 = quvvatlagich berib turing
+@w:daily
+엄마에게 전화하다 = onaga qo'ng'iroq qilmoq
+기도하다 = ibodat qilmoq
+서두르다 = shoshilmoq
+늦다 = kechikmoq
+면도하다 = soqol olmoq
+쓰레기를 버리다 = axlatni tashlamoq
+장을 보다 = bozor qilmoq
+낮잠 = kunduzgi uyqu
+주말에 = dam olish kunida
+@w:weather
+하늘 = osmon
+산 = tog'
+강 = daryo
+바다 = dengiz
+숲 = o'rmon
+꽃 = gul
+더위 = jazirama
+얼음 = muz
+비가 와요 = yomg'ir yog'yapti
+장마 = yomg'ir fasli
+@w:feelings
+질투하다 = rashk qilmoq
+희망 = umid
+믿다 = ishonmoq
+속상해요 = ko'nglim og'ridi
+행복 = baxt
+실망했어요 = hafsalam pir bo'ldi
+고마워요 = minnatdorman
+보고 싶어요 = sog'indim
+혼란스러워요 = boshim qotdi
+설레요 = hayajondaman
+@w:travel
+탑승 = samolyotga chiqish
+이륙 = uchish
+착륙 = qo'nish
+기내 수하물 = qo'l yuki
+왕복 = borib-kelish
+체크인 = ro'yxatdan o'tish
+관광객 = sayyoh
+명소 = diqqatga sazovor joy
+숙소 = turar joy
+여권 검사 = pasport nazorati
+@w:sport
+권투 = boks
+씨름 = kurash
+체스 = shaxmat
+배구 = voleybol
+농구 = basketbol
+경기장 = stadion
+동호회 = klub
+등산 = tog'ga chiqish
+여가 = bo'sh vaqt
+야구 = beysbol
+@w:animals
+수탉 = xo'roz
+돼지 = cho'chqa
+비둘기 = kaptar
+독수리 = burgut
+여우 = tulki
+코끼리 = fil
+원숭이 = maymun
+거북이 = toshbaqa
+개미 = chumoli
+모기 = chivin
+@w:study
+강의 = ma'ruza
+교수 = professor
+시간표 짜기 = jadval tuzish
+학기 = semestr
+교과서 = darslik
+단어 = so'z
+규칙 = qoida
+문법 = grammatika
+장학금 = stipendiya
+토픽 = TOPIK imtihoni
+@s:u1
+한국어를 잘 몰라요. = Koreys tilini yaxshi bilmayman.
+천천히 말해 주세요. = Sekinroq gapiring.
+어디에서 일해요? = Qayerda ishlaysiz?
+저는 여기 처음이에요. = Men bu yerga birinchi marta keldim.
+@s:u2
+오늘은 월요일이에요. = Bugun dushanba.
+지금 두 시 반이에요. = Hozir soat ikki yarim.
+제 전화번호는 공일공이에요. = Telefon raqamim nol bir nol.
+@s:u3
+형은 저보다 나이가 많아요. = Akam mendan katta.
+여동생은 의대생이에요. = Singlim tibbiyot talabasi.
+@s:u4
+점심시간에 한 시간 쉬어요. = Tushlikda bir soat dam olaman.
+토요일에 빨래를 해요. = Shanba kuni kir yuvaman.
+저녁에 가족을 위해 요리해요. = Kechqurun oilam uchun ovqat pishiraman.
+@s:u5
+목말라요. = Chanqadim.
+밥 좀 더 주세요. = Yana ozroq guruch bering.
+돼지고기를 안 먹어요. = Cho'chqa go'shti yemayman.
+계산서 주세요. = Hisobni bering.
+@s:u6
+봉투 주세요. = Paket bering.
+이걸로 할게요. = Shuni olaman.
+카드 돼요? = Karta bo'ladimi?
+@s:u7
+버스 요금이 얼마예요? = Avtobus yo'l haqi qancha?
+역에 가야 해요. = Bekatga borishim kerak.
+다음 정류장이에요? = Keyingi bekatmi?
+@s:u8
+어제 집에 있었어요. = Kecha uyda edim.
+여름에 바다에 갔어요. = Yozda dengizga bordim.
+축구를 했어요. = Futbol o'ynadim.
+옛 친구를 만났어요. = Eski do'stimni uchratdim.
+@s:u9
+밖은 영하 십 도예요. = Tashqarida minus o'n daraja.
+내일 눈이 와요. = Ertaga qor yog'adi.
+@s:u10
+이가 아파요. = Tishim og'riyapti.
+진단서가 필요해요. = Tibbiy ma'lumotnoma kerak.
+몸이 안 좋아요. = Mazam yo'q.
+진료 예약하고 싶어요. = Shifokorga yozilmoqchiman.
+@s:u11
+공사장에서 일해요. = Qurilishda ishlayman.
+월급은 언제 나와요? = Maosh qachon chiqadi?
+하루 쉬어야 해요. = Bir kun dam olishim kerak.
+안전모를 쓰세요! = Kaskani kiying!
+@s:u12
+출국 심사는 어디예요? = Chiqish nazorati qayerda?
+제 비행기는 여덟 시예요. = Samolyotim soat sakkizda.
+빈방 있어요? = Bo'sh xona bormi?
+공항까지 택시비가 얼마예요? = Aeroportgacha taksi qancha?
+@q1
+어느 나라에서 왔어요? = Qaysi davlatdan keldingiz?
+무슨 일을 해요? = Nima ish qilasiz?
+저녁에 보통 뭐 해요? = Kechqurun odatda nima qilasiz?
+어느 계절을 좋아해요? = Qaysi faslni yoqtirasiz?
+한국 생활은 어때요? = Koreyadagi hayot qanday?
+@q3
+왜 많은 사람들이 외국에서 일해요? = Nega ko'p odamlar chet elda ishlaydi?
+돈과 가족 중에 뭐가 더 중요해요? = Pul va oiladan qaysi biri muhimroq?
+외국어를 빨리 배우는 방법은 뭐예요? = Chet tilini tez o'rganish yo'li qanday?
+큰 도시와 시골 중 어디가 살기 좋아요? = Katta shahar yoki qishloqda yashash yaxshimi?
+좋은 동료는 어떤 사람이에요? = Yaxshi hamkasb qanday odam?
+@task:4
+지금 하는 일을 소개해 보세요. = Hozirgi ishingizni tanishtiring.
+- 어디에서 일해요?
+- 무슨 일을 해요?
+- 근무 시간은 어때요?
+- 좋은 점과 힘든 점은 뭐예요?
+> 앞으로 어떤 일을 하고 싶어요?
+@task:5
+친한 친구를 소개해 보세요. = Yaqin do'stingizni tanishtiring.
+- 친구 이름이 뭐예요?
+- 어떻게 만났어요?
+- 어떤 사람이에요?
+- 같이 뭐 해요?
+> 외국에서 친구를 사귀기 쉬워요?
+@write:0
+방을 구하고 있어요. 집주인에게 문자를 쓰세요. = Uy qidiryapsiz. Uy egasiga xabar yozing.
+- 언제 이사하고 싶어요?
+- 몇 명이 살아요?
+- 월세와 관리비를 물어보세요.
+@write:1
+외국에서 일하는 것이 좋아요? 생각을 쓰세요. = Chet elda ishlash yaxshimi? Fikringizni yozing.
+- 좋은 점
+- 나쁜 점
+- 나의 경험

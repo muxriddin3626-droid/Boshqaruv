@@ -275,7 +275,7 @@ function glossFor(text, dict, lang) {
   for (const [w, uz] of dict) {
     const form = w.replace(ARTICLE, '');
     const f = form.toLowerCase();
-    const ok = cjk ? f.length >= 2 && low.includes(f) : f.length >= 3 && (f.includes(' ') ? low.includes(f) : tokens.has(f));
+    const ok = cjk ? f.length >= (lang === 'ja' && KANA.test(f) ? 3 : 2) && low.includes(f) : f.length >= 3 && (f.includes(' ') ? low.includes(f) : tokens.has(f));
     if (ok && !out.some((x) => x.form.toLowerCase() === f)) out.push({ form: text.substr(low.indexOf(f), form.length), base: w, translation: uz });
     if (out.length >= 3) break;
   }
