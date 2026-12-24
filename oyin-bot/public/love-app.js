@@ -441,7 +441,8 @@ function drawPlay() {
           const { id } = await api('party', { kind, size: kind === 'mafiya' ? sizes[0] : sizes.at(-1) });
           location.href = `party?id=${id}&from=app`;
         }) }, el('span', {}, icon), name))),
-    el('button', { className: 'btn wide', type: 'button', style: 'margin-top:14px', onclick: () => (location.href = 'club?from=app') }, "🎁 Kunlik sovg'a, do'kon va liga"),
+    el('button', { className: 'btn wide', type: 'button', style: 'margin-top:14px', onclick: () => (location.href = 'club?tab=friends&from=app') }, '🤝 Doʻstlarim'),
+    el('button', { className: 'btn wide', type: 'button', style: 'margin-top:10px', onclick: () => (location.href = 'club?from=app') }, "🎁 Sovg'a, topshiriqlar va do'kon"),
     el('p', { className: 'hint center', style: 'margin-top:16px' }, "Match bilan o'ynash uchun suhbatdagi 🎲 tugmasini bosing.")].filter(Boolean));
 }
 

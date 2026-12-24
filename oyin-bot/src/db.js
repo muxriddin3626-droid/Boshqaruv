@@ -77,6 +77,10 @@ const SCHEMA = [
   'CREATE INDEX IF NOT EXISTS oyin_games_pair ON oyin_games (white, black)',
   'CREATE TABLE IF NOT EXISTS oyin_league (week TEXT NOT NULL, user_id INTEGER NOT NULL, points INTEGER NOT NULL, updated INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (week, user_id))',
   "CREATE TABLE IF NOT EXISTS oyin_parties (id TEXT PRIMARY KEY, size INTEGER NOT NULL, open INTEGER NOT NULL, status TEXT NOT NULL, seats TEXT NOT NULL, moves TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL)",
+  'CREATE TABLE IF NOT EXISTS oyin_friends (from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, ok INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL, PRIMARY KEY (from_id, to_id))',
+  'CREATE INDEX IF NOT EXISTS oyin_friends_to ON oyin_friends (to_id)',
+  'CREATE TABLE IF NOT EXISTS oyin_daily (user_id INTEGER NOT NULL, day TEXT NOT NULL, what TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (user_id, day, what))',
+  "CREATE TABLE IF NOT EXISTS oyin_quests (user_id INTEGER NOT NULL, day TEXT NOT NULL, keys TEXT NOT NULL, claimed TEXT NOT NULL DEFAULT '', PRIMARY KEY (user_id, day))",
   'CREATE TABLE IF NOT EXISTS oyin_weeks (week TEXT PRIMARY KEY, winner INTEGER)',
   'CREATE TABLE IF NOT EXISTS oyin_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
   `CREATE TABLE IF NOT EXISTS oyin_receipts (
@@ -104,6 +108,10 @@ const SCHEMA = [
 
 // Eski bazalarga keyin qo'shilgan ustunlar.
 const ADDED = [
+  ['oyin_parties', 'chat', 'TEXT'], // guruhda ochilgan stol: "guruh:xabar"
+  ['oyin_users', 'created_at', 'INTEGER NOT NULL DEFAULT 0'],
+  ['oyin_users', 'ref_by', 'INTEGER'],
+  ['oyin_users', 'ref_day', 'TEXT'], // taklif sovg'asi berilgan kun
   ['oyin_parties', 'kind', "TEXT NOT NULL DEFAULT 'durak'"],
   ['oyin_games', 'tour', 'TEXT'],
   ['oyin_users', 'four', 'INTEGER NOT NULL DEFAULT 1200'],
@@ -145,6 +153,7 @@ const ready = (async () => {
     if (!rows.some((r) => r.name === column)) await client.execute(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
   }
   await client.execute('CREATE INDEX IF NOT EXISTS oyin_games_tour ON oyin_games (tour)');
+  await client.execute('CREATE INDEX IF NOT EXISTS oyin_users_ref ON oyin_users (ref_by)');
 })();
 
 const batch = (statements) => client.batch(statements, 'write');
@@ -158,12 +167,13 @@ async function touchUser(from) {
   const name = (from.first_name || 'Oʻyinchi').slice(0, 40);
   return (
     await all(
-      `INSERT INTO oyin_users (id, name, username) VALUES (?, ?, ?)
+      `INSERT INTO oyin_users (id, name, username, created_at) VALUES (?, ?, ?, ?)
        ON CONFLICT(id) DO UPDATE SET name = excluded.name, username = excluded.username
        RETURNING *`,
       from.id,
       name,
-      from.username || null
+      from.username || null,
+      Date.now()
     )
   )[0];
 }

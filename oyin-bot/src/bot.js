@@ -8,9 +8,12 @@ const subs = require('./subs');
 const love = require('./love');
 const rewards = require('./rewards');
 const party = require('./party');
+const friends = require('./friends');
+const daily = require('./daily');
+const group = require('./group');
 const { KINDS } = require('./rules');
 const GIFTS = require('./gifts');
-const { seal } = require('./secret');
+const { seal, unseal } = require('./secret');
 const DUEL_QUESTIONS = require('./questions');
 
 const GAME = {
@@ -28,6 +31,8 @@ const MENU = {
   PARTY: '🎉 Davra oʻyinlari',
   TOUR: '👑 Kechki turnir',
   GIFT: '🎁 Kunlik sovgʻa',
+  QUESTS: '🎯 Topshiriqlar',
+  FRIENDS: '🤝 Doʻstlarim',
   FRIEND: "👫 Do'st bilan",
   LOCAL: '📱 Bitta telefonda',
   DATING: '💬 Tanishish',
@@ -62,6 +67,7 @@ const menu = Markup.keyboard([
   ...pairs(Object.values(GAME)),
   [MENU.PARTY],
   [MENU.TOUR, MENU.GIFT],
+  [MENU.QUESTS, MENU.FRIENDS],
   [MENU.FRIEND, MENU.LOCAL],
   [MENU.DATING, MENU.LIVE],
   [MENU.PROFILE, MENU.TOP],
@@ -123,7 +129,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       if (g.robot) {
         await send(
           g.players[c],
-          `${head} (${REASONS[g.reason]})\n${GAME[g.kind]}, raqib: <b>${esc(rival.name)}</b>${rewards.text(g.reward?.[c])}`,
+          `${head} (${REASONS[g.reason]})\n${GAME[g.kind]}, raqib: <b>${esc(rival.name)}</b>${rewards.text(g.reward?.[c])}${daily.text(g.quests?.[g.players[c]])}`,
           Markup.inlineKeyboard([btn('🔁 Yana oʻynash', `rm:${g.id}`), btn('🔎 Odam qidirish', `find:${g.kind}`)])
         );
         continue;
@@ -131,9 +137,10 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       const d = g.delta?.[c] ?? 0;
       await send(
         g.players[c],
-        `${head} (${REASONS[g.reason]})\n${GAME[g.kind]}, raqib: <b>${esc(rival.name)}</b>\nReyting: ${d >= 0 ? '+' : ''}${d}${rewards.text(g.reward?.[c])}`,
+        `${head} (${REASONS[g.reason]})\n${GAME[g.kind]}, raqib: <b>${esc(rival.name)}</b>\nReyting: ${d >= 0 ? '+' : ''}${d}${rewards.text(g.reward?.[c])}${daily.text(g.quests?.[g.players[c]])}`,
         Markup.inlineKeyboard([
           [btn('🔁 Revansh', `rm:${g.id}`), btn('💬 Tanishish', `fr:${g.id}`)],
+          [btn('🤝 Doʻstlikka qoʻshish', `fa:${g.id}`)],
           [btn('🚫 Shikoyat va bloklash', `gr:${g.id}`)],
         ])
       );
@@ -182,16 +189,79 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     t.pinged[i] = Date.now();
     send(t.seats[i], `⏳ ${t.rules.name}: sizning navbatingiz!`, Markup.inlineKeyboard([partyButton(t)]));
   });
+  // Stoldagi tirik odamlarni do'stlikka qo'shish tugmalari.
+  const mates = (t, me) =>
+    t.seats.flatMap((id, i) => (party.human(id) && id !== me ? [btn(`🤝 ${t.users[i].name.slice(0, 20)}`, `fp:${t.id}:${i}`)] : []));
+  const resultText = (t) =>
+    t.rules.order(t.engine)
+      .map((i, n) => `${t.rules.medals === false ? '•' : MEDALS[n] || `${n + 1}.`} ${esc(t.users[i].name)}${t.rules.mark(t.engine, i)}`).join('\n');
   party.events.on('end', async (t) => {
     const { rules, engine, kind, size } = t;
-    const list = rules.order(engine)
-      .map((i, n) => `${rules.medals === false ? '•' : MEDALS[n] || `${n + 1}.`} ${esc(t.users[i].name)}${rules.mark(engine, i)}`).join('\n');
+    const list = resultText(t);
     for (const id of people(t)) {
       const i = party.seatOf(t, id);
-      await send(id, `${rules.icon} ${rules.say(engine, i)}\n\n${list}${rewards.text(t.rewards[i])}`,
-        Markup.inlineKeyboard([[btn('🔁 Yana oʻynash', `pt:${kind}:${size}:1`), btn('👫 Doʻstlar bilan', `pt:${kind}:${size}:0`)], [btn('🎉 Boshqa oʻyin', 'pk')]]));
+      await send(id, `${rules.icon} ${rules.say(engine, i)}\n\n${list}${rewards.text(t.rewards[i])}${daily.text(t.quests?.[id])}`,
+        Markup.inlineKeyboard([...pairs(mates(t, id)), [btn('🔁 Yana oʻynash', `pt:${kind}:${size}:1`), btn('👫 Doʻstlar bilan', `pt:${kind}:${size}:0`)], [btn('🎉 Boshqa oʻyin', 'pk')]]));
     }
   });
+
+  // ---------- Do'stlar va topshiriqlar ----------
+
+  const botLink = (payload) => `https://t.me/${bot.botInfo?.username}?start=${payload}`;
+  const FRIEND_TEXT = {
+    friends: '🤝 Endi doʻstsiz! «Doʻstlarim» dan oʻyinga chaqiring.', sent: '✅ Soʻrov yuborildi. Rozi boʻlsa, doʻstlaringiz orasida chiqadi.',
+    already: 'Bu odam roʻyxatingizda yoki soʻrov yuborilgan.', full: 'Doʻstlar roʻyxati toʻlgan.', gone: 'Bu odamni qoʻshib boʻlmaydi.',
+  };
+  const friendsNow = (me, id) => send(id, `🤝 <b>${esc(me.name)}</b> bilan endi doʻstsiz!`, Markup.inlineKeyboard([clubButton('🤝 Doʻstlarim', 'friends')]));
+  // Doskadan ham, bot tugmasidan ham shu orqali. Natija - ko'rsatiladigan matn.
+  async function befriend(me, id) {
+    const state = await friends.add(me.id, id);
+    if (state === 'friends') await friendsNow(me, id);
+    if (state === 'sent') {
+      await send(id, `🤝 <b>${esc(me.name)}</b> sizni doʻstlikka qoʻshmoqchi.`, Markup.inlineKeyboard([btn('✅ Qoʻshish', `fy:${me.id}`), btn('✖️ Yoʻq', `fn:${me.id}`)]));
+    }
+    return FRIEND_TEXT[state];
+  }
+
+  async function cameBy(ctx, hostId) {
+    const host = await friends.invited(ctx.user, hostId, true);
+    if (host) {
+      await send(host.id, `👋 Havolangiz orqali <b>${esc(ctx.user.name)}</b> keldi va doʻstlaringizga qoʻshildi.\nBirinchi oʻyinini oʻynasa, sizga +${friends.REF.host} 🪙.`);
+      return ctx.reply(`🤝 Sizni ${host.name} taklif qildi, endi doʻstsiz.\nBirinchi oʻyiningizni oʻynang va +${friends.REF.guest} 🪙 oling!`);
+    }
+    // Eski foydalanuvchi havolani bossa, tanga yo'q, lekin do'stlik so'rovi ketadi.
+    return hostId && hostId !== ctx.from.id ? ctx.reply(await befriend(ctx.user, hostId)) : undefined;
+  }
+  friends.events.on('ref', async (guest, host, coins) => {
+    const u = await db.getUser(guest);
+    await send(guest, `🎉 Birinchi oʻyin uchun +${friends.REF.guest} 🪙! Endi oʻzingiz ham doʻst chaqiring: har biri uchun +${friends.REF.host} 🪙.`, Markup.inlineKeyboard([clubButton('🤝 Doʻst chaqirish', 'friends')]));
+    if (coins) await send(host, `🎁 Taklif qilgan doʻstingiz <b>${esc(u.name)}</b> birinchi oʻyinini oʻynadi: +${coins} 🪙!`);
+  });
+
+  async function showFriends(ctx) {
+    const list = await friends.list(ctx.from.id);
+    const asks = await friends.requests(ctx.from.id);
+    const lines = list.slice(0, 20).map((u) => `${friends.playing(u.id) ? '🎮' : friends.online(u.id) ? '🟢' : '⚪️'} ${esc(u.name)}`);
+    const link = botLink(`r_${seal(ctx.from.id)}`);
+    const share = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('Kel, birga oʻynaymiz! 13 xil oʻyin bor 🎮')}`;
+    await ctx.reply(
+      `🤝 <b>Doʻstlarim</b> (${list.length})\n${lines.join('\n') || 'Hali yoʻq. Oʻyindan keyin raqibni qoʻshing yoki havolangizni yuboring.'}${asks.length ? `\n\n📩 Yangi soʻrov: ${asks.length} ta` : ''}\n\n` +
+        `🎁 Doʻst chaqiring: u birinchi oʻyinini oʻynasa, sizga +${friends.REF.host} 🪙, unga +${friends.REF.guest} 🪙.\nHavolangiz:\n${link}`,
+      html({ ...Markup.inlineKeyboard([[clubButton('🎮 Oʻyinga chaqirish', 'friends')], [Markup.button.url('📤 Havolani yuborish', share)], [Markup.button.url('👨‍👩‍👧 Botni guruhga qoʻshish', `https://t.me/${bot.botInfo?.username}?startgroup=1`)]]), link_preview_options: { is_disabled: true } })
+    );
+  }
+  async function showQuests(ctx) {
+    const { list, chest } = await daily.quests(ctx.from.id);
+    await ctx.reply(
+      `🎯 <b>Bugungi topshiriqlar</b>\n\n${list.map((q) => `${q.got ? '✅' : q.done ? '🎁' : q.icon} ${q.title}: ${q.have}/${q.need} (+${q.coins} 🪙)`).join('\n')}\n\n` +
+        (chest.got ? '🧰 Sandiq ochilgan. Ertaga yangi topshiriqlar!' : `🧰 Uchalasini bajarsangiz, sandiqdan ${chest.max} 🪙 gacha chiqadi.`),
+      html(Markup.inlineKeyboard([clubButton(list.some((q) => q.done && !q.got) || chest.ready ? '🎁 Tangani olish' : '🎯 Ochish', 'quests')]))
+    );
+  }
+  const callToGame = (me, id, kind, code) =>
+    send(id, `📣 Doʻstingiz <b>${esc(me.name)}</b> sizni chaqiryapti: ${GAME[kind]}!`, Markup.inlineKeyboard([btn('✅ Oʻynaymiz', `ch:${code}`), btn('✖️ Hozir emas', `cn:${code}`)]));
+  const callToTable = (me, id, t) =>
+    send(id, `📣 Doʻstingiz <b>${esc(me.name)}</b> sizni stolga chaqiryapti: ${t.rules.icon} ${t.rules.name} (${t.seats.length}/${t.size})`, Markup.inlineKeyboard([btn('✅ Stolga oʻtirish', `ptj:${t.id}`)]));
 
   // ---------- Kechki turnir ----------
 
@@ -222,7 +292,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
         const d = g.delta?.[c] ?? 0;
         await send(
           id,
-          `${head} (${REASONS[g.reason]})\nRaqib: <b>${esc(rival.name)}</b>${g.robot ? '' : `\nReyting: ${d >= 0 ? '+' : ''}${d}`}${rewards.text(g.reward?.[c])}`,
+          `${head} (${REASONS[g.reason]})\nRaqib: <b>${esc(rival.name)}</b>${g.robot ? '' : `\nReyting: ${d >= 0 ? '+' : ''}${d}`}${rewards.text(g.reward?.[c])}${daily.text(g.quests?.[g.players[c]])}`,
           Markup.inlineKeyboard([
             [btn('📊 Jadval', 'ttable'), btn('⏸ Toʻxtash', 'tleave')],
             ...(g.robot ? [] : [[btn('🚫 Shikoyat va bloklash', `gr:${g.id}`)]]),
@@ -354,10 +424,13 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     return ctx.reply?.("Xatolik yuz berdi, birozdan so'ng qayta urinib ko'ring.").catch(() => {});
   });
 
+  group.setup(bot, { esc, pairs, resultText });
+
   bot.use(async (ctx, next) => {
     if (ctx.chat?.type !== 'private' || !ctx.from) return;
     ctx.user = await db.touchUser(ctx.from);
     if (ctx.user.banned) return;
+    friends.touch(ctx.from.id);
     await next();
     if (ctx.callbackQuery) await ctx.answerCbQuery().catch(() => {});
   });
@@ -385,16 +458,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await games.resign(g, games.colorOf(g, ctx.from.id));
   });
 
-  bot.start(async (ctx) => {
-    await db.setUser(ctx.from.id, { step: null });
-    await ctx.reply(
-      `Assalomu alaykum, ${ctx.user.name}!\n\nBu yerda 8 xil oʻyin bor: shaxmat, shashka, nardi, durak, domino, dengiz jangi, toʻrtta va besh qator. Jonli raqib topasiz, ` +
-        "oʻynaysiz va xohlasangiz tanishasiz.\n\nOʻyinni tanlang 👇",
-      menu
-    );
-    if (ctx.payload?.startsWith('p_')) return joinTable(ctx, ctx.payload.slice(2));
-    const code = ctx.payload?.startsWith('g_') && ctx.payload.slice(2);
-    if (!code) return;
+  async function acceptInvite(ctx, code) {
     const result = await lobby.accept(ctx.from.id, code);
     if (result === 'playing') return sayPlaying(ctx);
     const text = {
@@ -403,6 +467,26 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       busy: "Do'stingiz hozir boshqa o'yinda. Keyinroq havolani qayta bosing.",
     }[result];
     if (text) await ctx.reply(text);
+  }
+
+  bot.start(async (ctx) => {
+    await db.setUser(ctx.from.id, { step: null });
+    await ctx.reply(
+      `Assalomu alaykum, ${ctx.user.name}!\n\nBu yerda 13 xil oʻyin bor: shaxmat, shashka, nardi, durak, domino, mafiya, ludo, billiard va boshqalar. Jonli raqib topasiz, ` +
+        "oʻynaysiz va xohlasangiz tanishasiz.\n\nOʻyinni tanlang 👇",
+      menu
+    );
+    const [tag, code] = [ctx.payload?.slice(0, 2), ctx.payload?.slice(2)];
+    if (tag === 'r_') return cameBy(ctx, unseal(code));
+    if (tag === 'p_') {
+      // Yopiq stol havolasi ham taklif: uni birinchi o'tirgan odam yuborgan (guruhda - yo'q).
+      const t = party.get(code);
+      if (t && !t.chat) await friends.invited(ctx.user, t.seats.find(party.human));
+      return joinTable(ctx, code);
+    }
+    if (tag !== 'g_') return;
+    await friends.invited(ctx.user, (await db.one('SELECT user_id FROM oyin_invites WHERE code = ?', code))?.user_id);
+    await acceptInvite(ctx, code);
   });
 
   bot.help((ctx) =>
@@ -412,6 +496,9 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
         `👑 Kechki turnir - har kuni ${tour.START} da, ${tour.MINUTES} daqiqa.`,
         '🎉 Davra oʻyinlari - Mafiya, Rang-barang, Ludo, Bilimdon, Billiard va koʻpchilik durak: tasodifiy odamlar yoki doʻstlaringiz bilan.',
         '🎁 Kunlik sovgʻa - har kuni tanga. Doʻkon, haftalik liga va nishonlar ham shu yerda.',
+        '🎯 Topshiriqlar - har kuni 3 ta vazifa. Hammasini bajarsangiz, sandiq ochiladi.',
+        '🤝 Doʻstlarim - kim onlayn, oʻyinga chaqirish va taklif havolangiz (doʻst uchun tanga).',
+        '👨‍👩‍👧 Guruhda oʻynash - botni guruhga qoʻshib, /oyin deb yozing.',
         "👫 Do'st bilan - do'stingizga yuboriladigan taklif havolasi.",
         '📱 Bitta telefonda - yoningizdagi odam bilan bitta telefonda navbatma-navbat.',
         '💬 Tanishish - 18+ anketalar. Ikkalangiz ham ❤️ bossangiz, kontaktlar ochiladi.',
@@ -679,6 +766,47 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   onMenu('👥 3-4 kishilik durak', showParty); // eski klaviatura
   bot.action('pk', showParty);
   onMenu(MENU.GIFT, showGift);
+  onMenu(MENU.QUESTS, showQuests);
+  onMenu('/vazifa', showQuests);
+  onMenu(MENU.FRIENDS, showFriends);
+  onMenu('/dostlar', showFriends);
+
+  bot.action(/^fa:(\w+)$/, async (ctx) => {
+    const rival = await lobby.rivalIn(ctx.match[1], ctx.from.id);
+    if (rival) await ctx.reply(await befriend(ctx.user, rival.id));
+  });
+  bot.action(/^fp:(\w+):(\d)$/, async (ctx) => {
+    const row = await db.one('SELECT seats FROM oyin_parties WHERE id = ?', ctx.match[1]);
+    const seats = row ? JSON.parse(row.seats) : [];
+    const id = seats[Number(ctx.match[2])];
+    if (seats.includes(ctx.from.id) && id > 0) await ctx.reply(await befriend(ctx.user, id));
+  });
+  bot.action(/^f([yn]):(\d+)$/, async (ctx) => {
+    await dropButtons(ctx);
+    const from = Number(ctx.match[2]);
+    if (ctx.match[1] === 'n') {
+      await friends.drop(ctx.from.id, from);
+      return ctx.reply('Soʻrov rad etildi.');
+    }
+    if (!(await friends.accept(ctx.from.id, from))) return ctx.reply('Bu soʻrov eskirgan.');
+    await friendsNow(ctx.user, from);
+    return ctx.reply(FRIEND_TEXT.friends);
+  });
+  bot.action(/^ptj:(\w+)$/, async (ctx) => {
+    await dropButtons(ctx);
+    await joinTable(ctx, ctx.match[1]);
+  });
+  bot.action(/^ch:(\w+)$/, async (ctx) => {
+    await dropButtons(ctx);
+    await acceptInvite(ctx, ctx.match[1]);
+  });
+  bot.action(/^cn:(\w+)$/, async (ctx) => {
+    await dropButtons(ctx);
+    const inv = await db.one('SELECT * FROM oyin_invites WHERE code = ?', ctx.match[1]);
+    if (!inv || !(await friends.are(ctx.from.id, inv.user_id))) return;
+    await db.run('DELETE FROM oyin_invites WHERE code = ?', inv.code);
+    await send(inv.user_id, `<b>${esc(ctx.user.name)}</b> hozir oʻynay olmaydi.`);
+  });
 
   bot.action('tjoin', async (ctx) => {
     await dropButtons(ctx);
@@ -1123,7 +1251,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   // Tanishuv ilovasi (src/love.js) uchun bot amallari.
   const asCtx = (me) => ({ from: { id: me.id }, user: me, reply: (text, extra) => send(me.id, text, extra) });
   const social = {
-    like, payCard, quitLive,
+    like, payCard, quitLive, befriend, friendsNow, callToGame, callToTable, link: botLink,
     report: (me, id, note) => report(asCtx(me), id, note),
     goLive: (me) => goLive(asCtx(me)),
     notifyMessage: (me, id, sealed, kind) =>

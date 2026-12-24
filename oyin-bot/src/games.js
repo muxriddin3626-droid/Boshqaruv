@@ -156,6 +156,12 @@ async function finish(g, winner, reason) {
   if (counts) {
     if (!g.robot) await applyRatings(g).catch((e) => console.error('Reyting yangilanmadi:', e.message));
     g.reward = await rewards.game(g).catch((e) => console.error('Mukofot berilmadi:', e.message));
+    // Juda qisqa o'yin (topshiriq uchun ataylab taslim bo'lish) sanalmaydi.
+    if (g.moves.length >= rewards.MIN_MOVES) {
+      const { played } = require('./daily'); // aylanma bog'lanish: daily do'stlar orqali shu faylga tayanadi
+      g.quests = await played(g.kind, ['w', 'b'].filter((c) => !isRobot(g.players[c])).map((c) => ({ id: g.players[c], win: g.winner === c })))
+        .catch((e) => console.error('Topshiriq yozilmadi:', e.message));
+    }
     emit('update', g);
   }
   emit('end', g);

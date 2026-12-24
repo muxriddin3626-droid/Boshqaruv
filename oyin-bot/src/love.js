@@ -7,6 +7,8 @@ const lobby = require('./lobby');
 const subs = require('./subs');
 const rewards = require('./rewards');
 const party = require('./party');
+const friends = require('./friends');
+const daily = require('./daily');
 const GIFTS = require('./gifts');
 const { KINDS } = require('./rules');
 const { hmac, seal, unseal } = require('./secret');
@@ -138,6 +140,8 @@ function createApi({ auth, social, push, online }) {
 
   const methods = {
     ...rewards.methods(fail),
+    ...daily.methods(fail),
+    ...friends.methods(fail, social),
     async me(me) {
       return {
         ...person(me), age: me.age, want: me.want, goal: me.goal, visible: Boolean(me.visible),
@@ -396,6 +400,7 @@ function createApi({ auth, social, push, online }) {
       }
       const me = (await db.getUser(from.id)) || (await db.touchUser(from));
       if (me.banned) fail('Siz bloklangansiz.', 403);
+      friends.touch(me.id);
       reply(200, await methods[name](me, body, req.headers));
     } catch (e) {
       if (!(e instanceof ApiError)) console.error('API xatosi:', name, e);

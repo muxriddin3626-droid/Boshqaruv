@@ -8,9 +8,12 @@ tg?.ready();
 tg?.expand();
 const $ = (s) => document.querySelector(s);
 const query = new URLSearchParams(location.search);
-const TABS = { gift: "🎁 Sovg'a", shop: "🛍 Do'kon", league: '🏆 Liga', badges: '🎖 Nishon' };
+const TABS = { gift: "🎁 Sovg'a", quests: '🎯 Topshiriq', friends: '🤝 Doʻstlar', shop: "🛍 Do'kon", league: '🏆 Liga', badges: '🎖 Nishon' };
 let tab = Object.hasOwn(TABS, query.get('tab') || '') ? query.get('tab') : 'gift';
 let club;
+let pals; // do'stlar ro'yxati, tab ochilganda yuklanadi
+let daily;
+let calling = null; // o'yinga chaqirilayotgan do'st
 
 if (query.get('from') === 'app' && tg?.BackButton) {
   tg.BackButton.show();
@@ -122,7 +125,124 @@ const badges = () => [
   el('div', 'badges', club.badges.map((b) => el('div', b.got ? 'badge got' : 'badge', el('i', '', b.icon), el('span', '', b.title), el('small', '', b.got ? 'Olindi ✅' : `${b.have} / ${b.need}`)))),
 ];
 
-const VIEWS = { gift, shop, league, badges };
+// ---------- Topshiriqlar ----------
+
+const take = (key) => async () => {
+  const { coins, total, quests } = await api('quest', { key });
+  club.coins = total;
+  daily = quests;
+  sound('coin');
+  burst('🪙', key === 'chest' ? 30 : 12);
+  tg?.HapticFeedback?.notificationOccurred('success');
+  draw();
+  toast(`+${coins} tanga!`);
+};
+function quests() {
+  if (!daily) return [el('p', 'hint', 'Yuklanmoqda...')];
+  const { list, chest } = daily;
+  const left = list.filter((q) => !q.got).length;
+  return [
+    el('h2', '', 'Bugungi 3 topshiriq'),
+    list.map((q) => {
+      const fill = el('i');
+      fill.style.width = `${(q.have / q.need) * 100}%`;
+      return el('div', `row quest${q.got ? ' got' : ''}`, el('span', 'ic', q.icon), el('div', 'who', el('b', '', q.title), el('div', 'bar', fill), el('small', '', `${q.have} / ${q.need}`)),
+        q.got ? el('span', 'ic', '✅') : button(q.done ? 'buy' : 'buy poor', `+${q.coins} 🪙`, q.done && take(q.key)));
+    }),
+    el('div', `panel chest${chest.ready ? ' ready' : ''}`, el('span', 'big', chest.got ? '📭' : '🧰'),
+      button('main', chest.got ? 'Sandiq ochildi, ertaga yana!' : chest.ready ? 'Sandiqni ochish' : `Sandiqqa yana ${left} ta topshiriq`, chest.ready && take('chest')),
+      el('p', 'hint', `Uchala mukofotni olsangiz, sandiqdan ${chest.max} 🪙 gacha chiqadi.`)),
+    el('p', 'hint', 'Har kecha soat 00:00 da yangi topshiriqlar. 7 ta yurishdan qisqa oʻyin sanalmaydi.'),
+  ].flat();
+}
+
+// ---------- Do'stlar ----------
+
+const GAMES = {
+  chess: '♟ Shaxmat', checkers: '⚫ Shashka', four: '🔴 Toʻrtta qator', nardi: '🎲 Nardi',
+  durak: '🃏 Durak', domino: '🧩 Domino', sea: '🚢 Dengiz jangi', gomoku: '❌ Besh qator',
+};
+const STATE = { on: '🟢 onlayn', play: '🎮 oʻynayapti', off: 'onlayn emas' };
+const pal = (u) => svgBox(`face fr-${u.frame}`, figure(u.figure));
+const confirmed = (text) => new Promise((ok) => (tg?.initData && tg.isVersionAtLeast?.('6.2') ? tg.showConfirm(text, ok) : ok(confirm(text))));
+
+function callMenu(u) {
+  const call = (body) => async () => {
+    const { table } = await api('challenge', { id: u.id, ...body });
+    if (table) return (location.href = `party?id=${table}`);
+    calling = null;
+    draw();
+    toast(`${u.name} ga taklif ketdi. Rozi boʻlsa, bot xabar beradi.`);
+  };
+  return [
+    el('h2', '', `${u.name} bilan nima oʻynaysiz?`),
+    pals.open
+      ? [el('p', 'hint', 'Sizda ochiq stol bor:'), button('main', `${pals.open.icon} ${pals.open.name} stoliga chaqirish`, call({}))]
+      : [
+        el('div', 'pick', pals.kinds.map((kind) => button('', GAMES[kind], call({ kind })))),
+        el('h2', '', '🎉 Davra stoli'),
+        el('p', 'hint', 'Stol ochiladi, boshqalarni ham chaqirsangiz boʻladi.'),
+        el('div', 'pick', pals.tables.map((t) => button('', `${t.icon} ${t.name}`, call({ table: t.kind, size: t.kind === 'mafiya' ? t.sizes[0] : t.sizes.at(-1) })))),
+      ],
+    button('back', '⬅️ Orqaga', async () => {
+      calling = null;
+      draw();
+    }),
+  ].flat();
+}
+
+function friends() {
+  if (!pals) return [el('p', 'hint', 'Yuklanmoqda...')];
+  if (calling) return callMenu(calling);
+  const update = (name, body, done) => async () => {
+    pals = await api(name, body);
+    draw();
+    if (done) toast(done);
+  };
+  const share = `https://t.me/share/url?url=${encodeURIComponent(pals.link)}&text=${encodeURIComponent('Kel, birga oʻynaymiz! 13 xil oʻyin bor 🎮')}`;
+  return [
+    pals.asks.length > 0 && el('h2', '', `📩 Soʻrovlar (${pals.asks.length})`),
+    pals.asks.map((u) => el('div', 'row', pal(u), el('div', 'who', el('b', '', `${u.icon} ${u.name}`)),
+      button('buy', 'Qoʻshish', update('answer', { id: u.id, yes: true }, 'Endi doʻstsiz 🤝')), Object.assign(button('x', '✕', update('answer', { id: u.id, yes: false })), { ariaLabel: `${u.name}: rad etish` }))),
+    el('h2', '', `Doʻstlarim (${pals.list.length})`),
+    pals.list.map((u) => el('div', 'row', pal(u), el('div', 'who', el('b', '', `${u.icon} ${u.name}`), el('small', u.state, STATE[u.state])),
+      button(u.state === 'on' ? 'buy' : 'buy poor', 'Chaqirish', async () => {
+        calling = u;
+        draw();
+        scrollTo(0, 0);
+      }),
+      Object.assign(button('x', '✕', async () => {
+        if (!(await confirmed(`${u.name} doʻstlardan oʻchirilsinmi?`))) return draw();
+        return update('unfriend', { id: u.id })();
+      }), { ariaLabel: `${u.name}: oʻchirish` }))),
+    !pals.list.length && el('div', 'panel', el('p', '', 'Hali doʻst yoʻq. Oʻyin tugagach «Doʻst boʻlish» ni bosing yoki havolangizni yuboring.')),
+    el('div', 'panel gift', el('b', '', `🎁 Doʻst chaqiring: +${pals.ref.host} 🪙`),
+      el('p', '', `Doʻstingiz havolangiz orqali kirib, birinchi oʻyinini oʻynasa: sizga +${pals.ref.host}, unga +${pals.ref.guest} tanga.`),
+      button('main', '📤 Havolani yuborish', async () => {
+        if (tg?.openTelegramLink) tg.openTelegramLink(share);
+        else open(share);
+        draw();
+      }),
+      el('p', 'hint', `Siz chaqirgan va oʻynaganlar: ${pals.invited}. Faqat botga birinchi marta kirganlar sanaladi, kuniga ${pals.ref.daily} tagacha.`)),
+  ].flat();
+}
+
+const load = {
+  quests: async () => (daily = await api('quests')),
+  friends: async () => (pals = await api('friends')),
+};
+async function refresh() {
+  const now = tab;
+  if (!load[now]) return;
+  try {
+    await load[now]();
+  } catch (e) {
+    toast(e.message);
+  }
+  if (tab === now) draw();
+}
+
+const VIEWS = { gift, quests, friends, shop, league, badges };
 
 function draw() {
   const { level: l } = club;
@@ -136,16 +256,21 @@ function draw() {
   $('#tabs').replaceChildren(...Object.entries(TABS).map(([key, text]) => {
     const b = button(key === tab ? 'on' : '', text, async () => {
       tab = key;
+      calling = null;
       draw();
+      refresh();
       scrollTo(0, 0);
     });
     if (key === tab) b.setAttribute('aria-current', 'page');
     return b;
   }));
-  $('#view').replaceChildren(...VIEWS[tab]());
+  const on = $('#tabs .on');
+  $('#tabs').scrollLeft = on.offsetLeft - ($('#tabs').clientWidth - on.offsetWidth) / 2;
+  $('#view').replaceChildren(...VIEWS[tab]().filter(Boolean));
 }
 
 api('club').then((data) => {
   club = data;
   draw();
+  refresh();
 }, (e) => ($('#view').textContent = e.message));

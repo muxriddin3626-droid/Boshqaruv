@@ -35,9 +35,14 @@ function save(t) {
   return t.saving;
 }
 
+const chatOf = (text) => {
+  const [id, msg] = (text || '').split(':').map(Number);
+  return id ? { id, msg } : null;
+};
+
 async function build(row) {
   const t = {
-    id: row.id, kind: row.kind, rules: KINDS[row.kind], size: row.size, open: Boolean(row.open), status: row.status, seats: JSON.parse(row.seats),
+    id: row.id, kind: row.kind, rules: KINDS[row.kind], size: row.size, chat: chatOf(row.chat), open: Boolean(row.open), status: row.status, seats: JSON.parse(row.seats),
     users: [], moves: [], engine: null, since: Date.now(), turnAt: Date.now(), missed: {}, auto: new Set(),
     here: new Set(), rewards: {}, saving: Promise.resolve(), freeChat: false,
   };
@@ -71,11 +76,19 @@ async function restore() {
   }
 }
 
-async function make(userId, kind, size, open) {
-  const row = { kind, id: crypto.randomBytes(8).toString('hex'), size, open: open ? 1 : 0, status: 'open', seats: JSON.stringify([userId]), moves: '' };
-  await db.run('INSERT INTO oyin_parties (id, kind, size, open, status, seats, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', row.id, kind, size, row.open, 'open', row.seats, Date.now());
+async function make(userId, kind, size, open, chat = null) {
+  const row = { kind, id: crypto.randomBytes(8).toString('hex'), size, open: open ? 1 : 0, status: 'open', seats: JSON.stringify(userId ? [userId] : []), moves: '', chat: chat && `${chat.id}` };
+  await db.run('INSERT INTO oyin_parties (id, kind, size, open, status, seats, chat, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', row.id, kind, size, row.open, 'open', row.seats, row.chat, Date.now());
   return build(row);
 }
+
+// Guruhda ochilgan stol: avval bo'sh, odamlar havola orqali o'tiradi.
+const host = (kind, size, chat) => make(null, kind, size, false, chat);
+const setMessage = (t, msg) => {
+  t.chat.msg = msg;
+  return db.run('UPDATE oyin_parties SET chat = ? WHERE id = ?', `${t.chat.id}:${msg}`, t.id);
+};
+const inChat = (id) => [...tables.values()].filter((t) => t.chat?.id === id && t.status === 'open').length;
 
 async function sit(t, userId) {
   t.seats.push(userId);
@@ -131,7 +144,7 @@ const join = enter(async (userId, id) => {
 });
 
 const fill = lobby.locked(async (t) => {
-  if (t.status !== 'open') return;
+  if (t.status !== 'open' || !t.seats.length) return;
   const free = shuffle(`${t.id}:robot`, ROBOTS);
   while (t.seats.length < t.size) t.seats.push(free.pop());
   await begin(t);
@@ -144,7 +157,7 @@ const leave = lobby.locked(async (userId) => {
   if (t.status === 'open') {
     t.seats = t.seats.filter((id) => id !== userId);
     await people(t);
-    if (!t.seats.length) close(t);
+    if (!t.seats.length && !t.chat) close(t);
     await save(t);
   } else if (t.status === 'active') {
     // O'rniga kompyuter yuradi, qolganlar davom etadi.
@@ -276,6 +289,9 @@ async function finish(t) {
     const pay = real.length < 2 ? rewards.ROBOT_PAY[how] : t.size === 2 ? rewards.PAY[how] : PAY[hows[i]];
     t.rewards[i] = await rewards.pay(id, pay).catch((e) => console.error('Mukofot berilmadi:', e.message));
   }
+  const { played } = require('./daily'); // aylanma bog'lanish: daily do'stlar orqali shu faylga tayanadi
+  t.quests = await played(t.kind, real.map((id) => ({ id, win: ['first', ...(t.kind === 'durak' ? ['safe'] : [])].includes(hows[seatOf(t, id)]) })), true)
+    .catch((e) => console.error('Topshiriq yozilmadi:', e.message));
   events.emit('update', t);
   events.emit('end', t);
 }
@@ -329,6 +345,6 @@ async function sweep(now = Date.now()) {
 }
 
 module.exports = {
-  KINDS, events, restore, find, create, join, fill, leave, move, back, react, say, view, sweep, seatOf, human,
+  KINDS, events, restore, find, create, host, setMessage, inChat, join, fill, leave, move, back, react, say, view, sweep, seatOf, human,
   get: (id) => tables.get(id), activeOf: (id) => byUser.get(id) || null, setLink: (fn) => (linkOf = fn),
 };

@@ -412,6 +412,8 @@ function render() {
     }));
   }
   $('#draw').hidden = $('#phrases').hidden = g.robot;
+  $('#friend').hidden = g.robot || g.status !== 'done';
+  if (g.status === 'done') $('#draw').hidden = $('#resign').hidden = true;
   $('#draw').disabled = g.status !== 'active' || g.drawFrom === g.me;
   $('#draw').textContent = g.drawFrom === rival ? '✅ Durangga rozi' : '🤝 Durang';
   $('#resign').disabled = ended();
@@ -459,6 +461,10 @@ setInterval(tick, 250);
 soundButton($('#sound'));
 
 $('#pay').onclick = () => send({ t: 'pay' });
+$('#friend').onclick = () => {
+  send({ t: 'friend' });
+  $('#friend').disabled = true;
+};
 $('#draw').onclick = () => send({ t: 'draw' });
 
 $('#undo').onclick = () => {

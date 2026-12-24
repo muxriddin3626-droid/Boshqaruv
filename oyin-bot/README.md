@@ -26,6 +26,11 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
 - **🎁 Tanga, daraja, liga** - `src/rewards.js`, narxlar `src/items.js`, ilova `public/club.*`. Kunlik sovg'a,
   o'yin uchun tanga (kuniga 20 o'yin, bitta raqib bilan 5 o'yingacha), bezaklar do'koni, dushanbada tugaydigan
   liga (300/200/100 tanga), nishonlar. Tanga pulga sotilmaydi va almashmaydi.
+- **🤝 Do'stlar** - `src/friends.js`. So'rov va rozilik bilan qo'shiladi, onlayn holati ko'rinadi, bir tugma bilan
+  o'yinga chaqiriladi. Taklif havolasi (`r_...`): yangi odam birinchi o'yinini o'ynasa, 100 va 50 tanga (kuniga 10 do'st).
+- **🎯 Kunlik topshiriqlar** - `src/daily.js`. Har kuni 3 ta, uchalasi olinsa sandiq (40-100 tanga).
+- **👨‍👩‍👧 Guruhda o'ynash** - `src/group.js`. Botni guruhga qo'shib `/oyin` yoziladi: stol guruhda e'lon qilinadi,
+  o'yin har kimning bot oynasida ochiladi, natija guruhga yoziladi. Guruhdagi boshqa gaplarga bot aralashmaydi.
 - **🔊 Ovoz va reaksiyalar** - `public/fx.js`. ❤️ va 🌹 faqat hamma o'yinchi 18+ bo'lsa.
 - **👑 Kechki turnir** - har kuni 21:00 da (Toshkent), 45 daqiqa, 3 daqiqalik o'yinlar.
   Bir kun shaxmat, bir kun shashka. G'alaba 2, durang 1 ochko.

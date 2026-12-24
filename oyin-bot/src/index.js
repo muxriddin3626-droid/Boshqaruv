@@ -7,6 +7,7 @@ const live = require('./live');
 const robot = require('./robot');
 const rewards = require('./rewards');
 const party = require('./party');
+const daily = require('./daily');
 const { createBot } = require('./bot');
 const { createServer } = require('./web');
 
@@ -24,6 +25,7 @@ async function main() {
   await robot.init();
   await games.restore();
   await party.restore();
+  await daily.clean();
   await live.restore();
   bot.botInfo = await bot.telegram.getMe();
   const webhook = await bot.createWebhook({ domain: publicUrl });
@@ -32,9 +34,13 @@ async function main() {
   });
   await bot.telegram.setMyCommands([
     { command: 'start', description: 'Bosh menyu' },
+    { command: 'dostlar', description: 'Doʻstlarim' },
+    { command: 'vazifa', description: 'Kunlik topshiriqlar' },
     { command: 'help', description: 'Yordam' },
     { command: 'tolov', description: 'Toʻlov boʻyicha yordam' },
   ]);
+
+  await bot.telegram.setMyCommands([{ command: 'oyin', description: 'Guruhda oʻyin boshlash' }], { scope: { type: 'all_group_chats' } });
 
   setInterval(games.sweep, 1000);
   const fillQueue = async () => {

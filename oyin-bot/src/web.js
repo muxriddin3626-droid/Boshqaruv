@@ -9,6 +9,7 @@ const local = require('./local');
 const avatar = require('./avatar');
 const love = require('./love');
 const party = require('./party');
+const friends = require('./friends');
 
 const DIR = path.join(__dirname, '..', 'public');
 const FILES = {
@@ -204,7 +205,11 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
 
   wss.on('connection', (ws) => {
     ws.alive = true;
-    ws.on('pong', () => (ws.alive = true));
+    ws.on('pong', () => {
+      ws.alive = true;
+      const id = ws.userId || ws.seat || ws.game?.players[ws.color];
+      if (id) friends.touch(id); // oyna ochiq ekan, do'stlariga "onlayn" ko'rinadi
+    });
     ws.on('error', () => {});
     ws.on('message', (raw) => {
       let msg;
@@ -229,6 +234,11 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
       if (msg.t === 'move' && !games.move(g, color, msg.id)) send(ws, { t: 'state', g: games.view(g, color) });
       if (msg.t === 'resign') games.resign(g, color);
       if (msg.t === 'draw') games.offerDraw(g, color);
+      if (msg.t === 'friend' && !g.robot && !ws.asked) {
+        ws.asked = true;
+        const rival = g.players[color === 'w' ? 'b' : 'w'];
+        social.befriend(g.users[color], rival).then((text) => send(ws, { t: 'notice', text })).catch((e) => console.error('Doʻstlik soʻrovi ketmadi:', e.message));
+      }
       if (msg.t === 'react' && Date.now() - (ws.reactAt || 0) > 700) {
         ws.reactAt = Date.now();
         games.react(g, color, msg.emoji);

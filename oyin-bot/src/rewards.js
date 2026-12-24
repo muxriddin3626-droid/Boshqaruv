@@ -229,4 +229,4 @@ function methods(fail) {
   };
 }
 
-module.exports = { oftenTogether, DAY_MS, dayOf, weekOf, level, pay, game, text, claim, nextStreak, giftFor, buy, wear, wearing, board, league, closeWeeks, badges, methods, PAY, ROBOT_PAY };
+module.exports = { MIN_MOVES, oftenTogether, DAY_MS, dayOf, weekOf, level, pay, game, text, claim, nextStreak, giftFor, buy, wear, wearing, board, league, closeWeeks, badges, methods, PAY, ROBOT_PAY };

@@ -18,6 +18,7 @@ let port;
 let api;
 let update = 1;
 
+const edits = [];
 const until = async (fn, what, tries = 200) => {
   for (let i = 0; i < tries; i++) {
     const v = fn();
@@ -92,6 +93,7 @@ test.before(async () => {
     if (req.url.startsWith('/file/')) return res.end(`JPEG:${req.url.split('/').pop()}`);
     const method = req.url.split('/').pop();
     if (method === 'setWebhook') hook = { path: new URL(body.url).pathname, secret: body.secret_token };
+    if (method === 'editMessageText') edits.push(body);
     if (method === 'sendMessage' || method === 'sendPhoto' || method === 'copyMessage' || method === 'sendDocument') sent.push(body);
     const result = multipart ? { message_id: 7, photo: [{ file_id: 'yuklangan' }], document: { file_id: 'yuklangan-pdf' } } : method === 'getMe' ? { id: 1, is_bot: true, first_name: 'B', username: 'oyin_test_bot' } : method === 'getFile' ? { file_id: body.file_id, file_path: `photos/${body.file_id}` } : { message_id: 1 };
     res.setHeader('Content-Type', 'application/json');
@@ -990,4 +992,101 @@ test('tanishuv: anketa, oʻzaro like, 18+ cheklovi, shikoyat va ban', async () =
   const k = sent.length;
   await msg(21, '👤 Profil');
   assert.equal(sent.length, k);
+});
+
+const CHAT = -1009000000001;
+const inGroup = (id, text) =>
+  post({ message: { message_id: update, date: 1, from: who(id).from, chat: { id: CHAT, type: 'supergroup', title: 'G' }, text, ...(text.startsWith('/') ? { entities: [{ type: 'bot_command', offset: 0, length: text.split(' ')[0].length }] } : {}) } });
+const tap = (id, data) =>
+  post({ callback_query: { id: String(update), from: who(id).from, chat_instance: '1', data, message: { message_id: 1, date: 1, chat: { id: CHAT, type: 'supergroup', title: 'G' }, text: 'x' } } });
+const callApi = async (id, name, body) => {
+  const res = await fetch(`http://localhost:${port}/api/${name}`, { method: 'POST', headers: { 'X-Init-Data': initData(id) }, body: JSON.stringify(body || {}) });
+  return { status: res.status, ...(await res.json()) };
+};
+
+test("do'stlar: havola, so'rov, o'yinga chaqirish, topshiriq va taklif sovg'asi", async () => {
+  await msg(701, '/start');
+  await msg(701, '🤝 Doʻstlarim');
+  const link = /start=(r_[0-9a-f]{32})/.exec((await saw(701, /Havolangiz/)).text)[1];
+  await msg(702, `/start ${link}`);
+  await saw(702, /taklif qildi, endi doʻstsiz/);
+  await saw(701, /Havolangiz orqali <b>U&lt;702&gt;/);
+  const mine = await callApi(701, 'friends');
+  assert.equal(mine.list.length, 1);
+  assert.equal(mine.list[0].state, 'on');
+  assert.ok(!/70[12]"|:70[12]/.test(JSON.stringify(mine.list.map(({ name, ...u }) => u))), 'Telegram ID chiqmaydi');
+
+  // begonani chaqirib bo'lmaydi
+  await msg(703, '/start');
+  assert.equal((await callApi(703, 'challenge', { id: mine.list[0].id, kind: 'four' })).status, 400);
+  assert.equal((await callApi(701, 'challenge', { id: mine.list[0].id, kind: 'constructor' })).status, 400);
+  assert.equal((await callApi(701, 'challenge', { id: mine.list[0].id, kind: 'four' })).status, 200);
+  assert.equal((await callApi(701, 'challenge', { id: mine.list[0].id, kind: 'four' })).status, 400, 'daqiqasiga bitta');
+  const call = await saw(702, /sizni chaqiryapti: 🔴/);
+  await press(702, button(call, /Oʻynaymiz/).callback_data);
+  const id = gameIdOf(await saw(702, /Raqib topildi/));
+  const [x, y] = [await board(701, id), await board(702, id)];
+  const side = { [x.state.me]: x, [y.state.me]: y };
+  await until(() => x.state.status === 'active' && y.state.status === 'active', 'boshlanish');
+  for (const [c, col] of [['w', 0], ['b', 1], ['w', 0], ['b', 1], ['w', 0], ['b', 1], ['w', 0]]) {
+    await until(() => side[c].state.moves.length, 'navbat');
+    side[c].send({ t: 'move', id: String(col) });
+  }
+  await saw(701, /Taklif qilgan doʻstingiz <b>U&lt;702&gt;<\/b> birinchi oʻyinini oʻynadi: \+100/);
+  await saw(702, /Birinchi oʻyin uchun \+50/);
+  assert.equal((await callApi(701, 'quests')).list.length, 3);
+  assert.equal((await callApi(701, 'quest', { key: 'chest' })).status, 400);
+  await msg(701, '🎯 Topshiriqlar');
+  await saw(701, /Bugungi topshiriqlar/);
+  await msg(702, `/start ${link}`);
+  await saw(702, /roʻyxatingizda/);
+
+  // o'yindan keyingi so'rov
+  const g = await startGame(704, 705, '🔴 Toʻrtta qator');
+  for (const [c, col] of [['w', 0], ['b', 1], ['w', 0], ['b', 1], ['w', 0], ['b', 1], ['w', 0]]) {
+    await until(() => g[c].state.moves.length, 'navbat');
+    g[c].send({ t: 'move', id: String(col) });
+  }
+  await press(704, button(await saw(704, /yutdingiz|yutqazdingiz/), /Doʻstlikka/).callback_data);
+  const ask = await saw(705, /doʻstlikka qoʻshmoqchi/);
+  assert.equal((await callApi(705, 'friends')).asks.length, 1);
+  await press(705, button(ask, /Qoʻshish/).callback_data);
+  await saw(704, /endi doʻstsiz/);
+  assert.equal((await callApi(704, 'friends')).list.length, 1);
+});
+
+test("guruhda stol: ochish, qo'shilish, restart va natija", async () => {
+  const seen = () => sent.filter((m) => m.chat_id === CHAT);
+  await inGroup(711, 'salom hammaga');
+  await inGroup(711, '/start@boshqa_bot');
+  await inGroup(711, '🎁 Kunlik sovgʻa');
+  assert.equal(seen().length, 0, 'guruh gaplariga aralashmaydi');
+  await inGroup(711, '/oyin@oyin_test_bot');
+  const hello = await saw(CHAT, /Guruhda oʻynaymiz/);
+  assert.ok(!hello.reply_markup.keyboard, 'guruhga menyu klaviaturasi chiqmaydi');
+  await tap(711, 'gk:ludo');
+  await until(() => edits.some((m) => m.chat_id === CHAT && /Ludo[^]*Necha kishi/.test(m.text)), 'oʻlcham');
+  await tap(711, 'gn:ludo:99');
+  await tap(711, 'gn:constructor:2');
+  await tap(711, 'gn:ludo:3');
+  const poster = await saw(CHAT, /Stolda \(0\/3\)/);
+  assert.ok(!JSON.stringify(poster.reply_markup).includes('web_app'), 'guruhda ilova tugmasi ishlamaydi');
+  const payload = /start=(p_\w+)/.exec(button(poster, /Qoʻshilish/).url)[1];
+  await tap(711, `gs:${payload.slice(2)}`);
+  await msg(711, `/start ${payload}`);
+  await saw(711, /stolda 1 kishi/);
+  await until(() => edits.some((m) => /Stolda \(1\/3\): U&lt;711&gt;/.test(m.text) && m.message_id === 1), 'guruh xabari');
+  await stop();
+  await boot({ PARTY_TURN_MS: '20' });
+  await msg(712, `/start ${payload}`);
+  await saw(712, /stolda 2 kishi/);
+  assert.equal((await callApi(711, 'friends')).list.length, 0, 'guruh stoli doʻst qilib qoʻymaydi');
+  await tap(713, `gs:${payload.slice(2)}`);
+  assert.ok(!edits.some((m) => /boshlandi/.test(m.text)), 'stolda yoʻq odam boshlay olmaydi');
+  await tap(712, `gs:${payload.slice(2)}`);
+  await until(() => edits.some((m) => m.chat_id === CHAT && /Ludo boshlandi/.test(m.text)), 'boshlandi');
+  await until(() => seen().some((m) => /Ludo: natija[^]*🥇/.test(m.text)), 'natija', 1600);
+  assert.equal(seen().length, 3);
+  await stop();
+  await boot();
 });
