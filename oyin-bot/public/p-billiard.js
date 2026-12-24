@@ -33,9 +33,9 @@ export function hint(g, ui) {
   if (g.status === 'done') return g.winner === null ? '🤝 Durang' : g.winner === g.me ? '🏆 Siz yutdingiz!' : `${ui.short(g.winner)} yutdi`;
   const foul = g.last?.foul ? `${FOUL[g.last.foul]}. ` : '';
   if (g.turn !== g.me) return `${foul}${ui.short(g.turn)} moʻljallayapti...`;
-  if (g.inHand && !g.opening) return `${foul}Oq sharni xohlagan joyga qoʻying`;
-  if (g.opening) return `Istalgan sharni tushiring. Birinchi ${g.goal} ta tushirgan yutadi`;
-  return g.last?.got && g.last.by === g.me ? 'Tushdi! Yana uring' : 'Navbat sizda, istalgan sharni tushiring';
+  if (g.inHand && !g.opening) return `${foul}Oq sharni barmoq bilan suring, keyin uring`;
+  if (g.opening) return 'Barmoq bilan moʻljal oling, kuchni tanlab, «Zarba» bosing';
+  return g.last?.got && g.last.by === g.me ? 'Tushdi! Yana uring' : 'Navbat sizda: moʻljal oling va «Zarba» bosing';
 }
 
 // Stol tik turadi: x o'qi pastdan tepaga.

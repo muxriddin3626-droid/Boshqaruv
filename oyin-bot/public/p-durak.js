@@ -1,6 +1,6 @@
 // 3-4 kishilik durak ekrani.
 import { cardFace, suitIcon } from './cards.js';
-import { make, button, cardName, spread, RANKS } from './table.js';
+import { make, button, cardName, spread, RANKS, closeHint } from './table.js';
 import { sound } from './fx.js';
 
 let seen = { hand: new Set(), table: new Set() };
@@ -10,9 +10,9 @@ export function hint(g, ui) {
   if (g.status === 'done') return g.loser === null ? '🤝 Durang' : g.loser === g.me ? '🤡 Siz durak boʻldingiz!' : `🏆 Siz qutuldingiz! ${ui.short(g.loser)} - durak`;
   if (g.seats[g.me].place) return `Siz ${g.seats[g.me].place}-boʻlib chiqdingiz! Qolganlar oʻynayapti`;
   if (g.turn !== g.me) return g.defender === g.me ? (g.taking ? 'Olyapsiz. Yana tashlashlari mumkin' : 'Sizga tashlashyapti...') : `${ui.short(g.turn)} oʻylayapti...`;
-  if (g.defender === g.me) return 'Yoping yoki oling';
-  if (!g.table.length) return `Karta tashlang: ${ui.short(g.defender)} ga`;
-  return g.taking ? `${ui.short(g.defender)} olyapti. Yana tashlaysizmi?` : 'Yana tashlang yoki «Bito» bosing';
+  if (g.defender === g.me) return closeHint(g.table.at(-1).a, g.trump, g.moves);
+  if (!g.table.length) return `${ui.short(g.defender)}ga istalgan kartani tashlang`;
+  return g.taking ? `${ui.short(g.defender)} olyapti. Yana tashlaysizmi?` : (g.moves.length === 1 ? 'Qoʻshadigan karta yoʻq, «Bito» bosing' : 'Yorqin kartani qoʻshing yoki «Bito» bosing');
 }
 export const how = (g) => (g.loser === g.me ? 'loss' : g.loser === null ? 'draw' : 'win');
 export const lost = '🤡';

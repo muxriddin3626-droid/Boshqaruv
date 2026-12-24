@@ -32,9 +32,9 @@ export const wait = () => Math.max(0, busyUntil - Date.now());
 export function hint(g, ui) {
   if (g.status === 'done') return g.winner === g.me ? '🏆 Siz yutdingiz!' : `${ui.short(g.winner)} yutdi`;
   if (g.turn !== g.me) return `${ui.short(g.turn)} navbati...`;
-  if (g.die) return 'Qaysi tosh yursin?';
+  if (g.die) return `${g.die} katak. Yonib turgan toshni bosing`;
   const x = g.last;
-  return x?.by === g.me && (x.die === 6 || x.hit?.length || x.to === 56) ? 'Yana tashlang!' : 'Zar tashlang';
+  return x?.by === g.me && (x.die === 6 || x.hit?.length || x.to === 56) ? 'Yana tashlang, zarni bosing!' : 'Zarni bosing';
 }
 
 function news(g, ui) {
@@ -155,7 +155,7 @@ export function render(root, g, ui) {
     sound('card');
     ui.play('zar');
   }), 'Zar tashlash');
-  acts.append(cube, ui.text('span', 'say', news(g, ui) || hint(g, ui)), ui.text('span', 'homes', `🏠 ${g.seats[g.me].home} / ${g.need}`));
+  acts.append(cube, ui.text('span', 'say', (g.mine ? hint(g, ui) : news(g, ui) || hint(g, ui))), ui.text('span', 'homes', `🏠 ${g.seats[g.me].home} / ${g.need}`));
   // Taxta DOM da qoladi: ko'chirilsa animatsiya uzilib qoladi.
   if (board.parentNode !== root) root.replaceChildren(top, board, acts);
   else {

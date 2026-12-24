@@ -104,13 +104,20 @@ function durak(g, root, play) {
   root.replaceChildren(rival, mid, acts, hand);
 }
 
+// Himoyachiga: nima bilan yopish mumkin.
+export function closeHint(card, trump, moves) {
+  const name = (s) => ({ s: '♠', h: '♥', d: '♦', c: '♣' }[s]);
+  if (moves.length === 1) return `${cardName(card)} ni yopadigan karta yoʻq, «Olaman» bosing`;
+  return `${cardName(card)} ni yoping: kattaroq ${name(card[1])}${card[1] === trump ? '' : ` yoki kozir ${name(trump)}`}`;
+}
+
 function durakHint(g) {
   const x = g.extra;
   const mine = g.turn === g.me;
-  if (x.taking) return mine ? 'Raqib olyapti. Yana tashlaysizmi?' : 'Olyapsiz. Raqib yana tashlashi mumkin';
+  if (x.taking) return mine ? 'Raqib olyapti. Yana tashlaysizmi? Boʻlmasa «Boʻldi, olsin»' : 'Olyapsiz. Raqib yana tashlashi mumkin';
   if (!mine) return null;
-  if (x.attacker !== g.me) return 'Yoping yoki oling';
-  return x.table.length ? 'Yana tashlang yoki «Bito» bosing' : 'Karta tashlang';
+  if (x.attacker !== g.me) return closeHint(x.table.at(-1).a, x.trump, g.moves);
+  return x.table.length ? (g.moves.length === 1 ? 'Qoʻshadigan karta yoʻq, «Bito» bosing' : 'Yorqin kartani qoʻshing yoki «Bito» bosing') : 'Istalgan kartani tashlang, kichigidan boshlagan yaxshi';
 }
 
 // ---------- Domino ----------
@@ -152,7 +159,7 @@ function dominoHint(g) {
   const parts = [];
   if (x.passed) parts.push(x.passed === g.me ? 'Sizda yurish yoʻq edi.' : 'Raqib yurolmadi.');
   if (x.drew) parts.push(`${x.drew.color === g.me ? 'Siz' : 'Raqib'} bozordan ${x.drew.n} ta oldi${x.drew.color === g.me ? 'ngiz' : ''}.`);
-  if (g.turn === g.me) parts.push(chosen ? 'Qaysi uchiga qoʻyasiz?' : 'Sizning navbatingiz');
+  if (g.turn === g.me) parts.push(chosen ? 'Qaysi uchiga qoʻyasiz?' : x.chain.length ? `Uchlarida ${x.chain[0][0]} va ${x.chain.at(-1)[1]}. Yorqin toshni bosing` : 'Yorqin toshni bosing');
   return parts.join(' ') || null;
 }
 
@@ -252,7 +259,7 @@ function seaPlace(g, root, play) {
       button('act take', '✅ Tayyor', () => { ready = true; picked = null; redraw(); })
     );
   }
-  root.replaceChildren(make('p', 'num', done ? 'Kemalaringiz joyida. Raqib kutilmoqda...' : 'Kemani bosing, keyin yangi joyini bosing. Yana bosilsa - buriladi.'), sea, acts);
+  root.replaceChildren(make('p', 'num', done ? 'Kemalaringiz joyida. Raqib kutilmoqda...' : 'Yoqsa, «Tayyor» ni bosing. Koʻchirish: kemani bosing, keyin yangi joyini. Yana bosilsa - buriladi.'), sea, acts);
 }
 
 const fleetText = (left) => [4, 3, 2, 1].map((n) => `${'▪'.repeat(n)}×${left.filter((x) => x === n).length}`).join('  ');
@@ -277,12 +284,13 @@ function sea(g, root, play) {
   root.replaceChildren(
     // Pastdagi holat yozuvi ekranga sig'masligi mumkin - shu yerda ham turadi.
     make('p', `turn${g.moves.length ? ' me' : ''}`, g.status === 'active' ? seaHint(g) || 'Raqib otmoqda...' : 'Oʻyin tugadi'),
-    make('p', 'num', `Raqib dengizi. Qoldi: ${fleetText(x.rival.left)}`),
+    make('p', 'num', `🎯 Raqib dengizi: shu yerga oting<br>Qoldi: ${fleetText(x.rival.left)}`),
     grid(`big${g.moves.length ? ' aim' : ''}`, cls('rival'), (i) => {
       const move = canPlay(g, String(i));
       return move && (() => play(move));
     }, toBoats(x.rival.ships || wrecks(x.rival.marks), x.rival.marks)),
-    make('p', 'num', `Sizning dengizingiz. Qoldi: ${fleetText(x.mine.left)}`),
+    make('p', 'sea-key', '<span><i></i>boʻsh suv</span><span><i class="f"></i>tegdi</span><span><i class="s"></i>choʻkdi</span>'),
+    make('p', 'num', `🛡 Sizning dengizingiz<br>Qoldi: ${fleetText(x.mine.left)}`),
     grid('small', cls('mine'), () => null, toBoats(x.mine.ships, x.mine.marks))
   );
 }
@@ -291,10 +299,11 @@ function seaHint(g) {
   const { stage, shot } = g.extra;
   const mine = g.turn === g.me;
   if (stage === 'place') return mine ? 'Kemalarni joylashtiring' : 'Raqib kemalarini joylashtiryapti';
-  if (!shot) return mine ? 'Raqib dengiziga oʻq uzing' : null;
+  if (!shot) return mine ? 'Tepadagi dengizdan katak bosing' : null;
   const who = shot.by === g.me ? 'Siz' : 'Raqib';
   const how = { choktirdi: `${who} kemani choʻktirdi${who === 'Siz' ? 'ngiz' : ''}! 💥`, tegdi: `${who} tekkizdi${who === 'Siz' ? 'ngiz' : ''}! 🔥`, otmadi: `${who} tekkizolmadi${who === 'Siz' ? 'ngiz' : ''}. 🌊` }[shot.how];
-  return `${how} ${mine ? 'Oʻq uzing' : 'Raqib otmoqda...'}`;
+  const next = shot.by !== g.me ? 'Endi siz oting' : shot.how === 'tegdi' ? 'Yana oting: yonidagi katakni sinang' : 'Yana oting';
+  return `${how} ${mine ? next : 'Raqib otmoqda...'}`;
 }
 
 export const TABLES = {

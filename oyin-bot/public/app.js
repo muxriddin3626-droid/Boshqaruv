@@ -1,6 +1,7 @@
 import { openPay, closePay } from './pay.js';
 import { figure, svg } from './pieces.js';
 import { TABLES } from './table.js';
+import { howButton, howTurn, firstTime } from './how.js';
 import { sound, buzz, react, burst, soundButton } from './fx.js';
 
 const tg = window.Telegram?.WebApp;
@@ -56,6 +57,7 @@ let g = null;
 let path = []; // tanlangan kataklar (shashkada bir necha urish qadami bo'lishi mumkin)
 let gotAt = 0;
 let fatal = false;
+let tip = ''; // yura olmaydigan tosh bosilganda sababi
 
 const send = (data) => ws?.readyState === 1 && ws.send(JSON.stringify(data));
 
@@ -91,6 +93,7 @@ function connect() {
       $('#promo').close();
     }
     g = msg.g;
+    tip = '';
     gotAt = Date.now();
     if (g.local) {
       history = g.history;
@@ -100,6 +103,10 @@ function connect() {
     if (!myTurn && g.moves.length) buzz('turn');
     if (was) effects(was);
     render();
+    if (TABLES[g.kind] && !was) $('#sound').before($('#how')); // pastki qator ekranga sigʻmasligi mumkin
+    howButton($('#how'), g.kind);
+    if (!was && !ended()) firstTime(g.kind);
+    howTurn(!g.local && g.moves.length > 0);
   };
   ws.onclose = () => {
     if (fatal || (ended() && !g.local)) return;
@@ -135,6 +142,7 @@ const matching = (p) => g.moves.filter((m) => p.every((sq, i) => m.path[i] === s
 
 function tap(sq) {
   if (!g?.moves.length) return;
+  tip = '';
   if (g.kind === 'four' || g.kind === 'gomoku') {
     const move = g.moves.find((m) => (g.kind === 'four' ? m.path[0] % 7 === sq % 7 : m.path[0] === sq));
     if (move) {
@@ -160,8 +168,29 @@ function tap(sq) {
       return render();
     }
   }
-  path = path[0] !== sq && matching([sq]).length ? [sq] : [];
+  const again = path[0] === sq;
+  path = !again && matching([sq]).length ? [sq] : [];
+  if (!path.length && !again && g.board[sq]?.[0] === g.turn && (g.kind !== 'nardi' || (sq < 24 && Number(g.board[sq].slice(1))))) tip = WHY[g.kind]();
   render();
+}
+
+const WHY = {
+  chess: () => (g.check >= 0 ? 'Avval shohni qutqaring!' : 'Bu tosh hozir yurolmaydi, boshqasini bosing'),
+  checkers: () => 'Bu tosh yurolmaydi. Yashil hoshiyalisini bosing (urish majburiy)',
+  nardi: () => 'Bu tosh hozir yurolmaydi. Yashil hoshiyalisini bosing',
+};
+// Navbat kelganda aynan nimani bosish kerakligi.
+function whatNow() {
+  if (tip) return tip;
+  if (g.kind === 'four') return 'istalgan ustunni bosing';
+  if (g.kind === 'gomoku') return 'boʻsh katakni bosing';
+  if (g.kind === 'nardi') {
+    const left = `Zar: ${g.extra.left.join(', ')}. `;
+    if (path.length) return `${left}Endi yashil ${matching(path).some((m) => m.path[1] !== 24) ? 'xonani' : '«Chiqarish»ni'} bosing`;
+    return `${left}Yashil hoshiyali toshni bosing`;
+  }
+  if (path.length) return 'endi nuqtali katakni bosing';
+  return g.kind === 'checkers' ? 'yashil hoshiyali toshni bosing' : 'toshingizni bosing';
 }
 
 function play(move) {
@@ -269,10 +298,10 @@ function renderNardi(targets) {
   const sources = new Set(path.length ? [] : g.moves.map((m) => m.path[0]));
   cells.forEach((el, i) => {
     const p = nardiPoint(i);
-    const marks = [targets.has(p) && 'to', sources.has(p) && 'can', path[0] === p && 'sel', g.last?.includes(p) && 'last'];
+    const marks = [i > 17 && 'home', targets.has(p) && 'to', sources.has(p) && 'can', path[0] === p && 'sel', g.last?.includes(p) && 'last'];
     if (i === 24) {
       el.className = ['out', targets.has(24) && 'to'].filter(Boolean).join(' ');
-      el.textContent = `Chiqqan: ⚪${g.board[24].slice(1)} ⚫${g.board[25].slice(1)}`;
+      el.textContent = targets.has(24) ? '⬆️ Chiqarish' : `Chiqqan: ⚪${g.board[24].slice(1)} ⚫${g.board[25].slice(1)}`;
       return;
     }
     const n = Number(g.board[p].slice(1)) || 0;
@@ -319,7 +348,7 @@ const passText = () => {
 function localStatus() {
   if (g.status === 'done') return `${g.winner ? `🏆 ${colorName(g.winner)} yutdi!` : '🤝 Durang'} - ${REASONS[g.reason]}`;
   if (path.length > 1) return 'Urishni davom ettiring';
-  return `${passText()}${g.check >= 0 ? 'Shoh! ' : ''}${colorName(g.turn)} yuradi`;
+  return `${passText()}${g.check >= 0 ? 'Shoh! ' : ''}${colorName(g.turn)}: ${whatNow()}`;
 }
 
 function renderLocal() {
@@ -345,12 +374,13 @@ function statusText() {
   }
   if (g.drawFrom && g.drawFrom !== g.me) return 'Raqib durang taklif qilyapti';
   if (g.drawFrom) return 'Durang taklifi yuborildi';
-  if (passText()) return passText() + (g.turn === g.me ? 'Sizning navbatingiz' : '');
+  if (passText()) return passText() + (g.turn === g.me ? whatNow() : '');
   const hint = TABLES[g.kind]?.hint(g);
   if (hint) return hint;
   if (g.turn !== g.me) return g.robot ? `${g.players[g.turn].name} o'ylayapti...` : 'Raqib yurmoqda...';
   if (g.kind === 'checkers' && path.length > 1) return 'Urishni davom ettiring';
-  return g.check >= 0 ? 'Shoh! Sizning navbatingiz' : 'Sizning navbatingiz';
+  if (tip) return tip;
+  return g.kind === 'nardi' ? whatNow() : `${g.check >= 0 ? 'Shoh! ' : ''}Sizning navbatingiz: ${whatNow()}`;
 }
 
 function render() {

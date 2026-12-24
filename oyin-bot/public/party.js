@@ -1,6 +1,7 @@
 // Davra stoli: ulanish, joylar, kutish xonasi, reaksiya. O'yinning o'z ekrani p-*.js da.
 import { figure } from './pieces.js';
 import { make, button, spread } from './table.js';
+import { howButton, howTurn, firstTime } from './how.js';
 import { sound, buzz, react, burst, soundButton } from './fx.js';
 
 const tg = window.Telegram?.WebApp;
@@ -63,7 +64,10 @@ async function take(next, at) {
   gotAt = at;
   document.title = g.name;
   render();
+  howButton($('#how'), g.kind);
   if (was) effects(was);
+  else if (g.status !== 'done') firstTime(g.kind);
+  howTurn(g.mine);
 }
 
 function effects(was) {

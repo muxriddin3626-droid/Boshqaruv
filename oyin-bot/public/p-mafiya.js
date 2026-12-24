@@ -8,7 +8,7 @@ const ROLE = {
   k: ['🔎', 'Komissar', 'Har kecha bir odamni tekshirasiz: mafiyami yoki yoʻq.'],
   t: ['🏠', 'Tinch aholi', 'Kunduzi gaplarni solishtirib, mafiyani ovoz bilan toping.'],
 };
-const NIGHT = { m: 'Kimni yoʻq qilamiz?', d: 'Kimni davolaysiz?', k: 'Kimni tekshirasiz?', t: 'Kimdan shubhalanyapsiz? (faqat oʻzingiz uchun)' };
+const NIGHT = { m: 'Kimni oʻyindan chiqaramiz? Bosing', d: 'Kimni saqlaysiz? Bosing', k: 'Kimni tekshirasiz? Bosing', t: 'Kimdan shubhalanasiz? Bosing, buni faqat siz bilasiz' };
 export const quiet = true;
 export const clock = true;
 let chosen = null;
@@ -47,8 +47,8 @@ function headline(g, ui) {
   }
   if (!g.alive) return [{ night: '🌙', day: '☀️', vote: '🗳' }[g.phase], 'Siz oʻyindan chiqqansiz', 'Oxirigacha kuzatib turing'];
   if (g.phase === 'night') return ['🌙', `${g.day + 1}-kecha`, g.act !== null ? 'Tanladingiz. Qolganlarni kutyapmiz...' : g.role === 'm' && g.day === 0 ? 'Birinchi kecha hech kim chiqmaydi. Sherigingiz 🕶 bilan belgilangan. Birortasini tanlang' : NIGHT[g.role]];
-  if (g.phase === 'day') return ['☀️', `${g.day}-kun: muhokama`, 'Odamni bosib, ayblang yoki ishonch bildiring'];
-  return ['🗳', 'Ovoz berish', g.act !== null ? 'Ovozingiz qabul qilindi' : 'Kim mafiya? Odamni bosing'];
+  if (g.phase === 'day') return ['☀️', `${g.day}-kun: muhokama`, 'Kim shubhali? Odamni bosib, ayblang yoki ishonch bildiring'];
+  return ['🗳', 'Ovoz berish', g.act !== null ? 'Ovozingiz qabul qilindi' : 'Kim mafiya? Bosing, eng koʻp ovoz olgan chiqadi'];
 }
 
 export function render(root, g, ui) {
@@ -64,6 +64,11 @@ export function render(root, g, ui) {
   const text = make('div', '');
   text.append(ui.text('b', '', title), ui.text('span', '', sub));
   head.append(ui.text('i', '', icon), text);
+
+  const now = g.phase === 'show' ? null : g.phase;
+  const steps = make('div', 'maf-steps');
+  for (const [key, name] of [['night', '🌙 Kecha'], ['day', '☀️ Suhbat'], ['vote', '🗳 Ovoz']]) steps.append(make('span', key === now ? 'on' : '', name));
+  steps.append(make('span', '', `🕶 ${g.mafia} mafiya`));
 
   const votes = {};
   if (g.status !== 'done') g.seats.forEach((s) => typeof s.vote === 'number' && (votes[s.vote] = (votes[s.vote] || 0) + 1));
@@ -123,7 +128,7 @@ export function render(root, g, ui) {
   // Yozayotganda oyna qayta chizilsa ham matn va kursor joyida qoladi.
   const old = root.querySelector('.maf-chat');
   const talking = g.chat && g.alive && g.status === 'active' && ['day', 'vote'].includes(g.phase);
-  const parts = [head, grid, mine, log, acts];
+  const parts = [...(g.status === 'done' ? [] : [steps]), head, grid, mine, log, acts];
   if (talking && old) {
     for (const el of [...root.children]) if (el !== old) el.remove();
     old.before(...parts);

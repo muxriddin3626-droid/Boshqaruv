@@ -292,3 +292,31 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 #board.k-billiard { overflow: clip; }
 #board .option:disabled { color: #fff; opacity: 1; } #board .option.mine:disabled { color: #2a1a00; } #board .option.off { opacity: .5; }
 .num-cards { white-space: nowrap; }
+
+/* Qanday o'ynaladi */
+#how { flex: none; width: 40px; height: 40px; margin: -3px 0 -3px auto; padding: 0; border: 0; border-radius: 50%; background: var(--panel); font-size: 17px; } .clock:not([hidden]) ~ #how { margin-left: 0; } #how + #sound { margin-left: 0 !important; }
+.how { width: min(420px, calc(100vw - 20px)); max-height: calc(100dvh - 24px); overflow-y: auto; padding: 18px 16px 16px; border: 0; border-radius: 24px; background: var(--bg); color: var(--text); text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+.how:focus { outline: none; }
+.how::backdrop { background: rgba(0, 0, 0, .65); }
+.how h2 { margin: 0 44px 6px; font-size: 22px; line-height: 1.2; } .how p { margin: 0; }
+.how-x { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--hint); font-size: 18px; }
+.how-goal { padding: 9px 12px; border-radius: 14px; background: var(--panel); font-size: 15px; font-weight: 600; line-height: 1.35; }
+.how-pic { display: grid; place-items: center; height: 190px; margin: 12px 0; padding: 10px; border-radius: 18px; background: linear-gradient(#2b7a55, #17523a); color: #fff; overflow: hidden; }
+.how-pic > svg { width: 100%; height: 170px; }
+.how-step p { min-height: 112px; font-size: 16px; line-height: 1.4; }
+.how-row { display: flex; align-items: center; justify-content: center; gap: 12px; } .how-row > b, .how-cap b { font-size: 52px; line-height: 1.1; } .how-row > b:only-child { font-size: 88px; }
+.how-row > svg, .how-cap > svg { width: auto; height: 104px; min-width: 0; } .how-row > svg { max-width: 62px; } .how-cap { display: grid; justify-items: center; gap: 6px; } .how-cap b { font-size: 42px; } .how-cap small { font-size: 13px; font-weight: 600; }
+.how-row .card { width: 78px; height: 111px; color: #222; } .how-row .act { flex: none; display: grid; place-items: center; padding: 0 18px; }
+.how-board { display: grid; grid-template-columns: repeat(var(--c), 1fr); width: calc(var(--c) * 42px); overflow: hidden; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, .4); } .how-board .sq { display: block; }
+.how-glow { padding: 4px; border-radius: 10px; box-shadow: 0 0 0 3px #ffd54f, 0 0 16px #ffd54f; } .how-glow svg { display: block; width: auto; height: 96px; }
+.how-pt { display: grid; place-items: center; width: 62px; height: 100px; border-radius: 6px; background: #e6cfa8; font-size: 38px; } .how-pt.can { box-shadow: inset 0 0 0 4px #2e9b4f; } .how-pt.to { background: #a9dcae; box-shadow: inset 0 0 0 4px #2e9b4f; }
+.how-power { display: block; width: 150px; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, .35); } .how-power i { display: block; position: relative; width: 65%; height: 100%; border-radius: 5px; background: #ff7043; } .how-power i::after { content: ''; position: absolute; right: -13px; top: -8px; width: 26px; height: 26px; border-radius: 50%; background: #fff; }
+.how-dots { display: flex; justify-content: center; gap: 7px; margin: 10px 0 12px; } .how-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--hint); opacity: .4; } .how-dots i.on { width: 22px; border-radius: 4px; background: var(--accent); opacity: 1; }
+.how-turn { display: none; margin-bottom: 10px !important; font-weight: 700; } .how.my-turn .how-turn { display: block; }
+.how-foot { display: flex; gap: 8px; } .how-foot button { min-height: 50px; border: 0; border-radius: 14px; font-weight: 700; } .how-back { width: 54px; background: var(--panel); font-size: 24px; } .how-next { flex: 1; background: var(--accent); color: var(--accent-text); }
+
+/* O'yin ichidagi yo'l-yo'riq */
+.pt.home::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #2e9b4f; }
+.sea-key { margin: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--hint); }
+.sea-key span { display: flex; align-items: center; gap: 5px; } .sea-key i { width: 12px; height: 12px; border-radius: 50%; background: #1f7fbe; box-shadow: inset 0 0 0 3px #1f7fbe, inset 0 0 0 9px #fff; } .sea-key .f { background: #ffb020; box-shadow: inset 0 0 0 3px #e8401c; } .sea-key .s { background: #d8330f; box-shadow: inset 0 0 0 3px #3a1010; }
+.maf-steps { display: flex; gap: 5px; padding-right: 0; } .maf-steps span { flex: 1; padding: 4px 2px; border-radius: 10px; background: rgba(0, 0, 0, .25); font-size: 12px; font-weight: 600; text-align: center; opacity: .6; } .maf-steps .on { background: #ffd54f; color: #2b1b3d; opacity: 1; }

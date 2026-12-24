@@ -1,0 +1,207 @@
+// "Qanday o'ynaladi?" - har bir o'yin uchun rasmli qisqa qo'llanma.
+// Birinchi marta kirganda o'zi ochiladi, keyin ❓ tugmasidan.
+import { cardFace, tileShape, shipSvg } from './cards.js';
+import { svg as piece } from './pieces.js';
+
+const make = (tag, cls = '', html = '') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
+const pic = (w, h, body) => `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${body}</svg>`;
+const row = (...items) => `<span class="how-row">${items.join('')}</span>`;
+const big = (...emoji) => row(...emoji.map((e) => `<b>${e}</b>`));
+const cap = (inner, text) => `<span class="how-cap">${inner}<small>${text}</small></span>`;
+const card = (c, cls = '') => `<span class="card ${cls}">${cardFace(c)}</span>`;
+const label = (x, y, text, fill = '#fff', size = 13) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="700" fill="${fill}">${text}</text>`;
+const arrow = (d, color = '#ffe04d') =>
+  `<path d="${d}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+// Kichik doska: put - { katak: tosh kodi }, dots - yurish mumkin bo'lgan kataklar.
+function board(cols, rows, put, dots = [], from = -1) {
+  let out = '';
+  for (let i = 0; i < cols * rows; i++) {
+    const dark = (Math.floor(i / cols) + (i % cols)) % 2;
+    out += `<span class="sq${dark ? ' dk' : ''}${dots.includes(i) ? ' to' : ''}${i === from ? ' sel' : ''}">${put[i] ? piece(put[i]) : ''}</span>`;
+  }
+  return `<span class="how-board" style="--c:${cols}">${out}</span>`;
+}
+
+// ---------- Nardi ----------
+const wood = '<rect width="260" height="150" rx="8" fill="#4a2a15"/><rect x="5" y="5" width="250" height="140" fill="#e6cfa8"/>';
+const points = Array.from({ length: 24 }, (_, i) => {
+  const x = 6 + (i % 12) * 20 + (i % 12 > 5 ? 8 : 0);
+  const fill = i % 2 ? '#7d3c26' : '#b5713f';
+  return `<path d="${i < 12 ? `M${x} 5h20l-10 52z` : `M${x} 145h20l-10-52z`}" fill="${fill}"/>`;
+}).join('');
+const chip = (x, y, fill = '#fff') => `<circle cx="${x}" cy="${y}" r="9" fill="${fill}" stroke="#444"/>`;
+const nardi = (body) => pic(260, 150, wood + points + body);
+const dice = (x, y, n) => {
+  const at = { 3: [[-6, -6], [0, 0], [6, 6]], 5: [[-6, -6], [6, -6], [0, 0], [-6, 6], [6, 6]], 6: [[-6, -7], [-6, 0], [-6, 7], [6, -7], [6, 0], [6, 7]] }[n];
+  return `<rect x="${x - 13}" y="${y - 13}" width="26" height="26" rx="6" fill="#fff" stroke="#333"/>${at.map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="2.6" fill="#222"/>`).join('')}`;
+};
+
+// ---------- Dengiz jangi ----------
+const sea = (cells, ships = [], extra = '') => {
+  let out = '<rect width="180" height="120" rx="8" fill="#1f7fbe"/>';
+  for (let i = 1; i < 6; i++) out += `<path d="M${i * 30} 0v120" stroke="#fff" opacity=".3"/>`;
+  for (let i = 1; i < 4; i++) out += `<path d="M0 ${i * 30}h180" stroke="#fff" opacity=".3"/>`;
+  for (const [c, r, len, tall, sunk] of ships) out += `<svg x="${c * 30}" y="${r * 30}" width="${tall ? 30 : len * 30}" height="${tall ? len * 30 : 30}">${shipSvg(len, tall, sunk)}</svg>`;
+  for (const [c, r, kind] of cells) {
+    out += kind === 'o' ? `<circle cx="${c * 30 + 15}" cy="${r * 30 + 15}" r="5" fill="#fff"/>` : `<circle cx="${c * 30 + 15}" cy="${r * 30 + 15}" r="10" fill="#ffb020" stroke="#e8401c" stroke-width="5"/>`;
+  }
+  return pic(180, 120, out + extra);
+};
+
+// ---------- Rang-barang ----------
+const RANG = { r: '#e5383b', y: '#f4b400', g: '#2fa84f', b: '#2b7de9' };
+const rang = (c, mark) => pic(66, 94, `<rect width="66" height="94" rx="9" fill="#fff"/><rect x="4" y="4" width="58" height="86" rx="6" fill="${RANG[c] || '#26262b'}"/>
+  <ellipse cx="33" cy="47" rx="22" ry="35" fill="#fff" transform="rotate(24 33 47)"/>${label(33, 57, mark, RANG[c] || '#26262b', 26)}`);
+
+const pawn = (x, y, fill) => `<g transform="translate(${x} ${y})"><path d="M-12 14C-10 3-6 0-6-5h12c0 5 4 8 6 19z" fill="${fill}" stroke="#222" stroke-width="1.5"/><circle cy="-9" r="8" fill="${fill}" stroke="#222" stroke-width="1.5"/></g>`;
+const track = (n, body, marks = {}) => pic(n * 34, 50, Array.from({ length: n }, (_, i) => `<rect x="${i * 34 + 2}" y="8" width="30" height="34" rx="5" fill="${marks[i] || '#fff'}" stroke="#c9b78f"/>`).join('') + body);
+
+const felt = (body) => pic(150, 170, `<rect width="150" height="170" rx="12" fill="#6b3a1a"/><rect x="10" y="10" width="130" height="150" fill="#23864f"/>${[[12, 12], [138, 12], [12, 85], [138, 85], [12, 158], [138, 158]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="#0b0b0b"/>`).join('')}${body}`);
+const ball = (x, y, fill) => `<circle cx="${x}" cy="${y}" r="7" fill="${fill}"/>`;
+
+const cells = (cols, rows, put, bg, line = '') => pic(cols * 24, rows * 24, `<rect width="${cols * 24}" height="${rows * 24}" rx="6" fill="${bg}"/>${Array.from({ length: cols * rows }, (_, i) => {
+  const [x, y] = [(i % cols) * 24 + 12, Math.floor(i / cols) * 24 + 12];
+  return put(i, x, y);
+}).join('')}${line}`);
+
+export const GUIDE = {
+  chess: ['Shaxmat', 'Raqib shohini qochib boʻlmaydigan qilib qoʻying - bu mot.', [
+    [board(4, 3, { 9: 'wn', 2: 'bp' }, [0, 2, 7], 9), 'Oʻz toshingizni bosing. Yura oladigan joylari <b>nuqta</b> bilan koʻrinadi. Shulardan birini bosing.'],
+    [board(4, 2, { 1: 'wr', 3: 'bq' }, [2, 3], 1), 'Raqib toshi turgan katakka yursangiz, uni <b>urib olasiz</b>.'],
+    [board(4, 3, { 3: 'bk', 2: 'wq', 5: 'wk' }), '<b>Shoh!</b> - shohga hujum, uni darrov qutqarish kerak. Qutqarib boʻlmasa, <b>mot</b> va oʻyin tugaydi.'],
+  ]],
+  checkers: ['Shashka', 'Raqibning hamma toshini uring yoki yuradigan joy qoldirmang.', [
+    [board(4, 3, { 9: 'wm' }, [4, 6], 9), 'Tosh faqat <b>qiyasiga</b>, bir katak oldinga yuradi. Yashil hoshiyali toshni, keyin nuqtani bosing.'],
+    [board(4, 4, { 12: 'wm', 9: 'bm' }, [6], 12), 'Raqib toshi yonida, orqasi boʻsh boʻlsa, ustidan sakrab <b>urasiz</b>. <b>Urish majburiy!</b>'],
+    [board(4, 4, { 3: 'wd' }, [6, 9, 12]), 'Oxirgi qatorga yetgan tosh <b>damka</b> boʻladi: istalgancha uzoqqa yuradi.'],
+  ]],
+  four: ['Toʻrtta qator', '4 ta toshingizni ketma-ket terib yuting.', [
+    [cells(7, 4, (i, x, y) => `<circle cx="${x}" cy="${y}" r="9" fill="${i === 24 ? '#e53935' : i === 25 ? '#fdd835' : '#fff'}"/>`, '#2459b5', arrow('M84 6v58m-9-10 9 10 9-10', '#50c878')), '<b>Ustunni bosing</b>, tosh eng pastga tushadi.'],
+    [cells(7, 4, (i, x, y) => `<circle cx="${x}" cy="${y}" r="9" fill="${[22, 23, 24, 25].includes(i) ? '#e53935' : [15, 16, 26].includes(i) ? '#fdd835' : '#fff'}"/>`, '#2459b5', arrow('M36 84h72')), '4 tasi yonma-yon, tik yoki qiya tursa - <b>yutdingiz</b>.'],
+    [cells(7, 4, (i, x, y) => `<circle cx="${x}" cy="${y}" r="9" fill="${[22, 23, 24].includes(i) ? '#fdd835' : i === 25 ? '#e53935' : i === 21 ? '#e53935' : '#fff'}"/>`, '#2459b5'), 'Raqibda 3 ta yigʻilsa, <b>yoʻlini toʻsing</b>.'],
+  ]],
+  gomoku: ['Besh qator', '5 ta belgingizni ketma-ket qoʻyib yuting.', [
+    [cells(7, 4, (i, x, y) => (i === 10 ? label(x, y + 6, '✕', '#d3283c', 20) : `<rect x="${x - 11}" y="${y - 11}" width="22" height="22" fill="none" stroke="#b7cdea"/>`), '#fdfdf8'), '<b>Boʻsh katakni bosing</b>, belgingiz qoʻyiladi. Navbatma-navbat yurasiz.'],
+    [cells(7, 4, (i, x, y) => (i > 7 && i < 13 ? label(x, y + 6, '✕', '#d3283c', 20) : i === 16 || i === 17 || i === 4 ? label(x, y + 6, '◯', '#1f55c4', 16) : `<rect x="${x - 11}" y="${y - 11}" width="22" height="22" fill="none" stroke="#b7cdea"/>`), '#fdfdf8', arrow('M28 36h112', '#2e9b4f')), '5 tasi yonma-yon, tik yoki qiya tursa - <b>yutdingiz</b>.'],
+    [cells(7, 4, (i, x, y) => (i > 7 && i < 11 ? label(x, y + 6, '◯', '#1f55c4', 16) : i === 11 ? label(x, y + 6, '✕', '#d3283c', 20) : `<rect x="${x - 11}" y="${y - 11}" width="22" height="22" fill="none" stroke="#b7cdea"/>`), '#fdfdf8'), 'Raqibda 3 ta yonma-yon boʻlsa, darrov <b>bir uchini toʻsing</b>.'],
+  ]],
+  nardi: ['Nardi', '15 ta toshingizni aylantirib uyga olib keling va birinchi boʻlib tashqariga chiqaring.', [
+    [nardi(`${[14, 26, 38].map((y) => chip(244, y)).join('')}${arrow('M226 30H22v90h190m-12-10 12 10-12 10')}${label(218, 66, 'BOSH', '#222')}<rect x="134" y="139" width="120" height="6" fill="#2e9b4f"/>${label(196, 98, 'UY', '#17692d', 15)}`), 'Toshlar <b>oʻng tepadan</b> chiqib, shu yoʻldan aylanadi va <b>oʻng pastdagi uyga</b> keladi. Uyning tagida yashil chiziq bor.'],
+    [nardi(`${dice(112, 75, 5)}${dice(146, 75, 3)}${chip(124, 16)}${chip(24, 16, '#bfe8c4')}${chip(64, 16, '#bfe8c4')}${arrow('M110 32Q70 58 30 32', '#2e9b4f')}`), 'Zar oʻzi tashlanadi. 5 va 3 tushsa, bitta tosh 5 xona, boshqasi 3 xona yuradi. Bittasi ikkalasini ham yursa boʻladi. <b>Bir xil</b> zar (masalan 4-4) - toʻrt yurish.'],
+    [nardi(`${chip(124, 16)}${[14, 26].map((y) => chip(64, y, '#333')).join('')}${arrow('M52 52l24 24m0-24-24 24', '#d6382b')}`), 'Raqib toshi turgan xonaga <b>qoʻyib boʻlmaydi</b>. Bu nardida urish yoʻq. Boshdan har yurishda faqat <b>1 ta</b> tosh olinadi.'],
+    [nardi(`<rect x="134" y="139" width="120" height="6" fill="#2e9b4f"/>${[144, 164, 184, 204, 224, 244].map((x) => chip(x, 128)).join('')}${chip(224, 112)}${chip(184, 112)}${arrow('M196 96V70m-10 10 10-10 10 10')}`), '<b>Hamma</b> toshingiz uyga kelgach, ularni tashqariga chiqarasiz. Birinchi tugatgan yutadi.'],
+    [row('<span class="how-pt can">⚪</span>', '<b>➜</b>', '<span class="how-pt to"></span>'), 'Qiyin emas: <b>yashil hoshiyali toshni</b> bosing, keyin <b>yashil xonani</b> bosing. Notoʻgʻri yurib boʻlmaydi, ilova oʻzi koʻrsatadi.'],
+  ]],
+  durak: ['Durak', 'Kartalaringizdan birinchi qutuling. Oxirida qoʻlida karta qolgan - durak.', [
+    [row(card('9s'), '<b>➜</b>', card('Js')), 'Sizga karta tashlandi. <b>Xuddi shu belgili kattarogʻi</b> bilan yoping. Tartibi: 6, 7, 8, 9, 10, J, Q, K, A.'],
+    [row(card('As'), '<b>➜</b>', card('6h')), '<b>Kozir</b> hammasini yopadi, hatto tuzni ham. Kozir belgisi chap tomonda, koloda tagida turadi.'],
+    [row(card('7d'), '<b>+</b>', card('7c')), 'Hujumda istalgan kartani tashlaysiz. Keyin stoldagi bilan <b>bir xil raqamlisini</b> qoʻshsa boʻladi.'],
+    [row('<span class="act">✔ Bito</span>', '<span class="act take">✋ Olaman</span>'), '<b>Bito</b> - boshqa tashlamayman, kartalar chiqib ketadi. <b>Olaman</b> - yopolmadim, kartalarni qoʻlimga olaman.'],
+  ]],
+  domino: ['Domino', 'Toshlaringizni raqibdan oldin tugating.', [
+    [pic(104, 44, tileShape('64', 1, 12, true) + tileShape('44', 42, 2, false) + tileShape('42', 63, 12, true)), 'Uchidagi songa <b>xuddi shunday sonli</b> tosh qoʻyiladi: 4 ga 4, 2 ga 2.'],
+    [row(pic(20, 41, tileShape('62', 0, 0, false)), `<span class="how-glow">${pic(20, 41, tileShape('52', 0, 0, false))}</span>`, pic(20, 41, tileShape('33', 0, 0, false))), 'Qoʻysa boʻladigan toshlar <b>yorqin</b> turadi. Shuni bosing. Ikkala uchiga ham tushsa, qaysi uchiga ekanini soʻraydi.'],
+    [row('<b>🎒</b>', '<b>➜</b>', pic(20, 41, tileShape('53', 0, 0, false))), 'Mos tosh boʻlmasa, bozordan <b>oʻzi olinadi</b>. Bozor ham tugasa, navbat raqibga oʻtadi.'],
+    [big('🐟'), '<b>Baliq</b> - ikkalangiz ham yurolmay qoldingiz. Qoʻlidagi nuqtalari <b>kam</b> odam yutadi.'],
+  ]],
+  sea: ['Dengiz jangi', 'Raqibning yashiringan 10 ta kemasini birinchi boʻlib choʻktiring.', [
+    [sea([], [[0, 0, 3], [5, 0, 2, true], [1, 2, 2], [4, 3, 1]]), 'Kemalaringiz tayyor turadi, <b>✅ Tayyor</b> ni bossangiz bas. Koʻchirish uchun kemani, keyin yangi joyini bosing.'],
+    [sea([[1, 1, 'o'], [4, 2, 'o'], [3, 1, 'x']], [], label(105, 24, 'tegdi!') + label(45, 80, 'suv')), '<b>Tepadagi katta dengiz - raqibniki.</b> Katakni bosib oʻq uzing. Olov - tegdi, oq nuqta - boʻsh suv.'],
+    [sea([[2, 1, 'x']], [], arrow('M97 45h18m-7-7 7 7-7 7M53 45H35m7-7-7 7 7 7M75 23V7m-7 7 7-7 7 7M75 67v16m-7-7 7 7 7-7')), 'Tegdimi? <b>Yana siz otasiz.</b> Kemaning davomi yonida: chap, oʻng, tepa yoki pastni sinang.'],
+    [sea([[1, 1, 'o'], [1, 2, 'o'], [1, 0, 'o'], [2, 0, 'o'], [3, 0, 'o'], [4, 0, 'o'], [4, 1, 'o'], [4, 2, 'o'], [3, 2, 'o'], [2, 2, 'o']], [[2, 1, 2, false, true]]), 'Kema butunlay choʻksa, atrofi oʻzi ochiladi: kemalar bir-biriga tegib turmaydi. <b>Pastdagi kichik dengiz - sizniki.</b>'],
+  ]],
+  mafiya: ['Mafiya', 'Shahar: mafiyani topib chiqaring. Mafiya: oʻzingizni sezdirmang va koʻpchilik boʻlib qoling.', [
+    [row(cap('<b>🕶️</b>', 'Mafiya'), cap('<b>🩺</b>', 'Doktor'), cap('<b>🔎</b>', 'Komissar'), cap('<b>🏠</b>', 'Tinch')), 'Sizga <b>yashirin rol</b> tushadi, uni faqat oʻzingiz koʻrasiz. Hech kimga aytish shart emas.'],
+    [big('🌙'), '<b>Kecha.</b> Bitta odamni bosing. Mafiya kimnidir oʻyindan chiqaradi, doktor bittasini saqlaydi, komissar kim mafiyaligini tekshiradi. Tinch aholi faqat taxmin qiladi.'],
+    [big('☀️', '💬'), '<b>Kunduz.</b> Kim shubhali? Odamni bosib, «🔴 mafiya» yoki «🟢 ishonaman» deng. Gaplaringiz tugasa, «Ovoz berishga oʻtamiz» ni bosing.'],
+    [big('🗳️'), '<b>Ovoz.</b> Kim mafiya deb oʻylasangiz, oʻshani bosing. Eng koʻp ovoz olgan oʻyindan chiqadi va roli ochiladi.'],
+    [row(cap('<b>🏙️</b>', 'mafiya qolmadi'), cap('<b>🕶️</b>', 'mafiya koʻpaydi')), 'Kecha va kunduz takrorlanadi. Mafiya qolmasa, <b>shahar yutadi</b>. Mafiya qolganlar bilan tenglashsa, <b>mafiya yutadi</b>.'],
+  ]],
+  ludo: ['Ludo', '2 ta toshingizni birinchi boʻlib uyga 🏠 olib kiring.', [
+    [big('🎲', '👆'), 'Navbat kelsa, <b>zarni bosing</b>. Nechta tushsa, toshingiz shuncha katak yuradi.'],
+    [row('<b>6</b>', '<b>➜</b>', pic(60, 50, pawn(30, 28, '#2fa84f'))), 'Bazadagi tosh faqat <b>6 tushganda</b> yoʻlga chiqadi. 6 tushsa, yana bir marta tashlaysiz. Ketma-ket uch marta 6 - navbat oʻtadi.'],
+    [track(6, `${pawn(17, 26, '#2fa84f')}${pawn(153, 26, '#e5383b')}${arrow('M36 26h92m-9-8 9 8-9 8', '#ffb300')}`), 'Raqib toshi ustiga tushsangiz, u <b>bazasiga qaytadi</b>, siz yana tashlaysiz.'],
+    [track(5, `${label(51, 35, '★', '#e0a100', 28)}${pawn(119, 26, '#2fa84f')}${label(119, 46, '★', '#fff', 15)}`, { 1: '#ffe9a8', 3: '#ffe9a8' }), '<b>★ yulduzli katakda</b> toshingizni hech kim ura olmaydi. Bir nechta tosh yura olsa, yonib turganini bosing.'],
+  ]],
+  rang: ['Rang-barang', 'Kartalaringizni birinchi boʻlib tugating.', [
+    [row(rang('r', '5'), '<b>➜</b>', rang('r', '9'), rang('b', '5')), 'Oʻrtadagi kartaga <b>rangi yoki raqami</b> mosini tashlang. Mos kartalar yorqin turadi.'],
+    [row(cap(rang('g', '+2'), '2 ta oladi'), cap(rang('y', '⊘'), 'oʻtkazadi'), cap(rang('b', '⇄'), 'teskari')), 'Maxsus kartalar: keyingi odam <b>2 ta karta oladi</b>, <b>navbati oʻtib ketadi</b> yoki <b>yoʻnalish oʻzgaradi</b>.'],
+    [row(rang('', '+4'), pic(66, 94, `<rect width="66" height="94" rx="9" fill="#26262b"/><path d="M8 8h25v39H8z" fill="${RANG.r}"/><path d="M33 8h25v39H33z" fill="${RANG.b}"/><path d="M8 47h25v39H8z" fill="${RANG.y}"/><path d="M33 47h25v39H33z" fill="${RANG.g}"/>`)), 'Qora kartada <b>rangni oʻzingiz tanlaysiz</b>. +4 dan keyin keyingi odam 4 ta karta oladi.'],
+    [row('<span class="card back"></span>', '<b>👆</b>'), 'Mos karta yoʻqmi? <b>«Karta olish»</b> ni bosing.'],
+  ]],
+  bilimdon: ['Bilimdon', '10 ta savolda eng koʻp ochko toʻplang.', [
+    [big('❓', '👆'), 'Hammaga <b>bir xil savol</b> chiqadi. 4 ta javobdan bittasini bosing. Vaqt - 15 soniya.'],
+    [row(cap('<b>⚡</b>', '200 gacha'), cap('<b>🐢</b>', '100')), 'Toʻgʻri javob - kamida 100 ochko. <b>Qancha tez</b> bossangiz, shuncha koʻp. Xato javobga ochko yoʻq.'],
+  ]],
+  billiard: ['Billiard', 'Birinchi boʻlib 8 ta shar tushiring. Hamma qizil shar bir xil.', [
+    [felt(`<path d="M75 128 75 62" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/>${ball(75, 52, '#d62828')}${ball(75, 128, '#fff')}${label(98, 104, '👆', '#fff', 26)}`), 'Stolga <b>barmoq qoʻyib suring</b>, chiziq oq shar qayoqqa ketishini koʻrsatadi. ◀ ▶ tugmalari bilan aniq toʻgʻrilaysiz.'],
+    [row('<span class="how-power"><i></i></span>', '<span class="act">Zarba</span>'), 'Surgich bilan <b>kuchni</b> tanlang va <b>«Zarba»</b> ni bosing.'],
+    [felt(`${ball(28, 28, '#d62828')}${ball(75, 100, '#fff')}${ball(100, 60, '#d62828')}${arrow('M40 40 24 24m0 12V24h12')}`), 'Qizil shar tushsa, <b>yana siz urasiz</b>. Tushmasa, navbat raqibga oʻtadi.'],
+    [felt(`${ball(127, 28, '#fff')}${ball(60, 90, '#d62828')}${arrow('M100 20l16 16m0-16-16 16', '#ff6b5e')}`), '<b>Oq shar tushsa</b> yoki hech qaysi sharga tegmasa - xato. Raqib oq sharni xohlagan joyiga qoʻyadi.'],
+  ]],
+};
+
+const KEY = 'oyin-how-';
+const seen = (kind) => {
+  try {
+    return Boolean(localStorage.getItem(KEY + kind));
+  } catch {
+    return true; // saqlab bo'lmasa, har safar chiqib bezovta qilmaydi
+  }
+};
+
+let box = null;
+export function openHow(kind) {
+  if (box || !GUIDE[kind]) return;
+  const [name, goal, steps] = GUIDE[kind];
+  let at = 0;
+  box = make('dialog', 'how');
+  box.ariaLabel = `${name}: qanday oʻynaladi`;
+  const close = make('button', 'how-x', '✕');
+  close.ariaLabel = 'Yopish';
+  const view = make('div', 'how-step');
+  const dots = make('div', 'how-dots', steps.map(() => '<i></i>').join(''));
+  const back = make('button', 'how-back', '‹');
+  back.ariaLabel = 'Oldingi';
+  const next = make('button', 'how-next');
+  const foot = make('div', 'how-foot');
+  foot.append(back, next);
+  box.append(close, make('h2', '', name), make('p', 'how-goal', `🏆 ${goal}`), view, dots, make('p', 'how-turn', '⏱ Navbat sizda!'), foot);
+  for (const b of [close, back, next]) b.type = 'button';
+  const draw = () => {
+    view.innerHTML = `<div class="how-pic">${steps[at][0]}</div><p>${steps[at][1]}</p>`;
+    [...dots.children].forEach((d, i) => d.classList.toggle('on', i === at));
+    back.disabled = !at;
+    next.textContent = at < steps.length - 1 ? 'Keyingi' : 'Tushundim, oʻynaymiz!';
+  };
+  back.onclick = () => (at--, draw());
+  next.onclick = () => (at < steps.length - 1 ? (at++, draw()) : box.close());
+  close.onclick = () => box.close();
+  box.onclose = () => {
+    box.remove();
+    box = null;
+    try {
+      localStorage.setItem(KEY + kind, '1');
+    } catch {
+      // saqlash taqiqlangan
+    }
+  };
+  document.body.append(box);
+  draw();
+  box.tabIndex = -1;
+  box.showModal();
+  box.focus();
+}
+// Qo'llanma ochiq turganda navbat kelsa, eslatib turadi.
+export const howTurn = (mine) => box?.classList.toggle('my-turn', Boolean(mine));
+
+export function howButton(b, kind) {
+  if (b.dataset.kind === kind) return;
+  b.dataset.kind = kind;
+  b.hidden = !GUIDE[kind];
+  b.textContent = '❓';
+  b.ariaLabel = 'Qanday oʻynaladi?';
+  b.onclick = () => openHow(kind);
+}
+export const firstTime = (kind) => !seen(kind) && openHow(kind);

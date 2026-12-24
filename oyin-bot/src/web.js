@@ -22,6 +22,7 @@ const FILES = {
   '/app/club.js': ['club.js', 'text/javascript; charset=utf-8'],
   '/app/club.css': ['club.css', 'text/css; charset=utf-8'],
   '/app/skins.css': ['skins.css', 'text/css; charset=utf-8'],
+  '/app/how.js': ['how.js', 'text/javascript; charset=utf-8'],
   '/app/fx.js': ['fx.js', 'text/javascript; charset=utf-8'],
   '/app/party': ['party.html', 'text/html; charset=utf-8'],
   '/app/party.js': ['party.js', 'text/javascript; charset=utf-8'],
