@@ -25,7 +25,7 @@ Real money follows these answers, so:
 - **Forex, gold, stocks:** give a CSV path. TradingView (Export chart data) and MetaTrader 5 (Symbols > Bars > Export) files load as they are.
 - **Chart screenshot:** describe the structure you see, but label levels read off an image as approximate, and ask for a CSV before giving exact ones.
 
-If fetching fails, the network probably blocks Binance: ask for a CSV and continue with that. CSV exports may end with an unfinished candle; mention it when a signal is on the last one.
+If fetching fails, read the error. Either the network blocks Binance, or Binance refuses the server's region (HTTP 451, common in cloud sessions). Do not look for a way around a region block: ask for a CSV and continue with that. CSV exports may end with an unfinished candle; mention it when a signal is on the last one.
 
 ## The 11 tools
 

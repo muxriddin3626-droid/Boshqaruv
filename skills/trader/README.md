@@ -25,7 +25,7 @@ Claude uchun treyder yordamchisi: 11 ta vosita. Bepul, API kalit so'ramaydi va o
 - "Eng ko'p savdo qilinadigan 50 ta juftlikdan setap top"
 - "Mana XAUUSD CSV fayli, stop va targetni simulyatsiya qil"
 
-Kripto narxlari Binance'dan olinadi. Forex, oltin va aksiyalar uchun TradingView yoki MetaTrader'dan CSV yuklang.
+Kripto narxlari Binance'dan olinadi. Binance ba'zi hududlardagi serverlarga, jumladan ayrim bulut serverlariga javob bermaydi. Bunday holda CSV yuklang. Forex, oltin va aksiyalar uchun TradingView yoki MetaTrader'dan CSV yuklang.
 
 ## Ogohlantirish
 

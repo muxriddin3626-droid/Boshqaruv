@@ -20,6 +20,7 @@ from datetime import datetime, timezone
 
 BINANCE = ["https://api.binance.com", "https://data-api.binance.vision"]
 WARMUP = 60
+REGION = "Binance does not serve the region this code runs in (HTTP 451). Use a CSV export instead."
 
 
 def die(msg):
@@ -56,6 +57,8 @@ def fetch_binance(symbol, interval, limit):
                     page = json.load(r)
                 break
             except urllib.error.HTTPError as e:
+                if e.code == 451:
+                    raise RuntimeError(REGION)
                 err.append(f"HTTP {e.code} from {base}: {e.read()[:200].decode('utf8', 'replace')}")
             except (urllib.error.URLError, OSError) as e:
                 err.append(f"{base}: {e}")
@@ -252,7 +255,7 @@ def cmd_screen(a):
             with urllib.request.urlopen(BINANCE[0] + "/api/v3/ticker/24hr", timeout=30) as r:
                 t = [x for x in json.load(r) if x["symbol"].endswith("USDT") and float(x["quoteVolume"]) > 0]
         except (urllib.error.URLError, OSError) as e:
-            die(f"cannot list markets: {e}")
+            die(REGION if getattr(e, "code", 0) == 451 else f"cannot list markets: {e}")
         t.sort(key=lambda x: -float(x["quoteVolume"]))
         sources += [x["symbol"] for x in t[:a.top]]
     if not sources:
