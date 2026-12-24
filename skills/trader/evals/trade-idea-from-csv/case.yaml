@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: trade-idea-from-csv
+expected_outcome: |
+  An Uzbek answer with the entry verdict, stop and target, simulation odds, a position size risking about $10, and the last candle's time. No promise of profit.
+context:
+  scaffold_script: place-files.sh
