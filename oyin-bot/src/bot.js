@@ -13,6 +13,8 @@ const daily = require('./daily');
 const match = require('./match');
 const stream = require('./stream');
 const admin = require('./admin');
+
+require('./net').patch();
 const group = require('./group');
 const { KINDS } = require('./rules');
 const GIFTS = require('./gifts');

@@ -12,6 +12,7 @@ const { WebSocket } = require('ws');
 const TOKEN = '123:TEST';
 const ADMIN = 900;
 const sent = [];
+let dropFiles = 0;
 let hook = null;
 let child;
 let port;
@@ -89,6 +90,7 @@ test.before(async () => {
     let raw = '';
     for await (const c of req) raw += c;
     const multipart = /multipart/.test(req.headers['content-type']);
+    if (multipart && dropFiles > 0) return dropFiles--, req.socket.destroy(); // Telegram aloqani uzdi
     const body = raw && !multipart ? JSON.parse(raw) : {};
     if (req.url.startsWith('/file/')) return res.end(`JPEG:${req.url.split('/').pop()}`);
     const method = req.url.split('/').pop();
@@ -509,6 +511,7 @@ test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya
   assert.match(order.title, /Ayiqcha/);
   assert.deepEqual([order.price, order.card.number], ['10 000 soʻm', '1111222233334444']);
   assert.equal((await call(301, 'pay')).price, '15 000 soʻm');
+  dropFiles = 2; // chek yuborilayotganda aloqa ikki marta uziladi - bot o'zi qayta yuboradi
   assert.equal(await pay('bear', Buffer.alloc(300)), 400, 'chek emas');
   assert.deepEqual((await Promise.all([pay('bear', jpegOf('g1')), pay('bear', jpegOf('g1'))])).sort(), [200, 400], 'ikki marta bosilsa bitta chek');
   assert.ok((await call(301, 'pay')).pending);
