@@ -137,6 +137,8 @@ test('video efir: Cloudflare kalitlari tekshiriladi, kalit javobda chiqmaydi', a
   const bad = await check();
   assert.match(bad, /notoʻgʻri/);
   assert.ok(!bad.includes('sirli'));
+  global.fetch = async (url) => (/apps\/abc\/sessions/.test(url) ? { ok: true, status: 201 } : { ok: false, status: 404 });
+  assert.match(await check(), /SFU/);
   global.fetch = async () => { throw new Error('timeout'); };
   assert.match(await check(), /javob bermadi/);
 });

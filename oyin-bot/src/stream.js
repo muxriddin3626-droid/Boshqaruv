@@ -28,13 +28,22 @@ const send = (ws, a, data = {}) => ws.readyState === 1 && ws.send(JSON.stringify
 const key = (name) => (process.env[name] || '').trim(); // nusxalaganda bo'sh joy qo'shilib qolishi mumkin
 const relayed = () => Boolean(key('CF_TURN_ID') && key('CF_TURN_TOKEN'));
 let turn = { until: 0 };
+const DIRECT = { iceServers: [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }] };
+const post = (path, body) =>
+  fetch(`https://rtc.live.cloudflare.com/v1/${path}`, {
+    method: 'POST', headers: { Authorization: `Bearer ${key('CF_TURN_TOKEN')}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body), signal: AbortSignal.timeout(8000),
+  });
+// Kalit noto'g'ri yoki Cloudflare ishlamayotgan bo'lsa ham efir to'xtamaydi: telefonlar to'g'ridan-to'g'ri ulanadi.
+const servers = () =>
+  ice().catch((e) => {
+    console.error('Cloudflare ishlamadi, efir toʻgʻridan-toʻgʻri ulanadi:', e.message);
+    return DIRECT;
+  });
 async function ice() {
-  if (!relayed()) return { iceServers: [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }] };
+  if (!relayed()) return DIRECT;
   if (turn.until < Date.now()) {
-    const res = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${encodeURIComponent(key('CF_TURN_ID'))}/credentials/generate-ice-servers`, {
-      method: 'POST', headers: { Authorization: `Bearer ${key('CF_TURN_TOKEN')}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ttl: 86400 }), signal: AbortSignal.timeout(8000),
-    });
+    const res = await post(`turn/keys/${encodeURIComponent(key('CF_TURN_ID'))}/credentials/generate-ice-servers`, { ttl: 86400 });
     if (!res.ok) throw new Error(`TURN: ${res.status}`);
     turn = { until: Date.now() + 12 * 60 * 60 * 1000, servers: (await res.json()).iceServers.map((s) => ({ ...s, urls: [s.urls].flat().filter((u) => !/:53(\?|$)/.test(u)) })) }; // brauzer 53-portni yopadi
   }
@@ -53,9 +62,13 @@ async function check() {
     turn = { until: 0 };
     return '🔴 Cloudflare javob berdi, lekin server bermadi. TURN kalitini qaytadan yarating.';
   } catch (e) {
-    return /TURN: 4/.test(e.message)
-      ? '🔴 Kalit notoʻgʻri. Ikkalasini Cloudflare’dan qayta nusxalab, Render’ga yozing (joyi almashib qolmasin).'
-      : '🔴 Cloudflare javob bermadi, birozdan keyin yana /efir yozing.';
+    const code = e.message.match(/^TURN: (4\d\d)/)?.[1];
+    if (!code) return '🔴 Cloudflare javob bermadi, birozdan keyin yana /efir yozing.';
+    // Cloudflare'da SFU ilovasining ham "ID" va "Token"i bor, adashtirish oson.
+    const sfu = await post(`apps/${encodeURIComponent(id)}/sessions/new`, {}).then((r) => r.ok, () => false);
+    return sfu
+      ? '🟠 Bu SFU ilovasining kaliti, bizga TURN kaliti kerak. Cloudflare → Realtime → TURN Server → Create.'
+      : `🔴 Kalit notoʻgʻri (${code}). Cloudflare’dan qayta nusxalang, joyi almashib qolmasin.`;
   }
 }
 
@@ -98,7 +111,7 @@ async function start(ws) {
   const user = await db.getUser(ws.userId);
   if (!allowed(user)) return send(ws, 'error', { text: "Avval anketangizni to'ldiring va ko'rinadigan qiling (18+)." });
   if (user.no_live_until > Date.now()) return send(ws, 'error', { text: 'Shikoyatlar sababli efir qilish vaqtincha yopilgan. Ertaga urinib koʻring.' });
-  const config = await ice();
+  const config = await servers();
   if (ws.readyState !== 1) return undefined;
   stop(user.id, 'Efir boshqa oynada ochildi.');
   const c = { id: user.id, user, ws, viewers: new Map(), at: Date.now(), hearts: 0, total: new Set(), reports: new Set() };
@@ -133,7 +146,7 @@ async function next(ws, msg) {
   const asked = msg.id && unseal(msg.id);
   const rank = (c) => (c.id === asked ? 1e15 : 0) + (ws.seen.has(c.id) ? -ws.seen.get(c.id) : 1e14) + (me.want === 'any' || me.want === c.user.gender ? 1e13 : 0);
   const list = [...casts.values()].filter((c) => c.id !== me.id && c.id !== last && (!auto || !(ws.seen.get(c.id) > c.at))).sort((a, b) => rank(b) - rank(a));
-  const config = list.length && (await ice());
+  const config = list.length && (await servers());
   for (const c of list) {
     if (await db.blocked(me.id, c.id)) continue;
     if (ws.readyState !== 1) return undefined;

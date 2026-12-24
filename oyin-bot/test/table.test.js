@@ -158,7 +158,7 @@ test('robotlar: oʻrta osondan, kuchli oʻrtadan yaxshi oʻynaydi', () => {
   const res = {
     durak: duel('durak', 200, 'medium', 'easy'), domino: duel('domino', 600, 'medium', 'easy'),
     sea: duel('sea', 100, 'medium', 'easy'), gomoku: duel('gomoku', 20, 'medium', 'easy'),
-    seaHard: duel('sea', 100, 'hard', 'medium'),
+    seaHard: duel('sea', 300, 'hard', 'medium'),
   };
   for (const [k, v] of Object.entries(res)) assert.ok(v > 0, JSON.stringify(res));
   console.log(JSON.stringify(res));
