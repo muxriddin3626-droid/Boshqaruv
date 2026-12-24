@@ -433,10 +433,14 @@ function drawPlay() {
         seeking = kind;
         drawPlay();
       }) }, el('span', {}, emoji), name))),
-    el('button', { className: 'btn main wide', type: 'button', style: 'margin-top:14px', onclick: act(async () => {
-      const { id } = await api('party', { size: 4 });
-      location.href = `party?id=${id}&from=app`;
-    }) }, me.party ? '▶️ Durak stoliga qaytish' : '👥 4 kishilik durak'),
+    el('h2', { style: 'margin:20px 0 10px' }, '🎉 Davra oʻyinlari'),
+    me.party
+      ? el('button', { className: 'btn main wide', type: 'button', onclick: () => (location.href = `party?id=${me.party}&from=app`) }, '▶️ Stolga qaytish')
+      : el('div', { className: 'games' }, me.tables.map(({ kind, name, icon, sizes }) =>
+        el('button', { type: 'button', onclick: act(async () => {
+          const { id } = await api('party', { kind, size: kind === 'mafiya' ? sizes[0] : sizes.at(-1) });
+          location.href = `party?id=${id}&from=app`;
+        }) }, el('span', {}, icon), name))),
     el('button', { className: 'btn wide', type: 'button', style: 'margin-top:14px', onclick: () => (location.href = 'club?from=app') }, "🎁 Kunlik sovg'a, do'kon va liga"),
     el('p', { className: 'hint center', style: 'margin-top:16px' }, "Match bilan o'ynash uchun suhbatdagi 🎲 tugmasini bosing.")].filter(Boolean));
 }

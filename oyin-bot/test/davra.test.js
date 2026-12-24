@@ -1,0 +1,186 @@
+// Davra o'yinlari qoidalari: tasodifiy va kompyuter o'yinlari bilan.
+const test = require('node:test');
+const assert = require('node:assert');
+const KINDS = require('../src/davra');
+
+function play(rules, id, n, check = () => {}, pick = rules.policy) {
+  const s = rules.start(id, n);
+  const log = [];
+  let step = rules.step(s);
+  for (let k = 0; !s.over; k++) {
+    assert.ok(k < 5000, 'oʻyin tugashi kerak');
+    const wait = rules.waiting(s);
+    const i = wait.length ? wait[Math.floor(Math.random() * wait.length)] : -1;
+    const move = i < 0 ? 'davom' : pick(s, i);
+    if (i >= 0) assert.ok(rules.ok ? rules.ok(s, i, move) : rules.legal(s, i).includes(move), `${rules.name}: ${move}`);
+    rules.apply(s, i, move);
+    log.push([i, move]);
+    check(s, i, move);
+    assert.ok(rules.step(s) >= step);
+    step = rules.step(s);
+  }
+  const hows = rules.result(s);
+  assert.equal(hows.length, n);
+  assert.deepEqual([...rules.order(s)].sort((a, b) => a - b), Array.from({ length: n }, (_, i) => i));
+  for (let i = 0; i < n; i++) assert.ok(rules.say(s, i));
+  return { s, log, hows };
+}
+const same = (rules, id, n, { s, log }) => {
+  const again = rules.start(id, n);
+  for (const [i, m] of log) rules.apply(again, i, m);
+  assert.deepEqual(again, s, 'yurishlardan aynan oʻsha oʻyin tiklanadi');
+};
+const any = (rules) => (s, i) => {
+  const ids = rules.legal(s, i);
+  return ids[Math.floor(Math.random() * ids.length)];
+};
+
+test('rang-barang: 108 karta saqlanadi, qoʻl yashirin, oʻyin tiklanadi', () => {
+  const rules = KINDS.rang;
+  assert.equal(rules.ALL.length, 108);
+  let plies = 0;
+  for (let k = 0; k < 900; k++) {
+    const n = 2 + (k % 3);
+    const res = play(rules, `r${k}`, n, (s, i) => {
+      assert.equal(s.hands.flat().length + s.deck.length + s.pile.length + 1, 108);
+      const v = JSON.stringify([rules.view(s, 0), s.hands.map((_, j) => rules.seat(s, j, false, 0))]);
+      assert.ok(!('hands' in JSON.parse(v)[0]) && JSON.parse(v)[1].every((x) => x.hand === null));
+      assert.ok(i >= 0);
+    }, k % 2 ? any(rules) : rules.policy);
+    if (k % 2 === 0) plies += res.log.length;
+    if (k < 60) same(rules, `r${k}`, n, res);
+  }
+  console.log('rang oʻrtacha yurish', Math.round(plies / 450));
+});
+
+test('rang-barang: maxsus kartalar', () => {
+  const { start, apply, legal } = KINDS.rang;
+  const make = (n, hands, top = 'r5') => Object.assign(start('x', n), { hands, top, color: top[0] });
+  let s = make(3, [['rD', 'b1'], ['g1'], ['y1']]);
+  apply(s, 0, 'rD');
+  assert.deepEqual([s.hands[1].length, s.turn], [3, 2]);
+  s = make(3, [['rR', 'b1'], ['g1'], ['y1']]);
+  apply(s, 0, 'rR');
+  assert.equal(s.turn, 2);
+  s = make(2, [['rR', 'b1'], ['g1']]);
+  apply(s, 0, 'rR');
+  assert.equal(s.turn, 0, 'ikki kishida teskari - oʻtkazish');
+  s = make(2, [['F', 'r1'], ['g1']]);
+  assert.ok(!legal(s, 0).some((x) => x[0] === 'F'), '+4 faqat rang yoʻq boʻlganda');
+  s = make(2, [['F', 'g1'], ['g1']]);
+  apply(s, 0, 'Fb');
+  assert.deepEqual([s.hands[1].length, s.color, s.turn], [5, 'b', 0]);
+  s = make(2, [['F'], ['g1']]);
+  apply(s, 0, 'Fb');
+  assert.equal(s.over.winner, 0);
+});
+
+test('ludo: toshlar, urish, xavfsiz katak', () => {
+  const rules = KINDS.ludo;
+  const plies = [];
+  const wins = [0, 0, 0, 0];
+  for (let k = 0; k < 900; k++) {
+    const n = 2 + (k % 3);
+    const res = play(rules, `l${k}`, n, (s) => {
+      s.tokens.forEach((list) => list.forEach((p) => assert.ok(p >= -1 && p <= 56)));
+      s.tokens.forEach((a, i) => a.forEach((p) => s.tokens.forEach((b, j) => {
+        if (j <= i) return;
+        const c = rules.cell(s.colors[i], p);
+        if (c !== null && !rules.SAFE.includes(c)) assert.ok(b.every((q) => rules.cell(s.colors[j], q) !== c), 'raqib toshlari bir katakda turmaydi');
+      })));
+    });
+    plies.push(res.log.length);
+    if (n === 4) wins[res.s.over.winner]++;
+    if (k < 60) same(rules, `l${k}`, n, res);
+  }
+  for (let n = 2; n < 5; n++) console.log(`ludo ${n} kishi oʻrtacha`, Math.round(plies.filter((_, k) => 2 + (k % 3) === n).reduce((a, b) => a + b) / 300));
+  assert.ok(Math.min(...wins) > 40, `birinchilik deyarli teng: ${wins}`);
+});
+
+test('bilimdon: savollar toʻgʻri tuzilgan, javob oldindan yuborilmaydi', () => {
+  const bank = require('../src/davra/savollar');
+  assert.ok(bank.length >= 150);
+  for (const row of bank) assert.ok(row.length === 6 && row.every((x) => typeof x === 'string' && x) && new Set(row.slice(2)).size === 4, row.join('|'));
+  const rules = KINDS.bilimdon;
+  for (let k = 0; k < 300; k++) {
+    const res = play(rules, `b${k}`, k % 2 ? 2 : 4, (s) => {
+      if (s.phase !== 'ask') return;
+      assert.equal(rules.view(s, 0).correct, null);
+      for (let j = 0; j < s.n; j++) assert.equal(rules.seat(s, j, false, 0).answer, undefined, 'raqib javobi koʻrinmaydi');
+    });
+    assert.equal(new Set(res.s.qs).size, 10);
+    if (k < 40) same(rules, `b${k}`, k % 2 ? 2 : 4, res);
+  }
+  const s = rules.start('ochko', 2);
+  rules.apply(s, 0, `${s.correct}@0`);
+  rules.apply(s, 1, `${s.correct}@15000`);
+  assert.deepEqual(s.score, [200, 100]);
+});
+
+test('mafiya: rollar yashirin, tomonlar muvozanatda', () => {
+  const rules = KINDS.mafiya;
+  const won = {};
+  for (const n of [6, 8, 10]) {
+    let bad = 0; // faqat kompyuterlar o'yini: tasodifiy yurishlar muvozanatni ko'rsatmaydi
+    let count = 0;
+    let days = 0;
+    for (let k = 0; k < 500; k++) {
+      const id = `m${n}${k}`;
+      const res = play(rules, id, n, (s) => {
+        const me = k % n;
+        for (let j = 0; j < n; j++) {
+          const x = rules.seat(s, j, false, me);
+          if (j !== me && s.alive[j] && !(s.roles[me] === 'm' && s.roles[j] === 'm')) assert.equal(x.role, null);
+          if (s.phase === 'night' && j !== me) assert.equal(x.vote, null);
+          if (s.roles[me] !== 'k') assert.equal(x.checked, null);
+        }
+        if (s.day <= 1 && s.phase === 'day') assert.ok(s.alive.every(Boolean), 'birinchi kecha hech kim chiqmaydi');
+      }, k % 5 ? rules.policy : any(rules));
+      if (k % 5) {
+        count++;
+        bad += res.s.over.side === 'm';
+      }
+      days += res.s.day;
+      if (k < 30) same(rules, id, n, res);
+    }
+    won[n] = Math.round((bad / count) * 100);
+    console.log(`mafiya ${n} kishi: mafiya yutdi ${won[n]}%, kun ${days / 500}`);
+    assert.ok(won[n] > 20 && won[n] < 85);
+  }
+});
+
+test('billiard: sharlar, faul, 8', () => {
+  const rules = KINDS.billiard;
+  const { R, W, H } = rules.sim;
+  const shots = [];
+  let slow = 0;
+  for (let k = 0; k < 12; k++) {
+    const res = play(rules, `p${k}`, 2, (s) => {
+      for (const b of s.balls) assert.ok(b.x > 0 && b.y > 0 && b.x < W && b.y < H, 'shar stolda');
+      assert.equal(new Set(s.balls.map((b) => b.n)).size, s.balls.length);
+      if (!s.over) assert.ok(s.balls.some((b) => b.n === 8));
+      if (!s.over) assert.equal(s.balls.some((b) => b.n === 0), !s.hand, 'oq shar yo stolda, yo qoʻlda');
+      slow = Math.max(slow, s.last.ms);
+    }, (s, i) => {
+      const at = Date.now();
+      const move = rules.policy(s, i);
+      assert.ok(Date.now() - at < 1500, 'kompyuter tez oʻylaydi');
+      return move;
+    });
+    shots.push(res.log.length);
+    if (k < 4) same(rules, `p${k}`, 2, res);
+  }
+  console.log('billiard zarbalar', shots.join(' '), 'eng uzun', slow);
+
+  const s = rules.start('f', 2);
+  for (const bad of ['1,1,1,0,50', '250,250,0,0,50', '250,250,1,0,101', '600,250,1,0,50', 'x', '250,250,1.5,0,50', '250,250,1,0']) assert.equal(rules.ok(s, 0, bad), false, bad);
+  Object.assign(s, { opening: false, hand: false, groups: ['a', 'b'], balls: [{ n: 0, x: 500, y: 250 }, { n: 8, x: 900, y: 60 }, { n: 1, x: 300, y: 250 }, { n: 9, x: 300, y: 60 }] });
+  const copy = structuredClone(s);
+  rules.apply(s, 0, '0,0,100,0,20');
+  assert.deepEqual([s.last.foul, s.hand, s.turn], ['tegmadi', true, 1]);
+  Object.assign(copy, { balls: [{ n: 0, x: 860, y: 90 }, { n: 8, x: 930, y: 50 }, { n: 1, x: 300, y: 250 }] });
+  const id = rules.policy(Object.assign(structuredClone(copy), { balls: copy.balls.filter((b) => b.n !== 1) }), 0);
+  rules.apply(copy, 0, id);
+  if (copy.last.potted.includes(8)) assert.equal(copy.over.winner, 1, '8 erta tushsa yutqazadi');
+  assert.ok(R > 0);
+});

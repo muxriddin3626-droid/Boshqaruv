@@ -25,7 +25,7 @@ const XO_SIDES = { w: '❌ (birinchi yurasiz)', b: '⭕' };
 // Karta, domino va kemada rang yo'q.
 const sideText = (kind, c) => (KINDS[kind].hidden ? '' : `Siz: ${({ four: FOUR_SIDES, gomoku: XO_SIDES }[kind] || SIDES)[c]}\n`);
 const MENU = {
-  PARTY: '👥 3-4 kishilik durak',
+  PARTY: '🎉 Davra oʻyinlari',
   TOUR: '👑 Kechki turnir',
   GIFT: '🎁 Kunlik sovgʻa',
   FRIEND: "👫 Do'st bilan",
@@ -141,23 +141,27 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await afterDuel(g);
   });
 
-  // ---------- 3-4 kishilik durak ----------
+  // ---------- Davra o'yinlari (bitta stolda bir necha kishi) ----------
 
   const partyLink = (id) => `https://t.me/${bot.botInfo?.username}?start=p_${id}`;
   party.setLink(partyLink);
-  const partyButton = (t, text = '🃏 Stolni ochish') => Markup.button.webApp(text, `${publicUrl}/app/party?id=${t.id}`);
-  const partyMenu = [
-    [btn('🎲 3 kishi', 'pt:3:1'), btn('🎲 4 kishi', 'pt:4:1')],
-    [btn('👫 Doʻstlar, 3 kishi', 'pt:3:0'), btn('👫 Doʻstlar, 4 kishi', 'pt:4:0')],
-  ];
+  const partyButton = (t, text = `${t.rules.icon} Stolni ochish`) => Markup.button.webApp(text, `${publicUrl}/app/party?id=${t.id}`);
+  const partyKinds = () => Markup.inlineKeyboard(pairs(Object.entries(party.KINDS).map(([kind, k]) => btn(`${k.icon} ${k.name}`, `pk:${kind}`))));
+  const partySizes = (kind) => {
+    const { sizes } = party.KINDS[kind];
+    return Markup.inlineKeyboard([
+      sizes.map((n) => btn(`🎲 ${n} kishi`, `pt:${kind}:${n}:1`)),
+      sizes.map((n) => btn(`👫 Doʻstlar, ${n}`, `pt:${kind}:${n}:0`)),
+    ]);
+  };
 
   async function sayTable(ctx, { state, table: t }) {
     if (state === 'playing') return sayPlaying(ctx);
-    if (state === 'gone') return ctx.reply('Bu stol toʻlgan yoki yopilgan. Yangisini oching:', Markup.inlineKeyboard(partyMenu));
-    if (t.status === 'active') return state === 'ok' ? undefined : ctx.reply('Sizda boshlangan stol bor:', Markup.inlineKeyboard([partyButton(t, '▶️ Davom ettirish')]));
-    const share = `https://t.me/share/url?url=${encodeURIComponent(partyLink(t.id))}&text=${encodeURIComponent('Durak oʻynaymizmi? Stolda joy bor!')}`;
+    if (state === 'gone') return ctx.reply('Bu stol toʻlgan yoki yopilgan. Yangisini oching:', partyKinds());
+    if (t.status === 'active') return state === 'ok' ? undefined : ctx.reply(`Sizda boshlangan stol bor: ${t.rules.icon} ${t.rules.name}`, Markup.inlineKeyboard([partyButton(t, '▶️ Davom ettirish')]));
+    const share = `https://t.me/share/url?url=${encodeURIComponent(partyLink(t.id))}&text=${encodeURIComponent(`${t.rules.icon} ${t.rules.name} oʻynaymizmi? Stolda joy bor!`)}`;
     return ctx.reply(
-      `👥 ${t.size} kishilik durak: stolda ${t.seats.length} kishi.\n\n` +
+      `${t.rules.icon} ${t.rules.name}, ${t.size} kishilik: stolda ${t.seats.length} kishi.\n\n` +
         (t.open ? 'Odamlar yigʻilmoqda. 40 soniyada toʻlmasa, boʻsh joylarga kompyuter 🤖 oʻtiradi.' : `Doʻstlaringizga shu havolani yuboring:\n${partyLink(t.id)}\n\nHamma yigʻilsa, oʻyin oʻzi boshlanadi.`),
       Markup.inlineKeyboard([[partyButton(t)], [Markup.button.url('📤 Doʻstni chaqirish', share), btn('✖️ Chiqish', 'ptleave')]])
     );
@@ -168,7 +172,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   party.events.on('start', (t) => {
     for (const id of people(t)) {
       if (t.online?.(party.seatOf(t, id))) continue;
-      send(id, `🃏 Stol toʻldi, durak boshlandi!\n\n${t.users.map((u) => esc(u.name)).join(', ')}\n\nHar yurishga 40 soniya. Kechiksangiz, oʻrningizga kompyuter yuradi.`, Markup.inlineKeyboard([partyButton(t)]));
+      send(id, `${t.rules.icon} Stol toʻldi, ${t.rules.name} boshlandi!\n\n${t.users.map((u) => esc(u.name)).join(', ')}\n\n${t.rules.about}\nKechiksangiz, oʻrningizga kompyuter yuradi.`, Markup.inlineKeyboard([partyButton(t)]));
     }
   });
   party.events.on('turn', (t, i) => {
@@ -176,17 +180,16 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     t.pinged ||= {};
     if (Date.now() - (t.pinged[i] ?? t.since) < 60000) return;
     t.pinged[i] = Date.now();
-    send(t.seats[i], '⏳ Durak: sizning navbatingiz!', Markup.inlineKeyboard([partyButton(t)]));
+    send(t.seats[i], `⏳ ${t.rules.name}: sizning navbatingiz!`, Markup.inlineKeyboard([partyButton(t)]));
   });
   party.events.on('end', async (t) => {
-    const { loser } = t.engine.over;
-    const order = [...t.engine.places, ...(loser === null ? [] : [loser])];
-    const list = order.map((i, n) => `${i === loser ? '🤡' : MEDALS[n] || `${n + 1}.`} ${esc(t.users[i].name)}${i === loser ? ' - durak!' : ''}`).join('\n');
+    const { rules, engine, kind, size } = t;
+    const list = rules.order(engine)
+      .map((i, n) => `${rules.medals === false ? '•' : MEDALS[n] || `${n + 1}.`} ${esc(t.users[i].name)}${rules.mark(engine, i)}`).join('\n');
     for (const id of people(t)) {
       const i = party.seatOf(t, id);
-      const head = i === loser ? '😅 Bu safar siz durak boʻldingiz' : loser === null ? '🤝 Durang' : '🏆 Siz qutuldingiz!';
-      await send(id, `${head}\n\n${list}${rewards.text(t.rewards[i])}`,
-        Markup.inlineKeyboard([btn('🔁 Yana oʻynash', `pt:${t.size}:1`), btn('👫 Doʻstlar bilan', `pt:${t.size}:0`)]));
+      await send(id, `${rules.icon} ${rules.say(engine, i)}\n\n${list}${rewards.text(t.rewards[i])}`,
+        Markup.inlineKeyboard([[btn('🔁 Yana oʻynash', `pt:${kind}:${size}:1`), btn('👫 Doʻstlar bilan', `pt:${kind}:${size}:0`)], [btn('🎉 Boshqa oʻyin', 'pk')]]));
     }
   });
 
@@ -407,7 +410,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       [
         `${Object.values(GAME).join(' / ')} - reytingi yaqin onlayn raqib topadi. Yarim daqiqada odam chiqmasa, kompyuter raqib 🤖 qoʻshiladi.`,
         `👑 Kechki turnir - har kuni ${tour.START} da, ${tour.MINUTES} daqiqa.`,
-        '👥 3-4 kishilik durak - bitta stolda koʻpchilik: tasodifiy odamlar yoki doʻstlaringiz bilan.',
+        '🎉 Davra oʻyinlari - Mafiya, Rang-barang, Ludo, Bilimdon, Billiard va koʻpchilik durak: tasodifiy odamlar yoki doʻstlaringiz bilan.',
         '🎁 Kunlik sovgʻa - har kuni tanga. Doʻkon, haftalik liga va nishonlar ham shu yerda.',
         "👫 Do'st bilan - do'stingizga yuboriladigan taklif havolasi.",
         '📱 Bitta telefonda - yoningizdagi odam bilan bitta telefonda navbatma-navbat.',
@@ -648,9 +651,17 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   });
 
   onMenu(MENU.TOUR, showTour);
-  bot.action(/^pt:([34]):([01])$/, async (ctx) => {
-    const size = Number(ctx.match[1]);
-    await sayTable(ctx, await (ctx.match[2] === '1' ? party.find : party.create)(ctx.from.id, size));
+  bot.action(/^pt:(?:([a-z]+):)?(\d+):([01])$/, async (ctx) => {
+    const kind = ctx.match[1] || 'durak'; // eski xabarlardagi tugmalarda o'yin nomi yo'q
+    const size = Number(ctx.match[2]);
+    if (!Object.hasOwn(party.KINDS, kind) || !party.KINDS[kind].sizes.includes(size)) return;
+    await sayTable(ctx, await (ctx.match[3] === '1' ? party.find : party.create)(ctx.from.id, kind, size));
+  });
+  bot.action(/^pk:([a-z]+)$/, async (ctx) => {
+    const kind = ctx.match[1];
+    if (!Object.hasOwn(party.KINDS, kind)) return;
+    const { icon, name, about } = party.KINDS[kind];
+    await ctx.reply(`${icon} <b>${name}</b>\n\n${about}\n\n🎲 tasodifiy odamlar bilan yoki 👫 doʻstlaringizni chaqirib oʻynang.`, html(partySizes(kind)));
   });
   bot.action('ptleave', async (ctx) => {
     await dropButtons(ctx);
@@ -659,11 +670,14 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await ctx.reply(was ? 'Stoldan chiqdingiz.' : 'Siz hech qaysi stolda emassiz.', menu);
   });
 
-  onMenu(MENU.PARTY, (ctx) => {
+  const showParty = (ctx) => {
     const t = party.activeOf(ctx.from.id);
     if (t) return sayTable(ctx, { state: 'seated', table: t });
-    return ctx.reply('👥 <b>3-4 kishilik durak</b>\n\nTasodifiy odamlar bilan oʻynaysizmi yoki doʻstlaringizni chaqirasizmi?', html(Markup.inlineKeyboard(partyMenu)));
-  });
+    return ctx.reply('🎉 <b>Davra oʻyinlari</b>\n\nBitta stolda bir necha kishi. Qaysi birini oʻynaymiz?', html(partyKinds()));
+  };
+  onMenu(MENU.PARTY, showParty);
+  onMenu('👥 3-4 kishilik durak', showParty); // eski klaviatura
+  bot.action('pk', showParty);
   onMenu(MENU.GIFT, showGift);
 
   bot.action('tjoin', async (ctx) => {

@@ -104,6 +104,7 @@ const SCHEMA = [
 
 // Eski bazalarga keyin qo'shilgan ustunlar.
 const ADDED = [
+  ['oyin_parties', 'kind', "TEXT NOT NULL DEFAULT 'durak'"],
   ['oyin_games', 'tour', 'TEXT'],
   ['oyin_users', 'four', 'INTEGER NOT NULL DEFAULT 1200'],
   ['oyin_users', 'nardi', 'INTEGER NOT NULL DEFAULT 1200'],

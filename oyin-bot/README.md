@@ -17,9 +17,12 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
   belgisi turadi, tanishuvda qatnashmaydi va reytingga ta'sir qilmaydi. Shashka - rus shashkasi,
   nardi - uzun nardi qoidasi bo'yicha. Durak, domino va dengiz jangida raqibning qo'li
   telefonga umuman yuborilmaydi (robot ham ko'rmaydi).
-- **👥 3-4 kishilik durak** - ochiq stol yoki do'stlar havolasi (`src/ring.js` - qoida, `src/party.js` - stollar,
-  `public/party.*` - ko'rinishi). Har yurishga 40 soniya; ikki marta kechikkan yoki chiqib ketgan odam o'rniga
-  kompyuter yuradi. Ochiq stol 40 soniyada to'lmasa, bo'sh joylarga 🤖 o'tiradi (`PARTY_FILL_MS`).
+- **🎉 Davra o'yinlari** - bitta stolda bir necha kishi, ochiq stol yoki do'stlar havolasi:
+  🃏 durak (3-4), 🕶 mafiya (6-10), 🌈 rang-barang (2-4), 🎲 ludo (2-4), 🧠 bilimdon (2-4), 🎱 billiard (2).
+  Qoidalar `src/davra/`, stollar `src/party.js`, ko'rinishi `public/party.*` va `public/p-*.js`.
+  Ochiq stol 40 soniyada to'lmasa, bo'sh joylarga 🤖 o'tiradi (`PARTY_FILL_MS`). Ikki marta kechikkan yoki
+  chiqib ketgan odam o'rniga kompyuter yuradi. Viktorina savollari `src/davra/savollar.js` da.
+  Mafiyada erkin yozish faqat stoldagi hamma 18+ bo'lsa ochiladi, aks holda tayyor iboralar bilan.
 - **🎁 Tanga, daraja, liga** - `src/rewards.js`, narxlar `src/items.js`, ilova `public/club.*`. Kunlik sovg'a,
   o'yin uchun tanga (kuniga 20 o'yin, bitta raqib bilan 5 o'yingacha), bezaklar do'koni, dushanbada tugaydigan
   liga (300/200/100 tanga), nishonlar. Tanga pulga sotilmaydi va almashmaydi.

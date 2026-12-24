@@ -69,7 +69,7 @@ test('olgan odam navbatni oʻtkazadi, hamma tashlay oladi', () => {
 
 test('kechikkan odam oʻrniga kompyuter yuradi, qaytsa oʻzi davom etadi', async () => {
   for (const id of [21, 22, 23]) await db.touchUser({ id, first_name: `U${id}` });
-  const { table: t } = await party.create(21, 3);
+  const { table: t } = await party.create(21, 'durak', 3);
   await party.join(22, t.id);
   await party.join(23, t.id);
   const until = async (fn) => {
@@ -88,23 +88,23 @@ test('kechikkan odam oʻrniga kompyuter yuradi, qaytsa oʻzi davom etadi', async
 
 test('stol: joy olish, doʻstlar stoli, bloklangan bilan tushmaydi, robot bilan toʻldirish', async () => {
   for (let id = 1; id <= 9; id++) await db.touchUser({ id, first_name: `U${id}` });
-  const a = await party.find(1, 3);
+  const a = await party.find(1, 'durak', 3);
   assert.equal(a.state, 'ok');
-  assert.equal((await party.find(1, 3)).state, 'seated');
-  assert.equal((await party.find(2, 4)).table === a.table, false, 'boshqa oʻlcham');
+  assert.equal((await party.find(1, 'durak', 3)).state, 'seated');
+  assert.equal((await party.find(2, 'durak', 4)).table === a.table, false, 'boshqa oʻlcham');
   await party.leave(2);
   assert.equal(party.activeOf(2), null);
   await db.block(1, 5);
-  assert.notEqual((await party.find(5, 3)).table, a.table);
+  assert.notEqual((await party.find(5, 'durak', 3)).table, a.table);
   await party.leave(5);
-  await Promise.all([party.find(2, 3), party.find(3, 3), party.find(4, 3)]);
+  await Promise.all([party.find(2, 'durak', 3), party.find(3, 'durak', 3), party.find(4, 'durak', 3)]);
   assert.equal(a.table.status, 'active');
   assert.deepEqual([...a.table.seats].sort(), [1, 2, 3], 'bir vaqtda kelganda ham ortiqcha odam sigʻmaydi');
   assert.notEqual(party.activeOf(4), a.table);
   await party.leave(4);
 
-  const mine = (await party.create(6, 4)).table;
-  assert.notEqual((await party.find(7, 4)).table, mine, 'doʻstlar stoli ochiq qidiruvda chiqmaydi');
+  const mine = (await party.create(6, 'durak', 4)).table;
+  assert.notEqual((await party.find(7, 'durak', 4)).table, mine, 'doʻstlar stoli ochiq qidiruvda chiqmaydi');
   await party.leave(7);
   assert.equal((await party.join(7, mine.id)).table, mine);
   assert.equal((await party.join(8, 'yoq')).state, 'gone');
@@ -125,6 +125,47 @@ test('stol: joy olish, doʻstlar stoli, bloklangan bilan tushmaydi, robot bilan 
   await party.leave(6);
   await party.leave(7);
   assert.equal(party.get(mine.id), undefined, 'odam qolmasa stol yopiladi');
+});
+
+test('hamma davra oʻyinlari: sir saqlanadi, saqlangan yurishlardan tiklanadi, mukofot beriladi', async () => {
+  let id = 100;
+  for (const [kind, rules] of Object.entries(party.KINDS)) {
+    for (const size of rules.sizes) {
+      const users = Array.from({ length: Math.min(size, 3) }, () => ++id);
+      for (const u of users) await db.touchUser({ id: u, first_name: `U${u}` });
+      const { table: t } = await party.create(users[0], kind, size);
+      for (const u of users.slice(1)) await party.join(u, t.id);
+      if (t.status === 'open') await party.fill(t);
+      assert.equal(t.status, 'active');
+      const ended = new Promise((r) => party.events.on('end', (x) => x === t && r()));
+      for (let k = 0; t.status === 'active' && k < 4000; k++) {
+        const s = t.engine;
+        const wait = rules.waiting(s);
+        for (let me = 0; me < size; me++) {
+          const v = party.view(t, me);
+          if (!wait.includes(me)) assert.deepEqual([v.moves, v.mine], [[], false], `${kind}: navbatsizga yurish yuborilmaydi`);
+          if (s.hands && kind === 'durak') {
+            const open = JSON.stringify({ ...v, hand: 0, moves: 0, prev: 0 }); // prev - hamma koʻrgan, olingan kartalar
+            assert.ok(s.hands.every((h, i) => i === me || h.every((c) => c === s.trumpCard || !open.includes(`"${c}"`))));
+          }
+          for (const secret of ['qs', 'roles', 'hands', 'acts', 'checks', 'healed', 'answers']) assert.ok(!(secret in v), `${kind}: ${secret}`);
+        }
+        if (k === 25) {
+          await t.saving;
+          const row = await db.one('SELECT * FROM oyin_parties WHERE id = ?', t.id);
+          const again = rules.start(t.id, size);
+          for (const m of row.moves.split(' ').filter(Boolean)) rules.apply(again, Number(m.slice(0, m.indexOf(':'))), m.slice(m.indexOf(':') + 1));
+          assert.equal(rules.step(again), rules.step(t.engine), `${kind}: bazadan tiklanadi`);
+        }
+        const i = wait[k % (wait.length || 1)];
+        if (i === undefined || !party.move(t, i, rules.policy(s, i))) await new Promise((r) => setTimeout(r, 1));
+      }
+      await ended;
+      assert.equal(t.status, 'done');
+      const real = users.filter((u) => !t.auto.has(party.seatOf(t, u)));
+      for (const u of real) assert.ok((await db.getUser(u)).coins > 0, `${kind} ${size}: mukofot`);
+    }
+  }
 });
 
 test('yakun: mukofot, chiqib ketganga berilmaydi', async () => {

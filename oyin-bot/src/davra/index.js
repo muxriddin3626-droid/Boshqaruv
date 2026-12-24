@@ -1,0 +1,11 @@
+// Bitta stolda bir necha kishi o'ynaydigan o'yinlar. Hammasi bir xil ko'rinishda:
+//   start(id, n), waiting(s) - kim yurishi kerak, step(s) - bosqich raqami, legal(s, i) yoki ok(s, i, id),
+//   apply(s, i, id), policy(s, i) - kompyuter, view(s, men), seat(s, i, tugadi, men), result(s) - first/safe/loser.
+module.exports = {
+  durak: require('./durak'),
+  mafiya: require('./mafiya'),
+  rang: require('./rang'),
+  ludo: require('./ludo'),
+  bilimdon: require('./bilimdon'),
+  billiard: require('./billiard'),
+};

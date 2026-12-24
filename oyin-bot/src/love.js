@@ -146,6 +146,7 @@ function createApi({ auth, social, push, online }) {
         sub: subs.active(me) ? me.sub_until : null, free: { likes: subs.likesLeft(me), msgs: subs.msgsLeft(me), maxLikes: subs.FREE_LIKES }, price: subs.PRICE, days: subs.DAYS,
         options: { goals: GOALS, interests: INTERESTS, gifts: GIFTS }, gifts: await subs.received(me.id),
         game: games.activeOf(me.id)?.id || null, party: party.activeOf(me.id)?.id || null,
+        tables: Object.entries(party.KINDS).map(([kind, { name, icon, sizes }]) => ({ kind, name, icon, sizes })),
       };
     },
 
@@ -345,8 +346,10 @@ function createApi({ auth, social, push, online }) {
       return { state, game: games.activeOf(me.id)?.id || null };
     },
     async party(me, body) {
-      if (![3, 4].includes(body.size)) fail('Necha kishilik stol?');
-      const { state, table } = await party.find(me.id, body.size);
+      if (!Object.hasOwn(party.KINDS, body.kind)) fail("O'yinni tanlang.");
+      const { sizes } = party.KINDS[body.kind];
+      if (!sizes.includes(body.size)) fail('Necha kishilik stol?');
+      const { state, table } = await party.find(me.id, body.kind, body.size);
       if (state === 'playing') fail("Avval boshlangan o'yiningizni tugating.");
       return { id: table.id };
     },

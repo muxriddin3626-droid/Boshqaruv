@@ -62,6 +62,15 @@ async function pay(id, { coins, xp, points }, now = Date.now()) {
   return { coins, xp, points, up: is.n > was.n ? `${is.icon} ${is.name}` : null };
 }
 
+// Ikki odam bugun davra stolida ham juda ko'p birga o'ynaganmi (kelishib yutishga qarshi).
+async function oftenTogether(a, b) {
+  const rows = await db.all("SELECT seats FROM oyin_parties WHERE status = 'done' AND created_at >= ?", dayStart(dayOf()));
+  return rows.filter((r) => {
+    const people = JSON.parse(r.seats).filter((id) => id > 0);
+    return people.length === 2 && people.includes(a) && people.includes(b);
+  }).length > PAIR_GAMES;
+}
+
 // Tugagan o'yin (games.js) uchun. Natija: { w, b } - har kimga berilgani.
 async function game(g) {
   if (g.moves.length < MIN_MOVES) return {};
@@ -220,4 +229,4 @@ function methods(fail) {
   };
 }
 
-module.exports = { DAY_MS, dayOf, weekOf, level, pay, game, text, claim, nextStreak, giftFor, buy, wear, wearing, board, league, closeWeeks, badges, methods, PAY, ROBOT_PAY };
+module.exports = { oftenTogether, DAY_MS, dayOf, weekOf, level, pay, game, text, claim, nextStreak, giftFor, buy, wear, wearing, board, league, closeWeeks, badges, methods, PAY, ROBOT_PAY };

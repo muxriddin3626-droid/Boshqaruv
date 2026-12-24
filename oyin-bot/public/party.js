@@ -1,7 +1,6 @@
-// 3-4 kishilik durak stoli.
-import { cardFace, suitIcon } from './cards.js';
+// Davra stoli: ulanish, joylar, kutish xonasi, reaksiya. O'yinning o'z ekrani p-*.js da.
 import { figure } from './pieces.js';
-import { make, button, cardName, spread, RANKS } from './table.js';
+import { make, button, spread } from './table.js';
 import { sound, buzz, react, burst, soundButton } from './fx.js';
 
 const tg = window.Telegram?.WebApp;
@@ -20,11 +19,13 @@ let ws;
 let g = null;
 let gotAt = 0;
 let fatal = false;
-let seen = { hand: new Set(), table: new Set() };
+let game = null;
+let queue = Promise.resolve();
 const send = (data) => ws?.readyState === 1 && ws.send(JSON.stringify(data));
 
 function stopWith(text) {
   fatal = true;
+  $('#status').hidden = false;
   $('#status').textContent = text;
   $('#actions').hidden = $('#reactions').hidden = true;
 }
@@ -43,32 +44,43 @@ function connect() {
       const from = msg.seat === g?.me ? $('#mine .face') : $(`[data-seat="${msg.seat}"] .face`);
       return from && react(msg.emoji, from);
     }
-    const was = g;
-    g = msg.g;
-    gotAt = Date.now();
-    if (was) effects(was);
-    return render();
+    if (msg.t === 'say') return game?.said?.(msg, g, ui);
+    const at = Date.now();
+    queue = queue.then(() => take(msg.g, at)).catch((err) => console.error(err));
   };
   ws.onclose = () => {
     if (fatal || g?.status === 'done') return;
+    $('#status').hidden = false;
     $('#status').textContent = 'Aloqa uzildi, qayta ulanmoqda...';
     setTimeout(connect, 1500);
   };
 }
 
+async function take(next, at) {
+  game ||= await import(`./p-${next.kind}.js`);
+  const was = g;
+  g = next;
+  gotAt = at;
+  document.title = g.name;
+  render();
+  if (was) effects(was);
+}
+
 function effects(was) {
+  if (g.status === 'open') return;
+  game.effects?.(was, g, ui);
   if (g.status === 'done') {
     if (was.status === 'done') return;
-    const how = g.loser === g.me ? 'loss' : g.loser === null ? 'draw' : 'win';
-    sound(how);
-    buzz(how);
-    if (how === 'win') burst('🎉🏆✨🪙', 24);
-    if (how === 'loss') burst('🤡', 10);
+    const how = game.how(g);
+    setTimeout(() => {
+      sound(how);
+      buzz(how);
+      if (how === 'win') burst('🎉🏆✨🪙', 24);
+      if (how === 'loss') burst(game.lost || '😅', 10);
+    }, game.wait?.(g) || 0);
     return;
   }
-  if (g.status !== 'active') return;
-  if (JSON.stringify([was.table, was.prev]) !== JSON.stringify([g.table, g.prev])) sound('card');
-  if (g.moves.length && !was.moves?.length) buzz('turn');
+  if (g.mine && !was.mine) buzz('turn');
 }
 
 function face(seat) {
@@ -86,7 +98,8 @@ const text = (tag, cls, value) => Object.assign(document.createElement(tag), { c
 // Mendan keyin yuradiganlar chapdan o'ngga.
 const others = () => Array.from({ length: g.size - 1 }, (_, k) => (g.me + 1 + k) % g.size);
 
-function seatBox(i) {
+// opts: { role, num, gone, on, fan (kartalar yoki soni), body }
+function seatBox(i, opts = {}) {
   const seat = g.seats[i];
   if (!seat) {
     const free = make('div', 'seat free');
@@ -95,19 +108,20 @@ function seatBox(i) {
   }
   const el = make('div', `seat bk-${seat.back}`);
   el.dataset.seat = i;
-  if (g.status === 'active' && g.turn === i) el.classList.add('on');
+  if (opts.on ?? (g.status === 'active' && g.turn === i)) el.classList.add('on');
+  if (opts.gone) el.classList.add('gone');
   el.append(face(seat), text('span', 'who', seat.name));
-  if (g.status === 'open') return el;
-  if (seat.place) el.classList.add('gone');
-  const role = g.status === 'done' ? (g.loser === i ? '🤡' : ['', '🥇', '🥈', '🥉'][seat.place]) : seat.place ? ['', '🥇', '🥈', '🥉'][seat.place] : g.defender === i ? '🛡' : g.attacker === i ? '⚔️' : '';
-  if (role) el.append(text('i', 'role', role));
-  const fan = make('div', 'fan top');
-  const cards = seat.hand ? seat.hand.map((c) => make('span', 'card', cardFace(c))) : Array.from({ length: Math.min(seat.count, 8) }, () => make('span', 'card back'));
-  spread(cards, 88, 30);
-  fan.append(...cards);
-  el.append(fan);
-  if (seat.count) el.append(text('b', 'num-cards', String(seat.count)));
-  if (seat.auto && !seat.place) el.append(text('small', '', 'kompyuter yurmoqda'));
+  if (opts.role) el.append(text('i', 'role', opts.role));
+  if (opts.fan !== undefined) {
+    const fan = make('div', 'fan top');
+    const cards = typeof opts.fan === 'number' ? Array.from({ length: Math.min(opts.fan, 8) }, () => make('span', 'card back')) : opts.fan;
+    spread(cards, 88, 30);
+    fan.append(...cards);
+    el.append(fan);
+  }
+  if (opts.num) el.append(text('b', 'num-cards', String(opts.num)));
+  if (opts.body) el.append(opts.body);
+  if (seat.auto && !opts.gone) el.append(text('small', '', 'kompyuter yurmoqda'));
   return el;
 }
 
@@ -117,80 +131,35 @@ const short = (i) => {
 };
 
 function hint() {
-  if (g.status === 'done') {
-    const head = g.loser === null ? '🤝 Durang' : g.loser === g.me ? '🤡 Siz durak boʻldingiz!' : `🏆 Siz qutuldingiz! ${short(g.loser)} - durak`;
-    return `${head}${g.reward ? ` · +${g.reward.coins} 🪙${g.reward.up ? ` · 🎉 ${g.reward.up}` : ''}` : ''}`;
-  }
   if (g.status === 'open') return g.open ? 'Odamlar yigʻilmoqda...' : 'Doʻstlaringizni chaqiring';
-  const mine = g.turn === g.me;
-  if (g.seats[g.me].place) return `Siz ${g.seats[g.me].place}-boʻlib chiqdingiz! Qolganlar oʻynayapti`;
-  if (!mine) return g.defender === g.me ? (g.taking ? 'Olyapsiz. Yana tashlashlari mumkin' : 'Sizga tashlashyapti...') : `${short(g.turn)} oʻylayapti...`;
-  if (g.defender === g.me) return 'Yoping yoki oling';
-  if (!g.table.length) return `Karta tashlang: ${short(g.defender)} ga`;
-  return g.taking ? `${short(g.defender)} olyapti. Yana tashlaysizmi?` : 'Yana tashlang yoki «Bito» bosing';
+  const text = game.hint(g, ui);
+  if (g.status !== 'done' || !g.reward) return text;
+  return `${text} · +${g.reward.coins} 🪙${g.reward.up ? ` · 🎉 ${g.reward.up}` : ''}`;
 }
 
-function renderTable(root) {
-  const mine = g.moves.length > 0;
-  const width = root.clientWidth - 40;
-  const top = make('div', `seats n${g.size - 1}`);
-  top.append(...others().map(seatBox));
-
-  const deck = make('div', 'stock');
-  if (g.deck) deck.append(make('span', 'card trump', cardFace(g.trumpCard)));
-  if (g.deck > 1) deck.append(make('span', 'card back pile'));
-  deck.append(make('small', '', g.deck ? `${suitIcon(g.trump)} ${g.deck} ta` : `${suitIcon(g.trump)} kozir`));
-  if (!g.deck) deck.classList.add('empty');
-
-  const old = !g.table.length && g.prev;
-  const table = make('div', `felt${old ? ' old' : ''}`);
-  for (const p of old ? g.prev.table : g.table) {
-    const pair = make('div', 'pair');
-    const defender = old ? g.prev.by : g.defender;
-    for (const [c, by, cls] of [[p.a, p.by, ''], [p.b, defender, ' over']]) {
-      if (c) pair.append(make('span', `card${cls}${seen.table.has(c) ? '' : by === g.me ? ' fly-up' : ' fly-down'}`, cardFace(c)));
-    }
-    table.append(pair);
-  }
-  if (old) table.append(text('em', g.prev.how, g.prev.how === 'bito' ? '✔ Bito' : g.prev.by === g.me ? 'Siz oldingiz' : `${short(g.prev.by)} oldi`));
-  seen.table = new Set((old ? g.prev.table : g.table).flatMap((p) => [p.a, p.b]));
-
-  const heap = make('div', 'heap');
-  if (g.out) heap.append(...Array.from({ length: Math.min(3, Math.ceil(g.out / 8)) }, () => make('span', 'card back')));
-  const mid = make('div', `mid-row bk-${g.seats[g.me].back}`);
-  mid.append(deck, table, heap);
-
-  const play = (id) => {
+// O'yin ekranlari (p-*.js) shu yordamchilar bilan ishlaydi.
+const ui = {
+  text, face, short,
+  others: () => others(),
+  seat: (i, opts) => seatBox(i, opts),
+  hint: () => hint(),
+  redraw: () => render(),
+  play(id) {
     send({ t: 'move', id });
     g.moves = [];
+    g.mine = false;
     render();
-  };
-  const can = (id) => g.moves.some((m) => m.id === id);
-  const order = (c) => (c[1] === g.trump ? 100 : 'shcd'.indexOf(c[1]) * 10) + RANKS.indexOf(c[0]);
-  const hand = make('div', 'fan own');
-  const cards = g.hand.slice().sort((a, b) => order(a) - order(b)).map((c) => {
-    const el = button(`card${mine ? (can(c) ? ' can' : ' cant') : ''}${seen.hand.has(c) ? '' : ' deal'}`, cardFace(c), can(c) && (() => play(c)), cardName(c));
-    el.dataset.card = c;
-    return el;
-  });
-  hand.style.setProperty('--rows', spread(cards, width, 66, 9) - 1);
-  hand.append(...cards);
-  seen.hand = new Set(g.hand);
-
-  const acts = make('div', 'acts');
-  if (can('bito')) acts.append(button('act', g.taking ? 'Boʻldi, olsin' : '✔ Bito', () => play('bito')));
-  if (can('oldi')) acts.append(button('act take', '✋ Olaman', () => play('oldi')));
-  if (!acts.children.length && g.status === 'active') acts.append(text('span', 'say', hint()));
-  root.replaceChildren(top, mid, acts, hand);
-}
+  },
+  say: (value) => send({ t: 'chat', text: value }),
+};
 
 function renderOpen(root) {
-  const top = make('div', `seats n${g.size} wait`);
-  top.append(...Array.from({ length: g.size }, (_, i) => seatBox(i)));
+  const top = make('div', `seats n${Math.min(g.size, 5)} wait`);
+  top.append(...Array.from({ length: g.size }, (_, i) => seatBox(i, { on: false })));
   const more = make('div', 'waiting');
-  more.append(text('h2', '', `${g.seats.length} / ${g.size}`), text('p', 'left', ''));
+  more.append(text('b', 'title', `${g.icon} ${g.name}`), text('h2', '', `${g.seats.length} / ${g.size}`), text('p', 'about', g.about), text('p', 'left', ''));
   if (g.link) {
-    const share = `https://t.me/share/url?url=${encodeURIComponent(g.link)}&text=${encodeURIComponent('Durak oʻynaymizmi? Stolda joy bor!')}`;
+    const share = `https://t.me/share/url?url=${encodeURIComponent(g.link)}&text=${encodeURIComponent(`${g.icon} ${g.name} oʻynaymizmi? Stolda joy bor!`)}`;
     more.append(button('act', '📤 Doʻstni chaqirish', () => (tg?.openTelegramLink ? tg.openTelegramLink(share) : open(share))));
   }
   if (g.host) more.append(button('act take', '🤖 Kompyuter bilan boshlash', () => send({ t: 'fill' })));
@@ -199,13 +168,13 @@ function renderOpen(root) {
 
 function render() {
   const root = $('#board');
-  root.className = `durak cloth ft-${g.felt}`;
+  root.className = `durak cloth ft-${g.felt} k-${g.kind}`;
   if (g.status === 'open') renderOpen(root);
-  else renderTable(root);
+  else game.render(root, g, ui);
 
   const me = g.seats[g.me];
   $('#mine').hidden = false;
-  $('#mine').classList.toggle('on', g.status === 'active' && g.turn === g.me);
+  $('#mine').classList.toggle('on', Boolean(g.mine));
   const key = `${me.photo}${me.frame}${me.figure}`;
   if ($('#mine .face').dataset.key !== key) {
     const f = face(me);
@@ -214,7 +183,8 @@ function render() {
   }
   $('#mine .name').textContent = me.name;
   $('#mine .rating').textContent = `${me.level}${me.auto ? ' kompyuter yurmoqda' : ''}`;
-  $('#status').textContent = hint();
+  $('#status').textContent = game.quiet && g.status === 'active' ? '' : hint();
+  $('#status').hidden = !$('#status').textContent;
   $('#reactions').hidden = g.status === 'open';
   if ($('#reactions').children.length !== g.reactions.length) {
     $('#reactions').replaceChildren(...g.reactions.map((emoji) => button('', emoji, () => send({ t: 'react', emoji }), `Reaksiya ${emoji}`)));
@@ -222,7 +192,7 @@ function render() {
   $('#actions').hidden = false;
   $('#actions').replaceChildren(button('', g.status === 'done' ? '✖️ Yopish' : '🚪 Stoldan chiqish', () => {
     if (g.status === 'done') return goBack();
-    const ask = 'Stoldan chiqasizmi?' + (g.status === 'active' && !me.place ? ' Oʻrningizga kompyuter yuradi, tanga berilmaydi.' : '');
+    const ask = 'Stoldan chiqasizmi?' + (g.status === 'active' ? ' Oʻrningizga kompyuter yuradi, tanga berilmaydi.' : '');
     const yes = (ok) => ok && send({ t: 'leave' });
     return tg?.initData && tg.isVersionAtLeast?.('6.2') ? tg.showConfirm(ask, yes) : yes(confirm(ask));
   }));
@@ -237,13 +207,14 @@ function tick() {
     if (el) el.textContent = g.fillIn === null ? 'Hamma yigʻilsa, oʻyin oʻzi boshlanadi.' : `${Math.ceil(Math.max(0, g.fillIn - passed) / 1000)} soniyadan keyin boʻsh joylarga kompyuter 🤖 oʻtiradi`;
   }
   const left = g.status === 'active' ? Math.max(0, g.time - passed) : 0;
-  const part = `${Math.round((left / g.limit) * 100)}%`;
+  const part = `${Math.min(100, Math.round((left / g.limit) * 100))}%`;
+  game.tick?.(g, left, part);
   document.querySelectorAll('.seat.on').forEach((el) => el.style.setProperty('--time', part));
-  const mine = g.status === 'active' && g.turn === g.me;
-  $('#mine .clock').hidden = !mine;
-  if (mine) {
+  const clock = g.status === 'active' && (g.mine || game.clock);
+  $('#mine .clock').hidden = !clock;
+  if (clock) {
     const s = Math.ceil(left / 1000);
-    $('#mine .clock').textContent = `0:${String(s).padStart(2, '0')}`;
+    $('#mine .clock').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
     $('#mine .clock').className = `clock on${s <= 10 ? ' low' : ''}`;
   }
 }

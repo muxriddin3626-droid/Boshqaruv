@@ -15,6 +15,8 @@ if (!isMainThread) {
     easy: [{ id: -1, name: 'Malika 🤖', figure: 'f' }, { id: -2, name: 'Jasur 🤖', figure: 'm' }],
     medium: [{ id: -3, name: 'Nilufar 🤖', figure: 'f' }, { id: -4, name: 'Bekzod 🤖', figure: 'm' }],
     hard: [{ id: -5, name: 'Zarina 🤖', figure: 'f' }, { id: -6, name: 'Sardor 🤖', figure: 'm' }],
+    // Faqat ko'p kishilik stollarda joy to'ldiradi.
+    davra: [{ id: -7, name: 'Kamola 🤖', figure: 'f' }, { id: -8, name: 'Otabek 🤖', figure: 'm' }, { id: -9, name: 'Sevara 🤖', figure: 'f' }, { id: -10, name: 'Jamshid 🤖', figure: 'm' }],
   };
   const levelOf = (id) => Object.keys(ROBOTS).find((k) => ROBOTS[k].some((r) => r.id === id));
   const pick = (level) => ROBOTS[level][Math.floor(Math.random() * ROBOTS[level].length)].id;

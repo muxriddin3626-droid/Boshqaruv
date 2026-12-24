@@ -23,6 +23,13 @@ const FILES = {
   '/app/fx.js': ['fx.js', 'text/javascript; charset=utf-8'],
   '/app/party': ['party.html', 'text/html; charset=utf-8'],
   '/app/party.js': ['party.js', 'text/javascript; charset=utf-8'],
+  '/app/p-durak.js': ['p-durak.js', 'text/javascript; charset=utf-8'],
+  '/app/p-rang.js': ['p-rang.js', 'text/javascript; charset=utf-8'],
+  '/app/p-ludo.js': ['p-ludo.js', 'text/javascript; charset=utf-8'],
+  '/app/p-bilimdon.js': ['p-bilimdon.js', 'text/javascript; charset=utf-8'],
+  '/app/p-mafiya.js': ['p-mafiya.js', 'text/javascript; charset=utf-8'],
+  '/app/p-billiard.js': ['p-billiard.js', 'text/javascript; charset=utf-8'],
+  '/app/pool-sim.js': ['pool-sim.js', 'text/javascript; charset=utf-8'],
   '/app/cards.js': ['cards.js', 'text/javascript; charset=utf-8'],
   '/app/table.js': ['table.js', 'text/javascript; charset=utf-8'],
   '/app/pay.js': ['pay.js', 'text/javascript; charset=utf-8'],
@@ -95,7 +102,7 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
     const url = req.url.split('?')[0];
     if (req.method === 'POST' && url.startsWith('/api/')) return api(req, res, url.slice(5));
     if (req.method === 'POST') return webhook(req, res);
-    const photo = url.match(/^\/app\/photo\/(\w+)\/([wb0-3])\/(\w+)$/);
+    const photo = url.match(/^\/app\/photo\/(\w+)\/([wb0-9])\/(\w+)$/);
     if (photo) return servePhoto(res, () => gamePhoto(photo[1], photo[2], photo[3]));
     const face = url.match(/^\/app\/face\/(\w+)\/(\w+)$/);
     if (face) return servePhoto(res, () => love.facePhoto(face[1], face[2]));
@@ -124,7 +131,7 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
     for (const id of Object.values(g.players)) push(id, { t: 'game', id: g.id });
   });
 
-  // ---------- Ko'p kishilik durak ----------
+  // ---------- Davra stollari ----------
 
   const online = (t, i) => [...wss.clients].some((ws) => ws.party === t && ws.seat === t.seats[i] && ws.readyState === 1);
   const partyState = (ws) => {
@@ -135,6 +142,9 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
   };
   party.events.on('update', (t) => {
     for (const ws of wss.clients) if (ws.party === t) partyState(ws);
+  });
+  party.events.on('say', (t, from, text) => {
+    for (const ws of wss.clients) if (ws.party === t) send(ws, { t: 'say', seat: from, text });
   });
   party.events.on('react', (t, from, emoji) => {
     for (const ws of wss.clients) if (ws.party === t) send(ws, { t: 'react', emoji, seat: from });
@@ -147,6 +157,10 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
     if (msg.t === 'move' && !party.move(t, i, msg.id)) partyState(ws);
     if (msg.t === 'fill' && i === 0) party.fill(t).catch((e) => console.error('Stol toʻlmadi:', e.message));
     if (msg.t === 'leave') party.leave(ws.seat).then(() => partyState(ws)).catch((e) => console.error('Stoldan chiqmadi:', e.message));
+    if (msg.t === 'chat' && Date.now() - (ws.chatAt || 0) > 700) {
+      ws.chatAt = Date.now();
+      party.say(t, i, msg.text);
+    }
     if (msg.t === 'react' && Date.now() - (ws.reactAt || 0) > 700) {
       ws.reactAt = Date.now();
       party.react(t, i, msg.emoji);

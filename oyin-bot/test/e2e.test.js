@@ -584,8 +584,9 @@ test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya
 test('3 kishilik durak: havola, restart, yakun va robotli stol', async () => {
   const ids = [461, 462, 463];
   await msg(461, '/start');
-  await msg(461, '👥 3-4 kishilik durak');
-  await press(461, 'pt:3:0');
+  await msg(461, '🎉 Davra oʻyinlari');
+  await press(461, 'pk:durak');
+  await press(461, 'pt:durak:3:0');
   const invite = await saw(461, /start=p_\w+/);
   const id = invite.text.match(/start=(p_(\w+))/);
   await msg(462, `/start ${id[1]}`);
@@ -639,9 +640,28 @@ test('3 kishilik durak: havola, restart, yakun va robotli stol', async () => {
 
   // odam yig'ilmasa robotlar o'tiradi, chiqib ketsa stol yopiladi
   await press(465, 'pt:4:1');
-  await saw(465, /durak boshlandi[^]*🤖/);
+  await saw(465, /Durak boshlandi[^]*🤖/);
   await press(465, 'ptleave');
   await saw(465, /Stoldan chiqdingiz/);
+
+  // qolgan davra o'yinlari: tugmadan ochiladi, kompyuterlar bilan boshlanadi
+  let user = 466;
+  for (const [kind, size, name] of [['mafiya', 6, 'Mafiya'], ['rang', 4, 'Rang-barang'], ['ludo', 2, 'Ludo'], ['bilimdon', 2, 'Bilimdon'], ['billiard', 2, 'Billiard']]) {
+    await press(user, `pk:${kind}`);
+    assert.ok(button(last(user), new RegExp(`${size} kishi`)));
+    await press(user, `pt:${kind}:${size}:1`);
+    const open = await saw(user, new RegExp(`${name}, ${size} kishilik`));
+    await saw(user, new RegExp(`${name} boshlandi[^]*🤖`));
+    id[2] = new URL(button(open, /ochish/).web_app.url).searchParams.get('id');
+    const seat = await sit(user);
+    assert.deepEqual([seat.g.kind, seat.g.seats.length, seat.g.status], [kind, size, 'active']);
+    await press(user, 'ptleave');
+    user++;
+  }
+  await press(user, 'pt:mafiya:3:1');
+  await press(user, 'pt:yoq:3:1');
+  await press(user, 'pk:constructor');
+  assert.equal(sent.filter((m) => m.chat_id === user).length, 0, 'notoʻgʻri tugma hech narsa ochmaydi');
   await msg(ADMIN, '/ban 465');
   const count = sent.filter((m) => m.chat_id === 465).length;
   await press(465, 'pt:4:1');
