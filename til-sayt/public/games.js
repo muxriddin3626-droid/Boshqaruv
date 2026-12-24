@@ -224,7 +224,7 @@ window.Games = (() => {
 
   function renderOrder() {
     const q = data.items[index];
-    const words = pieces(q.sentence);
+    const words = Array.isArray(q.parts) && q.parts.length > 1 ? q.parts.slice() : pieces(q.sentence);
     let tiles = shuffle(words.map((w, i) => ({ w, i })));
     // Aralashtirilgan tartib to'g'ri tartib bilan bir xil chiqmasin.
     for (let k = 0; k < 5 && tiles.every((t, i) => t.w === words[i]); k++) tiles = shuffle(tiles);

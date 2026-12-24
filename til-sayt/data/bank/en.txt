@@ -1,0 +1,485 @@
+// Ingliz tili — tayyor o'quv bazasi (src/bank.js formati)
+@w:basics
+yes = ha
+no = yo'q
+please = iltimos
+thank you = rahmat
+I = men
+you = sen, siz
+we = biz
+what = nima
+who = kim
+where = qayerda
+good = yaxshi
+bad = yomon
+@w:greet
+hello = salom
+good morning = xayrli tong
+good afternoon = xayrli kun
+good evening = xayrli kech
+goodbye = xayr
+see you = ko'rishguncha
+excuse me = kechirasiz
+sorry = uzr
+how are you? = qalaysiz?
+nice to meet you = tanishganimdan xursandman
+my name is ... = mening ismim ...
+good night = xayrli tun
+@w:verbs
+go = bormoq
+come = kelmoq
+do = qilmoq
+eat = yemoq
+drink = ichmoq
+work = ishlamoq
+speak = gapirmoq
+know = bilmoq
+want = xohlamoq
+buy = sotib olmoq
+sleep = uxlamoq
+learn = o'rganmoq
+@w:adjectives
+big = katta
+small = kichik
+hot = issiq
+cold = sovuq
+new = yangi
+old = eski
+cheap = arzon
+expensive = qimmat
+red = qizil
+blue = ko'k
+green = yashil
+black = qora
+@w:numbers
+one = bir
+two = ikki
+three = uch
+four = to'rt
+five = besh
+ten = o'n
+twenty = yigirma
+hundred = yuz
+today = bugun
+tomorrow = ertaga
+yesterday = kecha
+hour = soat (vaqt)
+@w:family
+mother = ona
+father = ota
+brother = aka, uka
+sister = opa, singil
+son = o'g'il
+daughter = qiz (farzand)
+wife = xotin
+husband = er
+parents = ota-ona
+child = bola
+grandmother = buvi
+grandfather = bobo
+@w:body
+head = bosh
+hand = qo'l
+leg = oyoq
+stomach = qorin
+back = bel, orqa
+eye = ko'z
+tooth = tish
+throat = tomoq
+heart = yurak
+arm = qo'l (yelkadan)
+fever = isitma
+pain = og'riq
+@w:hospital
+doctor = shifokor
+hospital = kasalxona
+pharmacy = dorixona
+medicine = dori
+prescription = retsept
+insurance = sug'urta
+appointment = qabulga yozilish
+ambulance = tez yordam
+sick = kasal
+healthy = sog'lom
+pill = tabletka
+sick note = kasallik varaqasi
+@w:food
+bread = non
+water = suv
+milk = sut
+tea = choy
+coffee = qahva
+meat = go'sht
+rice = guruch
+apple = olma
+potato = kartoshka
+egg = tuxum
+cheese = pishloq
+soup = sho'rva
+@w:shop
+price = narx
+money = pul
+checkout = kassa
+shop = do'kon
+discount = chegirma
+bag = paket, sumka
+pay = to'lamoq
+kilo = kilogramm
+change = qaytim
+receipt = chek
+cash = naqd pul
+card = karta
+@w:home
+flat = kvartira
+room = xona
+kitchen = oshxona
+bathroom = hammom
+bed = karavot
+table = stol
+chair = stul
+fridge = muzlatgich
+rent = ijara haqi
+key = kalit
+window = deraza
+door = eshik
+@w:clothes
+jacket = kurtka
+trousers = shim
+shirt = ko'ylak
+shoes = poyabzal
+sweater = sviter
+hat = shapka
+dress = ko'ylak (ayollar)
+size = o'lcham
+socks = paypoq
+coat = palto
+gloves = qo'lqop
+wear = kiymoq
+@w:city
+station = vokzal
+bus = avtobus
+underground = metro
+street = ko'cha
+bus stop = bekat
+ticket = chipta
+left = chap
+right = o'ng
+straight on = to'g'riga
+traffic lights = svetofor
+bank = bank
+market = bozor
+@w:work
+job = ish
+boss = boshliq
+colleague = hamkasb
+salary = maosh
+shift = smena
+contract = shartnoma
+holiday = ta'til
+day off = dam olish kuni
+overtime = qo'shimcha ish vaqti
+company = kompaniya
+interview = ish suhbati
+experience = tajriba
+@w:safety
+be careful! = ehtiyot bo'ling!
+stop! = to'xtang!
+helmet = kaska
+gloves = qo'lqop
+safety boots = himoya poyabzali
+dangerous = xavfli
+emergency exit = favqulodda chiqish
+accident = baxtsiz hodisa
+fire = yong'in
+forbidden = taqiqlangan
+goggles = himoya ko'zoynagi
+first aid kit = birinchi yordam qutisi
+@w:construction
+hammer = bolg'a
+drill = drel
+ladder = narvon
+cement = sement
+brick = g'isht
+wood = yog'och
+screw = vint
+nail = mix
+building site = qurilish maydoni
+measure = o'lchamoq
+wall = devor
+roof = tom
+@w:factory
+factory = zavod
+machine = stanok, mashina
+warehouse = ombor
+conveyor belt = konveyer
+pallet = poddon
+pack = qadoqlamoq
+box = quti
+goods = tovar
+forklift = yuk ko'targich
+break = tanaffus
+production = ishlab chiqarish
+quality = sifat
+@w:docs
+passport = pasport
+visa = viza
+registration = ro'yxatdan o'tish
+application = ariza
+form = blanka
+signature = imzo
+office = idora
+work permit = ishlash ruxsatnomasi
+address = manzil
+bank account = bank hisobi
+embassy = elchixona
+copy = nusxa
+@w:phone
+mobile phone = mobil telefon
+call = qo'ng'iroq qilmoq
+message = xabar
+internet = internet
+app = ilova
+number = raqam
+password = parol
+write = yozmoq
+charger = quvvatlagich
+Wi-Fi = Wi-Fi
+email = elektron xat
+call back = qayta qo'ng'iroq qilmoq
+@w:daily
+get up = turmoq (uyqudan)
+have breakfast = nonushta qilmoq
+take a shower = dush qabul qilmoq
+go to work = ishga bormoq
+cook = ovqat pishirmoq
+go shopping = xarid qilmoq
+watch TV = televizor ko'rmoq
+go to bed = uxlashga yotmoq
+breakfast = nonushta
+lunch = tushlik
+dinner = kechki ovqat
+every day = har kuni
+@w:weather
+weather = ob-havo
+sun = quyosh
+rain = yomg'ir
+snow = qor
+wind = shamol
+warm = iliq
+summer = yoz
+winter = qish
+spring = bahor
+autumn = kuz
+degree = daraja
+cloud = bulut
+@w:feelings
+happy = xursand
+sad = xafa
+tired = charchagan
+nervous = asabiy
+calm = xotirjam
+angry = jahldor
+excited = hayajonlangan
+bored = zerikkan
+afraid = qo'rqqan
+kind = mehribon
+proud = faxrlanayotgan
+surprised = hayron
+@w:travel
+airport = aeroport
+plane = samolyot
+hotel = mehmonxona
+luggage = bagaj
+suitcase = chamadon
+boarding pass = bortga chiqish talonchasi
+trip = safar
+book = band qilmoq
+train = poyezd
+departure = jo'nash
+arrival = yetib kelish
+flight = reys
+@w:sport
+football = futbol
+swim = suzmoq
+run = yugurmoq
+gym = sport zali
+play = o'ynamoq
+game = o'yin
+team = jamoa
+win = yutmoq
+hobby = hobbi
+walk = sayr
+weekend = dam olish kunlari
+read = o'qimoq
+@w:animals
+dog = it
+cat = mushuk
+horse = ot
+cow = sigir
+bird = qush
+sheep = qo'y
+fish = baliq
+chicken = tovuq
+bear = ayiq
+wolf = bo'ri
+mouse = sichqon
+animal = hayvon
+@w:study
+school = maktab
+university = universitet
+teacher = o'qituvchi
+student = talaba
+book = kitob
+notebook = daftar
+pen = ruchka
+exam = imtihon
+homework = uy vazifasi
+course = kurs
+lesson = dars
+dictionary = lug'at
+@s:u1
+Hello! My name is Aziz. = Salom! Mening ismim Aziz.
+What's your name? = Isming nima?
+I'm from Uzbekistan. = Men O'zbekistondanman.
+Where are you from? = Qayerdansiz?
+Nice to meet you. = Tanishganimdan xursandman.
+I live in London now. = Men hozir Londonda yashayman.
+How are you today? = Bugun qalaysiz?
+I'm fine, thank you. = Yaxshi, rahmat.
+@s:u2
+I'm twenty-five years old. = Men yigirma besh yoshdaman.
+How old are you? = Necha yoshdasan?
+My phone number is nine nine eight. = Telefon raqamim to'qqiz to'qqiz sakkiz.
+How much is this? = Bu qancha turadi?
+It costs ten pounds. = Bu o'n funt turadi.
+I have two children. = Mening ikki farzandim bor.
+My brother is thirty. = Akam o'ttiz yoshda.
+The bus comes in five minutes. = Avtobus besh daqiqada keladi.
+@s:u3
+This is my family. = Bu mening oilam.
+My father works as a driver. = Otam haydovchi bo'lib ishlaydi.
+My mother is a teacher. = Onam o'qituvchi.
+I have one sister and two brothers. = Bitta singlim va ikkita akam bor.
+My sister's name is Malika. = Singlimning ismi Malika.
+Are you married? = Turmush qurganmisiz?
+My parents live in Tashkent. = Ota-onam Toshkentda yashaydi.
+We are a big family. = Biz katta oilamiz.
+@s:u4
+I get up at six o'clock. = Men soat oltida turaman.
+Then I have breakfast. = Keyin nonushta qilaman.
+I go to work by bus. = Ishga avtobusda boraman.
+I work from eight to five. = Sakkizdan beshgacha ishlayman.
+In the evening I cook dinner. = Kechqurun kechki ovqat pishiraman.
+What time is it? = Soat necha?
+I'm free on Monday. = Dushanba kuni bo'shman.
+I go to bed at eleven. = O'n birda uxlashga yotaman.
+@s:u5
+Can I have a coffee, please? = Bitta qahva bersangiz, iltimos.
+What do you like to eat? = Nima yeyishni yoqtirasan?
+I really like plov. = Men palovni juda yaxshi ko'raman.
+Can I have the bill, please? = Hisobni bersangiz, iltimos.
+Do you have any tea? = Sizda choy bormi?
+I don't drink coffee. = Men qahva ichmayman.
+The food is delicious. = Ovqat juda mazali.
+I eat bread and cheese for breakfast. = Nonushtaga non va pishloq yeyman.
+@s:u6
+Where can I find the milk? = Sutni qayerdan topsam bo'ladi?
+I'm looking for a jacket. = Men kurtka qidiryapman.
+Do you have this in medium? = Bu sizda o'rta o'lchamda bormi?
+Can I pay by card? = Karta bilan to'lasam bo'ladimi?
+That's too expensive. = Bu juda qimmat.
+I'll take a kilo of apples. = Bir kilo olma olaman.
+Do you need a bag? = Sizga paket kerakmi?
+Here is your receipt. = Mana chekingiz.
+@s:u7
+Excuse me, where is the station? = Kechirasiz, vokzal qayerda?
+Go straight on and turn left. = To'g'riga yuring va chapga buriling.
+The pharmacy is next to the bank. = Dorixona bankning yonida.
+Which bus goes to the city centre? = Shahar markaziga qaysi avtobus boradi?
+I need a ticket. = Menga chipta kerak.
+Is it far from here? = Bu yerdan uzoqmi?
+Get off at the next stop. = Keyingi bekatda tushing.
+I'm lost. = Men adashib qoldim.
+@s:u8
+Last weekend I went to the park. = O'tgan dam olish kunlari parkka bordim.
+I played football with my friends. = Do'stlarim bilan futbol o'ynadim.
+We cooked dinner together. = Biz birga kechki ovqat pishirdik.
+What did you do on Saturday? = Shanba kuni nima qilding?
+I visited my cousin. = Amakivachchamnikiga bordim.
+Yesterday I slept for a long time. = Kecha uzoq uxladim.
+We watched a film. = Biz film ko'rdik.
+The film was really interesting. = Film juda qiziqarli edi.
+@s:u9
+It's cold today. = Bugun sovuq.
+It has been raining since the morning. = Ertalabdan beri yomg'ir yog'yapti.
+Take a warm jacket. = Issiq kurtka olib ol.
+It's very hot in summer. = Yozda juda issiq bo'ladi.
+It might snow tomorrow. = Ertaga qor yog'ishi mumkin.
+I'm wearing boots today. = Bugun etik kiyganman.
+Winter is colder than autumn. = Qish kuzdan sovuqroq.
+The sun is shining. = Quyosh charaqlab turibdi.
+@s:u10
+I have a headache. = Boshim og'riyapti.
+My back hurts. = Belim og'riyapti.
+I need to see a doctor. = Shifokorga borishim kerak.
+How long have you had a fever? = Qachondan beri isitmangiz bor?
+Take these pills three times a day. = Bu tabletkalarni kuniga uch marta iching.
+You should stay in bed. = Yotib dam olishingiz kerak.
+I need a sick note for work. = Ish uchun kasallik varaqasi kerak.
+Get well soon! = Tezroq tuzaling!
+@s:u11
+I work as a builder. = Men quruvchi bo'lib ishlayman.
+I have three years of experience. = Mening uch yillik tajribam bor.
+I can work well in a team. = Jamoada yaxshi ishlay olaman.
+When can I start? = Qachon boshlay olaman?
+What is the salary? = Maosh qancha?
+I work the night shift. = Men tungi smenada ishlayman.
+I have a one-year contract. = Mening bir yillik shartnomam bor.
+My boss is very friendly. = Boshlig'im juda samimiy.
+@s:u12
+In summer I'm going to visit Edinburgh. = Yozda Edinburgga bormoqchiman.
+I will book a hotel online. = Internetda mehmonxona band qilaman.
+I'd like a room for two nights. = Ikki kechaga xona kerak.
+What time does the train leave? = Poyezd soat nechada jo'naydi?
+If I have time, I will visit Oxford. = Vaqtim bo'lsa, Oksfordga boraman.
+I'm flying home next week. = Kelasi hafta uyga uchaman.
+Is breakfast included? = Nonushta narxga kiradimi?
+I'm looking forward to the trip. = Safarni intiqlik bilan kutyapman.
+@q1
+What's your name and where are you from? = Ismingiz nima va qayerdansiz?
+Do you work or are you a student? = Ishlaysizmi yoki o'qiysizmi?
+What do you like doing in your free time? = Bo'sh vaqtingizda nima qilishni yoqtirasiz?
+Why are you learning English? = Nima uchun ingliz tilini o'rganyapsiz?
+Describe your home town. = Tug'ilgan shahringizni tasvirlab bering.
+What is your typical day like? = Oddiy kuningiz qanday o'tadi?
+@q3
+Is it better to live in a city or in the countryside? = Shaharda yashagan yaxshimi yoki qishloqda?
+Why is it important to learn foreign languages? = Chet tillarni o'rganish nega muhim?
+How has technology changed the way people work? = Texnologiya odamlarning ishlash usulini qanday o'zgartirdi?
+What makes a job satisfying? = Ishdan qoniqish nimaga bog'liq?
+How do young people in your country spend their free time? = Mamlakatingizda yoshlar bo'sh vaqtini qanday o'tkazadi?
+Should people travel abroad to learn about other cultures? = Boshqa madaniyatlarni bilish uchun chet elga sayohat qilish kerakmi?
+@task:0
+Describe a person who has influenced you. = Sizga ta'sir qilgan bir inson haqida gapirib bering.
+- who this person is
+- how you know them
+- what they have done
+- and explain why they influenced you
+> Do you think you will influence other people in the same way?
+@task:1
+Describe a place you would like to visit. = Borishni xohlagan joyingizni tasvirlab bering.
+- where it is
+- how you know about it
+- what you would do there
+- and explain why you want to go there
+> Would you like to go there alone or with other people?
+@write:0
+Some people think that young people should work before going to university. To what extent do you agree or disagree? = Ba'zilar yoshlar universitetga kirishdan oldin ishlashi kerak deb hisoblaydi. Bunga qanchalik qo'shilasiz?
+- give your opinion
+- give reasons and examples
+- write a conclusion
+@write:1
+You recently moved to a new flat. Write a letter to your friend. = Yaqinda yangi kvartiraga ko'chdingiz. Do'stingizga xat yozing.
+- describe the new flat
+- explain why you moved
+- invite your friend to visit

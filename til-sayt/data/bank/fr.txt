@@ -1,0 +1,485 @@
+// Fransuz tili — tayyor o'quv bazasi (src/bank.js formati)
+@w:basics
+oui = ha
+non = yo'q
+s'il vous plaît = iltimos
+merci = rahmat
+je = men
+tu = sen
+nous = biz
+quoi = nima
+qui = kim
+où = qayerda
+bien = yaxshi
+mal = yomon
+@w:greet
+bonjour = salom, xayrli kun
+salut = salom (do'stona)
+bonsoir = xayrli kech
+au revoir = xayr
+à bientôt = ko'rishguncha
+excusez-moi = kechirasiz
+pardon = uzr
+comment ça va ? = ishlar qalay?
+enchanté = tanishganimdan xursandman
+je m'appelle ... = mening ismim ...
+bienvenue = xush kelibsiz
+bonne nuit = xayrli tun
+@w:verbs
+aller = bormoq
+venir = kelmoq
+faire = qilmoq
+manger = yemoq
+boire = ichmoq
+travailler = ishlamoq
+parler = gapirmoq
+savoir = bilmoq
+vouloir = xohlamoq
+acheter = sotib olmoq
+dormir = uxlamoq
+apprendre = o'rganmoq
+@w:adjectives
+grand = katta
+petit = kichik
+chaud = issiq
+froid = sovuq
+nouveau = yangi
+vieux = eski
+bon marché = arzon
+cher = qimmat
+rouge = qizil
+bleu = ko'k
+vert = yashil
+noir = qora
+@w:numbers
+un = bir
+deux = ikki
+trois = uch
+quatre = to'rt
+cinq = besh
+dix = o'n
+vingt = yigirma
+cent = yuz
+aujourd'hui = bugun
+demain = ertaga
+hier = kecha
+heure = soat
+@w:family
+la mère = ona
+le père = ota
+le frère = aka, uka
+la sœur = opa, singil
+le fils = o'g'il
+la fille = qiz
+la femme = xotin, ayol
+le mari = er
+les parents = ota-ona
+l'enfant = bola
+la grand-mère = buvi
+le grand-père = bobo
+@w:body
+la tête = bosh
+la main = qo'l (kaft)
+la jambe = oyoq
+le ventre = qorin
+le dos = orqa, bel
+l'œil = ko'z
+la dent = tish
+la gorge = tomoq
+le cœur = yurak
+le bras = qo'l
+la fièvre = isitma
+la douleur = og'riq
+@w:hospital
+le médecin = shifokor
+l'hôpital = kasalxona
+la pharmacie = dorixona
+le médicament = dori
+l'ordonnance = retsept
+l'assurance = sug'urta
+le rendez-vous = qabul vaqti
+les urgences = shoshilinch bo'lim
+malade = kasal
+en bonne santé = sog'lom
+le comprimé = tabletka
+l'arrêt maladie = kasallik ta'tili
+@w:food
+le pain = non
+l'eau = suv
+le lait = sut
+le thé = choy
+le café = qahva
+la viande = go'sht
+le riz = guruch
+la pomme = olma
+la pomme de terre = kartoshka
+l'œuf = tuxum
+le fromage = pishloq
+la soupe = sho'rva
+@w:shop
+le prix = narx
+l'argent = pul
+la caisse = kassa
+le magasin = do'kon
+la réduction = chegirma
+le sac = sumka, paket
+payer = to'lamoq
+le kilo = kilogramm
+la monnaie = qaytim, mayda pul
+le ticket de caisse = chek
+en espèces = naqd
+la carte = karta
+@w:home
+l'appartement = kvartira
+la chambre = yotoqxona
+la cuisine = oshxona
+la salle de bains = hammom
+le lit = karavot
+la table = stol
+la chaise = stul
+le frigo = muzlatgich
+le loyer = ijara haqi
+la clé = kalit
+la fenêtre = deraza
+la porte = eshik
+@w:clothes
+la veste = kurtka
+le pantalon = shim
+la chemise = ko'ylak
+les chaussures = poyabzal
+le pull = sviter
+le bonnet = shapka
+la robe = ko'ylak (ayollar)
+la taille = o'lcham
+les chaussettes = paypoq
+le manteau = palto
+les gants = qo'lqop
+porter = kiymoq
+@w:city
+la gare = vokzal
+le bus = avtobus
+le métro = metro
+la rue = ko'cha
+l'arrêt = bekat
+le billet = chipta
+à gauche = chapga
+à droite = o'ngga
+tout droit = to'g'riga
+le feu = svetofor
+la banque = bank
+le marché = bozor
+@w:work
+le travail = ish
+le chef = boshliq
+le collègue = hamkasb
+le salaire = maosh
+le poste = smena, lavozim
+le contrat = shartnoma
+les vacances = ta'til
+le jour de repos = dam olish kuni
+les heures supplémentaires = qo'shimcha soatlar
+l'entreprise = kompaniya
+l'entretien = ish suhbati
+l'expérience = tajriba
+@w:safety
+attention ! = diqqat!
+stop ! = to'xta!
+le casque = kaska
+les gants = qo'lqop
+les chaussures de sécurité = himoya poyabzali
+dangereux = xavfli
+la sortie de secours = favqulodda chiqish
+l'accident = baxtsiz hodisa
+le feu = olov, yong'in
+interdit = taqiqlangan
+les lunettes de protection = himoya ko'zoynagi
+la trousse de secours = birinchi yordam qutisi
+@w:construction
+le marteau = bolg'a
+la perceuse = drel
+l'échelle = narvon
+le ciment = sement
+la brique = g'isht
+le bois = yog'och
+la vis = vint
+le clou = mix
+le chantier = qurilish maydoni
+mesurer = o'lchamoq
+le mur = devor
+le toit = tom
+@w:factory
+l'usine = zavod
+la machine = stanok, mashina
+l'entrepôt = ombor
+la chaîne = konveyer
+la palette = poddon
+emballer = qadoqlamoq
+le carton = karton quti
+la marchandise = tovar
+le chariot élévateur = yuk ko'targich
+la pause = tanaffus
+la production = ishlab chiqarish
+la qualité = sifat
+@w:docs
+le passeport = pasport
+le visa = viza
+le titre de séjour = yashash ruxsatnomasi
+la demande = ariza
+le formulaire = blanka
+la signature = imzo
+la préfecture = prefektura (idora)
+l'attestation = ma'lumotnoma
+l'adresse = manzil
+le compte bancaire = bank hisobi
+l'ambassade = elchixona
+la copie = nusxa
+@w:phone
+le portable = mobil telefon
+appeler = qo'ng'iroq qilmoq
+le message = xabar
+internet = internet
+l'application = ilova
+le numéro = raqam
+le mot de passe = parol
+écrire = yozmoq
+le chargeur = quvvatlagich
+le wifi = Wi-Fi
+le mail = elektron xat
+rappeler = qayta qo'ng'iroq qilmoq
+@w:daily
+se lever = turmoq (uyqudan)
+prendre le petit-déjeuner = nonushta qilmoq
+se doucher = dush qabul qilmoq
+aller au travail = ishga bormoq
+cuisiner = ovqat pishirmoq
+faire les courses = xarid qilmoq
+regarder la télé = televizor ko'rmoq
+se coucher = uxlashga yotmoq
+le petit-déjeuner = nonushta
+le déjeuner = tushlik
+le dîner = kechki ovqat
+tous les jours = har kuni
+@w:weather
+le temps = ob-havo, vaqt
+le soleil = quyosh
+la pluie = yomg'ir
+la neige = qor
+le vent = shamol
+doux = iliq, mayin
+l'été = yoz
+l'hiver = qish
+le printemps = bahor
+l'automne = kuz
+le degré = daraja
+le nuage = bulut
+@w:feelings
+content = mamnun
+triste = xafa
+fatigué = charchagan
+stressé = asabiylashgan
+calme = xotirjam
+en colère = jahldor
+heureux = baxtli
+ennuyé = zerikkan
+avoir peur = qo'rqmoq
+gentil = mehribon
+fier = faxrlanayotgan
+surpris = hayron
+@w:travel
+l'aéroport = aeroport
+l'avion = samolyot
+l'hôtel = mehmonxona
+les bagages = bagaj
+la valise = chamadon
+le billet d'avion = aviachipta
+le voyage = sayohat
+réserver = band qilmoq
+le train = poyezd
+le départ = jo'nash
+l'arrivée = yetib kelish
+le vol = reys
+@w:sport
+le football = futbol
+nager = suzmoq
+courir = yugurmoq
+la salle de sport = sport zali
+jouer = o'ynamoq
+le match = o'yin, uchrashuv
+l'équipe = jamoa
+gagner = yutmoq
+le loisir = hobbi
+la promenade = sayr
+le week-end = dam olish kunlari
+lire = o'qimoq
+@w:animals
+le chien = it
+le chat = mushuk
+le cheval = ot
+la vache = sigir
+l'oiseau = qush
+le mouton = qo'y
+le poisson = baliq
+la poule = tovuq
+l'ours = ayiq
+le loup = bo'ri
+la souris = sichqon
+l'animal = hayvon
+@w:study
+l'école = maktab
+l'université = universitet
+le professeur = o'qituvchi
+l'étudiant = talaba
+le livre = kitob
+le cahier = daftar
+le stylo = ruchka
+l'examen = imtihon
+les devoirs = uy vazifasi
+le cours = dars, kurs
+la classe = sinf
+le dictionnaire = lug'at
+@s:u1
+Bonjour ! Je m'appelle Aziz. = Salom! Mening ismim Aziz.
+Comment tu t'appelles ? = Isming nima?
+Je viens d'Ouzbékistan. = Men O'zbekistondanman.
+D'où venez-vous ? = Siz qayerdansiz?
+Enchanté de faire votre connaissance. = Tanishganimdan xursandman.
+J'habite à Paris maintenant. = Hozir Parijda yashayman.
+Comment allez-vous ? = Ahvolingiz qanday?
+Ça va bien, merci. = Yaxshi, rahmat.
+@s:u2
+J'ai vingt-cinq ans. = Men yigirma besh yoshdaman.
+Quel âge as-tu ? = Necha yoshdasan?
+Mon numéro de téléphone est le zéro six. = Telefon raqamim nol olti.
+Combien ça coûte ? = Bu qancha turadi?
+Ça coûte dix euros. = Bu o'n yevro turadi.
+J'ai deux enfants. = Ikki farzandim bor.
+Mon frère a trente ans. = Akam o'ttiz yoshda.
+Le bus arrive dans cinq minutes. = Avtobus besh daqiqada keladi.
+@s:u3
+Voici ma famille. = Mana mening oilam.
+Mon père travaille comme chauffeur. = Otam haydovchi bo'lib ishlaydi.
+Ma mère est professeur. = Onam o'qituvchi.
+J'ai une sœur et deux frères. = Bitta singlim va ikkita akam bor.
+Ma sœur s'appelle Malika. = Singlimning ismi Malika.
+Tu es marié ? = Uylanganmisan?
+Mes parents habitent à Tachkent. = Ota-onam Toshkentda yashaydi.
+Nous sommes une grande famille. = Biz katta oilamiz.
+@s:u4
+Je me lève à six heures. = Soat oltida turaman.
+Ensuite, je prends le petit-déjeuner. = Keyin nonushta qilaman.
+Je vais au travail en bus. = Ishga avtobusda boraman.
+Je travaille de huit heures à cinq heures. = Sakkizdan beshgacha ishlayman.
+Le soir, je prépare le dîner. = Kechqurun kechki ovqat tayyorlayman.
+Quelle heure est-il ? = Soat necha?
+Le lundi, je suis libre. = Dushanbalari bo'shman.
+Je me couche à onze heures. = O'n birda uxlashga yotaman.
+@s:u5
+Je voudrais un café, s'il vous plaît. = Bitta qahva xohlardim, iltimos.
+Qu'est-ce que tu aimes manger ? = Nima yeyishni yoqtirasan?
+J'adore le plov. = Men palovni juda yaxshi ko'raman.
+L'addition, s'il vous plaît. = Hisob, iltimos.
+Vous avez de la soupe ? = Sizda sho'rva bormi?
+Je ne bois pas d'alcool. = Men spirtli ichimlik ichmayman.
+C'est délicieux ! = Bu juda mazali!
+Au petit-déjeuner, je mange du pain et du fromage. = Nonushtada non va pishloq yeyman.
+@s:u6
+Où est le lait ? = Sut qayerda?
+Je cherche une veste. = Kurtka qidiryapman.
+Vous avez une taille plus grande ? = Kattaroq o'lcham bormi?
+Je peux payer par carte ? = Karta bilan to'lasam bo'ladimi?
+C'est trop cher. = Bu juda qimmat.
+Je prends un kilo de pommes. = Bir kilo olma olaman.
+Vous voulez un sac ? = Paket kerakmi?
+Voici votre ticket de caisse. = Mana chekingiz.
+@s:u7
+Excusez-moi, où est la gare ? = Kechirasiz, vokzal qayerda?
+Allez tout droit, puis tournez à gauche. = To'g'riga yuring, keyin chapga buriling.
+La pharmacie est à côté de la banque. = Dorixona bankning yonida.
+Quel bus va au centre-ville ? = Shahar markaziga qaysi avtobus boradi?
+J'ai besoin d'un billet. = Menga chipta kerak.
+C'est loin d'ici ? = Bu yerdan uzoqmi?
+Descendez au prochain arrêt. = Keyingi bekatda tushing.
+Je suis perdu. = Adashib qoldim.
+@s:u8
+Le week-end dernier, je suis allé au parc. = O'tgan dam olish kunlari parkka bordim.
+J'ai joué au football avec mes amis. = Do'stlarim bilan futbol o'ynadim.
+Nous avons cuisiné ensemble. = Biz birga ovqat pishirdik.
+Qu'est-ce que tu as fait samedi ? = Shanba kuni nima qilding?
+Je suis allé à Lyon. = Lionga bordim.
+Hier, j'ai dormi longtemps. = Kecha uzoq uxladim.
+Nous avons regardé un film. = Biz film ko'rdik.
+Le film était très intéressant. = Film juda qiziqarli edi.
+@s:u9
+Aujourd'hui, il fait froid. = Bugun sovuq.
+Il pleut depuis ce matin. = Ertalabdan beri yomg'ir yog'yapti.
+Prends une veste chaude. = Issiq kurtka olib ol.
+En été, il fait très chaud. = Yozda juda issiq bo'ladi.
+Demain, il va peut-être neiger. = Ertaga qor yog'ishi mumkin.
+Aujourd'hui, je porte des bottes. = Bugun etik kiyganman.
+L'hiver est plus froid que l'automne. = Qish kuzdan sovuqroq.
+Le soleil brille. = Quyosh charaqlab turibdi.
+@s:u10
+J'ai mal à la tête. = Boshim og'riyapti.
+J'ai mal au dos. = Belim og'riyapti.
+Je dois voir un médecin. = Shifokorga borishim kerak.
+Depuis quand avez-vous de la fièvre ? = Qachondan beri isitmangiz bor?
+Prenez ces comprimés trois fois par jour. = Bu tabletkalarni kuniga uch marta iching.
+Vous devez rester au lit. = Yotib turishingiz kerak.
+J'ai besoin d'un arrêt maladie. = Menga kasallik varaqasi kerak.
+Bon rétablissement ! = Tezroq tuzaling!
+@s:u11
+Je suis étudiant en informatique. = Men informatika talabasiman.
+J'ai deux ans d'expérience. = Ikki yillik tajribam bor.
+Je sais travailler en équipe. = Jamoada ishlay olaman.
+Quand est-ce que je peux commencer ? = Qachon boshlay olaman?
+Quel est le salaire ? = Maosh qancha?
+Je travaille le soir dans un café. = Kechqurunlari kafeda ishlayman.
+J'ai un contrat d'un an. = Bir yillik shartnomam bor.
+Mon chef est très sympa. = Boshlig'im juda yoqimli.
+@s:u12
+Cet été, je vais aller à Nice. = Shu yozda Nitsaga boraman.
+Je vais réserver un hôtel. = Mehmonxona band qilaman.
+Je voudrais une chambre pour deux nuits. = Ikki kechaga xona xohlardim.
+À quelle heure part le train ? = Poyezd soat nechada jo'naydi?
+Si j'ai le temps, je visiterai Bordeaux. = Vaqtim bo'lsa, Bordoga boraman.
+La semaine prochaine, je rentre chez moi. = Kelasi hafta uyga qaytaman.
+Le petit-déjeuner est compris ? = Nonushta narxga kiradimi?
+J'ai hâte de partir en voyage. = Safarga chiqishni intiqlik bilan kutyapman.
+@q1
+Comment vous appelez-vous et d'où venez-vous ? = Ismingiz nima va qayerdansiz?
+Où habitez-vous maintenant ? = Hozir qayerda yashaysiz?
+Qu'est-ce que vous faites dans la vie ? = Nima ish qilasiz?
+Qu'est-ce que vous aimez faire pendant votre temps libre ? = Bo'sh vaqtingizda nima qilishni yoqtirasiz?
+Pourquoi apprenez-vous le français ? = Nega fransuz tilini o'rganyapsiz?
+Comment se passe votre journée ? = Kuningiz qanday o'tadi?
+@q3
+Vaut-il mieux vivre en ville ou à la campagne ? = Shaharda yashash yaxshimi yoki qishloqda?
+Pourquoi est-il important d'apprendre des langues étrangères ? = Chet tillarni o'rganish nega muhim?
+Quel métier voulez-vous faire plus tard ? = Kelajakda qanday kasbni xohlaysiz?
+Qu'est-ce qui est le plus important dans un travail ? = Ishda eng muhimi nima?
+Pourquoi voulez-vous étudier en France ? = Nega Fransiyada o'qimoqchisiz?
+Aimez-vous voyager ? Où voulez-vous aller ? = Sayohatni yoqtirasizmi? Qayerga bormoqchisiz?
+@task:0
+Parlez de votre famille. = Oilangiz haqida gapiring.
+- Qui fait partie de votre famille ?
+- Où habite votre famille ?
+- Qu'est-ce que vous faites ensemble ?
+- Pourquoi la famille est-elle importante pour vous ?
+> Vous voyez souvent votre famille ?
+@task:1
+Parlez de vos études ou de votre travail. = O'qishingiz yoki ishingiz haqida gapiring.
+- Qu'est-ce que vous étudiez ou faites ?
+- Où et quand ?
+- Qu'est-ce qui vous plaît ?
+- Qu'est-ce qui est difficile ?
+> Quels sont vos projets pour l'avenir ?
+@write:0
+Écrivez un message à un ami. Vous venez d'arriver dans une nouvelle ville. = Do'stingizga xabar yozing. Siz yangi shaharga kelib qoldingiz.
+- Où êtes-vous ?
+- Comment est la ville ?
+- Invitez votre ami à venir.
+@write:1
+Faut-il étudier à l'étranger ? Donnez votre opinion. = Chet elda o'qish kerakmi? Fikringizni bildiring.
+- les avantages
+- les inconvénients
+- votre expérience personnelle

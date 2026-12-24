@@ -1,0 +1,381 @@
+// Tayyor o'quv bazasi: har til uchun data/bank/<til>.txt faylida mavzuli so'zlar, kurs bosqichlari
+// bo'yicha gaplar, og'zaki va yozma topshiriqlar bor. Ovozli darsdan boshqa bo'limlar (o'yinlar, lug'at,
+// grammatika kartochkasi, daraja testi, imtihon bo'limlari, og'zaki va yozma sinov) shu bazadan AI'siz
+// tuziladi — Claude kreditlari tugasa ham sayt ishlayveradi va har so'rov bepul bo'ladi.
+//
+// Fayl formati (har qator — bitta yozuv):
+//   @w:<mavzu>   so'zlar:      so'z = tarjima
+//   @s:<bosqich> gaplar:       gap = tarjima
+//   @q1 / @q3    og'zaki sinov savollari (1- va 3-qism): savol = tarjima
+//   @task:<n>    2-qism: birinchi qator «topshiriq = tarjima», «- band», «> qo'shimcha savol»
+//   @write:0 / @write:1  yozma topshiriq (xat / fikr): «topshiriq = tarjima», «- band»
+//   @x:<bo'lim>  imtihon savollari: savol | to'g'ri | noto'g'ri | noto'g'ri | noto'g'ri | izoh
+const fs = require('fs');
+const path = require('path');
+const COURSE = require('../public/course.js');
+const THEMES = require('../public/themes.js');
+
+const DIR = path.join(__dirname, '..', 'data', 'bank');
+const banks = {};
+
+function parse(text) {
+  const b = { words: {}, sentences: {}, q1: [], q3: [], tasks: [], write: [], x: {} };
+  let sec = '';
+  for (const raw of text.split('\n')) {
+    const line = raw.trim();
+    if (!line || line.startsWith('//')) continue;
+    if (line.startsWith('@')) {
+      sec = line.slice(1);
+      continue;
+    }
+    const pair = () => {
+      const i = line.indexOf(' = ');
+      return i > 0 ? [line.slice(0, i).trim(), line.slice(i + 3).trim()] : null;
+    };
+    const [kind, id] = sec.split(':');
+    if (kind === 'w' || kind === 's') {
+      const p = pair();
+      if (!p) continue;
+      const map = kind === 'w' ? b.words : b.sentences;
+      // Yaponcha gaplarda bo'g'inlar (bunsetsu) bo'shliq bilan belgilanadi: ko'rsatishda olib tashlanadi,
+      // «Gap tuzish» o'yini uchun esa bo'laklar sifatida saqlanadi.
+      if (kind === 's' && /[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(p[0]) && p[0].includes(' ')) p.push(p[0].split(/\s+/), (p[0] = p[0].replace(/\s+/g, '')));
+      (map[id] = map[id] || []).push(p);
+    } else if (kind === 'q1' || kind === 'q3') {
+      const p = pair();
+      if (p) b[kind].push(p);
+    } else if (kind === 'task' || kind === 'write') {
+      const list = kind === 'task' ? b.tasks : b.write;
+      const target = (list[+id || 0] = list[+id || 0] || { bullets: [] });
+      if (line.startsWith('- ')) target.bullets.push(line.slice(2));
+      else if (line.startsWith('> ')) target.followup = line.slice(2);
+      else {
+        const p = pair();
+        if (p) [target.text, target.uz] = p;
+      }
+    } else if (kind === 'x') {
+      const parts = line.split(' | ').map((s) => s.trim());
+      if (parts.length >= 5) (b.x[id] = b.x[id] || []).push({ question: parts[0], correct: parts[1], wrong: parts.slice(2, 5), explanation: parts[5] || '' });
+    }
+  }
+  return b;
+}
+
+function get(lang) {
+  if (!Object.hasOwn(banks, lang)) {
+    const file = path.join(DIR, `${lang}.txt`);
+    banks[lang] = fs.existsSync(file) ? parse(fs.readFileSync(file, 'utf8')) : null;
+  }
+  return banks[lang];
+}
+
+// ---------- yordamchilar ----------
+
+const shuffle = (list) => {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+const sample = (list, n) => shuffle(list).slice(0, n);
+const uniqBy = (list, f) => {
+  const seen = new Set();
+  return list.filter((x) => {
+    const k = f(x).toLowerCase();
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+};
+// Noto'g'ri variantlar: to'g'ri javobdan farqli, imkon qadar uzunligi yaqin.
+function distractors(pool, correct, n = 3) {
+  const c = correct.toLowerCase();
+  const cand = uniqBy(pool.filter((x) => x && x.toLowerCase() !== c), (x) => x);
+  const near = shuffle(cand).sort((a, b) => Math.abs(a.length - correct.length) - Math.abs(b.length - correct.length));
+  return shuffle(near.slice(0, Math.max(n * 2, 6))).slice(0, n);
+}
+
+// Kurs bosqichi → lug'at mavzulari.
+const UNIT_THEMES = {
+  u1: ['greet', 'basics'], u2: ['numbers'], u3: ['family'], u4: ['daily', 'numbers'], u5: ['food'], u6: ['shop', 'clothes'],
+  u7: ['city'], u8: ['sport', 'daily'], u9: ['weather', 'clothes'], u10: ['body', 'hospital'], u11: ['work', 'safety'], u12: ['travel'],
+};
+// Lug'at mavzusi → kurs bosqichlari (gaplar uchun).
+const THEME_UNITS = {};
+for (const [u, ts] of Object.entries(UNIT_THEMES)) for (const t of ts) (THEME_UNITS[t] = THEME_UNITS[t] || []).push(u);
+// Kasbiy kurs → mavzular.
+const PROF_THEMES = {
+  eps: ['factory', 'construction', 'safety', 'work'], it: ['work', 'phone'], dispatch: ['city', 'phone', 'work'], ausbildung: ['hospital', 'docs', 'work'],
+  turkey: ['work', 'docs', 'shop'], gulf: ['work', 'construction', 'docs'], japan: ['factory', 'hospital', 'work'], poland: ['factory', 'docs', 'work'],
+  studyabroad: ['study', 'docs', 'home'], trade: ['shop', 'work', 'phone'], builder: ['construction', 'safety'], driver: ['city', 'travel'],
+  cook: ['food', 'safety'], seller: ['shop', 'numbers'], courier: ['city', 'phone'], nurse: ['hospital', 'body'], factory: ['factory', 'safety'], cleaner: ['home', 'work'],
+};
+// Bepul suhbat mavzulari → lug'at mavzulari.
+const TOPIC_THEMES = { meet: ['greet', 'family'], shop: ['shop', 'clothes'], food: ['food'], travel: ['travel', 'city'], job: ['work'], trade: ['shop', 'work'], migrant: ['work', 'docs', 'safety'], vocab: ['basics', 'verbs', 'adjectives'], news: ['feelings', 'weather'] };
+
+const allWords = (b) => Object.values(b.words).flat();
+const allSentences = (b) => Object.values(b.sentences).flat();
+
+// Sozlamaga qarab so'zlar va gaplar to'plami.
+function scope(b, settings = {}) {
+  let themes = [];
+  let units = [];
+  if (settings.unit && UNIT_THEMES[settings.unit]) {
+    themes = UNIT_THEMES[settings.unit];
+    units = [settings.unit];
+  } else if (settings.prof) {
+    themes = PROF_THEMES[String(settings.prof).split(':')[0]] || ['work', 'safety'];
+  } else if (settings.topic && TOPIC_THEMES[settings.topic]) {
+    themes = TOPIC_THEMES[settings.topic];
+  }
+  if (!units.length) units = [...new Set(themes.flatMap((t) => THEME_UNITS[t] || []))];
+  if (settings.level === 'b2' || settings.level === 'b1') units = units.length ? units : ['u8', 'u9', 'u10', 'u11', 'u12'];
+  let words = themes.flatMap((t) => b.words[t] || []);
+  let sentences = units.flatMap((u) => b.sentences[u] || []);
+  if (words.length < 8) words = words.concat(sample(allWords(b), 30));
+  if (sentences.length < 6) sentences = sentences.concat(sample(allSentences(b), 20));
+  return { words: uniqBy(words, (w) => w[0]), sentences: uniqBy(sentences, (s) => s[0]) };
+}
+
+// Gapdan bitta so'zni bo'sh joyga aylantiradi (to'ldirish mashqi uchun).
+const TOKEN = /[\p{L}\p{M}'’-]+/gu;
+function blank(sentence, lang) {
+  if (lang === 'zh' || lang === 'ja') return null; // bo'shliqsiz yozuvda so'z chegarasi aniq emas
+  const tokens = [...sentence.matchAll(TOKEN)].map((m) => ({ w: m[0], i: m.index }));
+  const cand = tokens.filter((t, k) => k > 0 && t.w.length >= 3);
+  if (!cand.length) return null;
+  const t = cand[Math.floor(Math.random() * cand.length)];
+  return { text: sentence.slice(0, t.i) + '___' + sentence.slice(t.i + t.w.length), answer: t.w };
+}
+const sentenceTokens = (list) => list.flatMap((s) => [...s[0].matchAll(TOKEN)].map((m) => m[0])).filter((w) => w.length >= 3);
+
+// ---------- o'yinlar ----------
+
+function quizItems(b, lang, words, sentences, n) {
+  const items = [];
+  const trPool = allWords(b).map((w) => w[1]);
+  const wPool = allWords(b).map((w) => w[0]);
+  const tokens = sentenceTokens(allSentences(b));
+  for (const w of sample(words, Math.ceil(n / 2))) {
+    if (Math.random() < 0.5) {
+      items.push({ question: `«${w[0]}» so'zining ma'nosi qanday?`, correct: w[1], wrong: distractors(trPool, w[1]), explanation: `${w[0]} — ${w[1]}.` });
+    } else {
+      items.push({ question: `«${w[1]}» qanday bo'ladi?`, correct: w[0], wrong: distractors(wPool, w[0]), explanation: `${w[1]} — ${w[0]}.` });
+    }
+  }
+  for (const s of sample(sentences, n)) {
+    if (items.length >= n) break;
+    const bl = blank(s[0], lang);
+    if (bl) {
+      items.push({ question: `Bo'sh joyni to'ldiring: ${bl.text}\n(${s[1]})`, correct: bl.answer, wrong: distractors(tokens, bl.answer), explanation: `To'liq gap: ${s[0]} — ${s[1]}` });
+    } else {
+      items.push({ question: `«${s[1]}» — qaysi gap to'g'ri tarjima?`, correct: s[0], wrong: distractors(allSentences(b).map((x) => x[0]), s[0]), explanation: `${s[0]} — ${s[1]}` });
+    }
+  }
+  return shuffle(items.filter((q) => q.wrong.length === 3)).slice(0, n);
+}
+
+function game(lang, type, settings = {}) {
+  const b = get(lang);
+  if (!b) return null;
+  const { words, sentences } = scope(b, settings);
+  const wPool = allWords(b).map((w) => w[0]);
+  if (type === 'quiz') return { items: quizItems(b, lang, words, sentences, 8) };
+  if (type === 'match') return { pairs: sample(uniqBy(words, (w) => w[1]), 8).map(([word, translation]) => ({ word, translation })) };
+  if (type === 'order') {
+    const long = (s) => (s[2] ? s[2].length >= 3 : lang === 'zh' ? s[0].length >= 4 : lang === 'ja' ? false : s[0].split(/\s+/).length >= 3);
+    let ok = sample(sentences.filter(long), 6);
+    if (ok.length < 6) ok = ok.concat(sample(allSentences(b).filter((s) => long(s) && !ok.includes(s)), 6 - ok.length));
+    return { items: ok.map(([sentence, translation, parts]) => ({ sentence, translation, ...(parts ? { parts } : {}) })) };
+  }
+  if (type === 'listen') {
+    return { items: sample(words, 8).map(([text, translation]) => ({ text, translation, wrong: distractors(words.map((w) => w[0]).concat(wPool), text) })).filter((x) => x.wrong.length === 3) };
+  }
+  if (type === 'speak') {
+    const list = sample(sentences.filter((s) => s[0].length <= 70), 4).concat(sample(words, 2));
+    return { items: list.map(([text, translation]) => ({ text, translation, tip: "Avval ustoz ovozini tinglang, keyin sekin va aniq takrorlang. Urg'uli bo'g'inga e'tibor bering." })) };
+  }
+  if (type === 'story') return story(b, lang, settings);
+  return null;
+}
+
+const ARTICLE = /^(der|die|das|the|to|a|an|le|la|l'|les|el|los|las|un|una)\s+/i;
+// Gapdagi lug'atda bor so'zlar (hikoyada bosib tarjimasini ko'rish uchun).
+function glossFor(text, dict, lang) {
+  const cjk = lang === 'zh' || lang === 'ja';
+  const low = text.toLowerCase();
+  const tokens = new Set([...low.matchAll(TOKEN)].map((m) => m[0]));
+  const out = [];
+  for (const [w, uz] of dict) {
+    const form = w.replace(ARTICLE, '');
+    const f = form.toLowerCase();
+    const ok = cjk ? f.length >= 2 && low.includes(f) : f.length >= 3 && (f.includes(' ') ? low.includes(f) : tokens.has(f));
+    if (ok && !out.some((x) => x.form.toLowerCase() === f)) out.push({ form: text.substr(low.indexOf(f), form.length), base: w, translation: uz });
+    if (out.length >= 3) break;
+  }
+  return out;
+}
+
+// Hikoya: bir bosqichning gaplaridan qisqa matn, so'zlar lug'atdan izohlanadi.
+function story(b, lang, settings) {
+  const units = Object.keys(b.sentences);
+  const unit = settings.unit && b.sentences[settings.unit] ? settings.unit : units[Math.floor(Math.random() * units.length)];
+  const list = b.sentences[unit].slice(0, 8);
+  const dict = allWords(b);
+  const sentences = list.map(([text, translation]) => ({
+    text,
+    translation,
+    words: glossFor(text, dict, lang),
+  }));
+  const others = allSentences(b).filter((s) => !list.includes(s)).map((s) => s[1]);
+  const questions = sample(list, 3).map((s) => ({ question: `Matnda qaysi gap bor edi? (${s[0]})`, correct: s[1], wrong: distractors(others, s[1]) }));
+  const u = COURSE.byId(unit);
+  return { title: u ? u.title : 'Hikoya', title_uz: u ? u.title : 'Hikoya', sentences, questions: questions.filter((q) => q.wrong.length === 3) };
+}
+
+// ---------- lug'at to'plami ----------
+
+function vocab(lang, themeId, exclude = []) {
+  const b = get(lang);
+  if (!b) return null;
+  const known = new Set(exclude.map((w) => w.toLowerCase()));
+  const list = (b.words[themeId] || []).filter((w) => !known.has(w[0].toLowerCase()));
+  const examples = (THEME_UNITS[themeId] || []).flatMap((u) => b.sentences[u] || []);
+  return list.slice(0, THEMES.PACK_SIZE).map(([word, translation]) => {
+    const bare = word.replace(/^(der|die|das|the|a|an|le|la|l'|les|el|la|los|las|un|una)\s+/i, '').toLowerCase();
+    const ex = examples.find((s) => s[0].toLowerCase().includes(bare));
+    return { word, translation, example: ex ? ex[0] : '', example_uz: ex ? ex[1] : '' };
+  });
+}
+
+// ---------- grammatika kartochkasi ----------
+
+function grammar(lang, unitId) {
+  const b = get(lang);
+  const unit = COURSE.byId(unitId);
+  if (!b || !unit) return null;
+  const rule = (unit.grammar && unit.grammar[lang]) || '';
+  const list = b.sentences[unitId] || [];
+  const words = UNIT_THEMES[unitId].flatMap((t) => b.words[t] || []);
+  const sections = [
+    { heading: 'Bu bosqichda nimani o\'rganamiz', text: rule || unit.topic, examples: list.slice(0, 4).map(([text, uz]) => ({ text, uz })) },
+  ];
+  if (list.length > 4) sections.push({ heading: 'Yana misollar', text: "Gaplarni ovoz chiqarib o'qing va tarjimasini yopib, o'zingiz tarjima qilib ko'ring.", examples: list.slice(4, 8).map(([text, uz]) => ({ text, uz })) });
+  const exercises = quizItems(b, lang, words, list, 6).map((q) => ({ question: q.question, correct: q.correct, wrong: q.wrong, explanation: q.explanation }));
+  return {
+    title: unit.title,
+    intro: `Mavzu: ${unit.topic}.`,
+    sections,
+    table: { headers: ["So'z", 'Tarjima'], rows: words.slice(0, 10).map((w) => [w[0], w[1]]) },
+    tip: "Har kuni shu bosqichdagi 5 ta gapni ovoz chiqarib takrorlang — ertasi kuni ularni tarjimasiz eslab ko'ring.",
+    exercises,
+  };
+}
+
+// ---------- daraja testi ----------
+
+function placement(lang) {
+  const b = get(lang);
+  if (!b) return null;
+  const trPool = allWords(b).map((w) => w[1]);
+  const sPool = allSentences(b);
+  const easy = ['basics', 'greet', 'numbers', 'family', 'food'].flatMap((t) => b.words[t] || []);
+  const harder = ['docs', 'work', 'hospital', 'feelings', 'safety', 'study'].flatMap((t) => b.words[t] || []);
+  const mk = (level, list, n) =>
+    sample(list, n).map((w) => ({ level, question: `«${w[0]}» so'zining ma'nosi qanday?`, correct: w[1], wrong: distractors(trPool, w[1]), explanation: `${w[0]} — ${w[1]}.` }));
+  const sent = (level, units, n) =>
+    sample(units.flatMap((u) => b.sentences[u] || []), n).map((s) => ({ level, question: `«${s[0]}» — bu gap nimani anglatadi?`, correct: s[1], wrong: distractors(sPool.map((x) => x[1]), s[1]), explanation: `${s[0]} — ${s[1]}` }));
+  const items = [...mk('A1', easy, 5), ...mk('A2', harder, 5), ...sent('B1', ['u4', 'u5', 'u6', 'u7', 'u8'], 5), ...sent('B2', ['u9', 'u10', 'u11', 'u12'], 5)];
+  return { items: items.filter((x) => x.wrong.length >= 2) };
+}
+
+// ---------- imtihon bo'limlari ----------
+
+function examSection(lang, exam, section, kind) {
+  const b = get(lang);
+  if (!b) return null;
+  if (b.x[section.id] && kind === 'choice') {
+    return { instructions_uz: "Har bir savolga bitta to'g'ri javobni tanlang.", passages: [{ title: '', text: '', questions: sample(b.x[section.id], 10) }] };
+  }
+  const level = String(exam.level || 'A2').toUpperCase();
+  const late = /B|C/.test(level);
+  const units = late ? ['u7', 'u8', 'u9', 'u10', 'u11', 'u12'] : ['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7'];
+  if (kind === 'choice') {
+    if (section.id === 'grammar') {
+      const words = units.flatMap((u) => UNIT_THEMES[u]).flatMap((t) => b.words[t] || []);
+      const sentences = units.flatMap((u) => b.sentences[u] || []);
+      return { instructions_uz: "Har bir savolga bitta to'g'ri javobni tanlang.", passages: [{ title: '', text: '', questions: quizItems(b, lang, words, sentences, 10) }] };
+    }
+    const picks = sample(units.filter((u) => (b.sentences[u] || []).length >= 4), 2);
+    const passages = picks.map((u) => {
+      const list = b.sentences[u].slice(0, 8);
+      const others = allSentences(b).filter((s) => !list.includes(s)).map((s) => s[1]);
+      const unit = COURSE.byId(u);
+      return {
+        title: unit ? unit.title : '',
+        text: list.map((s) => s[0]).join(lang === 'zh' || lang === 'ja' ? '' : ' '),
+        questions: sample(list, 4).map((s) => ({
+          question: section.id === 'listening' ? `Matnda nima deyildi? (${s[1].split(' ').slice(0, 3).join(' ')}...)` : `Matnga ko'ra qaysi fikr to'g'ri?`,
+          correct: s[1],
+          wrong: distractors(others, s[1]),
+          explanation: `Matnda: «${s[0]}»`,
+        })).filter((q) => q.wrong.length === 3),
+      };
+    });
+    return {
+      instructions_uz: section.id === 'listening' ? "Matnni tinglang va savollarga javob bering." : "Matnni o'qing va savollarga javob bering.",
+      passages,
+    };
+  }
+  if (kind === 'writing') {
+    const w = sample(b.write.filter(Boolean), 1)[0];
+    if (!w) return null;
+    return { instructions_uz: "Topshiriqni o'qing va barcha bandlarga javob yozing.", task: w.text, task_uz: w.uz, points: w.bullets, min_words: late ? 80 : 40 };
+  }
+  const tasks = sample(b.q1.concat(b.q3), 4).map(([prompt, prompt_uz]) => ({ prompt, prompt_uz }));
+  return tasks.length ? { instructions_uz: "Har bir savolga 2-4 gap bilan og'zaki javob bering.", tasks } : null;
+}
+
+// ---------- imtihonga tayyorgarlik ----------
+
+function speakTest(lang, seen = []) {
+  const b = get(lang);
+  const tasks = b ? b.tasks.filter(Boolean) : [];
+  if (!b || b.q1.length < 3 || !tasks.length) return null;
+  const fresh = tasks.filter((t) => !seen.includes(t.text));
+  const task = sample(fresh.length ? fresh : tasks, 1)[0];
+  const part = (list) => {
+    const qs = sample(list, 5);
+    return { topic: '', questions: qs.map((q) => q[0]), questions_uz: qs.map((q) => q[1]) };
+  };
+  return {
+    part1: part(b.q1),
+    part2: { task: task.text, task_uz: task.uz, bullets: task.bullets, followup: task.followup || '' },
+    part3: part(b.q3.length >= 3 ? b.q3 : b.q1),
+  };
+}
+
+function writeTask(lang, index) {
+  const b = get(lang);
+  const w = b && (b.write[index] || b.write.find(Boolean));
+  return w ? { task: w.text, task_uz: w.uz, points: w.bullets } : null;
+}
+
+// ---------- lug'at qidiruvi va so'z tarjimasi ----------
+
+function lookup(lang, q) {
+  const b = get(lang);
+  if (!b) return null;
+  const s = q.toLowerCase();
+  const bare = (w) => w.toLowerCase().replace(/^(der|die|das|the|to|a|an|le|la|l'|les|el|los|las)\s+/, '');
+  const hit = allWords(b).find((w) => bare(w[0]) === bare(s) || w[1].toLowerCase().split(/[,;]\s*/).includes(s));
+  if (!hit) return null;
+  const ex = allSentences(b).find((x) => x[0].toLowerCase().includes(bare(hit[0])));
+  return { found: true, word: hit[0], translation: hit[1], pron: '', note: '', example: ex ? ex[0] : '', example_uz: ex ? ex[1] : '' };
+}
+
+const has = (lang) => Boolean(get(lang));
+
+module.exports = { has, get, game, vocab, grammar, placement, examSection, speakTest, writeTask, lookup, parse };

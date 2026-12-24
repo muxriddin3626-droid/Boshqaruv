@@ -11,6 +11,7 @@ const fresh = require('./fresh');
 const db = require('./db');
 const costs = require('./costs');
 const pool = require('./pool');
+const bank = require('./bank');
 const appSettings = require('./settings');
 const auth = require('./auth');
 const prep = require('./prep');
@@ -493,6 +494,11 @@ async function handleDict(req, res) {
     sendJson(res, 200, ready.data);
     return;
   }
+  const local = bank.lookup(lang, q);
+  if (local) {
+    sendJson(res, 200, local);
+    return;
+  }
   try {
     const out = await askJson({
       system: dictPrompt(lang),
@@ -513,6 +519,10 @@ async function handleDict(req, res) {
     if (data.found) await pool.add('dict', key, data, 1);
     sendJson(res, 200, data);
   } catch (err) {
+    if (bank.has(lang)) {
+      sendJson(res, 200, { found: false, word: '', translation: '', pron: '', note: '', example: '', example_uz: '' });
+      return;
+    }
     sendClaudeError(res, err);
   }
 }
@@ -536,6 +546,11 @@ async function handleWord(req, res) {
   const key = `${lang}|${word.toLowerCase()}|${context.toLowerCase()}`;
   if (wordCache.has(key)) {
     sendJson(res, 200, { uz: wordCache.get(key) });
+    return;
+  }
+  const local = bank.lookup(lang, word);
+  if (local) {
+    sendJson(res, 200, { uz: local.translation });
     return;
   }
   try {
@@ -760,6 +775,15 @@ async function handleGame(req, res) {
   const shared = Boolean(settings.unit || settings.prof || settings.exam || !personal);
   const poolKey = [lang, type, settings.unit || '', settings.prof || '', settings.exam ? 'x' : '', settings.unit || settings.prof ? '' : `${settings.topic}:${settings.level}`].join('|');
 
+  if (bank.has(lang)) {
+    const game = await fromBank('game', poolKey, () => bank.game(lang, type, settings));
+    const size = game && (game.pairs || game.items || game.sentences || []).length;
+    if (size >= 3) {
+      await q.commit();
+      sendJson(res, 200, game);
+      return;
+    }
+  }
   try {
     const hit = shared && (await pool.take('game', poolKey, { target: 6 }));
     if (hit) {
@@ -826,6 +850,14 @@ async function handleVocab(req, res) {
   const poolKey = `${body.lang}|${theme.id}|${level}`;
   const known = new Set(exclude.map((w) => w.toLowerCase()));
   const newWords = (pack) => pack.words.filter((w) => !known.has(w.word.toLowerCase()));
+  if (bank.has(body.lang)) {
+    const fromPool = (await pool.list('vocab', poolKey)).map((it) => newWords(it.data)).find((w) => w.length >= 15);
+    const words = fromPool && Math.random() < 0.4 ? fromPool : bank.vocab(body.lang, theme.id, exclude);
+    const list = words && words.length ? words : fromPool;
+    await q.commit();
+    sendJson(res, 200, { words: list || [] });
+    return;
+  }
   try {
     // Ombordagi to'plamlardan o'quvchi hali ko'rmaganini beramiz (kamida 15 ta yangi so'z bo'lsa).
     const hit = await pool.take('vocab', poolKey, { target: 1, accept: (it) => newWords(it.data).length >= 15 });
@@ -893,6 +925,14 @@ async function handleGrammar(req, res) {
   }
   const gKey = `${body.lang}|${unit.id}`;
   const notId = Number.isInteger(body.not) ? body.not : -1;
+  if (bank.has(body.lang)) {
+    const items = (await pool.list('grammar', gKey)).filter((it) => it.id !== notId);
+    const hit = items.length && Math.random() < 0.5 ? items[Math.floor(Math.random() * items.length)] : null;
+    const card = hit ? { ...hit.data, v: hit.id } : { ...bank.grammar(body.lang, unit.id), v: -2 };
+    await q.commit();
+    sendJson(res, 200, card);
+    return;
+  }
   try {
     // Har bosqich uchun 3 tagacha tushuntirish varianti; «Boshqacha tushuntir» boshqasini beradi.
     const hit = await pool.take('grammar', gKey, { target: notId >= 0 ? 3 : 1, accept: (it) => it.id !== notId });
@@ -948,6 +988,12 @@ async function handlePlacement(req, res) {
   const q = await account.quota(req, 'practice');
   if (!q.ok) {
     account.sendLimit(res, q);
+    return;
+  }
+  if (bank.has(body.lang)) {
+    const test = await fromBank('placement', body.lang, () => bank.placement(body.lang));
+    await q.commit();
+    sendJson(res, 200, test);
     return;
   }
   try {
@@ -1047,6 +1093,15 @@ async function handleExamSection(req, res) {
   // mustasno: u yangilanib turadigan qoidalarga tayanadi, shuning uchun har safar yangidan tuziladi.
   const sharedExam = found.section.id !== 'law';
   const examKey = `${body.lang}|${found.exam.id}|${found.section.id}`;
+  const fromBankExam = () => bank.examSection(body.lang, found.exam, found.section, found.kind);
+  if (sharedExam && bank.has(body.lang)) {
+    const content = await fromBank('exam', examKey, fromBankExam);
+    if (content) {
+      await q.commit();
+      sendJson(res, 200, content);
+      return;
+    }
+  }
   try {
     const hit = sharedExam && (await pool.take('exam', examKey, { target: 8 }));
     if (hit) {
@@ -1069,6 +1124,12 @@ async function handleExamSection(req, res) {
     await q.commit();
     sendJson(res, 200, content);
   } catch (err) {
+    const backup = bank.has(body.lang) && fromBankExam();
+    if (backup) {
+      await q.commit();
+      sendJson(res, 200, backup);
+      return;
+    }
     sendClaudeError(res, err);
   }
 }
@@ -1085,6 +1146,13 @@ async function pooled(kind, key, target, seen, seenOf, build) {
   const fresh = await build();
   if (fresh) await pool.add(kind, key, fresh, target);
   return fresh;
+}
+
+// Tayyor bazadan (data/bank) AI'siz tuziladi. Omborda avval AI tuzgan variantlar bo'lsa, ba'zan ulardan beriladi.
+async function fromBank(kind, key, build, accept = () => true) {
+  const items = (await pool.list(kind, key)).filter(accept);
+  if (items.length && Math.random() < 0.4) return items[Math.floor(Math.random() * items.length)].data;
+  return build();
 }
 
 const seenList = (v) => (Array.isArray(v) ? v.map((x) => str(x, 160)).slice(0, 40) : []);
@@ -1136,7 +1204,9 @@ async function handleSpeakTest(req, res) {
   const key = body.lang === 'en' ? 'en' : `${body.lang}|${level}`;
   const seen = seenList(body.seen);
   try {
-    const test = await pooled('speak', key, 20, seen, (d) => d.part2.task, () => buildSpeakTest(body.lang, level, seen));
+    const test = bank.has(body.lang)
+      ? await fromBank('speak', key, () => bank.speakTest(body.lang, seen), (it) => !seen.includes(it.data.part2.task))
+      : await pooled('speak', key, 20, seen, (d) => d.part2.task, () => buildSpeakTest(body.lang, level, seen));
     if (!test) {
       sendJson(res, 502, { error: "Savollarni tayyorlab bo'lmadi, qayta urinib ko'ring." });
       return;
@@ -1238,7 +1308,10 @@ async function handleWriteTask(req, res) {
   const key = `${body.lang}|${kind.id}|${body.lang === 'en' ? 'all' : level}`;
   const seen = seenList(body.seen);
   try {
-    const task = await pooled('write', key, 15, seen, (d) => d.task.slice(0, 160), () => buildWriteTask(body.lang, level, kind.id, seen));
+    const kindIndex = Math.max(0, prep.PREP.EXAMS[body.lang].writing.findIndex((w) => w.id === kind.id));
+    const task = bank.has(body.lang)
+      ? await fromBank('write', key, () => bank.writeTask(body.lang, kindIndex), (it) => !seen.includes(it.data.task.slice(0, 160)))
+      : await pooled('write', key, 15, seen, (d) => d.task.slice(0, 160), () => buildWriteTask(body.lang, level, kind.id, seen));
     if (!task) {
       sendJson(res, 502, { error: "Topshiriqni tayyorlab bo'lmadi, qayta urinib ko'ring." });
       return;

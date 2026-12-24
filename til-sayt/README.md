@@ -305,6 +305,22 @@ Imtihon va kurs bosqichlarida o'yinlar avtomatik almashmaydi.
 
 O'qituvchining qoidalari va o'yin topshiriqlari `src/prompt.js` faylida turadi.
 
+### Tayyor o'quv bazasi (AI'siz)
+
+Ovozli darsdan boshqa hamma bo'lim AI'siz, tayyor bazadan ishlaydi: o'yinlar (test, so'z juftlash, gap
+tuzish, eshitib top, talaffuz, hikoya), lug'at to'plamlari, grammatika kartochkalari, daraja testi, imtihon
+bo'limlari, og'zaki va yozma sinov topshiriqlari, lug'at qidiruvi va subtitrdagi so'z tarjimasi. Shuning
+uchun Claude kreditlari tugasa ham bu bo'limlar ishlayveradi, ularning har bir so'rovi esa bepul.
+
+Baza `data/bank/<til>.txt` fayllarida (11 til). Har tilda 26 mavzu bo'yicha 312 so'z va kursning 12
+bosqichi bo'yicha 96 gap (tarjimasi bilan), og'zaki sinov savollari va topshiriqlari hamda yozma
+topshiriqlar bor. Rus tili uchun patent imtihonining tarix va qonunchilik savollari ham kiritilgan.
+`src/bank.js` shu ma'lumotlardan har safar yangi aralash mashq tuzadi. Omborda avval AI tuzgan variantlar
+bo'lsa, ular ham aralashtirib beriladi. Yaponcha gaplarda so'z birikmalari orasiga bo'shliq qo'yiladi:
+ekranda u ko'rinmaydi, «Gap tuzish» o'yini esa gapni shu joylardan bo'laklarga ajratadi. AI faqat
+ovozli dars, dars hisoboti, eslab qolish yo'li, javoblarni baholash va bazada yo'q so'zlarni tarjima
+qilish uchun ishlatiladi.
+
 ## Tuzilishi
 
 - `public/` — sayt sahifasi (`index.html`, `style.css`, `face.js` — yuzcha,
