@@ -139,29 +139,6 @@ function when(ms) {
 const title = (p) => [`${p.name}, ${p.age}`, p.verified && el('span', { className: 'ok', title: 'Haqiqiy odam: selfi tekshirilgan', ariaLabel: 'tasdiqlangan' }, '✓')].filter(Boolean);
 const fitChip = (p) => typeof p.fit === 'number' && el('span', { className: `fit${p.fit >= 75 ? ' top' : ''}` }, `💞 Sizga ${p.fit}% mos`);
 
-// Rasmlar: chap yoki o'ng tomonini bosib almashtiriladi. turn(+1 | -1).
-function album(p) {
-  const box = el('div', { className: 'pic' }, picture(p));
-  if (p.photos.length < 2) return Object.assign(box, { turn() {} });
-  let at = 0;
-  const bars = el('div', { className: 'bars' }, p.photos.map(() => el('i')));
-  const draw = () => {
-    box.replaceChildren(picture({ ...p, photo: p.photos[at] }), bars);
-    [...bars.children].forEach((b, i) => b.classList.toggle('on', i === at));
-  };
-  draw();
-  p.photos.slice(1).forEach((src) => (new Image().src = src)); // oldindan yuklab qo'yiladi
-  box.turn = (d) => {
-    at = Math.max(0, Math.min(p.photos.length - 1, at + d));
-    draw();
-  };
-  return box;
-}
-const turnBy = (pic, e) => {
-  const r = pic.getBoundingClientRect();
-  pic.turn(e.clientX - r.left < r.width / 2 ? -1 : 1);
-};
-
 function details(p) {
   return [
     p.sup && el('span', { className: 'fit sup' }, '⭐ Sizga super like bosgan'), fitChip(p),
@@ -183,9 +160,8 @@ async function report(p, after) {
 function makeCard(p, back) {
   const yes = el('div', { className: 'stamp yes' }, 'YOQDI');
   const no = el('div', { className: 'stamp no' }, "YO'Q");
-  const pic = album(p);
   const card = el('div', { className: `card${back ? ' back' : ''}` },
-    pic, el('div', { className: 'info' }, details(p)), yes, no,
+    el('div', { className: 'pic' }, picture(p)), el('div', { className: 'info' }, details(p)), yes, no,
     el('button', { className: 'icon flag', type: 'button', ariaLabel: 'Shikoyat', onclick: act(() => report(p, () => { deck.shift(); drawDeck(); })) }, '🚫'));
   if (back) return card;
 
@@ -208,7 +184,6 @@ function makeCard(p, back) {
     const dx = e.type === 'pointercancel' ? 0 : e.clientX - from.x;
     from = null;
     if (Math.abs(dx) > 90) return swipe(dx > 0);
-    if (e.type === 'pointerup' && Math.abs(dx) < 8) turnBy(pic, e);
     card.classList.add('home');
     card.style.transform = '';
     yes.style.opacity = no.style.opacity = 0;
@@ -428,7 +403,6 @@ function drawMatches() {
 }
 
 function openPerson(p) {
-  const pic = album(p);
   const choose = (like, sup = false) => act(async () => {
     if (sup && !me.supers) return superLike();
     const res = await api('swipe', { id: p.id, like, super: sup });
@@ -448,7 +422,7 @@ function openPerson(p) {
   });
   openLayer('', el('div', { id: 'view' },
     head(p.name, el('button', { className: 'icon', type: 'button', ariaLabel: 'Yopish', onclick: closeLayer }, '✕')),
-    el('div', { className: 'deck' }, el('div', { className: 'card', onclick: (e) => turnBy(pic, e) }, pic, el('div', { className: 'info' }, details(p)))),
+    el('div', { className: 'deck' }, el('div', { className: 'card' }, el('div', { className: 'pic' }, picture(p)), el('div', { className: 'info' }, details(p)))),
     el('div', { className: 'acts' },
       el('button', { type: 'button', ariaLabel: "Yo'q", onclick: choose(false) }, '✖️'),
       el('button', { type: 'button', className: 'heart', ariaLabel: 'Yoqdi', onclick: choose(true) }, '❤️'),
@@ -522,21 +496,11 @@ function drawProfile() {
     const f = e.target.files[0];
     if (!f) return;
     toast('Rasm yuklanmoqda...');
-    if (me.verified && !(await ask('Yangi rasm qoʻshsangiz, «haqiqiy odam» belgisi olinadi va qayta tasdiqlash kerak boʻladi. Davom etaymi?'))) return;
+    if (me.verified && !(await ask('Rasmni almashtirsangiz, «haqiqiy odam» belgisi olinadi va qayta tasdiqlash kerak boʻladi. Davom etaymi?'))) return;
     me = await api('photo', await shrink(f));
     toast("✅ Rasm qo'yildi");
     drawProfile();
   }) });
-  const photoMenu = (i) => sheetOver(
-    el('div', { className: 'face pic' }, picture({ ...me, photo: me.photos[i] })),
-    i > 0 && ((close) => el('button', { className: 'btn main', type: 'button', onclick: act(async () => { me = await api('photomain', { i }); close(); drawProfile(); }) }, '⭐ Asosiy rasm qilish')),
-    (close) => el('button', { className: 'btn', type: 'button', onclick: act(async () => {
-      if (!(await ask('Rasm oʻchirilsinmi?'))) return;
-      me = await api('photodel', { i });
-      close();
-      drawProfile();
-    }) }, '🗑 Oʻchirish'),
-    (close) => el('button', { className: 'btn', type: 'button', onclick: close }, 'Yopish'));
   const CHECK = { ok: '✅ Haqiqiy odam: tasdiqlangan', pending: '⏳ Selfingiz tekshirilmoqda' };
   const shown = el('input', { type: 'checkbox', checked: me.visible, onchange: async (e) => {
     try {
@@ -551,10 +515,13 @@ function drawProfile() {
   view.replaceChildren(...[head('Profil'),
     el('div', { className: 'face pic' }, picture(me)),
     el('div', { className: 'center' }, el('b', {}, title(me)), el('p', {}, `${me.level.icon} ${me.level.name}`), el('p', { className: 'hint' }, Object.keys(GAMES).map((k) => `${GAMES[k][0]} ${me.ratings[k]}`).join(' · '))),
-    el('h2', {}, `📷 Rasmlarim (${me.photos.length}/${me.options.maxPhotos})`),
-    el('div', { className: 'shots' }, me.photos.map((photo, i) => el('button', { type: 'button', ariaLabel: `${i + 1}-rasm`, onclick: () => photoMenu(i) }, picture({ ...me, photo }), i === 0 && el('small', {}, 'asosiy'))),
-      me.photos.length < me.options.maxPhotos && el('button', { type: 'button', className: 'plus', ariaLabel: 'Rasm qoʻshish', onclick: () => file.click() }, '+')), file,
     el('div', { className: 'stack', style: 'margin-top:14px' },
+      el('button', { className: 'btn', type: 'button', onclick: () => file.click() }, me.photo ? '📷 Rasmni almashtirish' : '📷 Rasm qoʻyish'), file,
+      me.photo && el('button', { className: 'btn', type: 'button', onclick: act(async () => {
+        if (!(await ask('Rasm oʻchirilsinmi?'))) return;
+        me = await api('photodel');
+        drawProfile();
+      }) }, '🗑 Rasmni oʻchirish'),
       CHECK[me.check] ? el('p', { className: 'panel center' }, CHECK[me.check]) : el('button', { className: 'btn', type: 'button', onclick: act(openVerify) }, me.check === 'rejected' ? '🪪 Tasdiqlanmadi, qayta urinish' : '🪪 «Haqiqiy odam» ✓ belgisini olish'),
       el('button', { className: 'btn', type: 'button', onclick: openQuiz }, me.quiz ? '💞 Moslik javoblarimni oʻzgartirish' : '💞 Moslik savollari (7 ta)'),
       me.sub

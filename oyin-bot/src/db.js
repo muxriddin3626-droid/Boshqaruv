@@ -112,7 +112,6 @@ const SCHEMA = [
 
 // Eski bazalarga keyin qo'shilgan ustunlar.
 const ADDED = [
-  ['oyin_users', 'photos', 'TEXT'], // qo'shimcha rasmlar, "|" bilan (asosiysi - photo)
   ['oyin_users', 'quiz', 'TEXT'],
   ['oyin_users', 'verified', 'INTEGER NOT NULL DEFAULT 0'],
   ['oyin_messages', 'react_a', 'TEXT'], // a va b ning shu xabarga reaksiyasi

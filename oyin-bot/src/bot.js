@@ -940,7 +940,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   }
 
   async function finishForm(ctx, photo) {
-    await db.setUser(ctx.from.id, { photo, photos: null, step: null, visible: 1 });
+    await db.setUser(ctx.from.id, { photo, step: null, visible: 1 });
     await match.dropCheck(ctx.from.id);
     await ctx.reply('✅ Anketangiz tayyor! Endi boshqalarga koʻrinadi.', menu);
     await browse(ctx);
@@ -1270,9 +1270,9 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       await showReceipt(r, adminIds);
     },
     // Selfi adminga anketadagi rasmlar bilan birga boradi, boshqa hech kimga ko'rsatilmaydi.
-    submitSelfie: async (me, buffer, photos) => {
+    submitSelfie: async (me, buffer) => {
       const check = await match.submitCheck(me.id, await social.savePhoto(me.id, buffer));
-      if (check) await showCheck(check, photos, adminIds);
+      if (check) await showCheck(check, adminIds);
     },
     saveVoice: async (id, buffer) => {
       const m = await bot.telegram.sendDocument(id, { source: buffer, filename: 'ovoz.wav' }, { disable_notification: true, disable_content_type_detection: true });
@@ -1290,13 +1290,12 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     },
   };
 
-  async function showCheck(c, photos, ids) {
+  async function showCheck(c, ids) {
     const u = await db.getUser(c.user_id);
     const caption = `🪪 <b>Tasdiqlash №${c.id}</b>\n${contact(u)} (<code>${u.id}</code>), ${GENDERS[u.gender]}, ${u.age} yosh\nSoʻralgan holat: ${c.pose}\n\nShu selfi yuqoridagi anketa rasmidagi odammi va holat toʻgʻrimi?`;
     for (const id of ids) {
       const fail = (e) => console.error(`Selfi ketmadi (${id}):`, e.message);
-      if (photos.length > 1) await bot.telegram.sendMediaGroup(id, photos.map((media) => ({ type: 'photo', media }))).catch(fail);
-      else await bot.telegram.sendPhoto(id, photos[0], { caption: 'Anketadagi rasm' }).catch(fail);
+      await bot.telegram.sendPhoto(id, u.photo, { caption: 'Anketadagi rasm' }).catch(fail);
       await bot.telegram.sendPhoto(id, c.file_id, html({ caption, ...Markup.inlineKeyboard([btn('✅ Tasdiqlash', `vok:${c.id}`), btn('❌ Rad etish', `vno:${c.id}`)]) })).catch(fail);
     }
   }
@@ -1317,10 +1316,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (!isAdmin(ctx.from.id)) return;
     const list = await match.pendingChecks();
     if (!list.length) return ctx.reply('Kutayotgan tasdiqlash yoʻq.');
-    for (const c of list) {
-      const u = await db.getUser(c.user_id);
-      await showCheck(c, [u.photo, ...(u.photos ? u.photos.split('|') : [])], [ctx.from.id]);
-    }
+    for (const c of list) await showCheck(c, [ctx.from.id]);
   });
 
   async function setBan(ctx, id, banned) {
@@ -1430,7 +1426,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await quitLive(id);
     // Voyaga yetmaganlik belgisi saqlanadi, aks holda cheklovni chetlab o'tish mumkin bo'lardi.
     const keep = minor(ctx.user) ? {} : { age: null, adult_from: null };
-    await db.setUser(id, { ...keep, gender: null, want: null, city: null, about: null, goal: null, interests: null, quiz: null, photos: null, verified: 0, photo: null, avatar: null, visible: 0, step: null });
+    await db.setUser(id, { ...keep, gender: null, want: null, city: null, about: null, goal: null, interests: null, quiz: null, verified: 0, photo: null, avatar: null, visible: 0, step: null });
     await db.run('DELETE FROM oyin_likes WHERE from_id = ? OR to_id = ?', id, id);
     await db.run('DELETE FROM oyin_messages WHERE a = ? OR b = ?', id, id);
     await match.wipe(id);

@@ -45,7 +45,7 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
   Rasm faqat ikkala o'yinchi ham 18+ bo'lsa ko'rinadi.
 - **💬 Tanishish** - anketa (yosh, jins, shahar, rasm). Kontakt faqat ikkala tomon
   ham ❤️ bosganda ochiladi. O'yindan keyin raqibga ham taklif yuborish mumkin.
-  Ilovada: 5 tagacha rasm, 7 savollik moslik foizi, kun juftligi, super like (kuniga 1, obuna bilan 3), oxirgi kartani
+  Ilovada: bitta rasm (xohlagani), 7 savollik moslik foizi, kun juftligi, super like (kuniga 1, obuna bilan 3), oxirgi kartani
   qaytarish, ovozli xabar (60 soniyagacha), "yozmoqda", o'qildi belgisi, reaksiyalar. Qoidalar `src/match.js`.
 - **✓ Haqiqiy odam** - odam tasodifiy holatda selfi yuboradi, admin anketa rasmi bilan solishtirib tasdiqlaydi.
   Yangi rasm qo'yilsa belgi olinadi. Selfini faqat admin ko'radi, bazada havolasi qolmaydi.

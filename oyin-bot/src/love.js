@@ -17,7 +17,6 @@ const { hmac, seal, unseal } = require('./secret');
 const GOALS = { serious: 'Jiddiy munosabat', friend: "Do'stlik", talk: 'Suhbatlashish', game: "O'yin sherigi" };
 const INTERESTS = ['Sport', 'Musiqa', 'Kino', 'Kitob', 'Sayohat', 'Oshpazlik', 'Texnologiya', "O'yinlar", 'Rasm chizish', 'Tabiat', 'Moda', 'Til oʻrganish', 'Avtomobil', 'Raqs', 'Biznes'];
 const NOTIFY_MS = 5 * 60 * 1000;
-const MAX_PHOTOS = 5;
 const VOICE = { rate: 16000, max: 60 }; // 16 kHz mono WAV, soniya
 const REACTS = ['❤️', '😂', '👍', '😮', '😢', '🔥'];
 const FILES = { photo: 3 * 1024 * 1024, selfie: 3 * 1024 * 1024, voice: 2 * 1024 * 1024, receipt: 5 * 1024 * 1024 }; // fayl qabul qiladigan so'rovlar
@@ -34,14 +33,13 @@ const fail = (text, status = 400) => {
   throw new ApiError(status, text);
 };
 
-const photosOf = (u) => [u.photo, ...(u.photos ? u.photos.split('|') : [])].filter(Boolean);
-const faceSign = (u, file) => hmac(`yuz:${u.id}:${file}`).toString('hex').slice(0, 32);
-const faceUrls = (u) => photosOf(u).map((file) => `face/${seal(u.id)}/${faceSign(u, file)}`);
+const faceSign = (u) => hmac(`yuz:${u.id}:${u.photo}`).toString('hex').slice(0, 32);
+const faceUrl = (u) => (u.photo ? `face/${seal(u.id)}/${faceSign(u)}` : null);
 
 async function facePhoto(sealed, sig) {
   const id = unseal(sealed);
   const u = id && (await db.getUser(id));
-  return (u && !u.banned && photosOf(u).find((file) => sig === faceSign(u, file))) || null;
+  return u?.photo && !u.banned && sig === faceSign(u) ? u.photo : null;
 }
 
 // Ovozli xabar bazada "soniya:file_id" bo'lib turadi, ilovaga faqat imzoli havola beriladi.
@@ -54,7 +52,7 @@ async function voiceFile(id, sig) {
 const listOf = (text) => (text ? text.split('|') : []);
 const person = (u, me) => ({
   id: seal(u.id), name: u.name, age: u.age, gender: u.gender, city: u.city, about: u.about || '',
-  goal: GOALS[u.goal] || null, interests: listOf(u.interests), photo: faceUrls(u)[0] || null, photos: faceUrls(u),
+  goal: GOALS[u.goal] || null, interests: listOf(u.interests), photo: faceUrl(u),
   verified: Boolean(u.verified), sup: Boolean(u.sup), fit: me ? match.score(me, u) : null,
   level: rewards.level(u.xp), frame: rewards.wearing(u, 'frame'),
   ratings: Object.fromEntries(Object.keys(KINDS).map((k) => [k, u[k]])),
@@ -142,11 +140,10 @@ function createApi({ auth, social, push, online }) {
   const needJpeg = (body) => {
     if (!Buffer.isBuffer(body) || body.length < 100 || body.readUIntBE(0, 3) !== 0xffd8ff) fail("Rasmni o'qib bo'lmadi.");
   };
-  async function setPhotos(id, change, added = false) {
-    const [photo = null, ...more] = change(photosOf(await db.getUser(id)));
-    await db.setUser(id, { photo, photos: more.join('|') || null });
-    // Yangi rasm hali tekshirilmagan, rasmsiz anketada esa belgi ma'nosiz.
-    if (added || !photo) await match.dropCheck(id);
+  // Bitta rasm: yangisi eskisining o'rniga tushadi. U hali tekshirilmagan, shuning uchun belgi olinadi.
+  async function setPhoto(id, photo) {
+    await db.setUser(id, { photo });
+    await match.dropCheck(id);
     await games.refresh(id);
     return methods.me(await db.getUser(id));
   }
@@ -176,7 +173,7 @@ function createApi({ auth, social, push, online }) {
         minor: Boolean(me.age && me.adult_from > Date.now()), complete: db.isAdult(me) && complete(me),
         filters: { min: me.f_min, max: me.f_max, city: Boolean(me.f_city) },
         sub: subs.active(me) ? me.sub_until : null, free: { likes: subs.likesLeft(me), msgs: subs.msgsLeft(me), maxLikes: subs.FREE_LIKES }, price: subs.PRICE, days: subs.DAYS,
-        options: { goals: GOALS, interests: INTERESTS, gifts: GIFTS, quiz: match.QUIZ, openers: match.OPENERS, reacts: REACTS, maxPhotos: MAX_PHOTOS, voiceMax: VOICE.max },
+        options: { goals: GOALS, interests: INTERESTS, gifts: GIFTS, quiz: match.QUIZ, openers: match.OPENERS, reacts: REACTS, voiceMax: VOICE.max },
         quiz: me.quiz ? [...me.quiz].map(Number) : null, check: await match.checkState(me), supers: await match.supersLeft(me), gifts: await subs.received(me.id),
         game: games.activeOf(me.id)?.id || null, party: party.activeOf(me.id)?.id || null,
         tables: Object.entries(party.KINDS).map(([kind, { name, icon, sizes }]) => ({ kind, name, icon, sizes })),
@@ -237,12 +234,9 @@ function createApi({ auth, social, push, online }) {
     async photo(me, body) {
       if (!db.isAdult(me)) fail("Avval yoshingizni kiriting (18+).", 403);
       needJpeg(body);
-      if (photosOf(me).length >= MAX_PHOTOS) fail(`${MAX_PHOTOS} tagacha rasm qo'yiladi. Avval bittasini o'chiring.`);
-      const file = await social.savePhoto(me.id, body);
-      return setPhotos(me.id, (list) => [...list, file].slice(0, MAX_PHOTOS), true);
+      return setPhoto(me.id, await social.savePhoto(me.id, body));
     },
-    photodel: (me, body) => setPhotos(me.id, (list) => list.filter((_, i) => i !== body.i)),
-    photomain: (me, body) => setPhotos(me.id, (list) => (list[body.i] ? [list[body.i], ...list.filter((_, i) => i !== body.i)] : list)),
+    photodel: (me) => setPhoto(me.id, null),
 
     // ---------- Haqiqiy odam belgisi ----------
 
@@ -263,7 +257,7 @@ function createApi({ auth, social, push, online }) {
         const state = await match.checkState(me);
         if (!me.photo || state === 'ok' || state === 'pending' || (await match.tooSoon(me.id))) fail("Hozir yuborib bo'lmaydi.");
         await needCheckers();
-        await social.submitSelfie(me, body, photosOf(me));
+        await social.submitSelfie(me, body);
       } finally {
         sending.delete(me.id);
       }

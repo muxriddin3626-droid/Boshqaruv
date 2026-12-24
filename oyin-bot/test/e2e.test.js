@@ -1091,7 +1091,7 @@ test("guruhda stol: ochish, qo'shilish, restart va natija", async () => {
   await boot();
 });
 
-test('tanishuv 2: rasmlar, moslik, juftlik, super like, qaytarish, ovoz, reaksiya va belgi', async () => {
+test('tanishuv 2: rasm, moslik, juftlik, super like, qaytarish, ovoz, reaksiya va belgi', async () => {
   const call = async (id, name, body = {}, headers = {}) => {
     const res = await fetch(`http://localhost:${port}/api/${name}`, { method: 'POST', headers: { 'X-Init-Data': initData(id), ...headers }, body: Buffer.isBuffer(body) ? body : JSON.stringify(body) });
     if (res.status === 429) {
@@ -1114,10 +1114,9 @@ test('tanishuv 2: rasmlar, moslik, juftlik, super like, qaytarish, ovoz, reaksiy
   await reg(804, 'f', 'm');
 
   // rasmlar
-  for (let i = 0; i < 5; i++) assert.equal((await call(802, 'photo', jpeg)).photos.length, i + 1);
-  assert.equal((await call(802, 'photo', jpeg)).status, 400, '5 tadan koʻp emas');
-  assert.equal((await call(802, 'photomain', { i: 9 })).photos.length, 5);
-  assert.equal((await call(802, 'photodel', { i: 1 })).photos.length, 4);
+  assert.ok((await call(802, 'photo', jpeg)).photo);
+  assert.equal((await call(802, 'photodel')).photo, null);
+  for (let i = 0; i < 2; i++) assert.ok((await call(802, 'photo', jpeg)).photo, 'yangisi eskisining oʻrniga');
   const get = (u) => fetch(`http://localhost:${port}/app/${u}`);
 
   // moslik, kun juftligi
@@ -1125,7 +1124,7 @@ test('tanishuv 2: rasmlar, moslik, juftlik, super like, qaytarish, ovoz, reaksiy
   assert.deepEqual(d.people.map((p) => p.fit).sort(), [0, 100, null].sort());
   assert.equal(d.people[0].fit, 100, 'moslari oldinda');
   assert.equal(d.pair.id, d.people[0].id);
-  assert.equal((await get(d.people[0].photos[2])).status, 200);
+  assert.equal((await get(d.people[0].photo)).status, 200);
   const [p802, p804, p803] = d.people.map((p) => p.id);
 
   // o'tkazish va qaytarish
@@ -1203,7 +1202,6 @@ test('tanishuv 2: rasmlar, moslik, juftlik, super like, qaytarish, ovoz, reaksiy
   assert.equal((await call(802, 'me')).verified, true);
   await press(ADMIN, button(ask, /Rad/).callback_data);
   assert.equal((await call(802, 'me')).verified, true, 'ikkinchi qaror oʻtmaydi');
-  assert.equal((await call(802, 'photomain', { i: 1 })).verified, true);
   assert.equal((await call(802, 'photo', jpeg)).verified, false, 'yangi rasm - qayta tasdiqlash');
   // so'rov kutayotganda rasm almashtirilsa, eski tugma ishlamaydi
   await call(803, 'photo', jpeg);
@@ -1220,6 +1218,6 @@ test('tanishuv 2: rasmlar, moslik, juftlik, super like, qaytarish, ovoz, reaksiy
   ws.close();
   for (const id of [801, 802, 803, 804]) await press(id, 'wipeyes');
   const gone = await call(802, 'me');
-  assert.deepEqual([gone.photos.length, gone.quiz, gone.verified], [0, null, false]);
+  assert.deepEqual([gone.photo, gone.quiz, gone.verified], [null, null, false]);
   assert.ok(other);
 });
