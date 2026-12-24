@@ -248,3 +248,19 @@ test('billiard: bir xil sharlar, faul, 8 ta tushirgan yutadi', () => {
   if (both.last.potted.includes(0)) assert.deepEqual([both.score, both.over, both.balls.length], [[7, 7], null, 1], 'xatoda shar qaytadi');
   assert.ok(R > 0);
 });
+
+test('krokodil: har bir soʻz odam yozganidek (katta harf, apostrof) qabul qilinadi', () => {
+  const k = require('../src/davra/krokodil');
+  const { LIST } = require('../src/davra/sozlar');
+  for (const item of LIST) {
+    for (const typed of [item.word, item.word.toUpperCase(), item.word.replace(/ʻ/g, "'")]) {
+      const s = k.start('t', 3);
+      k.apply(s, 0, '0');
+      s.word = item;
+      const id = k.clean(s, `g${typed}`);
+      assert.ok(k.ok(s, 1, id), typed);
+      k.apply(s, 1, id);
+      assert.equal(s.done[1], true, typed);
+    }
+  }
+});

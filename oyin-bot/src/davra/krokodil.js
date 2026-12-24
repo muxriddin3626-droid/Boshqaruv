@@ -93,7 +93,7 @@ module.exports = {
   about: 'Bir kishi soʻzni rasm qilib chizadi, qolganlar yozib topadi. Tez topgan koʻp ochko oladi.',
   adult: true, // begonalar bilan (ochiq stolda) faqat 18+: rasmda istalgan narsani chizish mumkin
   start, step: (s) => s.step, waiting, legal, ok, apply, policy, result, order,
-  clean: (s, id) => (s.phase === 'draw' ? `g${norm(id)}` : id),
+  clean: (s, id) => (s.phase === 'draw' && id[0] === 'g' ? `g${norm(id.slice(1))}` : id), // birinchi harf - javob belgisi
   limit: (s) => LIMIT[s.phase],
   soft: (s) => s.phase === 'draw', // topa olmaslik - kechikish emas
   late: (s, i) => (s.phase === 'draw' ? '-' : policy(s, i)),
