@@ -7,6 +7,8 @@ import { view as puzzleView } from './puzzle.js';
 const tg = window.Telegram?.WebApp;
 tg?.ready();
 tg?.expand();
+tg?.setHeaderColor?.('#2b2257');
+tg?.setBackgroundColor?.('#14122b');
 const $ = (s) => document.querySelector(s);
 const query = new URLSearchParams(location.search);
 const TABS = { gift: "🎁 Sovg'a", puzzle: '🧩 Jumboq', quests: '🎯 Topshiriq', friends: '🤝 Doʻstlar', shop: "🛍 Do'kon", league: '🏆 Liga', badges: '🎖 Nishon' };

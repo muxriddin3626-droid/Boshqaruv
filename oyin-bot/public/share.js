@@ -11,7 +11,7 @@ async function call(name, body, headers = {}) {
 
 // Matn sig'maguncha kichraytiriladi.
 function fit(ctx, text, y, size, color, weight = 800) {
-  do ctx.font = `${weight} ${size}px system-ui, sans-serif`;
+  do ctx.font = `${weight} ${size}px Nunito, system-ui, sans-serif`;
   while (ctx.measureText(text).width > W - 120 && (size -= 4) > 24);
   ctx.fillStyle = color;
   ctx.fillText(text, W / 2, y);
@@ -52,7 +52,7 @@ export function drawCard({ icon, name, title, line, dare, bot }, H) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const y = H * 0.27;
-  ctx.font = `${H > 1200 ? 300 : 210}px system-ui, sans-serif`;
+  ctx.font = `${H > 1200 ? 300 : 210}px Nunito, system-ui, sans-serif`;
   ctx.fillStyle = '#fff';
   ctx.fillText(icon, W / 2, y);
   const step = H > 1200 ? 1 : 0.8;
@@ -101,6 +101,8 @@ export async function openShare(info) {
     note.textContent = e.message;
     return;
   }
+  // Rasm shrift yuklangandan keyin chiziladi.
+  await Promise.all([600, 900].map((w) => document.fonts?.load(`${w} 40px Nunito`, 'Oʻ'))).catch(() => {});
   const card = { ...info, bot: link.split('/')[3].split('?')[0] };
   pic.replaceChildren(drawCard(card, W));
   friend.disabled = story.disabled = false;

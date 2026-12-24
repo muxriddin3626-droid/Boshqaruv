@@ -36,6 +36,7 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
 - **💞 Haqiqat yoki jasorat** (`src/davra/haqiqat.js`), kartalari: `kartalar.js`.
 - **🧩 Kunlik jumboq** (`src/puzzle.js`) - bir yurishda mot, hammaga bir xil. Holatlar Lichess ochiq bazasidan (CC0): `jumboqlar.json`.
 - **📤 Ulashish** (`src/share.js`, `public/share.js`) - gʻalaba rasmi; havolani bosgan doʻstdan egasiga chaqiruv boradi. Rasmli xabar uchun BotFather'da `/setinline` kerak boʻlishi mumkin, boʻlmasa oddiy havola ketadi.
+- **🎨 Koʻrinish** (`src/look.js`) - tugma ranglari, iqtibos qutisi, boʻlim rasmlari va gʻalaba effekti. Rasmlar `public/img` da, `node tools/rasmlar.js` chizadi (Playwright kerak); rasm oʻzgarsa `VERSION` oshiriladi. Shrift: Nunito (OFL), `public/font`.
 - **🔄 Qayta oʻynash** - tugagan har oʻyin ekranida (`again` xabari, `src/web.js`): robot darrov rozi, odamga taklif boradi, davra oʻyinida yangi stolga yigʻiladi.
 - **🔊 Ovoz va reaksiyalar** - `public/fx.js`. ❤️ va 🌹 faqat hamma o'yinchi 18+ bo'lsa.
 - **👑 Kechki turnir** - har kuni 21:00 da (Toshkent), 45 daqiqa, 3 daqiqalik o'yinlar.

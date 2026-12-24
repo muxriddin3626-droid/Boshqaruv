@@ -21,6 +21,17 @@ if (!token || !publicUrl.startsWith('https://')) {
 }
 const adminIds = (process.env.ADMIN_IDS || '').split(',').map(Number).filter(Boolean);
 
+// Bot sahifasidagi tavsif. Egasi BotFather'da oʻzi yozgan boʻlsa, tegilmaydi.
+async function describe(bot) {
+  const api = (method, data) => bot.telegram.callApi(method, data);
+  if (!(await api('getMyDescription', {})).description) {
+    await api('setMyDescription', { description: '🎮 15 xil oʻyin bitta botda!\n\n♟ Shaxmat, shashka, nardi, durak, domino\n🎉 Mafiya, ludo, krokodil, billiard\n🏆 Reyting, haftalik liga va kechki turnir\n🎁 Har kuni sovgʻa va jumboq\n\nBoshlash uchun START ni bosing 👇' });
+  }
+  if (!(await api('getMyShortDescription', {})).short_description) {
+    await api('setMyShortDescription', { short_description: '🎮 15 xil oʻyin: shaxmat, nardi, durak, mafiya, ludo. Jonli raqib yoki doʻst bilan oʻynang!' });
+  }
+}
+
 async function main() {
   await db.ready;
   const { adminCommands, bot, closeStale, tourSay, leagueSay, writeHelp, social } = createBot({ token, publicUrl, adminIds, apiRoot: process.env.TELEGRAM_API_ROOT });
@@ -35,16 +46,18 @@ async function main() {
     menuButton: { type: 'web_app', text: '💘 Tanishuv', web_app: { url: `${publicUrl}/app/love` } },
   });
   const commands = [
-    { command: 'start', description: 'Bosh menyu' },
-    { command: 'dostlar', description: 'Doʻstlarim' },
-    { command: 'vazifa', description: 'Kunlik topshiriqlar' },
-    { command: 'help', description: 'Yordam' },
-    { command: 'tolov', description: 'Toʻlov boʻyicha yordam' },
+    { command: 'start', description: '🏠 Bosh menyu' },
+    { command: 'dostlar', description: '🤝 Doʻstlarim' },
+    { command: 'vazifa', description: '🎯 Kunlik topshiriqlar' },
+    { command: 'help', description: '❓ Yordam va qoidalar' },
+    { command: 'tolov', description: '💳 Toʻlov boʻyicha yordam' },
   ];
   await bot.telegram.setMyCommands(commands);
   await adminCommands(commands);
 
   await bot.telegram.setMyCommands([{ command: 'oyin', description: 'Guruhda oʻyin boshlash' }], { scope: { type: 'all_group_chats' } });
+
+  await describe(bot).catch((e) => console.error('Bot tavsifi yozilmadi:', e.message));
 
   setInterval(games.sweep, 1000);
   const fillQueue = async () => {

@@ -20,6 +20,25 @@ let api;
 let update = 1;
 
 const edits = [];
+// Telegram buzuq HTML xabarni butunlay rad etadi, shuning uchun har bir yuborilgan matn tekshiriladi.
+const broken = [];
+function checkHtml(body) {
+  const text = body.text || body.caption || '';
+  const tags = [...text.matchAll(/<(\/?)([a-z]+)([^>]*)>/g)];
+  const open = [];
+  let bad = body.parse_mode !== 'HTML' && /<\/?(b|i|blockquote|code|a)\b/.test(text);
+  if (body.parse_mode === 'HTML') {
+    if (/<(?!\/?(b|i|code|a|blockquote)\b)/.test(text)) bad = true;
+    for (const [, end, tag] of tags) {
+      if (end) bad ||= open.pop() !== tag;
+      else if (tag === 'blockquote' && open.includes(tag)) bad = true;
+      else open.push(tag);
+    }
+    bad ||= open.length > 0;
+  }
+  if (body.caption && body.caption.replace(/<[^>]+>/g, '').length > 1024) bad = true;
+  if (bad) broken.push(text);
+}
 const until = async (fn, what, tries = 200) => {
   for (let i = 0; i < tries; i++) {
     const v = fn();
@@ -97,6 +116,7 @@ test.before(async () => {
     if (req.url.startsWith('/file/')) return res.end(`JPEG:${req.url.split('/').pop()}`);
     const method = req.url.split('/').pop();
     if (method === 'setWebhook') hook = { path: new URL(body.url).pathname, secret: body.secret_token };
+    if (body.text || body.caption) checkHtml(body);
     if (method === 'editMessageText') edits.push(body);
     if (method === 'sendMessage' || method === 'sendPhoto' || method === 'copyMessage' || method === 'sendDocument' || method === 'sendMediaGroup') sent.push(body);
     const result = multipart ? { message_id: 7, photo: [{ file_id: 'yuklangan' }], document: { file_id: 'yuklangan-pdf' } } : method === 'getMe' ? { id: 1, is_bot: true, first_name: 'B', username: 'oyin_test_bot' } : method === 'getFile' ? { file_id: body.file_id, file_path: `photos/${body.file_id}` } : { message_id: 1 };
@@ -110,6 +130,7 @@ test.before(async () => {
   await boot();
 });
 test.after(async () => {
+  assert.deepEqual(broken, [], 'buzuq xabarlar');
   await stop();
   api.closeAllConnections();
   api.close();
@@ -374,7 +395,7 @@ test("to'rtta qator: onlayn o'yin va reyting", async () => {
   }
   assert.match((await saw(g.wId, /yutdingiz/)).text, /toʻrtta qator yigʻildi[^]*\+16/);
   await msg(51, '🏆 Reyting');
-  assert.match(lastText(51), /Toʻrtta qator<\/b>\n1\. U&lt;5[12]&gt; - 1216/);
+  assert.match(lastText(51), /Toʻrtta qator<\/b>\n<blockquote>🥇 U&lt;5[12]&gt; - <b>1216<\/b>/);
 });
 
 test("tugallanmagan o'yin boshqasini to'smaydi: tugatib, yangisini boshlash", async () => {
@@ -475,7 +496,7 @@ test('obuna: karta, chek, admin ruxsati, rad etish va bekor qilish', async () =>
   await msg(65, 'oʻzimga ruxsat');
   assert.match(lastText(65), /obuna kerak/, 'odam oʻziga ruxsat bera olmaydi');
   await press(ADMIN, ok);
-  const date = (await saw(65, /Toʻlov tasdiqlandi/)).text.match(/! (\S+)/)[1];
+  const date = (await saw(65, /Toʻlov tasdiqlandi/)).text.match(/!<\/b> (\S+)/)[1];
   await press(ADMIN, ok);
   assert.match(lastText(ADMIN), /allaqachon/);
   await msg(65, '👤 Profil');
@@ -853,7 +874,7 @@ test("tanga, kunlik sovg'a, do'kon va reaksiya", async () => {
   const c = await club('club');
   assert.equal(c.coins, 20 + (g.wId === 451 ? 20 : 5));
   await msg(451, '🏆 Reyting');
-  await saw(451, /Haftalik liga<\/b>\n🥇 [^]*U&lt;45[12]&gt; - 3/);
+  await saw(451, /Haftalik liga<\/b>\n<blockquote>🥇 [^]*U&lt;45[12]&gt; - <b>3<\/b>/);
   await msg(451, '👤 Profil');
   await saw(451, /🌱 Yangi · \d+ 🪙/);
 });
@@ -895,7 +916,7 @@ test('durak, domino, dengiz jangi, besh qator: yashirin qoʻl, restart, yakun va
   const local = last(401).reply_markup.inline_keyboard.flat().map((b) => b.text);
   assert.equal(local.length, 5, 'yashirin oʻyinlar bitta telefonda taklif qilinmaydi');
   await msg(401, '🏆 Reyting');
-  assert.match(lastText(401), /Durak<\/b>\n1\./);
+  assert.match(lastText(401), /Durak<\/b>\n<blockquote>🥇/);
 
   await Promise.all(['durak', 'domino', 'sea', 'gomoku'].map(async (kind, i) => {
     const id = 411 + i;
@@ -1157,7 +1178,7 @@ const callApi = async (id, name, body) => {
 test("do'stlar: havola, so'rov, o'yinga chaqirish, topshiriq va taklif sovg'asi", async () => {
   await msg(701, '/start');
   await msg(701, '🤝 Doʻstlarim');
-  const link = /start=(r_[0-9a-f]{32})/.exec((await saw(701, /Havolangiz/)).text)[1];
+  const link = /start=(r_[0-9a-f]{32})/.exec((await saw(701, /Havolangiz/)).caption)[1];
   await msg(702, `/start ${link}`);
   await saw(702, /taklif qildi, endi doʻstsiz/);
   await saw(701, /Havolangiz orqali <b>U&lt;702&gt;/);

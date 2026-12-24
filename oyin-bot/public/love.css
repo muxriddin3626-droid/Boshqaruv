@@ -12,7 +12,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; }
-body { display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 16px/1.4 system-ui, sans-serif; overflow: hidden; overscroll-behavior: none; }
+body { display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 16px/1.4 Nunito, system-ui, sans-serif; overflow: hidden; overscroll-behavior: none; }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
 button:disabled { opacity: .5; }
@@ -33,7 +33,7 @@ p { margin: 0; }
 #tabs svg, .icon svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 #tabs svg { width: 25px; height: 25px; }
 #tabs .on { color: var(--pink); }
-.badge { position: absolute; top: 0; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--pink); color: #fff; font: 600 12px/18px system-ui, sans-serif; text-align: center; }
+.badge { position: absolute; top: 0; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--pink); color: #fff; font: 600 12px/18px Nunito, system-ui, sans-serif; text-align: center; }
 
 .btn { min-height: 48px; padding: 10px 18px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); font-weight: 600; }
 .btn.main { background: var(--pink); border-color: var(--pink); color: #fff; }
@@ -59,7 +59,7 @@ p { margin: 0; }
 button.chip { min-height: 40px; padding: 8px 14px; font-size: 14px; background: var(--panel); border-color: var(--line); }
 button.chip.on { background: rgba(255, 63, 134, .2); border-color: var(--pink); }
 .card .flag { position: absolute; top: 12px; right: 12px; background: rgba(6, 6, 20, .6); }
-.stamp { position: absolute; top: 28px; padding: 4px 14px; border: 3px solid; border-radius: 12px; font: 800 24px/1.3 system-ui, sans-serif; opacity: 0; background: rgba(6, 6, 20, .4); }
+.stamp { position: absolute; top: 28px; padding: 4px 14px; border: 3px solid; border-radius: 12px; font: 800 24px/1.3 Nunito, system-ui, sans-serif; opacity: 0; background: rgba(6, 6, 20, .4); }
 .stamp.yes { left: 20px; color: var(--green); transform: rotate(-12deg); }
 .stamp.no { right: 20px; color: #ff6b6b; transform: rotate(12deg); top: 72px; }
 .acts { display: flex; justify-content: center; gap: 28px; padding: 14px 0 4px; }
@@ -131,7 +131,7 @@ label { display: block; margin: 14px 0 6px; font-weight: 600; }
 @keyframes snow { to { transform: translate(24px, 105vh); } }
 @media (prefers-reduced-motion: reduce) { #snow { display: none; } .card.fly, .card.home { transition: none; } .spin { animation-duration: 2s; } }
 
-.ok { display: inline-grid; place-items: center; width: 21px; height: 21px; margin-left: 6px; border-radius: 50%; background: #2f9bff; color: #fff; font: 800 13px/1 system-ui, sans-serif; vertical-align: middle; }
+.ok { display: inline-grid; place-items: center; width: 21px; height: 21px; margin-left: 6px; border-radius: 50%; background: #2f9bff; color: #fff; font: 800 13px/1 Nunito, system-ui, sans-serif; vertical-align: middle; }
 .row .mid .ok { display: inline-grid; width: 17px; height: 17px; font-size: 11px; }
 .fit { display: inline-block; margin: 0 6px 6px 0; padding: 5px 12px; border-radius: 999px; background: rgba(138, 92, 255, .85); font-weight: 700; font-size: 14px; }
 .fit.top { background: var(--pink); } .fit.sup { background: #ffc93c; color: #3a2600; }

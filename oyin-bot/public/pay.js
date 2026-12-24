@@ -5,14 +5,14 @@ const MAX = 5 * 1024 * 1024;
 
 const CSS = `
 .pay-shade { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: flex-end; background: rgba(4, 4, 14, .8); }
-.pay { width: 100%; max-width: 560px; max-height: 92%; overflow-y: auto; margin: 0 auto; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: #17172e; color: #f6f4ff; font: 16px/1.4 system-ui, sans-serif; display: grid; gap: 12px; box-sizing: border-box; }
+.pay { width: 100%; max-width: 560px; max-height: 92%; overflow-y: auto; margin: 0 auto; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: #17172e; color: #f6f4ff; font: 16px/1.4 Nunito, system-ui, sans-serif; display: grid; gap: 12px; box-sizing: border-box; }
 .pay h2, .pay p { margin: 0; }
 .pay h2 { font-size: 21px; }
 .pay .sum { font-size: 28px; font-weight: 700; }
 .pay .dim { color: #a5a3c4; font-size: 14px; }
 .pay .bank { padding: 16px; border-radius: 18px; background: linear-gradient(135deg, #7a2d8f, #c22f6d); color: #fff; display: grid; gap: 6px; }
 .pay .num { font: 600 21px/1.3 ui-monospace, monospace; white-space: nowrap; user-select: all; }
-.pay button { min-height: 48px; padding: 10px 16px; border-radius: 14px; border: 1px solid #3a3a60; background: #24244a; color: inherit; font: 600 16px/1.3 system-ui, sans-serif; cursor: pointer; }
+.pay button { min-height: 48px; padding: 10px 16px; border-radius: 14px; border: 1px solid #3a3a60; background: #24244a; color: inherit; font: 600 16px/1.3 Nunito, system-ui, sans-serif; cursor: pointer; }
 .pay button.main { background: #ff3f86; border-color: #ff3f86; color: #fff; }
 .pay button:disabled { opacity: .55; }
 .pay .bad { color: #ff9b9b; }

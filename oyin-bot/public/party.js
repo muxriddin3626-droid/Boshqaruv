@@ -8,6 +8,8 @@ import { openShare } from './share.js';
 const tg = window.Telegram?.WebApp;
 tg?.ready();
 tg?.expand();
+tg?.setHeaderColor?.('#2b2257');
+tg?.setBackgroundColor?.('#14122b');
 tg?.disableVerticalSwipes?.();
 const $ = (s) => document.querySelector(s);
 const query = new URLSearchParams(location.search);

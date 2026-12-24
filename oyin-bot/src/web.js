@@ -48,7 +48,12 @@ const FILES = {
   '/app/voice.js': ['voice.js', 'text/javascript; charset=utf-8'],
   '/app/love.css': ['love.css', 'text/css; charset=utf-8'],
   '/app/style.css': ['style.css', 'text/css; charset=utf-8'],
+  '/app/font.css': ['font.css', 'text/css; charset=utf-8'],
 };
+// Oʻzgarmaydigan fayllar: shrift va bot suhbatidagi boʻlim rasmlari.
+for (const [dir, ext, type] of [['font', 'woff2', 'font/woff2'], ['img', 'jpg', 'image/jpeg']]) {
+  for (const f of fs.readdirSync(path.join(DIR, dir)).filter((x) => x.endsWith(`.${ext}`))) FILES[`/app/${dir}/${f}`] = [`${dir}/${f}`, type, 'public, max-age=2592000'];
+}
 const MAX_AGE_S = 24 * 60 * 60;
 
 // Telegram imzosini tekshiradi va foydalanuvchini qaytaradi (yoki null).
@@ -131,7 +136,7 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
     if (voice) return serveVoice(res, () => love.voiceFile(Number(voice[1]), voice[2]));
     const file = FILES[url];
     if (file) {
-      res.writeHead(200, { 'Content-Type': file[1], 'Cache-Control': 'no-cache' });
+      res.writeHead(200, { 'Content-Type': file[1], 'Cache-Control': file[2] || 'no-cache' });
       return fs.createReadStream(path.join(DIR, file[0])).pipe(res);
     }
     res.writeHead(url === '/' ? 200 : 404, { 'Content-Type': 'text/plain' });

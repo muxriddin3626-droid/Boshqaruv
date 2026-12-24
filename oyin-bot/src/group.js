@@ -3,6 +3,7 @@
 const { Markup } = require('telegraf');
 const db = require('./db');
 const party = require('./party');
+const { quote } = require('./look');
 
 const MAX_OPEN = 3; // bitta guruhda bir vaqtda ochiq stollar
 const btn = Markup.button.callback;
@@ -19,7 +20,7 @@ function setup(bot, { esc, pairs, resultText }) {
     if (Date.now() - at < 5000) return undefined; // qo'shilganda ham, /start da ham kelmasin
     if (greeted.size > 5000) greeted.clear();
     greeted.set(ctx.chat.id, Date.now());
-    return ctx.reply('🎉 <b>Guruhda oʻynaymiz!</b>\n\nOʻyinni tanlang, stol ochaman. Xohlagan odam «Qoʻshilish» ni bosadi.\nKeyin ham chaqirish uchun: /oyin', html(kinds()));
+    return ctx.reply('🎉 <b>Guruhda oʻynaymiz!</b>\n\nOʻyinni tanlang, stol ochaman.\n' + quote('Xohlagan odam «Qoʻshilish» ni bosadi.\nKeyin ham chaqirish uchun: /oyin'), html(kinds()));
   }
 
   const link = (t) => `https://t.me/${bot.botInfo.username}?start=p_${t.id}`;
@@ -27,9 +28,9 @@ function setup(bot, { esc, pairs, resultText }) {
     const { icon, name, about } = t.rules;
     const names = t.users.map((u) => esc(u.name)).join(', ');
     if (t.status === 'cancelled') return [`${icon} ${name}: stol yopildi.`, again(t)];
-    if (t.status !== 'open') return [`${icon} <b>${name} boshlandi!</b>\n\n${names}\n\nNatijani shu yerga yozaman.`, {}];
+    if (t.status !== 'open') return [`${icon} <b>${name} boshlandi!</b>\n\n👥 ${names}\n\nNatijani shu yerga yozaman.`, {}];
     return [
-      `${icon} <b>${name}</b>, ${t.size} kishilik\n${about}\n\nStolda (${t.seats.length}/${t.size}): ${names || 'hali hech kim'}\n\n«Qoʻshilish» ni bosing, bot oynasida «Stolni ochish» chiqadi.`,
+      `${icon} <b>${name}</b>, ${t.size} kishilik\n${quote(about)}\n\n👥 Stolda (${t.seats.length}/${t.size}): ${names || 'hali hech kim'}\n\n«Qoʻshilish» ni bosing, bot oynasida «Stolni ochish» chiqadi.`,
       Markup.inlineKeyboard([[Markup.button.url('➕ Qoʻshilish', link(t))], ...(t.seats.length ? [[btn('🤖 Boʻsh joyga kompyuter, boshlash', `gs:${t.id}`)]] : [])]),
     ];
   }
@@ -52,7 +53,7 @@ function setup(bot, { esc, pairs, resultText }) {
   party.events.on('update', (t) => t.chat && t.status !== 'done' && refresh(t));
   party.events.on('end', (t) => {
     if (!t.chat) return;
-    bot.telegram.sendMessage(t.chat.id, `${t.rules.icon} <b>${t.rules.name}: natija</b>\n\n${resultText(t)}`, html(again(t)))
+    bot.telegram.sendMessage(t.chat.id, `${t.rules.icon} <b>${t.rules.name}: natija</b>\n\n${quote(resultText(t))}`, html(again(t)))
       .catch((e) => console.error('Guruhga natija ketmadi:', e.message));
   });
 
@@ -72,7 +73,7 @@ function setup(bot, { esc, pairs, resultText }) {
     if (act === 'gk' && !a) return ctx.reply('Oʻyinni tanlang:', kinds());
     if (act === 'gk' && Object.hasOwn(party.KINDS, a)) {
       const { icon, name, about, sizes } = party.KINDS[a];
-      return ctx.editMessageText(`${icon} <b>${name}</b>\n\n${about}\n\nNecha kishi?`, html(Markup.inlineKeyboard([sizes.map((n) => btn(`${n} kishi`, `gn:${a}:${n}`)), [btn('⬅️ Orqaga', 'gb')]])));
+      return ctx.editMessageText(`${icon} <b>${name}</b>\n\n${quote(about)}\n\nNecha kishi?`, html(Markup.inlineKeyboard([sizes.map((n) => btn(`${n} kishi`, `gn:${a}:${n}`)), [btn('⬅️ Orqaga', 'gb')]])));
     }
     if (act === 'gb') return ctx.editMessageText('Oʻyinni tanlang:', kinds());
     if (act === 'gn') {

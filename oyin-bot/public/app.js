@@ -8,6 +8,8 @@ import { sound, buzz, react, burst, soundButton } from './fx.js';
 const tg = window.Telegram?.WebApp;
 tg?.ready();
 tg?.expand();
+tg?.setHeaderColor?.('#2b2257');
+tg?.setBackgroundColor?.('#14122b');
 tg?.disableVerticalSwipes?.();
 
 const $ = (sel) => document.querySelector(sel);

@@ -1,7 +1,7 @@
 :root { --bg: #14122b; --panel: #211e42; --line: #37336a; --text: #f8f6ff; --hint: #b3aed6; --gold: #ffcb45; color-scheme: dark; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: radial-gradient(circle at 50% -10%, #44307f, var(--bg) 55%) fixed var(--bg); color: var(--text); font: 16px/1.4 system-ui, sans-serif; }
+body { margin: 0; background: radial-gradient(circle at 50% -10%, #44307f, var(--bg) 55%) fixed var(--bg); color: var(--text); font: 16px/1.4 Nunito, system-ui, sans-serif; }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; -webkit-tap-highlight-color: transparent; }
 #top, #tabs, #view { max-width: 560px; margin: 0 auto; padding: 0 14px; }
 #top { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding-top: 14px; }
