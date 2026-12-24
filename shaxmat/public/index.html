@@ -2,10 +2,10 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<title>Shaxmat ikkovga</title>
+<title>Ikkovga o‘yinlar</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Havolani do‘stingizga yuboring va onlayn shaxmat o‘ynang.">
-<meta property="og:title" content="Kel, shaxmat o‘ynaymiz!">
+<meta name="description" content="Havolani do‘stingizga yuboring va onlayn shaxmat, shashka yoki X va O o‘ynang.">
+<meta property="og:title" content="Kel, o‘ynaymiz!">
 <meta property="og:description" content="Havolani oching, ismingizni yozing va o‘ynang. Ro‘yxatdan o‘tish shart emas.">
 <meta name="theme-color" content="#12316e">
 <link rel="icon" href="icon.svg">
@@ -15,18 +15,25 @@
 <body>
 <main id="home">
   <form id="form">
-    <h1 id="title">Do‘stingiz bilan shaxmat o‘ynang</h1>
+    <h1 id="title">Do‘stingiz bilan o‘ynang</h1>
     <p id="lead">O‘yin oching, havolani yuboring. U kirishi bilan boshlaysiz, yozishib ham turasiz.</p>
     <div id="nameBox">
       <label for="name">Ismingiz</label>
       <input id="name" maxlength="20" autocomplete="given-name">
       <p id="nameErr" role="alert" hidden>Avval ismingizni yozing.</p>
     </div>
+    <fieldset id="kinds">
+      <legend>O‘yin</legend>
+      <label><input type="radio" name="kind" value="chess" checked><span><i class="pc wn"></i>Shaxmat</span></label>
+      <label><input type="radio" name="kind" value="shashka"><span><i class="pc bman"></i>Shashka</span></label>
+      <label><input type="radio" name="kind" value="xo"><span><i class="pc xo"></i>Besh qator</span></label>
+    </fieldset>
     <fieldset id="colors">
-      <legend>Qaysi donalarda o‘ynaysiz?</legend>
-      <label><input type="radio" name="color" value="w"><span><i class="pc wk"></i>Oq</span></label>
-      <label><input type="radio" name="color" value="r" checked><span><i class="pc wn"></i>Tasodifiy</span></label>
-      <label><input type="radio" name="color" value="b"><span><i class="pc bk"></i>Qora</span></label>
+      <legend id="colorsT"></legend>
+      <label><input type="radio" name="color" value="w"><span><i id="ic-w"></i><b id="nm-w"></b></span></label>
+      <label><input type="radio" name="color" value="r" checked><span><i id="ic-r"></i>Tasodifiy</span></label>
+      <label><input type="radio" name="color" value="b"><span><i id="ic-b"></i><b id="nm-b"></b></span></label>
+      <p id="first"></p>
     </fieldset>
     <button type="button" class="main" id="create">O‘yin ochish</button>
     <button type="button" class="main" id="join" hidden>O‘yinga kirish</button>
@@ -37,14 +44,14 @@
     </div>
     <a id="resume" hidden>Oxirgi o‘yinga qaytish</a>
   </form>
-  <div id="art" aria-hidden="true"><i class="pc wq"></i><i class="pc bn"></i><i class="pc wp"></i></div>
+  <div id="art" aria-hidden="true"><i class="pc wq"></i><i class="pc bn"></i><i class="pc bman"></i><i class="pc x"></i></div>
 </main>
 
 <main id="game" hidden>
   <section id="table">
     <div class="who" id="top"></div>
     <div id="wrap">
-      <div id="board" role="group" aria-label="Shaxmat taxtasi"></div>
+      <div id="board" role="group" aria-label="O‘yin taxtasi"></div>
       <div id="promo" role="group" aria-label="Piyoda nimaga aylansin?" hidden></div>
     </div>
     <div class="who" id="bot"></div>

@@ -7,6 +7,7 @@ import { Aedes } from 'aedes';
 import { WebSocketServer, createWebSocketStream } from 'ws';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
+await import('./rules.js');
 const broker = await Aedes.createBroker();
 const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml' };
 const http = createServer((q, r) => {
@@ -21,11 +22,11 @@ async function user(opt) {
   const cx = await br.newContext(opt);
   // ikkita ulanish: haqiqiy sozlamadagidek bir xabar bir necha marta keladi; uchinchisi ishlamaydi
   await cx.route('**/config.js', r => r.fulfill({ contentType: 'text/javascript', body: `window.BROKERS=['ws://localhost:${port}','ws://localhost:${port}','ws://localhost:1']` }));
-  const p = await cx.newPage(); p.on('pageerror', e => errors.push(e.message)); return p;
+  cx.setDefaultTimeout(8000); const p = await cx.newPage(); p.on('pageerror', e => errors.push(e.message)); return p;
 }
 const shot = (p, n) => process.env.SHOTS && p.screenshot({ path: `${process.env.SHOTS}/${n}.png` });
-const status = (p, t) => p.waitForFunction(t => document.getElementById('status').textContent.includes(t), t, { timeout: 15000 });
-const has = (p, sq, pc) => p.waitForSelector(`[data-sq=${sq}] .${pc}`, { timeout: 15000 });
+const status = (p, t) => p.waitForFunction(t => document.getElementById('status').textContent.includes(t), t, { timeout: 8000 });
+const has = (p, sq, pc) => p.waitForSelector(`[data-sq=${sq}] .${pc}`, { timeout: 8000 });
 async function mv(p, a, b, drag) {
   await status(p, 'Sizning navbatingiz');
   if (!drag) { await p.click(`[data-sq=${a}]`); return p.click(`[data-sq=${b}]`); }
@@ -33,6 +34,15 @@ async function mv(p, a, b, drag) {
   await p.mouse.move(...await c(a)); await p.mouse.down(); await p.mouse.move(...await c(b), { steps: 5 }); await p.mouse.up();
 }
 
+async function start(kind) {
+  const P = await user({ viewport: { width: 1280, height: 800 } }), Q = await user({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
+  await P.goto(url); await P.fill('#name', 'Ali'); await P.check(`[value=${kind}]`, { force: true }); await P.check('[value=w]', { force: true });
+  await shot(P, kind + '-home'); await P.click('#create'); const l = await P.inputValue('#link');
+  await Q.goto(l); await Q.fill('#name', 'Vali'); await Q.waitForSelector('#join:enabled'); await Q.click('#join');
+  return [P, Q, l];
+}
+
+async function chess() {
 const A = await user({ viewport: { width: 1280, height: 800 } });
 const B = await user({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
 await A.goto(url); await shot(A, 'home');
@@ -78,6 +88,47 @@ await A.click('#again'); await D.click('#again');
 // 4-o'yin: piyodani aylantirish (D oq)
 for (const [w, b] of [[['h2', 'h4'], ['g7', 'g5']], [['h4', 'g5'], ['h7', 'h6']], [['g5', 'h6'], ['a7', 'a6']], [['h6', 'h7'], ['a6', 'a5']]]) { await mv(D, ...w); await mv(A, ...b); }
 await mv(D, 'h7', 'g8'); await shot(D, 'promo'); await D.click('#promo button >> nth=0'); await has(A, 'g8', 'wq');
-assert.deepEqual(errors, []);
-console.log('Hammasi o‘tdi');
-process.exit(0);
+}
+async function shashka() {
+const [E, F, l2] = await start('shashka');
+await mv(E, 'c3', 'd4', true); await mv(F, 'b6', 'c5'); await status(E, 'olish majburiy');
+await E.click('[data-sq=e3]'); assert.equal(await E.locator('.sq.sel').count(), 0);
+await shot(E, 'shashka'); await mv(E, 'd4', 'b6'); await status(F, 'olish majburiy'); await mv(F, 'a7', 'c5');
+await has(E, 'c5', 'bman'); await E.waitForTimeout(400); await shot(F, 'shashka-phone');
+const W = await user(); await W.goto(l2); await W.click('#watch'); await has(W, 'c5', 'bman');
+await F.reload(); await has(F, 'c5', 'bman');
+assert(await F.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+}
+// Tarmoqlanadigan zanjirli olish: har bir katak alohida bosiladi.
+async function zanjir() {
+  const game = ["e3-d4","d6-e5","d2-e3","e5-f4","g3:e5","e7-d6","h2-g3","d6:f4:d2:b4"], [P, Q] = await start('shashka');
+  for (const [i, m] of game.entries()) {
+    const p = i % 2 ? Q : P, path = m.split(/[-:]/);
+    await status(p, 'Sizning navbatingiz');
+    for (const [k, sq] of path.entries()) {
+      if (await p.locator('#moves span').count() > i) break;
+      if (k === 2 && i === game.length - 1) { assert.equal(await p.locator('.gone').count(), 1); await shot(p, 'zanjir'); }
+      await p.click(`[data-sq=${sq}]`);
+    }
+    for (const x of [P, Q]) await x.waitForFunction(([i, m]) => document.querySelectorAll('#moves span')[i]?.textContent === m, [i, m]);
+  }
+}
+async function xo() {
+const [K, L] = await start('xo');
+for (let i = 0; i < 4; i++) {
+  await status(K, 'Sizning'); await K.click(`[data-sq=${'efgh'[i]}8]`);
+  await status(L, 'Sizning'); const c = `[data-sq=${'efgh'[i]}9]`;
+  await L.tap(c); await status(L, 'yana bir'); assert.equal(await L.locator('#board .o:not(.ghost)').count(), i); await L.tap(c);
+}
+await L.fill('#text', 'Zo‘r'); await L.click('#say button'); await K.waitForSelector('.msg');
+await status(K, 'Sizning'); await K.click('[data-sq=i8]'); await status(K, 'Siz yutdingiz! Besh qator'); await status(L, 'yutqazdingiz');
+assert.equal(await L.locator('.win').count(), 5); await shot(K, 'xo'); await shot(L, 'xo-phone');
+await K.click('#again'); await L.click('#again'); await status(L, 'Sizning');
+assert(await L.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+}
+
+// Sinovlar bir-biriga bog'liq emas, shuning uchun parallel sinaladi.
+const res = await Promise.allSettled([chess(), shashka(), zanjir(), xo()]);
+res.forEach((r, i) => console.log(['shaxmat', 'shashka', 'zanjirli olish', 'besh qator'][i], r.status === 'fulfilled' ? 'o‘tdi' : r.reason.stack));
+if (errors.length) console.log('sahifa xatolari:', [...new Set(errors)]);
+process.exit(errors.length || res.some(r => r.status === 'rejected') ? 1 : 0);
