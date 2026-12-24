@@ -2,7 +2,7 @@ services:
   - type: web
     name: oyin-bot
     runtime: node
-    plan: free
+    plan: 0.5c-512mb # Starter, oyiga $7. "free" qilinsa, Render botni bepul tarifga qaytaradi
     rootDir: oyin-bot
     buildCommand: npm install
     startCommand: npm start
