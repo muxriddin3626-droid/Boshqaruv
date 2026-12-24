@@ -45,6 +45,10 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
   Rasm faqat ikkala o'yinchi ham 18+ bo'lsa ko'rinadi.
 - **💬 Tanishish** - anketa (yosh, jins, shahar, rasm). Kontakt faqat ikkala tomon
   ham ❤️ bosganda ochiladi. O'yindan keyin raqibga ham taklif yuborish mumkin.
+  Ilovada: 5 tagacha rasm, 7 savollik moslik foizi, kun juftligi, super like (kuniga 1, obuna bilan 3), oxirgi kartani
+  qaytarish, ovozli xabar (60 soniyagacha), "yozmoqda", o'qildi belgisi, reaksiyalar. Qoidalar `src/match.js`.
+- **✓ Haqiqiy odam** - odam tasodifiy holatda selfi yuboradi, admin anketa rasmi bilan solishtirib tasdiqlaydi.
+  Yangi rasm qo'yilsa belgi olinadi. Selfini faqat admin ko'radi, bazada havolasi qolmaydi.
 - **📡 Efirda tanishish** - hozir onlayn turgan ikki mos odam bot ichida jonli
   suhbatlashadi (matn, ovozli xabar, stiker). Ikkalasi ❤️ bossa, kontaktlar ochiladi.
   Robotlar qatnashmaydi.
@@ -62,7 +66,7 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
   O'qish, tayyor iboralar, ❤️ va o'yindagi savolga bitta javob bepul. Narx: `SUB_PRICE`.
 
 Admin buyruqlari: `/ban ID`, `/unban ID`, `/karta 0000000000000000 Ism` (to'lov kartasi),
-`/cheklar` (kutayotgan cheklar), `/obuna ID KUN` (qo'lda berish, 0 - bekor qilish).
+`/cheklar` (kutayotgan cheklar), `/tasdiqlar` (kutayotgan selfilar), `/obuna ID KUN` (qo'lda berish, 0 - bekor qilish).
 
 ## Joylashtirish (Render + Turso, bepul)
 

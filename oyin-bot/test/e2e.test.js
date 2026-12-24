@@ -94,7 +94,7 @@ test.before(async () => {
     const method = req.url.split('/').pop();
     if (method === 'setWebhook') hook = { path: new URL(body.url).pathname, secret: body.secret_token };
     if (method === 'editMessageText') edits.push(body);
-    if (method === 'sendMessage' || method === 'sendPhoto' || method === 'copyMessage' || method === 'sendDocument') sent.push(body);
+    if (method === 'sendMessage' || method === 'sendPhoto' || method === 'copyMessage' || method === 'sendDocument' || method === 'sendMediaGroup') sent.push(body);
     const result = multipart ? { message_id: 7, photo: [{ file_id: 'yuklangan' }], document: { file_id: 'yuklangan-pdf' } } : method === 'getMe' ? { id: 1, is_bot: true, first_name: 'B', username: 'oyin_test_bot' } : method === 'getFile' ? { file_id: body.file_id, file_path: `photos/${body.file_id}` } : { message_id: 1 };
     res.setHeader('Content-Type', 'application/json');
     res.end(JSON.stringify({ ok: true, result }));
@@ -1089,4 +1089,137 @@ test("guruhda stol: ochish, qo'shilish, restart va natija", async () => {
   assert.equal(seen().length, 3);
   await stop();
   await boot();
+});
+
+test('tanishuv 2: rasmlar, moslik, juftlik, super like, qaytarish, ovoz, reaksiya va belgi', async () => {
+  const call = async (id, name, body = {}, headers = {}) => {
+    const res = await fetch(`http://localhost:${port}/api/${name}`, { method: 'POST', headers: { 'X-Init-Data': initData(id), ...headers }, body: Buffer.isBuffer(body) ? body : JSON.stringify(body) });
+    if (res.status === 429) {
+      await new Promise((r) => setTimeout(r, 300));
+      return call(id, name, body, headers);
+    }
+    return { status: res.status, ...(await res.json()) };
+  };
+  const reg = async (id, gender, want, extra = {}) => {
+    await msg(id, '/start');
+    return call(id, 'save', { age: 25, gender, want, city: 'Termiz', about: '', ...extra });
+  };
+  const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(200)]);
+  await reg(801, 'm', 'f', { filters: { city: true } });
+  const zero = [0, 0, 0, 0, 0, 0, 0];
+  for (const bad of [[0], [0, 0, 0, 0, 0, 0, 3], 'x', { length: 7 }]) assert.equal((await call(801, 'save', { quiz: bad })).status, 400);
+  assert.deepEqual((await call(801, 'save', { quiz: zero })).quiz, zero);
+  await reg(802, 'f', 'm', { quiz: zero });
+  await reg(803, 'f', 'm', { quiz: [2, 2, 2, 2, 2, 2, 2] });
+  await reg(804, 'f', 'm');
+
+  // rasmlar
+  for (let i = 0; i < 5; i++) assert.equal((await call(802, 'photo', jpeg)).photos.length, i + 1);
+  assert.equal((await call(802, 'photo', jpeg)).status, 400, '5 tadan koʻp emas');
+  assert.equal((await call(802, 'photomain', { i: 9 })).photos.length, 5);
+  assert.equal((await call(802, 'photodel', { i: 1 })).photos.length, 4);
+  const get = (u) => fetch(`http://localhost:${port}/app/${u}`);
+
+  // moslik, kun juftligi
+  let d = await call(801, 'deck');
+  assert.deepEqual(d.people.map((p) => p.fit).sort(), [0, 100, null].sort());
+  assert.equal(d.people[0].fit, 100, 'moslari oldinda');
+  assert.equal(d.pair.id, d.people[0].id);
+  assert.equal((await get(d.people[0].photos[2])).status, 200);
+  const [p802, p804, p803] = d.people.map((p) => p.id);
+
+  // o'tkazish va qaytarish
+  await call(801, 'swipe', { id: p803, like: false });
+  assert.equal((await call(801, 'undo', { id: p803 })).person.id, p803);
+  assert.equal((await call(801, 'undo', { id: p803 })).person, null);
+
+  // super like kuniga 1 ta, juftlik javobdan keyin yo'qoladi
+  const twice = await Promise.all([call(801, 'swipe', { id: p802, like: true, super: true }), call(801, 'swipe', { id: p804, like: true, super: true })]);
+  assert.deepEqual(twice.map((r) => r.status).sort(), [200, 400]);
+  const [star, other] = twice[0].status === 200 ? [802, 804] : [804, 802];
+  await saw(star, /Super like!/);
+  assert.equal((await call(801, 'me')).supers, 0);
+  const mine = (await call(star, 'matches')).likers[0];
+  assert.equal(mine.sup, true);
+  assert.equal((await call(star, 'deck')).people[0].sup, true, 'super like bosgan birinchi chiqadi');
+  if (star !== 802) await call(801, 'swipe', { id: p802, like: true });
+  assert.equal((await call(801, 'deck')).pair, null);
+  const p801 = (await call(802, 'matches')).likers[0].id;
+  assert.equal((await call(802, 'swipe', { id: p801, like: true })).match.fit, 100);
+
+  // ovozli xabar
+  const wav = (sec, rate = 16000) => {
+    const b = Buffer.alloc(44 + sec * 32000);
+    b.write('RIFF', 0); b.write('WAVEfmt ', 8); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(rate, 24); b.writeUInt16LE(16, 34);
+    return b;
+  };
+  const to = (id) => ({ 'X-Peer': id });
+  assert.equal((await call(801, 'voice', jpeg, to(p802))).status, 400);
+  assert.equal((await call(801, 'voice', wav(3, 8000), to(p802))).status, 400);
+  assert.equal((await call(801, 'voice', wav(3), to(p804))).status, 404, 'matchsiz yuborib boʻlmaydi');
+  assert.equal((await call(801, 'voice', wav(3), to(p802))).status, 200);
+  assert.equal((await call(801, 'voice', wav(3), to(p802))).status, 402, 'ovoz ham xabar: bitta bepul');
+  await saw(802, /ovozli xabar yubordi/);
+  assert.equal((await call(801, 'messages', { id: p802 })).read, 0);
+
+  const ws = new WebSocket(`ws://localhost:${port}/ws`);
+  const got = [];
+  ws.on('message', (raw) => got.push(JSON.parse(raw)));
+  await new Promise((r) => ws.on('open', r));
+  ws.send(JSON.stringify({ t: 'app', initData: initData(801) }));
+  await new Promise((r) => setTimeout(r, 100));
+  const v = (await call(802, 'messages', { id: p801 })).messages[0];
+  assert.deepEqual([v.kind, v.sec, v.text], ['voice', 3, '']);
+  assert.ok(!JSON.stringify(v).includes('yuklangan'), 'file_id chiqmaydi');
+  const sound = await get(v.url);
+  assert.deepEqual([sound.status, sound.headers.get('content-type')], [200, 'audio/wav']);
+  assert.equal((await get(v.url.replace(/.$/, (c) => (c === '0' ? '1' : '0')))).status, 404);
+  await until(() => got.some((x) => x.t === 'read' && x.id === v.id), 'oʻqildi');
+  assert.equal((await call(801, 'messages', { id: p802 })).read, v.id);
+
+  // yozmoqda va reaksiya
+  await call(802, 'typing', { id: p801 });
+  await until(() => got.some((x) => x.t === 'typing' && x.from === p802), 'yozmoqda');
+  assert.equal((await call(803, 'typing', { id: p801 })).status, 404);
+  assert.equal((await call(802, 'react', { id: p801, msg: v.id, emoji: '<b>' })).status, 400);
+  assert.deepEqual((await call(802, 'react', { id: p801, msg: v.id, emoji: '🔥' })).react, ['🔥']);
+  await until(() => got.some((x) => x.t === 'mreact' && x.id === v.id), 'reaksiya');
+  assert.equal((await call(802, 'messages', { id: p801 })).messages[0].my, '🔥');
+  assert.deepEqual((await call(802, 'react', { id: p801, msg: v.id, emoji: null })).react, []);
+
+  // haqiqiy odam belgisi
+  assert.equal((await call(804, 'verify')).status, 400, 'avval rasm');
+  const { pose } = await call(802, 'verify');
+  assert.equal((await call(802, 'verify')).pose, pose, 'holat almashtirib olinmaydi');
+  const both = await Promise.all([call(802, 'selfie', jpeg), call(802, 'selfie', jpeg)]);
+  assert.deepEqual(both.map((r) => r.status).sort(), [200, 400]);
+  const ask = await saw(ADMIN, /Tasdiqlash №/);
+  assert.ok(ask.caption.includes(pose));
+  assert.equal((await call(802, 'verify')).state, 'pending');
+  await press(802, button(ask, /Tasdiqlash/).callback_data);
+  assert.equal((await call(802, 'me')).verified, false, 'faqat admin');
+  await press(ADMIN, button(ask, /Tasdiqlash/).callback_data);
+  await saw(802, /Tasdiqlandingiz/);
+  assert.equal((await call(802, 'me')).verified, true);
+  await press(ADMIN, button(ask, /Rad/).callback_data);
+  assert.equal((await call(802, 'me')).verified, true, 'ikkinchi qaror oʻtmaydi');
+  assert.equal((await call(802, 'photomain', { i: 1 })).verified, true);
+  assert.equal((await call(802, 'photo', jpeg)).verified, false, 'yangi rasm - qayta tasdiqlash');
+  // so'rov kutayotganda rasm almashtirilsa, eski tugma ishlamaydi
+  await call(803, 'photo', jpeg);
+  await call(803, 'verify');
+  await call(803, 'selfie', jpeg);
+  const old = await until(() => sent.filter((m) => m.chat_id === ADMIN && /Tasdiqlash №/.test(m.caption || '')).at(1), 'ikkinchi soʻrov');
+  await call(803, 'photo', jpeg);
+  await press(ADMIN, button(old, /Tasdiqlash/).callback_data);
+  assert.equal((await call(803, 'me')).verified, false);
+
+  const files = () => sent.filter((m) => m.chat_id === ADMIN && /Shikoyatdagi ovozli/.test(m.caption || '')).length;
+  await call(802, 'report', { id: p801 });
+  await until(() => files() === 1, 'ovoz adminga boradi');
+  ws.close();
+  for (const id of [801, 802, 803, 804]) await press(id, 'wipeyes');
+  const gone = await call(802, 'me');
+  assert.deepEqual([gone.photos.length, gone.quiz, gone.verified], [0, null, false]);
+  assert.ok(other);
 });

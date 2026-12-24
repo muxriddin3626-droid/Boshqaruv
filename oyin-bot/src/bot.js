@@ -10,6 +10,7 @@ const rewards = require('./rewards');
 const party = require('./party');
 const friends = require('./friends');
 const daily = require('./daily');
+const match = require('./match');
 const group = require('./group');
 const { KINDS } = require('./rules');
 const GIFTS = require('./gifts');
@@ -902,7 +903,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     Object.keys(GAME).filter((k) => u[k] !== 1200).map((k) => `${GAME[k].split(' ')[0]} ${u[k]}`).join(' · ') || '🎮 Reyting: 1200';
 
   const card = (u) =>
-    `<b>${esc(u.name)}</b>, ${u.age} yosh\n${GENDERS[u.gender]} · 📍 ${esc(u.city)}\n${ratings(u)}\n\n${esc(u.about)}`;
+    `<b>${esc(u.name)}</b>${u.verified ? ' ✅' : ''}, ${u.age} yosh\n${GENDERS[u.gender]} · 📍 ${esc(u.city)}\n${ratings(u)}\n\n${esc(u.about)}`;
 
   const sendCard = (id, u, text, extra) =>
     u.photo
@@ -939,7 +940,8 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   }
 
   async function finishForm(ctx, photo) {
-    await db.setUser(ctx.from.id, { photo, step: null, visible: 1 });
+    await db.setUser(ctx.from.id, { photo, photos: null, step: null, visible: 1 });
+    await match.dropCheck(ctx.from.id);
     await ctx.reply('✅ Anketangiz tayyor! Endi boshqalarga koʻrinadi.', menu);
     await browse(ctx);
   }
@@ -999,7 +1001,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   }
 
   // Natija: 'match' | 'liked' | 'repeat' | 'gone'
-  async function like(me, id) {
+  async function like(me, id, sup = false) {
     const u = await db.getUser(id);
     if (!u || !u.visible || u.banned || (await db.blocked(me.id, id))) return 'gone';
     const before = await db.one('SELECT val FROM oyin_likes WHERE from_id = ? AND to_id = ?', me.id, id);
@@ -1013,7 +1015,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       await send(id, text(me), open);
       return 'match';
     }
-    await sendCard(id, me, `💌 Siz bilan tanishmoqchi:\n\n${card(me)}`, likeButtons(me.id));
+    await sendCard(id, me, `${sup ? '⭐ <b>Super like!</b> Siz juda yoqib qoldingiz' : '💌 Siz bilan tanishmoqchi'}:\n\n${card(me)}`, likeButtons(me.id));
     return 'liked';
   }
 
@@ -1251,11 +1253,11 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   // Tanishuv ilovasi (src/love.js) uchun bot amallari.
   const asCtx = (me) => ({ from: { id: me.id }, user: me, reply: (text, extra) => send(me.id, text, extra) });
   const social = {
-    like, payCard, quitLive, befriend, friendsNow, callToGame, callToTable, link: botLink,
+    like, payCard, quitLive, befriend, checkers: adminIds.length, friendsNow, callToGame, callToTable, link: botLink,
     report: (me, id, note) => report(asCtx(me), id, note),
     goLive: (me) => goLive(asCtx(me)),
     notifyMessage: (me, id, sealed, kind) =>
-      send(id, kind === 'game' ? `🎲 <b>${esc(me.name)}</b> sizni oʻyinga chaqiryapti!` : `💬 <b>${esc(me.name)}</b> sizga yozdi.`,
+      send(id, kind === 'game' ? `🎲 <b>${esc(me.name)}</b> sizni oʻyinga chaqiryapti!` : kind === 'voice' ? `🎤 <b>${esc(me.name)}</b> sizga ovozli xabar yubordi.` : `💬 <b>${esc(me.name)}</b> sizga yozdi.`,
         Markup.inlineKeyboard([loveButton('Ochish', `?chat=${sealed}`)])),
     // Ilovadan kelgan chek: Telegramga yuklab file_id olinadi va adminlarga ko'rsatiladi.
     submitReceipt: async (me, buffer, { pdf, uniqueId, gift, peerId }) => {
@@ -1267,6 +1269,19 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       if (me.step === 'receipt') await db.setUser(me.id, { step: null });
       await showReceipt(r, adminIds);
     },
+    // Selfi adminga anketadagi rasmlar bilan birga boradi, boshqa hech kimga ko'rsatilmaydi.
+    submitSelfie: async (me, buffer, photos) => {
+      const check = await match.submitCheck(me.id, await social.savePhoto(me.id, buffer));
+      if (check) await showCheck(check, photos, adminIds);
+    },
+    saveVoice: async (id, buffer) => {
+      const m = await bot.telegram.sendDocument(id, { source: buffer, filename: 'ovoz.wav' }, { disable_notification: true, disable_content_type_detection: true });
+      await bot.telegram.deleteMessage(id, m.message_id).catch(() => {});
+      return (m.document || m.audio || m.voice).file_id;
+    },
+    showVoices: async (files) => {
+      for (const id of adminIds) for (const f of files) await bot.telegram.sendDocument(id, f, { caption: '🚨 Shikoyatdagi ovozli xabar' }).catch((e) => console.error('Ovoz ketmadi:', e.message));
+    },
     // Rasm Telegramda saqlanadi: o'zining suhbatiga yuborib, file_id olinadi va xabar o'chiriladi.
     savePhoto: async (id, buffer) => {
       const m = await bot.telegram.sendPhoto(id, { source: buffer }, { disable_notification: true });
@@ -1274,6 +1289,39 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       return m.photo.at(-1).file_id;
     },
   };
+
+  async function showCheck(c, photos, ids) {
+    const u = await db.getUser(c.user_id);
+    const caption = `🪪 <b>Tasdiqlash №${c.id}</b>\n${contact(u)} (<code>${u.id}</code>), ${GENDERS[u.gender]}, ${u.age} yosh\nSoʻralgan holat: ${c.pose}\n\nShu selfi yuqoridagi anketa rasmidagi odammi va holat toʻgʻrimi?`;
+    for (const id of ids) {
+      const fail = (e) => console.error(`Selfi ketmadi (${id}):`, e.message);
+      if (photos.length > 1) await bot.telegram.sendMediaGroup(id, photos.map((media) => ({ type: 'photo', media }))).catch(fail);
+      else await bot.telegram.sendPhoto(id, photos[0], { caption: 'Anketadagi rasm' }).catch(fail);
+      await bot.telegram.sendPhoto(id, c.file_id, html({ caption, ...Markup.inlineKeyboard([btn('✅ Tasdiqlash', `vok:${c.id}`), btn('❌ Rad etish', `vno:${c.id}`)]) })).catch(fail);
+    }
+  }
+  bot.action(/^v(ok|no):(\d+)$/, async (ctx) => {
+    if (!isAdmin(ctx.from.id)) return;
+    await dropButtons(ctx);
+    const ok = ctx.match[1] === 'ok';
+    const c = await match.decideCheck(Number(ctx.match[2]), ok);
+    if (!c) return ctx.reply('Bu soʻrov koʻrib chiqilgan yoki odam rasmini almashtirgan.');
+    await send(c.user_id, ok
+      ? '✅ Tasdiqlandingiz! Anketangizda endi «haqiqiy odam» belgisi turadi.'
+      : '❌ Selfi tasdiqlanmadi. Yuzingiz aniq koʻrinsin, soʻralgan holatda va anketadagi rasm oʻzingizniki boʻlsin. 10 daqiqadan keyin qayta yuborsangiz boʻladi.',
+    Markup.inlineKeyboard([loveButton('💘 Profilni ochish', '?tab=profile')]));
+    love.events.emit('check', c.user_id);
+    return ctx.reply(`Tasdiqlash №${c.id}: ${ok ? 'belgi berildi' : 'rad etildi'}.`);
+  });
+  bot.hears('/tasdiqlar', async (ctx) => {
+    if (!isAdmin(ctx.from.id)) return;
+    const list = await match.pendingChecks();
+    if (!list.length) return ctx.reply('Kutayotgan tasdiqlash yoʻq.');
+    for (const c of list) {
+      const u = await db.getUser(c.user_id);
+      await showCheck(c, [u.photo, ...(u.photos ? u.photos.split('|') : [])], [ctx.from.id]);
+    }
+  });
 
   async function setBan(ctx, id, banned) {
     if (!isAdmin(ctx.from.id)) return;
@@ -1382,9 +1430,10 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await quitLive(id);
     // Voyaga yetmaganlik belgisi saqlanadi, aks holda cheklovni chetlab o'tish mumkin bo'lardi.
     const keep = minor(ctx.user) ? {} : { age: null, adult_from: null };
-    await db.setUser(id, { ...keep, gender: null, want: null, city: null, about: null, goal: null, interests: null, photo: null, avatar: null, visible: 0, step: null });
+    await db.setUser(id, { ...keep, gender: null, want: null, city: null, about: null, goal: null, interests: null, quiz: null, photos: null, verified: 0, photo: null, avatar: null, visible: 0, step: null });
     await db.run('DELETE FROM oyin_likes WHERE from_id = ? OR to_id = ?', id, id);
     await db.run('DELETE FROM oyin_messages WHERE a = ? OR b = ?', id, id);
+    await match.wipe(id);
     await dropButtons(ctx);
     await ctx.reply("Anketangiz o'chirildi.", menu);
   });

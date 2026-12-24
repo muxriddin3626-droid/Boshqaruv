@@ -9,6 +9,7 @@ const rewards = require('./rewards');
 const party = require('./party');
 const friends = require('./friends');
 const daily = require('./daily');
+const match = require('./match');
 const GIFTS = require('./gifts');
 const { KINDS } = require('./rules');
 const { hmac, seal, unseal } = require('./secret');
@@ -16,7 +17,10 @@ const { hmac, seal, unseal } = require('./secret');
 const GOALS = { serious: 'Jiddiy munosabat', friend: "Do'stlik", talk: 'Suhbatlashish', game: "O'yin sherigi" };
 const INTERESTS = ['Sport', 'Musiqa', 'Kino', 'Kitob', 'Sayohat', 'Oshpazlik', 'Texnologiya', "O'yinlar", 'Rasm chizish', 'Tabiat', 'Moda', 'Til oʻrganish', 'Avtomobil', 'Raqs', 'Biznes'];
 const NOTIFY_MS = 5 * 60 * 1000;
-const FILES = { photo: 3 * 1024 * 1024, receipt: 5 * 1024 * 1024 }; // fayl qabul qiladigan so'rovlar
+const MAX_PHOTOS = 5;
+const VOICE = { rate: 16000, max: 60 }; // 16 kHz mono WAV, soniya
+const REACTS = ['❤️', '😂', '👍', '😮', '😢', '🔥'];
+const FILES = { photo: 3 * 1024 * 1024, selfie: 3 * 1024 * 1024, voice: 2 * 1024 * 1024, receipt: 5 * 1024 * 1024 }; // fayl qabul qiladigan so'rovlar
 
 const events = new EventEmitter(); // 'gift' (kimdan, kimga), 'pay' (kim, tasdiqlandimi)
 
@@ -30,19 +34,28 @@ const fail = (text, status = 400) => {
   throw new ApiError(status, text);
 };
 
-const faceSign = (u) => hmac(`yuz:${u.id}:${u.photo}`).toString('hex').slice(0, 32);
-const faceUrl = (u) => (u.photo ? `face/${seal(u.id)}/${faceSign(u)}` : null);
+const photosOf = (u) => [u.photo, ...(u.photos ? u.photos.split('|') : [])].filter(Boolean);
+const faceSign = (u, file) => hmac(`yuz:${u.id}:${file}`).toString('hex').slice(0, 32);
+const faceUrls = (u) => photosOf(u).map((file) => `face/${seal(u.id)}/${faceSign(u, file)}`);
 
 async function facePhoto(sealed, sig) {
   const id = unseal(sealed);
   const u = id && (await db.getUser(id));
-  return u?.photo && !u.banned && sig === faceSign(u) ? u.photo : null;
+  return (u && !u.banned && photosOf(u).find((file) => sig === faceSign(u, file))) || null;
+}
+
+// Ovozli xabar bazada "soniya:file_id" bo'lib turadi, ilovaga faqat imzoli havola beriladi.
+const voiceSign = (m) => hmac(`ovoz:${m.id}:${m.text}`).toString('hex').slice(0, 32);
+async function voiceFile(id, sig) {
+  const m = await db.one("SELECT id, text FROM oyin_messages WHERE id = ? AND kind = 'voice'", id);
+  return m && sig === voiceSign(m) ? m.text.slice(m.text.indexOf(':') + 1) : null;
 }
 
 const listOf = (text) => (text ? text.split('|') : []);
-const person = (u) => ({
+const person = (u, me) => ({
   id: seal(u.id), name: u.name, age: u.age, gender: u.gender, city: u.city, about: u.about || '',
-  goal: GOALS[u.goal] || null, interests: listOf(u.interests), photo: faceUrl(u),
+  goal: GOALS[u.goal] || null, interests: listOf(u.interests), photo: faceUrls(u)[0] || null, photos: faceUrls(u),
+  verified: Boolean(u.verified), sup: Boolean(u.sup), fit: me ? match.score(me, u) : null,
   level: rewards.level(u.xp), frame: rewards.wearing(u, 'frame'),
   ratings: Object.fromEntries(Object.keys(KINDS).map((k) => [k, u[k]])),
 });
@@ -69,14 +82,15 @@ const matches = (id) =>
   );
 
 const lastText = (u) =>
-  ({ game: "🎲 O'yinga taklif", gift: `🎁 ${GIFTS[u.last_text]?.title}` })[u.last_kind] || u.last_text;
+  ({ game: "🎲 O'yinga taklif", voice: '🎤 Ovozli xabar', gift: `🎁 ${GIFTS[u.last_text]?.title}` })[u.last_kind] || u.last_text;
 
 const likers = (id) =>
   db.all(
-    `SELECT u.* FROM oyin_likes l JOIN oyin_users u ON u.id = l.from_id AND u.banned = 0 AND u.visible = 1
+    `SELECT u.*, s.day IS NOT NULL AS sup FROM oyin_likes l JOIN oyin_users u ON u.id = l.from_id AND u.banned = 0 AND u.visible = 1
+     LEFT JOIN oyin_supers s ON s.from_id = u.id AND s.to_id = ?1
      WHERE l.to_id = ?1 AND l.val = 1 AND ${NOT_BLOCKED}
        AND NOT EXISTS (SELECT 1 FROM oyin_likes m WHERE m.from_id = ?1 AND m.to_id = u.id)
-     ORDER BY l.rowid DESC LIMIT 50`,
+     ORDER BY sup DESC, l.rowid DESC LIMIT 50`,
     id
   );
 
@@ -97,6 +111,7 @@ function createApi({ auth, social, push, online }) {
   setInterval(() => hits.clear(), 1000).unref();
 
   events.on('pay', (id, ok) => push(id, { t: 'paid', ok }));
+  events.on('check', (id) => push(id, { t: 'check' }));
   events.on('gift', (from, to) => {
     push(to, { t: 'dm', from: seal(from) });
     push(from, { t: 'dm', from: seal(to) });
@@ -124,7 +139,19 @@ function createApi({ auth, social, push, online }) {
     if (!db.isAdult(me) || !me.visible) fail("Avval anketangizni to'ldiring va ko'rinadigan qiling.", 403);
   };
 
-  const sending = new Set(); // cheki yuklanayotganlar
+  const needJpeg = (body) => {
+    if (!Buffer.isBuffer(body) || body.length < 100 || body.readUIntBE(0, 3) !== 0xffd8ff) fail("Rasmni o'qib bo'lmadi.");
+  };
+  async function setPhotos(id, change, added = false) {
+    const [photo = null, ...more] = change(photosOf(await db.getUser(id)));
+    await db.setUser(id, { photo, photos: more.join('|') || null });
+    // Yangi rasm hali tekshirilmagan, rasmsiz anketada esa belgi ma'nosiz.
+    if (added || !photo) await match.dropCheck(id);
+    await games.refresh(id);
+    return methods.me(await db.getUser(id));
+  }
+
+  const sending = new Set(); // cheki yoki selfisi yuklanayotganlar
 
   async function orderOf(me, { gift, id }) {
     if (!db.isAdult(me)) fail('Obuna 18+ uchun. Avval yoshingizni kiriting.', 403);
@@ -136,6 +163,7 @@ function createApi({ auth, social, push, online }) {
       note: "Suhbatda rasm bo'lib chiqadi (haqiqiy buyum emas).", gift, peerId: u.id,
     };
   }
+  const needCheckers = async () => social.checkers || fail("Tasdiqlash hozircha ulanmagan. Keyinroq urinib ko'ring.", 503);
   const needCard = async () => (await social.payCard()) || fail("To'lov hozircha ulanmagan. Keyinroq urinib ko'ring.", 503);
 
   const methods = {
@@ -148,7 +176,8 @@ function createApi({ auth, social, push, online }) {
         minor: Boolean(me.age && me.adult_from > Date.now()), complete: db.isAdult(me) && complete(me),
         filters: { min: me.f_min, max: me.f_max, city: Boolean(me.f_city) },
         sub: subs.active(me) ? me.sub_until : null, free: { likes: subs.likesLeft(me), msgs: subs.msgsLeft(me), maxLikes: subs.FREE_LIKES }, price: subs.PRICE, days: subs.DAYS,
-        options: { goals: GOALS, interests: INTERESTS, gifts: GIFTS }, gifts: await subs.received(me.id),
+        options: { goals: GOALS, interests: INTERESTS, gifts: GIFTS, quiz: match.QUIZ, openers: match.OPENERS, reacts: REACTS, maxPhotos: MAX_PHOTOS, voiceMax: VOICE.max },
+        quiz: me.quiz ? [...me.quiz].map(Number) : null, check: await match.checkState(me), supers: await match.supersLeft(me), gifts: await subs.received(me.id),
         game: games.activeOf(me.id)?.id || null, party: party.activeOf(me.id)?.id || null,
         tables: Object.entries(party.KINDS).map(([kind, { name, icon, sizes }]) => ({ kind, name, icon, sizes })),
       };
@@ -169,6 +198,7 @@ function createApi({ auth, social, push, online }) {
           fail("Tanishuv bo'limi 18 yoshdan ochiladi.", 403);
         }
       }
+      if (has('quiz')) set.quiz = match.validQuiz(body.quiz) ? body.quiz.join('') : fail('Hamma savolga javob bering.');
       if (has('gender')) set.gender = ['m', 'f'].includes(body.gender) ? body.gender : fail('Jinsingizni tanlang.');
       if (has('want')) set.want = ['m', 'f', 'any'].includes(body.want) ? body.want : fail('Kimni qidirayotganingizni tanlang.');
       if (has('city')) set.city = String(body.city).trim().slice(0, 40) || fail('Shahringizni yozing.');
@@ -197,21 +227,61 @@ function createApi({ auth, social, push, online }) {
         await social.quitLive(me.id);
       }
       if (Object.keys(set).length) await db.setUser(me.id, set);
+      if (has('gender') && set.gender !== me.gender) await match.dropCheck(me.id);
+      // Birinchi javoblardan keyin bugungi juftlik moslik bo'yicha qayta tanlanadi.
+      if (set.quiz && !me.quiz) await db.run('DELETE FROM oyin_pairs WHERE user_id = ?', me.id);
       await games.refresh(me.id);
       return methods.me(await db.getUser(me.id));
     },
 
     async photo(me, body) {
       if (!db.isAdult(me)) fail("Avval yoshingizni kiriting (18+).", 403);
-      if (!Buffer.isBuffer(body) || body.length < 100 || body.readUIntBE(0, 3) !== 0xffd8ff) fail("Rasmni o'qib bo'lmadi.");
-      await db.setUser(me.id, { photo: await social.savePhoto(me.id, body) });
-      await games.refresh(me.id);
+      needJpeg(body);
+      if (photosOf(me).length >= MAX_PHOTOS) fail(`${MAX_PHOTOS} tagacha rasm qo'yiladi. Avval bittasini o'chiring.`);
+      const file = await social.savePhoto(me.id, body);
+      return setPhotos(me.id, (list) => [...list, file].slice(0, MAX_PHOTOS), true);
+    },
+    photodel: (me, body) => setPhotos(me.id, (list) => list.filter((_, i) => i !== body.i)),
+    photomain: (me, body) => setPhotos(me.id, (list) => (list[body.i] ? [list[body.i], ...list.filter((_, i) => i !== body.i)] : list)),
+
+    // ---------- Haqiqiy odam belgisi ----------
+
+    async verify(me) {
+      needProfile(me);
+      if (!me.photo) fail("Avval anketaga rasm qo'ying: selfi shu rasm bilan solishtiriladi.");
+      const state = await match.checkState(me);
+      if (state === 'ok' || state === 'pending') return { state };
+      if (await match.tooSoon(me.id)) fail("Hozirgina tekshirildi. 10 daqiqadan keyin qayta urinib ko'ring.");
+      return { state, pose: await match.poseFor(me.id) };
+    },
+    async selfie(me, body) {
+      needProfile(me);
+      needJpeg(body);
+      if (sending.has(me.id)) fail('Selfi yuborilyapti.');
+      sending.add(me.id);
+      try {
+        const state = await match.checkState(me);
+        if (!me.photo || state === 'ok' || state === 'pending' || (await match.tooSoon(me.id))) fail("Hozir yuborib bo'lmaydi.");
+        await needCheckers();
+        await social.submitSelfie(me, body, photosOf(me));
+      } finally {
+        sending.delete(me.id);
+      }
       return methods.me(await db.getUser(me.id));
     },
 
     async deck(me) {
       needProfile(me);
-      return { people: (await db.profiles(me, 10)).map(person) };
+      const pair = await match.pairOf(me);
+      return { people: (await match.deck(me)).map((u) => person(u, me)), pair: pair && person(pair, me) };
+    },
+    // Oxirgi o'tkazilgan kartani qaytarish.
+    async undo(me, body) {
+      needProfile(me);
+      const id = target(body);
+      const done = await db.all('DELETE FROM oyin_likes WHERE from_id = ? AND to_id = ? AND val = -1 RETURNING to_id', me.id, id);
+      const [u] = done.length ? await db.profiles(me, 1, id) : [];
+      return { person: u ? person(u, me) : null };
     },
 
     async swipe(me, body) {
@@ -222,11 +292,14 @@ function createApi({ auth, social, push, online }) {
         await db.run('INSERT OR IGNORE INTO oyin_likes VALUES (?, ?, -1)', me.id, id);
         return {};
       }
-      const result = await social.like(me, id);
+      const sup = Boolean(body.super);
+      if (sup && !(await match.useSuper(me, id))) fail(subs.active(me) ? 'Bugungi super like tugadi. Ertaga yangilanadi.' : 'Bugungi super like ishlatilgan. Obuna bilan kuniga 3 ta.');
+      const result = await social.like(me, id, sup);
+      if (sup && !['liked', 'match'].includes(result)) await match.backSuper(me.id, id);
       if (result === 'limit') return { limit: true };
       if (result === 'match') {
         push(id, { t: 'dm', from: seal(me.id) });
-        return { match: person(await db.getUser(id)) };
+        return { match: person(await db.getUser(id), me) };
       }
       return { gone: result === 'gone' };
     },
@@ -240,10 +313,10 @@ function createApi({ auth, social, push, online }) {
       const list = await matches(me.id);
       return {
         matches: list.map((u) => ({
-          ...person(u), unread: u.unread, online: online(u.id),
+          ...person(u, me), unread: u.unread, online: online(u.id),
           last: u.last_at && { mine: u.last_from === me.id, at: u.last_at, text: lastText(u) },
         })),
-        likers: me.visible ? (await likers(me.id)).map(person) : [],
+        likers: me.visible ? (await likers(me.id)).map((u) => person(u, me)) : [],
       };
     },
 
@@ -260,11 +333,53 @@ function createApi({ auth, social, push, online }) {
            ON CONFLICT(user_id, peer_id) DO UPDATE SET last_id = max(last_id, excluded.last_id)`,
           me.id, u.id, rows.at(-1).id
         );
+        if (rows.some((m) => m.from_id === u.id)) push(u.id, { t: 'read', from: seal(me.id), id: rows.at(-1).id });
       }
       return {
-        peer: { ...person(u), online: online(u.id) },
-        messages: rows.map((m) => ({ id: m.id, mine: m.from_id === me.id, kind: m.kind, text: m.text, at: m.created_at })),
+        peer: { ...person(u, me), online: online(u.id) },
+        read: (await db.one('SELECT last_id FROM oyin_reads WHERE user_id = ? AND peer_id = ?', u.id, me.id))?.last_id || 0,
+        messages: rows.map((m) => ({
+          id: m.id, mine: m.from_id === me.id, kind: m.kind, at: m.created_at,
+          ...(m.kind === 'voice' ? { text: '', sec: parseInt(m.text, 10), url: `voice/${m.id}/${voiceSign(m)}` } : { text: m.text }),
+          react: [m.react_a, m.react_b].filter(Boolean), my: (m.a === me.id ? m.react_a : m.react_b) || null,
+        })),
       };
+    },
+    async typing(me, body) {
+      push((await needMatch(me, body)).id, { t: 'typing', from: seal(me.id) });
+      return {};
+    },
+    async react(me, body) {
+      const u = await needMatch(me, body);
+      if (body.emoji !== null && !REACTS.includes(body.emoji)) fail('Reaksiyani tanlang.');
+      const [a, b] = pair(me.id, u.id);
+      const [m] = await db.all(
+        `UPDATE oyin_messages SET ${me.id === a ? 'react_a' : 'react_b'} = ? WHERE id = ? AND a = ? AND b = ? RETURNING id, react_a, react_b`,
+        body.emoji, Number(body.msg) || 0, a, b
+      );
+      if (!m) fail('Xabar topilmadi.', 404);
+      const react = [m.react_a, m.react_b].filter(Boolean);
+      push(u.id, { t: 'mreact', from: seal(me.id), id: m.id, react });
+      return { react };
+    },
+    async voice(me, buffer, headers) {
+      const u = await needMatch(me, { id: headers['x-peer'] });
+      // Faqat ilova yozadigan ko'rinish: 16 kHz, mono, 16 bit WAV.
+      const ok = buffer.length > 44 && buffer.toString('latin1', 0, 4) === 'RIFF' && buffer.toString('latin1', 8, 16) === 'WAVEfmt '
+        && buffer.readUInt16LE(20) === 1 && buffer.readUInt16LE(22) === 1 && buffer.readUInt32LE(24) === VOICE.rate && buffer.readUInt16LE(34) === 16;
+      const sec = ok ? Math.round((buffer.length - 44) / (VOICE.rate * 2)) : 0;
+      if (!ok || sec < 1 || sec > VOICE.max + 1) fail("Ovozni o'qib bo'lmadi, qayta yozib ko'ring.");
+      if (!(await subs.useMsg(me.id))) fail('obuna', 402);
+      let file;
+      try {
+        file = await social.saveVoice(me.id, buffer);
+      } catch (e) {
+        if (!subs.active(me)) await subs.refundMsg(me.id);
+        throw e;
+      }
+      const id = await addMessage(me, u.id, 'voice', `${sec}:${file}`);
+      if (!subs.active(me)) await games.refresh(me.id);
+      return { id };
     },
 
     async say(me, body) {
@@ -334,8 +449,10 @@ function createApi({ auth, social, push, online }) {
       const id = target(body);
       if (!(await db.getUser(id))) fail('Bu odam topilmadi.', 404);
       const [a, b] = pair(me.id, id);
-      const rows = await db.all("SELECT * FROM oyin_messages WHERE a = ? AND b = ? AND kind = 'text' ORDER BY id DESC LIMIT 15", a, b);
-      await social.report(me, id, `Ilova\n${rows.reverse().map((m) => `${m.from_id}: ${m.text}`).join('\n').slice(-600)}`);
+      const rows = await db.all("SELECT * FROM oyin_messages WHERE a = ? AND b = ? AND kind IN ('text', 'voice') ORDER BY id DESC LIMIT 15", a, b);
+      await social.report(me, id, `Ilova\n${rows.reverse().map((m) => `${m.from_id}: ${m.kind === 'voice' ? '🎤 ovozli xabar' : m.text}`).join('\n').slice(-600)}`);
+      const voices = rows.filter((m) => m.kind === 'voice' && m.from_id === id).slice(-3);
+      if (voices.length) await social.showVoices(voices.map((m) => m.text.slice(m.text.indexOf(':') + 1)));
       return {};
     },
 
@@ -409,4 +526,4 @@ function createApi({ auth, social, push, online }) {
   };
 }
 
-module.exports = { createApi, facePhoto, matched, events };
+module.exports = { createApi, facePhoto, voiceFile, matched, events };

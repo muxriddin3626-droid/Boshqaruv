@@ -79,6 +79,10 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS oyin_parties (id TEXT PRIMARY KEY, size INTEGER NOT NULL, open INTEGER NOT NULL, status TEXT NOT NULL, seats TEXT NOT NULL, moves TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL)",
   'CREATE TABLE IF NOT EXISTS oyin_friends (from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, ok INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL, PRIMARY KEY (from_id, to_id))',
   'CREATE INDEX IF NOT EXISTS oyin_friends_to ON oyin_friends (to_id)',
+  'CREATE TABLE IF NOT EXISTS oyin_pairs (user_id INTEGER NOT NULL, day TEXT NOT NULL, peer_id INTEGER NOT NULL, PRIMARY KEY (user_id, day))',
+  'CREATE TABLE IF NOT EXISTS oyin_supers (from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, day TEXT NOT NULL, PRIMARY KEY (from_id, to_id))',
+  'CREATE TABLE IF NOT EXISTS oyin_checks (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, pose TEXT NOT NULL, status TEXT NOT NULL, file_id TEXT, created_at INTEGER NOT NULL)',
+  'CREATE INDEX IF NOT EXISTS oyin_checks_user ON oyin_checks (user_id)',
   'CREATE TABLE IF NOT EXISTS oyin_daily (user_id INTEGER NOT NULL, day TEXT NOT NULL, what TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (user_id, day, what))',
   "CREATE TABLE IF NOT EXISTS oyin_quests (user_id INTEGER NOT NULL, day TEXT NOT NULL, keys TEXT NOT NULL, claimed TEXT NOT NULL DEFAULT '', PRIMARY KEY (user_id, day))",
   'CREATE TABLE IF NOT EXISTS oyin_weeks (week TEXT PRIMARY KEY, winner INTEGER)',
@@ -108,6 +112,11 @@ const SCHEMA = [
 
 // Eski bazalarga keyin qo'shilgan ustunlar.
 const ADDED = [
+  ['oyin_users', 'photos', 'TEXT'], // qo'shimcha rasmlar, "|" bilan (asosiysi - photo)
+  ['oyin_users', 'quiz', 'TEXT'],
+  ['oyin_users', 'verified', 'INTEGER NOT NULL DEFAULT 0'],
+  ['oyin_messages', 'react_a', 'TEXT'], // a va b ning shu xabarga reaksiyasi
+  ['oyin_messages', 'react_b', 'TEXT'],
   ['oyin_parties', 'chat', 'TEXT'], // guruhda ochilgan stol: "guruh:xabar"
   ['oyin_users', 'created_at', 'INTEGER NOT NULL DEFAULT 0'],
   ['oyin_users', 'ref_by', 'INTEGER'],
@@ -208,9 +217,10 @@ function ageFields(age) {
   return { age, adult_from: from.getTime() };
 }
 
-function profiles(me, limit) {
+// only - faqat shu odam hali mos keladimi (kun juftligi uchun).
+function profiles(me, limit, only = 0) {
   return all(
-    `SELECT * FROM oyin_users u
+    `SELECT u.*, EXISTS (SELECT 1 FROM oyin_supers s WHERE s.from_id = u.id AND s.to_id = ?) AS sup FROM oyin_users u
      WHERE u.id != ? AND u.visible = 1 AND u.banned = 0
        AND (? = 'any' OR u.gender = ?)
        AND (u.want = 'any' OR u.want = ?)
@@ -219,8 +229,9 @@ function profiles(me, limit) {
        AND NOT EXISTS (SELECT 1 FROM oyin_likes l WHERE l.from_id = ? AND l.to_id = u.id)
        AND NOT EXISTS (SELECT 1 FROM oyin_blocks b
          WHERE (b.from_id = ? AND b.to_id = u.id) OR (b.from_id = u.id AND b.to_id = ?))
-     ORDER BY (u.city = ? COLLATE NOCASE) DESC, random() LIMIT ?`,
-    me.id, me.want, me.want, me.gender, me.f_min || 18, me.f_max || 99, me.f_city, me.city, me.id, me.id, me.id, me.city, limit
+       AND (? = 0 OR u.id = ?)
+     ORDER BY sup DESC, (u.city = ? COLLATE NOCASE) DESC, random() LIMIT ?`,
+    me.id, me.id, me.want, me.want, me.gender, me.f_min || 18, me.f_max || 99, me.f_city, me.city, me.id, me.id, me.id, only, only, me.city, limit
   );
 }
 

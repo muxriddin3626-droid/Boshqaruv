@@ -35,6 +35,7 @@ const FILES = {
   '/app/table.js': ['table.js', 'text/javascript; charset=utf-8'],
   '/app/pay.js': ['pay.js', 'text/javascript; charset=utf-8'],
   '/app/love-app.js': ['love-app.js', 'text/javascript; charset=utf-8'],
+  '/app/voice.js': ['voice.js', 'text/javascript; charset=utf-8'],
   '/app/love.css': ['love.css', 'text/css; charset=utf-8'],
   '/app/style.css': ['style.css', 'text/css; charset=utf-8'],
 };
@@ -64,7 +65,7 @@ const verifyInitData = (initData, token) => verifyUser(initData, token)?.id || n
 
 // loadPhoto(file_id) -> Buffer. Telegram havolasida bot tokeni bor, shuning
 // uchun rasm brauzerga faqat shu server orqali beriladi.
-function photoServer(loadPhoto) {
+function photoServer(loadPhoto, type = 'image/jpeg', max = 100) {
   const cache = new Map();
   return async (res, find) => {
     let id;
@@ -72,11 +73,11 @@ function photoServer(loadPhoto) {
       id = await find();
       if (!id) throw new Error("rasm yo'q");
       if (!cache.has(id)) {
-        if (cache.size >= 100) cache.delete(cache.keys().next().value);
+        if (cache.size >= max) cache.delete(cache.keys().next().value);
         cache.set(id, loadPhoto(id));
       }
       const body = await cache.get(id);
-      res.writeHead(200, { 'Content-Type': 'image/jpeg', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, max-age=3600' });
+      res.writeHead(200, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, max-age=3600' });
       res.end(body);
     } catch {
       if (id) cache.delete(id);
@@ -88,6 +89,7 @@ function photoServer(loadPhoto) {
 
 function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
   const servePhoto = photoServer(loadPhoto);
+  const serveVoice = photoServer(loadPhoto, 'audio/wav', 8);
   const gamePhoto = (gameId, color, sig) => {
     const g = games.get(gameId) || party.get(gameId);
     return g?.users[color] && sig === avatar.sign(gameId, color) && avatar.photoOf(g, color);
@@ -107,6 +109,8 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
     if (photo) return servePhoto(res, () => gamePhoto(photo[1], photo[2], photo[3]));
     const face = url.match(/^\/app\/face\/(\w+)\/(\w+)$/);
     if (face) return servePhoto(res, () => love.facePhoto(face[1], face[2]));
+    const voice = url.match(/^\/app\/voice\/(\d+)\/(\w+)$/);
+    if (voice) return serveVoice(res, () => love.voiceFile(Number(voice[1]), voice[2]));
     const file = FILES[url];
     if (file) {
       res.writeHead(200, { 'Content-Type': file[1], 'Cache-Control': 'no-cache' });
