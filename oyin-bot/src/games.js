@@ -273,7 +273,7 @@ function sweep() {
 }
 
 module.exports = {
-  events, create, restore, join, move, resign, offerDraw, say, react, view, sweep, colorOf, finish, isRobot, refresh,
+  events, create, restore, join, move, resign, offerDraw, say, react, reactions, look, view, sweep, colorOf, finish, isRobot, refresh,
   get: (id) => games.get(id),
   // Shu turnirning tugamagan o'yini bormi?
   tourBusy: (day) => [...games.values()].some((g) => g.tour === day && (g.status === 'waiting' || g.status === 'active')),

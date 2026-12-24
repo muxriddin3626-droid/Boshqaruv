@@ -2,8 +2,8 @@
 import { cardFace, suitIcon, tileFace, chainSvg, shipSvg } from './cards.js';
 
 const other = (c) => (c === 'w' ? 'b' : 'w');
-const make = (tag, cls = '', html = '') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
-const button = (cls, html, onclick, label) => {
+export const make = (tag, cls = '', html = '') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
+export const button = (cls, html, onclick, label) => {
   const b = make('button', cls, html);
   b.type = 'button';
   if (onclick) b.onclick = onclick;
@@ -15,12 +15,12 @@ const canPlay = (g, id) => g.moves.find((m) => m.id === id);
 
 // ---------- Durak ----------
 
-const cardName = (c) => `${c[0] === 'T' ? 10 : c[0]} ${{ s: '♠', h: '♥', d: '♦', c: '♣' }[c[1]]}`;
-const RANKS = '6789TJQKA';
+export const cardName = (c) => `${c[0] === 'T' ? 10 : c[0]} ${{ s: '♠', h: '♥', d: '♦', c: '♣' }[c[1]]}`;
+export const RANKS = '6789TJQKA';
 let seen = { game: null, hand: new Set(), table: new Set() }; // faqat yangi karta uchib tushadi
 
 // Kartalarni yelpig'ich qilib joylaydi. Barmoq sig'ishi uchun bir qatorda ko'pi bilan `most` ta.
-function spread(cards, width, size, most = 99) {
+export function spread(cards, width, size, most = 99) {
   const count = Math.max(1, Math.ceil(cards.length / most));
   const per = Math.ceil(cards.length / count);
   const rows = Array.from({ length: count }, (_, r) => cards.slice(r * per, (r + 1) * per));

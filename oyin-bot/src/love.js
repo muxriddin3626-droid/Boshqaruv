@@ -6,6 +6,7 @@ const games = require('./games');
 const lobby = require('./lobby');
 const subs = require('./subs');
 const rewards = require('./rewards');
+const party = require('./party');
 const GIFTS = require('./gifts');
 const { KINDS } = require('./rules');
 const { hmac, seal, unseal } = require('./secret');
@@ -144,7 +145,7 @@ function createApi({ auth, social, push, online }) {
         filters: { min: me.f_min, max: me.f_max, city: Boolean(me.f_city) },
         sub: subs.active(me) ? me.sub_until : null, free: { likes: subs.likesLeft(me), msgs: subs.msgsLeft(me), maxLikes: subs.FREE_LIKES }, price: subs.PRICE, days: subs.DAYS,
         options: { goals: GOALS, interests: INTERESTS, gifts: GIFTS }, gifts: await subs.received(me.id),
-        game: games.activeOf(me.id)?.id || null,
+        game: games.activeOf(me.id)?.id || null, party: party.activeOf(me.id)?.id || null,
       };
     },
 
@@ -342,6 +343,12 @@ function createApi({ auth, social, push, online }) {
       if (!Object.hasOwn(KINDS, body.kind)) fail("O'yinni tanlang.");
       const state = await lobby.search(me.id, body.kind);
       return { state, game: games.activeOf(me.id)?.id || null };
+    },
+    async party(me, body) {
+      if (![3, 4].includes(body.size)) fail('Necha kishilik stol?');
+      const { state, table } = await party.find(me.id, body.size);
+      if (state === 'playing') fail("Avval boshlangan o'yiningizni tugating.");
+      return { id: table.id };
     },
     async playing(me) {
       return { game: games.activeOf(me.id)?.id || null };

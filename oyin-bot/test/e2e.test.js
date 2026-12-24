@@ -581,6 +581,74 @@ test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya
   assert.equal((await call(301, 'me')).complete, false);
 });
 
+test('3 kishilik durak: havola, restart, yakun va robotli stol', async () => {
+  const ids = [461, 462, 463];
+  await msg(461, '/start');
+  await msg(461, '👥 3-4 kishilik durak');
+  await press(461, 'pt:3:0');
+  const invite = await saw(461, /start=p_\w+/);
+  const id = invite.text.match(/start=(p_(\w+))/);
+  await msg(462, `/start ${id[1]}`);
+  await saw(462, /stolda 2 kishi/);
+  const sit = async (user) => {
+    const ws = new WebSocket(`ws://localhost:${port}/ws`);
+    const c = { ws, g: null, send: (m) => ws.send(JSON.stringify(m)) };
+    ws.on('message', (raw) => {
+      const m = JSON.parse(raw);
+      if (m.t === 'party') c.g = m.g;
+      else (c.other ||= []).push(m);
+    });
+    await new Promise((r) => ws.on('open', r));
+    c.send({ t: 'party', id: id[2], initData: initData(user) });
+    await until(() => c.g || c.other, 'stol');
+    return c;
+  };
+  assert.equal((await sit(463)).g, null, 'stolda oʻtirmagan kira olmaydi');
+  await msg(463, `/start ${id[1]}`);
+  await saw(461, /Stol toʻldi/);
+  await msg(464, `/start ${id[1]}`);
+  await saw(464, /toʻlgan yoki yopilgan/);
+  await msg(461, '♟ Shaxmat');
+  await saw(461, /oʻyin|raqib/i);
+  await press(461, 'stop');
+
+  let c = await Promise.all(ids.map(sit));
+  for (const x of c) for (const y of c) if (x !== y) assert.ok(y.g.hand.every((card) => card === x.g.trumpCard || !JSON.stringify({ ...x.g, hand: 0 }).includes(`"${card}"`)));
+  const step = async () => {
+    const x = await until(() => c.find((y) => y.g.status === 'done' || y.g.moves.length), 'navbat');
+    if (x.g.status === 'done') return false;
+    const before = JSON.stringify([x.g.table, x.g.turn, x.g.hand, x.g.deck, x.g.taking]);
+    x.send({ t: 'move', id: x.g.moves[0].id });
+    await until(() => x.g.status === 'done' || JSON.stringify([x.g.table, x.g.turn, x.g.hand, x.g.deck, x.g.taking]) !== before, 'yurish');
+    return true;
+  };
+  for (let n = 0; n < 7; n++) await step();
+  await until(() => new Set(c.map((x) => x.g.turn)).size === 1, 'bir xil holat');
+  await new Promise((r) => setTimeout(r, 100));
+  const pick = (g) => JSON.stringify([g.table, g.turn, g.hand, g.deck, g.attacker, g.defender]);
+  const before = c.map((x) => pick(x.g));
+  await stop();
+  await boot({ PARTY_FILL_MS: '300' });
+  c = await Promise.all(ids.map(sit));
+  assert.deepEqual(c.map((x) => pick(x.g)), before, 'restartdan keyin oʻsha holat');
+  c[0].send({ t: 'react', emoji: '😂' });
+  await until(() => c[1].other?.some((m) => m.emoji === '😂'), 'reaksiya');
+  while (await step());
+  for (const user of ids) await saw(user, /durak!|Durang/);
+  await saw(ids[c[0].g.loser === null ? 0 : c.findIndex((x) => x.g.me !== x.g.loser)], /\+(25|12) 🪙/);
+
+  // odam yig'ilmasa robotlar o'tiradi, chiqib ketsa stol yopiladi
+  await press(465, 'pt:4:1');
+  await saw(465, /durak boshlandi[^]*🤖/);
+  await press(465, 'ptleave');
+  await saw(465, /Stoldan chiqdingiz/);
+  await msg(ADMIN, '/ban 465');
+  const count = sent.filter((m) => m.chat_id === 465).length;
+  await press(465, 'pt:4:1');
+  await new Promise((r) => setTimeout(r, 150));
+  assert.equal(sent.filter((m) => m.chat_id === 465).length, count, 'bloklangan odam stolga oʻtira olmaydi');
+});
+
 test("tanga, kunlik sovg'a, do'kon va reaksiya", async () => {
   await msg(451, '/start');
   await msg(451, '🎁 Kunlik sovgʻa');

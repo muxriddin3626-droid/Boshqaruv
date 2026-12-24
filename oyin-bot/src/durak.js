@@ -125,4 +125,4 @@ function policy(s) {
   return best && cost(best) < (s.taking ? 5 : s.deck.length ? 8 : 99) ? best : 'bito';
 }
 
-module.exports = { ALL, RANKS, SUITS, start, legal, apply, clone, known, sample, policy, rank };
+module.exports = { ALL, RANKS, SUITS, HAND, beats, start, legal, apply, clone, known, sample, policy, rank };

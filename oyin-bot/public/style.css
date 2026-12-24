@@ -205,3 +205,23 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 #reactions button { flex: 1; min-width: 0; min-height: 46px; padding: 0; border: 0; border-radius: 14px; background: var(--panel); font-size: 25px; line-height: 1; -webkit-tap-highlight-color: transparent; }
 #reactions button:active { transform: scale(1.25); }
 #sound { flex: none; width: 40px; height: 40px; margin: -3px 0; padding: 0; border: 0; border-radius: 50%; background: none; font-size: 19px; } .clock[hidden] + #sound { margin-left: auto; }
+
+/* 3-4 kishilik durak */
+.party { max-width: 520px; }
+.party #board .mid-row { min-height: 206px; }
+.seats { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
+.seats.n2 { --n: 2; } .seats.n3 { --n: 3; } .seats.n4 { --n: 4; }
+.seat { position: relative; display: grid; justify-items: center; align-content: start; min-width: 0; }
+.seat .face { width: 50px; height: 50px; margin-top: 5px; }
+.seat.on::before { content: ''; position: absolute; top: -1px; left: 50%; width: 62px; height: 62px; margin-left: -31px; border-radius: 50%; background: conic-gradient(#ffe04d var(--time, 100%), rgba(255, 255, 255, .22) 0); }
+.seat .face { position: relative; }
+.who { max-width: 100%; margin-top: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; }
+.seat .role { position: absolute; top: 34px; left: calc(50% + 14px); font-style: normal; font-size: 20px; line-height: 1; filter: drop-shadow(0 1px 2px #000); }
+.seat .num-cards { position: absolute; top: 2px; left: calc(50% + 16px); min-width: 22px; padding: 1px 5px; border-radius: 11px; background: #fff; color: #222; font-size: 13px; text-align: center; }
+.seat small { font-size: 12px; opacity: .85; text-align: center; }
+.seat .fan.top { width: 100%; height: 48px; margin-top: 4px; }
+.seat .fan.top .card, .seat .fan.top .card:not(.back) { top: 2px; width: 30px; height: 43px; margin-left: -15px; border-width: 2px; border-radius: 4px; }
+.seat.gone { opacity: .6; } .seat.gone .fan { display: none; }
+.seat.free .face { display: grid; place-items: center; border: 2px dashed rgba(255, 255, 255, .5); background: none; font-size: 24px; } .seat.free { opacity: .75; }
+.waiting { display: grid; justify-items: center; gap: 12px; padding: 34px 6px 26px; text-align: center; } .waiting h2, .waiting p { margin: 0; } .waiting h2 { font-size: 44px; line-height: 1; } .waiting .act { width: 100%; max-width: 290px; }
+#mine.on .face { box-shadow: 0 0 0 3px #ffe04d; }

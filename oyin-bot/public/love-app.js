@@ -433,6 +433,10 @@ function drawPlay() {
         seeking = kind;
         drawPlay();
       }) }, el('span', {}, emoji), name))),
+    el('button', { className: 'btn main wide', type: 'button', style: 'margin-top:14px', onclick: act(async () => {
+      const { id } = await api('party', { size: 4 });
+      location.href = `party?id=${id}&from=app`;
+    }) }, me.party ? '▶️ Durak stoliga qaytish' : '👥 4 kishilik durak'),
     el('button', { className: 'btn wide', type: 'button', style: 'margin-top:14px', onclick: () => (location.href = 'club?from=app') }, "🎁 Kunlik sovg'a, do'kon va liga"),
     el('p', { className: 'hint center', style: 'margin-top:16px' }, "Match bilan o'ynash uchun suhbatdagi 🎲 tugmasini bosing.")].filter(Boolean));
 }

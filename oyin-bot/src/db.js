@@ -76,6 +76,7 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS oyin_tour_players (day TEXT NOT NULL, user_id INTEGER NOT NULL, active INTEGER NOT NULL DEFAULT 1, PRIMARY KEY (day, user_id))',
   'CREATE INDEX IF NOT EXISTS oyin_games_pair ON oyin_games (white, black)',
   'CREATE TABLE IF NOT EXISTS oyin_league (week TEXT NOT NULL, user_id INTEGER NOT NULL, points INTEGER NOT NULL, updated INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (week, user_id))',
+  "CREATE TABLE IF NOT EXISTS oyin_parties (id TEXT PRIMARY KEY, size INTEGER NOT NULL, open INTEGER NOT NULL, status TEXT NOT NULL, seats TEXT NOT NULL, moves TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL)",
   'CREATE TABLE IF NOT EXISTS oyin_weeks (week TEXT PRIMARY KEY, winner INTEGER)',
   'CREATE TABLE IF NOT EXISTS oyin_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
   `CREATE TABLE IF NOT EXISTS oyin_receipts (

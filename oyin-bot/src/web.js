@@ -8,6 +8,7 @@ const games = require('./games');
 const local = require('./local');
 const avatar = require('./avatar');
 const love = require('./love');
+const party = require('./party');
 
 const DIR = path.join(__dirname, '..', 'public');
 const FILES = {
@@ -20,6 +21,8 @@ const FILES = {
   '/app/club.css': ['club.css', 'text/css; charset=utf-8'],
   '/app/skins.css': ['skins.css', 'text/css; charset=utf-8'],
   '/app/fx.js': ['fx.js', 'text/javascript; charset=utf-8'],
+  '/app/party': ['party.html', 'text/html; charset=utf-8'],
+  '/app/party.js': ['party.js', 'text/javascript; charset=utf-8'],
   '/app/cards.js': ['cards.js', 'text/javascript; charset=utf-8'],
   '/app/table.js': ['table.js', 'text/javascript; charset=utf-8'],
   '/app/pay.js': ['pay.js', 'text/javascript; charset=utf-8'],
@@ -78,8 +81,8 @@ function photoServer(loadPhoto) {
 function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
   const servePhoto = photoServer(loadPhoto);
   const gamePhoto = (gameId, color, sig) => {
-    const g = games.get(gameId);
-    return g && sig === avatar.sign(gameId, color) && avatar.photoOf(g, color);
+    const g = games.get(gameId) || party.get(gameId);
+    return g?.users[color] && sig === avatar.sign(gameId, color) && avatar.photoOf(g, color);
   };
   const appSockets = (userId) => [...wss.clients].filter((ws) => ws.userId === userId && ws.readyState === 1);
   const push = (userId, data) => appSockets(userId).forEach((ws) => send(ws, data));
@@ -92,7 +95,7 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
     const url = req.url.split('?')[0];
     if (req.method === 'POST' && url.startsWith('/api/')) return api(req, res, url.slice(5));
     if (req.method === 'POST') return webhook(req, res);
-    const photo = url.match(/^\/app\/photo\/(\w+)\/([wb])\/(\w+)$/);
+    const photo = url.match(/^\/app\/photo\/(\w+)\/([wb0-3])\/(\w+)$/);
     if (photo) return servePhoto(res, () => gamePhoto(photo[1], photo[2], photo[3]));
     const face = url.match(/^\/app\/face\/(\w+)\/(\w+)$/);
     if (face) return servePhoto(res, () => love.facePhoto(face[1], face[2]));
@@ -120,6 +123,48 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
   games.events.on('start', (g) => {
     for (const id of Object.values(g.players)) push(id, { t: 'game', id: g.id });
   });
+
+  // ---------- Ko'p kishilik durak ----------
+
+  const online = (t, i) => [...wss.clients].some((ws) => ws.party === t && ws.seat === t.seats[i] && ws.readyState === 1);
+  const partyState = (ws) => {
+    const i = party.seatOf(ws.party, ws.seat);
+    if (i < 0 || ws.party.left?.has(ws.seat)) return send(ws, { t: 'left' });
+    if (ws.party.status === 'cancelled') return send(ws, { t: 'error', text: 'Stol yopildi.' });
+    return send(ws, { t: 'party', g: party.view(ws.party, i) });
+  };
+  party.events.on('update', (t) => {
+    for (const ws of wss.clients) if (ws.party === t) partyState(ws);
+  });
+  party.events.on('react', (t, from, emoji) => {
+    for (const ws of wss.clients) if (ws.party === t) send(ws, { t: 'react', emoji, seat: from });
+  });
+
+  function partyMessage(ws, msg) {
+    const t = ws.party;
+    const i = party.seatOf(t, ws.seat);
+    if (i < 0 || t.left?.has(ws.seat)) return;
+    if (msg.t === 'move' && !party.move(t, i, msg.id)) partyState(ws);
+    if (msg.t === 'fill' && i === 0) party.fill(t).catch((e) => console.error('Stol toʻlmadi:', e.message));
+    if (msg.t === 'leave') party.leave(ws.seat).then(() => partyState(ws)).catch((e) => console.error('Stoldan chiqmadi:', e.message));
+    if (msg.t === 'react' && Date.now() - (ws.reactAt || 0) > 700) {
+      ws.reactAt = Date.now();
+      party.react(t, i, msg.emoji);
+    }
+  }
+
+  function joinParty(ws, msg) {
+    const userId = verifyInitData(msg.initData, token);
+    if (!userId) return send(ws, { t: 'error', text: 'Stolni bot ichidagi tugma orqali qayta oching.' });
+    const t = party.get(msg.id);
+    const i = t ? party.seatOf(t, userId) : -1;
+    if (i < 0 || t.left?.has(userId)) return send(ws, { t: 'error', text: "Stol topilmadi yoki o'yin tugagan." });
+    ws.party = t;
+    ws.seat = userId;
+    t.online = (seat) => online(t, seat);
+    party.back(t, i);
+    return partyState(ws);
+  }
 
   function join(ws, msg) {
     const userId = verifyInitData(msg.initData, token);
@@ -155,7 +200,9 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
         return;
       }
       if (!msg || typeof msg !== 'object') return;
+      if (ws.party) return partyMessage(ws, msg);
       if (!ws.game) {
+        if (msg.t === 'party') return joinParty(ws, msg);
         if (msg.t === 'app') ws.userId = verifyInitData(msg.initData, token);
         else if (msg.t === 'local') openLocal(ws, msg);
         else if (ws.local && msg.t === 'move') {

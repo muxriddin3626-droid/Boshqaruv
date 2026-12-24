@@ -7,6 +7,7 @@ const tour = require('./tour');
 const subs = require('./subs');
 const love = require('./love');
 const rewards = require('./rewards');
+const party = require('./party');
 const { KINDS } = require('./rules');
 const GIFTS = require('./gifts');
 const { seal } = require('./secret');
@@ -24,6 +25,7 @@ const XO_SIDES = { w: '❌ (birinchi yurasiz)', b: '⭕' };
 // Karta, domino va kemada rang yo'q.
 const sideText = (kind, c) => (KINDS[kind].hidden ? '' : `Siz: ${({ four: FOUR_SIDES, gomoku: XO_SIDES }[kind] || SIDES)[c]}\n`);
 const MENU = {
+  PARTY: '👥 3-4 kishilik durak',
   TOUR: '👑 Kechki turnir',
   GIFT: '🎁 Kunlik sovgʻa',
   FRIEND: "👫 Do'st bilan",
@@ -49,6 +51,7 @@ const WANTS = { m: 'Yigitlar', f: 'Qizlar', any: 'Farqi yoʻq' };
 
 // Anketa oxirigacha to'ldirilganmi ("o'zim haqimda" bo'sh qolishi mumkin).
 const hasForm = (u) => Boolean(u.gender && u.want && u.city && u.about !== null);
+const MEDALS = ['🥇', '🥈', '🥉'];
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const btn = Markup.button.callback;
 const gameButtons = (prefix) =>
@@ -57,6 +60,7 @@ const html = (extra = {}) => ({ parse_mode: 'HTML', ...extra });
 
 const menu = Markup.keyboard([
   ...pairs(Object.values(GAME)),
+  [MENU.PARTY],
   [MENU.TOUR, MENU.GIFT],
   [MENU.FRIEND, MENU.LOCAL],
   [MENU.DATING, MENU.LIVE],
@@ -137,11 +141,59 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await afterDuel(g);
   });
 
+  // ---------- 3-4 kishilik durak ----------
+
+  const partyLink = (id) => `https://t.me/${bot.botInfo?.username}?start=p_${id}`;
+  party.setLink(partyLink);
+  const partyButton = (t, text = '🃏 Stolni ochish') => Markup.button.webApp(text, `${publicUrl}/app/party?id=${t.id}`);
+  const partyMenu = [
+    [btn('🎲 3 kishi', 'pt:3:1'), btn('🎲 4 kishi', 'pt:4:1')],
+    [btn('👫 Doʻstlar, 3 kishi', 'pt:3:0'), btn('👫 Doʻstlar, 4 kishi', 'pt:4:0')],
+  ];
+
+  async function sayTable(ctx, { state, table: t }) {
+    if (state === 'playing') return sayPlaying(ctx);
+    if (state === 'gone') return ctx.reply('Bu stol toʻlgan yoki yopilgan. Yangisini oching:', Markup.inlineKeyboard(partyMenu));
+    if (t.status === 'active') return state === 'ok' ? undefined : ctx.reply('Sizda boshlangan stol bor:', Markup.inlineKeyboard([partyButton(t, '▶️ Davom ettirish')]));
+    const share = `https://t.me/share/url?url=${encodeURIComponent(partyLink(t.id))}&text=${encodeURIComponent('Durak oʻynaymizmi? Stolda joy bor!')}`;
+    return ctx.reply(
+      `👥 ${t.size} kishilik durak: stolda ${t.seats.length} kishi.\n\n` +
+        (t.open ? 'Odamlar yigʻilmoqda. 40 soniyada toʻlmasa, boʻsh joylarga kompyuter 🤖 oʻtiradi.' : `Doʻstlaringizga shu havolani yuboring:\n${partyLink(t.id)}\n\nHamma yigʻilsa, oʻyin oʻzi boshlanadi.`),
+      Markup.inlineKeyboard([[partyButton(t)], [Markup.button.url('📤 Doʻstni chaqirish', share), btn('✖️ Chiqish', 'ptleave')]])
+    );
+  }
+  const joinTable = async (ctx, id) => sayTable(ctx, await party.join(ctx.from.id, id));
+
+  const people = (t) => t.seats.filter((id) => party.human(id) && !t.left?.has(id));
+  party.events.on('start', (t) => {
+    for (const id of people(t)) {
+      if (t.online?.(party.seatOf(t, id))) continue;
+      send(id, `🃏 Stol toʻldi, durak boshlandi!\n\n${t.users.map((u) => esc(u.name)).join(', ')}\n\nHar yurishga 40 soniya. Kechiksangiz, oʻrningizga kompyuter yuradi.`, Markup.inlineKeyboard([partyButton(t)]));
+    }
+  });
+  party.events.on('turn', (t, i) => {
+    if (t.online?.(i) || t.auto.has(i)) return;
+    t.pinged ||= {};
+    if (Date.now() - (t.pinged[i] ?? t.since) < 60000) return;
+    t.pinged[i] = Date.now();
+    send(t.seats[i], '⏳ Durak: sizning navbatingiz!', Markup.inlineKeyboard([partyButton(t)]));
+  });
+  party.events.on('end', async (t) => {
+    const { loser } = t.engine.over;
+    const order = [...t.engine.places, ...(loser === null ? [] : [loser])];
+    const list = order.map((i, n) => `${i === loser ? '🤡' : MEDALS[n] || `${n + 1}.`} ${esc(t.users[i].name)}${i === loser ? ' - durak!' : ''}`).join('\n');
+    for (const id of people(t)) {
+      const i = party.seatOf(t, id);
+      const head = i === loser ? '😅 Bu safar siz durak boʻldingiz' : loser === null ? '🤝 Durang' : '🏆 Siz qutuldingiz!';
+      await send(id, `${head}\n\n${list}${rewards.text(t.rewards[i])}`,
+        Markup.inlineKeyboard([btn('🔁 Yana oʻynash', `pt:${t.size}:1`), btn('👫 Doʻstlar bilan', `pt:${t.size}:0`)]));
+    }
+  });
+
   // ---------- Kechki turnir ----------
 
   const tourButtons = Markup.inlineKeyboard([[btn('📊 Jadval', 'ttable'), btn('⏸ Toʻxtash', 'tleave')]]);
   const joinButton = Markup.inlineKeyboard([btn('✅ Qatnashaman', 'tjoin')]);
-  const MEDALS = ['🥇', '🥈', '🥉'];
 
   function tourTable(rows, meId) {
     const line = (r, i) => `${MEDALS[i] || `${i + 1}.`} ${r.id === meId ? `<b>${esc(r.name)}</b>` : esc(r.name)} - ${r.points} ochko (${r.games} oʻyin)`;
@@ -337,6 +389,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
         "oʻynaysiz va xohlasangiz tanishasiz.\n\nOʻyinni tanlang 👇",
       menu
     );
+    if (ctx.payload?.startsWith('p_')) return joinTable(ctx, ctx.payload.slice(2));
     const code = ctx.payload?.startsWith('g_') && ctx.payload.slice(2);
     if (!code) return;
     const result = await lobby.accept(ctx.from.id, code);
@@ -354,6 +407,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       [
         `${Object.values(GAME).join(' / ')} - reytingi yaqin onlayn raqib topadi. Yarim daqiqada odam chiqmasa, kompyuter raqib 🤖 qoʻshiladi.`,
         `👑 Kechki turnir - har kuni ${tour.START} da, ${tour.MINUTES} daqiqa.`,
+        '👥 3-4 kishilik durak - bitta stolda koʻpchilik: tasodifiy odamlar yoki doʻstlaringiz bilan.',
         '🎁 Kunlik sovgʻa - har kuni tanga. Doʻkon, haftalik liga va nishonlar ham shu yerda.',
         "👫 Do'st bilan - do'stingizga yuboriladigan taklif havolasi.",
         '📱 Bitta telefonda - yoningizdagi odam bilan bitta telefonda navbatma-navbat.',
@@ -594,6 +648,22 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   });
 
   onMenu(MENU.TOUR, showTour);
+  bot.action(/^pt:([34]):([01])$/, async (ctx) => {
+    const size = Number(ctx.match[1]);
+    await sayTable(ctx, await (ctx.match[2] === '1' ? party.find : party.create)(ctx.from.id, size));
+  });
+  bot.action('ptleave', async (ctx) => {
+    await dropButtons(ctx);
+    const was = party.activeOf(ctx.from.id);
+    await party.leave(ctx.from.id);
+    await ctx.reply(was ? 'Stoldan chiqdingiz.' : 'Siz hech qaysi stolda emassiz.', menu);
+  });
+
+  onMenu(MENU.PARTY, (ctx) => {
+    const t = party.activeOf(ctx.from.id);
+    if (t) return sayTable(ctx, { state: 'seated', table: t });
+    return ctx.reply('👥 <b>3-4 kishilik durak</b>\n\nTasodifiy odamlar bilan oʻynaysizmi yoki doʻstlaringizni chaqirasizmi?', html(Markup.inlineKeyboard(partyMenu)));
+  });
   onMenu(MENU.GIFT, showGift);
 
   bot.action('tjoin', async (ctx) => {
@@ -1069,6 +1139,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (banned) {
       await lobby.cancel(id);
       await quitLive(id);
+      await party.leave(id);
       const g = games.activeOf(id);
       if (g) await games.resign(g, games.colorOf(g, id));
     }

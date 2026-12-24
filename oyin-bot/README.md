@@ -17,6 +17,13 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
   belgisi turadi, tanishuvda qatnashmaydi va reytingga ta'sir qilmaydi. Shashka - rus shashkasi,
   nardi - uzun nardi qoidasi bo'yicha. Durak, domino va dengiz jangida raqibning qo'li
   telefonga umuman yuborilmaydi (robot ham ko'rmaydi).
+- **👥 3-4 kishilik durak** - ochiq stol yoki do'stlar havolasi (`src/ring.js` - qoida, `src/party.js` - stollar,
+  `public/party.*` - ko'rinishi). Har yurishga 40 soniya; ikki marta kechikkan yoki chiqib ketgan odam o'rniga
+  kompyuter yuradi. Ochiq stol 40 soniyada to'lmasa, bo'sh joylarga 🤖 o'tiradi (`PARTY_FILL_MS`).
+- **🎁 Tanga, daraja, liga** - `src/rewards.js`, narxlar `src/items.js`, ilova `public/club.*`. Kunlik sovg'a,
+  o'yin uchun tanga (kuniga 20 o'yin, bitta raqib bilan 5 o'yingacha), bezaklar do'koni, dushanbada tugaydigan
+  liga (300/200/100 tanga), nishonlar. Tanga pulga sotilmaydi va almashmaydi.
+- **🔊 Ovoz va reaksiyalar** - `public/fx.js`. ❤️ va 🌹 faqat hamma o'yinchi 18+ bo'lsa.
 - **👑 Kechki turnir** - har kuni 21:00 da (Toshkent), 45 daqiqa, 3 daqiqalik o'yinlar.
   Bir kun shaxmat, bir kun shashka. G'alaba 2, durang 1 ochko.
   30-90 soniyada raqib chiqmasa, 🤖 bilan o'ynaydi (g'alaba 1 ochko, reytingsiz).
