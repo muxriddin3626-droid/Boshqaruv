@@ -123,6 +123,7 @@ async function startGame(a, b, label) {
   return { id, w: x.state.me === 'w' ? x : y, b: x.state.me === 'w' ? y : x, wId: x.state.me === 'w' ? a : b, bId: x.state.me === 'w' ? b : a };
 }
 async function move(me, id) {
+  await until(() => me.state.moves.length, `navbat ${id}`); // raqibning yurishi yetib kelsin
   const n = String(me.state.board);
   me.send({ t: 'move', id });
   await until(() => String(me.state.board) !== n, `yurish ${id}`);
@@ -736,6 +737,7 @@ test('durak, domino, dengiz jangi, besh qator: yashirin qoʻl, restart, yakun va
       return true;
     };
     for (let n = 0; n < 4; n++) await step();
+    await new Promise((r) => setTimeout(r, 200)); // yurish raqibning ekraniga ham yetib borsin
     const before = JSON.stringify([g.w.state.extra, g.w.state.board, g.w.state.turn]);
     if (i % 2 === 0) {
       await stop();

@@ -85,13 +85,12 @@ Buyruqlar ham ishlaydi: `/ban ID`, `/unban ID`, `/karta 0000000000000000 Ism` (t
 4. O'zgaruvchilarni kiriting: `BOT_TOKEN`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`,
    `ADMIN_IDS` (sizning Telegram ID raqamingiz, @userinfobot ko'rsatadi).
 
-Bepul Render xizmati 15 daqiqa harakatsizlikdan keyin uxlaydi, shuning uchun
-birinchi javob bir daqiqagacha kechikishi mumkin.
+Bepul Render xizmati 15 daqiqa harakatsizlikdan keyin uxlaydi va birinchi javob bir
+daqiqagacha kechikadi. Shuning uchun bot 09:00-24:00 (Toshkent) oralig'ida o'zini uyg'oq
+tutadi (`src/awake.js`), kechki turnir ham shunga tayanadi. Kechasi uxlaydi, ertalabki
+birinchi odam uni uyg'otadi. Bu oyiga ~465 soat; bepul 750 soat hisobdagi hamma xizmatga umumiy.
 
-**Turnir uchun muhim:** xizmat uxlab yotgan bo'lsa, eslatma va turnir o'z vaqtida
-boshlanmaydi. Buning uchun cron-job.org da bepul vazifa oching: har kuni
-20:30-22:00 (Asia/Tashkent) oralig'ida har 10 daqiqada
-`https://<xizmat-nomi>.onrender.com/` manzilini ochsin. Bot faqat bitta nusxada
+Bot faqat bitta nusxada
 ishlashi kerak (jonli o'yinlar xotirada turadi).
 
 ## Lokal ishga tushirish

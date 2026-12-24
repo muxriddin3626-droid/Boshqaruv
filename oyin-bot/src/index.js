@@ -9,6 +9,7 @@ const rewards = require('./rewards');
 const party = require('./party');
 const daily = require('./daily');
 const stream = require('./stream');
+const awake = require('./awake');
 const { createBot } = require('./bot');
 const { createServer } = require('./web');
 
@@ -64,6 +65,8 @@ async function main() {
 
   const port = process.env.PORT || 3000;
   createServer({ token, webhook, loadPhoto, writeHelp, social }).listen(port, () => console.log(`Bot ishga tushdi: @${bot.botInfo.username}, port ${port}`));
+
+  awake.start(publicUrl);
 
   // Sozlamalar ahvoli log'da ko'rinib tursin (maxfiy qiymatlar yozilmaydi).
   console.log('Video efir:', await stream.check());
