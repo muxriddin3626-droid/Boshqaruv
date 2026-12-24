@@ -320,3 +320,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .sea-key { margin: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--hint); }
 .sea-key span { display: flex; align-items: center; gap: 5px; } .sea-key i { width: 12px; height: 12px; border-radius: 50%; background: #1f7fbe; box-shadow: inset 0 0 0 3px #1f7fbe, inset 0 0 0 9px #fff; } .sea-key .f { background: #ffb020; box-shadow: inset 0 0 0 3px #e8401c; } .sea-key .s { background: #d8330f; box-shadow: inset 0 0 0 3px #3a1010; }
 .maf-steps { display: flex; gap: 5px; padding-right: 0; } .maf-steps span { flex: 1; padding: 4px 2px; border-radius: 10px; background: rgba(0, 0, 0, .25); font-size: 12px; font-weight: 600; text-align: center; opacity: .6; } .maf-steps .on { background: #ffd54f; color: #2b1b3d; opacity: 1; }
+
+/* Qayta o'ynash */
+#rematch { display: flex; gap: 10px; margin-bottom: 12px; } #rematch .act { max-width: none; padding: 0 8px; font-size: 15px; } #rematch #same { flex: 1.2; } .act.soft { background: var(--panel); color: var(--text); box-shadow: none; }
+#same.asked { animation: ask .8s infinite alternate ease-in-out; } @keyframes ask { to { transform: scale(1.04); } } @media (prefers-reduced-motion: reduce) { #same.asked { animation: none; } }
+.actions .again { flex: 1.6; background: linear-gradient(#ffe082, #f5b324); color: #3b2600; font-weight: 700; }
+.actions:has(.again) { margin-bottom: 10px; }

@@ -106,6 +106,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
 
   games.events.on('start', (g) => {
     for (const c of ['w', 'b']) {
+      if (games.watching(g.players[c])) continue; // ilova yangi doskaga o'zi o'tadi
       const rival = g.users[c === 'w' ? 'b' : 'w'];
       const head = g.tour ? '👑 Turnir oʻyini!' : !g.robot ? '✅ Raqib topildi!' : g.auto ? 'Hozircha jonli raqib topilmadi, shu bilan oʻynab turing!' : '✅ Raqib tayyor!';
       send(
@@ -440,6 +441,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     ctx.user = await db.touchUser(ctx.from);
     if (ctx.user.banned) return;
     friends.touch(ctx.from.id);
+    games.watching(ctx.from.id, true); // ilovada kutayotgan boʻlsa, xabarlar endi suhbatga keladi
     await next();
     if (ctx.callbackQuery) await ctx.answerCbQuery().catch(() => {});
   });
@@ -867,19 +869,15 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     );
   });
 
+  const askRematch = (me, rival, gameId) =>
+    send(rival, `🔁 <b>${esc(me.name)}</b> revansh soʻrayapti!`, Markup.inlineKeyboard([btn('✅ Qabul qilish', `rm:${gameId}`)]));
   bot.action(/^rm:(\w+)$/, async (ctx) => {
     const { state, rival } = await lobby.rematch(ctx.from.id, ctx.match[1]);
     if (state === 'playing') return sayPlaying(ctx);
     if (state === 'busy') return ctx.reply("Raqib hozir boshqa o'yinda.");
     if (state === 'expired') return ctx.reply("Bu raqib bilan revansh o'ynab bo'lmaydi.");
     if (state === 'offered') {
-      if (rival) {
-        await send(
-          rival,
-          `🔁 <b>${esc(ctx.user.name)}</b> revansh soʻrayapti!`,
-          Markup.inlineKeyboard([btn('✅ Qabul qilish', `rm:${ctx.match[1]}`)])
-        );
-      }
+      if (rival) await askRematch(ctx.user, rival, ctx.match[1]);
       await ctx.reply('Revansh taklifi yuborildi. Raqib rozi boʻlsa, oʻyin boshlanadi.');
     }
   });
@@ -1267,7 +1265,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   // Tanishuv ilovasi (src/love.js) uchun bot amallari.
   const asCtx = (me) => ({ from: { id: me.id }, user: me, reply: (text, extra) => send(me.id, text, extra) });
   const social = {
-    like, payCard, quitLive, befriend, checkers: adminIds.length, friendsNow, callToGame, callToTable, link: botLink,
+    like, payCard, quitLive, befriend, askRematch, checkers: adminIds.length, friendsNow, callToGame, callToTable, link: botLink,
     report: (me, id, note) => report(asCtx(me), id, note),
     goLive: (me) => goLive(asCtx(me)),
     notifyMessage: (me, id, sealed, kind) =>

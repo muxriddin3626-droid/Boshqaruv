@@ -21,6 +21,8 @@ let g = null;
 let gotAt = 0;
 let fatal = false;
 let game = null;
+let asked = ''; // stoldoshi yangi stol ochdi
+let busy = false;
 let queue = Promise.resolve();
 const send = (data) => ws?.readyState === 1 && ws.send(JSON.stringify(data));
 
@@ -29,6 +31,15 @@ function stopWith(text) {
   $('#status').hidden = false;
   $('#status').textContent = text;
   $('#actions').hidden = $('#reactions').hidden = true;
+}
+
+function playAgain() {
+  const data = { t: 'again', initData: tg?.initData || '', party: g.id, kind: g.kind, size: g.size };
+  busy = true;
+  render();
+  if (ws.readyState === 1) return send(data);
+  connect();
+  ws.onopen = () => send(data);
 }
 
 function connect() {
@@ -41,6 +52,20 @@ function connect() {
       stopWith('Siz stoldan chiqdingiz.');
       return setTimeout(goBack, 700);
     }
+    if (msg.t === 'next') {
+      fatal = true;
+      return location.replace(`party?id=${msg.party}${query.get('from') ? `&from=${query.get('from')}` : ''}`);
+    }
+    if (msg.t === 'again') {
+      asked = msg.name;
+      buzz('turn');
+      return render();
+    }
+    if (msg.t === 'refused') {
+      busy = false;
+      render();
+      return tg?.initData && tg.isVersionAtLeast?.('6.2') ? tg.showAlert(msg.text) : alert(msg.text);
+    }
     if (msg.t === 'react') {
       const from = msg.seat === g?.me ? $('#mine .face') : $(`[data-seat="${msg.seat}"] .face`);
       return from && react(msg.emoji, from);
@@ -50,6 +75,10 @@ function connect() {
     queue = queue.then(() => take(msg.g, at)).catch((err) => console.error(err));
   };
   ws.onclose = () => {
+    if (busy && !fatal) {
+      busy = false;
+      render();
+    }
     if (fatal || g?.status === 'done') return;
     $('#status').hidden = false;
     $('#status').textContent = 'Aloqa uzildi, qayta ulanmoqda...';
@@ -188,13 +217,17 @@ function render() {
   $('#mine .name').textContent = me.name;
   $('#mine .rating').textContent = `${me.level}${me.auto ? ' kompyuter yurmoqda' : ''}`;
   $('#status').textContent = game.quiet && g.status === 'active' ? '' : hint();
+  if (asked) $('#status').textContent = `🔄 ${asked} yana oʻynamoqchi!`;
   $('#status').hidden = !$('#status').textContent;
   $('#reactions').hidden = g.status === 'open';
   if ($('#reactions').children.length !== g.reactions.length) {
     $('#reactions').replaceChildren(...g.reactions.map((emoji) => button('', emoji, () => send({ t: 'react', emoji }), `Reaksiya ${emoji}`)));
   }
   $('#actions').hidden = false;
-  $('#actions').replaceChildren(button('', g.status === 'done' ? '✖️ Yopish' : '🚪 Stoldan chiqish', () => {
+  if (g.status === 'done') $('#reactions').before($('#actions')); // "Qayta oʻynash" pastda koʻrinmay qolmasin
+  const more = button('again', busy ? '⏳ Stol ochilmoqda...' : asked ? '✅ Yana oʻynaymiz' : '🔄 Qayta oʻynash', busy ? null : playAgain);
+  if (asked && !busy) more.ariaLabel = `${asked} yana oʻynamoqchi. Qoʻshilish`;
+  $('#actions').replaceChildren(...(g.status === 'done' ? [more] : []), button('', g.status === 'done' ? '✖️ Yopish' : '🚪 Stoldan chiqish', () => {
     if (g.status === 'done') return goBack();
     const ask = 'Stoldan chiqasizmi?' + (g.status === 'active' ? ' Oʻrningizga kompyuter yuradi, tanga berilmaydi.' : '');
     const yes = (ok) => ok && send({ t: 'leave' });

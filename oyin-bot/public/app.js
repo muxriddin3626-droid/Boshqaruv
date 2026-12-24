@@ -57,17 +57,38 @@ let g = null;
 let path = []; // tanlangan kataklar (shashkada bir necha urish qadami bo'lishi mumkin)
 let gotAt = 0;
 let fatal = false;
+let again = ''; // 'again' - raqib javobi, 'search' - boshqa raqib kutilmoqda, 'asked' - raqib so'rayapti
 let tip = ''; // yura olmaydigan tosh bosilganda sababi
 
 const send = (data) => ws?.readyState === 1 && ws.send(JSON.stringify(data));
 
 const openLocal = () => send({ t: 'local', initData: tg?.initData || '', kind: localKind, moves: history, seed });
 
+// Tugagan o'yindan keyin aloqa uzilgan bo'lishi mumkin - unda avval qayta ulanadi.
+function playAgain(t) {
+  const data = { t, initData: tg?.initData || '', game: g.id };
+  if (ws.readyState === 1) return send(data);
+  connect();
+  ws.onopen = () => send(data);
+}
+
 function connect() {
   ws = new WebSocket(`${location.origin.replace('http', 'ws')}/ws`);
   ws.onopen = () => (localKind ? openLocal() : send({ t: 'join', initData: tg?.initData || '', game: gameId }));
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
+    if (msg.t === 'next') {
+      if (!msg.game) return;
+      fatal = true;
+      location.replace(`?game=${msg.game}${query.get('from') ? `&from=${query.get('from')}` : ''}`);
+      return;
+    }
+    if (['again', 'wait', 'refused'].includes(msg.t)) {
+      again = { again: 'asked', wait: msg.what, refused: '' }[msg.t];
+      if (msg.t === 'again') buzz('turn');
+      if (msg.text) notice(msg.text);
+      return g && render();
+    }
     if (msg.t === 'error') {
       fatal = true;
       $('#status').textContent = msg.text;
@@ -109,6 +130,10 @@ function connect() {
     howTurn(!g.local && g.moves.length > 0);
   };
   ws.onclose = () => {
+    if (['again', 'search'].includes(again)) {
+      again = ''; // javob kelmaydi: qayta bosish mumkin bo'lsin
+      if (g) render();
+    }
     if (fatal || (ended() && !g.local)) return;
     $('#status').textContent = 'Aloqa uzildi, qayta ulanmoqda...';
     setTimeout(connect, 1500);
@@ -359,6 +384,7 @@ function renderLocal() {
   $('#status').textContent = localStatus();
   $('#actions').hidden = true;
   $('#localActions').hidden = false;
+  $('#again').textContent = ended() ? '🔄 Qayta oʻynash' : '🆕 Yangi';
   $('#undo').disabled = $('#again').disabled = !history.length;
   $('#flip').hidden = g.kind === 'four' || g.kind === 'gomoku';
   $('#flip').textContent = autoFlip ? '🔄 Aylanadi' : '⏸ Aylanmaydi';
@@ -430,6 +456,12 @@ function render() {
   }
   $('#status').textContent = statusText();
   if (g.reward) $('#status').textContent += ` · +${g.reward.coins} 🪙${g.reward.up ? ` · 🎉 ${g.reward.up}` : ''}`;
+  $('#rematch').hidden = !ended() || g.tour;
+  $('#same').textContent = { asked: '✅ Roziman, yana!', again: '⏳ Kutilmoqda...', search: '🔎 Raqib qidirilmoqda...' }[again] || '🔄 Qayta oʻynash';
+  $('#same').className = `act${again === 'asked' ? ' asked' : ''}`;
+  $('#same').disabled = ['again', 'search'].includes(again);
+  $('#newRival').hidden = again === 'search';
+  if (ended() && again) $('#status').textContent = { asked: '🔄 Raqib yana oʻynamoqchi!', again: 'Taklif yuborildi, raqib javobini kutyapmiz', search: 'Yarim daqiqada odam topilmasa, kompyuter 🤖 oʻynaydi' }[again];
   $('#reactions').hidden = g.status !== 'active' && g.status !== 'done';
   if ($('#reactions').children.length !== g.reactions.length) {
     $('#reactions').replaceChildren(...g.reactions.map((emoji) => {
@@ -495,6 +527,8 @@ $('#friend').onclick = () => {
   send({ t: 'friend' });
   $('#friend').disabled = true;
 };
+$('#same').onclick = () => playAgain('again');
+$('#newRival').onclick = () => playAgain('search');
 $('#draw').onclick = () => send({ t: 'draw' });
 
 $('#undo').onclick = () => {

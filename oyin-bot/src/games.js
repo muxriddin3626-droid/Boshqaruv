@@ -265,7 +265,7 @@ function view(g, color) {
     clock: clocks(g),
     players: { w: person('w'), b: person('b') },
     drawFrom: g.drawFrom, winner: g.winner, reason: g.reason, delta: g.delta || null, reward: g.reward?.[color] || null, felt: rewards.wearing(g.users[color], 'felt'),
-    robot: g.robot, chat: g.chat, freeChat: g.freeChat, canWrite: g.freeChat && subs.canWrite(g.users[color]), subscribed: subs.canWrite(g.users[color]),
+    robot: g.robot, tour: Boolean(g.tour), chat: g.chat, freeChat: g.freeChat, canWrite: g.freeChat && subs.canWrite(g.users[color]), subscribed: subs.canWrite(g.users[color]),
     freeMsgs: subs.active(g.users[color]) ? null : subs.msgsLeft(g.users[color]), price: subs.PRICE, phrases: PHRASES, reactions: reactions(g),
   };
 }
@@ -278,9 +278,12 @@ function sweep() {
   }
 }
 
+// Shu odam ilovada "Qayta o'ynash"ni bosib kutib turibdimi? (web.js javob beradi)
+let watching = () => false;
+
 module.exports = {
   events, create, restore, join, move, resign, offerDraw, say, react, reactions, look, view, sweep, colorOf, finish, isRobot, refresh,
-  get: (id) => games.get(id),
+  get: (id) => games.get(id), watching: (...args) => watching(...args), setWatching: (fn) => (watching = fn),
   // Shu turnirning tugamagan o'yini bormi?
   tourBusy: (day) => [...games.values()].some((g) => g.tour === day && (g.status === 'waiting' || g.status === 'active')),
   activeOf: (userId) => byUser.get(userId) || null,

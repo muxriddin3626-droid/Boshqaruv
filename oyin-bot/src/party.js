@@ -149,6 +149,16 @@ const join = enter(async (userId, id) => {
   return t?.status === 'open' && !(await clash(t, userId)) ? sit(t, userId) : null;
 });
 
+// Tugagan stoldan keyin yana o'ynash: birinchi bosgan yangi stol ochadi, qolganlar o'shanga o'tiradi.
+const again = enter(async (userId, old) => {
+  if ((await db.getUser(userId))?.banned) return null;
+  const next = tables.get(old.next);
+  if (next?.status === 'open' && !(await clash(next, userId))) return sit(next, userId);
+  const t = await make(userId, old.kind, old.size, old.open);
+  old.next = t.id;
+  return t;
+});
+
 const fill = lobby.locked(async (t) => {
   if (t.status !== 'open' || !t.seats.length) return;
   const free = shuffle(`${t.id}:robot`, ROBOTS);
@@ -352,5 +362,5 @@ async function sweep(now = Date.now()) {
 
 module.exports = {
   KINDS, events, restore, find, create, host, setMessage, inChat, join, fill, leave, move, back, react, say, view, sweep, seatOf, human,
-  get: (id) => tables.get(id), activeOf: (id) => byUser.get(id) || null, setLink: (fn) => (linkOf = fn),
+  again, get: (id) => tables.get(id), activeOf: (id) => byUser.get(id) || null, setLink: (fn) => (linkOf = fn),
 };

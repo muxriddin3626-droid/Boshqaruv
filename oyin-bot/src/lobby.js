@@ -104,7 +104,7 @@ async function rivalIn(gameId, userId) {
 const rematch = locked(async (userId, gameId) => {
   const rival = await rivalIn(gameId, userId);
   const user = rival && (await db.getUser(rival.id));
-  if (!user || user.banned || (await db.blocked(userId, rival.id))) return { state: 'expired' };
+  if (!user || user.banned || (await db.getUser(userId))?.banned || (await db.blocked(userId, rival.id))) return { state: 'expired' };
   if (games.activeOf(userId)) return { state: 'playing' };
   if (games.activeOf(rival.id)) return { state: 'busy' };
   if (games.isRobot(rival.id) || offers.get(gameId) === rival.id) {

@@ -32,6 +32,7 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
 - **👨‍👩‍👧 Guruhda o'ynash** - `src/group.js`. Botni guruhga qo'shib `/oyin` yoziladi: stol guruhda e'lon qilinadi,
   o'yin har kimning bot oynasida ochiladi, natija guruhga yoziladi. Guruhdagi boshqa gaplarga bot aralashmaydi.
 - **❓ Qanday oʻynaladi** - `public/how.js`: har oʻyinning rasmli qoʻllanmasi. Birinchi kirganda oʻzi chiqadi, keyin ❓ tugmasidan.
+- **🔄 Qayta oʻynash** - tugagan har oʻyin ekranida (`again` xabari, `src/web.js`): robot darrov rozi, odamga taklif boradi, davra oʻyinida yangi stolga yigʻiladi.
 - **🔊 Ovoz va reaksiyalar** - `public/fx.js`. ❤️ va 🌹 faqat hamma o'yinchi 18+ bo'lsa.
 - **👑 Kechki turnir** - har kuni 21:00 da (Toshkent), 45 daqiqa, 3 daqiqalik o'yinlar.
   Bir kun shaxmat, bir kun shashka. G'alaba 2, durang 1 ochko.

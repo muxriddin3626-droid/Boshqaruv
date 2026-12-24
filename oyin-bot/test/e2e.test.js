@@ -63,6 +63,7 @@ async function board(id, game, data = initData(id)) {
     else if (m.t === 'notice') c.notice = m.text;
     else if (m.t === 'pay') c.payOpen = true;
     else if (m.t === 'react') (c.reacts ||= []).push(m);
+    else if (['next', 'again', 'wait', 'refused'].includes(m.t)) c[m.t] = m;
     else c.error = m.text;
   });
   await new Promise((r) => ws.on('open', r));
@@ -170,6 +171,61 @@ test("shaxmat: raqib topish, o'yin, restart, mat, reyting va revansh", async () 
   const c = await board(1, gameIdOf(re));
   c.send({ t: 'resign' });
   await saw(1, /bekor qilindi/);
+});
+
+test('qayta oʻynash: doskaning oʻzida, odam va robot bilan', async () => {
+  const g = await startGame(471, 472, '🔴 Toʻrtta qator');
+  g.w.send({ t: 'again' }); // o'yin tugamagan - hech narsa bo'lmaydi
+  for (const c of ['w', 'b', 'w']) {
+    await until(() => g[c].state.moves.length, 'navbat');
+    g[c].send({ t: 'move', id: g[c].state.moves[0].id });
+    await until(() => !g[c].state.moves.length, 'yurish');
+  }
+  g.b.send({ t: 'resign' });
+  await until(() => g.w.state.status === 'done' && g.b.state.status === 'done', 'tugadi');
+  await saw(g.bId, /yutqazdingiz/);
+  await new Promise((r) => setTimeout(r, 720));
+  assert.equal(g.w.next, undefined);
+
+  g.w.send({ t: 'again' });
+  await until(() => g.w.wait && g.b.again, 'taklif');
+  const n = sent.length;
+  g.b.send({ t: 'again' });
+  await until(() => g.w.next && g.b.next, 'yangi oʻyin');
+  assert.equal(g.w.next.game, g.b.next.game);
+  assert.notEqual(g.w.next.game, g.id);
+  assert.equal(sent.slice(n).filter((m) => [471, 472].includes(m.chat_id) && /topildi/.test(m.text)).length, 0, 'ilovadagilarga ortiqcha xabar yoʻq');
+  const [x, y] = [await board(471, g.w.next.game), await board(472, g.w.next.game)];
+  x.send({ t: 'resign' });
+  await until(() => y.state.status === 'cancelled', 'bekor');
+
+  // raqib doskani yopib ketgan: taklif botga boradi, suhbatda rozi bo'lsa ilovadagi odam o'tadi
+  y.ws.close();
+  for (const side of [g.w, g.b]) side.ws.close();
+  await new Promise((r) => setTimeout(r, 100));
+  x.send({ t: 'again' });
+  await saw(472, /revansh soʻrayapti/);
+  await press(472, `rm:${g.w.next.game}`);
+  await until(() => x.next, 'oʻtish');
+  const z = await board(471, x.next.game);
+  z.send({ t: 'resign' });
+  await until(() => z.state.status === 'cancelled', 'bekor');
+
+  // boshqa raqib: navbatga turadi, odam chiqishi bilan o'tadi
+  z.send({ t: 'search' });
+  await until(() => z.wait?.what === 'search', 'qidiruv');
+  await msg(473, '🔴 Toʻrtta qator');
+  await until(() => z.next, 'yangi raqib');
+  (await board(473, z.next.game)).send({ t: 'resign' });
+
+  await msg(474, '⚫ Shashka');
+  await press(474, button(last(474), /Kuchli/).callback_data);
+  const r = await board(474, gameIdOf(await saw(474, /🤖.*kompyuter raqib/)));
+  r.send({ t: 'resign' });
+  await until(() => r.state.status === 'cancelled', 'bekor');
+  r.send({ t: 'again' });
+  await until(() => r.next, 'robot darhol rozi');
+  (await board(474, r.next.game)).send({ t: 'resign' });
 });
 
 test("do'st havolasi va shashkada durang", async () => {
@@ -644,6 +700,15 @@ test('3 kishilik durak: havola, restart, yakun va robotli stol', async () => {
   await until(() => c[1].other?.some((m) => m.emoji === '😂'), 'reaksiya');
   while (await step());
   for (const user of ids) await saw(user, /durak!|Durang/);
+  // yana o'ynash: birinchisi yangi stol ochadi, boshqasi o'sha stolga o'tiradi
+  const got = (x, t) => until(() => x.other?.find((m) => m.t === t), t);
+  c[0].send({ t: 'again' });
+  const { party: fresh } = await got(c[0], 'next');
+  assert.ok((await got(c[1], 'again')).name);
+  c[1].send({ t: 'again' });
+  assert.equal((await got(c[1], 'next')).party, fresh, 'bitta stolga yigʻiladi');
+  for (const user of ids.slice(0, 2)) await press(user, 'ptleave');
+
   await saw(ids[c[0].g.loser === null ? 0 : c.findIndex((x) => x.g.me !== x.g.loser)], /\+(25|12) 🪙/);
 
   // odam yig'ilmasa robotlar o'tiradi, chiqib ketsa stol yopiladi

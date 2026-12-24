@@ -4,7 +4,9 @@ const fs = require('fs');
 const http = require('http');
 const path = require('path');
 const { WebSocketServer } = require('ws');
+const db = require('./db');
 const games = require('./games');
+const lobby = require('./lobby');
 const local = require('./local');
 const avatar = require('./avatar');
 const love = require('./love');
@@ -141,6 +143,67 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
     for (const id of Object.values(g.players)) push(id, { t: 'game', id: g.id });
   });
 
+  // ---------- Qayta o'ynash ----------
+
+  // ws.again - tugagan o'yinda "Qayta o'ynash" yoki "Boshqa raqib"ni bosgan odam.
+  const waiters = (id) => [...wss.clients].filter((ws) => ws.again === id && ws.readyState === 1);
+  games.setWatching((id, chat) => {
+    // Odam bot suhbatiga qaytdi: endi yangi o'yin haqida ilovaga emas, suhbatga yoziladi.
+    if (chat) for (const ws of waiters(id)) ws.again = null;
+    return waiters(id).length > 0;
+  });
+  games.events.on('start', (g) => {
+    for (const id of Object.values(g.players)) for (const ws of waiters(id)) send(ws, { t: 'next', game: g.id });
+  });
+  const REFUSED = { busy: 'Raqib hozir boshqa oʻyinda.', expired: 'Bu raqib bilan qayta oʻynab boʻlmaydi. Boshqasini qidiring.' };
+
+  const refuse = (ws, text) => {
+    ws.again = null;
+    send(ws, { t: 'refused', text });
+  };
+
+  async function again(ws, msg) {
+    const id = ws.seat || ws.game?.players[ws.color] || verifyInitData(msg.initData, token);
+    if (!id) return send(ws, { t: 'error', text: 'Oʻyinni bot ichidagi tugma orqali qayta oching.' });
+    // O'yin hali tugamagan bo'lsa, bu xabar e'tiborga olinmaydi.
+    if (['waiting', 'active'].includes(ws.game?.status) || ['open', 'active'].includes(ws.party?.status)) return undefined;
+    ws.again = id;
+    if (ws.party || msg.party) return againParty(ws, msg, id);
+    const old = String(ws.game?.id || msg.game);
+    if (msg.t === 'search') {
+      const rival = await lobby.rivalIn(old, id);
+      if (!rival || (await db.getUser(id))?.banned) return refuse(ws, REFUSED.expired);
+      const state = await lobby.search(id, rival.kind);
+      if (state === 'playing') return send(ws, { t: 'next', game: games.activeOf(id)?.id });
+      return state === 'waiting' && send(ws, { t: 'wait', what: 'search' });
+    }
+    const { state, rival } = await lobby.rematch(id, old);
+    if (state === 'started') return undefined; // 'start' hodisasi xabar berdi
+    if (state === 'playing') return send(ws, { t: 'next', game: games.activeOf(id)?.id });
+    if (state !== 'offered') return refuse(ws, REFUSED[state]);
+    send(ws, { t: 'wait', what: 'again' });
+    if (!rival) return undefined;
+    const open = [...wss.clients].filter((x) => x.readyState === 1 && x.game?.id === old && x.game.players[x.color] === rival);
+    for (const x of open) send(x, { t: 'again' });
+    return open.length ? undefined : social.askRematch(await db.getUser(id), rival, old);
+  }
+
+  async function againParty(ws, msg, id) {
+    const kind = Object.hasOwn(party.KINDS, msg.kind) && party.KINDS[msg.kind].sizes.includes(msg.size);
+    const old = ws.party || party.get(msg.party) || (kind && { kind: msg.kind, size: msg.size, open: false, seats: [id] });
+    if (!old || old.left?.has(id) || !old.seats.includes(id)) return refuse(ws, 'Stol topilmadi. Botdan yangisini oching.');
+    const { state, table: t } = await party.again(id, old);
+    if (state === 'playing') return refuse(ws, 'Avval boshlangan oʻyiningizni tugating.');
+    if (!t) return refuse(ws, 'Yangi stol ochilmadi. Botdan oching.');
+    t.online ||= (seat) => online(t, seat) || waiters(t.seats[seat]).length > 0;
+    if (state === 'ok' && t.status === 'open') {
+      const mates = old.seats.filter((x) => party.human(x) && x !== id && !old.left?.has(x));
+      if (!mates.length) await party.fill(t); // yolg'iz o'ynagan odam kutmaydi
+      else for (const x of wss.clients) if (x.party === old && mates.includes(x.seat)) send(x, { t: 'again', name: t.users[0].name });
+    }
+    return send(ws, { t: 'next', party: t.id });
+  }
+
   // ---------- Davra stollari ----------
 
   const online = (t, i) => [...wss.clients].some((ws) => ws.party === t && ws.seat === t.seats[i] && ws.readyState === 1);
@@ -229,6 +292,12 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
         return;
       }
       if (!msg || typeof msg !== 'object') return;
+      if (msg.t === 'again' || msg.t === 'search') {
+        if (Date.now() - (ws.againAt || 0) < 700) return;
+        ws.againAt = Date.now();
+        again(ws, msg).catch((e) => console.error('Qayta oʻynash xatosi:', e.message));
+        return;
+      }
       if (ws.party) return partyMessage(ws, msg);
       if (!ws.game) {
         if (msg.t === 'party') return joinParty(ws, msg);
