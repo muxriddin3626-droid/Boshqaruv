@@ -90,6 +90,7 @@ test.before(async () => {
     let raw = '';
     for await (const c of req) raw += c;
     const multipart = /multipart/.test(req.headers['content-type']);
+    if (multipart) assert.ok(Number(req.headers['content-length']) > 0, 'fayl hajmi aytiladi');
     if (multipart && dropFiles > 0) return dropFiles--, req.socket.destroy(); // Telegram aloqani uzdi
     const body = raw && !multipart ? JSON.parse(raw) : {};
     if (req.url.startsWith('/file/')) return res.end(`JPEG:${req.url.split('/').pop()}`);
