@@ -8,6 +8,7 @@ const robot = require('./robot');
 const rewards = require('./rewards');
 const party = require('./party');
 const daily = require('./daily');
+const stream = require('./stream');
 const { createBot } = require('./bot');
 const { createServer } = require('./web');
 
@@ -61,6 +62,11 @@ async function main() {
 
   const port = process.env.PORT || 3000;
   createServer({ token, webhook, loadPhoto, writeHelp, social }).listen(port, () => console.log(`Bot ishga tushdi: @${bot.botInfo.username}, port ${port}`));
+
+  // Sozlamalar ahvoli log'da ko'rinib tursin (maxfiy qiymatlar yozilmaydi).
+  console.log('Video efir:', await stream.check());
+  if (!process.env.TURSO_DATABASE_URL) console.warn('DIQQAT: doimiy baza (Turso) ulanmagan, bot qayta ishga tushsa hamma maʼlumot oʻchadi.');
+  if (!adminIds.length) console.warn('DIQQAT: ADMIN_IDS yozilmagan, shikoyat va cheklar hech kimga bormaydi.');
 }
 
 main().catch((e) => {

@@ -134,6 +134,7 @@ test("shaxmat: raqib topish, o'yin, restart, mat, reyting va revansh", async () 
   assert.ok((await board(1, g.id, initData(1).replace('%22id%22%3A1', '%22id%22%3A2'))).error);
 
   await move(g.w, '52-36');
+  await until(() => g.b.state.moves.length, 'raqibga navbat');
   assert.equal(g.b.state.moves.length, 20);
   g.w.send({ t: 'move', id: '51-35' }); // navbatsiz yurish
   g.w.send({ t: 'chat', text: 'erkin matn' }); // anketasiz - faqat tayyor iboralar
@@ -1325,4 +1326,15 @@ test('video efir: boshlash, koʻrish, oʻtkazish, oʻzi ulanish, signal, yozish 
   assert.match((await a.wait('error')).text, /Shikoyatlar/);
   for (const c of [a, v, w, x, teen]) c.ws.close();
   for (const id of [901, 902, 903, 904, 905]) await press(id, 'wipeyes');
+});
+
+test('/id oʻz raqamini aytadi, /efir faqat adminga javob beradi', async () => {
+  await msg(951, '/start');
+  await msg(951, '/id');
+  await saw(951, /ID raqamingiz: 951/);
+  await msg(951, '/efir');
+  assert.ok(!/Cloudflare/.test(lastText(951)));
+  await msg(ADMIN, '/start');
+  await msg(ADMIN, '/efir');
+  await saw(ADMIN, /Cloudflare/);
 });

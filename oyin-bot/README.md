@@ -71,6 +71,7 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
   To'lov ilovaning ichida: karta raqami, chek yuborish (rasm yoki PDF), keyin admin ✅ yoki ❌ bosadi.
   O'qish, tayyor iboralar, ❤️ va o'yindagi savolga bitta javob bepul. Narx: `SUB_PRICE`.
 
+Admin bo'lish: botga `/id` yozib, chiqqan raqamni `ADMIN_IDS` ga qo'ying.
 Admin buyruqlari: `/ban ID`, `/unban ID`, `/karta 0000000000000000 Ism` (to'lov kartasi),
 `/cheklar` (kutayotgan cheklar), `/tasdiqlar` (kutayotgan selfilar), `/efir` (Cloudflare TURN ulanganini tekshirish), `/obuna ID KUN` (qo'lda berish, 0 - bekor qilish).
 
