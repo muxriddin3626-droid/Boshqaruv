@@ -5,10 +5,9 @@ import './pool-sim.js';
 
 const sim = globalThis.PoolSim;
 const { W, H, R, POCKETS } = sim;
-const COLOR = ['#fdfdf8', '#f2b705', '#1f58c9', '#d62828', '#6a2c91', '#f07c1b', '#1a7f43', '#8c1c2b', '#161616'];
-const colorOf = (n) => COLOR[n > 8 ? n - 8 : n];
+const RED = '#d62828'; // hamma shar bir xil, faqat uradigan shar oq
 const EDGE = 24;
-const FOUL = { oq: 'Oq shar tushib ketdi', tegmadi: 'Hech qaysi sharga tegmadi', begona: 'Avval begona sharga tegdi' };
+const FOUL = { oq: 'Oq shar tushib ketdi', tegmadi: 'Hech qaysi sharga tegmadi' };
 
 let canvas = null;
 let c2 = null;
@@ -35,10 +34,8 @@ export function hint(g, ui) {
   const foul = g.last?.foul ? `${FOUL[g.last.foul]}. ` : '';
   if (g.turn !== g.me) return `${foul}${ui.short(g.turn)} moʻljallayapti...`;
   if (g.inHand && !g.opening) return `${foul}Oq sharni xohlagan joyga qoʻying`;
-  if (g.opening) return 'Stolni bosib moʻljallang, keyin «Zarba»';
-  const mine = g.seats[g.me];
-  if (!mine.group) return 'Istalgan sharni tushiring (8 dan boshqa)';
-  return mine.balls.length ? `Sizniki: ${mine.group === 'a' ? 'butun rangli (1-7)' : 'yoʻl-yoʻl (9-15)'}` : 'Endi 8 ni tushiring!';
+  if (g.opening) return `Istalgan sharni tushiring. Birinchi ${g.goal} ta tushirgan yutadi`;
+  return g.last?.got && g.last.by === g.me ? 'Tushdi! Yana uring' : 'Navbat sizda, istalgan sharni tushiring';
 }
 
 // Stol tik turadi: x o'qi pastdan tepaga.
@@ -56,23 +53,8 @@ function ball(b) {
   c.beginPath();
   c.arc(x, y, R, 0, 7);
   c.clip();
-  c.fillStyle = b.n > 8 ? '#fdfdf8' : colorOf(b.n);
+  c.fillStyle = b.n ? RED : '#fdfdf8';
   c.fillRect(x - R, y - R, 2 * R, 2 * R);
-  if (b.n > 8) {
-    c.fillStyle = colorOf(b.n);
-    c.fillRect(x - R, y - R * 0.6, 2 * R, R * 1.2);
-  }
-  if (b.n) {
-    c.fillStyle = '#fff';
-    c.beginPath();
-    c.arc(x, y, R * 0.5, 0, 7);
-    c.fill();
-    c.fillStyle = '#111';
-    c.font = `bold ${R * 0.75}px Arial`;
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText(b.n, x, y + 0.5);
-  }
   const shine = c.createRadialGradient(x - R * 0.4, y - R * 0.45, 1, x, y, R * 1.1);
   shine.addColorStop(0, 'rgba(255,255,255,.75)');
   shine.addColorStop(0.35, 'rgba(255,255,255,.05)');
@@ -203,8 +185,7 @@ function settle() {
     cue = [[250, 250], [200, 250], [500, 250], [250, 120], [250, 380], [600, 120], [130, 60], [60, 400]].map(([x, y]) => ({ x, y })).find((p) => sim.free(balls, p.x, p.y)) || { x: 250, y: 250 };
   }
   const from = state.inHand ? cue : balls.find((b) => b.n === 0);
-  const group = state.seats[state.me].balls;
-  const goal = balls.filter((b) => b.n && (!group.length || group.includes(b.n))).sort((a, b) => Math.hypot(a.x - from.x, a.y - from.y) - Math.hypot(b.x - from.x, b.y - from.y))[0];
+  const goal = balls.filter((b) => b.n).sort((a, b) => Math.hypot(a.x - from.x, a.y - from.y) - Math.hypot(b.x - from.x, b.y - from.y))[0];
   if (goal && from) dir = { x: goal.x - from.x, y: goal.y - from.y };
   uiRef.redraw();
 }
@@ -280,13 +261,11 @@ export function render(root, g, ui) {
   }
   const foe = 1 - g.me;
   const rack = (i) => {
+    // Sharlar to'xtamaguncha yangi hisob ko'rsatilmaydi.
+    const score = g.seats[i].score - (busy() && g.last.by === i ? g.last.got : 0);
     const el = make('span', 'rack');
-    el.append(...g.seats[i].balls.map((n) => {
-      const dot = make('i', n > 8 ? 'half' : '');
-      dot.style.setProperty('--c', colorOf(n));
-      return dot;
-    }));
-    if (g.seats[i].group && !g.seats[i].balls.length && !busy()) el.append(make('i', 'eight', '8'));
+    for (let k = 0; k < g.goal; k++) el.append(make('i', k < score ? 'in' : ''));
+    el.append(ui.text('b', '', `${score}/${g.goal}`));
     return el;
   };
   const top = make('div', 'pool-top');

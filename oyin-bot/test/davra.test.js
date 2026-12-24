@@ -149,7 +149,7 @@ test('mafiya: rollar yashirin, tomonlar muvozanatda', () => {
   }
 });
 
-test('billiard: sharlar, faul, 8', () => {
+test('billiard: bir xil sharlar, faul, 8 ta tushirgan yutadi', () => {
   const rules = KINDS.billiard;
   const { R, W, H } = rules.sim;
   const shots = [];
@@ -158,7 +158,8 @@ test('billiard: sharlar, faul, 8', () => {
     const res = play(rules, `p${k}`, 2, (s) => {
       for (const b of s.balls) assert.ok(b.x > 0 && b.y > 0 && b.x < W && b.y < H, 'shar stolda');
       assert.equal(new Set(s.balls.map((b) => b.n)).size, s.balls.length);
-      if (!s.over) assert.ok(s.balls.some((b) => b.n === 8));
+      assert.equal(s.balls.filter((b) => b.n).length + s.score[0] + s.score[1], 15, 'shar yoʻqolmaydi');
+      if (s.over && s.over.winner !== null && s.shots < 160) assert.ok(s.score[s.over.winner] >= 8);
       if (!s.over) assert.equal(s.balls.some((b) => b.n === 0), !s.hand, 'oq shar yo stolda, yo qoʻlda');
       slow = Math.max(slow, s.last.ms);
     }, (s, i) => {
@@ -174,13 +175,19 @@ test('billiard: sharlar, faul, 8', () => {
 
   const s = rules.start('f', 2);
   for (const bad of ['1,1,1,0,50', '250,250,0,0,50', '250,250,1,0,101', '600,250,1,0,50', 'x', '250,250,1.5,0,50', '250,250,1,0']) assert.equal(rules.ok(s, 0, bad), false, bad);
-  Object.assign(s, { opening: false, hand: false, groups: ['a', 'b'], balls: [{ n: 0, x: 500, y: 250 }, { n: 8, x: 900, y: 60 }, { n: 1, x: 300, y: 250 }, { n: 9, x: 300, y: 60 }] });
-  const copy = structuredClone(s);
-  rules.apply(s, 0, '0,0,100,0,20');
-  assert.deepEqual([s.last.foul, s.hand, s.turn], ['tegmadi', true, 1]);
-  Object.assign(copy, { balls: [{ n: 0, x: 860, y: 90 }, { n: 8, x: 930, y: 50 }, { n: 1, x: 300, y: 250 }] });
-  const id = rules.policy(Object.assign(structuredClone(copy), { balls: copy.balls.filter((b) => b.n !== 1) }), 0);
-  rules.apply(copy, 0, id);
-  if (copy.last.potted.includes(8)) assert.equal(copy.over.winner, 1, '8 erta tushsa yutqazadi');
+  const set = (score, cue, ball) => Object.assign(rules.start('f', 2), { opening: false, hand: false, score, balls: [{ n: 0, ...cue }, { n: 1, ...ball }] });
+  const near = () => [{ x: 850, y: 100 }, { x: 930, y: 40 }];
+  const miss = set([0, 0], { x: 500, y: 250 }, { x: 300, y: 60 });
+  rules.apply(miss, 0, '0,0,100,0,20');
+  assert.deepEqual([miss.last.foul, miss.hand, miss.turn], ['tegmadi', true, 1]);
+  const goal = set([3, 5], ...near());
+  rules.apply(goal, 0, '0,0,80,-60,30');
+  assert.deepEqual([goal.last.potted, goal.score, goal.turn, goal.over], [[1], [4, 5], 0, null], 'tushirgan yana uradi');
+  const win = set([7, 7], ...near());
+  rules.apply(win, 0, '0,0,80,-60,30');
+  assert.equal(win.over.winner, 0);
+  const both = set([7, 7], ...near());
+  rules.apply(both, 0, '0,0,80,-60,100');
+  if (both.last.potted.includes(0)) assert.deepEqual([both.score, both.over, both.balls.length], [[7, 7], null, 1], 'xatoda shar qaytadi');
   assert.ok(R > 0);
 });

@@ -51,6 +51,12 @@ async function build(row) {
     deal(t);
     for (const id of row.moves.split(' ').filter(Boolean)) {
       const [i, move] = id.includes(':') ? id.split(':') : [t.rules.waiting(t.engine)[0], id];
+      // Qoida o'zgargan bo'lsa, eski yurishlar to'g'ri kelmasligi mumkin: o'yin boshidan boshlanadi.
+      if (t.engine.over || (t.rules.ok && Number(i) >= 0 && !(t.rules.waiting(t.engine).includes(Number(i)) && t.rules.ok(t.engine, Number(i), move)))) {
+        deal(t);
+        t.moves = [];
+        break;
+      }
       t.rules.apply(t.engine, Number(i), move);
       t.moves.push(id);
     }
