@@ -18,6 +18,13 @@ test.before(async () => {
   for (let id = 1; id <= 40; id++) await user(id);
 });
 
+test('ismdagi username va havola olib tashlanadi', async () => {
+  const name = async (first_name) => (await db.touchUser({ id: 90, first_name })).name;
+  assert.equal(await name('Ali @ali_uz'), 'Ali');
+  assert.equal(await name('t.me/ali_uz'), 'Oʻyinchi');
+  assert.equal(await name('♡Muxriddin♡'), '♡Muxriddin♡');
+});
+
 test('doʻstlik faqat ikki tomon rozi boʻlsa', async () => {
   assert.equal(await friends.add(1, 2), 'sent');
   assert.equal(await friends.add(1, 2), 'already', 'qayta soʻrov xabar yubormaydi');

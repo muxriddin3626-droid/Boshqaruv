@@ -91,7 +91,8 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
 
   const loveButton = (text, query = '') => Markup.button.webApp(text, `${publicUrl}/app/love${query}`);
 
-  const contact = (u) =>
+  // Telegram profiliga havola - faqat adminga boradigan xabarlar uchun.
+  const adminLink = (u) =>
     u.username ? `<a href="https://t.me/${u.username}">${esc(u.name)}</a>` : `<a href="tg://user?id=${u.id}">${esc(u.name)}</a>`;
 
   // ---------- O'yin xabarlari ----------
@@ -502,7 +503,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
         '👨‍👩‍👧 Guruhda oʻynash - botni guruhga qoʻshib, /oyin deb yozing.',
         "👫 Do'st bilan - do'stingizga yuboriladigan taklif havolasi.",
         '📱 Bitta telefonda - yoningizdagi odam bilan bitta telefonda navbatma-navbat.',
-        '💬 Tanishish - 18+ anketalar. Ikkalangiz ham ❤️ bossangiz, kontaktlar ochiladi.',
+        '💬 Tanishish - 18+ anketalar. Ikkalangiz ham ❤️ bossangiz, suhbat ochiladi. Telegram profilingiz hech kimga koʻrinmaydi.',
         '📡 Efirda tanishish - 18+, hozir onlayn odam bilan bot ichida jonli suhbat.',
         '👤 Profil - statistika va anketa.',
         '',
@@ -607,9 +608,9 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   async function showReceipt(r, ids) {
     const u = await db.getUser(r.user_id);
     const gift = r.gift && GIFTS[r.gift];
-    const what = gift ? `Sovgʻa: ${gift.title} → ${contact(await db.getUser(r.peer_id))}` : `Obuna: ${subs.DAYS} kun`;
+    const what = gift ? `Sovgʻa: ${gift.title} → ${adminLink(await db.getUser(r.peer_id))}` : `Obuna: ${subs.DAYS} kun`;
     const caption =
-      `💰 <b>Chek №${r.id}</b>\nKimdan: ${contact(u)} (<code>${u.id}</code>)\n${what}\nSumma: <b>${esc(gift ? gift.cost : subs.PRICE)}</b>\n` +
+      `💰 <b>Chek №${r.id}</b>\nKimdan: ${adminLink(u)} (<code>${u.id}</code>)\n${what}\nSumma: <b>${esc(gift ? gift.cost : subs.PRICE)}</b>\n` +
       `${r.reused ? '\n⚠️ Bu rasm avval ham yuborilgan!\n' : ''}\nAvval pul kartaga tushganini bank ilovasida tekshiring.`;
     const extra = html({ caption, ...Markup.inlineKeyboard([btn('✅ Ruxsat berish', `payok:${r.id}`), btn('❌ Rad etish', `payno:${r.id}`)]) });
     let n = 0;
@@ -692,7 +693,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   bot.hears(/^\/tolov(?:@\w+)?(?:\s+([^]+))?$/, async (ctx) => {
     if (!ctx.match[1]) return ctx.reply('Toʻlov boʻyicha muammoni shunday yozing:\n/tolov pul oʻtkazdim, lekin yozolmayapman');
     for (const id of adminIds) {
-      await send(id, `🆘 Toʻlov: ${contact(ctx.user)} (<code>${ctx.from.id}</code>)\n${esc(ctx.match[1].slice(0, 1000))}`);
+      await send(id, `🆘 Toʻlov: ${adminLink(ctx.user)} (<code>${ctx.from.id}</code>)\n${esc(ctx.match[1].slice(0, 1000))}`);
     }
     await ctx.reply(adminIds.length ? 'Xabaringiz adminga yuborildi.' : 'Hozircha admin ulanmagan, keyinroq urinib koʻring.');
   });
@@ -1009,10 +1010,11 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (!(await subs.useLike(me.id))) return 'limit';
     await db.run('INSERT OR REPLACE INTO oyin_likes VALUES (?, ?, 1)', me.id, id);
     if (await db.one('SELECT 1 FROM oyin_likes WHERE from_id = ? AND to_id = ? AND val = 1', id, me.id)) {
-      const text = (x) => `🎉 Siz va ${contact(x)} bir-biringiz bilan tanishmoqchisiz! Birinchi boʻlib yozing 👋`;
-      const open = Markup.inlineKeyboard([loveButton('💬 Suhbatni ochish', '?tab=chats')]);
-      await send(me.id, text(u), open);
-      await send(id, text(me), open);
+      // Telegram profili hech kimga ko'rsatilmaydi: suhbat ilova ichida.
+      const tell = (to, x) =>
+        send(to, `🎉 Siz va <b>${esc(x.name)}</b> bir-biringizga yoqdingiz! Birinchi boʻlib yozing 👋`, Markup.inlineKeyboard([loveButton('💬 Suhbatni ochish', `?chat=${seal(x.id)}`)]));
+      await tell(me.id, u);
+      await tell(id, me);
       return 'match';
     }
     await sendCard(id, me, `${sup ? '⭐ <b>Super like!</b> Siz juda yoqib qoldingiz' : '💌 Siz bilan tanishmoqchi'}:\n\n${card(me)}`, likeButtons(me.id));
@@ -1020,7 +1022,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   }
 
   const LIKE_TEXT = {
-    liked: '❤️ Yuborildi. Javob ijobiy boʻlsa, kontaktlaringiz ochiladi.',
+    liked: '❤️ Yuborildi. Javob ijobiy boʻlsa, suhbat ochiladi.',
     repeat: 'Siz allaqachon taklif yuborgansiz, javobni kuting.',
     gone: 'Bu anketa endi mavjud emas.',
     limit: `🔒 ${subs.FREE_LIKES} ta bepul ❤️ tugadi. Obuna bilan ❤️ va xabarlar cheksiz: ${subs.PRICE}, ${subs.DAYS} kun.`,
@@ -1105,7 +1107,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
         await sendCard(
           id, u,
           `📡 <b>Suhbatdosh topildi!</b>\n\n${card(u)}\n\n${writeHint(id === partner.id ? partner : ctx.user)}, 💘 bilan esa oʻyinga chaqiring. ` +
-            'Ikkalangiz ham ❤️ bossangiz, kontaktlar ochiladi. Shikoyat qilinsa, soʻnggi xabarlar adminga boradi.',
+            'Ikkalangiz ham ❤️ bossangiz, ilovada suhbat ochiladi. Telegram profilingiz koʻrinmaydi. Shikoyat qilinsa, soʻnggi xabarlar adminga boradi.',
           liveMenu
         );
       }
@@ -1227,7 +1229,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     );
     const u = await db.getUser(id);
     const n = await db.one('SELECT COUNT(*) AS n FROM oyin_reports WHERE to_id = ?', id);
-    const text = `🚨 Shikoyat (jami ${n.n} ta)\nKimga: ${contact(u)} (<code>${id}</code>)\nKimdan: ${contact(ctx.user)}\n${esc(note)}\n\n${esc(u.about || '')}`;
+    const text = `🚨 Shikoyat (jami ${n.n} ta)\nKimga: ${adminLink(u)} (<code>${id}</code>)\nKimdan: ${adminLink(ctx.user)}\n${esc(note)}\n\n${esc(u.about || '')}`;
     for (const admin of adminIds) {
       await sendCard(admin, { ...u, photo: u.photo || u.avatar }, text.slice(0, u.photo || u.avatar ? 1000 : 3000), Markup.inlineKeyboard([btn('⛔️ Bloklash', `ban:${id}`)]));
     }
@@ -1292,7 +1294,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
 
   async function showCheck(c, ids) {
     const u = await db.getUser(c.user_id);
-    const caption = `🪪 <b>Tasdiqlash №${c.id}</b>\n${contact(u)} (<code>${u.id}</code>), ${GENDERS[u.gender]}, ${u.age} yosh\nSoʻralgan holat: ${c.pose}\n\nShu selfi yuqoridagi anketa rasmidagi odammi va holat toʻgʻrimi?`;
+    const caption = `🪪 <b>Tasdiqlash №${c.id}</b>\n${adminLink(u)} (<code>${u.id}</code>), ${GENDERS[u.gender]}, ${u.age} yosh\nSoʻralgan holat: ${c.pose}\n\nShu selfi yuqoridagi anketa rasmidagi odammi va holat toʻgʻrimi?`;
     for (const id of ids) {
       const fail = (e) => console.error(`Selfi ketmadi (${id}):`, e.message);
       await bot.telegram.sendPhoto(id, u.photo, { caption: 'Anketadagi rasm' }).catch(fail);
@@ -1442,7 +1444,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const partner = live.partnerOf(ctx.from.id);
     if (!partner || ctx.user.step || text?.startsWith('/')) return next();
     if (!text && !voice && !sticker) {
-      return ctx.reply('Efirda faqat matn, ovozli xabar va stiker yuboriladi. Rasmni kontaktlar ochilgach yuborsangiz boʻladi.');
+      return ctx.reply('Efirda faqat matn, ovozli xabar va stiker yuboriladi.');
     }
     // Obunachining javob huquqi sarflanmaydi; obunasizda avval o'yin javobi, keyin bepul xabar.
     const answer = !subs.active(ctx.user) && live.takeAnswer(ctx.from.id);

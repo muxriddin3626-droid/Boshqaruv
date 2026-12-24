@@ -479,7 +479,7 @@ test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya
   assert.equal(likers.length, 1);
   const p301 = likers[0].id;
   assert.equal((await call(302, 'swipe', { id: p301, like: true })).match.id, p301);
-  await saw(301, /bir-biringiz bilan/);
+  await saw(301, /bir-biringizga yoqdingiz/);
 
   assert.equal((await call(301, 'say', { id: p302, text: 'salom' })).status, 200, 'birinchi xabar bepul');
   assert.equal((await call(301, 'say', { id: p302, text: 'salom' })).status, 402);
@@ -852,7 +852,8 @@ test('efir: ulanish, suhbat, restart, like, keyingisi va shikoyat', async () => 
   await msg(61, '❤️ Yoqdi');
   assert.match(lastText(62), /Siz bilan tanishmoqchi/);
   await msg(62, '❤️ Yoqdi');
-  assert.match(lastText(62), /t\.me\/user61/);
+  assert.match(lastText(62), /bir-biringizga yoqdingiz/);
+  assert.ok(!/t\.me|tg:\/\//.test(lastText(62) + lastText(61)), 'Telegram profili chiqmaydi');
 
   await msg(62, '➡️ Keyingisi'); // endi kutib turgan 63 bilan ulanadi
   await saw(61, /Suhbat tugadi/);
@@ -963,8 +964,8 @@ test('tanishuv: anketa, oʻzaro like, 18+ cheklovi, shikoyat va ban', async () =
   await press(22, 'like:21');
   assert.match(lastText(21), /Siz bilan tanishmoqchi/);
   await press(21, button(last(21), /Tanishish/).callback_data);
-  await saw(22, /https:\/\/t\.me\/user21/);
-  await saw(21, /tg:\/\/user\?id=22/);
+  assert.ok(!/t\.me|tg:\/\//.test((await saw(22, /bir-biringizga yoqdingiz/)).text), 'Telegram profili chiqmaydi');
+  assert.ok(!/t\.me|tg:\/\//.test((await saw(21, /bir-biringizga yoqdingiz/)).text));
 
   await form(23, 16);
   assert.match(lastText(23), /18 yoshdan/);

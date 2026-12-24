@@ -172,7 +172,8 @@ const one = async (sql, ...args) => (await all(sql, ...args))[0] || null;
 const getUser = (id) => one('SELECT * FROM oyin_users WHERE id = ?', id);
 
 async function touchUser(from) {
-  const name = (from.first_name || 'Oʻyinchi').slice(0, 40);
+  // Ismga yozilgan @username yoki havola bosiladigan bo'lib, profilni ochib qo'ymasin.
+  const name = (from.first_name || '').replace(/(https?:\/\/|t\.me\/|telegram\.me\/)\S*|@\w*/gi, '').trim().slice(0, 40) || 'Oʻyinchi';
   return (
     await all(
       `INSERT INTO oyin_users (id, name, username, created_at) VALUES (?, ?, ?, ?)

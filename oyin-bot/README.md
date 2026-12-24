@@ -43,14 +43,15 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
   Raqib 5 daqiqada kirmasa yoki 2 yurish ham bo'lmasa, o'yin hisobga olinmaydi.
 - **🖼 Doskadagi rasm** - Profil bo'limida qo'yiladi. Rasm bo'lmasa odamcha yoki qizcha chiqadi.
   Rasm faqat ikkala o'yinchi ham 18+ bo'lsa ko'rinadi.
-- **💬 Tanishish** - anketa (yosh, jins, shahar, rasm). Kontakt faqat ikkala tomon
+- **💬 Tanishish** - anketa (yosh, jins, shahar, rasm). Suhbat faqat ikkala tomon
   ham ❤️ bosganda ochiladi. O'yindan keyin raqibga ham taklif yuborish mumkin.
   Ilovada: bitta rasm (xohlagani), 7 savollik moslik foizi, kun juftligi, super like (kuniga 1, obuna bilan 3), oxirgi kartani
   qaytarish, ovozli xabar (60 soniyagacha), "yozmoqda", o'qildi belgisi, reaksiyalar. Qoidalar `src/match.js`.
 - **✓ Haqiqiy odam** - odam tasodifiy holatda selfi yuboradi, admin anketa rasmi bilan solishtirib tasdiqlaydi.
   Yangi rasm qo'yilsa belgi olinadi. Selfini faqat admin ko'radi, bazada havolasi qolmaydi.
 - **📡 Efirda tanishish** - hozir onlayn turgan ikki mos odam bot ichida jonli
-  suhbatlashadi (matn, ovozli xabar, stiker). Ikkalasi ❤️ bossa, kontaktlar ochiladi.
+  suhbatlashadi (matn, ovozli xabar, stiker). Ikkalasi ❤️ bossa, ilovada suhbat ochiladi.
+  Telegram profili va username hech kimga ko'rsatilmaydi (faqat admin ko'radi).
   Robotlar qatnashmaydi.
 - **💘 O'yinli uchrashuv** - efirdagi suhbatdoshni o'yinga chaqirish.
   Yutqazgan yutganning savoliga javob beradi, durangda ikkalasi ham.
