@@ -134,6 +134,16 @@ export const GUIDE = {
     [big('❓', '👆'), 'Hammaga <b>bir xil savol</b> chiqadi. 4 ta javobdan bittasini bosing. Vaqt - 15 soniya.'],
     [row(cap('<b>⚡</b>', '200 gacha'), cap('<b>🐢</b>', '100')), 'Toʻgʻri javob - kamida 100 ochko. <b>Qancha tez</b> bossangiz, shuncha koʻp. Xato javobga ochko yoʻq.'],
   ]],
+  krokodil: ['Krokodil', 'Rasmga qarab soʻzni toping va eng koʻp ochko yigʻing.', [
+    [big('✏️', '🎨'), 'Navbat sizga kelsa, 3 ta soʻzdan birini tanlab, uni <b>barmoq bilan chizasiz</b>. Harf yozish mumkin emas.'],
+    [row(pic(90, 80, '<path d="M15 40 45 14l30 26v32H15z" fill="#fff" stroke="#1c1c1e" stroke-width="3"/><path d="M38 72V52h14v20" fill="none" stroke="#8b5a2b" stroke-width="3"/>'), '<b>➜</b>', '<span class="act">uy</span>'), 'Boshqa odam chizsa, <b>nima ekanini yozib yuborasiz</b>. Xato boʻlsa, yana yozaverasiz.'],
+    [row(cap('<b>⚡</b>', '150 gacha'), cap('<b>✏️</b>', '+40')), '<b>Qancha tez</b> topsangiz, shuncha koʻp ochko. Chizgan odam har topgan kishi uchun 40 ochko oladi.'],
+  ]],
+  haqiqat: ['Haqiqat yoki jasorat', 'Bir-biringizni yaxshi biling: toʻgʻri topgan ochko oladi.', [
+    [row(cap('<b>😇</b>', 'Haqiqat'), cap('<b>😈</b>', 'Jasorat')), 'Navbat kelsa, bittasini tanlaysiz: <b>savolga rostini aytish</b> yoki <b>topshiriq</b>.'],
+    [big('⏰', '🏃', '🏫'), 'Jasoratda kulgili vaziyat chiqadi. Uni <b>3 ta emoji</b> bilan koʻrsatasiz. Masalan, bu - darsga kechikkan oʻquvchi.'],
+    [row(cap('<b>✅</b>', '+100'), cap('<b>🎤</b>', '+50')), 'Boshqalar 4 ta javobdan <b>toʻgʻrisini topadi</b>: +100. Navbatdagi odam har topgan kishi uchun +50 oladi.'],
+  ]],
   billiard: ['Billiard', 'Birinchi boʻlib 8 ta shar tushiring. Hamma qizil shar bir xil.', [
     [felt(`<path d="M75 128 75 62" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/>${ball(75, 52, '#d62828')}${ball(75, 128, '#fff')}${label(98, 104, '👆', '#fff', 26)}`), 'Stolga <b>barmoq qoʻyib suring</b>, chiziq oq shar qayoqqa ketishini koʻrsatadi. ◀ ▶ tugmalari bilan aniq toʻgʻrilaysiz.'],
     [row('<span class="how-power"><i></i></span>', '<span class="act">Zarba</span>'), 'Surgich bilan <b>kuchni</b> tanlang va <b>«Zarba»</b> ni bosing.'],

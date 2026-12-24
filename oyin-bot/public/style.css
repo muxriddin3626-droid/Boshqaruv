@@ -326,3 +326,16 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 #same.asked { animation: ask .8s infinite alternate ease-in-out; } @keyframes ask { to { transform: scale(1.04); } } @media (prefers-reduced-motion: reduce) { #same.asked { animation: none; } }
 .actions .again { flex: 1.6; background: linear-gradient(#ffe082, #f5b324); color: #3b2600; font-weight: 700; }
 .actions:has(.again) { margin-bottom: 10px; }
+
+/* Krokodil, Haqiqat yoki jasorat */
+#board.k-krokodil { background: radial-gradient(circle at 50% 0, #2f9e6e, #12604a 60%, #0a3b31); border-color: #0c4a3b; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); }
+#board.k-haqiqat { background: radial-gradient(circle at 50% 0, #e64980, #862e5f 60%, #431a3a); border-color: #7a2352; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); }
+.draw-head { display: grid; gap: 3px; padding: 9px 14px; border-radius: 14px; background: #fff; color: #0b3d31; text-align: center; } .draw-head b { font-size: 19px; } .draw-head b.hot { color: #d9480f; } .draw-head small { font-weight: 600; opacity: .8; }
+.paper { display: block; width: 100%; aspect-ratio: 1; border-radius: 14px; background: #fff; touch-action: none; user-select: none; -webkit-user-select: none; } .paper.veil { filter: brightness(0); }
+.inks { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+#board .ink { min-width: 0; height: 38px; min-height: 0; padding: 0; border: 2px solid rgba(255, 255, 255, .55); border-radius: 11px; font-size: 16px; color: #222; } #board .ink.on { border-color: #ffd54f; box-shadow: 0 0 0 2px #ffd54f; } #board .ink.wide { background: #fff; }
+.guess { display: flex; gap: 8px; } .guess input { flex: 1; min-width: 0; height: 50px; padding: 0 14px; border: 0; border-radius: 14px; background: #fff; color: #1c1c1e; font: 600 17px system-ui, sans-serif; } .guess .act { flex: none; width: 58px; padding: 0; }
+#board .report { justify-self: center; padding: 8px 14px; border: 0; background: none; color: #fff; opacity: .75; font-size: 14px; min-height: 44px; }
+.big-emoji { margin: 0 0 12px; font-size: 46px; line-height: 1.2; } .emojis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+#board .emoji { height: 58px; padding: 0; border: 2px solid transparent; border-radius: 15px; background: rgba(255, 255, 255, .16); font-size: 30px; } #board .emoji.on { border-color: #ffd54f; background: rgba(255, 213, 79, .35); } #board .send { justify-content: center; }
+#brag { width: 100%; max-width: none; margin-bottom: 12px; }

@@ -1,6 +1,7 @@
 import { openPay, closePay } from './pay.js';
 import { figure, svg } from './pieces.js';
 import { TABLES } from './table.js';
+import { openShare } from './share.js';
 import { howButton, howTurn, firstTime } from './how.js';
 import { sound, buzz, react, burst, soundButton } from './fx.js';
 
@@ -456,6 +457,7 @@ function render() {
   }
   $('#status').textContent = statusText();
   if (g.reward) $('#status').textContent += ` · +${g.reward.coins} 🪙${g.reward.up ? ` · 🎉 ${g.reward.up}` : ''}`;
+  $('#brag').hidden = !(g.status === 'done' && g.winner === g.me);
   $('#rematch').hidden = !ended() || g.tour;
   $('#same').textContent = { asked: '✅ Roziman, yana!', again: '⏳ Kutilmoqda...', search: '🔎 Raqib qidirilmoqda...' }[again] || '🔄 Qayta oʻynash';
   $('#same').className = `act${again === 'asked' ? ' asked' : ''}`;
@@ -526,6 +528,10 @@ $('#pay').onclick = () => send({ t: 'pay' });
 $('#friend').onclick = () => {
   send({ t: 'friend' });
   $('#friend').disabled = true;
+};
+$('#brag').onclick = () => {
+  const [icon, ...name] = { chess: '♟️ Shaxmat', checkers: '⚫ Shashka', four: '🔴 Toʻrtta qator', nardi: '🎲 Nardi', durak: '🃏 Durak', domino: '🧩 Domino', sea: '🚢 Dengiz jangi', gomoku: '❌ Besh qator' }[g.kind].split(' ');
+  openShare({ kind: g.kind, icon, name: name.join(' '), title: 'YUTDIM!', line: g.robot ? 'Kompyuterni yengdim 🤖' : 'Jonli raqibni yengdim 🏆', dare: 'Meni yenga olasanmi?' });
 };
 $('#same').onclick = () => playAgain('again');
 $('#newRival').onclick = () => playAgain('search');

@@ -13,6 +13,7 @@ const love = require('./love');
 const party = require('./party');
 const friends = require('./friends');
 const stream = require('./stream');
+const share = require('./share');
 
 const DIR = path.join(__dirname, '..', 'public');
 const FILES = {
@@ -33,6 +34,10 @@ const FILES = {
   '/app/p-ludo.js': ['p-ludo.js', 'text/javascript; charset=utf-8'],
   '/app/p-bilimdon.js': ['p-bilimdon.js', 'text/javascript; charset=utf-8'],
   '/app/p-mafiya.js': ['p-mafiya.js', 'text/javascript; charset=utf-8'],
+  '/app/p-krokodil.js': ['p-krokodil.js', 'text/javascript; charset=utf-8'],
+  '/app/p-haqiqat.js': ['p-haqiqat.js', 'text/javascript; charset=utf-8'],
+  '/app/share.js': ['share.js', 'text/javascript; charset=utf-8'],
+  '/app/puzzle.js': ['puzzle.js', 'text/javascript; charset=utf-8'],
   '/app/p-billiard.js': ['p-billiard.js', 'text/javascript; charset=utf-8'],
   '/app/pool-sim.js': ['pool-sim.js', 'text/javascript; charset=utf-8'],
   '/app/cards.js': ['cards.js', 'text/javascript; charset=utf-8'],
@@ -112,6 +117,12 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
     const url = req.url.split('?')[0];
     if (req.method === 'POST' && url.startsWith('/api/')) return api(req, res, url.slice(5));
     if (req.method === 'POST') return webhook(req, res);
+    const card = url.match(/^\/app\/card\/(\w+)\.jpg$/);
+    if (card) {
+      const buf = share.get(card[1]);
+      res.writeHead(buf ? 200 : 404, buf ? { 'Content-Type': 'image/jpeg', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'public, max-age=3600' } : {});
+      return res.end(buf || undefined);
+    }
     const photo = url.match(/^\/app\/photo\/(\w+)\/([wb0-9])\/(\w+)$/);
     if (photo) return servePhoto(res, () => gamePhoto(photo[1], photo[2], photo[3]));
     const face = url.match(/^\/app\/face\/(\w+)\/(\w+)$/);
@@ -223,11 +234,22 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
     for (const ws of wss.clients) if (ws.party === t) send(ws, { t: 'react', emoji, seat: from });
   });
 
+  party.events.on('ink', (t, from, op) => {
+    for (const ws of wss.clients) if (ws.party === t && ws.seat !== t.seats[from]) send(ws, { t: 'ink', op });
+  });
+  const fullInk = (ws) => ws.party.ink?.length && send(ws, { t: 'ink', all: ws.party.ink });
+
   function partyMessage(ws, msg) {
     const t = ws.party;
     const i = party.seatOf(t, ws.seat);
     if (i < 0 || t.left?.has(ws.seat)) return;
     if (msg.t === 'move' && !party.move(t, i, msg.id)) partyState(ws);
+    if (msg.t === 'ink') {
+      const sec = Math.floor(Date.now() / 1000);
+      ws.inks = ws.inkAt === sec ? ws.inks + 1 : 1;
+      ws.inkAt = sec;
+      if (ws.inks <= 40) party.draw(t, i, msg.op);
+    }
     if (msg.t === 'fill' && i === 0) party.fill(t).catch((e) => console.error('Stol toʻlmadi:', e.message));
     if (msg.t === 'leave') party.leave(ws.seat).then(() => partyState(ws)).catch((e) => console.error('Stoldan chiqmadi:', e.message));
     if (msg.t === 'chat' && Date.now() - (ws.chatAt || 0) > 700) {
@@ -250,7 +272,8 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
     ws.seat = userId;
     t.online = (seat) => online(t, seat);
     party.back(t, i);
-    return partyState(ws);
+    partyState(ws);
+    return fullInk(ws);
   }
 
   function join(ws, msg) {

@@ -21,7 +21,7 @@ const PAY = {
   first: { coins: 25, xp: 25, points: 3 }, safe: { coins: 12, xp: 12, points: 1 }, loser: { coins: 3, xp: 5, points: 0 },
 };
 
-const events = new EventEmitter(); // 'start', 'update', 'turn', 'react', 'say', 'end'
+const events = new EventEmitter(); // 'start', 'update', 'turn', 'react', 'say', 'ink', 'end'
 const tables = new Map();
 const byUser = new Map();
 const human = (id) => id > 0;
@@ -124,7 +124,7 @@ async function begin(t) {
 
 const clash = async (t, userId) => (await Promise.all(t.seats.filter(human).map((id) => db.blocked(id, userId)))).some(Boolean);
 
-// Natija: { state: 'playing' | 'seated' | 'ok' | 'gone', table }
+// Natija: { state: 'playing' | 'seated' | 'ok' | 'gone' | 'adult', table }
 const enter = (fn) =>
   lobby.locked(async (userId, ...args) => {
     if (games.activeOf(userId)) return { state: 'playing' };
@@ -132,12 +132,14 @@ const enter = (fn) =>
     if (now) return { state: 'seated', table: now };
     const table = await fn(userId, ...args);
     if (!table) return { state: 'gone' };
+    if (table.state) return table;
     await db.run('DELETE FROM oyin_queue WHERE user_id = ?', userId);
     return { state: 'ok', table };
   });
 
 // Ochiq stolga o'tirish (bo'lmasa yangisi ochiladi).
 const find = enter(async (userId, kind, size) => {
+  if (KINDS[kind].adult && !db.isAdult(await db.getUser(userId))) return { state: 'adult' };
   for (const t of tables.values()) {
     if (t.status === 'open' && t.open && t.kind === kind && t.size === size && !(await clash(t, userId))) return sit(t, userId);
   }
@@ -228,6 +230,7 @@ function kick(t) {
     t.timer = setTimeout(() => expire(t), limitOf(t));
     t.timer.unref();
     for (const i of waiting) if (!isRobot(t, i)) events.emit('turn', t, i);
+    paint(t);
   }
   for (const i of waiting) {
     if (t.robots.has(i)) continue;
@@ -270,12 +273,63 @@ function act(t, i, id) {
 
 function move(t, i, id) {
   const { rules, engine } = t;
-  if (t.status !== 'active' || typeof id !== 'string' || !rules.waiting(engine).includes(i)) return false;
+  if (t.status !== 'active' || typeof id !== 'string' || id.length > 200 || !rules.waiting(engine).includes(i)) return false;
+  if (rules.clean) id = rules.clean(engine, id);
   if (!(rules.ok ? rules.ok(engine, i, id) : rules.legal(engine, i).includes(id))) return false;
   awake(t, i);
   act(t, i, id);
   return true;
 }
+
+// ---------- Rasm chizish (Krokodil) ----------
+
+// t.ink - hozirgi rasm: [[rang, qalinlik, x, y, ...], ...]. Bazaga yozilmaydi: restartda chizuvchi o'zinikini qayta yuboradi.
+const MAX_LINES = 400;
+const MAX_POINTS = 30000;
+const dots = (list) => Array.isArray(list) && list.length >= 2 && list.length <= 400 && list.length % 2 === 0 && list.every((v) => Number.isInteger(v) && v >= 0 && v <= 1000);
+
+// op: ['+', rang, qalinlik, ...nuqtalar] | ['.', ...nuqtalar] | ['u'] | ['x']
+function draw(t, i, op) {
+  if (t.status !== 'active' || !t.rules.artist || t.rules.artist(t.engine) !== i || isRobot(t, i) || !Array.isArray(op)) return false;
+  const [what, ...rest] = op;
+  t.ink ||= [];
+  const size = t.ink.reduce((n, line) => n + line.length, 0);
+  if (what === 'x') t.ink = [];
+  else if (what === 'u') t.ink.pop();
+  else if (what === '+' && t.ink.length < MAX_LINES && size < MAX_POINTS && Number.isInteger(rest[0]) && rest[0] >= 0 && rest[0] < 8 && [0, 1, 2].includes(rest[1]) && dots(rest.slice(2))) t.ink.push(rest);
+  else if (what === '.' && t.ink.length && size < MAX_POINTS && dots(rest)) t.ink.at(-1).push(...rest);
+  else return false;
+  events.emit('ink', t, i, op);
+  return true;
+}
+
+// Chizish bosqichi boshlandi: varaq toza, kompyuter bo'lsa o'zi sekin chizadi.
+function paint(t) {
+  const { rules, engine } = t;
+  if (!rules.artist) return;
+  const who = rules.artist(engine);
+  if (who < 0) return; // natija ko'rinayotganda rasm turaveradi
+  t.ink = [];
+  events.emit('ink', t, who, ['x']);
+  if (!isRobot(t, who)) return;
+  const lines = rules.sketch(engine).flatMap(([color, w, ...p]) => {
+    // Uzun chiziq bo'lib-bo'lib boradi, qo'lda chizilganga o'xshaydi.
+    const parts = [];
+    for (let k = 0; k < p.length; k += 12) parts.push(k ? ['.', ...p.slice(k, k + 12)] : ['+', color, w, ...p.slice(0, 12)]);
+    return parts;
+  });
+  const step = Math.min(900, (limitOf(t) * 0.5) / Math.max(1, lines.length));
+  lines.forEach((op, k) => {
+    const timer = setTimeout(() => {
+      if (op[0] === '+') t.ink.push(op.slice(1));
+      else t.ink.at(-1)?.push(...op.slice(1));
+      events.emit('ink', t, who, op);
+    }, step * (k + 1));
+    timer.unref();
+    t.robots.set(`chiziq${k}`, timer); // bosqich tugasa halt() to'xtatadi
+  });
+}
+
 function awake(t, i) {
   t.missed[i] = 0;
   if (!t.auto.delete(i)) return;
@@ -361,6 +415,6 @@ async function sweep(now = Date.now()) {
 }
 
 module.exports = {
-  KINDS, events, restore, find, create, host, setMessage, inChat, join, fill, leave, move, back, react, say, view, sweep, seatOf, human,
+  KINDS, events, restore, find, create, host, setMessage, inChat, join, fill, leave, move, back, react, say, draw, view, sweep, seatOf, human,
   again, get: (id) => tables.get(id), activeOf: (id) => byUser.get(id) || null, setLink: (fn) => (linkOf = fn),
 };

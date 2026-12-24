@@ -228,6 +228,83 @@ test('qayta oʻynash: doskaning oʻzida, odam va robot bilan', async () => {
   (await board(474, r.next.game)).send({ t: 'resign' });
 });
 
+test('jumboq, ulashish va chaqiruv havolasi, krokodil', async () => {
+  const call = async (id, name, body = {}, headers = {}) => {
+    const file = Buffer.isBuffer(body);
+    const res = await fetch(`http://localhost:${port}/api/${name}`, { method: 'POST', headers: { 'X-Init-Data': initData(id), ...headers }, body: file ? body : JSON.stringify(body) });
+    return { status: res.status, ...(await res.json()) };
+  };
+  await msg(481, '/start');
+  await msg(481, '♟ Kunlik jumboq');
+  await saw(481, /Bitta yurishda mot/);
+  const p = await call(481, 'puzzle');
+  assert.equal(p.board.length, 64);
+  assert.ok(!('answer' in p));
+  let solved;
+  for (const m of p.moves) {
+    await new Promise((r) => setTimeout(r, 75));
+    solved = await call(481, 'solve', { move: m.id });
+    if (solved.got.ok) break;
+  }
+  assert.ok(solved.got.ok && solved.puzzle.solved && solved.total === solved.got.coins);
+  assert.equal((await call(481, 'solve', { move: p.moves[0].id })).status, 400);
+
+  const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(500)]);
+  await new Promise((r) => setTimeout(r, 1000));
+  const card = await call(481, 'card', jpg, { 'X-Kind': 'four' });
+  assert.match(card.photo, /^https:\/\/bot\.test\/app\/card\/\w+\.jpg$/);
+  const pic = await fetch(`http://localhost:${port}${new URL(card.photo).pathname}`);
+  assert.deepEqual([pic.status, pic.headers.get('content-type'), (await pic.arrayBuffer()).byteLength], [200, 'image/jpeg', 503]);
+  assert.equal((await fetch(`http://localhost:${port}/app/card/yoq.jpg`)).status, 404);
+  const code = new URL(card.link).searchParams.get('start');
+  await msg(481, `/start ${code}`);
+  await saw(481, /sizning havolangiz/);
+  await msg(482, `/start ${code}`);
+  await saw(482, /chaqiruv yuborildi/);
+  await press(481, button(await saw(481, /natijangizni koʻrib/), /Oʻynaymiz/).callback_data);
+  await saw(482, /Raqib topildi/);
+  (await board(482, gameIdOf(last(482)))).send({ t: 'resign' });
+  await saw(481, /bekor qilindi/);
+  await msg(483, '/start c_buzuq_four');
+  assert.match(lastText(483), /Oʻyinni tanlang/);
+
+  await press(483, 'pt:krokodil:3:1');
+  await saw(483, /18 yoshdan ochiq/);
+  await press(483, 'pt:krokodil:3:0');
+  const id = (await saw(483, /start=p_(\w+)/)).text.match(/start=p_(\w+)/)[1];
+  for (const u of [484, 485]) await msg(u, `/start p_${id}`);
+  const c = [];
+  for (const u of [483, 484, 485]) {
+    const x = { ws: new WebSocket(`ws://localhost:${port}/ws`), g: null, ink: [], send: (m) => x.ws.send(JSON.stringify(m)) };
+    x.ws.on('message', (raw) => {
+      const m = JSON.parse(raw);
+      if (m.t === 'party') x.g = m.g;
+      if (m.t === 'ink') x.ink.push(m.op || m.all);
+    });
+    await new Promise((r) => x.ws.on('open', r));
+    x.send({ t: 'party', id, initData: initData(u) });
+    await until(() => x.g, 'stol');
+    c.push(x);
+  }
+  const artist = await until(() => c.find((x) => x.g.choices), 'soʻz tanlash');
+  const rest = c.filter((x) => x !== artist);
+  const word = artist.g.choices[0];
+  artist.send({ t: 'move', id: '0' });
+  await until(() => rest.every((x) => x.g.phase === 'draw' && x.g.word === null) && artist.g.word === word, 'chizish');
+  artist.send({ t: 'ink', op: ['+', 3, 1, 10, 10, 20, 20] });
+  await until(() => rest.every((x) => x.ink.some((op) => op[0] === '+')), 'chiziq yetdi');
+  assert.ok(!artist.ink.some((op) => op[0] === '+'));
+  rest[0].send({ t: 'move', id: 'gyoqyoq' });
+  await until(() => rest[1].g.seats[rest[0].g.me].tries === 1, 'xato javob');
+  assert.ok(!JSON.stringify(rest[1].g).includes('yoqyoq'), 'yozgani boshqalarga koʻrinmaydi');
+  for (const x of rest) x.send({ t: 'move', id: `g${word.toUpperCase()}` });
+  await until(() => c.every((x) => x.g.phase === 'show' && x.g.word === word), 'topildi');
+  const seat = artist.g.me;
+  assert.equal((await call(483 + c.indexOf(rest[0]), 'reportdraw', jpg, { 'X-Table': id, 'X-Seat': String(seat) })).status, 200);
+  await saw(ADMIN, /Krokodil rasmi/);
+  for (const u of [483, 484, 485]) await press(u, 'ptleave');
+});
+
 test("do'st havolasi va shashkada durang", async () => {
   await press(11, 'inv:checkers');
   const code = lastText(11).match(/start=(g_\w+)/)[1];

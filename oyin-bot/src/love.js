@@ -11,6 +11,8 @@ const friends = require('./friends');
 const daily = require('./daily');
 const match = require('./match');
 const stream = require('./stream');
+const puzzle = require('./puzzle');
+const share = require('./share');
 const GIFTS = require('./gifts');
 const { KINDS } = require('./rules');
 const { hmac, seal, unseal } = require('./secret');
@@ -20,7 +22,7 @@ const INTERESTS = ['Sport', 'Musiqa', 'Kino', 'Kitob', 'Sayohat', 'Oshpazlik', '
 const NOTIFY_MS = 5 * 60 * 1000;
 const VOICE = { rate: 16000, max: 60 }; // 16 kHz mono WAV, soniya
 const REACTS = ['❤️', '😂', '👍', '😮', '😢', '🔥'];
-const FILES = { snap: 1024 * 1024, photo: 3 * 1024 * 1024, selfie: 3 * 1024 * 1024, voice: 2 * 1024 * 1024, receipt: 5 * 1024 * 1024 }; // fayl qabul qiladigan so'rovlar
+const FILES = { card: share.SIZE, reportdraw: 400 * 1024, snap: 1024 * 1024, photo: 3 * 1024 * 1024, selfie: 3 * 1024 * 1024, voice: 2 * 1024 * 1024, receipt: 5 * 1024 * 1024 }; // fayl qabul qiladigan so'rovlar
 
 const events = new EventEmitter(); // 'gift' (kimdan, kimga), 'pay' (kim, tasdiqlandimi)
 
@@ -169,6 +171,8 @@ function createApi({ auth, social, push, online }) {
     ...daily.methods(fail),
     ...stream.methods(fail, social),
     ...friends.methods(fail, social),
+    ...puzzle.methods(fail),
+    ...share.methods(fail, social),
     async me(me) {
       return {
         ...person(me), age: me.age, want: me.want, goal: me.goal, visible: Boolean(me.visible),
@@ -468,7 +472,17 @@ function createApi({ auth, social, push, online }) {
       if (!sizes.includes(body.size)) fail('Necha kishilik stol?');
       const { state, table } = await party.find(me.id, body.kind, body.size);
       if (state === 'playing') fail("Avval boshlangan o'yiningizni tugating.");
+      if (state === 'adult') fail('Begonalar bilan bu oʻyin 18+. Yoshingizni kiriting yoki botdan «Doʻstlar» stolini oching.', 403);
       return { id: table.id };
+    },
+    // Krokodil: nojoʻya rasm. Kadr adminga boradi, chizgan odam bloklanadi.
+    async reportdraw(me, buffer, headers) {
+      const t = party.get(String(headers['x-table'] || ''));
+      const id = t?.seats[Number(headers['x-seat'])];
+      if (!t?.seats.includes(me.id) || !party.human(id || 0) || id === me.id) fail('Bu odam topilmadi.', 404);
+      const shot = buffer.length > 100 && buffer.readUIntBE(0, 3) === 0xffd8ff ? buffer : null;
+      await social.reportStream(me, id, shot, false, '🎨 Krokodil rasmi');
+      return {};
     },
     async playing(me) {
       return { game: games.activeOf(me.id)?.id || null };

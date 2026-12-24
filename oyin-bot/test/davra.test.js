@@ -117,6 +117,63 @@ test('bilimdon: savollar toʻgʻri tuzilgan, javob oldindan yuborilmaydi', () =>
   assert.deepEqual(s.score, [200, 100]);
 });
 
+test('krokodil: soʻz faqat chizuvchiga koʻrinadi, yozuv farqi kechiriladi', () => {
+  const rules = KINDS.krokodil;
+  const { LIST, RASM, sketch } = require('../src/davra/sozlar');
+  for (const word of Object.keys(RASM)) {
+    assert.ok(LIST.some((x) => x.word === word), word);
+    for (const [c, w, ...p] of sketch(word)) assert.ok(c >= 0 && c < 8 && w === 1 && p.length % 2 === 0 && p.every((v) => Number.isInteger(v) && v >= 0 && v <= 1000), word);
+  }
+  assert.equal(new Set(LIST.map((x) => rules.norm(x.word))).size, LIST.length);
+  assert.ok(LIST.every((x) => rules.norm(x.word).length >= 2));
+  for (const [a, b] of [['Хўроз', 'xoʻroz'], ["TO'P", 'toʻp'], ['ко‘зойнак', 'koʻzoynak'], ['шайба', 'shayba']]) assert.equal(rules.norm(a), rules.norm(b));
+  for (let k = 0; k < 300; k++) {
+    const n = [3, 4, 6][k % 3];
+    const res = play(rules, `k${k}`, n, (s) => {
+      if (s.phase === 'show' || s.over) return;
+      for (let i = 0; i < n; i++) {
+        const v = rules.view(s, i);
+        if (i !== s.drawer) assert.equal(v.choices, null);
+        if (i !== s.drawer && s.done[i] !== true) assert.equal(v.word, null);
+      }
+    });
+    assert.ok(res.s.sets.every((set) => set.some((x) => RASM[x.word])), 'kompyuter chiza oladigan soʻz bor');
+    if (k < 40) same(rules, `k${k}`, n, res);
+  }
+  const s = rules.start('ochko', 3);
+  rules.apply(s, 0, '0');
+  s.word = { cat: 'Hayvon', word: 'toshbaqa' };
+  assert.equal(rules.ok(s, 0, 'gtoshbaqa'), false, 'chizuvchi javob bermaydi');
+  assert.equal(rules.ok(s, 1, rules.clean(s, 'gTosh baqa!')), true);
+  rules.apply(s, 1, 'gmushuk@100');
+  assert.deepEqual([s.tries[1], s.near[1], s.score[1]], [1, false, 0]);
+  rules.apply(s, 1, 'gtoshbqaa@0');
+  assert.deepEqual([s.done[1], s.score], [true, [40, 150, 0]], 'bitta harf xatosi kechiriladi');
+  rules.apply(s, 2, '-');
+  assert.equal(s.phase, 'show');
+});
+
+test('haqiqat yoki jasorat: javob oldindan bilinmaydi', () => {
+  const rules = KINDS.haqiqat;
+  for (let k = 0; k < 400; k++) {
+    const n = 2 + (k % 3);
+    const res = play(rules, `q${k}`, n, (s) => {
+      if (s.phase === 'show' || s.over) return;
+      for (let i = 0; i < n; i++) {
+        const v = rules.view(s, i);
+        if (i !== s.actor) assert.deepEqual([v.secret, v.pool], [null, null]);
+        assert.equal(rules.seat(s, i, false, 0).guess, null);
+      }
+    });
+    if (k < 40) same(rules, `q${k}`, n, res);
+  }
+  const s = rules.start('x', 2);
+  rules.apply(s, 0, 'j');
+  assert.equal(s.pool.length, 12);
+  for (const bad of ['1.1.2', '1.2', '1.2.12', '1.2.3.4', 'x', '0']) assert.equal(rules.ok(s, 0, bad), false, bad);
+  assert.ok(rules.ok(s, 0, '1.2.11'));
+});
+
 test('mafiya: rollar yashirin, tomonlar muvozanatda', () => {
   const rules = KINDS.mafiya;
   const won = {};

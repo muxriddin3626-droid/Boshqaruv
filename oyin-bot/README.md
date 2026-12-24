@@ -32,6 +32,10 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
 - **👨‍👩‍👧 Guruhda o'ynash** - `src/group.js`. Botni guruhga qo'shib `/oyin` yoziladi: stol guruhda e'lon qilinadi,
   o'yin har kimning bot oynasida ochiladi, natija guruhga yoziladi. Guruhdagi boshqa gaplarga bot aralashmaydi.
 - **❓ Qanday oʻynaladi** - `public/how.js`: har oʻyinning rasmli qoʻllanmasi. Birinchi kirganda oʻzi chiqadi, keyin ❓ tugmasidan.
+- **🎨 Krokodil** (`src/davra/krokodil.js`) - bir kishi chizadi, qolganlar topadi. Chiziqlar `ink` xabari bilan boradi va bazaga yozilmaydi; begonalar stoli 18+. Soʻzlar: `sozlar.js`.
+- **💞 Haqiqat yoki jasorat** (`src/davra/haqiqat.js`), kartalari: `kartalar.js`.
+- **🧩 Kunlik jumboq** (`src/puzzle.js`) - bir yurishda mot, hammaga bir xil. Holatlar Lichess ochiq bazasidan (CC0): `jumboqlar.json`.
+- **📤 Ulashish** (`src/share.js`, `public/share.js`) - gʻalaba rasmi; havolani bosgan doʻstdan egasiga chaqiruv boradi. Rasmli xabar uchun BotFather'da `/setinline` kerak boʻlishi mumkin, boʻlmasa oddiy havola ketadi.
 - **🔄 Qayta oʻynash** - tugagan har oʻyin ekranida (`again` xabari, `src/web.js`): robot darrov rozi, odamga taklif boradi, davra oʻyinida yangi stolga yigʻiladi.
 - **🔊 Ovoz va reaksiyalar** - `public/fx.js`. ❤️ va 🌹 faqat hamma o'yinchi 18+ bo'lsa.
 - **👑 Kechki turnir** - har kuni 21:00 da (Toshkent), 45 daqiqa, 3 daqiqalik o'yinlar.

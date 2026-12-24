@@ -8,4 +8,6 @@ module.exports = {
   ludo: require('./ludo'),
   bilimdon: require('./bilimdon'),
   billiard: require('./billiard'),
+  krokodil: require('./krokodil'),
+  haqiqat: require('./haqiqat'),
 };

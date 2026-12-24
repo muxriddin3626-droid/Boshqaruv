@@ -511,7 +511,7 @@ function drawPlay() {
       ? el('button', { className: 'btn main wide', type: 'button', onclick: () => (location.href = `party?id=${me.party}&from=app`) }, '▶️ Stolga qaytish')
       : el('div', { className: 'games' }, me.tables.map(({ kind, name, icon, sizes }) =>
         el('button', { type: 'button', onclick: act(async () => {
-          const { id } = await api('party', { kind, size: kind === 'mafiya' ? sizes[0] : sizes.at(-1) });
+          const { id } = await api('party', { kind, size: kind === 'krokodil' ? 4 : kind === 'mafiya' ? sizes[0] : sizes.at(-1) });
           location.href = `party?id=${id}&from=app`;
         }) }, el('span', {}, icon), name))),
     el('button', { className: 'btn wide', type: 'button', style: 'margin-top:14px', onclick: () => (location.href = 'club?tab=friends&from=app') }, '🤝 Doʻstlarim'),

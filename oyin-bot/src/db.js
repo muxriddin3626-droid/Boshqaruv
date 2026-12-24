@@ -85,6 +85,8 @@ const SCHEMA = [
   'CREATE INDEX IF NOT EXISTS oyin_checks_user ON oyin_checks (user_id)',
   'CREATE TABLE IF NOT EXISTS oyin_daily (user_id INTEGER NOT NULL, day TEXT NOT NULL, what TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (user_id, day, what))',
   "CREATE TABLE IF NOT EXISTS oyin_quests (user_id INTEGER NOT NULL, day TEXT NOT NULL, keys TEXT NOT NULL, claimed TEXT NOT NULL DEFAULT '', PRIMARY KEY (user_id, day))",
+  'CREATE TABLE IF NOT EXISTS oyin_puzzles (user_id INTEGER NOT NULL, day TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0, solved INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, day))',
+  'CREATE INDEX IF NOT EXISTS oyin_puzzles_day ON oyin_puzzles (day, solved)',
   'CREATE TABLE IF NOT EXISTS oyin_weeks (week TEXT PRIMARY KEY, winner INTEGER)',
   'CREATE TABLE IF NOT EXISTS oyin_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
   `CREATE TABLE IF NOT EXISTS oyin_receipts (

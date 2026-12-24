@@ -2,17 +2,19 @@
 import { cardFace } from './cards.js';
 import { figure } from './pieces.js';
 import { sound, burst } from './fx.js';
+import { view as puzzleView } from './puzzle.js';
 
 const tg = window.Telegram?.WebApp;
 tg?.ready();
 tg?.expand();
 const $ = (s) => document.querySelector(s);
 const query = new URLSearchParams(location.search);
-const TABS = { gift: "🎁 Sovg'a", quests: '🎯 Topshiriq', friends: '🤝 Doʻstlar', shop: "🛍 Do'kon", league: '🏆 Liga', badges: '🎖 Nishon' };
+const TABS = { gift: "🎁 Sovg'a", puzzle: '🧩 Jumboq', quests: '🎯 Topshiriq', friends: '🤝 Doʻstlar', shop: "🛍 Do'kon", league: '🏆 Liga', badges: '🎖 Nishon' };
 let tab = Object.hasOwn(TABS, query.get('tab') || '') ? query.get('tab') : 'gift';
 let club;
 let pals; // do'stlar ro'yxati, tab ochilganda yuklanadi
 let daily;
+let puzzle;
 let calling = null; // o'yinga chaqirilayotgan do'st
 
 if (query.get('from') === 'app' && tg?.BackButton) {
@@ -182,7 +184,7 @@ function callMenu(u) {
         el('div', 'pick', pals.kinds.map((kind) => button('', GAMES[kind], call({ kind })))),
         el('h2', '', '🎉 Davra stoli'),
         el('p', 'hint', 'Stol ochiladi, boshqalarni ham chaqirsangiz boʻladi.'),
-        el('div', 'pick', pals.tables.map((t) => button('', `${t.icon} ${t.name}`, call({ table: t.kind, size: t.kind === 'mafiya' ? t.sizes[0] : t.sizes.at(-1) })))),
+        el('div', 'pick', pals.tables.map((t) => button('', `${t.icon} ${t.name}`, call({ table: t.kind, size: t.kind === 'krokodil' ? 4 : t.kind === 'mafiya' ? t.sizes[0] : t.sizes.at(-1) })))),
       ],
     button('back', '⬅️ Orqaga', async () => {
       calling = null;
@@ -199,7 +201,7 @@ function friends() {
     draw();
     if (done) toast(done);
   };
-  const share = `https://t.me/share/url?url=${encodeURIComponent(pals.link)}&text=${encodeURIComponent('Kel, birga oʻynaymiz! 13 xil oʻyin bor 🎮')}`;
+  const share = `https://t.me/share/url?url=${encodeURIComponent(pals.link)}&text=${encodeURIComponent('Kel, birga oʻynaymiz! 15 xil oʻyin bor 🎮')}`;
   return [
     pals.asks.length > 0 && el('h2', '', `📩 Soʻrovlar (${pals.asks.length})`),
     pals.asks.map((u) => el('div', 'row', pal(u), el('div', 'who', el('b', '', `${u.icon} ${u.name}`)),
@@ -227,7 +229,12 @@ function friends() {
   ].flat();
 }
 
+const riddle = () => (puzzle
+  ? puzzleView(puzzle, { api, draw, toast, coins: (n) => (club.coins = n) })
+  : [el('p', 'hint', 'Yuklanmoqda...')]);
+
 const load = {
+  puzzle: async () => (puzzle = await api('puzzle')),
   quests: async () => (daily = await api('quests')),
   friends: async () => (pals = await api('friends')),
 };
@@ -242,7 +249,7 @@ async function refresh() {
   if (tab === now) draw();
 }
 
-const VIEWS = { gift, quests, friends, shop, league, badges };
+const VIEWS = { gift, puzzle: riddle, quests, friends, shop, league, badges };
 
 function draw() {
   const { level: l } = club;

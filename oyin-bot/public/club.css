@@ -55,3 +55,12 @@ h2 { margin: 16px 0 10px; font-size: 19px; } p { margin: 4px 0; } .hint { color:
 .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
 .pick button, .back { min-height: 50px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); font-weight: 600; }
 .back { width: 100%; margin-top: 12px; }
+
+/* Kunlik jumboq */
+.pz { display: grid; grid-template-columns: repeat(8, 1fr); border: 6px solid #5a3417; border-radius: 10px; overflow: hidden; touch-action: manipulation; }
+.pz-sq { position: relative; aspect-ratio: 1; padding: 0; background: #f0dbb4; } .pz-sq.dk { background: #a5693c; }
+.pz-sq.last { box-shadow: inset 0 0 0 100px rgba(232, 197, 50, .45); } .pz-sq.sel { box-shadow: inset 0 0 0 100px rgba(70, 150, 70, .65); } .pz-sq.hint-sq { animation: pzh .7s infinite alternate; } @keyframes pzh { to { box-shadow: inset 0 0 0 100px rgba(80, 200, 120, .75); } }
+.pz-sq.to::after { content: ''; position: absolute; inset: 35%; border-radius: 50%; background: rgba(30, 90, 40, .75); } .pz-sq.to:not(:empty)::after { inset: 4%; background: none; border: 4px solid rgba(30, 90, 40, .75); }
+.pc { display: block; width: 100%; height: 100%; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; pointer-events: none; } .pw { fill: #fff; stroke: #222; } .pb { fill: #2b2b2e; stroke: #e6e6e6; stroke-width: 1.2; } .pw .dot { fill: #222; } .pb .dot { fill: #e6e6e6; }
+.pz-note { min-height: 24px; margin: 12px 0; text-align: center; font-weight: 600; } .pz-stat { text-align: center; font-weight: 600; white-space: pre-wrap; }
+@media (prefers-reduced-motion: reduce) { .pz-sq.hint-sq { animation: none; box-shadow: inset 0 0 0 100px rgba(80, 200, 120, .75); } }

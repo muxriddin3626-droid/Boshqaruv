@@ -3,6 +3,7 @@ import { figure } from './pieces.js';
 import { make, button, spread } from './table.js';
 import { howButton, howTurn, firstTime } from './how.js';
 import { sound, buzz, react, burst, soundButton } from './fx.js';
+import { openShare } from './share.js';
 
 const tg = window.Telegram?.WebApp;
 tg?.ready();
@@ -23,6 +24,7 @@ let fatal = false;
 let game = null;
 let asked = ''; // stoldoshi yangi stol ochdi
 let busy = false;
+let fresh = false; // aloqa hozirgina qayta tiklandi
 let queue = Promise.resolve();
 const send = (data) => ws?.readyState === 1 && ws.send(JSON.stringify(data));
 
@@ -44,7 +46,10 @@ function playAgain() {
 
 function connect() {
   ws = new WebSocket(`${location.origin.replace('http', 'ws')}/ws`);
-  ws.onopen = () => send({ t: 'party', initData: tg?.initData || '', id: query.get('id') });
+  ws.onopen = () => {
+    if (g) fresh = true;
+    send({ t: 'party', initData: tg?.initData || '', id: query.get('id') });
+  };
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
     if (msg.t === 'error') return stopWith(msg.text);
@@ -70,6 +75,10 @@ function connect() {
       const from = msg.seat === g?.me ? $('#mine .face') : $(`[data-seat="${msg.seat}"] .face`);
       return from && react(msg.emoji, from);
     }
+    if (msg.t === 'ink') {
+      queue = queue.then(() => game?.ink?.(msg)).catch((err) => console.error(err));
+      return;
+    }
     if (msg.t === 'say') return game?.said?.(msg, g, ui);
     const at = Date.now();
     queue = queue.then(() => take(msg.g, at)).catch((err) => console.error(err));
@@ -94,6 +103,8 @@ async function take(next, at) {
   document.title = g.name;
   render();
   howButton($('#how'), g.kind);
+  if (fresh) game.rejoined?.(g, ui);
+  fresh = false;
   if (was) effects(was);
   else if (g.status !== 'done') firstTime(g.kind);
   howTurn(g.mine);
@@ -183,6 +194,8 @@ const ui = {
     g.mine = false;
     render();
   },
+  send: (id) => send({ t: 'move', id }), // javobni kutmasdan, ekran o'zgarmaydi
+  ink: (op) => send({ t: 'ink', op }),
   say: (value) => send({ t: 'chat', text: value }),
 };
 
@@ -227,7 +240,9 @@ function render() {
   if (g.status === 'done') $('#reactions').before($('#actions')); // "Qayta oʻynash" pastda koʻrinmay qolmasin
   const more = button('again', busy ? '⏳ Stol ochilmoqda...' : asked ? '✅ Yana oʻynaymiz' : '🔄 Qayta oʻynash', busy ? null : playAgain);
   if (asked && !busy) more.ariaLabel = `${asked} yana oʻynamoqchi. Qoʻshilish`;
-  $('#actions').replaceChildren(...(g.status === 'done' ? [more] : []), button('', g.status === 'done' ? '✖️ Yopish' : '🚪 Stoldan chiqish', () => {
+  const won = g.status === 'done' && game.how(g) === 'win';
+  const brag = () => openShare({ kind: g.kind, icon: g.icon, name: g.name, title: 'YUTDIM!', line: `${g.size} kishilik stolda gʻolib 🏆`, dare: 'Kel, birga oʻynaymiz!' });
+  $('#actions').replaceChildren(...(g.status === 'done' ? [more] : []), ...(won ? [button('', '📤 Ulashish', brag)] : []), button('', g.status === 'done' ? '✖️ Yopish' : '🚪 Stoldan chiqish', () => {
     if (g.status === 'done') return goBack();
     const ask = 'Stoldan chiqasizmi?' + (g.status === 'active' ? ' Oʻrningizga kompyuter yuradi, tanga berilmaydi.' : '');
     const yes = (ok) => ok && send({ t: 'leave' });
