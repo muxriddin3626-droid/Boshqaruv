@@ -3,11 +3,15 @@
 <head>
 <meta charset="utf-8">
 <title>Ikkovga o‘yinlar</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="description" content="Havolani do‘stingizga yuboring va onlayn shaxmat, shashka yoki X va O o‘ynang.">
 <meta property="og:title" content="Kel, o‘ynaymiz!">
 <meta property="og:description" content="Havolani oching, ismingizni yozing va o‘ynang. Ro‘yxatdan o‘tish shart emas.">
 <meta name="theme-color" content="#12316e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="O‘yinlar">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="pieces.css">
 <link rel="stylesheet" href="style.css">
@@ -42,6 +46,7 @@
       <button type="button" class="main" id="asG"></button>
       <button type="button" id="watch">Faqat tomosha qilaman</button>
     </div>
+    <button type="button" id="install" hidden>Telefonga ilova qilib o‘rnatish</button>
     <a id="resume" hidden>Oxirgi o‘yinga qaytish</a>
   </form>
   <div id="art" aria-hidden="true"><i class="pc wq"></i><i class="pc bn"></i><i class="pc bman"></i><i class="pc x"></i></div>
@@ -79,7 +84,7 @@
   </aside>
 </main>
 
-<dialog id="ask"><form method="dialog"><p id="askText"></p><div class="row"><button value="no">Bekor qilish</button><button class="main" value="yes" id="askYes"></button></div></form></dialog>
+<dialog id="ask"><form method="dialog"><p id="askText"></p><div class="row"><button value="no">Yo‘q</button><button class="main" value="yes" id="askYes"></button></div></form></dialog>
 <script src="config.js"></script>
 <script src="app.js"></script>
 </body>

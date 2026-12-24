@@ -11,7 +11,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 await import('./rules.js');
 const broker = await Aedes.createBroker();
-const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml' };
+const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', webmanifest: 'application/manifest+json' };
 const http = createServer((q, r) => {
   const f = q.url === '/' ? '/index.html' : q.url;
   try { const b = readFileSync('public' + f); r.setHeader('content-type', T[f.split('.').pop()]); r.end(b); } catch { r.statusCode = 404; r.end(); }
@@ -145,6 +145,40 @@ async function ovoz() {
   a = await n(P); await Q.click('#resign'); await Q.click('#askYes'); await status(P, 'yutdingiz'); assert.equal(await n(P), a + 4);
   await Q.reload(); await status(Q, 'yutqazdingiz'); assert.match(await Q.textContent('#sound'), /chiq/);
 }
+// Telefonda hammasi bitta ekranga sig'adi, sahifa surilmaydi, orqaga tugmasi avval so'raydi.
+async function ilova() {
+  const [P, Q, l] = await start('chess');
+  await mv(P, 'e2', 'e4'); await has(Q, 'e4', 'wp');
+  for (const [w, h] of [[360, 560], [360, 670], [390, 660], [412, 850], [768, 1024], [740, 340]]) {
+    await Q.setViewportSize({ width: w, height: h }); await Q.waitForTimeout(150);
+    await Q.evaluate(() => scrollTo(50, 200));
+    const m = await Q.evaluate(() => {
+      const q = i => document.getElementById(i).getBoundingClientRect(), b = q('board'), s = q('say'), d = document.scrollingElement;
+      return { scroll: [scrollX, scrollY, d.scrollWidth - innerWidth, d.scrollHeight - innerHeight], b: [b.left, b.right, b.top, b.bottom], say: s.bottom, chat: q('chat').height, W: innerWidth, H: innerHeight };
+    });
+    console.log(`${w}x${h}`, 'taxta', Math.round(m.b[1] - m.b[0]), 'chat', Math.round(m.chat));
+    assert(m.scroll.every(v => v <= 0), JSON.stringify(m));
+    assert(m.b[0] >= 0 && m.b[1] <= m.W && m.b[2] >= 0 && m.b[3] <= m.H && m.say <= m.H, JSON.stringify(m));
+    await shot(Q, `ilova-${w}x${h}`);
+  }
+  await Q.setViewportSize({ width: 390, height: 780 }); await Q.waitForTimeout(100);
+  await Q.tap('#text'); await Q.setViewportSize({ width: 390, height: 430 }); await Q.waitForSelector('body.keys');
+  await Q.keyboard.type('Salom'); await shot(Q, 'ilova-klaviatura'); await Q.keyboard.press('Enter'); await P.waitForSelector('.msg');
+  await Q.setViewportSize({ width: 390, height: 780 }); await Q.waitForSelector('#board', { state: 'visible' });
+  await Q.evaluate(() => history.back()); await Q.click('#ask [value=no]'); assert.equal(Q.url(), l);
+  await mv(Q, 'e7', 'e5'); await has(P, 'e5', 'bp');
+  await Q.evaluate(() => history.back()); await Q.click('#askYes'); await Q.waitForSelector('#resume', { state: 'visible' });
+  await shot(Q, 'ilova-bosh'); await Q.click('#resume'); await has(Q, 'e5', 'bp');
+  // yangi o'yin ochilganda havola ham, taxta ham ko'rinib turadi
+  await Q.setViewportSize({ width: 360, height: 670 }); await Q.goto('about:blank'); await Q.goto(url);
+  const cr = await Q.locator('#create').boundingBox(); assert(cr.y + cr.height <= 670);
+  await shot(Q, 'ilova-bosh'); await Q.click('#create'); await status(Q, 'kuting');
+  await shot(Q, 'invite-phone');
+  const t = await Q.locator('#tg').boundingBox(), bd = await Q.locator('#board').boundingBox();
+  assert(t.y + t.height <= 670 && bd.y >= 0 && bd.y + bd.height <= t.y);
+  const man = await (await fetch(url + 'manifest.webmanifest')).json();
+  for (const i of man.icons) assert.equal((await fetch(url + i.src)).status, 200);
+}
 async function xo() {
 const [K, L] = await start('xo');
 for (let i = 0; i < 4; i++) {
@@ -160,7 +194,7 @@ assert(await L.evaluate(() => document.documentElement.scrollWidth <= innerWidth
 }
 
 // Sinovlar bir-biriga bog'liq emas, shuning uchun parallel sinaladi.
-const res = await Promise.allSettled([chess(), shashka(), zanjir(), ovoz(), xo()]);
-res.forEach((r, i) => console.log(['shaxmat', 'shashka', 'zanjirli olish', 'ovoz', 'besh qator'][i], r.status === 'fulfilled' ? 'o‘tdi' : r.reason.stack));
+const res = await Promise.allSettled([chess(), shashka(), zanjir(), ovoz(), ilova(), xo()]);
+res.forEach((r, i) => console.log(['shaxmat', 'shashka', 'zanjirli olish', 'ovoz', 'ilova', 'besh qator'][i], r.status === 'fulfilled' ? 'o‘tdi' : r.reason.stack));
 if (errors.length) console.log('sahifa xatolari:', [...new Set(errors)]);
 process.exit(errors.length || res.some(r => r.status === 'rejected') ? 1 : 0);

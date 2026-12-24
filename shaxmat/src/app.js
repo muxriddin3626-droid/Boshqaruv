@@ -452,7 +452,38 @@ $('text').oninput = () => { if (Date.now() - lastTyping > 2000) { lastTyping = D
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { unread = 0; beat(); render(); } });
 addEventListener('scroll', () => { if (unread && chatVisible()) { unread = 0; render(); } }, { passive: true });
 addEventListener('hashchange', () => location.reload());
-addEventListener('popstate', () => location.reload());
+
+/* ---------- ilovadek ishlash ---------- */
+// Orqaga tugmasi o'yindan darrov chiqarib yubormaydi, avval so'raydi.
+const playing = () => !$('game').hidden;
+$('game').addEventListener('pointerup', () => { if (!history.state?.in) history.pushState({ in: 1 }, ''); });
+addEventListener('popstate', async () => {
+  if (!playing() || location.hash.slice(1) !== secret) return location.reload();
+  if (history.state?.in) return;
+  history.pushState({ in: 1 }, '');
+  if ($('ask').open) return;
+  if (await ask('O‘yindan chiqasizmi? Keyin qaytib davom ettirsangiz bo‘ladi.', 'Chiqish')) location.replace(location.pathname);
+});
+// Sahifa balandligi klaviaturadan qolgan joyga moslanadi.
+const vv = window.visualViewport, tall = {};
+function fit() {
+  if (vv.scale > 1.01) return;
+  const h = vv.height, st = document.documentElement.style;
+  tall[vv.width] = Math.max(tall[vv.width] || 0, h);
+  st.setProperty('--h', h + 'px'); st.setProperty('--t', vv.offsetTop + 'px');
+  document.body.classList.toggle('keys', document.activeElement === $('text') && h < tall[vv.width] * .78);
+  $('chat').scrollTop = $('chat').scrollHeight;
+}
+if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit(); }
+for (const e of ['focus', 'blur']) $('text').addEventListener(e, () => vv && setTimeout(fit, 50));
+// iPhone'da ikki barmoq bilan kattalashtirish
+for (const e of ['gesturestart', 'dblclick']) document.addEventListener(e, ev => ev.preventDefault(), { passive: false });
+document.addEventListener('contextmenu', e => { if (!e.target.closest('input,.msg')) e.preventDefault(); });
+
+let installer;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; $('install').hidden = false; });
+addEventListener('appinstalled', () => { $('install').hidden = true; });
+$('install').onclick = async () => { await installer?.prompt(); $('install').hidden = true; };
 
 const h = location.hash.slice(1);
 if (/^[\w-]{22}$/.test(h)) enter(h); else render();
