@@ -277,4 +277,6 @@ const methods = (fail, social) => ({
   },
 });
 
-module.exports = { check, init, handle, closed, stop, methods };
+const running = () => casts.size;
+
+module.exports = { count: running, check, init, handle, closed, stop, methods };

@@ -22,7 +22,7 @@ const adminIds = (process.env.ADMIN_IDS || '').split(',').map(Number).filter(Boo
 
 async function main() {
   await db.ready;
-  const { bot, closeStale, tourSay, leagueSay, writeHelp, social } = createBot({ token, publicUrl, adminIds, apiRoot: process.env.TELEGRAM_API_ROOT });
+  const { adminCommands, bot, closeStale, tourSay, leagueSay, writeHelp, social } = createBot({ token, publicUrl, adminIds, apiRoot: process.env.TELEGRAM_API_ROOT });
   await robot.init();
   await games.restore();
   await party.restore();
@@ -33,13 +33,15 @@ async function main() {
   await bot.telegram.setChatMenuButton({
     menuButton: { type: 'web_app', text: '💘 Tanishuv', web_app: { url: `${publicUrl}/app/love` } },
   });
-  await bot.telegram.setMyCommands([
+  const commands = [
     { command: 'start', description: 'Bosh menyu' },
     { command: 'dostlar', description: 'Doʻstlarim' },
     { command: 'vazifa', description: 'Kunlik topshiriqlar' },
     { command: 'help', description: 'Yordam' },
     { command: 'tolov', description: 'Toʻlov boʻyicha yordam' },
-  ]);
+  ];
+  await bot.telegram.setMyCommands(commands);
+  await adminCommands(commands);
 
   await bot.telegram.setMyCommands([{ command: 'oyin', description: 'Guruhda oʻyin boshlash' }], { scope: { type: 'all_group_chats' } });
 

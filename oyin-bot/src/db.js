@@ -112,6 +112,7 @@ const SCHEMA = [
 
 // Eski bazalarga keyin qo'shilgan ustunlar.
 const ADDED = [
+  ['oyin_reports', 'seen', 'INTEGER NOT NULL DEFAULT 0'], // admin ko'rib chiqqan
   ['oyin_users', 'no_live_until', 'INTEGER NOT NULL DEFAULT 0'], // shikoyatlardan keyin efir yopilgan muddat
   ['oyin_users', 'quiz', 'TEXT'],
   ['oyin_users', 'verified', 'INTEGER NOT NULL DEFAULT 0'],

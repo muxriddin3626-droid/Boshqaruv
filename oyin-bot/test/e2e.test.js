@@ -1338,3 +1338,52 @@ test('/id oʻz raqamini aytadi, /efir faqat adminga javob beradi', async () => {
   await msg(ADMIN, '/efir');
   await saw(ADMIN, /Cloudflare/);
 });
+
+test('admin boʻlimi: tugmalar, odamlar, shikoyat, karta; begonaga yopiq', async () => {
+  for (const id of [961, 962]) await msg(id, '/start');
+  const n = sent.length;
+  await msg(961, '🛠 Admin');
+  await msg(961, '/admin');
+  await msg(961, '/odam 962');
+  for (const data of ['adm:home', 'adm:pay', 'adm:card', 'adm:new', 'adm:u:962', 'unban:962', 'ban:962', 'adm:s:961:30', 'adm:rep']) await press(961, data);
+  assert.ok(!sent.slice(n).some((m) => /Admin boʻlimi|962|obuna|Karta/i.test(m.text || '')), 'begona hech narsa koʻrmaydi');
+  assert.ok(!JSON.stringify(last(961).reply_markup || {}).includes('🛠'));
+
+  await msg(ADMIN, '/start');
+  assert.match(JSON.stringify(last(ADMIN).reply_markup), /🛠 Admin/);
+  await msg(ADMIN, '🛠 Admin');
+  assert.match(lastText(ADMIN), /Odamlar: <b>\d+/);
+  await msg(ADMIN, '/odam U<962');
+  await press(ADMIN, button(last(ADMIN), /962/).callback_data);
+  assert.match(lastText(ADMIN), /Obuna: yoʻq/);
+  await press(ADMIN, button(last(ADMIN), /Obuna \+30/).callback_data);
+  await saw(962, /obunasi berildi/);
+  await press(ADMIN, 'ban:962');
+  await press(ADMIN, 'adm:ban');
+  await press(ADMIN, button(last(ADMIN), /962/).callback_data);
+  assert.match(lastText(ADMIN), /Bloklangan/);
+  await press(ADMIN, button(last(ADMIN), /Blokdan/).callback_data);
+  assert.match(lastText(ADMIN), /962: blokdan/);
+  await press(ADMIN, `ban:${ADMIN}`);
+  assert.match(lastText(ADMIN), /bloklab boʻlmaydi/);
+
+  await press(ADMIN, 'adm:card');
+  await msg(ADMIN, 'xato');
+  assert.match(lastText(ADMIN), /Shunday yozing/);
+  await msg(ADMIN, '5555 6666 7777 8888 Yangi Ega');
+  assert.match(lastText(ADMIN), /Karta saqlandi/);
+  await press(ADMIN, 'adm:card');
+  assert.match(lastText(ADMIN), /5555 6666 7777 8888, Yangi Ega/);
+  await press(ADMIN, 'adm:nocard');
+
+  for (const [id, g] of [[963, 'm'], [964, 'f']]) await form(id, 25, g, g === 'm' ? 'f' : 'm', true);
+  await fetch(`http://localhost:${port}/api/deck`, { method: 'POST', headers: { 'X-Init-Data': initData(963) }, body: '{}' })
+    .then((r) => r.json()).then((d) => fetch(`http://localhost:${port}/api/report`, { method: 'POST', headers: { 'X-Init-Data': initData(963) }, body: JSON.stringify({ id: (d.people || d.list || d.deck).find((p) => p.name === 'U<964>').id }) }));
+  await press(ADMIN, 'adm:rep');
+  const seen = sent.filter((m) => m.chat_id === ADMIN && /Shikoyatlar: 1/.test(m.text || '') && /964/.test(m.text)).at(-1);
+  assert.ok(seen, 'shikoyat roʻyxatda');
+  const k = sent.length;
+  await press(ADMIN, button(seen, /Koʻrib/).callback_data);
+  await press(ADMIN, 'adm:rep');
+  assert.ok(!sent.slice(k).some((m) => /964/.test(m.text || '')));
+});

@@ -12,6 +12,7 @@ const friends = require('./friends');
 const daily = require('./daily');
 const match = require('./match');
 const stream = require('./stream');
+const admin = require('./admin');
 const group = require('./group');
 const { KINDS } = require('./rules');
 const GIFTS = require('./gifts');
@@ -65,7 +66,7 @@ const gameButtons = (prefix) =>
   Markup.inlineKeyboard(pairs(Object.keys(GAME).map((kind) => btn(GAME[kind], `${prefix}:${kind}`))));
 const html = (extra = {}) => ({ parse_mode: 'HTML', ...extra });
 
-const menu = Markup.keyboard([
+const menuRows = [
   ...pairs(Object.values(GAME)),
   [MENU.PARTY],
   [MENU.TOUR, MENU.GIFT],
@@ -73,7 +74,9 @@ const menu = Markup.keyboard([
   [MENU.FRIEND, MENU.LOCAL],
   [MENU.DATING, MENU.LIVE],
   [MENU.PROFILE, MENU.TOP],
-]).resize();
+];
+const menu = Markup.keyboard(menuRows).resize();
+const adminMenu = Markup.keyboard([[admin.LABEL], ...menuRows]).resize();
 
 const LIVE = { LIKE: '❤️ Yoqdi', NEXT: '➡️ Keyingisi', STOP: '⏹ Tugatish', REPORT: '🚫 Shikoyat', GAME: '💘 Oʻyin oʻynaymiz' };
 const liveMenu = Markup.keyboard([[LIVE.GAME], [LIVE.LIKE, LIVE.NEXT], [LIVE.STOP, LIVE.REPORT]]).resize();
@@ -81,6 +84,7 @@ const liveMenu = Markup.keyboard([[LIVE.GAME], [LIVE.LIKE, LIVE.NEXT], [LIVE.STO
 function createBot({ token, publicUrl, adminIds, apiRoot }) {
   const bot = new Telegraf(token, apiRoot ? { telegram: { apiRoot } } : {});
   const isAdmin = (id) => adminIds.includes(id);
+  const menuOf = (id) => (isAdmin(id) ? adminMenu : menu);
 
   // Foydalanuvchi botni bloklagan bo'lishi mumkin - bitta xabar butun jarayonni to'xtatmasin.
   const send = async (id, text, extra) =>
@@ -124,7 +128,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (g.tour) return tourEnd(g);
     for (const c of ['w', 'b']) {
       if (g.status === 'cancelled') {
-        await send(g.players[c], `Oʻyin bekor qilindi (${g.robot && g.reason === 'kelmadi' ? 'doska ochilmadi' : REASONS[g.reason]}). Reyting oʻzgarmadi.`, live.partnerOf(g.players[c]) ? liveMenu : menu);
+        await send(g.players[c], `Oʻyin bekor qilindi (${g.robot && g.reason === 'kelmadi' ? 'doska ochilmadi' : REASONS[g.reason]}). Reyting oʻzgarmadi.`, live.partnerOf(g.players[c]) ? liveMenu : menuOf(g.players[c]));
         continue;
       }
       const rival = g.users[c === 'w' ? 'b' : 'w'];
@@ -457,7 +461,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await dropButtons(ctx);
     const g = games.activeOf(ctx.from.id);
     // Eski tugma yangi o'yinni tugatib qo'ymasin.
-    if (g?.id !== ctx.match[1]) return ctx.reply('Bu oʻyin allaqachon tugagan. Yangisini tanlang 👇', menu);
+    if (g?.id !== ctx.match[1]) return ctx.reply('Bu oʻyin allaqachon tugagan. Yangisini tanlang 👇', menuOf(ctx.from.id));
     await games.resign(g, games.colorOf(g, ctx.from.id));
   });
 
@@ -477,7 +481,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await ctx.reply(
       `Assalomu alaykum, ${ctx.user.name}!\n\nBu yerda 13 xil oʻyin bor: shaxmat, shashka, nardi, durak, domino, mafiya, ludo, billiard va boshqalar. Jonli raqib topasiz, ` +
         "oʻynaysiz va xohlasangiz tanishasiz.\n\nOʻyinni tanlang 👇",
-      menu
+      menuOf(ctx.from.id)
     );
     const [tag, code] = [ctx.payload?.slice(0, 2), ctx.payload?.slice(2)];
     if (tag === 'r_') return cameBy(ctx, unseal(code));
@@ -676,19 +680,16 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     return ctx.reply(`Chek №${r.id}: rad etildi.`);
   }
 
-  bot.hears('/cheklar', async (ctx) => {
+  async function showReceipts(ctx) {
     if (!isAdmin(ctx.from.id)) return;
     const list = await subs.pending();
     if (!list.length) return ctx.reply('Kutayotgan chek yoʻq.');
     for (const r of list) await showReceipt(r, [ctx.from.id]);
-  });
+  }
+  bot.hears('/cheklar', showReceipts);
 
-  bot.hears(/^\/karta(?:\s+([\d ]+?)\s+(\D.*))?$/, async (ctx) => {
-    if (!isAdmin(ctx.from.id)) return;
-    const number = (ctx.match[1] || '').replace(/ /g, '');
-    if (number.length !== 16) return ctx.reply('Shunday yozing (16 raqam va karta egasining ismi):\n/karta 0000 0000 0000 0000 Ism Familiya');
-    await subs.setCard({ number, owner: ctx.match[2].trim().slice(0, 60) });
-    await ctx.reply('✅ Karta saqlandi. Obuna va sovgʻa uchun toʻlovda shu karta koʻrsatiladi.');
+  bot.hears(/^\/karta(?:\s+([^]+))?$/, async (ctx) => {
+    if (isAdmin(ctx.from.id)) await adminTools.saveCard(ctx, ctx.match[1] || '');
   });
 
   bot.hears(/^\/tolov(?:@\w+)?(?:\s+([^]+))?$/, async (ctx) => {
@@ -700,15 +701,15 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   });
 
   // /obuna ID KUN - qo'lda berish, 0 kun - bekor qilish.
-  bot.hears(/^\/obuna (\d+) (\d{1,4})$/, async (ctx) => {
+  async function giveSub(ctx, id, days) {
     if (!isAdmin(ctx.from.id)) return;
-    const id = Number(ctx.match[1]);
-    const until = await subs.extend(id, Number(ctx.match[2]));
+    const until = await subs.extend(id, days);
     if (until === null) return ctx.reply('Bunday foydalanuvchi yoʻq.');
     await games.refresh(id);
     await send(id, until ? `🎁 Sizga xabar yozish obunasi berildi: ${day(until)} gacha.` : 'Xabar yozish obunangiz bekor qilindi.');
     await ctx.reply(until ? `${id}: ${day(until)} gacha.` : `${id}: obuna bekor qilindi.`);
-  });
+  }
+  bot.hears(/^\/obuna (\d+) (\d{1,4})$/, (ctx) => giveSub(ctx, Number(ctx.match[1]), Number(ctx.match[2])));
 
   // ---------- Raqib topish ----------
 
@@ -757,7 +758,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await dropButtons(ctx);
     const was = party.activeOf(ctx.from.id);
     await party.leave(ctx.from.id);
-    await ctx.reply(was ? 'Stoldan chiqdingiz.' : 'Siz hech qaysi stolda emassiz.', menu);
+    await ctx.reply(was ? 'Stoldan chiqdingiz.' : 'Siz hech qaysi stolda emassiz.', menuOf(ctx.from.id));
   });
 
   const showParty = (ctx) => {
@@ -934,7 +935,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   }
 
   const minor = (u) => u.age && u.adult_from > Date.now();
-  const tooYoung = (ctx) => ctx.reply("Tanishuv bo'limi 18 yoshdan ochiladi. Oʻyinlar esa siz uchun ochiq! ♟", menu);
+  const tooYoung = (ctx) => ctx.reply("Tanishuv bo'limi 18 yoshdan ochiladi. Oʻyinlar esa siz uchun ochiq! ♟", menuOf(ctx.from.id));
 
   function startForm(ctx) {
     if (minor(ctx.user)) return tooYoung(ctx);
@@ -944,7 +945,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   async function finishForm(ctx, photo) {
     await db.setUser(ctx.from.id, { photo, step: null, visible: 1 });
     await match.dropCheck(ctx.from.id);
-    await ctx.reply('✅ Anketangiz tayyor! Endi boshqalarga koʻrinadi.', menu);
+    await ctx.reply('✅ Anketangiz tayyor! Endi boshqalarga koʻrinadi.', menuOf(ctx.from.id));
     await browse(ctx);
   }
 
@@ -1082,7 +1083,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     stream.stop(id);
     const left = await live.leave(id);
     if (left?.partner) {
-      await send(left.partner, 'Suhbat tugadi.', menu);
+      await send(left.partner, 'Suhbat tugadi.', menuOf(left.partner));
       await send(left.partner, 'Yana kim bilandir gaplashasizmi?', again);
     }
     return left;
@@ -1131,13 +1132,13 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     // Eski tugma davom etayotgan suhbatni uzib qo'ymasin.
     if (live.partnerOf(ctx.from.id)) return;
     await live.leave(ctx.from.id);
-    await ctx.reply('Efirdan chiqdingiz.', menu);
+    await ctx.reply('Efirdan chiqdingiz.', menuOf(ctx.from.id));
   });
 
   const onLive = (label, fn) =>
     bot.hears(label, (ctx) => {
       const partner = live.partnerOf(ctx.from.id);
-      return partner ? fn(ctx, partner) : ctx.reply('Siz hozir suhbatda emassiz.', menu);
+      return partner ? fn(ctx, partner) : ctx.reply('Siz hozir suhbatda emassiz.', menuOf(ctx.from.id));
     });
 
   onLive(LIVE.LIKE, async (ctx, partner) => {
@@ -1203,25 +1204,25 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
 
   onLive(LIVE.NEXT, async (ctx) => {
     await quitLive(ctx.from.id);
-    await ctx.reply('Suhbat tugadi, keyingisini qidiramiz.', menu);
+    await ctx.reply('Suhbat tugadi, keyingisini qidiramiz.', menuOf(ctx.from.id));
     await goLive(ctx);
   });
   onLive(LIVE.STOP, async (ctx) => {
     await quitLive(ctx.from.id);
-    await ctx.reply('Suhbat tugadi.', menu);
+    await ctx.reply('Suhbat tugadi.', menuOf(ctx.from.id));
   });
   onLive(LIVE.REPORT, async (ctx, partner) => {
     const log = live.logOf(ctx.from.id);
     await quitLive(ctx.from.id);
     await report(ctx, partner, `Efir\n${log.slice(-600)}`);
-    await ctx.reply(REPORTED, menu);
+    await ctx.reply(REPORTED, menuOf(ctx.from.id));
   });
 
   async function closeStale() {
     for (const id of live.stale()) {
       const left = await quitLive(id);
       if (!left) continue;
-      await send(id, left.partner ? 'Suhbat uzoq jim qolgani uchun tugatildi.' : '😕 Hozircha efirda mos odam yoʻq.', menu);
+      await send(id, left.partner ? 'Suhbat uzoq jim qolgani uchun tugatildi.' : '😕 Hozircha efirda mos odam yoʻq.', menuOf(id));
       if (!left.partner) await send(id, 'Birozdan soʻng yana urinib koʻring:', again);
     }
   }
@@ -1249,7 +1250,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   bot.action(/^rep:(\d+)$/, async (ctx) => {
     await dropButtons(ctx);
     await report(ctx, Number(ctx.match[1]), 'Anketa');
-    await ctx.reply(REPORTED, menu);
+    await ctx.reply(REPORTED, menuOf(ctx.from.id));
   });
 
   bot.action(/^gr:(\w+)$/, async (ctx) => {
@@ -1258,7 +1259,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await dropButtons(ctx);
     const chat = (games.get(ctx.match[1])?.chat || []).map((m) => `${m.from}: ${m.text}`).join('\n');
     await report(ctx, rival.id, `Oʻyin ${ctx.match[1]}\n${chat.slice(-600)}`);
-    await ctx.reply(REPORTED, menu);
+    await ctx.reply(REPORTED, menuOf(ctx.from.id));
   });
 
   // Tanishuv ilovasi (src/love.js) uchun bot amallari.
@@ -1337,15 +1338,17 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   bot.hears('/efir', async (ctx) => {
     if (isAdmin(ctx.from.id)) await ctx.reply(await stream.check());
   });
-  bot.hears('/tasdiqlar', async (ctx) => {
+  async function showChecks(ctx) {
     if (!isAdmin(ctx.from.id)) return;
     const list = await match.pendingChecks();
     if (!list.length) return ctx.reply('Kutayotgan tasdiqlash yoʻq.');
     for (const c of list) await showCheck(c, [ctx.from.id]);
-  });
+  }
+  bot.hears('/tasdiqlar', showChecks);
 
   async function setBan(ctx, id, banned) {
     if (!isAdmin(ctx.from.id)) return;
+    if (banned && isAdmin(id)) return ctx.reply('Adminni bloklab boʻlmaydi.');
     await db.setUser(id, { banned: banned ? 1 : 0 });
     if (banned) {
       await lobby.cancel(id);
@@ -1359,6 +1362,8 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
 
   bot.action(/^ban:(\d+)$/, (ctx) => setBan(ctx, Number(ctx.match[1]), true));
   bot.hears(/^\/(ban|unban) (\d+)$/, (ctx) => setBan(ctx, Number(ctx.match[2]), ctx.match[1] === 'ban'));
+
+  const adminTools = admin.setup(bot, { Markup, btn, esc, html, day, isAdmin, onMenu, adminLink, setBan, giveSub, showReceipts, showChecks, adminIds });
 
   // ---------- Doskadagi rasm ----------
 
@@ -1456,7 +1461,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await db.run('DELETE FROM oyin_messages WHERE a = ? OR b = ?', id, id);
     await match.wipe(id);
     await dropButtons(ctx);
-    await ctx.reply("Anketangiz o'chirildi.", menu);
+    await ctx.reply("Anketangiz o'chirildi.", menuOf(ctx.from.id));
   });
 
   // ---------- Anketa javoblari ----------
@@ -1484,7 +1489,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
         return ctx.reply('Xabar yetib bormadi, qayta yuboring.');
       }
       await quitLive(ctx.from.id);
-      return ctx.reply('Suhbatdosh botdan chiqib ketgan. Suhbat tugadi.', menu);
+      return ctx.reply('Suhbatdosh botdan chiqib ketgan. Suhbat tugadi.', menuOf(ctx.from.id));
     }
   });
 
@@ -1494,7 +1499,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       // Doskada kichik chiqadi - katta nusxasi shart emas.
       const size = ctx.message.photo.find((p) => p.width >= 200) || ctx.message.photo.at(-1);
       await db.setUser(ctx.from.id, { avatar: size.file_id, step: null });
-      await ctx.reply('✅ Rasm qoʻyildi! Keyingi oʻyindan boshlab doskada koʻrinadi.', menu);
+      await ctx.reply('✅ Rasm qoʻyildi! Keyingi oʻyindan boshlab doskada koʻrinadi.', menuOf(ctx.from.id));
     }
     if (ctx.user.step === 'photo') await finishForm(ctx, ctx.message.photo.at(-1).file_id);
   });
@@ -1509,7 +1514,8 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   bot.on('text', async (ctx) => {
     const text = ctx.message.text.trim();
     const step = ctx.user.step;
-    if (step && text.startsWith('/')) return ctx.reply('Savolga javob yozing yoki menyudan tanlang.', menu);
+    if (step === 'adm_card' && isAdmin(ctx.from.id) && !text.startsWith('/')) return adminTools.saveCard(ctx, text);
+    if (step && text.startsWith('/')) return ctx.reply('Savolga javob yozing yoki menyudan tanlang.', menuOf(ctx.from.id));
     if (['age', 'avatar_age', 'sub_age', 'age_only'].includes(step)) {
       const age = /^\d{1,2}$/.test(text) ? Number(text) : 0;
       if (age < 7) return ctx.reply('Yoshingizni raqam bilan yozing, masalan: 25');
@@ -1518,8 +1524,8 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
         from.setFullYear(from.getFullYear() + 18 - age);
         await db.setUser(ctx.from.id, { age, adult_from: from.getTime(), visible: 0, step: null });
         await games.refresh(ctx.from.id);
-        if (step === 'sub_age' || step === 'age_only') return ctx.reply('Erkin yozishish 18 yoshdan ochiladi. Oʻyinda tayyor iboralardan foydalanishingiz mumkin.', menu);
-        if (step === 'avatar_age') return ctx.reply('Rasm qoʻyish 18 yoshdan ochiladi. Profilda 👦 yoki 👧 figurani tanlashingiz mumkin.', menu);
+        if (step === 'sub_age' || step === 'age_only') return ctx.reply('Erkin yozishish 18 yoshdan ochiladi. Oʻyinda tayyor iboralardan foydalanishingiz mumkin.', menuOf(ctx.from.id));
+        if (step === 'avatar_age') return ctx.reply('Rasm qoʻyish 18 yoshdan ochiladi. Profilda 👦 yoki 👧 figurani tanlashingiz mumkin.', menuOf(ctx.from.id));
         return tooYoung(ctx);
       }
       await db.setUser(ctx.from.id, { age, adult_from: Date.now(), step: null });
@@ -1531,10 +1537,10 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (step === 'city') return ask(ctx, 'about', { city: text.slice(0, 40) });
     if (step === 'about') return ask(ctx, 'photo', { about: text.slice(0, 300) });
     if (step) return QUESTIONS[step](ctx);
-    return ctx.reply('Menyudan tanlang 👇', menu);
+    return ctx.reply('Menyudan tanlang 👇', menuOf(ctx.from.id));
   });
 
-  return { bot, closeStale, tourSay, leagueSay, writeHelp, social };
+  return { adminCommands: adminTools.commands, bot, closeStale, tourSay, leagueSay, writeHelp, social };
 }
 
 module.exports = { createBot };
