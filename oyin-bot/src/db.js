@@ -1,5 +1,6 @@
 const path = require('path');
 const { createClient } = require('@libsql/client');
+const { whole, cut } = require('./text');
 
 const url =
   process.env.TURSO_DATABASE_URL || `file:${process.env.DB_PATH || path.join(__dirname, '..', 'oyin.db')}`;
@@ -173,8 +174,9 @@ const ready = (async () => {
   await client.execute('CREATE INDEX IF NOT EXISTS oyin_users_ref ON oyin_users (ref_by)');
 })();
 
-const batch = (statements) => client.batch(statements, 'write');
-const run = (sql, ...args) => client.execute({ sql, args });
+const clean = (args) => args.map((v) => (typeof v === 'string' ? whole(v) : v));
+const batch = (statements) => client.batch(statements.map((s) => (s.args ? { ...s, args: clean(s.args) } : s)), 'write');
+const run = (sql, ...args) => client.execute({ sql, args: clean(args) });
 const all = async (sql, ...args) => (await run(sql, ...args)).rows;
 const one = async (sql, ...args) => (await all(sql, ...args))[0] || null;
 
@@ -182,7 +184,7 @@ const getUser = (id) => one('SELECT * FROM oyin_users WHERE id = ?', id);
 
 async function touchUser(from) {
   // Ismga yozilgan @username yoki havola bosiladigan bo'lib, profilni ochib qo'ymasin.
-  const name = (from.first_name || '').replace(/(https?:\/\/|t\.me\/|telegram\.me\/)\S*|@\w*/gi, '').trim().slice(0, 40) || 'Oʻyinchi';
+  const name = cut((from.first_name || '').replace(/(https?:\/\/|t\.me\/|telegram\.me\/)\S*|@\w*/gi, '').trim(), 40) || 'Oʻyinchi';
   return (
     await all(
       `INSERT INTO oyin_users (id, name, username, created_at) VALUES (?, ?, ?, ?)

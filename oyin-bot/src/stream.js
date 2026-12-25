@@ -3,6 +3,7 @@
 // oshsa xizmat to'xtaydi. Server faqat ikki telefonni tanishtiradi. Holat xotirada.
 const crypto = require('crypto');
 const db = require('./db');
+const { cut } = require('./text');
 const subs = require('./subs');
 const { seal, unseal } = require('./secret');
 
@@ -169,7 +170,7 @@ async function next(ws, msg) {
 }
 
 async function say(ws, c, text) {
-  const clean = String(text ?? '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  const clean = cut(String(text ?? '').replace(/\s+/g, ' ').trim(), 120);
   if (!clean) return;
   // Tayyor iboralar bepul, erkin matn - xabar kabi (bepul 1 ta, keyin obuna).
   if (!PHRASES.includes(clean) && !(await subs.useMsg(ws.userId))) {

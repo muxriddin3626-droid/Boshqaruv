@@ -3,6 +3,7 @@
 const crypto = require('crypto');
 const { EventEmitter } = require('events');
 const db = require('./db');
+const { cut } = require('./text');
 const games = require('./games');
 const lobby = require('./lobby');
 const avatar = require('./avatar');
@@ -388,7 +389,7 @@ function react(t, i, emoji) {
 
 // Erkin gap faqat hamma 18+ bo'lsa va o'yin ruxsat bersa (mafiyada kunduzi).
 function say(t, i, text) {
-  text = String(text ?? '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  text = cut(String(text ?? '').replace(/\s+/g, ' ').trim(), 200);
   if (!text || !t.freeChat || t.status !== 'active' || !t.rules.chat?.(t.engine, i)) return false;
   events.emit('say', t, i, text);
   return true;

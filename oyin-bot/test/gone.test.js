@@ -29,6 +29,16 @@ test('faqat haqiqiy blok belgilanadi, xato yuqoriga oʻtadi', async () => {
   assert.equal(await isGone(1), false);
 });
 
+test('ism emoji oʻrtasidan kesilmaydi, baza buzuq matn olmaydi', async () => {
+  const u = await db.touchUser({ id: 50, first_name: `${'A'.repeat(39)}🌸🌸` });
+  assert.equal(u.name, 'A'.repeat(39));
+  assert.equal((await db.touchUser({ id: 51, first_name: 'Gul 🌸👨‍👩‍👧' })).name, 'Gul 🌸👨‍👩‍👧');
+  await db.setUser(50, { about: 'salom \ud83c' });
+  await db.batch([{ sql: 'UPDATE oyin_users SET city = ? WHERE id = 50', args: ['Buxoro\udf38'] }]);
+  const { about, city } = await db.getUser(50);
+  assert.deepEqual([about, city], ['salom ', 'Buxoro']);
+});
+
 test('eski bloklaganlar bir marta tekshiriladi', async () => {
   for (const id of [11, 12, 13]) await db.touchUser({ id, first_name: `U${id}` });
   for (const id of [11, 12]) await db.setUser(id, { visible: 1 });

@@ -20,6 +20,7 @@ require('./net').patch();
 const look = require('./look');
 look.patch();
 const gone = require('./gone');
+const { cut } = require('./text');
 gone.patch();
 const { quote, folded } = look;
 const group = require('./group');
@@ -230,7 +231,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   });
   // Stoldagi tirik odamlarni do'stlikka qo'shish tugmalari.
   const mates = (t, me) =>
-    t.seats.flatMap((id, i) => (party.human(id) && id !== me ? [btn(`🤝 ${t.users[i].name.slice(0, 20)}`, `fp:${t.id}:${i}`)] : []));
+    t.seats.flatMap((id, i) => (party.human(id) && id !== me ? [btn(`🤝 ${cut(t.users[i].name, 20)}`, `fp:${t.id}:${i}`)] : []));
   const resultText = (t) =>
     t.rules.order(t.engine)
       .map((i, n) => `${t.rules.medals === false ? '•' : MEDALS[n] || `${n + 1}.`} ${esc(t.users[i].name)}${t.rules.mark(t.engine, i)}`).join('\n');
@@ -773,7 +774,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   bot.hears(/^\/tolov(?:@\w+)?(?:\s+([^]+))?$/, async (ctx) => {
     if (!ctx.match[1]) return ctx.reply('Toʻlov boʻyicha muammoni shunday yozing:\n/tolov pul oʻtkazdim, lekin yozolmayapman');
     for (const id of adminIds) {
-      await send(id, `🆘 Toʻlov: ${adminLink(ctx.user)} (<code>${ctx.from.id}</code>)\n${esc(ctx.match[1].slice(0, 1000))}`);
+      await send(id, `🆘 Toʻlov: ${adminLink(ctx.user)} (<code>${ctx.from.id}</code>)\n${esc(cut(ctx.match[1], 1000))}`);
     }
     await ctx.reply(adminIds.length ? 'Xabaringiz adminga yuborildi.' : 'Hozircha admin ulanmagan, keyinroq urinib koʻring.');
   });
@@ -1618,7 +1619,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     live.note(ctx.from.id, text || (voice ? '[ovozli xabar]' : '[stiker]'));
     try {
       // Matn ism bilan boradi - bot xabariga o'xshatib yozib bo'lmaydi.
-      if (text) await bot.telegram.sendMessage(partner, `<b>${esc(ctx.user.name)}:</b> ${esc(text.slice(0, 3500))}`, html({ link_preview_options: { is_disabled: true } }));
+      if (text) await bot.telegram.sendMessage(partner, `<b>${esc(ctx.user.name)}:</b> ${esc(cut(text, 3500))}`, html({ link_preview_options: { is_disabled: true } }));
       else await bot.telegram.copyMessage(partner, ctx.chat.id, ctx.message.message_id);
     } catch (e) {
       if (e.response?.error_code !== 403) {

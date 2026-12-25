@@ -4,6 +4,7 @@ const { EventEmitter } = require('events');
 const crypto = require('crypto');
 const rules = require('./rules');
 const db = require('./db');
+const { cut } = require('./text');
 const avatar = require('./avatar');
 const subs = require('./subs');
 const rewards = require('./rewards');
@@ -228,7 +229,7 @@ function react(g, color, emoji) {
 
 async function say(g, color, text) {
   if (typeof text !== 'string') return;
-  const clean = text.trim().slice(0, 200);
+  const clean = cut(text.trim(), 200);
   if (!clean) return;
   // Tayyor iboralar hammaga bepul, erkin matn - 18+ va obuna (yoki bepul xabar) bilan.
   if (!PHRASES.includes(clean)) {
