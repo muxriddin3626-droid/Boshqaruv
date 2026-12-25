@@ -487,22 +487,36 @@ test('obuna: karta, chek, admin ruxsati, rad etish va bekor qilish', async () =>
 
   const cheque = (u) => ({ photo: [{ file_id: `f-${u}`, file_unique_id: u, width: 900 }] });
   await msg(65, undefined, cheque('chek1'));
-  assert.match(lastText(65), /adminga yuborildi/);
+  const date = (await saw(65, /obuna ochildi/)).text.match(/!<\/b> (\S+)/)[1];
   const first = last(ADMIN);
   assert.equal(first.photo, 'f-chek1');
-  assert.match(first.caption, /Chek №/);
+  assert.match(first.caption, /Chek №[^]*darrov ochildi/);
   assert.doesNotMatch(first.caption, /avval ham/);
+  const no = button(first, /Bekor/).callback_data;
+  await press(66, no);
+  await msg(65, 'chek bilan yozaman');
+  assert.match(lastText(66), /chek bilan yozaman/, 'begona odam bekor qila olmaydi');
+
+  // tekshirilmagan cheki bor odamning ikkinchi cheki va bekor qilingandan keyingisi adminni kutadi
+  await press(65, buy);
+  await msg(65, undefined, cheque('chek2'));
+  assert.match(lastText(65), /adminga yuborildi/);
+  await press(ADMIN, button(last(ADMIN), /Rad/).callback_data);
+  await Promise.all([press(ADMIN, no), press(ADMIN, no)]);
+  await saw(65, /tushmagani uchun obuna bekor qilindi/);
+  await msg(65, 'endi yozolmayman');
+  assert.match(lastText(65), /obuna kerak/);
+  await press(65, buy);
+  await msg(65, undefined, cheque('chek3'));
+  assert.match(lastText(65), /adminga yuborildi/);
   await press(65, buy);
   assert.match(lastText(65), /adminda/);
-  await msg(65, 'hali yozolmayman');
-  assert.match(lastText(65), /obuna kerak/);
-
-  const ok = button(first, /Ruxsat/).callback_data;
+  const ok = button(last(ADMIN), /Ruxsat/).callback_data;
   await press(65, ok);
   await msg(65, 'oʻzimga ruxsat');
   assert.match(lastText(65), /obuna kerak/, 'odam oʻziga ruxsat bera olmaydi');
   await press(ADMIN, ok);
-  const date = (await saw(65, /Toʻlov tasdiqlandi/)).text.match(/!<\/b> (\S+)/)[1];
+  await saw(65, /Toʻlov tasdiqlandi/);
   await press(ADMIN, ok);
   assert.match(lastText(ADMIN), /allaqachon/);
   await msg(65, '👤 Profil');
@@ -537,10 +551,11 @@ test('obuna: karta, chek, admin ruxsati, rad etish va bekor qilish', async () =>
   await msg(66, undefined, { document: { file_id: 'x', file_unique_id: 'x', mime_type: 'application/zip' } });
   assert.match(lastText(66), /rasm yoki PDF/);
   await msg(66, undefined, { document: { file_id: 'pdf', file_unique_id: 'pdf', mime_type: 'application/pdf' } });
+  await until(() => b.state.canWrite, 'doskada darrov ochilishi');
   await msg(ADMIN, '/cheklar');
   assert.equal(last(ADMIN).document, 'pdf');
-  await press(ADMIN, button(last(ADMIN), /Ruxsat/).callback_data);
-  await until(() => b.state.canWrite, 'doskada ochilishi');
+  await press(ADMIN, button(last(ADMIN), /Pul tushgan/).callback_data);
+  assert.equal(b.state.canWrite, true);
   await msg(ADMIN, '/obuna 66 0');
   await until(() => !b.state.canWrite, 'doskada yopilishi');
   await msg(66, '/tolov pulimni qaytaring');
@@ -706,15 +721,19 @@ test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya
   dropFiles = 2; // chek yuborilayotganda aloqa ikki marta uziladi - bot o'zi qayta yuboradi
   assert.equal(await pay('bear', Buffer.alloc(300)), 400, 'chek emas');
   assert.deepEqual((await Promise.all([pay('bear', jpegOf('g1')), pay('bear', jpegOf('g1'))])).sort(), [200, 400], 'ikki marta bosilsa bitta chek');
-  assert.ok((await call(301, 'pay')).pending);
-  assert.match(last(ADMIN).caption, /Sovgʻa: 🧸[^]*10 000/);
-  const giftOk = button(last(ADMIN), /Ruxsat/).callback_data;
-  assert.equal((await call(302, 'messages', { id: p301, after: messages[1].id })).messages.length, 0);
-  await Promise.all([press(ADMIN, giftOk), press(ADMIN, giftOk)]);
+  assert.match(last(ADMIN).caption, /darrov ochildi[^]*Sovgʻa: 🧸[^]*10 000/);
+  const giftNo = button(last(ADMIN), /Bekor/).callback_data;
   await saw(302, /sizga 🧸 Ayiqcha sovgʻa qildi/);
   const gifts = (await call(302, 'messages', { id: p301, after: messages[1].id })).messages;
   assert.deepEqual(gifts.map((x) => [x.kind, x.text]), [['gift', 'bear']], 'bir marta yetkaziladi');
   assert.deepEqual((await call(302, 'me')).gifts, [{ gift: 'bear', n: 1 }]);
+
+  await call(302, 'say', { id: p301, text: 'rahmat' });
+  await press(ADMIN, giftNo);
+  await saw(301, /Ayiqcha sovgʻasi bekor qilindi/);
+  const rest = (await call(302, 'messages', { id: p301, after: messages[1].id })).messages;
+  assert.deepEqual(rest.map((x) => x.text), ['rahmat'], 'faqat sovgʻa olib tashlanadi');
+  assert.deepEqual((await call(302, 'me')).gifts, []);
 
   // 3 ta ❤️ bepul, keyin obuna
   for (const id of [305, 306, 307, 308]) {
@@ -747,7 +766,7 @@ test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya
   assert.equal((await call(302, 'invite', { id: p301, kind: 'four' })).status, 200);
   assert.equal((await call(302, 'invite', { id: p301, kind: 'four' })).status, 400);
   await until(() => got.some((x) => x.t === 'dm'), 'signal');
-  const inv = (await call(301, 'messages', { id: p302, after: gifts[0].id })).messages[0];
+  const inv = (await call(301, 'messages', { id: p302, after: rest[0].id })).messages[0];
   assert.equal(inv.kind, 'game');
   const { game } = await call(301, 'accept', { code: inv.text.split(':')[1] });
   await until(() => got.some((x) => x.t === 'game' && x.id === game), 'oʻyin signali');

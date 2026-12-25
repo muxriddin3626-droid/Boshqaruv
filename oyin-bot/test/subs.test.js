@@ -38,3 +38,27 @@ test('qizlarga yozish doim bepul, jinsini almashtirgan yigitga emas', async () =
   await db.setUser(4, { verified: 1 }); // admin selfini tasdiqladi
   assert.equal(await subs.useMsg(4), true);
 });
+
+test('chek darrov ochiladi, bekor qilinsa faqat oʻsha 30 kun olinadi', async () => {
+  const DAY = 864e5;
+  await db.touchUser({ id: 5, first_name: 'U5' });
+  const left = async () => Math.round(((await db.getUser(5)).sub_until - Date.now()) / DAY);
+  const add = (uniqueId) => subs.addReceipt(5, { fileId: 'f', uniqueId, kind: 'photo' });
+  await subs.extend(5, 10);
+  const a = await add('a');
+  assert.equal(await subs.trusted(a), true);
+  assert.deepEqual(await Promise.all([subs.settle(a.id, 'auto'), subs.settle(a.id, 'auto')]), [true, false]);
+  assert.equal(await left(), 40);
+  assert.equal(await subs.trusted(await add('b')), false, 'oldingi chek tekshirilmagan');
+  assert.deepEqual([await subs.review(a.id, false), await subs.review(a.id, false)], [true, false]);
+  assert.equal(await left(), 10);
+  await db.touchUser({ id: 6, first_name: 'U6' });
+  const old = await subs.addReceipt(6, { fileId: 'f', uniqueId: 'a', kind: 'photo' });
+  assert.equal(await subs.trusted(old), false, 'birovning cheki');
+  await db.touchUser({ id: 7, first_name: 'U7' });
+  const c = await subs.addReceipt(7, { fileId: 'f', uniqueId: 'c', kind: 'photo' });
+  await subs.settle(c.id, 'auto');
+  assert.equal(await subs.review(c.id, true), true);
+  const d = await subs.addReceipt(7, { fileId: 'f', uniqueId: 'd', kind: 'photo' });
+  assert.equal(await subs.trusted(d), true, 'toʻlagani tasdiqlangan odamga yana darrov');
+});

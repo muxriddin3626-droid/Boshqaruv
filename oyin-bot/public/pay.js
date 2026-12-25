@@ -86,6 +86,9 @@ export async function openPay(what = {}) {
   const waiting = () => box.replaceChildren(tag('div', '⏳', 'big'), tag('h2', 'Chekingiz tekshirilmoqda'),
     tag('p', "Admin pul tushganini ko'rib ruxsat beradi, shu yerda va botda xabar chiqadi.", 'dim'), close);
 
+  const done = () => box.replaceChildren(tag('div', '✅', 'big'), tag('h2', what.gift ? "Sovg'a yetkazildi!" : 'Obuna ochildi!'),
+    tag('p', "Admin to'lovni keyin tekshiradi. Pul tushmagan bo'lsa, bekor qilinadi.", 'dim'), close);
+
   if (info.pending) waiting();
   else {
     const bank = tag('div', '', 'bank');
@@ -126,8 +129,9 @@ export async function openPay(what = {}) {
       sendB.textContent = 'Yuborilmoqda...';
       note.textContent = '';
       try {
-        await call('receipt', await prepare(file.files[0]), what.gift ? { 'X-Gift': what.gift, 'X-Peer': what.id } : {});
-        waiting();
+        const res = await call('receipt', await prepare(file.files[0]), what.gift ? { 'X-Gift': what.gift, 'X-Peer': what.id } : {});
+        if (res.opened) done();
+        else waiting();
       } catch (e) {
         note.textContent = e.message;
         sendB.textContent = '✅ Chekni yuborish';
@@ -135,7 +139,7 @@ export async function openPay(what = {}) {
       }
     };
     box.replaceChildren(tag('h2', info.title), tag('div', info.price, 'sum'), tag('p', info.note, 'dim'),
-      tag('p', "1. Shu kartaga pul o'tkazing:"), bank, copyB, tag('p', '2. Chek skrinshotini yuboring:'), file, preview, pick, sendB, note, close);
+      tag('p', "1. Shu kartaga pul o'tkazing:"), bank, copyB, tag('p', '2. Chek skrinshotini yuboring, darrov ochiladi:'), file, preview, pick, sendB, note, close);
   }
   document.body.append(shade);
 }

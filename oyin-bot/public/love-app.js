@@ -941,7 +941,7 @@ function connect() {
       if (msg.t === 'paid') {
         closePay();
         me = await api('me');
-        toast(msg.ok ? "✅ To'lov tasdiqlandi!" : "❌ To'lov tasdiqlanmadi. Botdagi xabarni ko'ring.");
+        toast(msg.ok ? "✅ To'lov qabul qilindi!" : "❌ To'lov tushmagan. Botdagi xabarni ko'ring.");
         const write = layer.querySelector('.write');
         if (write && chat) write.replaceWith(writer(chat.id));
         else if (!chat && tab === 'profile') drawProfile();

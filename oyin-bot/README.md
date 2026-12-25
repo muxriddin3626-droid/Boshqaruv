@@ -92,14 +92,16 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
   Qizlarga xabar yozish doim bepul (`subs.girl`). Jinsini yigitdan qizga almashtirgan odam avval ✓ tekshiruvidan o'tadi (`was_m`).
 - **🎁 Sovg'alar** - matchga pullik rasm-sovg'a; ro'yxat va narxlar `src/gifts.js` da.
   To'lov ikkalasida bir xil.
-  To'lov ilovaning ichida: karta raqami, chek yuborish (rasm yoki PDF), keyin admin ✅ yoki ❌ bosadi.
+  To'lov ilovaning ichida: karta raqami, chek yuborish (rasm yoki PDF), chek kelishi bilan darrov ochiladi, admin keyin
+  tekshirib ✅ yoki ❌ (bekor qilish) bosadi. Takroriy chek, avval bekor qilingan yoki hali tekshirilmagan cheki bor odam
+  oldindan ruxsat kutadi (`subs.trusted`).
   O'qish, tayyor iboralar, ❤️ va o'yindagi savolga bitta javob bepul. Narx: `SUB_PRICE`.
 
 Admin bo'lish: botga `/id` yozib, chiqqan raqamni `ADMIN_IDS` ga qo'ying.
 Admin bo'limi: menyudagi `🛠 Admin` yoki `/admin` (faqat adminga ko'rinadi, `src/admin.js`): hisob, cheklar, shikoyatlar,
 selfilar, odamlar (`/odam ism`), karta, bloklanganlar.
 Buyruqlar ham ishlaydi: `/ban ID`, `/unban ID`, `/karta 0000000000000000 Ism` (to'lov kartasi),
-`/cheklar` (kutayotgan cheklar), `/tasdiqlar` (kutayotgan selfilar), `/efir` (Cloudflare TURN ulanganini tekshirish), `/obuna ID KUN` (qo'lda berish, 0 - bekor qilish).
+`/cheklar` (tekshiriladigan cheklar), `/tasdiqlar` (kutayotgan selfilar), `/efir` (Cloudflare TURN ulanganini tekshirish), `/obuna ID KUN` (qo'lda berish, 0 - bekor qilish).
 
 ## Joylashtirish (Render + Turso, bepul)
 

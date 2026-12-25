@@ -1,4 +1,4 @@
-// Obuna (cheksiz ❤️ va xabar) va sovg'a cheklari. To'lov kartaga, chekni admin tasdiqlaydi.
+// Obuna (cheksiz ❤️ va xabar) va sovg'a cheklari. To'lov kartaga: chek kelishi bilan ochiladi, admin keyin tekshiradi.
 const db = require('./db');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -52,7 +52,8 @@ const setCard = (value) =>
   db.run("INSERT OR REPLACE INTO oyin_settings (key, value) VALUES ('card', ?)", JSON.stringify(value));
 
 const pendingOf = (userId) => db.one("SELECT id FROM oyin_receipts WHERE user_id = ? AND status = 'pending'", userId);
-const pending = () => db.all("SELECT * FROM oyin_receipts WHERE status = 'pending' ORDER BY id LIMIT 10");
+// Admin ko'rishi kerak bo'lganlar: kutayotgan va darrov ochilgan cheklar.
+const pending = () => db.all("SELECT * FROM oyin_receipts WHERE status IN ('pending', 'auto') ORDER BY id LIMIT 10");
 const receipt = (id) => db.one('SELECT * FROM oyin_receipts WHERE id = ?', id);
 
 // reused - aynan shu fayl avval ham yuborilgan (eski chekni qayta ishlatish).
@@ -65,13 +66,18 @@ async function addReceipt(userId, { fileId, uniqueId, kind, gift = null, peerId 
   return row;
 }
 
-// Bitta chek faqat bir marta hal qilinadi (ikki admin birdan bossa ham).
-// Natija: false - allaqachon ko'rilgan, aks holda true. Sovg'a suhbatga xabar bo'lib tushadi.
-async function decide(id, approved) {
-  const statements = [
-    { sql: "UPDATE oyin_receipts SET status = ? WHERE id = ? AND status = 'pending'", args: [approved ? 'approved' : 'rejected', id] },
-  ];
-  if (approved) {
+// Holatlar: pending - admin ruxsatini kutadi; auto - darrov ochilgan, admin hali tekshirmagan;
+// approved - pul tushgan; rejected - ruxsat berilmagan; revoked - ochilgan, keyin bekor qilingan.
+
+// Darrov ochsa bo'ladimi? Eski chek, avval bekor qilingan yoki tekshirilmagan cheki bor odam adminni kutadi.
+const trusted = async (r) =>
+  !r.reused && !(await db.one("SELECT 1 FROM oyin_receipts WHERE user_id = ? AND id != ? AND status IN ('auto', 'revoked', 'pending')", r.user_id, r.id));
+
+// Kutayotgan chekni hal qiladi: obuna qo'shiladi yoki sovg'a suhbatga tushadi.
+// Bir marta ishlaydi (ikki admin birdan bossa ham): false - allaqachon ko'rilgan.
+async function settle(id, status) {
+  const statements = [{ sql: "UPDATE oyin_receipts SET status = ? WHERE id = ? AND status = 'pending'", args: [status, id] }];
+  if (status !== 'rejected') {
     statements.unshift(
       {
         sql: `UPDATE oyin_users SET sub_until = max(sub_until, ?) + ?
@@ -88,12 +94,36 @@ async function decide(id, approved) {
   }
   return (await db.batch(statements)).at(-1).rowsAffected > 0;
 }
+const decide = (id, approved) => settle(id, approved ? 'approved' : 'rejected');
+
+// Darrov ochilgan chekni tekshirish. Pul tushmagan bo'lsa faqat shu chek bergan narsa qaytarib olinadi.
+async function review(id, paid) {
+  const statements = [{ sql: "UPDATE oyin_receipts SET status = ? WHERE id = ? AND status = 'auto'", args: [paid ? 'approved' : 'revoked', id] }];
+  if (!paid) {
+    statements.unshift(
+      {
+        sql: `UPDATE oyin_users SET sub_until = max(0, sub_until - ?)
+              WHERE id = (SELECT user_id FROM oyin_receipts WHERE id = ? AND status = 'auto' AND gift IS NULL)`,
+        args: [DAYS * DAY_MS, id],
+      },
+      {
+        sql: `DELETE FROM oyin_messages WHERE id = (
+                SELECT min(m.id) FROM oyin_receipts r JOIN oyin_messages m
+                  ON m.a = min(r.user_id, r.peer_id) AND m.b = max(r.user_id, r.peer_id) AND m.from_id = r.user_id
+                 AND m.kind = 'gift' AND m.text = r.gift AND m.created_at >= r.created_at
+                WHERE r.id = ? AND r.status = 'auto')`,
+        args: [id],
+      }
+    );
+  }
+  return (await db.batch(statements)).at(-1).rowsAffected > 0;
+}
 
 // Kimga qaysi sovg'adan nechta kelgan.
 const received = (userId) =>
-  db.all("SELECT gift, COUNT(*) AS n FROM oyin_receipts WHERE peer_id = ? AND status = 'approved' GROUP BY gift", userId);
+  db.all("SELECT gift, COUNT(*) AS n FROM oyin_receipts WHERE peer_id = ? AND status IN ('approved', 'auto') GROUP BY gift", userId);
 
 module.exports = {
   DAYS, PRICE, FREE_LIKES, FREE_MSGS, likesLeft, msgsLeft, girl, writesFree, canWrite, useLike, useMsg, refundMsg, received,
-  active, extend, card, setCard, pendingOf, pending, receipt, addReceipt, decide,
+  active, extend, card, setCard, pendingOf, pending, receipt, addReceipt, decide, trusted, settle, review,
 };

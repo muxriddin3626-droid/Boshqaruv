@@ -412,11 +412,10 @@ function createApi({ auth, social, push, online }) {
       try {
         if (await subs.pendingOf(me.id)) fail(wait);
         const uniqueId = createHash('sha256').update(buffer).digest('hex');
-        await social.submitReceipt(me, buffer, { pdf, uniqueId, gift: order.gift, peerId: order.peerId });
+        return { opened: await social.submitReceipt(me, buffer, { pdf, uniqueId, gift: order.gift, peerId: order.peerId }) };
       } finally {
         sending.delete(me.id);
       }
-      return {};
     },
 
     // Matchni o'yinga chaqirish - obunasiz ham mumkin.
