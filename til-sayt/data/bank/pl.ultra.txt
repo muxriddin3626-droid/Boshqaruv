@@ -1,0 +1,324 @@
+// Polyak tili — oltinchi to'plam
+@w:basics
+jak dawniej = avvalgidek
+na czas = o'z vaqtida
+stopniowo = asta-sekin
+koniecznie = albatta, shart
+wręcz przeciwnie = aksincha
+à propos = darvoqe
+w dodatku = ustiga-ustak
+od czasu do czasu = ba'zan
+dość = ancha
+właściwie = aslida
+@w:greet
+szczęśliwej podróży = oq yo'l
+wszystkiego najlepszego z okazji urodzin = tug'ilgan kuning bilan
+na zdrowie = sog' bo'l; salomatlik uchun
+miłego dnia = kuningiz yaxshi o'tsin
+szybkiego powrotu do zdrowia = tezroq tuzaling
+szczęśliwego Nowego Roku = Yangi yilingiz bilan
+miłego weekendu = yaxshi dam olish kunlari
+kopę lat = ko'rishmaganimizga ancha bo'ldi
+@w:verbs
+pożyczać = qarz bermoq; qarz olmoq
+oddawać dług = qarzni qaytarmoq
+oszczędzać = tejamoq
+ostrzegać = ogohlantirmoq
+pozwalać = ruxsat bermoq
+zabraniać = taqiqlamoq
+odmawiać = rad etmoq
+składać skargę = shikoyat bermoq
+naprawiać = ta'mirlamoq
+składać podanie = ariza bermoq
+wypowiedzieć umowę = shartnomani bekor qilmoq
+@w:adjectives
+przeterminowany = muddati o'tgan
+darmowy = bepul
+płatny = pullik
+pilny = shoshilinch
+stały = doimiy
+tymczasowy = vaqtinchalik
+doświadczony = tajribali
+punktualny = o'z vaqtida keladigan
+@w:numbers
+półtora = bir yarim
+ćwierć = chorak
+tuzin = o'n ikkita
+podwójny = ikki barobar
+piąty = beshinchi
+ósmy = sakkizinchi
+setny = yuzinchi
+liczba nieparzysta = toq son
+liczba parzysta = juft son
+@w:family
+ojczym = o'gay ota
+macocha = o'gay ona
+przyrodni brat = o'gay aka-uka
+sierota = yetim
+opiekun prawny = vasiy
+prawnuk = chevara
+swat = quda
+@w:body
+dłoń = kaft
+rzęsa = kiprik
+skroń = chakka
+potylica = ensa
+kostka = to'piq
+@w:hospital
+skręcenie = paylar cho'zilishi
+wstrząśnienie mózgu = miya chayqalishi
+kroplówka = tomchilatgich
+L4 = kasallik varaqasi (L4)
+rejestracja = qabulxona
+@w:food
+twaróg = tvorog
+kiełbasa = kolbasa
+bułka = bulochka
+gulasz = gulyash
+frytki = qovurilgan kartoshka
+jogurt = yogurt
+śmietana = smetana
+olej słonecznikowy = kungaboqar yog'i
+makaron = makaron
+mięso mielone = qiyma
+żurek = jurek (nordon sho'rva)
+@w:shop
+karta stałego klienta = doimiy mijoz kartasi
+reklamówka = paket
+termin ważności = yaroqlilik muddati
+wystawa sklepowa = vitrina
+okazja = arzon taklif
+faktura = hisob-faktura
+zwrot pieniędzy = pulni qaytarish
+@w:home
+schody = zinapoya
+domofon = domofon
+komórka lokatorska = omborxona (podvalda)
+włącznik światła = chiroq o'chirgichi
+umywalka = rakovina
+kaloryfer = radiator
+rachunki = to'lovlar
+współlokator = kvartiradosh
+wynajmujący = ijaraga beruvchi
+@w:clothes
+kurtka puchowa = qishki kurtka
+kapcie = shippak
+szlafrok = xalat
+podkoszulek = mayka
+zamek błyskawiczny = zamok (kiyimda)
+rozmiar butów = poyabzal o'lchami
+@w:city
+metro = metro
+osiedle = turar-joy mavzesi
+peryferie = shahar chekkasi
+bulwar = sohil bo'yi
+bazar = bozor
+fontanna = favvora
+pomnik = haykal
+galeria handlowa = savdo markazi
+rondo = aylanma yo'l
+@w:work
+brygadzista = brigadir
+kierownik budowy = qurilish rahbari
+zmiana nocna = tungi smena
+zaliczka = avans
+upomnienie = ogohlantirish
+urlop wypoczynkowy = yillik ta'til
+wypowiedzenie = ishdan bo'shatish haqida xabar
+@w:safety
+szelki bezpieczeństwa = himoya kamari
+strefa niebezpieczna = xavfli hudud
+porażenie prądem = tok urishi
+uwaga, wysoko = diqqat, balandlik
+zakaz wstępu = kirish taqiqlangan
+wypadek przy pracy = ishdagi baxtsiz hodisa
+obrażenia = jarohatlar
+droga ewakuacyjna = evakuatsiya yo'li
+numer alarmowy = favqulodda raqam
+@w:construction
+tynk = suvoq
+gładź = shpaklyovka
+zbrojenie = armatura
+szalunek = qolip
+młotowiertarka = perforator
+szlifierka kątowa = bolgarka
+pion = shoqul
+murowanie = g'isht terish
+taczka = qo'l arava
+@w:factory
+obrabiarka = stanok
+linia produkcyjna = ishlab chiqarish liniyasi
+pakowacz = qadoqlovchi
+pracownik magazynu = omborchi
+operator wózka = yuklagich haydovchisi
+braki = brak
+wydajność = ish unumi
+montażysta = yig'uvchi
+kontrola jakości = sifat nazorati
+@w:docs
+zezwolenie na pobyt = yashash ruxsatnomasi
+zameldowanie = ro'yxatdan o'tish
+ZUS = ijtimoiy sug'urta (ZUS)
+badania lekarskie = tibbiy ko'rik
+tłumaczenie przysięgłe = qasamyod tarjimon tarjimasi
+upoważnienie = ishonchnoma
+przedłużenie = uzaytirish
+potwierdzenie przelewu = o'tkazma tasdig'i
+@w:phone
+stan konta = hisob qoldig'i
+abonament = abonement, tarif
+roaming = rouming
+numer komórki = telefon raqami
+oddzwonić później = keyinroq qayta qo'ng'iroq qilmoq
+SMS = SMS
+aplikacja mobilna = mobil ilova
+PIN = PIN-kod
+kod weryfikacyjny = tasdiqlash kodi
+słuchawki douszne = quloqchin
+@w:daily
+obudzić się = uyg'onmoq
+umyć twarz = yuz yuvmoq
+ubrać się = kiyinmoq
+zjeść śniadanie = nonushta qilmoq
+zjeść obiad = tushlik qilmoq
+zjeść kolację = kechki ovqat yemoq
+zrobić pranie = kir yuvmoq
+wyprasować = dazmollamoq
+zamiatać = supurmoq
+pozmywać = idish yuvmoq
+wynieść śmieci = axlat chiqarmoq
+położyć się = yotmoq
+@w:weather
+burza z piorunami = momaqaldiroqli bo'ron
+ulewa = jala
+zamieć = qorli bo'ron
+błoto pośniegowe = qor-loy
+oblodzenie = muzlash (yo'lda)
+fala upałów = jazirama
+przymrozek = qirov, yengil ayoz
+wilgotność = namlik
+odwilż = qor erishi
+@w:feelings
+tęsknię = sog'inyapman
+zadowolony z siebie = o'zidan mamnun
+zawstydzony = uyalgan
+mam dość = jonimga tegdi
+niepokój = xavotir
+pewność siebie = o'ziga ishonch
+@w:travel
+przesiąść się = o'tirib o'tmoq
+wsiadać = chiqmoq (transportga)
+wysiadać = tushmoq (transportdan)
+odprawa celna = bojxona ko'rigi
+bilet w obie strony = borib-kelish chiptasi
+kierowca autobusu = avtobus haydovchisi
+@w:sport
+poranna gimnastyka = ertalabki badantarbiya
+trening = mashg'ulot
+drążek = turnik
+hantle = gantel
+jogging = yugurish
+gol = gol
+kibicować = muxlislik qilmoq
+@w:animals
+baran = qo'chqor
+jagnię = qo'zi
+kozioł = taka
+źrebię = toy
+indyk = kurka
+królik = quyon
+bocian = laylak
+@w:study
+ćwiczenie = mashq
+dyktando = diktant
+wypracowanie = insho
+przypadek = kelishik
+czasownik = fe'l
+rzeczownik = ot (so'z turkumi)
+przymiotnik = sifat
+akcent = urg'u
+ortografia = imlo
+lektor = til o'qituvchisi
+certyfikat językowy = til sertifikati
+@s:u1
+Przyjechałem do Polski do pracy. = Polshaga ishlash uchun keldim.
+Moja ojczyzna to Uzbekistan. = Mening vatanim — O'zbekiston.
+@s:u2
+Mam trzydzieści dwa lata. = Men o'ttiz ikki yoshdaman.
+Mam pięcioro dzieci. = Beshta farzandim bor.
+@s:u3
+Mój ojciec jest kierowcą. = Otam haydovchi.
+Moja siostra studiuje na uniwersytecie. = Opam universitetda o'qiydi.
+@s:u4
+Co wieczór wynoszę śmieci. = Har kechqurun axlat chiqaraman.
+W soboty chodzę na bazar. = Shanba kunlari bozorga boraman.
+@s:u5
+Poproszę kilogram mięsa mielonego. = Bir kilo qiyma bering.
+Bułki są jeszcze ciepłe. = Bulochkalar hali iliq.
+@s:u6
+To mleko jest przeterminowane. = Bu sutning muddati o'tgan.
+Czy mogę zwrócić towar bez paragonu? = Tovarni cheksiz qaytarsam bo'ladimi?
+@s:u7
+Metro jest obok galerii handlowej. = Metro savdo markazi yonida.
+Proszę przejść przejściem podziemnym. = Yer osti o'tish joyidan o'ting.
+@s:u8
+W zeszłym roku pojechałem do domu autobusem. = O'tgan yili uyga avtobusda bordim.
+Latem byliśmy nad morzem. = Yozda dengiz bo'yida bo'ldik.
+@s:u9
+Jutro będzie oblodzenie. = Ertaga yo'llar muzlaydi.
+Uwaga, pada grad! = Ehtiyot bo'ling, do'l yog'yapti!
+@s:u10
+Oparzyłem rękę w pracy. = Ishda qo'limni kuydirdim.
+Zrobili mi prześwietlenie kostki. = To'pig'imni rentgendan o'tkazishdi.
+@s:u11
+Brygadzista mówi, że jutro będzie zaliczka. = Brigadir ertaga avans bo'ladi deyapti.
+Nie dostałem paska wypłaty. = Ish haqi varaqamni olmadim.
+@s:u12
+Muszę przedłużyć kartę pobytu. = Yashash kartamni uzaytirishim kerak.
+Gdzie zrobię tłumaczenie przysięgłe? = Rasmiy tarjimani qayerda qildiraman?
+@q1
+Od kiedy jesteś w Polsce? = Qachondan beri Polshadasan?
+Mieszkasz sam czy ze współlokatorami? = Yolg'iz yashaysanmi yoki kvartiradoshlar bilanmi?
+Ile godzin dziennie pracujesz? = Kuniga necha soat ishlaysan?
+Co zwykle jesz na śniadanie? = Nonushtaga odatda nima yeysan?
+Jak często dzwonisz do rodziny? = Oilangga qanchalik tez-tez qo'ng'iroq qilasan?
+Jakie jest twoje ulubione święto? = Sevimli bayraming qaysi?
+Lubisz gotować? = Ovqat pishirishni yoqtirasanmi?
+Jaką pogodę lubisz? = Qanday ob-havoni yoqtirasan?
+Czym jeździsz do pracy? = Ishga nima bilan borasan?
+Co robiłeś wczoraj wieczorem? = Kecha kechqurun nima qilding?
+@q3
+Jak zmieniło się twoje życie po przyjeździe do Polski? = Polshaga kelganingdan keyin hayoting qanday o'zgardi?
+Co poradziłbyś komuś, kto pierwszy raz pracuje za granicą? = Chet elda birinchi marta ishlaydiganga nima maslahat berarding?
+Dlaczego warto znać swoje prawa pracownicze? = Nega mehnat huquqlaringni bilish kerak?
+Które polskie zwyczaje są dla ciebie ciekawe? = Qaysi polyak odatlari senga qiziq?
+Co to jest dla ciebie dobra praca? = Sen uchun yaxshi ish nima?
+Jak spędzasz wolny czas w dużym mieście? = Katta shaharda bo'sh vaqtingni qanday o'tkazasan?
+Opowiedz o najtrudniejszym dniu w pracy. = Ishdagi eng qiyin kun haqida gapirib ber.
+Lepiej wynajmować mieszkanie czy je kupić? Dlaczego? = Kvartirani ijaraga olgan yaxshimi yoki sotib olganmi? Nega?
+Jak uczysz się polskiego? = Polyak tilini qanday o'rganyapsan?
+Gdzie widzisz siebie za pięć lat? = Besh yildan keyin o'zingni qayerda ko'rasan?
+@task:8
+Opowiedz, jak załatwiałeś dokumenty w Polsce. = Polshada hujjatlarni qanday rasmiylashtirganing haqida gapir.
+- jakie dokumenty były potrzebne
+- do jakich urzędów chodziłeś
+- ile to trwało
+- co było trudne
+> Co zrobiłbyś teraz inaczej?
+@task:9
+Opowiedz o swoim rodzinnym mieście. = Tug'ilgan shahring haqida gapir.
+- gdzie leży
+- z czego słynie
+- co można tam zobaczyć
+- dlaczego je lubisz
+> Chciałbyś tam wrócić?
+@write:0
+Napisz do kolegi o swoim nowym mieszkaniu. = Do'stingga yangi kvartirang haqida yoz.
+- gdzie jest
+- jakie jest
+- ile kosztuje czynsz
+@write:1
+Napisz wniosek o urlop do kierownika. = Rahbarga ta'til arizasi yoz.
+- od kiedy
+- na ile dni
+- powód
