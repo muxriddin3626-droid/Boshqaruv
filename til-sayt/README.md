@@ -187,8 +187,10 @@ Ma'lumotlar: `public/alphabet-data.js`.
 
 ### Lug'at kitobi
 
-Menyudagi **📖 Lug'at kitobi** — o'rganilgan to'plamlar, takrorlash daftari va qidirilgan so'zlar
-bir ro'yxatda (alifbo tartibida, mavzu bo'yicha filtr). So'zni bossangiz — ovozda aytiladi va
+Menyudagi **📖 Lug'at kitobi** — bazadagi **barcha so'zlar** (har tilda ~1200 ta, 26 mavzu), o'rganilgan
+to'plamlar, takrorlash daftari va qidirilgan so'zlar bir ro'yxatda (alifbo tartibida; «Hammasi», «Mening
+so'zlarim» va mavzu bo'yicha filtr). Bazadagi so'zlar `/api/dict/all` dan bir marta olinadi (AI
+ishlatilmaydi, brauzerda 1 kun saqlanadi); ro'yxatda har so'zning o'qilishi darhol ko'rinadi. So'zni bossangiz — ovozda aytiladi va
 **o'zbekcha harflarda qanday o'qilishi** chiqadi (urg'uli bo'g'in KATTA harfda: «собака» →
 `sa-BA-ka`, «안녕하세요» → `an-nyon-ha-se-yo`), sekin tinglash, misol gap, eslab qolish yo'li va
 takrorlashga qo'shish. Yangi so'zni o'zbekcha yoki o'rganilayotgan tilda qidirish mumkin

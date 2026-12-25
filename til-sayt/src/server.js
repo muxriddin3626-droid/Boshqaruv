@@ -831,6 +831,22 @@ async function handleNews(req, res) {
 
 // ---------- Lug'at: mavzuli so'z to'plami ----------
 
+// Lug'at kitobi: bazadagi barcha so'zlar (AI ishlatilmaydi, bepul).
+async function handleDictAll(req, res) {
+  if (rateLimited('chat', clientIp(req))) {
+    sendJson(res, 429, { error: "So'rovlar juda ko'p. Bir daqiqadan keyin yana urinib ko'ring." });
+    return;
+  }
+  const body = await readJson(req, res);
+  if (!body) return;
+  const words = Object.hasOwn(LANGUAGES, body.lang) ? bank.dictionary(body.lang) : null;
+  if (!words) {
+    sendJson(res, 400, { error: "Noto'g'ri so'rov." });
+    return;
+  }
+  sendJson(res, 200, { words });
+}
+
 async function handleVocab(req, res) {
   if (rateLimited('chat', clientIp(req))) {
     sendJson(res, 429, { error: "So'rovlar juda ko'p. Bir daqiqadan keyin yana urinib ko'ring." });
@@ -1573,6 +1589,7 @@ const ROUTES = {
   '/api/word': handleWord,
   '/api/mnemo': handleMnemo,
   '/api/dict': handleDict,
+  '/api/dict/all': handleDictAll,
 };
 
 // AI ishlatadigan yo'llar: xarajat shu bo'lim va foydalanuvchiga yoziladi.

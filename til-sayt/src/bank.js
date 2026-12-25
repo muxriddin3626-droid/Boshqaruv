@@ -466,6 +466,24 @@ function writeTask(lang, index, seen = []) {
 
 // ---------- lug'at qidiruvi va so'z tarjimasi ----------
 
+// Lug'at kitobi uchun bazadagi barcha so'zlar: [so'z, tarjima (bir nechta ma'no «; » bilan), mavzu].
+const dictCache = new Map();
+function dictionary(lang) {
+  if (dictCache.has(lang)) return dictCache.get(lang);
+  const b = get(lang);
+  if (!b) return null;
+  const map = new Map();
+  for (const [theme, list] of Object.entries(b.words))
+    for (const [word, uz] of list) {
+      const e = map.get(word);
+      if (!e) map.set(word, [word, uz, theme]);
+      else if (!e[1].split('; ').includes(uz)) e[1] += `; ${uz}`;
+    }
+  const out = [...map.values()];
+  dictCache.set(lang, out);
+  return out;
+}
+
 function lookup(lang, q) {
   const b = get(lang);
   if (!b) return null;
@@ -572,4 +590,4 @@ function mnemo(lang, word, translation) {
 
 const has = (lang) => Boolean(get(lang));
 
-module.exports = { has, get, mnemo, game, vocab, grammar, placement, examSection, speakTest, writeTask, lookup, parse };
+module.exports = { has, get, mnemo, dictionary, game, vocab, grammar, placement, examSection, speakTest, writeTask, lookup, parse };
