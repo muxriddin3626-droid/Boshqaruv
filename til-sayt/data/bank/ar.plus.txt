@@ -1,0 +1,283 @@
+// Arab tili — to'rtinchi to'plam
+@w:basics
+كل = hamma
+لا شيء = hech narsa
+شيء ما = biror narsa
+آخر = boshqa
+فقط = faqat
+مرة أخرى = yana bir marta
+قد = allaqachon (fe'ldan oldin)
+ليس بعد = hali emas
+غالبا = ko'pincha
+أحيانا = ba'zan
+@w:greet
+كل شيء تمام = hammasi joyida
+تفضل ادخل = marhamat, kiring
+تفضل اجلس = o'tiring
+وأنت؟ = sizchi?
+وأنا أيضا = men ham
+طيب = mayli, xo'p
+طبعا = albatta
+صحيح = to'g'ri
+لا أعرف = bilmayman
+ما فهمت = tushunmadim
+@w:verbs
+جلس = o'tirdi
+وقف = turdi (tik)
+نسي = unutdi
+تذكر = esladi
+اختار = tanladi
+باع = sotdi
+رجع = qaytdi
+دخل = kirdi
+خرج = chiqdi
+غير = o'zgartirdi
+@w:adjectives
+فارغ = bo'sh
+مليء = to'la
+ناعم = yumshoq
+حلو = shirin
+حار جدا = juda achchiq
+مالح = sho'r
+مظلم = qorong'i
+مضيء = yorug'
+@w:numbers
+خمسة عشر = o'n besh
+أربعون = qirq
+ستون = oltmish
+سبعون = yetmish
+ثمانون = sakson
+تسعون = to'qson
+ربع = chorak
+الأول = birinchi
+الثاني = ikkinchi
+الأخير = oxirgi
+@w:family
+عروس = kelin
+عريس = kuyov
+رضيع = chaqaloq
+مراهق = o'smir
+الكبار = kattalar
+ولد = o'g'il bola
+فتاة = qiz bola
+حامل = homilador
+عيد ميلاد = tug'ilgan kun
+تزوج = uylandi
+@w:body
+حاجب = qosh
+رموش = kipriklar
+شفاه = lablar
+ذقن = iyak
+ظفر = tirnoq
+معصم = bilak
+فخذ = son
+كعب = tovon
+عظم = suyak
+عضلة = mushak
+@w:hospital
+أشعة = rentgen
+غثيان = ko'ngil aynishi
+إسهال = ich ketish
+دوخة = bosh aylanishi
+كسر = siniq
+حرق = kuyish
+تورم = shish
+فيتامينات = vitaminlar
+طبيب عيون = ko'z shifokori
+نتيجة التحليل = tahlil natijasi
+@w:food
+دقيق = un
+زيت = yog'
+ثوم = sarimsoq
+فلفل = qalampir
+ليمون = limon
+موز = banan
+كمثرى = nok
+مشمش = o'rik
+مكسرات = yong'oqlar
+عسل = asal
+@w:shop
+ميزان = tarozi
+سلة = savat
+لتر = litr
+غرام = gramm
+نصف كيلو = yarim kilo
+غير متوفر = mavjud emas
+طلب أونلاين = onlayn buyurtma
+بطاقة السعر = narx yorlig'i
+أمين الصندوق = kassir
+@w:home
+مكنسة كهربائية = changyutgich
+إبريق = choynak
+قدر = qozon
+سجادة = gilam
+ستارة = parda
+مقبس = rozetka
+حنفية = jo'mrak
+ماء ساخن = issiq suv
+صيانة = ta'mirlash
+انتقل = ko'chib o'tdi
+@w:clothes
+بدلة = kostyum
+ربطة عنق = galstuk
+ملابس رياضية = sport kiyimi
+بيجامة = pijama
+حجاب = ro'mol (hijob)
+خاتم = uzuk
+ساعة يد = qo'l soati
+ياقة = yoqa
+صندل = sandal
+@w:city
+متحف = muzey
+مسرح = teatr
+محطة الحافلات = avtovokzal
+نفق المشاة = yer osti o'tish joyi
+منعطف = burilish
+زحمة = tirbandlik
+راكب = yo'lovchi
+سائق = haydovchi
+لافتة = yo'l belgisi
+اسم الشارع = ko'cha nomi
+@w:work
+بطالة = ishsizlik
+مؤهلات = malaka
+مسؤولية = mas'uliyat
+تقرير = hisobot
+اجتماع = yig'ilish
+تعليمات = ko'rsatmalar
+رحلة عمل = xizmat safari
+وظف = ishga oldi
+فصل من العمل = ishdan bo'shatdi
+مهارة = ko'nikma
+@w:safety
+سام = zaharli
+انفجار = portlash
+مواد كيميائية = kimyoviy moddalar
+حالة طوارئ = favqulodda holat
+أبلغ = xabar berdi
+الدفاع المدني = fuqaro muhofazasi (o't o'chiruvchilar)
+إنذار الحريق = yong'in signali
+إجراءات السلامة = xavfsizlik choralari
+لوائح = qoidalar
+قناع غاز = gazniqob
+@w:construction
+جبس = gips
+معجون = shpaklyovka
+زجاج = shisha
+إطار الباب = eshik romi
+تسقيف = tom yopish
+لحام = payvandlash
+لحام (عامل) = payvandchi
+كهربائي = elektrchi
+سباك = santexnik
+دهان (عامل) = bo'yoqchi
+@w:factory
+مراقب = nazoratchi
+مواد خام = xom ashyo
+منتج نهائي = tayyor mahsulot
+دفعة = partiya (tovar)
+جرد = inventarizatsiya
+استلام البضاعة = tovar qabuli
+شحن البضاعة = jo'natish
+مشرف الوردية = smena boshlig'i
+خطة العمل = ish rejasi
+غرفة تبريد = sovutish xonasi
+@w:docs
+قدم طلبا = ariza topshirdi
+رفض = rad etish
+موافقة = ruxsat, tasdiq
+غرامة = jarima
+محكمة = sud
+محامي = advokat
+وثيقة التأمين = sug'urta polisi
+عقد الزواج = nikoh shartnomasi
+رخصة القيادة = haydovchilik guvohnomasi
+خروج نهائي = butunlay chiqib ketish
+@w:phone
+كاميرا = kamera
+ذاكرة = xotira
+تحديث = yangilash
+أطفأ = o'chirdi
+شغل = yoqdi
+حظر = blokladi
+شارك = ulashdi
+رابط = havola
+حساب = akkaunt, hisob
+إشعار = bildirishnoma
+@w:daily
+غسل وجهه = yuzini yuvdi
+مشط شعره = sochini taradi
+رجع إلى البيت = uyga qaytdi
+ركب الحافلة = avtobusga chiqdi
+نظر في الهاتف = telefonga qaradi
+تناول الطعام = ovqatlandi
+قبل النوم = uxlashdan oldin
+في الصباح الباكر = ertalab barvaqt
+وقت الغداء = tushlik vaqti
+في المساء = kechqurun
+@w:weather
+برق = chaqmoq
+برد (ثلج) = do'l
+قوس قزح = kamalak
+مناخ = iqlim
+النشرة الجوية = ob-havo ma'lumoti
+غروب الشمس = quyosh botishi
+شروق الشمس = quyosh chiqishi
+يوم حار = issiq kun
+ليلة باردة = sovuq kecha
+فيضان = suv toshqini
+@w:feelings
+موثوق = ishonchli
+عنيد = qaysar
+صبور = sabrli
+غير صبور = sabrsiz
+كسول = dangasa
+مجتهد = mehnatkash
+صريح = ochiq ko'ngil
+خجول = tortinchoq
+مرح = xushchaqchaq
+صارم = qattiqqo'l
+@w:travel
+وكالة سفر = sayohat agentligi
+أجرة = yo'l haqi
+مقصورة = kupe
+السرير العلوي = yuqori o'rin
+السرير السفلي = pastki o'rin
+طلب تاكسي = taksi chaqirish
+هدية تذكارية = esdalik sovg'a
+شاطئ = plyaj
+خيمة = chodir
+أمتعة مفقودة = yo'qolgan bagaj
+@w:sport
+تعادل = durang
+حكم = hakam
+مشجع = muxlis
+بطل = chempion
+مسابقة = musobaqa
+ميدالية = medal
+تنس = tennis
+يوغا = yoga
+مسبح = suzish havzasi
+تدرب = mashq qildi
+@w:animals
+فراشة = kapalak
+عصفور = chumchuq
+غراب = qarg'a
+ضفدع = baqa
+قنفذ = tipratikan
+سنجاب = olmaxon
+حوت = kit
+قرش = akula
+ثور = buqa
+عجل = buzoq
+@w:study
+كلية = kollej, fakultet
+خريج = bitiruvchi
+التحق بالجامعة = universitetga kirdi
+امتحان القبول = kirish imtihoni
+اختبار = test
+ورقة الإجابة = javob varag'i
+صحح الخطأ = xatoni tuzatdi
+حفظ = yod oldi
+شرح = tushuntirdi
+مثال = misol

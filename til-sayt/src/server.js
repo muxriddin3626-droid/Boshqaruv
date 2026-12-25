@@ -470,7 +470,10 @@ async function handleMnemo(req, res) {
     await pool.add('mnemo', key, data, 3);
     sendJson(res, 200, data);
   } catch (err) {
-    sendClaudeError(res, err);
+    // AI ishlamasa — bazadan: o'zbekchaga o'xshashlik, talaffuzga o'xshash so'z yoki bo'g'inlab takrorlash.
+    const local = bank.mnemo(lang, word, tr);
+    if (local) sendJson(res, 200, { ...local, local: true });
+    else sendClaudeError(res, err);
   }
 }
 

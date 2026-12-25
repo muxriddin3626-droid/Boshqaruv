@@ -313,8 +313,9 @@ bo'limlari, og'zaki va yozma sinov topshiriqlari, lug'at qidiruvi va subtitrdagi
 uchun Claude kreditlari tugasa ham bu bo'limlar ishlayveradi, ularning har bir so'rovi esa bepul.
 
 Baza `data/bank/<til>.txt` fayllarida (11 til). Qo'shimchalarni `<til>.<nom>.txt` fayliga yozish mumkin
-(masalan, `de.more.txt`, `de.extra.txt`), ular avtomatik qo'shiladi. Har tilda 26 mavzu bo'yicha ~780 so'z
-(har mavzuda ~30 ta) va kursning 12 bosqichi bo'yicha ~185 gap (tarjimasi bilan) bor. Shuningdek, og'zaki
+(masalan, `de.more.txt`, `de.extra.txt`, `de.plus.txt`), ular avtomatik qo'shiladi (tartibi: asosiy fayl,
+`more`, `extra`, `plus`, keyin qolganlari — eng kerakli so'zlar birinchi to'plamga tushadi). Har tilda 26
+mavzu bo'yicha ~1030 so'z (har mavzuda ~40 ta) va kursning 12 bosqichi bo'yicha ~185 gap (tarjimasi bilan) bor. Shuningdek, og'zaki
 sinov uchun 15 tadan oddiy va murakkab savol, 6 ta monolog topshirig'i va har yozma ish turi uchun 3 tadan
 topshiriq kiritilgan. Rus tili uchun patent imtihonining tarix (16) va qonunchilik (14) savollari
 ham bor. Test 7 xil savoldan aralash tuziladi: so'z ma'nosi, tarjimadan so'z, ortiqcha so'z, gap ma'nosi,
@@ -325,6 +326,22 @@ bo'lsa, ular ham aralashtirib beriladi. Yaponcha gaplarda so'z birikmalari orasi
 ekranda u ko'rinmaydi, «Gap tuzish» o'yini esa gapni shu joylardan bo'laklarga ajratadi. AI faqat
 ovozli dars, dars hisoboti, eslab qolish yo'li, javoblarni baholash va bazada yo'q so'zlarni tarjima
 qilish uchun ishlatiladi.
+
+### So'z yodlashni osonlashtiruvchi yordamchilar
+
+- **O'qilishi.** `public/reading.js` rus va yapon (kana) so'zlarining lotincha o'qilishini beradi
+  (`счастье` → «schastye», `しゅっちょう` → «shutchou»). Koreyscha o'qilishni `hangul.js` qo'shadi.
+  Lug'at kartochkasi, so'zlar ro'yxati va test savolida ko'rsatiladi.
+- **O'zbekchaga o'xshash so'zlar.** `Reading.cognate` so'z o'zbekcha tarjimasiga o'xshasa (tr. `deniz` —
+  dengiz, rus. `шкаф` — shkaf), kartochkada «🤝 O'zbekchaga o'xshaydi» nishonini chiqaradi.
+- **AI'siz eslab qolish yo'li.** AI ishlamasa, `/api/mnemo` xato bermaydi: `bank.mnemo` bazadan
+  o'xshash o'zbekcha so'z topadi yoki talaffuzga o'xshash o'zbekcha «kalit so'z» tanlaydi. Topilmasa,
+  bo'g'inlab takrorlashni maslahat beradi.
+- **Kartochkada:** «🔊 Yana», «🐢 Sekin» (sekin talaffuz), «✓ Bilaman» (biladigan so'z testda so'ralmaydi,
+  daftarga esa yaxshi baho bilan tushadi). Test avval so'z → tarjima, keyin tarjima → so'z tartibida
+  beriladi. Xato javobdan keyin so'z, o'qilishi va eslab qolish yo'li yana ko'rsatiladi.
+- **Misol gaplar.** Har so'z uchun misol gap avval mavzu bosqichlaridan, topilmasa butun bazadan
+  qidiriladi; kelishik va qo'shimchali shakllari ham hisobga olinadi (`квартира` → `квартиру`).
 
 ## Tuzilishi
 

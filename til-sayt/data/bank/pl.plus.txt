@@ -1,0 +1,285 @@
+// Polyak tili — to'rtinchi to'plam
+@w:basics
+wszyscy = hamma
+nic = hech narsa
+coś = biror narsa
+inny = boshqa
+tylko = faqat
+znowu = yana
+już = allaqachon
+jeszcze nie = hali yo'q
+często = tez-tez
+czasami = ba'zan
+@w:greet
+wszystko w porządku = hammasi joyida
+proszę wejść = kiring
+proszę usiąść = o'tiring
+a pan? = sizchi?
+ja też = men ham
+oczywiście = albatta
+zgadza się = to'g'ri
+nie wiem = bilmayman
+nie zrozumiałem = tushunmadim
+@w:verbs
+siedzieć = o'tirmoq
+stać = tik turmoq
+zapomnieć = unutmoq
+pamiętać = eslamoq
+wybierać = tanlamoq
+sprzedawać = sotmoq
+wracać = qaytmoq
+wchodzić = kirmoq
+wychodzić = chiqmoq
+zmieniać = o'zgartirmoq
+@w:adjectives
+błędny = noto'g'ri
+pusty = bo'sh
+pełny = to'la
+miękki = yumshoq
+twardy = qattiq
+słodki = shirin
+ostry = achchiq
+słony = sho'r
+ciemny = qorong'i
+jasny = yorug'
+@w:numbers
+piętnaście = o'n besh
+czterdzieści = qirq
+sześćdziesiąt = oltmish
+siedemdziesiąt = yetmish
+osiemdziesiąt = sakson
+dziewięćdziesiąt = to'qson
+kwadrans = chorak (soat)
+pierwszy = birinchi
+drugi = ikkinchi
+ostatni = oxirgi
+@w:family
+panna młoda = kelin
+pan młody = kuyov
+niemowlę = chaqaloq
+nastolatek = o'smir
+dorośli = kattalar
+chłopiec = o'g'il bola
+dziewczynka = qiz bola
+w ciąży = homilador
+urodziny = tug'ilgan kun
+ożenić się = uylanmoq
+@w:body
+brew = qosh
+rzęsy = kiprik
+podbródek = iyak
+paznokieć = tirnoq
+nadgarstek = bilak
+udo = son
+pięta = tovon
+kość = suyak
+mięsień = mushak
+@w:hospital
+prześwietlenie = rentgen
+mdłości = ko'ngil aynishi
+biegunka = ich ketish
+zawroty głowy = bosh aylanishi
+złamanie = siniq
+oparzenie = kuyish
+obrzęk = shish
+witaminy = vitaminlar
+okulista = ko'z shifokori
+wyniki badań = tahlil natijalari
+@w:food
+mąka = un
+olej = yog'
+czosnek = sarimsoq
+pieprz = qalampir (murch)
+cytryna = limon
+banan = banan
+gruszka = nok
+morela = o'rik
+orzechy = yong'oqlar
+miód = asal
+@w:shop
+waga = tarozi
+koszyk = savat
+litr = litr
+gram = gramm
+pół kilo = yarim kilo
+para = bir juft
+brak w magazynie = sotuvda yo'q
+zamówienie online = onlayn buyurtma
+metka z ceną = narx yorlig'i
+kasjer = kassir
+@w:home
+odkurzacz = changyutgich
+czajnik = choynak
+garnek = qozon
+dywan = gilam
+zasłony = parda
+gniazdko = rozetka
+kran = jo'mrak
+ciepła woda = issiq suv
+remont = ta'mirlash
+przeprowadzać się = ko'chib o'tmoq
+@w:clothes
+garnitur = kostyum
+krawat = galstuk
+dres = sport kostyumi
+piżama = pijama
+chusta = ro'mol
+pierścionek = uzuk
+zegarek = qo'l soati
+rękaw = yeng
+kołnierz = yoqa
+sandały = sandal
+@w:city
+muzeum = muzey
+teatr = teatr
+dworzec autobusowy = avtovokzal
+przejście podziemne = yer osti o'tish joyi
+zakręt = burilish
+korek = tirbandlik
+pasażer = yo'lovchi
+kierowca = haydovchi
+znak drogowy = yo'l belgisi
+nazwa ulicy = ko'cha nomi
+@w:work
+bezrobocie = ishsizlik
+kwalifikacje = malaka
+odpowiedzialność = mas'uliyat
+raport = hisobot
+zebranie = yig'ilish
+polecenie = ko'rsatma
+delegacja = xizmat safari
+zatrudnić = ishga olmoq
+zwolnić = ishdan bo'shatmoq
+szkolenie = o'qitish, trening
+@w:safety
+trujący = zaharli
+wybuch = portlash
+chemikalia = kimyoviy moddalar
+sytuacja awaryjna = favqulodda holat
+zgłosić = xabar bermoq
+straż pożarna = o't o'chirish xizmati
+alarm pożarowy = yong'in signali
+środki bezpieczeństwa = xavfsizlik choralari
+przepisy = qoidalar
+maska przeciwgazowa = gazniqob
+@w:construction
+gips = gips
+szpachla = shpaklyovka
+szkło = shisha
+futryna = eshik romi
+pokrycie dachu = tom yopish
+spawanie = payvandlash
+spawacz = payvandchi
+elektryk = elektrchi
+hydraulik = santexnik
+malarz = bo'yoqchi
+@w:factory
+kontroler = nazoratchi
+surowiec = xom ashyo
+wyrób gotowy = tayyor mahsulot
+partia = partiya (tovar)
+inwentaryzacja = inventarizatsiya
+przyjęcie towaru = tovar qabuli
+wysyłka = jo'natish
+kierownik zmiany = smena boshlig'i
+plan pracy = ish rejasi
+chłodnia = sovutish ombori
+@w:docs
+złożyć wniosek = ariza topshirmoq
+odmowa = rad etish
+zatwierdzony = tasdiqlangan
+mandat = jarima
+sąd = sud
+adwokat = advokat
+polisa ubezpieczeniowa = sug'urta polisi
+akt małżeństwa = nikoh guvohnomasi
+prawo jazdy = haydovchilik guvohnomasi
+wyjazd z kraju = mamlakatdan chiqish
+@w:phone
+aparat = kamera
+pamięć = xotira
+zaktualizować = yangilamoq
+wyłączyć = o'chirmoq
+włączyć = yoqmoq
+zablokować = bloklamoq
+udostępnić = ulashmoq
+link = havola
+konto = akkaunt, hisob
+powiadomienie = bildirishnoma
+@w:daily
+myć twarz = yuz yuvmoq
+czesać się = soch taramoq
+wracać do domu = uyga qaytmoq
+wsiadać do autobusu = avtobusga chiqmoq
+patrzeć w telefon = telefonga qaramoq
+jeść posiłek = ovqatlanmoq
+przed snem = uxlashdan oldin
+wcześnie rano = ertalab barvaqt
+w porze obiadowej = tushlik vaqtida
+wieczorami = kechqurunlari
+@w:weather
+błyskawica = chaqmoq
+grad = do'l
+tęcza = kamalak
+klimat = iqlim
+prognoza pogody = ob-havo ma'lumoti
+zachód słońca = quyosh botishi
+wschód słońca = quyosh chiqishi
+gorący dzień = issiq kun
+zimna noc = sovuq kecha
+powódź = suv toshqini
+@w:feelings
+niezawodny = ishonchli
+uparty = qaysar
+cierpliwy = sabrli
+niecierpliwy = sabrsiz
+leniwy = dangasa
+pracowity = mehnatkash
+otwarty = ochiq ko'ngil
+nieśmiały = tortinchoq
+wesoły = xushchaqchaq
+surowy = qattiqqo'l
+@w:travel
+biuro podróży = sayohat agentligi
+opłata za przejazd = yo'l haqi
+przedział = kupe
+górna kuszetka = yuqori o'rin
+dolna kuszetka = pastki o'rin
+zamówić taksówkę = taksi chaqirmoq
+pamiątka = esdalik sovg'a
+plaża = plyaj
+namiot = chodir
+zagubiony bagaż = yo'qolgan bagaj
+@w:sport
+remis = durang
+sędzia = hakam
+kibic = muxlis
+mistrz = chempion
+zawody = musobaqa
+medal = medal
+tenis = tennis
+joga = yoga
+basen = suzish havzasi
+trenować = mashq qilmoq
+@w:animals
+motyl = kapalak
+wróbel = chumchuq
+wrona = qarg'a
+żaba = baqa
+jeż = tipratikan
+wiewiórka = olmaxon
+wieloryb = kit
+rekin = akula
+byk = buqa
+cielę = buzoq
+@w:study
+technikum = texnikum, kollej
+absolwent = bitiruvchi
+zdawać na studia = o'qishga kirmoq
+egzamin wstępny = kirish imtihoni
+test = test
+karta odpowiedzi = javob varag'i
+poprawić błąd = xatoni tuzatmoq
+uczyć się na pamięć = yodlamoq
+wyjaśniać = tushuntirmoq
+przykład = misol

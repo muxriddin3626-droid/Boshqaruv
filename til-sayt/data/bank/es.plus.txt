@@ -1,0 +1,280 @@
+// Ispan tili — to'rtinchi to'plam
+@w:basics
+todos = hamma
+nada = hech narsa
+algo = biror narsa
+otro = boshqa
+otra vez = yana
+ya = allaqachon
+todavía no = hali yo'q
+a menudo = tez-tez
+a veces = ba'zan
+@w:greet
+todo bien = hammasi joyida
+pase, por favor = kiring
+siéntese = o'tiring
+¿y usted? = sizchi?
+yo también = men ham
+vale = mayli, xo'p
+claro = albatta
+correcto = to'g'ri
+no sé = bilmayman
+no entendí = tushunmadim
+@w:verbs
+estar sentado = o'tirmoq
+estar de pie = tik turmoq
+olvidar = unutmoq
+recordar = eslamoq
+elegir = tanlamoq
+vender = sotmoq
+volver = qaytmoq
+entrar = kirmoq
+salir = chiqmoq
+@w:adjectives
+equivocado = noto'g'ri
+vacío = bo'sh
+lleno = to'la
+blando = yumshoq
+duro = qattiq
+dulce = shirin
+picante = achchiq
+salado = sho'r
+oscuro = qorong'i
+claro de luz = yorug'
+@w:numbers
+quince = o'n besh
+cuarenta = qirq
+sesenta = oltmish
+setenta = yetmish
+ochenta = sakson
+noventa = to'qson
+cuarto = chorak
+primero = birinchi
+segundo = ikkinchi
+último = oxirgi
+@w:family
+la novia = kelin
+el novio = kuyov
+el bebé = chaqaloq
+el adolescente = o'smir
+los adultos = kattalar
+la niña = qiz bola
+embarazada = homilador
+el cumpleaños = tug'ilgan kun
+casarse = turmush qurmoq
+@w:body
+la ceja = qosh
+las pestañas = kiprik
+los labios = lablar
+la barbilla = iyak
+la uña = tirnoq
+la muñeca = bilak
+el muslo = son
+el talón = tovon
+el hueso = suyak
+el músculo = mushak
+@w:hospital
+la radiografía = rentgen
+tengo náuseas = ko'nglim aynayapti
+la diarrea = ich ketish
+estoy mareado = boshim aylanyapti
+la fractura = siniq
+la quemadura = kuyish
+la hinchazón = shish
+las vitaminas = vitaminlar
+el oftalmólogo = ko'z shifokori
+los resultados = tahlil natijalari
+@w:food
+la harina = un
+el aceite = yog'
+el ajo = sarimsoq
+la pimienta = qalampir (murch)
+el limón = limon
+el plátano = banan
+la pera = nok
+el albaricoque = o'rik
+las nueces = yong'oqlar
+la miel = asal
+@w:shop
+la báscula = tarozi
+la cesta = savat
+el litro = litr
+el gramo = gramm
+medio kilo = yarim kilo
+un par = bir juft
+agotado = sotuvda yo'q
+pedir en línea = onlayn buyurtma qilmoq
+la etiqueta de precio = narx yorlig'i
+el cajero = kassir
+@w:home
+la aspiradora = changyutgich
+el hervidor = choynak (elektr)
+la olla = qozon
+la alfombra = gilam
+las cortinas = parda
+el enchufe = rozetka
+el grifo = jo'mrak
+el agua caliente = issiq suv
+la reforma = ta'mirlash
+mudarse = ko'chib o'tmoq
+@w:clothes
+el traje = kostyum
+la corbata = galstuk
+el chándal = sport kostyumi
+el pijama = pijama
+el pañuelo = ro'mol
+el anillo = uzuk
+el reloj de pulsera = qo'l soati
+la manga = yeng
+las sandalias = sandal
+@w:city
+el museo = muzey
+el teatro = teatr
+la estación de autobuses = avtovokzal
+el paso subterráneo = yer osti o'tish joyi
+la curva = burilish
+el atasco = tirbandlik
+el pasajero = yo'lovchi
+el conductor = haydovchi
+la señal de tráfico = yo'l belgisi
+el nombre de la calle = ko'cha nomi
+@w:work
+el desempleo = ishsizlik
+la cualificación = malaka
+la responsabilidad = mas'uliyat
+el informe = hisobot
+la reunión = yig'ilish
+la instrucción = ko'rsatma
+el viaje de negocios = xizmat safari
+contratar = ishga olmoq
+despedir = ishdan bo'shatmoq
+la formación = o'qitish, kurs
+@w:safety
+tóxico = zaharli
+la explosión = portlash
+los productos químicos = kimyoviy moddalar
+la emergencia = favqulodda holat
+avisar = xabar bermoq
+los bomberos = o't o'chiruvchilar
+la alarma de incendios = yong'in signali
+las medidas de seguridad = xavfsizlik choralari
+las normas = qoidalar
+la máscara antigás = gazniqob
+@w:construction
+el yeso = gips
+la masilla = shpaklyovka
+el vidrio = shisha
+el marco de la puerta = eshik romi
+la soldadura = payvandlash
+el soldador = payvandchi
+el electricista = elektrchi
+el fontanero = santexnik
+el pintor = bo'yoqchi
+@w:factory
+el inspector = nazoratchi
+la materia prima = xom ashyo
+el producto terminado = tayyor mahsulot
+el lote = partiya (tovar)
+el inventario = inventarizatsiya
+la recepción de mercancía = tovar qabuli
+el envío = jo'natish
+el jefe de turno = smena boshlig'i
+el plan de trabajo = ish rejasi
+la cámara frigorífica = sovutish xonasi
+@w:docs
+presentar una solicitud = ariza topshirmoq
+la denegación = rad etish
+aprobado = tasdiqlangan
+la multa = jarima
+el tribunal = sud
+el abogado = advokat
+la póliza de seguro = sug'urta polisi
+el certificado de matrimonio = nikoh guvohnomasi
+el carné de conducir = haydovchilik guvohnomasi
+la salida del país = mamlakatdan chiqish
+@w:phone
+la cámara = kamera
+la memoria = xotira
+actualizar = yangilamoq
+apagar = o'chirmoq
+encender = yoqmoq
+bloquear = bloklamoq
+compartir = ulashmoq
+el enlace = havola
+la cuenta = akkaunt, hisob
+la notificación = bildirishnoma
+@w:daily
+lavarse la cara = yuz yuvmoq
+peinarse = soch taramoq
+volver a casa = uyga qaytmoq
+subir al autobús = avtobusga chiqmoq
+mirar el móvil = telefonga qaramoq
+comer algo = ovqatlanmoq
+antes de dormir = uxlashdan oldin
+temprano por la mañana = ertalab barvaqt
+a la hora de comer = tushlik vaqtida
+por las noches = kechqurunlari
+@w:weather
+el relámpago = chaqmoq
+el granizo = do'l
+el arcoíris = kamalak
+el clima = iqlim
+el pronóstico del tiempo = ob-havo ma'lumoti
+la puesta de sol = quyosh botishi
+el amanecer = tong otishi
+un día caluroso = issiq kun
+una noche fría = sovuq kecha
+la inundación = suv toshqini
+@w:feelings
+fiable = ishonchli
+terco = qaysar
+paciente = sabrli
+impaciente = sabrsiz
+perezoso = dangasa
+trabajador = mehnatkash
+tímido = tortinchoq
+alegre = xushchaqchaq
+estricto = qattiqqo'l
+@w:travel
+la agencia de viajes = sayohat agentligi
+el compartimento = kupe
+la litera de arriba = yuqori o'rin
+la litera de abajo = pastki o'rin
+pedir un taxi = taksi chaqirmoq
+el recuerdo = esdalik sovg'a
+la playa = plyaj
+la tienda de campaña = chodir
+el equipaje perdido = yo'qolgan bagaj
+@w:sport
+el empate = durang
+el árbitro = hakam
+el aficionado = muxlis
+el campeón = chempion
+la competición = musobaqa
+la medalla = medal
+el tenis = tennis
+el yoga = yoga
+la piscina = suzish havzasi
+entrenar = mashq qilmoq
+@w:animals
+la mariposa = kapalak
+el gorrión = chumchuq
+el cuervo = qarg'a
+la rana = baqa
+el erizo = tipratikan
+la ardilla = olmaxon
+la ballena = kit
+el tiburón = akula
+el toro = buqa
+el ternero = buzoq
+@w:study
+la formación profesional = kasb-hunar ta'limi
+el graduado = bitiruvchi
+entrar en la universidad = universitetga kirmoq
+el examen de ingreso = kirish imtihoni
+el test = test
+la hoja de respuestas = javob varag'i
+corregir un error = xatoni tuzatmoq
+memorizar = yodlamoq
+explicar = tushuntirmoq
+el ejemplo = misol

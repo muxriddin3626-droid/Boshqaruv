@@ -1,0 +1,282 @@
+// Fransuz tili — to'rtinchi to'plam
+@w:basics
+tous = hamma
+rien = hech narsa
+quelque chose = biror narsa
+autre = boshqa
+seulement = faqat
+encore = yana
+déjà = allaqachon
+pas encore = hali yo'q
+souvent = tez-tez
+parfois = ba'zan
+@w:greet
+tout va bien = hammasi joyida
+entrez = kiring
+asseyez-vous = o'tiring
+et vous ? = sizchi?
+moi aussi = men ham
+d'accord = mayli, xo'p
+bien sûr = albatta
+c'est exact = to'g'ri
+je ne sais pas = bilmayman
+je n'ai pas compris = tushunmadim
+@w:verbs
+être assis = o'tirmoq
+être debout = tik turmoq
+oublier = unutmoq
+se souvenir = eslamoq
+choisir = tanlamoq
+vendre = sotmoq
+revenir = qaytib kelmoq
+entrer = kirmoq
+sortir = chiqmoq
+changer = o'zgartirmoq
+@w:adjectives
+faux = noto'g'ri
+vide = bo'sh
+plein = to'la
+mou = yumshoq
+dur = qattiq
+sucré = shirin
+épicé = achchiq
+salé = sho'r
+sombre = qorong'i
+clair = yorug'
+@w:numbers
+quinze = o'n besh
+quarante = qirq
+soixante = oltmish
+soixante-dix = yetmish
+quatre-vingts = sakson
+quatre-vingt-dix = to'qson
+un quart = chorak
+premier = birinchi
+deuxième = ikkinchi
+dernier = oxirgi
+@w:family
+la mariée = kelin
+le marié = kuyov
+le bébé = chaqaloq
+l'adolescent = o'smir
+les adultes = kattalar
+le garçon = o'g'il bola
+enceinte = homilador
+l'anniversaire = tug'ilgan kun
+se marier = turmush qurmoq
+@w:body
+le sourcil = qosh
+les cils = kiprik
+les lèvres = lablar
+le menton = iyak
+l'ongle = tirnoq
+le poignet = bilak
+la cuisse = son
+le talon = tovon
+l'os = suyak
+le muscle = mushak
+@w:hospital
+la radio = rentgen (surat)
+j'ai la nausée = ko'nglim aynayapti
+la diarrhée = ich ketish
+j'ai des vertiges = boshim aylanyapti
+la fracture = siniq
+la brûlure = kuyish
+le gonflement = shish
+les vitamines = vitaminlar
+l'ophtalmologue = ko'z shifokori
+les résultats d'analyse = tahlil natijalari
+@w:food
+la farine = un
+l'huile = yog'
+l'ail = sarimsoq
+le poivre = qalampir (murch)
+le citron = limon
+la banane = banan
+la poire = nok
+l'abricot = o'rik
+les noix = yong'oqlar
+le miel = asal
+@w:shop
+la balance = tarozi
+le panier = savat
+le litre = litr
+le gramme = gramm
+un demi-kilo = yarim kilo
+une paire = bir juft
+en rupture de stock = sotuvda yo'q
+commander en ligne = onlayn buyurtma qilmoq
+l'étiquette de prix = narx yorlig'i
+le caissier = kassir
+@w:home
+l'aspirateur = changyutgich
+la bouilloire = choynak (elektr)
+la casserole = qozon
+le tapis = gilam
+les rideaux = parda
+la prise = rozetka
+le robinet = jo'mrak
+l'eau chaude = issiq suv
+les travaux = ta'mirlash ishlari
+déménager = ko'chib o'tmoq
+@w:clothes
+le costume = kostyum
+la cravate = galstuk
+le survêtement = sport kostyumi
+le pyjama = pijama
+le foulard = ro'mol
+la bague = uzuk
+la montre = qo'l soati
+la manche = yeng
+le col = yoqa
+les sandales = sandal
+@w:city
+le musée = muzey
+le théâtre = teatr
+la gare routière = avtovokzal
+le passage souterrain = yer osti o'tish joyi
+le virage = burilish
+l'embouteillage = tirbandlik
+le passager = yo'lovchi
+le chauffeur = haydovchi
+le panneau = yo'l belgisi
+le nom de la rue = ko'cha nomi
+@w:work
+le chômage = ishsizlik
+la qualification = malaka
+la responsabilité = mas'uliyat
+le rapport = hisobot
+la réunion = yig'ilish
+la consigne = ko'rsatma
+le déplacement professionnel = xizmat safari
+embaucher = ishga olmoq
+licencier = ishdan bo'shatmoq
+la formation = o'qitish, kurs
+@w:safety
+toxique = zaharli
+l'explosion = portlash
+les produits chimiques = kimyoviy moddalar
+l'urgence = favqulodda holat
+signaler = xabar bermoq
+les pompiers = o't o'chiruvchilar
+l'alarme incendie = yong'in signali
+les mesures de sécurité = xavfsizlik choralari
+le règlement = qoidalar
+le masque à gaz = gazniqob
+@w:construction
+le plâtre = gips
+l'enduit = shpaklyovka
+le verre = shisha
+le cadre de porte = eshik romi
+la soudure = payvandlash
+le soudeur = payvandchi
+l'électricien = elektrchi
+le plombier = santexnik
+le peintre = bo'yoqchi
+@w:factory
+le contrôleur = nazoratchi
+la matière première = xom ashyo
+le produit fini = tayyor mahsulot
+le lot = partiya (tovar)
+l'inventaire = inventarizatsiya
+la réception = tovar qabuli
+l'expédition = jo'natish
+le chef d'équipe = smena boshlig'i
+le planning = ish rejasi
+la chambre froide = sovutish xonasi
+@w:docs
+faire une demande = ariza topshirmoq
+le refus = rad etish
+approuvé = tasdiqlangan
+l'amende = jarima
+le tribunal = sud
+l'avocat = advokat
+la police d'assurance = sug'urta polisi
+l'acte de mariage = nikoh guvohnomasi
+le permis de conduire = haydovchilik guvohnomasi
+la sortie du territoire = mamlakatdan chiqish
+@w:phone
+l'appareil photo = kamera
+la mémoire = xotira
+mettre à jour = yangilamoq
+éteindre = o'chirmoq
+allumer = yoqmoq
+bloquer = bloklamoq
+partager = ulashmoq
+le lien = havola
+le compte = akkaunt, hisob
+la notification = bildirishnoma
+@w:daily
+se laver le visage = yuz yuvmoq
+se coiffer = soch taramoq
+rentrer à la maison = uyga qaytmoq
+monter dans le bus = avtobusga chiqmoq
+regarder son téléphone = telefonga qaramoq
+prendre un repas = ovqatlanmoq
+avant de dormir = uxlashdan oldin
+tôt le matin = ertalab barvaqt
+à midi = tushda
+le soir = kechqurun
+@w:weather
+l'éclair = chaqmoq
+la grêle = do'l
+l'arc-en-ciel = kamalak
+le climat = iqlim
+la météo = ob-havo ma'lumoti
+le coucher du soleil = quyosh botishi
+le lever du soleil = quyosh chiqishi
+une journée chaude = issiq kun
+une nuit froide = sovuq kecha
+l'inondation = suv toshqini
+@w:feelings
+fiable = ishonchli
+têtu = qaysar
+patient = sabrli
+paresseux = dangasa
+travailleur = mehnatkash
+timide = tortinchoq
+joyeux = xushchaqchaq
+sévère = qattiqqo'l
+@w:travel
+l'agence de voyage = sayohat agentligi
+le prix du billet = yo'l haqi
+le compartiment = kupe
+la couchette du haut = yuqori o'rin
+la couchette du bas = pastki o'rin
+appeler un taxi = taksi chaqirmoq
+le souvenir = esdalik sovg'a
+la plage = plyaj
+la tente = chodir
+les bagages perdus = yo'qolgan bagaj
+@w:sport
+le match nul = durang
+l'arbitre = hakam
+le supporter = muxlis
+le champion = chempion
+la compétition = musobaqa
+la médaille = medal
+le tennis = tennis
+le yoga = yoga
+la piscine = suzish havzasi
+@w:animals
+le papillon = kapalak
+le moineau = chumchuq
+le corbeau = qarg'a
+la grenouille = baqa
+le hérisson = tipratikan
+l'écureuil = olmaxon
+la baleine = kit
+le requin = akula
+le taureau = buqa
+le veau = buzoq
+@w:study
+le lycée professionnel = kasb-hunar kolleji
+le diplômé = bitiruvchi
+s'inscrire à l'université = universitetga kirmoq
+le concours d'entrée = kirish imtihoni
+le test = test
+la feuille de réponses = javob varag'i
+corriger une erreur = xatoni tuzatmoq
+apprendre par cœur = yod olmoq
+expliquer = tushuntirmoq
+l'exemple = misol

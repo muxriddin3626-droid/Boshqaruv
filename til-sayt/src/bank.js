@@ -14,6 +14,17 @@ const fs = require('fs');
 const path = require('path');
 const COURSE = require('../public/course.js');
 const THEMES = require('../public/themes.js');
+const Reading = require('../public/reading.js');
+
+// Koreyscha o'qilish uchun hangul.js'ning faqat lotinlashtirish qismi serverda ham ishlatiladi.
+try {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'public', 'hangul.js'), 'utf8');
+  const part = src.slice(src.indexOf('  const INITIALS'), src.indexOf('  // Matndagi koreyscha qismlarning'));
+  const translit = new Function(`${part}\nreturn translit;`)();
+  Reading.useHangul({ translit });
+} catch {
+  // koreyscha o'qilishsiz ham ishlaydi
+}
 
 const DIR = path.join(__dirname, '..', 'data', 'bank');
 const banks = {};
@@ -73,10 +84,19 @@ function parse(text) {
   return b;
 }
 
+// Fayllar tartibi: asosiy fayl, so'ng more, extra, keyin qolganlari — eng kerakli so'zlar birinchi to'plamga tushadi.
+const PART_ORDER = ['', 'more', 'extra', 'plus'];
+const partRank = (f) => {
+  const name = f.split('.').slice(1, -1).join('.');
+  const i = PART_ORDER.indexOf(name);
+  return i < 0 ? PART_ORDER.length : i;
+};
+const byPart = (a, b) => partRank(a) - partRank(b) || a.localeCompare(b);
+
 function get(lang) {
   if (!Object.hasOwn(banks, lang)) {
     // Asosiy fayl (<til>.txt) va qo'shimchalari (<til>.<nom>.txt) bitta bazaga birlashtiriladi.
-    const files = fs.existsSync(DIR) ? fs.readdirSync(DIR).filter((f) => f === `${lang}.txt` || (f.startsWith(`${lang}.`) && f.endsWith('.txt'))).sort() : [];
+    const files = fs.existsSync(DIR) ? fs.readdirSync(DIR).filter((f) => f === `${lang}.txt` || (f.startsWith(`${lang}.`) && f.endsWith('.txt'))).sort(byPart) : [];
     banks[lang] = files.length ? parse(files.map((f) => fs.readFileSync(path.join(DIR, f), 'utf8')).join('\n@end\n')) : null;
   }
   return banks[lang];
@@ -301,15 +321,30 @@ function story(b, lang, settings) {
 
 // ---------- lug'at to'plami ----------
 
+// Kelishik/zamon qo'shimchalari bilan uchrasa ham topiladi: квартира → квартиру, arbeiten → arbeite.
+function stemHit(text, word, lang) {
+  if (lang === 'zh' || lang === 'ja') return false;
+  if (lang === 'ko') {
+    // Koreyscha: qo'shimchalar so'zga qo'shilib yoziladi (집 → 집에, 일하다 → 일해요).
+    const k = word.endsWith('다') && word.length >= 3 ? word.slice(0, -1) : word;
+    return k.length >= 2 && !k.includes(' ') && text.split(/\s+/).some((t) => t.startsWith(k));
+  }
+  const f = word.replace(ARTICLE, '').toLowerCase();
+  if (f.includes(' ') || f.length < 5) return false;
+  const stem = f.slice(0, f.length - (f.length >= 7 ? 3 : 2));
+  return [...text.toLowerCase().matchAll(TOKEN)].some((m) => m[0].startsWith(stem) && m[0].length <= f.length + 3);
+}
+
 function vocab(lang, themeId, exclude = []) {
   const b = get(lang);
   if (!b) return null;
   const known = new Set(exclude.map((w) => w.toLowerCase()));
   const list = (b.words[themeId] || []).filter((w) => !known.has(w[0].toLowerCase()));
-  const examples = (THEME_UNITS[themeId] || []).flatMap((u) => b.sentences[u] || []);
+  // Misol gap: avval mavzuga mos bosqichlardan, topilmasa — butun bazadan (so'z butunligicha uchrashi kerak).
+  const own = (THEME_UNITS[themeId] || []).flatMap((u) => b.sentences[u] || []);
+  const examples = own.concat(allSentences(b).filter((x) => !own.includes(x)));
   return list.slice(0, THEMES.PACK_SIZE).map(([word, translation]) => {
-    const bare = word.replace(/^(der|die|das|the|a|an|le|la|l'|les|el|la|los|las|un|una)\s+/i, '').toLowerCase();
-    const ex = examples.find((s) => s[0].toLowerCase().includes(bare));
+    const ex = examples.find((x) => glossFor(x[0], [[word, translation]], lang).length) || examples.find((x) => stemHit(x[0], word, lang));
     return { word, translation, example: ex ? ex[0] : '', example_uz: ex ? ex[1] : '' };
   });
 }
@@ -443,6 +478,98 @@ function lookup(lang, q) {
   return { found: true, word: hit[0], translation: all.join('; ') || hit[1], pron: '', note: '', example: ex ? ex[0] : '', example_uz: ex ? ex[1] : '' };
 }
 
+// ---------- eslab qolish yo'li (AI'siz) ----------
+
+// Barcha tillardagi tarjimalardan o'zbekcha so'zlar: talaffuzga o'xshash «kalit so'z» shu yerdan olinadi.
+let uzWords = null;
+function uzPool() {
+  if (!uzWords) {
+    const set = new Set();
+    for (const f of fs.readdirSync(DIR).filter((x) => /^[a-z]{2}\.txt$/.test(x))) {
+      const b = get(f.slice(0, 2));
+      if (!b) continue;
+      for (const [, uz] of allWords(b))
+        for (const t of uz.toLowerCase().split(/[^a-z'ʻ’]+/))
+          if (t.length >= 4 && t.length <= 9 && !/'$/.test(t) && !/^'/.test(t)) set.add(t.replace(/[ʻ’]/g, "'"));
+    }
+    uzWords = [...set];
+  }
+  return uzWords;
+}
+
+const VOWELS = /[aeiouy]/;
+// Lotin yozuvdagi so'zni taxminiy bo'g'inlarga bo'ladi: «balkon» → «bal-kon».
+function syllables(s) {
+  // sh, ch, ts, ng, ny — bitta tovush: bo'linmaydi (vaqtincha bitta belgiga almashtiriladi).
+  const DI = { sh: '\u0001', ch: '\u0002', ts: '\u0003', ng: '\u0004', sch: '\u0005' };
+  const back = Object.fromEntries(Object.entries(DI).map(([k, v]) => [v, k]));
+  const t = s.toLowerCase().replace(/sch|sh|ch|ts|ng/g, (m) => DI[m]);
+  const out = [];
+  let cur = '';
+  for (let i = 0; i < t.length; i++) {
+    cur += t[i];
+    const next = t[i + 1];
+    const after = t[i + 2];
+    if (VOWELS.test(t[i]) && next && !VOWELS.test(next) && after && VOWELS.test(after)) {
+      out.push(cur);
+      cur = '';
+    } else if (!VOWELS.test(t[i]) && next && !VOWELS.test(next) && VOWELS.test(cur) && after && VOWELS.test(after) && t[i] !== ' ') {
+      out.push(cur);
+      cur = '';
+    }
+  }
+  if (cur) out.push(cur);
+  return out.join('-').replace(/-?\s+-?/g, ' ').replace(/[\u0001-\u0005]/g, (c) => back[c]);
+}
+
+const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7);
+
+function mnemo(lang, word, translation) {
+  const b = get(lang);
+  const sound = Reading.reading(lang, word) || (/^[\p{Script=Latin}\s'’-]+$/u.test(word) ? word.replace(ARTICLE, '') : '');
+  const theme = b && b.themeOf.get(word);
+  const emoji = (THEMES.byId(theme) || {}).icon || '🧠';
+  const tr = translation.split(/[,;]/)[0].trim();
+  const cog = Reading.cognate(lang, word, translation);
+  if (cog) {
+    return {
+      sound,
+      emoji: '🤝',
+      hook: `Bu so'z o'zbekcha *${cog}* so'ziga o'xshaydi${sound ? ` (o'qilishi: ${sound})` : ''}. Shu o'xshashlikni eslasangiz bas — ${word} = ${tr}.`,
+    };
+  }
+  if (!sound) {
+    return {
+      sound: '',
+      emoji,
+      hook: `Ovozini 3 marta tinglang va har safar ovoz chiqarib takrorlang. Shu payt *${tr}* ni aniq rasm qilib ko'z oldingizga keltiring — ovoz bilan rasm birga tez esda qoladi.`,
+    };
+  }
+  const key = Reading.fold(sound);
+  const own = new Set(translation.toLowerCase().split(/[^a-z'ʻ’]+/));
+  let best = null;
+  for (const u of uzPool()) {
+    if (own.has(u)) continue;
+    const f = Reading.fold(u);
+    let n = 0;
+    while (n < f.length && n < key.length && f[n] === key[n]) n++;
+    if (n >= 3 && (!best || n > best.n || (n === best.n && hash(u + word) < hash(best.u + word)))) best = { u, n };
+  }
+  const syl = syllables(sound);
+  if (best) {
+    return {
+      sound: syl,
+      emoji,
+      hook: `«${syl}» boshlanishi o'zbekcha *${best.u}* so'ziga o'xshaydi. Ko'z oldingizga keltiring: ${best.u} va ${tr} bitta rasmda. Keyin «${sound}» desangiz — ${best.u} → *${tr}* esga tushadi.`,
+    };
+  }
+  return {
+    sound: syl,
+    emoji,
+    hook: `Bo'g'inlab, ovoz chiqarib 3 marta ayting: «${syl}». Har safar *${tr}* ni ko'z oldingizga keltiring — ovoz va rasm birga yaxshi esda qoladi.`,
+  };
+}
+
 const has = (lang) => Boolean(get(lang));
 
-module.exports = { has, get, game, vocab, grammar, placement, examSection, speakTest, writeTask, lookup, parse };
+module.exports = { has, get, mnemo, game, vocab, grammar, placement, examSection, speakTest, writeTask, lookup, parse };

@@ -1,0 +1,285 @@
+// Koreys tili — to'rtinchi to'plam
+@w:basics
+모두 = hamma
+아무것도 = hech narsa (inkor bilan)
+뭔가 = biror narsa
+다른 = boshqa
+또 = yana
+벌써 = allaqachon
+아직 = hali
+자주 = tez-tez
+가끔 = ba'zan
+@w:greet
+다 괜찮아요 = hammasi joyida
+들어오세요 = kiring
+앉으세요 = o'tiring
+당신은요? = sizchi?
+저도요 = men ham
+좋아요, 그래요 = mayli
+물론이죠 = albatta
+맞아요, 그렇죠 = to'g'ri
+모르겠어요 = bilmayman
+못 알아들었어요 = tushunmadim
+@w:verbs
+앉다 = o'tirmoq
+서다 = tik turmoq
+잊다 = unutmoq
+기억하다 = eslamoq
+고르다 = tanlamoq
+팔다 = sotmoq
+돌아오다 = qaytib kelmoq
+들어가다 = kirmoq
+나가다 = chiqmoq
+바꾸다 = almashtirmoq
+@w:adjectives
+맞다 = to'g'ri bo'lmoq
+틀리다 = noto'g'ri bo'lmoq
+비다 = bo'sh bo'lmoq
+가득하다 = to'la
+부드럽다 = yumshoq
+딱딱하다 = qattiq
+달다 = shirin
+맵다 = achchiq
+짜다 = sho'r
+어둡다 = qorong'i
+@w:numbers
+열다섯 = o'n besh (koreyscha)
+사십 = qirq
+육십 = oltmish
+칠십 = yetmish
+팔십 = sakson
+구십 = to'qson
+첫째 = birinchi
+둘째 = ikkinchi
+마지막 = oxirgi
+십오 분 = o'n besh daqiqa
+@w:family
+신부 = kelin
+신랑 = kuyov
+아기 = chaqaloq
+청소년 = o'smir
+어른 = katta odam
+남자아이 = o'g'il bola
+여자아이 = qiz bola
+임신 = homiladorlik
+생일 = tug'ilgan kun
+결혼하다 = turmush qurmoq
+@w:body
+눈썹 = qosh
+속눈썹 = kiprik
+입술 = lab
+턱 = iyak
+손톱 = tirnoq
+손목 = bilak
+허벅지 = son
+뒤꿈치 = tovon
+뼈 = suyak
+근육 = mushak
+@w:hospital
+엑스레이 = rentgen
+속이 안 좋아요 = ko'nglim aynayapti
+설사 = ich ketish
+어지러워요 = boshim aylanyapti
+골절 = siniq
+화상 = kuyish
+붓기 = shish
+비타민 = vitamin
+안과 = ko'z bo'limi
+검사 결과 = tekshiruv natijasi
+@w:food
+밀가루 = un
+기름 = yog'
+마늘 = sarimsoq
+고추 = qalampir
+레몬 = limon
+바나나 = banan
+배 (과일) = nok
+살구 = o'rik
+견과류 = yong'oqlar
+꿀 = asal
+@w:shop
+저울 = tarozi
+바구니 = savat
+리터 = litr
+그램 = gramm
+반 킬로 = yarim kilo
+한 켤레 = bir juft (oyoq kiyim)
+품절 = sotuvda yo'q
+온라인 주문 = onlayn buyurtma
+가격표 = narx yorlig'i
+계산원 = kassir
+@w:home
+청소기 = changyutgich
+주전자 = choynak
+냄비 = qozon
+카펫 = gilam
+커튼 = parda
+콘센트 = rozetka
+수도꼭지 = jo'mrak
+뜨거운 물 = issiq suv
+수리 = ta'mirlash
+이사하다 = ko'chib o'tmoq
+@w:clothes
+정장 = kostyum
+넥타이 = galstuk
+운동복 = sport kiyimi
+잠옷 = pijama
+스카프 = ro'mol
+반지 = uzuk
+손목시계 = qo'l soati
+소매 = yeng
+옷깃 = yoqa
+샌들 = sandal
+@w:city
+박물관 = muzey
+극장 = teatr
+버스 터미널 = avtovokzal
+지하도 = yer osti o'tish joyi
+모퉁이 = burilish, muyulish
+교통 체증 = tirbandlik
+승객 = yo'lovchi
+운전기사 = haydovchi
+표지판 = yo'l belgisi
+도로명 = ko'cha nomi
+@w:work
+실업 = ishsizlik
+자격 = malaka
+책임 = mas'uliyat
+보고서 = hisobot
+회의 = yig'ilish
+지시 = ko'rsatma
+출장 = xizmat safari
+채용하다 = ishga olmoq
+해고하다 = ishdan bo'shatmoq
+기술 = ko'nikma, texnika
+@w:safety
+유독성 = zaharli
+폭발 = portlash
+화학 물질 = kimyoviy moddalar
+비상사태 = favqulodda holat
+신고하다 = xabar bermoq
+소방관 = o't o'chiruvchi
+화재경보기 = yong'in signali
+안전 수칙 = xavfsizlik qoidalari
+규정 = qoidalar
+방독면 = gazniqob
+@w:construction
+석고 = gips
+퍼티 = shpaklyovka
+유리 = shisha
+문틀 = eshik romi
+지붕 공사 = tom yopish
+용접 = payvandlash
+용접공 = payvandchi
+전기 기사 = elektrchi
+배관공 = santexnik
+도장공 = bo'yoqchi
+@w:factory
+검사원 = nazoratchi
+원료 = xom ashyo
+완제품 = tayyor mahsulot
+로트 = partiya (tovar)
+재고 조사 = inventarizatsiya
+입고 = tovar qabuli
+출고 = jo'natish
+조장 = guruh boshlig'i
+작업 계획 = ish rejasi
+냉동 창고 = sovutish ombori
+@w:docs
+신청하다 = ariza topshirmoq
+거절 = rad etish
+허가 = ruxsat
+벌금 = jarima
+법원 = sud
+변호사 = advokat
+보험 증서 = sug'urta polisi
+혼인 증명서 = nikoh guvohnomasi
+운전면허증 = haydovchilik guvohnomasi
+출국 = mamlakatdan chiqish
+@w:phone
+카메라 = kamera
+저장 공간 = xotira
+업데이트 = yangilash
+끄다 = o'chirmoq
+켜다 = yoqmoq
+차단하다 = bloklamoq
+공유하다 = ulashmoq
+링크 = havola
+계정 = akkaunt
+알림 = bildirishnoma
+@w:daily
+세수하다 = yuz yuvmoq
+머리를 빗다 = soch taramoq
+집에 오다 = uyga kelmoq
+버스를 타다 = avtobusga chiqmoq
+핸드폰을 보다 = telefon ko'rmoq
+밥을 먹다 = ovqatlanmoq
+자기 전에 = uxlashdan oldin
+아침 일찍 = ertalab barvaqt
+점심시간에 = tushlik paytida
+저녁마다 = har kechqurun
+@w:weather
+번개 = chaqmoq
+우박 = do'l
+무지개 = kamalak
+기후 = iqlim
+일기 예보 = ob-havo ma'lumoti
+해 질 녘 = quyosh botishi
+해돋이 = quyosh chiqishi
+더운 날 = issiq kun
+추운 밤 = sovuq kecha
+홍수 = suv toshqini
+@w:feelings
+믿음직하다 = ishonchli
+고집이 세다 = qaysar
+참을성이 있다 = sabrli
+성격이 급하다 = sabrsiz
+게으르다 = dangasa
+부지런하다 = mehnatkash
+솔직하다 = ochiq ko'ngil
+수줍다 = tortinchoq
+명랑하다 = xushchaqchaq
+엄격하다 = qattiqqo'l
+@w:travel
+여행사 = sayohat agentligi
+침대칸 = yotoqli vagon
+위층 침대 = yuqori o'rin
+아래층 침대 = pastki o'rin
+택시를 부르다 = taksi chaqirmoq
+기념품 = esdalik sovg'a
+해변 = plyaj
+텐트 = chodir
+분실 수하물 = yo'qolgan bagaj
+@w:sport
+무승부 = durang
+심판 = hakam
+팬 = muxlis
+우승자 = chempion
+대회 = musobaqa
+메달 = medal
+테니스 = tennis
+요가 = yoga
+수영장 = suzish havzasi
+훈련하다 = mashq qilmoq
+@w:animals
+나비 = kapalak
+참새 = chumchuq
+까마귀 = qarg'a
+개구리 = baqa
+고슴도치 = tipratikan
+다람쥐 = olmaxon
+고래 = kit
+상어 = akula
+황소 = buqa
+송아지 = buzoq
+@w:study
+전문대학 = kollej
+졸업생 = bitiruvchi
+입학하다 = o'qishga kirmoq
+입학시험 = kirish imtihoni
+테스트 = test
+답안지 = javob varag'i
+틀린 것을 고치다 = xatoni tuzatmoq
+외우다 = yodlamoq
+설명하다 = tushuntirmoq
+예 = misol
