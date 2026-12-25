@@ -620,7 +620,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   const paywall = (ctx) =>
     ctx.reply(
       `🔒 <b>Bepul xabar tugadi</b>\nYozish uchun obuna kerak: ${subs.PRICE}, ${subs.DAYS} kun.\n\n` +
-        quote('✅ ❤️ va xabarlar cheksiz\n✅ Oʻyinlar va kelgan xabarlarni oʻqish hammaga bepul') + girlsHint(ctx.user),
+        quote('✅ ❤️, xabar, stiker va iboralar cheksiz\n✅ Oʻyinlar va kelgan xabarlarni oʻqish hammaga bepul') + girlsHint(ctx.user),
       html(buyButton)
     );
 
@@ -633,7 +633,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       return Boolean(await send(userId, AGE_TEXT));
     }
     return askPayment(
-      userId, `💬 <b>Obuna: ${subs.DAYS} kun</b>\n${subs.girl(u) ? 'Cheksiz ❤️. Xabar yozish sizga obunasiz ham bepul.' : 'Cheksiz ❤️ va xabarlar'}${girlsHint(u)}`, subs.PRICE,
+      userId, `💬 <b>Obuna: ${subs.DAYS} kun</b>\n${subs.girl(u) ? 'Cheksiz ❤️. Xabar yozish sizga obunasiz ham bepul.' : 'Cheksiz ❤️, xabar, stiker va iboralar'}${girlsHint(u)}`, subs.PRICE,
       'Doskada erkin chat faqat ikkala oʻyinchi 18+ boʻlsa ochiladi.'
     );
   }

@@ -4,7 +4,7 @@ const tg = window.Telegram?.WebApp;
 const MAX = 5 * 1024 * 1024;
 
 const CSS = `
-.pay-shade { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: flex-end; background: rgba(4, 4, 14, .8); }
+.pay-shade { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; justify-content: flex-end; background: rgba(4, 4, 14, .8); }
 .pay { width: 100%; max-width: 560px; max-height: 92%; overflow-y: auto; margin: 0 auto; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: #17172e; color: #f6f4ff; font: 16px/1.4 Nunito, system-ui, sans-serif; display: grid; gap: 12px; box-sizing: border-box; }
 .pay h2, .pay p { margin: 0; }
 .pay h2 { font-size: 21px; }
@@ -17,6 +17,7 @@ const CSS = `
 .pay button:disabled { opacity: .55; }
 .pay .bad { color: #ff9b9b; }
 .pay .big { font-size: 48px; line-height: 1; }
+.pay input[type=number] { min-height: 48px; padding: 8px 14px; border: 1px solid rgba(255, 255, 255, .25); border-radius: 12px; background: rgba(255, 255, 255, .06); color: inherit; font: inherit; }
 .pay img { max-height: 130px; max-width: 100%; border-radius: 12px; justify-self: center; }
 `;
 
@@ -89,7 +90,30 @@ export async function openPay(what = {}) {
   const done = () => box.replaceChildren(tag('div', '✅', 'big'), tag('h2', what.gift ? "Sovg'a yetkazildi!" : 'Obuna ochildi!'),
     tag('p', "Admin to'lovni keyin tekshiradi. Pul tushmagan bo'lsa, bekor qilinadi.", 'dim'), close);
 
-  if (info.pending) waiting();
+  // Yosh kiritilmagan: shu oynaning o'zida bir marta so'raladi.
+  const askAge = () => {
+    const years = Object.assign(tag('input'), { type: 'number', inputMode: 'numeric', min: 7, max: 99, placeholder: 'Masalan: 21', ariaLabel: 'Yoshingiz' });
+    const next = tag('button', 'Davom etish', 'main');
+    next.type = 'button';
+    const note = tag('p', '', 'bad');
+    note.setAttribute('role', 'alert');
+    next.onclick = async () => {
+      next.disabled = true;
+      try {
+        const { ok } = await call('age', JSON.stringify({ age: Number(years.value) }));
+        if (ok) return await openPay(what);
+        box.replaceChildren(tag('div', '🙂', 'big'), tag('h2', 'Obuna siz uchun hali ochilmagan'), tag('p', "Yangi o'yinda yana 5 tadan bepul beriladi.", 'dim'), close);
+      } catch (e) {
+        note.textContent = e.message;
+        next.disabled = false;
+      }
+      return null;
+    };
+    box.replaceChildren(tag('h2', 'Yoshingiz nechada?'), tag('p', "Bir marta so'raladi.", 'dim'), years, note, next, close);
+  };
+
+  if (info.needAge) askAge();
+  else if (info.pending) waiting();
   else {
     const bank = tag('div', '', 'bank');
     bank.append(tag('span', info.card.number.replace(/(\d{4})(?=\d)/g, '$1 '), 'num'), tag('span', info.card.owner));

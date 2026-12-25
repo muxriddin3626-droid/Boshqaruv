@@ -14,6 +14,7 @@ const party = require('./party');
 const friends = require('./friends');
 const stream = require('./stream');
 const share = require('./share');
+const taps = require('./taps');
 
 const DIR = path.join(__dirname, '..', 'public');
 const FILES = {
@@ -175,6 +176,15 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
     for (const ws of wss.clients) if (ws.game === g) send(ws, { t: 'state', g: games.view(g, ws.color) });
   });
 
+  // Stiker yoki ibora bosildi: qolgani yangilanadi, tugagan bo'lsa to'lov oynasi ochiladi.
+  const tapped = (ws, res, t, seat, list) => {
+    if (res === 'ok') return send(ws, { t: 'taps', left: taps.left(t, seat, list) });
+    if (res !== 'limit') return null;
+    const u = t.users[seat];
+    if (u.age && !db.isAdult(u)) return send(ws, { t: 'notice', text: 'Bu oʻyinda 5 tasi tugadi. Yangi oʻyinda yana 5 tadan beriladi 🙂' });
+    return send(ws, { t: 'pay' });
+  };
+
   games.events.on('age', (g, color, seen) => {
     for (const ws of wss.clients) {
       if (ws.game !== g || ws.color !== color || ws.readyState !== 1) continue;
@@ -303,7 +313,7 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
     }
     if (msg.t === 'react' && Date.now() - (ws.reactAt || 0) > 700) {
       ws.reactAt = Date.now();
-      party.react(t, i, msg.emoji);
+      party.react(t, i, msg.emoji).then((res) => tapped(ws, res, t, i, games.reactions(t))).catch((e) => console.error('Reaksiya xatosi:', e.message));
     }
   }
 
@@ -389,7 +399,7 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
       }
       if (msg.t === 'react' && Date.now() - (ws.reactAt || 0) > 700) {
         ws.reactAt = Date.now();
-        games.react(g, color, msg.emoji);
+        games.react(g, color, msg.emoji).then((res) => tapped(ws, res, g, color, [...games.reactions(g), ...games.PHRASES])).catch((e) => console.error('Reaksiya xatosi:', e.message));
       }
       if (msg.t === 'pay' && !g.robot && Date.now() - (ws.payAt || 0) > 2000) {
         ws.payAt = Date.now();
@@ -402,9 +412,10 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
         ws.ageAt = Date.now();
         setAge(g, color, msg.age).then((reply) => reply && send(ws, reply)).catch((e) => console.error('Yosh saqlanmadi:', e.message));
       }
+      if (msg.t === 'permit') games.permit(g, color, msg.yes === true).catch((e) => console.error('Ruxsat xatosi:', e.message));
       if (msg.t === 'chat' && Date.now() - (ws.chatAt || 0) > 700) {
         ws.chatAt = Date.now();
-        games.say(g, color, msg.text).catch((e) => console.error('Chat xatosi:', e.message));
+        games.say(g, color, msg.text).then((res) => res === 'limit' && tapped(ws, res, g, color)).catch((e) => console.error('Chat xatosi:', e.message));
       }
     });
   });

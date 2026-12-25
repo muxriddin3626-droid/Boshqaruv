@@ -590,6 +590,9 @@ test('qiz bola yigitga efirda ham, doskada ham bepul yozadi, yigitga esa obuna k
   const [a, b] = g.wId === 75 ? [g.w, g.b] : [g.b, g.w];
   assert.deepEqual([a.state.freeMsgs, b.state.freeMsgs, b.state.canWrite], [1, null, true]);
   a.send({ t: 'chat', text: 'bitta bepul' });
+  await until(() => b.state.asks && a.state.held, 'ruxsat soʻrovi');
+  assert.deepEqual([b.state.chat.length, a.state.freeMsgs], [0, 1], 'ruxsatsiz yetib bormaydi va sarflanmaydi');
+  b.send({ t: 'permit', yes: true });
   await until(() => !a.state.canWrite && b.state.chat.length, 'yigitning bepul xabari');
   for (const n of [2, 3]) {
     b.send({ t: 'chat', text: `javob ${n}` });
@@ -714,6 +717,7 @@ test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya
   });
   assert.equal((await call(301, 'pay', { id: p302, gift: 'soxta' })).status, 400);
   assert.equal((await call(303, 'pay')).status, 403, 'oʻsmirga toʻlov yoʻq');
+  assert.equal((await call(303, 'age', { age: 30 })).ok, false, 'toʻlov oynasidan yoshni oshirib boʻlmaydi');
   const order = await call(301, 'pay', { id: p302, gift: 'bear' });
   assert.match(order.title, /Ayiqcha/);
   assert.deepEqual([order.price, order.card.number], ['10 000 soʻm', '1111222233334444']);
@@ -862,6 +866,8 @@ test('3 kishilik durak: havola, restart, yakun va robotli stol', async () => {
   assert.deepEqual(c.map((x) => pick(x.g)), before, 'restartdan keyin oʻsha holat');
   c[0].send({ t: 'react', emoji: '😂' });
   await until(() => c[1].other?.some((m) => m.emoji === '😂'), 'reaksiya');
+  await until(() => c[0].other?.some((m) => m.t === 'taps' && m.left['😂'] === 4), 'qolgani');
+  assert.ok(!c[0].other.some((m) => m.t === 'left'), 'stiker bosgan odam stolda qoladi');
   while (await step());
   for (const user of ids) await saw(user, /durak!|Durang/);
   // yana o'ynash: birinchisi yangi stol ochadi, boshqasi o'sha stolga o'tiradi

@@ -156,7 +156,7 @@ function createApi({ auth, social, push, online }) {
 
   async function orderOf(me, { gift, id }) {
     if (!db.isAdult(me)) fail('Obuna 18+ uchun. Avval yoshingizni kiriting.', 403);
-    if (!gift) return { title: `💎 Obuna: ${subs.DAYS} kun`, price: subs.PRICE, note: subs.girl(me) ? 'Cheksiz ❤️. Xabar yozish sizga obunasiz ham bepul.' : `Cheksiz ❤️ va xabarlar.${me.gender ? '' : ` ${GIRLS}`}` };
+    if (!gift) return { title: `💎 Obuna: ${subs.DAYS} kun`, price: subs.PRICE, note: subs.girl(me) ? 'Cheksiz ❤️. Xabar, stiker va iboralar sizga obunasiz ham bepul.' : `Cheksiz ❤️, xabar, stiker va iboralar.${me.gender ? '' : ` ${GIRLS}`}` };
     if (!Object.hasOwn(GIFTS, gift)) fail("Sovg'ani tanlang.");
     const u = await needMatch(me, { id });
     return {
@@ -392,8 +392,19 @@ function createApi({ auth, social, push, online }) {
       return { id };
     },
 
+    // To'lov oynasida yosh bir marta so'raladi (keyin bu yerdan o'zgarmaydi).
+    async age(me, body) {
+      if (!me.age) {
+        if (!Number.isInteger(body.age) || body.age < 7 || body.age > 99) fail("Yoshingizni to'g'ri kiriting.");
+        await db.setUser(me.id, { ...db.ageFields(body.age), ...(body.age < 18 ? { visible: 0 } : {}) });
+        await games.refresh(me.id);
+      }
+      return { ok: db.isAdult(await db.getUser(me.id)) };
+    },
+
     // To'lov oynasi uchun: nima, qancha, qaysi kartaga. body.gift bo'lmasa - obuna.
     async pay(me, body) {
+      if (!me.age) return { needAge: true };
       const order = await orderOf(me, body);
       if (await subs.pendingOf(me.id)) return { pending: true };
       const card = await needCard();

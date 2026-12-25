@@ -2,7 +2,8 @@
 import { figure } from './pieces.js';
 import { make, button, spread } from './table.js';
 import { howButton, howTurn, firstTime } from './how.js';
-import { sound, buzz, react, burst, soundButton } from './fx.js';
+import { openPay } from './pay.js';
+import { sound, buzz, react, burst, soundButton, counts } from './fx.js';
 import { openShare } from './share.js';
 
 const tg = window.Telegram?.WebApp;
@@ -73,6 +74,12 @@ function connect() {
       render();
       return tg?.initData && tg.isVersionAtLeast?.('6.2') ? tg.showAlert(msg.text) : alert(msg.text);
     }
+    if (msg.t === 'taps') {
+      if (g) g.left = msg.left;
+      return counts($('#reactions').children, msg.left);
+    }
+    if (msg.t === 'pay') return openPay().catch((e) => notice(e.message));
+    if (msg.t === 'notice') return notice(msg.text);
     if (msg.t === 'react') {
       const from = msg.seat === g?.me ? $('#mine .face') : $(`[data-seat="${msg.seat}"] .face`);
       return from && react(msg.emoji, from);
@@ -96,6 +103,8 @@ function connect() {
     setTimeout(connect, 1500);
   };
 }
+
+const notice = (text) => (tg?.initData && tg.isVersionAtLeast?.('6.2') ? tg.showAlert(text) : alert(text));
 
 async function take(next, at) {
   game ||= await import(`./p-${next.kind}.js`);
@@ -243,7 +252,9 @@ function render() {
   $('#reactions').hidden = g.status === 'open';
   if ($('#reactions').children.length !== g.reactions.length) {
     $('#reactions').replaceChildren(...g.reactions.map((emoji) => button('', emoji, () => send({ t: 'react', emoji }), `Reaksiya ${emoji}`)));
+    [...$('#reactions').children].forEach((b, i) => (b.dataset.tap = g.reactions[i]));
   }
+  counts($('#reactions').children, g.left);
   $('#actions').hidden = false;
   if (g.status === 'done') $('#reactions').before($('#actions')); // "Qayta oʻynash" pastda koʻrinmay qolmasin
   const more = button('again', busy ? '⏳ Stol ochilmoqda...' : asked ? '✅ Yana oʻynaymiz' : '🔄 Qayta oʻynash', busy ? null : playAgain);

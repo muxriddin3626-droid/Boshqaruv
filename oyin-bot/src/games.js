@@ -7,6 +7,7 @@ const db = require('./db');
 const { cut } = require('./text');
 const avatar = require('./avatar');
 const subs = require('./subs');
+const taps = require('./taps');
 const rewards = require('./rewards');
 
 const CLOCK_MS = {
@@ -62,7 +63,7 @@ function build(row, users) {
     fault: [], // o'yin bekor bo'lishiga sababchi tomonlar
     robot: isRobot(row.white) || isRobot(row.black),
     joined: new Set(['w', 'b'].filter((c) => isRobot(c === 'w' ? row.white : row.black))),
-    chat: [],
+    chat: [], allow: {}, held: {},
     drawFrom: null,
     winner: null,
     reason: null,
@@ -217,27 +218,59 @@ const REACTIONS = ['😂', '👏', '😱', '😡', '🔥'];
 const WARM = ['❤️', '🌹'];
 const reactions = (g) => [...(g.freeChat ? WARM : []), ...REACTIONS];
 
-function react(g, color, emoji) {
-  if (g.status === 'cancelled' || !reactions(g).includes(emoji)) return;
+// Natija: 'limit' - bepul bosishlar tugagan.
+async function react(g, color, emoji) {
+  if (g.status === 'cancelled' || !reactions(g).includes(emoji)) return null;
+  if (!(await taps.take(g, color, emoji))) return 'limit';
   emit('react', g, color, emoji);
   // Kompyuter raqib ham ba'zan javob qaytaradi.
   if (g.robot && Math.random() < 0.6) {
     const back = REACTIONS[crypto.randomInt(REACTIONS.length)];
     setTimeout(() => emit('react', g, rules.other(color), back), 1500).unref();
   }
+  return 'ok';
 }
 
+// Yigit qizga yozsa, birinchi xabar qiz ruxsat berguncha kutadi. g.allow[yozuvchi]: undefined | 'asked' | true | false
+const isGirl = (u) => (u.gender || u.figure) === 'f';
+const needsLeave = (g, color) => !g.robot && isGirl(g.users[rules.other(color)]) && !isGirl(g.users[color]) && g.allow[color] !== true;
+
 async function say(g, color, text) {
-  if (typeof text !== 'string') return;
+  if (typeof text !== 'string') return null;
   const clean = cut(text.trim(), 200);
-  if (!clean) return;
-  // Tayyor iboralar hammaga bepul, erkin matn - 18+ va obuna (yoki bepul xabar) bilan.
-  if (!PHRASES.includes(clean)) {
-    if (!g.freeChat || !(await subs.useMsg(g.players[color]))) return;
+  if (!clean) return null;
+  const phrase = PHRASES.includes(clean);
+  if (!phrase && !g.freeChat) return null;
+  if (needsLeave(g, color)) {
+    if (g.allow[color] === false) return null;
+    if (phrase ? taps.left(g, color, [clean])?.[clean] === 0 : !subs.canWrite(g.users[color])) return phrase ? 'limit' : null;
+    g.allow[color] = 'asked';
+    g.held[color] = clean; // ruxsat berilsa shu yetib boradi, hisobga ham o'shanda olinadi
+    emit('update', g);
+    return 'held';
+  }
+  if (phrase) {
+    if (!(await taps.take(g, color, clean))) return 'limit';
+  } else {
+    // Erkin matn - 18+ va obuna (yoki bepul xabar) bilan.
+    if (!(await subs.useMsg(g.players[color]))) return null;
     g.users[color] = await db.getUser(g.players[color]);
   }
+  g.allow[rules.other(color)] = true; // o'zi yozgan odam javobga ham rozi
   g.chat.push({ from: color, text: clean });
   if (g.chat.length > 50) g.chat.shift();
+  emit('update', g);
+  return 'ok';
+}
+
+// Qizning javobi: color - javob berayotgan tomon.
+async function permit(g, color, yes) {
+  const from = rules.other(color);
+  if (g.allow[from] !== 'asked') return;
+  g.allow[from] = Boolean(yes);
+  const text = g.held[from];
+  delete g.held[from];
+  if (yes && text) await say(g, from, text);
   emit('update', g);
 }
 
@@ -246,6 +279,7 @@ const bothAdult = (users) => db.isAdult(users.w) && db.isAdult(users.b);
 // Yosh yoki obuna o'zgarsa, ketayotgan o'yinda chat darhol ochiladi (yopiladi).
 async function refresh(userId) {
   const user = await db.getUser(userId);
+  if (user) emit('user', user); // davra stollari ham bilsin
   const g = byUser.get(userId);
   if (!g || !user) return;
   g.users[colorOf(g, userId)] = user;
@@ -275,6 +309,8 @@ function view(g, color) {
     drawFrom: g.drawFrom, winner: g.winner, reason: g.reason, delta: g.delta || null, reward: g.reward?.[color] || null, felt: rewards.wearing(g.users[color], 'felt'),
     robot: g.robot, tour: Boolean(g.tour), chat: g.chat, freeChat: g.freeChat, canWrite: g.freeChat && subs.canWrite(g.users[color]), subscribed: subs.canWrite(g.users[color]),
     freeMsgs: subs.writesFree(g.users[color]) ? null : subs.msgsLeft(g.users[color]), price: subs.PRICE, phrases: PHRASES, reactions: reactions(g),
+    left: taps.left(g, color, [...reactions(g), ...PHRASES]),
+    asks: g.allow[rules.other(color)] === 'asked', held: g.held[color] || null, refused: g.allow[color] === false,
   };
 }
 
@@ -290,7 +326,7 @@ function sweep() {
 let watching = () => false;
 
 module.exports = {
-  events, create, restore, join, move, resign, offerDraw, say, react, reactions, askAge, look, view, sweep, colorOf, finish, isRobot, refresh,
+  PHRASES, events, create, restore, join, move, resign, offerDraw, say, permit, react, reactions, askAge, look, view, sweep, colorOf, finish, isRobot, refresh,
   get: (id) => games.get(id), watching: (...args) => watching(...args), setWatching: (fn) => (watching = fn),
   // Shu turnirning tugamagan o'yini bormi?
   tourBusy: (day) => [...games.values()].some((g) => g.tour === day && (g.status === 'waiting' || g.status === 'active')),

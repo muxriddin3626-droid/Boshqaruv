@@ -7,6 +7,7 @@ const { cut } = require('./text');
 const games = require('./games');
 const lobby = require('./lobby');
 const avatar = require('./avatar');
+const taps = require('./taps');
 const rewards = require('./rewards');
 const KINDS = require('./davra');
 const { shuffle } = require('./dice');
@@ -383,9 +384,19 @@ async function finish(t) {
   events.emit('end', t);
 }
 
-function react(t, i, emoji) {
-  if (games.reactions(t).includes(emoji)) events.emit('react', t, i, emoji);
+async function react(t, i, emoji) {
+  if (!games.reactions(t).includes(emoji)) return null;
+  if (!(await taps.take(t, i, emoji))) return 'limit';
+  events.emit('react', t, i, emoji);
+  return 'ok';
 }
+// O'yin davomida obuna olsa, cheklov shu zahoti olinadi.
+games.events.on('user', (u) => {
+  const t = byUser.get(u.id);
+  if (!t) return;
+  t.users[seatOf(t, u.id)] = u;
+  events.emit('update', t);
+});
 
 // Erkin gap faqat hamma 18+ bo'lsa va o'yin ruxsat bersa (mafiyada kunduzi).
 function say(t, i, text) {
@@ -404,7 +415,7 @@ function view(t, me) {
     size: t.size, status: t.status, open: t.open, me, host: me === 0,
     link: t.status === 'open' ? linkOf(t.id) : null, fillIn: t.status === 'open' && t.open ? Math.max(0, FILL_MS - (Date.now() - t.since)) : null,
     seats: t.seats.map((id, i) => ({ name: t.users[i].name, ...games.look(t.users[i], id), ...avatar.view(t, i), ...seat(t, i, me) })),
-    felt: rewards.wearing(t.users[me], 'felt'), reactions: games.reactions(t), reward: t.rewards[me] || null,
+    felt: rewards.wearing(t.users[me], 'felt'), reactions: games.reactions(t), left: taps.left(t, me, games.reactions(t)), reward: t.rewards[me] || null,
     chat: Boolean(t.rules.chat && t.freeChat),
     ...(s && moving(t, me)),
   };

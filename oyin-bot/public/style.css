@@ -495,3 +495,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 #age input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--text); font: inherit; }
 #age button { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-text); font-weight: 700; } #age [type=button] { background: var(--panel); color: var(--text); }
 #age.asked { position: sticky; bottom: 8px; z-index: 20; box-shadow: 0 -8px 30px rgba(0, 0, 0, .6); }
+
+/* Stiker va iboralarda qolgan bepul bosishlar; qizdan ruxsat soʻrash */
+#reactions button, #phrases button { position: relative; }
+[data-left]::after { content: attr(data-left); position: absolute; top: -6px; right: -3px; min-width: 18px; padding: 0 4px; box-sizing: border-box; text-align: center; border-radius: 10px; background: var(--accent); color: var(--accent-text); font-size: 11px; font-weight: 800; line-height: 18px; }
+[data-left='🔒'] { opacity: .6; }
+#permit { position: sticky; bottom: 8px; z-index: 21; margin-top: 8px; padding: 12px; border: 1px solid var(--accent); border-radius: 14px; background: #1c1938; box-shadow: 0 -8px 30px rgba(0, 0, 0, .6); }
+#permit[hidden] { display: none; } #permit p { margin: 0 0 10px; font-weight: 700; } #permit div { display: flex; gap: 8px; }
+#permit button { flex: 1; min-height: 44px; border: 0; border-radius: 12px; background: var(--panel); color: var(--text); font-weight: 700; } #permit [data-yes='1'] { background: var(--accent); color: var(--accent-text); }
+#log .wait { opacity: .75; }

@@ -3,7 +3,7 @@ import { figure, svg } from './pieces.js';
 import { TABLES } from './table.js';
 import { openShare } from './share.js';
 import { howButton, howTurn, firstTime } from './how.js';
-import { sound, buzz, react, burst, soundButton } from './fx.js';
+import { sound, buzz, react, burst, soundButton, counts } from './fx.js';
 
 const tg = window.Telegram?.WebApp;
 tg?.ready();
@@ -119,6 +119,10 @@ function connect() {
     if (msg.t === 'notice') {
       notice(msg.text);
       return;
+    }
+    if (msg.t === 'taps') {
+      if (g) g.left = msg.left;
+      return drawLeft();
     }
     if (msg.t === 'react') {
       react(msg.emoji, $(`${msg.mine ? '#mine' : '#rival'} .face`));
@@ -487,6 +491,7 @@ function render() {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = emoji;
+      b.dataset.tap = emoji;
       b.ariaLabel = `Reaksiya ${emoji}`;
       b.onclick = () => send({ t: 'react', emoji });
       return b;
@@ -509,6 +514,8 @@ function render() {
       return row;
     })
   );
+  const wait = g.held ? `⏳ ${g.held} (raqib ruxsat bersa yetib boradi)` : g.refused ? 'Raqib hozir yozishmoqchi emas.' : '';
+  if (wait) $('#log').append(Object.assign(document.createElement('div'), { className: 'wait', textContent: wait }));
   $('#log').scrollTop = 1e6;
   if (g.canWrite && $('#chat').hidden) closePay(); // admin ruxsat berdi
   $('#chat').hidden = !g.canWrite;
@@ -521,12 +528,19 @@ function render() {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = text;
+      b.dataset.tap = text;
       b.onclick = () => send({ t: 'chat', text });
       $('#phrases').append(b);
     }
   }
+  drawLeft();
+  // Qiz bola uchun: raqib yozmoqchi, ruxsat berasizmi?
+  $('#permit').hidden = !g.asks;
+  $('#permit p').textContent = `✍️ ${g.players[rival].name} sizga yozmoqchi. Ruxsat berasizmi?`;
   tick();
 }
+
+const drawLeft = () => counts(document.querySelectorAll('#reactions button, #phrases button'), g?.left);
 
 function tick() {
   if (!g || g.local) return;
@@ -581,6 +595,10 @@ function ask(text, yes) {
 }
 $('#resign').onclick = () =>
   ask(g?.status === 'waiting' ? "O'yindan chiqasizmi?" : 'Taslim bo‘lasizmi?', () => send({ t: 'resign' }));
+$('#permit').onclick = (e) => {
+  const yes = e.target.dataset.yes;
+  if (yes) send({ t: 'permit', yes: yes === '1' });
+};
 $('#age').onsubmit = (e) => {
   e.preventDefault();
   send({ t: 'age', age: Number($('#years').value) });

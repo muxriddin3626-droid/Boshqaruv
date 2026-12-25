@@ -130,3 +130,12 @@ export function burst(emojis, n = 18) {
     ], 1500 + Math.random() * 600);
   }
 }
+
+// Stiker va iboralarda qolgan bepul bosishlar soni. left: null - cheklanmagan.
+export function counts(buttons, left) {
+  for (const b of buttons) {
+    const n = left?.[b.dataset.tap];
+    if (n === undefined) delete b.dataset.left;
+    else b.dataset.left = n || '🔒';
+  }
+}
