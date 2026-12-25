@@ -1,0 +1,255 @@
+// Ingliz tili — beshinchi to'plam
+@w:basics
+anyway = baribir, nima bo'lganda ham
+therefore = shuning uchun
+for example = masalan
+at least = hech bo'lmaganda
+firstly = birinchidan
+secondly = ikkinchidan
+mainly = asosan
+suddenly = birdan
+in advance = oldindan
+nobody = hech kim
+@w:greet
+nice to see you = sizni ko'rganimdan xursandman
+say hello to your family = oilangizga salom ayting
+all the best = hamma yaxshilik tilayman
+good luck = omad
+happy holidays = bayramingiz bilan
+congratulations = tabriklayman
+enjoy your meal = yoqimli ishtaha
+get well soon = tezroq tuzaling
+@w:verbs
+doubt = shubhalanmoq
+persuade = ishontirmoq
+offer = taklif qilmoq
+refuse = rad etmoq
+agree = rozi bo'lmoq
+complain = shikoyat qilmoq
+earn = pul topmoq
+spend = sarflamoq
+promise = va'da bermoq
+@w:adjectives
+polite = xushmuomala
+rude = qo'pol
+honest = halol
+generous = saxiy
+mean = ziqna
+tidy = ozoda
+careless = beparvo
+attentive = e'tiborli
+fresh = yangi, toza
+@w:numbers
+a hundred = yuz
+two hundred = ikki yuz
+five hundred = besh yuz
+a thousand = ming
+a million = million
+half = yarim
+percent = foiz
+third = uchinchi
+tenth = o'ninchi
+hundredth = yuzinchi
+@w:family
+son-in-law = kuyov (qizning eri)
+daughter-in-law = kelin
+widow = beva ayol
+divorce = ajrashish
+bring up = tarbiyalamoq
+@w:body
+liver = jigar
+cheek = yonoq
+spine = umurtqa pog'onasi
+@w:hospital
+blood test = qon tahlili
+runny nose = tumov
+tablet = tabletka
+ointment = malham
+GP = oilaviy shifokor
+surgeon = jarroh
+painkiller = og'riq qoldiruvchi dori
+vaccination = emlash
+@w:food
+porridge = bo'tqa
+pie = pirog
+jam = murabbo
+raisins = mayiz
+herbs = ko'katlar
+spices = ziravorlar
+dill = shivit
+coriander = kashnich
+sesame = kunjut
+@w:shop
+wallet = hamyon
+wholesale = ulgurji
+@w:home
+staircase = zinapoya
+hallway = koridor
+lock = qulf
+@w:clothes
+jumper = sviter
+workwear = ish kiyimi
+@w:city
+cash machine = bankomat
+chemist's = dorixona
+outskirts = shahar chekkasi
+@w:work
+wages = ish haqi
+rota = ish jadvali
+employment contract = mehnat shartnomasi
+dismissal = ishdan bo'shatish
+work experience = ish tajribasi
+@w:safety
+hard hat = kaska
+work gloves = ish qo'lqoplari
+safety goggles = himoya ko'zoynagi
+caution = ehtiyot bo'ling
+injury = jarohat
+@w:construction
+plank = taxta
+@w:factory
+packing = qadoqlash
+equipment = uskuna
+breakdown = buzilish
+delivery note = yuk xati
+warehouse worker = omborchi
+@w:docs
+health insurance = tibbiy sug'urta
+power of attorney = ishonchnoma
+notary = notarius
+@w:phone
+top up = hisobni to'ldirmoq
+bank transfer = pul o'tkazmasi
+@w:daily
+have lunch = tushlik qilmoq
+have dinner = kechki ovqat yemoq
+do the washing = kir yuvmoq
+iron = dazmollamoq
+wash up = idish yuvmoq
+@w:weather
+rainy = yomg'irli
+windy = shamolli
+frost = ayoz
+black ice = muzlagan yo'l
+humid = nam, dim
+minus ten = minus o'n
+@w:feelings
+joy = quvonch
+sadness = g'am
+fear = qo'rquv
+anger = jahl
+surprise = hayrat
+miss = sog'inmoq
+worry = xavotirlanmoq
+be proud = faxrlanmoq
+embarrassed = uyalgan
+loneliness = yolg'izlik
+trust = ishonch
+satisfied = mamnun
+@w:travel
+railway station = vokzal
+change trains = poyezd almashtirmoq
+passport control = pasport nazorati
+@w:sport
+running = yugurish
+swimming = suzish
+player = o'yinchi
+score = hisob
+victory = g'alaba
+warm-up = badan qizdirish
+defeat = mag'lubiyat
+@w:animals
+rooster = xo'roz
+@w:study
+revise = takrorlamoq
+pronunciation = talaffuz
+language course = til kursi
+@s:u1
+Nice to meet you, my name is Alisher. = Tanishganimdan xursandman, mening ismim Alisher.
+I've come from Samarkand. = Men Samarqanddan keldim.
+You can call me Ali. = Meni Ali deb chaqirishingiz mumkin.
+@s:u2
+My phone number is oh seven nine. = Telefon raqamim nol yetti to'qqiz.
+There are twelve people in our team. = Jamoamizda o'n ikki kishi bor.
+@s:u3
+My wife works as a teacher. = Xotinim o'qituvchi bo'lib ishlaydi.
+I have two children, a son and a daughter. = Ikki farzandim bor: o'g'il va qiz.
+I call my mum every evening. = Har kechqurun onamga qo'ng'iroq qilaman.
+@s:u4
+After work I cook dinner. = Ishdan keyin kechki ovqat pishiraman.
+At the weekend I do the washing and tidy up. = Dam olish kunlari kir yuvaman va yig'ishtiraman.
+@s:u5
+I'd like rice with chicken and a cup of tea. = Tovuqli guruch va bir piyola choy olmoqchiman.
+This soup is delicious. = Bu sho'rva juda mazali.
+Could we have the bill, please? = Hisobni bersangiz, iltimos?
+@s:u6
+Is there a discount on this jacket? = Bu kurtkaga chegirma bormi?
+I need a bigger size. = Menga kattaroq o'lcham kerak.
+@s:u7
+How do I get to the market? = Bozorga qanday borsam bo'ladi?
+Go straight on to the traffic lights, then turn left. = Svetoforgacha to'g'ri yuring, keyin chapga buriling.
+The bus stop is behind the bridge. = Bekat ko'prik ortida.
+@s:u8
+On Saturday we went to the countryside. = Shanba kuni qishloqqa bordik.
+Yesterday I watched football with my friends. = Kecha do'stlarim bilan futbol ko'rdim.
+We walked in the park for a long time. = Bog'da uzoq sayr qildik.
+@s:u9
+It's freezing today, take a scarf. = Bugun qattiq sovuq, sharf ol.
+Tomorrow there will be rain and strong wind. = Ertaga yomg'ir va kuchli shamol bo'ladi.
+It's very hot here in summer. = Yozda bu yer juda issiq.
+@s:u10
+I have high blood pressure. = Qon bosimim baland.
+@s:u11
+When do we get paid? = Maoshni qachon olamiz?
+I've worked for a month without a day off. = Bir oy dam olishsiz ishladim.
+We need to sign the employment contract. = Mehnat shartnomasini imzolashimiz kerak.
+@s:u12
+My flight is delayed by two hours. = Reysim ikki soatga kechikyapti.
+Where can I buy a train ticket? = Poyezd chiptasini qayerdan olsam bo'ladi?
+I've booked a room at the hotel. = Mehmonxonadan xona band qildim.
+@q1
+How long have you lived here? = Bu yerda qancha vaqtdan beri yashaysiz?
+What do you do in your free time? = Bo'sh vaqtingizda nima qilasiz?
+Tell me about your family. = Oilangiz haqida gapirib bering.
+Where do you work at the moment? = Hozir qayerda ishlaysiz?
+What kind of food do you like? = Qanday ovqatni yoqtirasiz?
+How do you get to work? = Ishga qanday borasiz?
+What is the weather like in your country? = Mamlakatingizda ob-havo qanday?
+Do you like sport? = Sportni yoqtirasizmi?
+Where do you usually go shopping? = Odatda qayerdan xarid qilasiz?
+Why are you learning English? = Ingliz tilini nima uchun o'rganyapsiz?
+@q3
+Describe the best day of your life. = Hayotingizdagi eng yaxshi kunni tasvirlab bering.
+What would you change in your town? = Shahringizda nimani o'zgartirgan bo'lardingiz?
+What problems do people face when they move to another country? = Boshqa mamlakatga ko'chgan odamlar qanday muammolarga duch keladi?
+Is English difficult to learn? Why? = Ingliz tilini o'rganish qiyinmi? Nima uchun?
+Tell me about the traditions of your country. = Mamlakatingiz an'analari haqida gapirib bering.
+Which is more important: a high salary or an interesting job? = Qaysi biri muhimroq: yuqori maoshmi yoki qiziqarli ishmi?
+What are your plans for the future? = Kelajak uchun qanday rejalaringiz bor?
+How is life in a big city different from life in a village? = Katta shahardagi hayot qishloqdagidan qanday farq qiladi?
+What advice would you give to someone visiting your country for the first time? = Mamlakatingizga birinchi marta kelayotgan odamga qanday maslahat berardingiz?
+Describe a person you respect. = Hurmat qiladigan odamingizni tasvirlab bering.
+@task:6
+Describe your working day. = Ish kuningizni tasvirlab bering.
+- what time you get up
+- how you get to work
+- what you do at work
+- what you do in the evening
+> Do you like your working hours?
+@task:7
+Describe a festival you enjoy. = Yaxshi ko'radigan bayramingizni tasvirlab bering.
+- what the festival is called
+- when people celebrate it
+- what people cook and do
+- and explain why you like it
+> How are festivals in your country changing?
+@write:0
+Write a letter to a friend about your new job. = Do'stingizga yangi ishingiz haqida xat yozing.
+- where you work
+- what you do
+- what you like and dislike
+@write:1
+Some people say that learning a foreign language is a waste of time because of translation apps. Do you agree? = Ba'zilar tarjima ilovalari tufayli chet tilini o'rganish vaqtni behuda sarflash deydi. Qo'shilasizmi?
+- advantages of apps
+- why learning a language is still useful
+- your opinion

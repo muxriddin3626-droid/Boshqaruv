@@ -85,7 +85,7 @@ function parse(text) {
 }
 
 // Fayllar tartibi: asosiy fayl, so'ng more, extra, keyin qolganlari — eng kerakli so'zlar birinchi to'plamga tushadi.
-const PART_ORDER = ['', 'more', 'extra', 'plus'];
+const PART_ORDER = ['', 'more', 'extra', 'plus', 'max'];
 const partRank = (f) => {
   const name = f.split('.').slice(1, -1).join('.');
   const i = PART_ORDER.indexOf(name);
