@@ -25,10 +25,10 @@ const adminIds = (process.env.ADMIN_IDS || '').split(',').map(Number).filter(Boo
 async function describe(bot) {
   const api = (method, data) => bot.telegram.callApi(method, data);
   if (!(await api('getMyDescription', {})).description) {
-    await api('setMyDescription', { description: '🎮 15 xil oʻyin bitta botda!\n\n♟ Shaxmat, shashka, nardi, durak, domino\n🎉 Mafiya, ludo, krokodil, billiard\n🏆 Reyting, haftalik liga va kechki turnir\n🎁 Har kuni sovgʻa va jumboq\n\nBoshlash uchun START ni bosing 👇' });
+    await api('setMyDescription', { description: '🎮 19 xil oʻyin bitta botda!\n\n♟ Shaxmat, shashka, nardi, durak, domino\n🎉 Mafiya, ludo, krokodil, billiard\n👗 Moda bellashuvi, 🍬 shirinliklar, 🎂 tort ustasi\n🏆 Reyting, haftalik liga va kechki turnir\n🎁 Har kuni sovgʻa va jumboq\n\nBoshlash uchun START ni bosing 👇' });
   }
   if (!(await api('getMyShortDescription', {})).short_description) {
-    await api('setMyShortDescription', { short_description: '🎮 15 xil oʻyin: shaxmat, nardi, durak, mafiya, ludo. Jonli raqib yoki doʻst bilan oʻynang!' });
+    await api('setMyShortDescription', { short_description: '🎮 19 xil oʻyin: shaxmat, nardi, durak, mafiya, ludo. Jonli raqib yoki doʻst bilan oʻynang!' });
   }
 }
 

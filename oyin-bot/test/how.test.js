@@ -14,7 +14,7 @@ test('hamma oʻyinda qoʻllanma bor', async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'how-'));
   t.after(() => fs.rmSync(dir, { recursive: true }));
   fs.writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}');
-  for (const f of ['how.js', 'cards.js', 'pieces.js']) fs.copyFileSync(path.join(__dirname, '../public', f), path.join(dir, f));
+  for (const f of ['how.js', 'cards.js', 'pieces.js', 'doll.js', 'sweets.js']) fs.copyFileSync(path.join(__dirname, '../public', f), path.join(dir, f));
   const { GUIDE } = await import(pathToFileURL(path.join(dir, 'how.js')));
   for (const kind of new Set([...Object.keys(KINDS), ...Object.keys(PARTY)])) {
     assert.ok(GUIDE[kind], `${kind}: qoʻllanma yoʻq`);

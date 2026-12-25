@@ -264,3 +264,138 @@ test('krokodil: har bir soʻz odam yozganidek (katta harf, apostrof) qabul qilin
     }
   }
 });
+
+test('moda: mavzuga mos kiyim yutadi, ovoz paytida egasi yashirin', () => {
+  const rules = KINDS.moda;
+  for (let k = 0; k < 120; k++) {
+    const n = rules.sizes[k % 3];
+    const res = play(rules, `md${k}`, n, (s) => {
+      if (s.over || s.phase !== 'vote') return;
+      for (let me = 0; me < n; me++) {
+        const v = rules.view(s, me);
+        assert.ok(v.show.every((x) => !('who' in x) && !('votes' in x)));
+        assert.equal(v.show.filter((x) => x.own).length, 1);
+        assert.ok(!rules.ok(s, me, String(s.stage.indexOf(me))), 'oʻziga ovoz berilmaydi');
+      }
+    });
+    if (k < 20) same(rules, `md${k}`, n, res);
+  }
+  const s = rules.start('md', 3);
+  for (const bad of ['', '0.0.0', '9.0.0.0.0.0.0.0', '0.0.8.0.0.0.0.0', '0.0.0.0.0.0.7.0', '<b>', '0.0.0.0.0.0.0.0.0']) assert.equal(rules.ok(s, 0, bad), false, bad);
+  s.themes[0] = 1; // dengiz boʻyi
+  for (const [i, look] of ['2.3.2.5.3.3.3.6', '0.0.5.1.2.7.4.1', '0.0.3.1.0.1.0.0'].entries()) rules.apply(s, i, look);
+  assert.equal(rules.legal(s, 0).length, 2);
+  for (const [i, to] of [[0, 1], [1, 0], [2, 0]]) rules.apply(s, i, String(s.stage.indexOf(to)));
+  assert.deepEqual(s.gain, [200, 70, 20]);
+  for (const [k, [, , ...lists]] of rules.THEMES.entries()) {
+    const at = [2, 2, 4, 6, 7];
+    lists.forEach((list, j) => assert.ok(list.length && list.every((x) => x < rules.SIZES[at[j]]), `mavzu ${k}`));
+  }
+});
+
+test('moda: server va rasmlar roʻyxati bir xil uzunlikda', async () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../public/doll.js'), 'utf8');
+  const { NAMES, HAIRS, COLORS, doll } = await import(`data:text/javascript,${encodeURIComponent(src)}`);
+  const { SIZES } = KINDS.moda;
+  assert.deepEqual([NAMES.hair, HAIRS, NAMES.dress, COLORS, NAMES.shoes, COLORS, NAMES.head, NAMES.extra].map((x) => x.length), SIZES);
+  SIZES.forEach((n, k) => {
+    for (let x = 0; x < n; x++) {
+      const look = Array(8).fill(0);
+      look[k] = x;
+      assert.doesNotMatch(doll(look.join('.')), /undefined|NaN/);
+    }
+  });
+});
+
+test('shirinliklar: maydon toʻgʻri, hammaga bir xil, notoʻgʻri yurish oʻtmaydi', () => {
+  const rules = KINDS.shirinlik;
+  for (let k = 0; k < 24; k++) {
+    const n = rules.sizes[k % 2];
+    const res = play(rules, `sh${k}`, n, (s, i) => {
+      const { cells, left } = s.play[i];
+      assert.equal(cells.length, rules.W * rules.H);
+      assert.ok(cells.every((c) => /^(\*|[0-5][hvb]?)$/.test(c)));
+      assert.equal(rules.found(cells).length, 0, 'uchlik qolib ketmaydi');
+      assert.ok(!left || rules.swaps(cells).length, 'yurish doim bor');
+    });
+    assert.equal(res.log.length, n * rules.MOVES);
+    if (k < 6) same(rules, `sh${k}`, n, res);
+  }
+  const s = rules.start('sh', 2);
+  assert.deepEqual(s.play[0].cells, s.play[1].cells);
+  for (const id of rules.legal(s, 0)) assert.ok(rules.ok(s, 0, id));
+  const all = Array.from({ length: 56 }, (_, a) => [`${a}-${a + 1}`, `${a}-${a + 7}`]).flat();
+  assert.deepEqual(all.filter((id) => rules.ok(s, 0, id)).sort(), rules.legal(s, 0).sort());
+  for (const bad of ['0-2', '1-0', '6-7', '49-56', 'a-b', '0-1-2', '']) assert.equal(rules.ok(s, 0, bad), false, bad);
+  // Bir xil yurish - bir xil natija.
+  const id = rules.legal(s, 0)[0];
+  rules.apply(s, 0, id);
+  rules.apply(s, 1, id);
+  assert.deepEqual(s.play[0].cells, s.play[1].cells);
+  assert.equal(s.score[0], s.score[1]);
+  // 4 ta qator kuchi, 5 ta shar beradi.
+  const flat = () => Array.from({ length: 56 }, (_, x) => String((Math.floor(x / 7) * 2 + (x % 7)) % 6));
+  const made = (put, a, b) => {
+    const cells = flat();
+    for (const [at, c] of put) cells[at] = c;
+    return rules.run(s, { cells, used: Array(7).fill(0) }, a, b).steps[0].made.map(([, c]) => c);
+  };
+  assert.deepEqual(made([[49, '9'], [50, '9'], [44, '9'], [52, '9'], [51, '1']], 44, 51), ['9h']);
+  assert.deepEqual(made([[49, '9'], [50, '9'], [44, '9'], [52, '9'], [53, '9'], [51, '1']], 44, 51), ['*']);
+  // Kamalak shar bir rangning hammasini oladi.
+  const cells = flat();
+  cells[0] = '*';
+  const { gone } = rules.run(s, { cells, used: Array(7).fill(0) }, 0, 1).steps[0];
+  assert.equal(gone.length, cells.filter((c) => c === cells[1]).length + 1);
+});
+
+test('tort: bezash paytida buyurtma yuborilmaydi, tezlik faqat xatosizga', () => {
+  const rules = KINDS.tort;
+  for (let k = 0; k < 120; k++) {
+    const n = rules.sizes[k % 2];
+    const res = play(rules, `to${k}`, n, (s) => {
+      assert.ok(rules.valid(s.orders[s.q]));
+      // Hali topshirmagan odamga na buyurtma, na boshqalarning torti boradi.
+      for (const me of rules.waiting(s)) {
+        assert.equal(rules.view(s, me).want, null);
+        assert.ok(!JSON.stringify([rules.view(s, me), s.score.map((_, i) => rules.seat(s, i, false, me))]).includes(s.orders[s.q]));
+      }
+    });
+    if (k < 20) same(rules, `to${k}`, n, res);
+  }
+  const s = rules.start('to', 2);
+  rules.apply(s, -1, 'davom');
+  s.orders[0] = '31.0.2.0';
+  assert.equal(rules.clean(s, '31.0.2.0@1'), '31.0.2.0', 'vaqtni telefon yozolmaydi');
+  for (const bad of ['', '.0.2.0', '316666.0.0.0', '31.9.2.0', '31.0.2', '31.0.-.0']) assert.equal(rules.ok(s, 0, bad), false, bad);
+  rules.apply(s, 0, '31.0.2.0@0');
+  rules.apply(s, 1, '30.0.2.0@0');
+  assert.deepEqual(s.gain, [150, 80]);
+  assert.equal(rules.match('31.0.2.0', '31111.0.2.0').perfect, false);
+});
+
+test('juftini top: yopiq karta yuborilmaydi, topgan yana ochadi', () => {
+  const rules = KINDS.juft;
+  for (let k = 0; k < 150; k++) {
+    const n = rules.sizes[k % 3];
+    const res = play(rules, `ju${k}`, n, (s) => {
+      const { cards } = rules.view(s, 0);
+      cards.forEach((c, at) => assert.equal(c !== null, s.owner[at] !== null || s.open.includes(at)));
+      assert.ok(s.open.length <= 2);
+    });
+    assert.equal(res.s.score.reduce((a, b) => a + b), rules.PAIRS);
+    if (k < 20) same(rules, `ju${k}`, n, res);
+  }
+  const s = rules.start('ju', 2);
+  const pair = s.deck.indexOf(s.deck[0], 1);
+  rules.apply(s, 0, '0');
+  assert.ok(!rules.legal(s, 0).includes('0'));
+  rules.apply(s, 0, String(pair));
+  assert.deepEqual([rules.waiting(s), s.score], [[0], [1, 0]]);
+  const [a, b] = rules.legal(s, 0).filter((x, _, l) => s.deck[x] !== s.deck[l[0]] || x === l[0]);
+  rules.apply(s, 0, a);
+  rules.apply(s, 0, b);
+  assert.deepEqual(rules.waiting(s), []);
+  rules.apply(s, -1, 'davom');
+  assert.deepEqual([rules.waiting(s), s.open], [[1], []]);
+});

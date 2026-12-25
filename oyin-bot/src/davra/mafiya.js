@@ -139,7 +139,7 @@ const won = (s, i) => (s.roles[i] === 'm') === (s.over.side === 'm');
 const TEAM = (s) => (s.over.side === 'm' ? '🕶 Mafiya yutdi' : '🏙 Shahar yutdi');
 
 module.exports = {
-  name: 'Mafiya', icon: '🕶', sizes: [6, 8, 10], ms: 30000, ROLES, COUNT,
+  name: 'Mafiya', icon: '🕶', sizes: [6, 8, 10], usual: 6, ms: 30000, ROLES, COUNT,
   about: 'Kechasi mafiya yashirin yuradi, kunduzi hamma gaplashib, kim mafiyaligini ovoz bilan topadi.',
   start, step: (s) => s.step, waiting, legal, apply, policy,
   limit: (s) => LIMIT[s.phase],

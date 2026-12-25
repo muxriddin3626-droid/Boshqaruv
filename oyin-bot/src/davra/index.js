@@ -2,6 +2,10 @@
 //   start(id, n), waiting(s) - kim yurishi kerak, step(s) - bosqich raqami, legal(s, i) yoki ok(s, i, id),
 //   apply(s, i, id), policy(s, i) - kompyuter, view(s, men), seat(s, i, tugadi, men), result(s) - first/safe/loser.
 module.exports = {
+  moda: require('./moda'),
+  shirinlik: require('./shirinlik'),
+  tort: require('./tort'),
+  juft: require('./juft'),
   durak: require('./durak'),
   mafiya: require('./mafiya'),
   rang: require('./rang'),

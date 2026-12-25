@@ -186,7 +186,7 @@ function callMenu(u) {
         el('div', 'pick', pals.kinds.map((kind) => button('', GAMES[kind], call({ kind })))),
         el('h2', '', '🎉 Davra stoli'),
         el('p', 'hint', 'Stol ochiladi, boshqalarni ham chaqirsangiz boʻladi.'),
-        el('div', 'pick', pals.tables.map((t) => button('', `${t.icon} ${t.name}`, call({ table: t.kind, size: t.kind === 'krokodil' ? 4 : t.kind === 'mafiya' ? t.sizes[0] : t.sizes.at(-1) })))),
+        el('div', 'pick', pals.tables.map((t) => button('', `${t.icon} ${t.name}`, call({ table: t.kind, size: t.size })))),
       ],
     button('back', '⬅️ Orqaga', async () => {
       calling = null;
@@ -203,7 +203,7 @@ function friends() {
     draw();
     if (done) toast(done);
   };
-  const share = `https://t.me/share/url?url=${encodeURIComponent(pals.link)}&text=${encodeURIComponent('Kel, birga oʻynaymiz! 15 xil oʻyin bor 🎮')}`;
+  const share = `https://t.me/share/url?url=${encodeURIComponent(pals.link)}&text=${encodeURIComponent('Kel, birga oʻynaymiz! 19 xil oʻyin bor 🎮')}`;
   return [
     pals.asks.length > 0 && el('h2', '', `📩 Soʻrovlar (${pals.asks.length})`),
     pals.asks.map((u) => el('div', 'row', pal(u), el('div', 'who', el('b', '', `${u.icon} ${u.name}`)),

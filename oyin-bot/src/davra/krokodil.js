@@ -89,7 +89,7 @@ function result(s) {
 }
 
 module.exports = {
-  name: 'Krokodil', icon: '🎨', sizes: [3, 4, 6], ms: LIMIT.draw, LIMIT, norm,
+  name: 'Krokodil', icon: '🎨', sizes: [3, 4, 6], usual: 4, ms: LIMIT.draw, LIMIT, norm,
   about: 'Bir kishi soʻzni rasm qilib chizadi, qolganlar yozib topadi. Tez topgan koʻp ochko oladi.',
   adult: true, // begonalar bilan (ochiq stolda) faqat 18+: rasmda istalgan narsani chizish mumkin
   start, step: (s) => s.step, waiting, legal, ok, apply, policy, result, order,

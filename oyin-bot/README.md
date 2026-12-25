@@ -18,7 +18,7 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
   nardi - uzun nardi qoidasi bo'yicha. Durak, domino va dengiz jangida raqibning qo'li
   telefonga umuman yuborilmaydi (robot ham ko'rmaydi).
 - **🎉 Davra o'yinlari** - bitta stolda bir necha kishi, ochiq stol yoki do'stlar havolasi:
-  🃏 durak (3-4), 🕶 mafiya (6-10), 🌈 rang-barang (2-4), 🎲 ludo (2-4), 🧠 bilimdon (2-4), 🎱 billiard (2).
+  🃏 durak (3-4), 🕶 mafiya (6-10), 🌈 rang-barang (2-4), 🎲 ludo (2-4), 🧠 bilimdon (2-4), 🎱 billiard (2), 👗 moda bellashuvi (3-6), 🍬 shirinliklar jangi (2-4), 🎂 tort ustasi (2-4), 🎀 juftini top (2-4).
   Qoidalar `src/davra/`, stollar `src/party.js`, ko'rinishi `public/party.*` va `public/p-*.js`.
   Ochiq stol 40 soniyada to'lmasa, bo'sh joylarga 🤖 o'tiradi (`PARTY_FILL_MS`). Ikki marta kechikkan yoki
   chiqib ketgan odam o'rniga kompyuter yuradi. Viktorina savollari `src/davra/savollar.js` da.
@@ -34,6 +34,9 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
 - **❓ Qanday oʻynaladi** - `public/how.js`: har oʻyinning rasmli qoʻllanmasi. Birinchi kirganda oʻzi chiqadi, keyin ❓ tugmasidan.
 - **🎨 Krokodil** (`src/davra/krokodil.js`) - bir kishi chizadi, qolganlar topadi. Chiziqlar `ink` xabari bilan boradi va bazaga yozilmaydi; begonalar stoli 18+. Soʻzlar: `sozlar.js`.
 - **💞 Haqiqat yoki jasorat** (`src/davra/haqiqat.js`), kartalari: `kartalar.js`.
+- **👗 Moda bellashuvi** (`src/davra/moda.js`) - mavzuga qizchani kiyintirish; ovoz berishda kimniki ekani yashirin. Kiyimlar rasmi `public/doll.js`, moslik jadvali `THEMES`.
+- **🍬 Shirinliklar jangi** (`src/davra/shirinlik.js`) - 3 tasini yonma-yon qilish, hammaga bir xil maydon, 20 yurish. Hisobni server qiladi.
+- **🎂 Tort ustasi** (`src/davra/tort.js`), **🎀 Juftini top** (`src/davra/juft.js`). Yashirin narsa (buyurtma, yopiq karta) telefonga yuborilmaydi. Rasmlar: `public/sweets.js`.
 - **🧩 Kunlik jumboq** (`src/puzzle.js`) - bir yurishda mot, hammaga bir xil. Holatlar Lichess ochiq bazasidan (CC0): `jumboqlar.json`.
 - **📤 Ulashish** (`src/share.js`, `public/share.js`) - gʻalaba rasmi; havolani bosgan doʻstdan egasiga chaqiruv boradi. Rasmli xabar uchun BotFather'da `/setinline` kerak boʻlishi mumkin, boʻlmasa oddiy havola ketadi.
 - **🎨 Koʻrinish** (`src/look.js`) - tugma ranglari, iqtibos qutisi, boʻlim rasmlari va gʻalaba effekti. Rasmlar `public/img` da, `node tools/rasmlar.js` chizadi (Playwright kerak); rasm oʻzgarsa `VERSION` oshiriladi. Shrift: Nunito (OFL), `public/font`.

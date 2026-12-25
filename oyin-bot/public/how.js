@@ -2,6 +2,8 @@
 // Birinchi marta kirganda o'zi ochiladi, keyin ❓ tugmasidan.
 import { cardFace, tileShape, shipSvg } from './cards.js';
 import { svg as piece } from './pieces.js';
+import { doll } from './doll.js';
+import { candy, cake, DEFS } from './sweets.js';
 
 const make = (tag, cls = '', html = '') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
 const pic = (w, h, body) => `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${body}</svg>`;
@@ -48,6 +50,11 @@ const sea = (cells, ships = [], extra = '') => {
   }
   return pic(180, 120, out + extra);
 };
+
+// ---------- Shirinliklar ----------
+const sweet = (cols, cells, glow = []) => `<span class="how-sweet" style="--c:${cols}">${DEFS}${cells.map((c, k) => `<i${glow.includes(k) ? ' class="on"' : ''}>${candy(c)}</i>`).join('')}</span>`;
+const girl = (look) => `<span class="how-doll">${doll(look)}</span>`;
+const tort = (text) => `<span class="how-cake">${cake(text)}</span>`;
 
 // ---------- Rang-barang ----------
 const RANG = { r: '#e5383b', y: '#f4b400', g: '#2fa84f', b: '#2b7de9' };
@@ -143,6 +150,28 @@ export const GUIDE = {
     [row(cap('<b>😇</b>', 'Haqiqat'), cap('<b>😈</b>', 'Jasorat')), 'Navbat kelsa, bittasini tanlaysiz: <b>savolga rostini aytish</b> yoki <b>topshiriq</b>.'],
     [big('⏰', '🏃', '🏫'), 'Jasoratda kulgili vaziyat chiqadi. Uni <b>3 ta emoji</b> bilan koʻrsatasiz. Masalan, bu - darsga kechikkan oʻquvchi.'],
     [row(cap('<b>✅</b>', '+100'), cap('<b>🎤</b>', '+50')), 'Boshqalar 4 ta javobdan <b>toʻgʻrisini topadi</b>: +100. Navbatdagi odam har topgan kishi uchun +50 oladi.'],
+  ]],
+  moda: ['Moda bellashuvi', '3 ta mavzuda eng koʻp ochko toʻplang.', [
+    [row('<b>🏖️</b>', '<b>➜</b>', girl('2.3.2.5.3.3.3.6')), 'Tepada <b>mavzu</b> chiqadi. Qizchani shu mavzuga mos kiyintiring. Masalan, dengiz boʻyiga - yozgi koʻylak, shlyapa va koʻzoynak.'],
+    [row(cap('<b>💇‍♀️</b>', 'Soch'), cap('<b>👗</b>', 'Kiyim'), cap('<b>👠</b>', 'Oyoq'), cap('<b>👒</b>', 'Bosh')), 'Boʻlimni bosing, yoqqanini tanlang, <b>rangini</b> oʻzgartiring. Tugatgach, <b>«Tayyor, sahnaga!»</b> ni bosing.'],
+    [row(girl('0.0.0.0.1.0.1.7'), '<b>❤️</b>', girl('4.0.1.1.4.1.2.3')), 'Hamma qizcha sahnaga chiqadi, kimniki ekani yashirin. <b>Eng yoqqanini bosing.</b> Oʻzingiznikiga ovoz berib boʻlmaydi.'],
+    [row(cap('<b>❤️</b>', '+50'), cap('<b>🎯</b>', '100 gacha')), 'Har bir ovoz - 50 ochko. Kiyim <b>mavzuga qancha mos</b> boʻlsa, yana 100 gacha ochko.'],
+  ]],
+  shirinlik: ['Shirinliklar jangi', '20 ta yurishda raqibdan koʻp ochko yigʻing.', [
+    [row(sweet(3, ['0', '0', '3', '4', '2', '0'], [2, 5]), '<b>➜</b>', sweet(3, ['0', '0', '0', '4', '2', '3'], [0, 1, 2])), 'Shirinlikni <b>barmoq bilan yoniga suring</b>. 3 ta bir xili yonma-yon kelsa, portlaydi va ochko beradi.'],
+    [row(cap(sweet(1, ['0h']), '4 ta'), cap(sweet(1, ['2b']), 'burchak'), cap(sweet(1, ['*']), '5 ta')), '4 ta yoki koʻproq kelsa, <b>kuchli shirinlik</b> chiqadi: yoʻl-yoʻli butun qatorni, ramkalisi atrofini, shokolad shar esa bir rangning hammasini olib ketadi.'],
+    [big('⚡', '🔥'), 'Tushgan shirinliklar yana oʻzi portlasa, ochko <b>2, 3, 4 barobar</b> boʻladi. Kuchlilarni bir-biriga surib koʻring!'],
+    [row(cap('<b>⏱️</b>', '2 daqiqa'), cap('<b>👭</b>', 'bir xil maydon')), 'Hammada maydon bir xil va hamma <b>bir vaqtda</b> oʻynaydi. Kutib turish yoʻq.'],
+  ]],
+  tort: ['Tort ustasi', '6 ta buyurtmada eng koʻp ochko toʻplang.', [
+    [row('<b>👵🏻</b>', tort('312.2.1.0')), 'Mijoz tortini <b>bir necha soniya</b> koʻrsatadi. Qavatlar rangini pastdan tepaga eslab qoling.'],
+    [row(tort('31.0.-.0'), '<b>➜</b>', tort('312.2.1.0')), 'Keyin oʻzingiz bezaysiz: <b>qavat, krem, bezak, sham</b>. Adashsangiz, ⌫ oxirgi qavatni olib tashlaydi.'],
+    [row(cap('<b>🎯</b>', '100 gacha'), cap('<b>⚡</b>', '+50 gacha')), 'Har toʻgʻri qism uchun ochko bor. <b>Xatosiz</b> tortga tezlik uchun yana 50 gacha qoʻshiladi. Borgan sari qiyinlashadi.'],
+  ]],
+  juft: ['Juftini top', 'Raqiblardan koʻp juft toping.', [
+    [row('<span class="how-pair">🎀</span>', '<span class="how-pair on">🐱</span>', '<span class="how-pair on">🐱</span>'), 'Navbat kelsa, <b>2 ta karta oching</b>. Rasmlari bir xil boʻlsa, juft sizniki.'],
+    [big('🎉', '👆'), 'Topsangiz, <b>yana siz ochasiz</b>. Topmasangiz, kartalar yopiladi va navbat oʻtadi.'],
+    [big('👀', '🧠'), 'Boshqalar ochgan kartalarga ham qarang va <b>qayerda nima borligini eslab qoling</b>.'],
   ]],
   billiard: ['Billiard', 'Birinchi boʻlib 8 ta shar tushiring. Hamma qizil shar bir xil.', [
     [felt(`<path d="M75 128 75 62" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/>${ball(75, 52, '#d62828')}${ball(75, 128, '#fff')}${label(98, 104, '👆', '#fff', 26)}`), 'Stolga <b>barmoq qoʻyib suring</b>, chiziq oq shar qayoqqa ketishini koʻrsatadi. ◀ ▶ tugmalari bilan aniq toʻgʻrilaysiz.'],

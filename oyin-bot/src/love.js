@@ -182,7 +182,7 @@ function createApi({ auth, social, push, online }) {
         options: { goals: GOALS, interests: INTERESTS, gifts: GIFTS, quiz: match.QUIZ, openers: match.OPENERS, reacts: REACTS, voiceMax: VOICE.max },
         quiz: me.quiz ? [...me.quiz].map(Number) : null, check: await match.checkState(me), supers: await match.supersLeft(me), gifts: await subs.received(me.id),
         game: games.activeOf(me.id)?.id || null, party: party.activeOf(me.id)?.id || null,
-        tables: Object.entries(party.KINDS).map(([kind, { name, icon, sizes }]) => ({ kind, name, icon, sizes })),
+        tables: Object.entries(party.KINDS).map(([kind, { name, icon, sizes, usual }]) => ({ kind, name, icon, sizes, size: usual ?? sizes.at(-1) })),
       };
     },
 

@@ -114,7 +114,7 @@ function methods(fail, social) {
       list: mine.map((u) => ({ ...person(u), state: state(u.id) })).sort((a, b) => 'on play off'.indexOf(a.state) - 'on play off'.indexOf(b.state)),
       asks: asks.map(person), link: social.link(`r_${seal(me.id)}`), invited: n, ref: REF,
       kinds: Object.keys(KINDS),
-      tables: Object.entries(party.KINDS).map(([kind, { name, icon, sizes }]) => ({ kind, name, icon, sizes })),
+      tables: Object.entries(party.KINDS).map(([kind, { name, icon, sizes, usual }]) => ({ kind, name, icon, sizes, size: usual ?? sizes.at(-1) })),
       open: t?.status === 'open' ? { id: t.id, name: t.rules.name, icon: t.rules.icon } : null,
     };
   }
