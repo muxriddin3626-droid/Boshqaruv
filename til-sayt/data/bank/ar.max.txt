@@ -1,0 +1,275 @@
+// Arab tili — beshinchi to'plam
+@w:basics
+كل واحد = har bir
+لا أحد = hech kim
+بعض = ba'zi
+تقريبا = deyarli
+معا = birga
+وحده = yolg'iz, alohida
+فورا = darhol
+بعد ذلك = keyin
+أخيرا = nihoyat
+بالإضافة إلى ذلك = bundan tashqari
+مثلا = masalan
+على الأقل = hech bo'lmaganda
+فجأة = birdan
+مسبقا = oldindan
+@w:greet
+سعيد برؤيتك = seni ko'rganimdan xursandman
+سلم على أهلك = oilangga salom ayt
+عيد مبارك = bayramingiz muborak
+سلامتك = tezroq tuzaling
+@w:verbs
+خاف = qo'rqdi
+قرر = qaror qildi
+فقد = yo'qotdi
+وجد = topdi
+وعد = va'da berdi
+دعا = taklif qildi
+شكر = rahmat aytdi
+اعتذر = uzr so'radi
+شك = shubhalandi
+أقنع = ishontirdi
+وافق = rozi bo'ldi
+اشتكى = shikoyat qildi
+كسب = pul topdi
+صرف = sarfladi
+@w:adjectives
+مزعج = shovqinli, bezovta qiluvchi
+مريح = qulay
+مؤدب = xushmuomala
+وقح = qo'pol
+أمين = halol
+كريم = saxiy
+بخيل = ziqna
+منتبه = e'tiborli
+طازج = yangi, toza
+@w:numbers
+مئتان = ikki yuz
+خمسمئة = besh yuz
+بالمئة = foiz
+الثالث = uchinchi
+العاشر = o'ninchi
+@w:family
+ابن العم = amakivachcha
+أرملة = beva ayol
+أعزب = uylanmagan
+متزوج = uylangan
+طلاق = ajrashish
+ربى = tarbiyaladi
+@w:body
+مرفق = tirsak
+كبد = jigar
+جبين = peshona
+خد = yonoq
+عمود فقري = umurtqa pog'onasi
+@w:hospital
+تحليل دم = qon tahlili
+حبة دواء = tabletka
+مرهم = malham
+طبيب عام = umumiy shifokor
+جراح = jarroh
+مسكن = og'riq qoldiruvchi dori
+تطعيم = emlash
+@w:food
+عصيدة = bo'tqa
+لحم ضأن = qo'y go'shti
+فطيرة = pirog
+مربى = murabbo
+زبيب = mayiz
+خضار ورقية = ko'katlar
+بهارات = ziravorlar
+شبت = shivit
+كزبرة = kashnich
+سمسم = kunjut
+@w:shop
+عرض = aksiya, taklif
+استبدال = almashtirish
+محفظة = hamyon
+بالجملة = ulgurji
+@w:home
+درج = zinapoya
+ممر = koridor
+خزانة ملابس = kiyim shkafi
+قفل = qulf
+تدفئة = isitish
+@w:clothes
+جاكيت = kurtka
+@w:city
+موقف الحافلة = bekat
+ساحة = maydon
+مكتب البريد = pochta
+البلدية = shahar hokimiyati
+صراف آلي = bankomat
+ضواحي = shahar chekkasi
+@w:work
+أجر = ish haqi
+جدول العمل = ish jadvali
+عقد عمل = mehnat shartnomasi
+فترة تجربة = sinov muddati
+وظيفة شاغرة = bo'sh ish o'rni
+@w:safety
+قفازات العمل = ish qo'lqoplari
+نظارات واقية = himoya ko'zoynagi
+تعليمات السلامة = xavfsizlik yo'riqnomasi
+إصابة = jarohat
+@w:construction
+لوح خشب = taxta
+سطح = tom
+@w:factory
+سير ناقل = konveyer
+معدات = uskunalar
+عطل = buzilish
+منصة نقالة = poddon
+إذن تسليم = yuk xati
+أمين مستودع = omborchi
+@w:docs
+تسجيل = ro'yxatdan o'tish
+رقم ضريبي = soliq raqami
+تأمين صحي = tibbiy sug'urta
+وكالة = ishonchnoma
+كاتب العدل = notarius
+جدد = yangiladi, uzaytirdi
+@w:phone
+شحن الرصيد = hisobni to'ldirish
+تحويل = pul o'tkazmasi
+اتصل لاحقا = keyinroq qo'ng'iroq qildi
+@w:daily
+قام = turdi
+فطر = nonushta qildi
+تغدى = tushlik qildi
+تعشى = kechki ovqat yedi
+كوى = dazmolladi
+فرش أسنانه = tish yuvdi
+@w:weather
+ممطر = yomg'irli
+عاصف = shamolli
+صقيع = ayoz
+جليد = muz
+عاصفة رعدية = momaqaldiroq
+رطب = nam
+ناقص عشرة = minus o'n
+غبار = chang
+@w:feelings
+فرح = quvonch
+حزن = g'am
+خوف = qo'rquv
+غضب = jahl
+دهشة = hayrat
+خجلان = uyalgan
+هادئ البال = xotirjam
+وحدة = yolg'izlik
+حنين = sog'inch
+أمل (اسم) = umid
+ثقة = ishonch
+@w:travel
+محطة القطار = vokzal
+ترانزيت = tranzit
+حقيبة سفر = chamadon
+أمتعة اليد = qo'l yuki
+مراقبة الجوازات = pasport nazorati
+تذكرة ذهاب وعودة = borib-kelish chiptasi
+@w:sport
+لاعب = o'yinchi
+نتيجة = natija, hisob
+فوز = g'alaba
+إحماء = badan qizdirish
+هزيمة = mag'lubiyat
+@w:animals
+@w:study
+علامة = baho
+جدول الحصص = dars jadvali
+راجع = takrorladi
+قواعد = grammatika
+نطق = talaffuz
+دورة لغة = til kursi
+@s:u1
+تشرفنا، اسمي علي شير. = Tanishganimdan xursandman, ismim Alisher.
+أنا من سمرقند. = Men Samarqanddanman.
+ممكن تناديني علي. = Meni Ali deb chaqirishing mumkin.
+@s:u2
+عمري خمسة وعشرون سنة. = Yoshim yigirma beshda.
+في فريقنا اثنا عشر شخصا. = Jamoamizda o'n ikki kishi bor.
+عندي ثلاثة إخوة. = Uchta aka-ukam bor.
+@s:u3
+زوجتي تعمل معلمة. = Xotinim o'qituvchi bo'lib ishlaydi.
+عندي ولدان: ابن وبنت. = Ikki farzandim bor: o'g'il va qiz.
+أتصل بأمي كل مساء. = Har kechqurun onamga qo'ng'iroq qilaman.
+@s:u4
+أستيقظ الساعة السادسة. = Soat oltida uyg'onaman.
+بعد العمل أطبخ العشاء. = Ishdan keyin kechki ovqat pishiraman.
+في العطلة أغسل الملابس وأرتب البيت. = Dam olish kuni kir yuvaman va uyni yig'ishtiraman.
+@s:u5
+أريد أرز مع دجاج وشاي. = Tovuqli guruch va choy istayman.
+هذه الشوربة لذيذة جدا. = Bu sho'rva juda mazali.
+@s:u6
+هل يوجد خصم على هذا الجاكيت؟ = Bu kurtkaga chegirma bormi?
+أحتاج مقاسا أكبر. = Menga kattaroq o'lcham kerak.
+@s:u7
+كيف أذهب إلى السوق؟ = Bozorga qanday boraman?
+امش مستقيما حتى الإشارة ثم يسارا. = Svetoforgacha to'g'ri yur, keyin chapga.
+الموقف وراء الجسر. = Bekat ko'prik ortida.
+@s:u8
+يوم السبت ذهبنا إلى الريف. = Shanba kuni qishloqqa bordik.
+أمس شاهدت المباراة مع أصدقائي. = Kecha do'stlarim bilan o'yinni ko'rdim.
+تمشينا في الحديقة وقتا طويلا. = Bog'da uzoq sayr qildik.
+@s:u9
+الجو بارد اليوم، خذ الوشاح. = Bugun havo sovuq, sharfni ol.
+غدا سيكون مطر ورياح قوية. = Ertaga yomg'ir va kuchli shamol bo'ladi.
+الصيف هنا حار جدا. = Bu yerda yoz juda issiq.
+@s:u10
+ضغطي مرتفع. = Qon bosimim baland.
+اتصلوا بالإسعاف من فضلكم! = Iltimos, tez yordam chaqiring!
+@s:u11
+أعمل منذ شهر بدون عطلة. = Bir oydan beri dam olishsiz ishlayapman.
+لازم نوقع عقد العمل. = Mehnat shartnomasini imzolashimiz kerak.
+@s:u12
+رحلتي متأخرة ساعتين. = Reysim ikki soat kechikyapti.
+من أين أشتري تذكرة القطار؟ = Poyezd chiptasini qayerdan olaman?
+حجزت غرفة في الفندق. = Mehmonxonadan xona band qildim.
+@q1
+منذ متى تعيش هنا؟ = Qachondan beri bu yerda yashaysiz?
+ماذا تفعل في وقت فراغك؟ = Bo'sh vaqtingda nima qilasan?
+حدثني عن عائلتك. = Oilang haqida gapirib ber.
+أين تعمل الآن؟ = Hozir qayerda ishlaysan?
+ما الأكل الذي تحبه؟ = Qanday ovqatni yaxshi ko'rasan?
+كيف تذهب إلى العمل؟ = Ishga qanday borasan?
+كيف الطقس في بلدك؟ = Mamlakatingda ob-havo qanday?
+هل تمارس الرياضة؟ = Sport bilan shug'ullanasanmi?
+أين تتسوق عادة؟ = Odatda qayerdan xarid qilasan?
+لماذا تتعلم العربية؟ = Arab tilini nima uchun o'rganyapsan?
+@q3
+حدثني عن أجمل يوم في حياتك. = Hayotingdagi eng chiroyli kun haqida gapirib ber.
+ماذا تغير في مدينتك لو استطعت؟ = Imkoning bo'lsa, shahringda nimani o'zgartirarding?
+ما الصعوبات التي يواجهها من يسافر للعمل في بلد آخر؟ = Boshqa mamlakatga ishlashga borganlar qanday qiyinchiliklarga duch keladi?
+هل تعلم العربية صعب؟ لماذا؟ = Arab tilini o'rganish qiyinmi? Nima uchun?
+حدثني عن عادات بلدك. = Mamlakating urf-odatlari haqida gapirib ber.
+ما الأهم: الراتب العالي أم العمل الممتع؟ = Nima muhimroq: yuqori maoshmi yoki qiziqarli ishmi?
+ما خططك للمستقبل؟ = Kelajak uchun rejalaring qanday?
+ما الفرق بين الحياة في المدينة والحياة في القرية؟ = Shahar va qishloq hayoti o'rtasida qanday farq bor?
+بماذا تنصح شخصا يزور بلدك لأول مرة؟ = Mamlakatingga birinchi marta kelgan odamga nima maslahat berasan?
+حدثني عن شخص تحترمه. = Hurmat qiladigan odaming haqida gapirib ber.
+@task:6
+تحدث عن يوم عملك. = Ish kuning haqida gapirib ber.
+- متى تستيقظ
+- كيف تذهب إلى العمل
+- ماذا تفعل في العمل
+- ماذا تفعل في المساء
+> هل يعجبك جدول عملك؟
+@task:7
+تحدث عن عيد تحبه. = Yaxshi ko'radigan bayraming haqida gapirib ber.
+- ما اسم العيد
+- متى يحتفلون به
+- ماذا يطبخون ويفعلون
+- لماذا تحبه
+> كيف يحتفل الناس بالعيد في البلاد العربية؟
+@write:0
+اكتب رسالة لصديقك عن عملك الجديد. = Do'stingga yangi ishing haqida xat yoz.
+- أين تعمل
+- ماذا تفعل
+- ماذا يعجبك وماذا لا يعجبك
+@write:1
+تريد إجازة. اكتب طلبا إلى مديرك. = Ta'til olmoqchisan. Rahbaringga ariza yoz.
+- من أي تاريخ وكم يوما
+- سبب الإجازة
+- من سيقوم بعملك
