@@ -95,7 +95,9 @@ test('taklif koʻpaymaydi: orada tanaffus, qidiruv tugasa tugmalar yangilanadi',
   const at = Date.now();
   await lobby.search(12, 'domino');
   await calm();
-  assert.equal(asks.length, 2, '5 daqiqa ichida qayta yozilmaydi');
+  assert.equal(asks.length, 2, '30 daqiqa ichida qayta yozilmaydi');
+  const { call_quiet: until30 } = await db.one('SELECT call_quiet FROM oyin_users WHERE id = 15');
+  assert.ok(Math.abs(until30 - at - 30 * 60e3) < 20e3, 'bot qayta ishga tushsa ham eslab qoladi');
   assert.ok((await since(12)) < at + 5000, 'taklif ketmasa robot kechikmaydi');
 });
 

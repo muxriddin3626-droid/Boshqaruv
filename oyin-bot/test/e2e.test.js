@@ -1637,13 +1637,14 @@ test('onlayn odamga taklif: rozi boʻlsa oʻyin boshlanadi, kech qolsa aytiladi,
   }
   await msg(481, '/start');
   await msg(481, '❌ Besh qator');
-  const [a, b] = [await saw(482, /raqib qidiryapti\. Oʻynaysizmi/), await saw(483, /Oʻynaysizmi/)];
-  assert.match(a.text, /Besh qator[^]*U&lt;481&gt;/);
+  const [a, b] = [await saw(482, /Raqib tayyor\. Oʻynaysizmi/), await saw(483, /Oʻynaysizmi/)];
+  assert.match(a.text, /Besh qator/);
+  assert.doesNotMatch(a.text + b.text, /481/, 'taklifda ism yoʻq');
   const code = button(a, /Oʻynayman/).callback_data;
   await press(482, code);
   assert.match((await saw(482, /Raqib topildi/)).text, /U&lt;481&gt;/);
   await saw(481, /Raqib topildi/);
-  await until(() => edits.some((e) => e.chat_id === 483 && /endi kutmayapti/.test(e.text)), 'eskirgan taklif');
+  await until(() => edits.some((e) => e.chat_id === 483 && /taklif tugadi/.test(e.text)), 'eskirgan taklif');
   await press(483, button(b, /Oʻynayman/).callback_data);
   assert.match(lastText(483), /Kech qoldingiz/);
   await press(483, 'calls:1');

@@ -12,7 +12,8 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
 ## Imkoniyatlar
 
 - **♟ Shaxmat / ⚫ Shashka / 🔴 To'rtta qator / 🎲 Nardi** - navbatdagi reytingi eng yaqin odam bilan juftlaydi
-  Shu o'yinni ko'p o'ynagan va hali hech narsa o'ynamagan yangi onlayn odamlarga "o'ynaysizmi?" degan taklif boradi (`src/call.js`).
+  Shu o'yinni ko'p o'ynagan va hali hech narsa o'ynamagan yangi onlayn odamlarga "o'ynaysizmi?" degan taklif boradi (`src/call.js`):
+  ismsiz, bir odamga 30 daqiqada koʻpi bilan bitta (`oyin_users.call_quiet`).
   Bir daqiqagacha odam topilmasa, robot qo'shiladi (yoki darhol robot tanlanadi:
   oson, o'rta, kuchli). Robotlarning ismi bor (Malika, Jasur...), yonida doim 🤖
   belgisi turadi, tanishuvda qatnashmaydi va reytingga ta'sir qilmaydi. Shashka - rus shashkasi,

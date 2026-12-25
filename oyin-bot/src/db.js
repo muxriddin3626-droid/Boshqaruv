@@ -162,6 +162,7 @@ const ADDED = [
   ['oyin_users', 'skin_back', 'TEXT'],
   ['oyin_users', 'skin_felt', 'TEXT'],
   ['oyin_users', 'skin_frame', 'TEXT'],
+  ['oyin_users', 'call_quiet', 'INTEGER NOT NULL DEFAULT 0'], // shu paytgacha o'yin taklifi bormaydi
   ['oyin_users', 'was_m', 'INTEGER NOT NULL DEFAULT 0'], // anketada "yigit" bo'lganmi (qizlarga yozish bepul)
 ];
 

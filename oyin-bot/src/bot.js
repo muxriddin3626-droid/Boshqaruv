@@ -876,10 +876,10 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   const callAgain = (c) => btn('🎮 Men ham oʻynayman', c.table ? `pk:${c.kind}` : `find:${c.kind}`);
   call.setSay({
     ask: (id, c) =>
-      send(id, `🎮 <b>${callName(c)}</b>\n\n<b>${esc(c.name)}</b> ${c.table ? `stolga odam yigʻyapti (${c.table.size} kishilik)` : 'raqib qidiryapti'}. Oʻynaysizmi?`,
+      send(id, `🎮 <b>${callName(c)}</b>\n\n${c.table ? `Stolda boʻsh joy bor (${c.table.size} kishilik)` : 'Raqib tayyor'}. Oʻynaysizmi?`,
         Markup.inlineKeyboard([[btn('✅ Oʻynayman', `cy:${c.code}`), btn('✖️ Hozir emas', `cx:${c.code}`)], [btn('🔕 Taklif kelmasin', 'calls:1')]])),
     over: (id, message, c) =>
-      bot.telegram.editMessageText(id, message, undefined, `⌛️ <b>${callName(c)}</b>\n${esc(c.name)} endi kutmayapti.`, html(Markup.inlineKeyboard([callAgain(c)]))).catch(() => {}),
+      bot.telegram.editMessageText(id, message, undefined, `⌛️ <b>${callName(c)}</b>\nBu taklif tugadi.`, html(Markup.inlineKeyboard([callAgain(c)]))).catch(() => {}),
   });
   bot.action(/^cy:(\w+)$/, async (ctx) => {
     await dropButtons(ctx);

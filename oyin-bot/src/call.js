@@ -10,15 +10,21 @@ const live = require('./live');
 const tour = require('./tour');
 
 const ONLINE_MS = 15 * 60 * 1000; // botda yoki ilovada oxirgi marta ko'ringan vaqti
-const GAP_MS = 5 * 60 * 1000; // bitta odamga takliflar orasi
+const GAP_MS = 30 * 60 * 1000; // bitta odamga takliflar orasi
 const REST_MS = 60 * 60 * 1000; // "Hozir emas" degan odamga shuncha vaqt yozilmaydi
 const MAX = 10;
 
-const calls = new Map(); // kod -> { code, host, name, kind, table, sent: Map(id -> xabar), closed }
-const quietUntil = new Map();
+const calls = new Map(); // kod -> { code, host, kind, table, sent: Map(id -> xabar), closed }
+const quietUntil = new Map(); // bazada ham turadi: bot qayta ishga tushsa odam yana bezovta qilinmasin
+function hush(id, ms) {
+  const until = Date.now() + ms;
+  quietUntil.set(id, until);
+  db.setUser(id, { call_quiet: until }).catch((e) => console.error('Taklif vaqti saqlanmadi:', e.message));
+}
 let say = { ask: async () => null, over: () => {} };
 
 async function init() {
+  for (const u of await db.all('SELECT id, call_quiet FROM oyin_users WHERE call_quiet > ?', Date.now())) quietUntil.set(u.id, u.call_quiet);
   if (!(await db.one('SELECT 1 FROM oyin_tastes LIMIT 1'))) {
     // Birinchi ishga tushish: shu paytgacha o'ynalgan o'yinlardan.
     await db.run(`INSERT INTO oyin_tastes (user_id, kind, n)
@@ -61,11 +67,11 @@ async function seek(host, kind, table = null) {
   if (!me || me.banned) return;
   // Shu orada raqib topilgan yoki qidiruv to'xtatilgan bo'lishi mumkin. Javob berishga ulgursin deb robot kechroq keladi.
   if (!(await (table ? party.hold(table) : lobby.hold(host, kind)))) return;
-  const c = { code: crypto.randomBytes(8).toString('hex'), host, name: me.name, kind, table, sent: new Map(), closed: false };
+  const c = { code: crypto.randomBytes(8).toString('hex'), host, kind, table, sent: new Map(), closed: false };
   calls.set(c.code, c);
   await Promise.all(list.map(async (u) => {
     if ((quietUntil.get(u.id) || 0) > Date.now()) return; // boshqa taklif ayni paytda ketdi
-    quietUntil.set(u.id, Date.now() + GAP_MS);
+    hush(u.id, GAP_MS);
     c.sent.set(u.id, null);
     const m = await say.ask(u.id, c);
     if (!m) return c.sent.delete(u.id);
@@ -90,7 +96,7 @@ function take(id, code) {
   const c = calls.get(code);
   return c?.sent.delete(id) ? c : null;
 }
-const rest = (id) => quietUntil.set(id, Date.now() + REST_MS);
+const rest = (id) => hush(id, REST_MS);
 
 lobby.events.on('wait', (id, kind) => start(id, kind));
 lobby.events.on('stop', (id) => close((c) => c.host === id && !c.table));
