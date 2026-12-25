@@ -4,6 +4,8 @@ import { cardFace, tileShape, shipSvg } from './cards.js';
 import { svg as piece } from './pieces.js';
 import { doll } from './doll.js';
 import { candy, cake, DEFS } from './sweets.js';
+import { room } from './xona.js';
+import { face as suspect } from './yuz.js';
 
 const make = (tag, cls = '', html = '') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
 const pic = (w, h, body) => `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${body}</svg>`;
@@ -55,6 +57,10 @@ const sea = (cells, ships = [], extra = '') => {
 const sweet = (cols, cells, glow = []) => `<span class="how-sweet" style="--c:${cols}">${DEFS}${cells.map((c, k) => `<i${glow.includes(k) ? ' class="on"' : ''}>${candy(c)}</i>`).join('')}</span>`;
 const girl = (look) => `<span class="how-doll">${doll(look)}</span>`;
 const tort = (text) => `<span class="how-cake">${cake(text)}</span>`;
+
+const home = (text) => `<span class="how-room">${room(text)}</span>`;
+const who = (text, out) => `<span class="how-face${out ? ' ruled' : ''}">${suspect(text)}</span>`;
+const word = (letters, marks) => `<span class="how-word">${letters.map((c, k) => `<i class="${marks[k]}">${c}</i>`).join('')}</span>`;
 
 // ---------- Rang-barang ----------
 const RANG = { r: '#e5383b', y: '#f4b400', g: '#2fa84f', b: '#2b7de9' };
@@ -172,6 +178,29 @@ export const GUIDE = {
     [row('<span class="how-pair">🎀</span>', '<span class="how-pair on">🐱</span>', '<span class="how-pair on">🐱</span>'), 'Navbat kelsa, <b>2 ta karta oching</b>. Rasmlari bir xil boʻlsa, juft sizniki.'],
     [big('🎉', '👆'), 'Topsangiz, <b>yana siz ochasiz</b>. Topmasangiz, kartalar yopiladi va navbat oʻtadi.'],
     [big('👀', '🧠'), 'Boshqalar ochgan kartalarga ham qarang va <b>qayerda nima borligini eslab qoling</b>.'],
+  ]],
+  bilasan: ['Meni bilasanmi?', 'Sherigingiz javoblarini koʻproq toping.', [
+    [row(cap('<b>🏖️</b>', 'Dengiz'), cap('<b>⛰️</b>', 'Togʻ')), 'Savol chiqadi. Avval <b>oʻzingiz</b> nimani tanlashingizni bosing.'],
+    [big('💭', '🤔'), 'Keyin <b>sherigingiz nimani tanlashini</b> toping. U ham siz haqingizda oʻylayapti.'],
+    [row(cap('<b>💡</b>', 'Topsangiz +1'), cap('<b>💞</b>', 'Moslik')), '8 ta savoldan keyin <b>moslik foizi</b> chiqadi: nechta javobingiz bir xil boʻlgani.'],
+  ]],
+  aybdor: ['Kim aybdor?', 'Aybdorni raqibdan oldin va kam savol bilan toping.', [
+    [row(who('111000'), who('000101'), who('120020')), '12 gumondor bor, ulardan <b>bittasi aybdor</b>. Hammaning koʻrinishi har xil.'],
+    [row('<span class="how-ask">Koʻzoynak?</span>', '<b>➜</b>', cap('<b>✅</b>', 'Ha')), 'Pastdagi <b>savolni bosing</b>. Javobni faqat siz koʻrasiz. Har savol 10 ochkoga tushadi.'],
+    [row(who('111000'), who('000101', true), who('120020', true)), 'Javobga <b>mos kelmaganlarni bosib oʻchiring</b>. Adashsangiz, yana bosing, qaytadi.'],
+    [big('🚨', '👉'), 'Bitta odam qolganda <b>«Aybdor»</b> tugmasi yonadi. Xato ayblasangiz, 30 ochko ketadi.'],
+  ]],
+  xona: ['Uy dizayni', '3 ta mijozga eng mos xonani bezang.', [
+    [row('<b>👵🏻</b>', cap('<b>🧡</b>', 'Iliq rang'), cap('<b>⭐️</b>', 'Shart'), cap('<b>💰</b>', 'Byudjet')), 'Mijoz <b>uslub, rang</b> va albatta boʻlishi kerak narsani aytadi. Masalan, milliy xona.'],
+    [home('0.2.4.4.4.4.5'), 'Boʻlimdan jihoz tanlang, u darrov xonada koʻrinadi. Hammasi <b>bitta uslubda</b> boʻlsin.'],
+    [big('💰', '🤔'), 'Raqam - narxi. <b>Byudjetdan oshib ketmang</b>: qimmatini arzonrogʻiga almashtiring. Devor va parda bepul.'],
+    [row(cap('<b>✅</b>', '+10'), cap('<b>⭐️</b>', '+30'), cap('<b>⚡</b>', '+30 gacha')), 'Har mos narsa 10, mijozning sharti 30 ochko. Hammasi mos boʻlsa, <b>tezlik uchun</b> ham ochko bor.'],
+  ]],
+  soz: ['Soʻz topish', 'Yashirin soʻzni kam urinishda toping.', [
+    [word(['B', 'A', 'H', 'O', 'R'], ['g', '', 'y', '', 'g']), '5 harfli soʻz yozing va <b>«Tekshirish»</b> ni bosing. Tepada soʻz qaysi mavzudan ekani yozilgan.'],
+    [row(cap(word(['B'], ['g']), 'joyida'), cap(word(['H'], ['y']), 'bor'), cap(word(['A'], ['']), 'yoʻq')), '<b>Yashil</b> - harf oʻz joyida. <b>Sariq</b> - soʻzda bor, joyi boshqa. <b>Toʻq</b> - bunday harf yoʻq.'],
+    [word(['Oʻ', 'Gʻ', 'Sh', 'Ch'], ['g', 'g', 'g', 'g']), 'Oʻ, Gʻ, Sh, Ch - <b>bitta harf</b> hisoblanadi. Masalan, «quyosh» 5 harfli.'],
+    [row(cap('<b>1️⃣</b>', '120'), cap('<b>3️⃣</b>', '80'), cap('<b>6️⃣</b>', '20')), '6 ta urinish bor. Qancha <b>tez topsangiz</b>, shuncha koʻp ochko.'],
   ]],
   billiard: ['Billiard', 'Birinchi boʻlib 8 ta shar tushiring. Hamma qizil shar bir xil.', [
     [felt(`<path d="M75 128 75 62" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/>${ball(75, 52, '#d62828')}${ball(75, 128, '#fff')}${label(98, 104, '👆', '#fff', 26)}`), 'Stolga <b>barmoq qoʻyib suring</b>, chiziq oq shar qayoqqa ketishini koʻrsatadi. ◀ ▶ tugmalari bilan aniq toʻgʻrilaysiz.'],

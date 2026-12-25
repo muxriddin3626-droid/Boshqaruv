@@ -399,3 +399,119 @@ test('juftini top: yopiq karta yuborilmaydi, topgan yana ochadi', () => {
   rules.apply(s, -1, 'davom');
   assert.deepEqual([rules.waiting(s), s.open], [[1], []]);
 });
+
+const load = (file) => import(`data:text/javascript,${encodeURIComponent(require('fs').readFileSync(require('path').join(__dirname, '../public', file), 'utf8'))}`);
+
+test('uy dizayni: byudjet, istaklar va narxlar', async () => {
+  const rules = KINDS.xona;
+  for (let k = 0; k < 120; k++) {
+    const n = rules.sizes[k % 3];
+    const res = play(rules, `xo${k}`, n, (s) => {
+      if (s.phase !== 'build' || s.over) return;
+      for (const i of Object.keys(s.made)) assert.equal(rules.seat(s, Number(i), false).room, null, 'raqib xonasi hali koʻrinmaydi');
+    });
+    if (k < 20) same(rules, `xo${k}`, n, res);
+    // Har mijozda xatosiz xona byudjetga sig'adi.
+    for (const w of res.s.wants) {
+      const list = rules.PRICES.map((p, j) => (j === w.slot ? w.item : p[w.style * 2] <= p[w.style * 2 + 1] ? w.style * 2 : w.style * 2 + 1));
+      const room = [w.warm ? 0 : 3, w.warm ? 1 : 4, ...list].join('.');
+      assert.equal(rules.judge(w, room).points, 100);
+      assert.ok(rules.cost(room) <= w.budget);
+    }
+  }
+  const s = rules.start('xo', 2);
+  s.wants[0] = { style: 2, warm: true, slot: 3, item: 6, budget: 20 };
+  s.wants[0].item = 4;
+  for (const bad of ['', '0.0.0', '6.0.x.x.x.x.x', '0.0.8.x.x.x.x', '0.0.2.2.2.2.3', '<b>']) assert.equal(rules.ok(s, 0, bad), false, bad);
+  rules.apply(s, 0, '0.1.4.5.5.4.4@80000');
+  rules.apply(s, 1, '3.1.x.x.x.x.x@0');
+  assert.deepEqual(s.gain, [100, 10]);
+  const { SLOTS, WALLS, CURTAINS, room, thing, cost } = await load('xona.js');
+  assert.deepEqual(SLOTS.map((x) => x[3].map((y) => y[1])), rules.PRICES);
+  assert.deepEqual([WALLS.length, CURTAINS.length, cost([0, 'x', 1, 'x', 'x'])], [6, 6, 12]);
+  SLOTS.forEach((x, slot) => x[3].forEach((_, j) => assert.doesNotMatch(thing(slot, j) + room(['0', '0', ...Array(5).fill(j)].join('.')), /undefined|NaN/)));
+});
+
+test('kim aybdor: javob faqat soʻraganga, aybdor oxirida ochiladi', async () => {
+  const rules = KINDS.aybdor;
+  for (let k = 0; k < 120; k++) {
+    const n = rules.sizes[k % 3];
+    const res = play(rules, `ay${k}`, n, (s) => {
+      if (s.over || s.phase !== 'ask') return;
+      for (let me = 0; me < n; me++) {
+        assert.equal(rules.view(s, me).guilty, null);
+        assert.equal(rules.view(s, me).asked.length, s.notes[me].asked.length);
+        assert.ok(!('answers' in rules.seat(s, (me + 1) % n, false, me)));
+      }
+    });
+    if (k < 20) same(rules, `ay${k}`, n, res);
+    for (const c of res.s.cases) {
+      assert.equal(new Set(c.faces).size, 12, 'hamma gumondor har xil');
+      const all = { cases: [c], q: 0, notes: [{ wrong: [], asked: rules.QUESTIONS.map((_, q) => q) }] };
+      assert.deepEqual(rules.left(all, 0), [c.guilty], 'savollar aybdorni bitta qilib topadi');
+    }
+  }
+  const s = rules.start('ay', 2);
+  const g = s.cases[0].guilty;
+  rules.apply(s, 0, 'q0');
+  assert.equal(rules.ok(s, 0, 'q0'), false);
+  rules.apply(s, 0, `a${(g + 1) % 12}@1000`);
+  rules.apply(s, 0, `a${g}@120000`);
+  assert.deepEqual([s.gain[0], rules.waiting(s)], [60, [1]]);
+  rules.apply(s, 1, '-');
+  assert.equal(rules.view(s, 1).guilty, g);
+  for (const bad of ['', 'q10', 'a12', 'x1', 'a']) assert.equal(rules.ok(rules.start('ay', 2), 0, bad), false, bad);
+  const { face } = await load('yuz.js');
+  for (const c of s.cases[0].faces) assert.doesNotMatch(face(c), /undefined|NaN/);
+});
+
+test('meni bilasanmi: javob yashirin, moslik toʻgʻri', () => {
+  const rules = KINDS.bilasan;
+  for (const [q, ...options] of require('../src/davra/tanlovlar').QUESTIONS) {
+    assert.ok(q && options.length === 4 && new Set(options).size === 4 && options.every((o) => o.indexOf(' ') > 0), q);
+  }
+  for (let k = 0; k < 100; k++) {
+    const res = play(rules, `bi${k}`, 2, (s, i) => {
+      if (!s.over && s.phase === 'pick' && i in s.picks) assert.ok(rules.view(s, 1 - i).theirs === null && rules.seat(s, i, false).ready);
+    });
+    if (k < 20) same(rules, `bi${k}`, 2, res);
+  }
+  const s = rules.start('bi', 2);
+  for (const bad of ['', '4-0', '1', '0-0-0']) assert.equal(rules.ok(s, 0, bad), false, bad);
+  rules.apply(s, 0, '1-1');
+  rules.apply(s, 1, '1-2');
+  assert.deepEqual([s.score, rules.match(s)], [[1, 0], 100]);
+  rules.apply(s, -1, 'davom');
+  rules.apply(s, 0, '1-1');
+  rules.apply(s, 1, '-');
+  assert.deepEqual([s.score, rules.match(s)], [[1, 0], 100], 'ulgurmagan savol hisoblanmaydi');
+});
+
+test('soʻz topish: ranglar toʻgʻri, soʻz va harflar yashirin', () => {
+  const rules = KINDS.soz;
+  assert.ok(rules.WORDS.length > 100);
+  assert.equal(new Set(rules.WORDS.map(([w]) => w)).size, rules.WORDS.length, 'takror soʻz yoʻq');
+  for (const [w] of rules.WORDS) assert.ok(w.length === 5 && [...w].every((c) => rules.LETTERS.includes(c)), w);
+  assert.equal(rules.check('bahor', 'bahor'), '22222');
+  assert.equal(rules.check('bahor', 'rahba'), '12210');
+  assert.equal(rules.check('sabzi', 'aaaaa'), '02000');
+  for (let k = 0; k < 90; k++) {
+    const n = rules.sizes[k % 3];
+    const res = play(rules, `so${k}`, n, (s) => {
+      if (s.over || s.phase !== 'guess') return;
+      for (let me = 0; me < n; me++) {
+        assert.equal(rules.view(s, me).word, null);
+        for (let i = 0; i < n; i++) assert.ok(rules.seat(s, i, false, me).marks.every((m) => /^[012]{5}$/.test(m)));
+      }
+    });
+    if (k < 20) same(rules, `so${k}`, n, res);
+    assert.equal(new Set(res.s.words.map((x) => x.topic)).size, 3);
+  }
+  const s = rules.start('so', 2);
+  for (const bad of ['', 'abcd', 'abcde', 'ABDEF', 'bahorr']) assert.equal(rules.ok(s, 0, bad), false, bad);
+  s.words[0].word = 'bahor';
+  for (let k = 0; k < 6; k++) rules.apply(s, 0, 'lagan@5');
+  assert.equal(rules.ok(s, 0, 'bahor'), false, '6 urinishdan keyin tugaydi');
+  rules.apply(s, 1, 'bahor@180000');
+  assert.deepEqual([s.gain, s.phase], [[0, 120], 'show']);
+});

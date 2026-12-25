@@ -816,8 +816,9 @@ test('3 kishilik durak: havola, restart, yakun va robotli stol', async () => {
   await saw(465, /Stoldan chiqdingiz/);
 
   // qolgan davra o'yinlari: tugmadan ochiladi, kompyuterlar bilan boshlanadi
-  let user = 466;
-  for (const [kind, size, name] of [['mafiya', 6, 'Mafiya'], ['rang', 4, 'Rang-barang'], ['ludo', 2, 'Ludo'], ['bilimdon', 2, 'Bilimdon'], ['billiard', 2, 'Billiard']]) {
+  let user = 490; // boshqa testlarda ishlatilmagan raqamlar
+  for (const [kind, size, name] of [['mafiya', 6, 'Mafiya'], ['rang', 4, 'Rang-barang'], ['ludo', 2, 'Ludo'], ['bilimdon', 2, 'Bilimdon'], ['billiard', 2, 'Billiard'],
+    ['xona', 2, 'Uy dizayni'], ['aybdor', 3, 'Kim aybdor[?]'], ['bilasan', 2, 'Meni bilasanmi[?]'], ['soz', 4, 'Soʻz topish']]) {
     await press(user, `pk:${kind}`);
     assert.ok(button(last(user), new RegExp(`${size} kishi`)));
     await press(user, `pt:${kind}:${size}:1`);
