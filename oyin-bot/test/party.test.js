@@ -173,6 +173,8 @@ test('hamma davra oʻyinlari: sir saqlanadi, saqlangan yurishlardan tiklanadi, m
           else assert.equal(rules.step(again), rules.step(t.engine), `${kind}: bazadan tiklanadi`);
         }
         const i = wait[k % (wait.length || 1)];
+        // Jonli o'yin minglab qadam: boshini stolning o'zi yurgizadi, qolgani tezlatiladi.
+        if (rules.live && k > 60) for (let n = 0; n < 20 && !s.over; n++) rules.apply(s, -1, 'davom');
         if (i === undefined || !party.move(t, i, rules.policy(s, i))) await new Promise((r) => setTimeout(r, 1));
       }
       await ended;
@@ -199,7 +201,7 @@ test('rasm: faqat chizuvchi chizadi, kompyuter oʻzi chizadi, begonalar stoli 18
   let robot = false;
   let person = false;
   const wait = () => new Promise((r) => setTimeout(r, 1));
-  for (let k = 0; t.status === 'active' && k < 20000; k++) {
+  for (let k = 0; t.status === 'active' && k < 4000; k++) {
     const { phase, drawer } = t.engine;
     if (phase === 'draw' && human.includes(drawer) && !person) {
       assert.deepEqual(t.ink, []);

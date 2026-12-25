@@ -230,6 +230,30 @@ export const GUIDE = {
     [big('🎯', '💨'), 'Shoshilmang: turtishni <b>qiya yoʻlda</b> yoki qoziqqa tiqilganda ishlating. Raqibni ham urib yuborsa boʻladi!'],
     [row(cap('<b>🏁</b>', '3 ta poyga'), cap('<b>+10</b>', 'har raqibga')), 'Ortda qolgan <b>har bir raqib uchun 10 ochko</b>. Yoʻl har poygada yangi.'],
   ]],
+  xokkey: ['Aeroxokkey', 'Birinchi boʻlib 7 ta gol uring.', [
+    [row(cap('<b>🔵</b>', 'sizniki'), cap('<b>🔴</b>', 'raqib')), 'Pastdagi <b>koʻk bita</b> sizniki. Uni barmoq bilan suring, qoʻlingiz ketidan yuradi.'],
+    [big('🏒', '🥅'), 'Shaybani urib <b>tepadagi darvozaga</b> kiriting. Bita faqat oʻz yarmingizda yuradi.'],
+    [big('💨', '↗️'), 'Tez surib ursangiz, shayba <b>tez uchadi</b>. Devordan qaytarib urish ham mumkin.'],
+    [row(cap('<b>7️⃣</b>', 'gol'), cap('<b>⏱</b>', '3,5 daqiqa')), 'Vaqt tugasa, <b>oldinda turgan yutadi</b>. Teng boʻlsa, keyingi gol hal qiladi.'],
+  ]],
+  bomba: ['Bombachi', '3 ta raundda oxirgi boʻlib qoling.', [
+    [row(cap('<b>🕹</b>', 'yurish'), cap('<b>💣</b>', 'bomba')), 'Chapdagi tugmani <b>ushlab turib yurasiz</b>, oʻngdagisi bomba qoʻyadi. Maydonda barmoqni sursangiz ham yuradi.'],
+    [big('💣', '🏃', '💥'), 'Bomba 2,5 soniyada <b>toʻrt tomonga portlaydi</b>. Burchakka qochib oling, oʻz bombangiz ham portlatadi!'],
+    [row(cap('<b>💣</b>', 'koʻp bomba'), cap('<b>🔥</b>', 'uzoq olov'), cap('<b>👟</b>', 'tezlik'), cap('<b>🛡</b>', '1 ta himoya')), 'Gʻishtlarni portlating, ichidan <b>kuch chiqadi</b>.'],
+    [big('🟥', '😱'), 'Vaqt oʻtgach chetlari qizarib, <b>maydon torayadi</b>. Oʻrtaga qoching.'],
+  ]],
+  tank: ['Tanklar jangi', 'Raqib tanklarini portlating, oxirgi boʻlib qoling.', [
+    [row(cap('<b>📐</b>', 'burchak'), cap('<b>💪</b>', 'kuch')), 'Navbatingizda tankdan <b>barmoqni torting</b> yoki surgichlarni suring, keyin «Otish»ni bosing.'],
+    [row(cap('<b>⬅️</b>', 'chapga'), cap('<b>➡️</b>', 'oʻngga')), '<b>Shamol</b> oʻqni surib ketadi va har navbatda oʻzgaradi. Tepada qarab oling.'],
+    [row(cap('<b>💣</b>', 'oddiy'), cap('<b>💥</b>', 'katta, 2 ta'), cap('<b>🎇</b>', 'uchta oʻq, 2 ta')), 'Kuchli oʻqlar <b>cheklangan</b>. Portlash yerni oʻyib ketadi, tank pastga tushadi.'],
+    [row(cap('<b>❤️</b>', '100 ta jon'), cap('<b>1️⃣4️⃣</b>', 'ta zarba')), 'Yaqinroq tushsa, koʻproq zarar. Hamma 14 tadan otib boʻlsa, <b>joni koʻpi yutadi</b>.'],
+  ]],
+  savdo: ['Savdogar', 'Oʻyin oxirida eng boy boʻling.', [
+    [big('🎲', '🏙', '🏷'), 'Zar tashlab yurasiz. Boʻsh shaharga tushsangiz, uni <b>sotib olishingiz</b> mumkin.'],
+    [big('🚶', '💸', '😎'), 'Sizning shahringizga tushgan raqib <b>ijara toʻlaydi</b>. Siz ham boshqalarnikiga tushsangiz toʻlaysiz.'],
+    [row(cap('<b>🏠</b>', 'uy qurish'), cap('<b>🟧🟧</b>', 'bir xil rang')), 'Oʻz shahringizga qayta tushsangiz, <b>uy qurasiz</b>. Bir xil rangdagi ikkala shahar sizniki boʻlsa, ijara oshadi.'],
+    [row(cap('<b>🚩</b>', '+120'), cap('<b>🎁</b>', 'omad'), cap('<b>👮</b>', 'qamoq')), 'Pul yetmasa mulkingiz sotiladi. Oxirida <b>pul va mulk</b> qoʻshib hisoblanadi.'],
+  ]],
   penalti: ['Penalti', '5 ta zarbadan raqibdan koʻp gol uring.', [
     [big('⚽️', '🥅'), 'Navbatingiz kelsa, darvozadan <b>joy tanlaysiz</b>: tepa yoki past, chap, oʻrta, oʻng.'],
     [big('🧤', '🤔'), 'Keyin rol almashadi: <b>darvozabon boʻlib</b> qayerga sakrashni tanlaysiz. Raqib tanlovingizni koʻrmaydi.'],

@@ -835,7 +835,8 @@ test('3 kishilik durak: havola, restart, yakun va robotli stol', async () => {
   let user = 490; // boshqa testlarda ishlatilmagan raqamlar
   for (const [kind, size, name] of [['mafiya', 6, 'Mafiya'], ['rang', 4, 'Rang-barang'], ['ludo', 2, 'Ludo'], ['bilimdon', 2, 'Bilimdon'], ['billiard', 2, 'Billiard'],
     ['xona', 2, 'Uy dizayni'], ['aybdor', 3, 'Kim aybdor[?]'], ['bilasan', 2, 'Meni bilasanmi[?]'], ['soz', 4, 'Soʻz topish'],
-    ['kubik', 3, 'Kubiklar jangi'], ['poyga', 2, 'Yugurish poygasi'], ['ilon', 4, 'Ilonlar jangi'], ['penalti', 2, 'Penalti'], ['shar', 8, 'Sharlar poygasi']]) {
+    ['kubik', 3, 'Kubiklar jangi'], ['poyga', 2, 'Yugurish poygasi'], ['ilon', 4, 'Ilonlar jangi'], ['penalti', 2, 'Penalti'], ['shar', 8, 'Sharlar poygasi'],
+    ['xokkey', 2, 'Aeroxokkey'], ['bomba', 4, 'Bombachi'], ['tank', 3, 'Tanklar jangi'], ['savdo', 4, 'Savdogar']]) {
     await press(user, `pk:${kind}`);
     assert.ok(button(last(user), new RegExp(`${size} kishi`)));
     await press(user, `pt:${kind}:${size}:1`);

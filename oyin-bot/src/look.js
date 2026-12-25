@@ -10,7 +10,7 @@ const GREEN = /^(✅|▶️|➕|⚔️)/u;
 const BLUE = /^(🔁|📤|📡 Yangi|❤️ Tanishish|💬 Obuna)/u;
 // Pastki menyu: doska o'yinlari ko'k, davra o'yinlari va jumboq yashil, tanishuv qizil.
 const KEYS = [
-  [/^(🃏 Durak,|🎲 Ludo|🟦|🏁|🏃|🐍|⚽|💞|🕵|🛋|🔤|👗|🍬|🎂|🎀|🕶|🌈|🧠|🎱|🎨)/u, 'success'],
+  [/^(🃏 Durak,|🎲 Ludo|🟦|🏒|💣|🎯|🏰|🏁|🏃|🐍|⚽|💞|🕵|🛋|🔤|👗|🍬|🎂|🎀|🕶|🌈|🧠|🎱|🎨)/u, 'success'],
   [/^(♟ Shaxmat|⚫|🔴|🎲|🃏|🧩|🚢|❌ Besh)/u, 'primary'],
   [/^(🎉|♟ Kunlik|💘)/u, 'success'],
   [/^(💬|📡)/u, 'danger'],

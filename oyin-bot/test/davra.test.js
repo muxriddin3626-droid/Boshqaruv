@@ -668,3 +668,150 @@ test('penalti: tanlov yashirin, erta yakun va qoʻshimcha zarba', () => {
   assert.equal(rules.decided({ log: [[1, 1, 1], [0, 0]], score: [3, 0], k: 5 }), false);
   assert.equal(rules.decided({ log: [Array(6), Array(5)], score: [4, 3], k: 11 }), false, 'ikkinchisi ham tepsin');
 });
+
+test('aeroxokkey: gol, chegara, robotlar va telefon yuborgan moʻljal', () => {
+  const rules = KINDS.xokkey;
+  const sim = require('../public/xokkey-sim');
+  for (let k = 0; k < 8; k++) {
+    const s = rules.start(`xo${k}`, 2);
+    s.bots = [0, 1];
+    while (!s.over) {
+      assert.ok(s.step < 12000);
+      rules.apply(s, -1, 'davom');
+      const { x, y, vx, vy } = s.puck;
+      assert.ok(Number.isFinite(vx + vy) && x > sim.R - 0.1 && x < sim.W - sim.R + 0.1 && y > -20 && y < sim.H + 20, 'shayba stolda');
+      s.pads.forEach((a, i) => assert.ok(i ? a.y <= sim.H / 2 : a.y >= sim.H / 2, 'bita oʻz yarmida'));
+    }
+    assert.ok(Math.max(...s.score) <= 7);
+  }
+  const s = rules.start('xo', 2);
+  while (s.phase !== 'run') rules.apply(s);
+  for (const bad of ['1,2', 'a,1,1', '1,-5,3', '1,2,3,4', '1,99999,1', '']) assert.equal(rules.ok(s, 0, bad), false);
+  assert.ok(rules.ok(s, 0, '7,500,100'));
+  rules.steer(s, 0, '7,500,100'); // raqib tomoniga oʻtib boʻlmaydi
+  for (let k = 0; k < 40; k++) rules.apply(s);
+  assert.ok(s.pads[0].y >= sim.H / 2);
+  assert.equal(rules.view(s, 0).ack, 7);
+  Object.assign(s, { phase: 'run', puck: { x: 50, y: 4, vx: 0, vy: -200 }, score: [6, 0], to: [null, null] });
+  s.pads[1] = { x: 10, y: 20 };
+  while (!s.over) rules.apply(s);
+  assert.deepEqual([s.score, rules.result(s)], [[7, 0], ['first', 'loser']]);
+});
+
+test('bombachi: devor, tezlik, portlash zanjiri, himoya va yakun', () => {
+  const rules = KINDS.bomba;
+  for (let k = 0; k < 12; k++) {
+    const n = rules.sizes[k % 3];
+    const s = rules.start(`bo${k}`, n);
+    s.bots = [...Array(n).keys()];
+    while (!s.over) {
+      assert.ok(s.step < 5000);
+      rules.apply(s);
+      if (s.phase === 'run') for (const m of s.men) assert.ok(!m.alive || s.map[m.at] === '.', 'odam devor ichida emas');
+    }
+    assert.equal(rules.result(s).length, n);
+  }
+  const open = () => {
+    const s = rules.start('bo', 2);
+    while (s.phase !== 'run') rules.apply(s);
+    s.map = s.map.map((c) => (c === '+' ? '.' : c));
+    s.prizes = {};
+    return s;
+  };
+  let s = open();
+  const from = s.men[0].at;
+  for (const id of ['m13', 'm14', 'm15', 'm16', 'm17']) rules.steer(s, 0, id);
+  assert.ok(s.men[0].at <= from + 2, 'bir zumda uzoqqa sakrab boʻlmaydi');
+  assert.equal(s.men[0].seen, 5);
+  for (let k = 0; k < 5; k++) rules.apply(s);
+  const at = s.men[0].at;
+  for (const id of ['m0', 'm99', `m${at - rules.W}`]) rules.steer(s, 0, id);
+  assert.equal(s.men[0].at, at, 'devorga yoki uzoqqa yurib boʻlmaydi');
+  for (const bad of ['m', 'x', 'm1234', 'bb', '']) assert.equal(rules.ok(s, 0, bad), false);
+
+  s = open();
+  s.map[rules.W + 4] = '+';
+  s.men[0].at = rules.W * 11 + 1;
+  s.bombs = [{ at: rules.W + 1, i: 0, power: 2, left: 1 }, { at: rules.W + 3, i: 0, power: 3, left: 20 }];
+  rules.apply(s);
+  assert.equal(s.bombs.length, 0, 'olov yetgan bomba ham portlaydi');
+  assert.equal(s.map[rules.W + 4], '.');
+  assert.ok(!s.flames.some((f) => f.at === rules.W + 5), 'olov gʻishtdan oʻtmaydi');
+
+  s = open();
+  s.men[1].shield = 1;
+  s.bombs = [{ at: s.men[1].at, i: 0, power: 2, left: 1 }];
+  for (let k = 0; k < 6; k++) rules.apply(s);
+  assert.deepEqual([s.men[1].alive, s.men[1].shield], [true, 0], 'qalqon bir marta asraydi');
+  for (let k = 0; k < 12; k++) rules.apply(s);
+  s.bombs = [{ at: s.men[1].at, i: 0, power: 2, left: 1 }];
+  for (let k = 0; k < 3; k++) rules.apply(s);
+  assert.deepEqual([s.men[1].alive, s.phase, s.gain, s.wins], [false, 'show', [10, 0], [1, 0]]);
+});
+
+test('tanklar: telefon ham aynan shu natijani hisoblaydi, oʻq soni cheklangan', () => {
+  const rules = KINDS.tank;
+  const sim = require('../public/tank-sim');
+  for (let k = 0; k < 9; k++) {
+    const n = rules.sizes[k % 3];
+    let was = rules.view(rules.start(`ta${k}`, n), 0);
+    const g = play(rules, `ta${k}`, n, (s) => {
+      const now = rules.view(s, 0);
+      const [land, tanks] = [was.land.slice(), was.tanks.map((t) => ({ ...t }))];
+      const { loss, ms } = sim.shoot(land, tanks, now.last);
+      assert.deepEqual([loss, ms, tanks], [now.last.loss, now.last.ms, now.tanks]);
+      assert.ok(land.every((v, i) => Math.abs(v - now.land[i]) < 0.06));
+      assert.ok(now.tanks.every((t) => t.hp >= 0 && t.hp <= 100));
+      was = now;
+    });
+    same(rules, `ta${k}`, n, g);
+  }
+  const s = rules.start('ta', 2);
+  const i = s.turn;
+  for (const bad of ['oddiy,200,50', 'oddiy,90,5', 'oddiy,90,101', 'atom,90,50', 'oddiy,90', '']) assert.equal(rules.ok(s, i, bad), false);
+  assert.equal(rules.ok(s, 1 - i, 'oddiy,90,50'), false);
+  s.tanks[i].bag.katta = 0;
+  assert.equal(rules.ok(s, i, 'katta,90,50'), false);
+  Object.assign(s, { wind: 0 });
+  rules.apply(s, i, 'oddiy,90,40'); // tepaga otsa, o'ziga tushadi
+  assert.ok(s.last.loss[i] > 0);
+  s.tanks[1 - i].hp = 0;
+  s.turn = i;
+  rules.apply(s, i, 'oddiy,60,100');
+  assert.ok(s.over && rules.result(s)[i] === 'first');
+});
+
+test('savdogar: pul manfiy boʻlmaydi, ijara, uy, qamoq va sinish', () => {
+  const rules = KINDS.savdo;
+  for (let k = 0; k < 30; k++) {
+    const n = rules.sizes[k % 3];
+    const g = play(rules, `sa${k}`, n, (s) => {
+      assert.ok(s.men.every((m) => m.cash >= 0 && m.at >= 0 && m.at < 24));
+      assert.ok(Object.values(s.own).every((i) => !s.men[i].out), 'chiqqan odamda mulk qolmaydi');
+      assert.ok(Object.keys(s.up).every((c) => s.own[c] !== undefined && s.up[c] <= 3));
+    }, k % 2 ? any(rules) : rules.policy);
+    same(rules, `sa${k}`, n, g);
+  }
+  const s = rules.start('sa', 2);
+  const [andijon, namangan] = [16, 14];
+  s.own[andijon] = 1;
+  const one = rules.rent(s, andijon);
+  s.own[namangan] = 1;
+  assert.equal(rules.rent(s, andijon), one * 2, 'juft rang ijarani oshiradi');
+  s.up[andijon] = 1;
+  assert.ok(rules.rent(s, andijon) > one * 2);
+  // Ijaraga puli yetmaydi: mulki sotiladi, u ham yetmasa o'yindan chiqadi va qolgan puli egasiga o'tadi.
+  for (let r = 0; !s.over; r++) {
+    assert.ok(r < 200);
+    s.turn = 0;
+    s.phase = 'zar';
+    Object.assign(s.men[0], { cash: 10, at: 9, jail: 0 });
+    s.men[1].cash = 100;
+    rules.apply(s, 0, 'zar');
+    if (s.phase !== 'zar') rules.apply(s, 0, 'yoq');
+    if (s.men[0].out) {
+      assert.equal(s.men[0].cash, 0);
+      assert.ok(s.over);
+    } else if (s.over) return;
+  }
+});

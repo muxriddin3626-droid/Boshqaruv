@@ -82,7 +82,7 @@ const partyLabel = (kind) => (kind === 'durak' ? '🃏 Durak, 3-4 kishi' : `${pa
 // Hamma o'yin menyuda. Qisqa nomlar uchtadan, uzunlari ikkitadan: telefonda qirqilib qolmasin.
 const GAME_ROWS = [
   ['chess', 'checkers', 'nardi'], ['durak', 'domino', 'p:billiard'], ['four', 'sea'], ['gomoku', 'p:mafiya', 'p:ludo'],
-  ['p:kubik', 'p:poyga'], ['p:shar', 'p:ilon'], ['p:krokodil', 'p:bilimdon', 'p:penalti'], ['p:soz', 'p:juft', 'p:tort'],
+  ['p:kubik', 'p:poyga'], ['p:xokkey', 'p:bomba'], ['p:tank', 'p:savdo'], ['p:shar', 'p:ilon'], ['p:krokodil', 'p:bilimdon', 'p:penalti'], ['p:soz', 'p:juft', 'p:tort'],
   ['p:moda', 'p:shirinlik'], ['p:xona', 'p:aybdor'], ['p:bilasan', 'p:rang'], ['p:durak', 'p:haqiqat'],
 ];
 const placed = new Set(GAME_ROWS.flat());
@@ -98,7 +98,7 @@ const menuRows = [
   [MENU.PROFILE, MENU.TOP],
 ];
 const menu = Markup.keyboard(menuRows).resize();
-const MENU_VERSION = 3; // menyu o'zgarsa oshiriladi, eski foydalanuvchilarga yangisi bir marta yuboriladi
+const MENU_VERSION = 4; // menyu o'zgarsa oshiriladi, eski foydalanuvchilarga yangisi bir marta yuboriladi
 const adminMenu = Markup.keyboard([[admin.LABEL], ...menuRows]).resize();
 
 const LIVE = { LIKE: '❤️ Yoqdi', NEXT: '➡️ Keyingisi', STOP: '⏹ Tugatish', REPORT: '🚫 Shikoyat', GAME: '💘 Oʻyin oʻynaymiz' };
@@ -283,7 +283,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const asks = await friends.requests(ctx.from.id);
     const lines = list.slice(0, 20).map((u) => `${friends.playing(u.id) ? '🎮' : friends.online(u.id) ? '🟢' : '⚪️'} ${esc(u.name)}`);
     const link = botLink(`r_${seal(ctx.from.id)}`);
-    const share = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('Kel, birga oʻynaymiz! 28 xil oʻyin bor 🎮')}`;
+    const share = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('Kel, birga oʻynaymiz! 32 xil oʻyin bor 🎮')}`;
     await picture(ctx.from.id, 'dostlar',
       `🤝 <b>Doʻstlarim</b> (${list.length})\n${quote(lines.join('\n') || 'Hali yoʻq. Oʻyindan keyin raqibni qoʻshing yoki havolangizni yuboring.')}${asks.length ? `\n📩 <b>Yangi soʻrov: ${asks.length} ta</b>` : ''}\n\n` +
         `🎁 <b>Doʻst chaqiring</b>\nU birinchi oʻyinini oʻynasa, sizga <b>+${friends.REF.host} 🪙</b>, unga <b>+${friends.REF.guest} 🪙</b>.\n\nHavolangiz:\n${link}`,
@@ -544,7 +544,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   bot.start(async (ctx) => {
     await db.setUser(ctx.from.id, { step: null, menu_v: MENU_VERSION });
     await picture(ctx.from.id, 'salom',
-      `👋 Assalomu alaykum, <b>${esc(ctx.user.name)}</b>!\n\n<b>28 xil oʻyin bitta botda</b>\n` +
+      `👋 Assalomu alaykum, <b>${esc(ctx.user.name)}</b>!\n\n<b>32 xil oʻyin bitta botda</b>\n` +
         `${quote('♟ Shaxmat, nardi, durak, mafiya va boshqalar\n🆚 Jonli raqiblar yoki doʻstlaringiz bilan\n🏆 Reyting, haftalik liga va kechki turnir\n🎁 Har kuni sovgʻa va jumboq\n💬 Xohlasangiz, yangi tanishlar (18+)')}\n\nOʻyinni tanlang 👇`,
       menuOf(ctx.from.id)
     );
