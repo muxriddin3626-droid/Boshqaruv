@@ -8,7 +8,7 @@ const PRICE = process.env.SUB_PRICE || '15 000 soʻm';
 // Obunasiz bir martalik bepul imkoniyat.
 const limit = (value, fallback) => (Number.isInteger(Number(value || NaN)) ? Number(value) : fallback);
 const FREE_LIKES = limit(process.env.FREE_LIKES, 3);
-const FREE_MSGS = limit(process.env.FREE_MSGS, 1);
+const FREE_MSGS = limit(process.env.FREE_MSGS, 5);
 
 const active = (user) => Boolean(user && user.sub_until > Date.now());
 

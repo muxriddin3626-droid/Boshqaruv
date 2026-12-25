@@ -692,7 +692,9 @@ function writer(id) {
       await refreshChat();
       if (!me.sub) {
         me = await api('me');
-        e.target.replaceWith(writer(id));
+        // Bepul xabar qolgan bo'lsa maydon joyida turadi, klaviatura yopilmasin.
+        if (me.free.msgs) input.placeholder = `Xabar... (${me.free.msgs} ta bepul)`;
+        else e.target.replaceWith(writer(id));
       }
     } catch (err) {
       input.value = text;
