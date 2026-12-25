@@ -141,7 +141,7 @@ window.Hangul = (() => {
     ['ㅡ', 'i (lablar cho\'zilib, «ы»ga yaqin)', '으'], ['ㅣ', 'i', '이'], ['ㅐ', 'e', '애'], ['ㅔ', 'e', '에'],
     ['ㅑ', 'ya', '야'], ['ㅕ', 'yo (ochiq)', '여'], ['ㅛ', "yo (yumaloq, «yo'»ga yaqin)", '요'], ['ㅠ', 'yu', '유'],
   ];
-  const COMPOUND = [['ㅘ', 'va', '와'], ['ㅝ', 'vo', '워'], ['ㅚ', 've', '외'], ['ㅟ', 'vi', '위'], ['ㅢ', 'ui', '의'], ['ㅖ', 'ye', '예']];
+  const COMPOUND = [['ㅘ', 'va', '와'], ['ㅝ', 'vo', '워'], ['ㅚ', 've', '외'], ['ㅟ', 'vi', '위'], ['ㅢ', 'ui', '의'], ['ㅖ', 'ye', '예'], ['ㅒ', 'ye', '얘'], ['ㅙ', 've', '왜'], ['ㅞ', 've', '웨']];
   const EXAMPLES = [
     ['안녕하세요', 'salom'], ['감사합니다', 'rahmat'], ['네', 'ha'], ['아니요', "yo'q"], ['물', 'suv'], ['밥', 'ovqat, guruch'],
     ['한국', 'Koreya'], ['우즈베키스탄', "O'zbekiston"], ['회사', 'kompaniya'], ['일', 'ish'],
@@ -331,6 +331,9 @@ window.Hangul = (() => {
         ['ㅟ', 'vi', 'ㅜ + ㅣ — «vi»'],
         ['ㅢ', 'ui', 'ㅡ + ㅣ — «ui»'],
         ['ㅖ', 'ye', 'ㅕ + ㅣ — «ye»'],
+        ['ㅒ', 'ye', 'ㅑ + ㅣ — «ye» (kam uchraydi: 얘기 — gap, suhbat)'],
+        ['ㅙ', 've', 'ㅗ + ㅐ — «ve» (왜? — nega?)'],
+        ['ㅞ', 've', 'ㅜ + ㅔ — «ve» (웨이터 — ofitsiant)'],
       ],
       words: [['사과', 'olma'], ['뭐', 'nima'], ['회사', 'kompaniya'], ['귀', 'quloq'], ['의사', 'shifokor'], ['시계', 'soat']],
     },
@@ -513,11 +516,28 @@ window.Hangul = (() => {
     const go = el('button', 'primary big', `✍️ Mashq qilish (${QUESTIONS} savol)`);
     go.type = 'button';
     go.addEventListener('click', () => startQuiz(i, lesson.id));
+    const write = el('button', 'secondary', "✍️ Harflarni qo'lda yozish");
+    write.type = 'button';
+    write.addEventListener('click', () => startWrite(i));
     const back = el('button', 'secondary', '← Bosqichlar');
     back.type = 'button';
     back.addEventListener('click', renderHome);
-    actions.append(go, back);
+    actions.append(go, write, back);
     body.appendChild(actions);
+  }
+
+  // Qo'lda yozish: bosqichning harflari (jamo), pastki undoshli bo'g'inlar va 2 ta qisqa so'z.
+  function startWrite(i) {
+    const lesson = LESSONS[i];
+    const items = [];
+    for (const [g, sound, hint] of [...(lesson.vowels || []), ...(lesson.consonants || [])])
+      items.push({ glyph: g, sound, hint, say: g === 'ㅇ' ? '아' : lesson.vowels && lesson.vowels.some((v) => v[0] === g) ? compose('ㅇ', g) : compose(g, 'ㅏ') });
+    for (const [, sound, ex] of lesson.finals || []) {
+      const syl = ex.split(' ')[0];
+      items.push({ glyph: syl, sound, hint: ex, say: syl });
+    }
+    for (const [ko, uz] of lesson.words.filter(([w]) => w.length <= 3).slice(0, 2)) items.push({ glyph: ko, sound: translit(ko), hint: uz, say: ko });
+    window.Write.mount($('hangulBody'), { lang: 'ko', title: lesson.title, items, onBack: () => renderLesson(i) });
   }
 
   // ---------- Mashq ----------

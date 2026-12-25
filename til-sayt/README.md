@@ -187,8 +187,10 @@ Ma'lumotlar: `public/alphabet-data.js`.
 
 ### Lug'at kitobi
 
-Menyudagi **📖 Lug'at kitobi** — o'rganilgan to'plamlar, takrorlash daftari va qidirilgan so'zlar
-bir ro'yxatda (alifbo tartibida, mavzu bo'yicha filtr). So'zni bossangiz — ovozda aytiladi va
+Menyudagi **📖 Lug'at kitobi** — bazadagi **barcha so'zlar** (har tilda ~1200 ta, 26 mavzu), o'rganilgan
+to'plamlar, takrorlash daftari va qidirilgan so'zlar bir ro'yxatda (alifbo tartibida; «Hammasi», «Mening
+so'zlarim» va mavzu bo'yicha filtr). Bazadagi so'zlar `/api/dict/all` dan bir marta olinadi (AI
+ishlatilmaydi, brauzerda 1 kun saqlanadi); ro'yxatda har so'zning o'qilishi darhol ko'rinadi. So'zni bossangiz — ovozda aytiladi va
 **o'zbekcha harflarda qanday o'qilishi** chiqadi (urg'uli bo'g'in KATTA harfda: «собака» →
 `sa-BA-ka`, «안녕하세요» → `an-nyon-ha-se-yo`), sekin tinglash, misol gap, eslab qolish yo'li va
 takrorlashga qo'shish. Yangi so'zni o'zbekcha yoki o'rganilayotgan tilda qidirish mumkin
@@ -313,11 +315,11 @@ bo'limlari, og'zaki va yozma sinov topshiriqlari, lug'at qidiruvi va subtitrdagi
 uchun Claude kreditlari tugasa ham bu bo'limlar ishlayveradi, ularning har bir so'rovi esa bepul.
 
 Baza `data/bank/<til>.txt` fayllarida (11 til). Qo'shimchalarni `<til>.<nom>.txt` fayliga yozish mumkin
-(masalan, `de.more.txt`, `de.extra.txt`, `de.plus.txt`), ular avtomatik qo'shiladi (tartibi: asosiy fayl,
-`more`, `extra`, `plus`, keyin qolganlari — eng kerakli so'zlar birinchi to'plamga tushadi). Har tilda 26
-mavzu bo'yicha ~1030 so'z (har mavzuda ~40 ta) va kursning 12 bosqichi bo'yicha ~185 gap (tarjimasi bilan) bor. Shuningdek, og'zaki
-sinov uchun 15 tadan oddiy va murakkab savol, 6 ta monolog topshirig'i va har yozma ish turi uchun 3 tadan
-topshiriq kiritilgan. Rus tili uchun patent imtihonining tarix (16) va qonunchilik (14) savollari
+(masalan, `de.more.txt`, `de.extra.txt`, `de.plus.txt`, `de.max.txt`), ular avtomatik qo'shiladi (tartibi:
+asosiy fayl, `more`, `extra`, `plus`, `max`, keyin qolganlari — eng kerakli so'zlar birinchi to'plamga
+tushadi). Har tilda 26 mavzu bo'yicha ~1170–1300 so'z (har mavzuda ~45 ta) va kursning 12 bosqichi bo'yicha ~215 gap (tarjimasi bilan) bor. Shuningdek, og'zaki
+sinov uchun 25 tadan oddiy va murakkab savol, 8 ta monolog topshirig'i va har yozma ish turi uchun 4 tadan
+topshiriq kiritilgan. Rus tili uchun patent imtihonining tarix (24) va qonunchilik (22) savollari
 ham bor. Test 7 xil savoldan aralash tuziladi: so'z ma'nosi, tarjimadan so'z, ortiqcha so'z, gap ma'nosi,
 tarjimadan gap, bo'sh joyni to'ldirish, gapdagi so'z ma'nosi. Bir xil yozilib, ma'nosi boshqa so'zlar
 (yap. はち — sakkiz / ari) noto'g'ri variant sifatida chiqmaydi, lug'atda esa ikkala ma'nosi ko'rsatiladi.
@@ -326,6 +328,25 @@ bo'lsa, ular ham aralashtirib beriladi. Yaponcha gaplarda so'z birikmalari orasi
 ekranda u ko'rinmaydi, «Gap tuzish» o'yini esa gapni shu joylardan bo'laklarga ajratadi. AI faqat
 ovozli dars, dars hisoboti, eslab qolish yo'li, javoblarni baholash va bazada yo'q so'zlarni tarjima
 qilish uchun ishlatiladi.
+
+### Harf yozishni o'rganish
+
+`public/write.js` harflarni barmoq yoki sichqoncha bilan yozishni o'rgatadi. Har alifbo bosqichida va
+Hangul bo'limida «✍️ Harflarni qo'lda yozish» tugmasi bor. Har harf uchun 3 qadam:
+
+1. **Qanday yoziladi** — harf asta-sekin chizilib ko'rsatiladi, ovozi eshittiriladi, yozuv qoidasi beriladi
+   (lotin/kirill uchun daftar chiziqlari, xitoy/yapon/koreys uchun katakli maydon).
+2. **Ustidan yozish** — kulrang namuna ustidan yoziladi.
+3. **Xotiradan yozish** — namunasiz yoziladi, keyin to'g'ri shakl ustiga qo'yib ko'rsatiladi.
+
+Yozilgan harf namuna o'lchamiga keltirilib, namuna bilan solishtiriladi: harfning qancha qismi yozilgani va
+qancha chiziq chetga chiqqani, harf 3×3 kataklarga bo'linib tekshiriladi (shu tufayli О va С, Ш va Щ
+ajratiladi). Natija ⭐–⭐⭐⭐ bilan baholanadi va brauzerda saqlanadi; bosh sahifada «n / N harf yozildi»
+ko'rinadi.
+
+Alifbolar to'ldirildi: yapon katakanasining hammasi, fransuz va ispan asosiy undoshlari, ispan
+CH/QU/X/Y/W, xitoy qo'shma unlilari (ai, ao, an, ang, ia, üe…), arab harakatlari va tanvin, nemis C/D/Y,
+koreys ㅒ ㅙ ㅞ. Yangi bosqich o'rtaga qo'shilsa ham, avval o'tilgan bosqichlar qulflanmaydi.
 
 ### So'z yodlashni osonlashtiruvchi yordamchilar
 

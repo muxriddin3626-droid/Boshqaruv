@@ -10,7 +10,9 @@ window.Alphabet = (() => {
   const key = (lang) => `tu-abc-${lang}`;
   const progress = (lang) => (App.loadStored(key(lang)) || {}).done || {};
   const isDone = (lang, id) => Boolean(progress(lang)[id]);
-  const unlocked = (lang, i) => i === 0 || isDone(lang, data(lang).lessons[i - 1].id);
+  // Bosqich ochiq: birinchisi, oldingisi o'tilgan bo'lsa yoki keyingi bosqichlardan biri o'tilgan bo'lsa
+  // (yangi bosqich qo'shilganda avval o'tilganlar qulflanib qolmasligi uchun).
+  const unlocked = (lang, i) => i === 0 || data(lang).lessons.slice(i - 1).some((l) => isDone(lang, l.id));
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const shuffle = (arr) => arr.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
   const say = (text, slow) => App.speak([{ lang: App.lang(), text, slow }]);
@@ -83,6 +85,7 @@ window.Alphabet = (() => {
       button('primary big', `🎙️ ${App.tutor().name} bilan ovozli harflar darsi`, () => App.startLesson({ topic: 'alphabet' })),
       button('secondary', '📋 Barcha harflar jadvali', renderTable),
       button('secondary', "⌨️ So'z yozish mashqi", () => startSpell(reachable(lang))),
+      button('secondary', `✍️ Harf yozishni o'rganish (${writtenAll(lang)})`, () => startWrite(null)),
       button('secondary', '🎯 Aralash harf testi', () => startQuiz(A.lessons.length - 1, null))
     );
     b.appendChild(extra);
@@ -174,10 +177,45 @@ window.Alphabet = (() => {
     const actions = el('div', 'end-actions');
     actions.append(
       button('primary big', `✍️ Mashq qilish (${QUESTIONS} savol)`, () => startQuiz(i, lesson.id)),
+      button('secondary', `✍️ Harflarni qo'lda yozish${lesson.letters ? '' : ' (takrorlash)'}`, () => startWrite(i)),
       button('secondary', "⌨️ So'z yozish", () => startSpell(i)),
       button('secondary', '← Bosqichlar', renderHome)
     );
     b.appendChild(actions);
+  }
+
+  // ---------- Qo'lda yozish ----------
+
+  const allGlyphs = (lang) => data(lang).lessons.flatMap((l) => window.Write.itemsFromLetters(l.letters || []).map((x) => x.glyph));
+  const writtenAll = (lang) => {
+    const g = [...new Set(allGlyphs(lang))];
+    return `${window.Write.writtenCount(lang, g)} / ${g.length}`;
+  };
+
+  // i — bosqich (uning harflari), null — ochiq bosqichlardan hali yozilmagan 8 ta harf.
+  function startWrite(i) {
+    const lang = App.lang();
+    const A = data(lang);
+    let items;
+    let title;
+    if (i != null && A.lessons[i].letters) {
+      // Bir mashqda ko'pi bilan 10 ta shakl: avval hali yozilmaganlari, tartib bilan.
+      const all = window.Write.itemsFromLetters(A.lessons[i].letters);
+      const fresh = all.filter((x) => !window.Write.best(lang, x.glyph));
+      items = (fresh.length ? fresh : all).slice(0, 10);
+      title = A.lessons[i].title;
+    } else {
+      const upto = A.lessons.slice(0, (i != null ? i : reachable(lang)) + 1);
+      const pool = window.Write.itemsFromLetters(upto.flatMap((l) => l.letters || []));
+      const fresh = pool.filter((x) => !window.Write.best(lang, x.glyph));
+      items = shuffle(fresh.length >= 4 ? fresh : pool).slice(0, 8);
+      title = 'Harf yozish';
+    }
+    view = 'write';
+    typing = null;
+    $('abcBack').textContent = '← Bosqichlar';
+    const back = () => (i != null ? renderLesson(i) : renderHome());
+    window.Write.mount(body(), { lang, title, items, onBack: back });
   }
 
   // ---------- Mashq ----------

@@ -1,0 +1,254 @@
+// Fransuz tili — beshinchi to'plam
+@w:basics
+chaque = har bir
+personne = hech kim
+quelques = bir nechta
+presque = deyarli
+ensemble = birga
+séparément = alohida
+tout de suite = darhol
+ensuite = keyin
+enfin = nihoyat
+en plus = bundan tashqari
+par exemple = masalan
+au moins = hech bo'lmaganda
+soudain = birdan
+à l'avance = oldindan
+@w:greet
+ravi de vous voir = sizni ko'rganimdan xursandman
+ça fait longtemps = ko'rishmaganimizga ancha bo'ldi
+bonjour à ta famille = oilangga salom ayt
+bonne continuation = ishlaringiz yurishsin
+bonne chance = omad
+bonnes fêtes = bayramingiz bilan
+félicitations = tabriklayman
+bon appétit = yoqimli ishtaha
+bon rétablissement = tezroq tuzaling
+@w:verbs
+espérer = umid qilmoq
+décider = qaror qilmoq
+perdre = yo'qotmoq
+promettre = va'da bermoq
+inviter = taklif qilmoq
+remercier = minnatdorchilik bildirmoq
+s'excuser = uzr so'ramoq
+douter = shubhalanmoq
+convaincre = ishontirmoq
+être d'accord = rozi bo'lmoq
+se plaindre = shikoyat qilmoq
+dépenser = sarflamoq
+@w:adjectives
+sûr = xavfsiz, ishonchli
+bruyant = shovqinli
+confortable = qulay
+poli = xushmuomala
+impoli = qo'pol
+honnête = halol
+généreux = saxiy
+avare = ziqna
+attentif = e'tiborli
+frais = yangi, toza; salqin
+@w:numbers
+deux cents = ikki yuz
+cinq cents = besh yuz
+la moitié = yarmi
+pour cent = foiz
+troisième = uchinchi
+dixième = o'ninchi
+@w:family
+le gendre = kuyov (qizning eri)
+la belle-fille = kelin
+la veuve = beva ayol
+le divorce = ajrashish
+élever = tarbiyalamoq
+@w:body
+le foie = jigar
+la joue = yonoq
+la colonne vertébrale = umurtqa pog'onasi
+@w:hospital
+la prise de sang = qon tahlili
+le SAMU = tez yordam
+la pommade = malham
+le médecin traitant = oilaviy shifokor
+le chirurgien = jarroh
+l'antidouleur = og'riq qoldiruvchi dori
+le vaccin = vaksina
+@w:food
+la bouillie = bo'tqa
+la tarte = pirog
+la confiture = murabbo
+les raisins secs = mayiz
+les herbes = ko'katlar
+les épices = ziravorlar
+l'aneth = shivit
+la coriandre = kashnich
+le sésame = kunjut
+@w:shop
+les espèces = naqd pul
+le portefeuille = hamyon
+en gros = ulgurji
+@w:home
+l'escalier = zinapoya
+le couloir = koridor
+la serrure = qulf
+@w:clothes
+@w:city
+l'arrêt de bus = avtobus bekati
+le distributeur = bankomat
+la banlieue = shahar chekkasi
+@w:work
+la paie = ish haqi to'lovi
+les congés = ta'til
+le contrat de travail = mehnat shartnomasi
+le patron = boshliq
+le licenciement = ishdan bo'shatish
+l'entretien d'embauche = ishga kirish suhbati
+l'expérience professionnelle = ish tajribasi
+@w:safety
+les gants de travail = ish qo'lqoplari
+interdit de fumer = chekish taqiqlangan
+la formation sécurité = xavfsizlik bo'yicha o'qitish
+l'incendie = yong'in
+@w:construction
+la planche = taxta
+@w:factory
+la chaîne de production = konveyer liniyasi
+l'emballage = qadoqlash
+l'équipement = uskuna
+la panne = buzilish
+le bon de livraison = yuk xati
+le magasinier = omborchi
+@w:docs
+le numéro fiscal = soliq raqami
+la procuration = ishonchnoma
+la photocopie = nusxa
+@w:phone
+@w:daily
+déjeuner = tushlik qilmoq
+dîner = kechki ovqat yemoq
+@w:weather
+pluvieux = yomg'irli
+venteux = shamolli
+le gel = ayoz
+le verglas = muzlagan yo'l
+lourd = dim (havo)
+moins dix = minus o'n
+@w:feelings
+la joie = quvonch
+la tristesse = g'am
+la peur = qo'rquv
+la colère = jahl
+la surprise = hayrat
+manquer à quelqu'un = sog'inmoq
+s'inquiéter = xavotirlanmoq
+être fier = faxrlanmoq
+la honte = uyat
+serein = xotirjam
+la solitude = yolg'izlik
+la confiance = ishonch
+@w:travel
+le contrôle des passeports = pasport nazorati
+@w:sport
+la course à pied = yugurish
+la natation = suzish
+l'équipe de foot = futbol jamoasi
+le joueur = o'yinchi
+le score = hisob
+la victoire = g'alaba
+l'échauffement = badan qizdirish
+la défaite = mag'lubiyat
+@w:animals
+@w:study
+la récréation = tanaffus
+réviser = takrorlamoq
+la prononciation = talaffuz
+le cours de langue = til kursi
+@s:u1
+Enchanté, je m'appelle Alisher. = Tanishganimdan xursandman, ismim Alisher.
+Je viens de Samarcande. = Men Samarqanddan kelganman.
+Tu peux m'appeler Ali. = Meni Ali deb chaqirishing mumkin.
+@s:u2
+Dans notre équipe, il y a douze personnes. = Jamoamizda o'n ikki kishi bor.
+J'ai trois frères. = Uchta aka-ukam bor.
+@s:u3
+Ma femme est institutrice. = Xotinim boshlang'ich sinf o'qituvchisi.
+J'ai deux enfants, un fils et une fille. = Ikki farzandim bor: o'g'il va qiz.
+J'appelle ma mère tous les soirs. = Har kechqurun onamga qo'ng'iroq qilaman.
+@s:u4
+Après le travail, je prépare le dîner. = Ishdan keyin kechki ovqat tayyorlayman.
+Le week-end, je fais la lessive et je range. = Dam olish kunlari kir yuvaman va yig'ishtiraman.
+@s:u5
+Je voudrais du riz au poulet et un thé. = Tovuqli guruch va choy olmoqchiman.
+Cette soupe est délicieuse. = Bu sho'rva juda mazali.
+@s:u6
+Il y a une réduction sur cette veste ? = Bu kurtkaga chegirma bormi?
+Il me faut une taille au-dessus. = Menga bir o'lcham kattasi kerak.
+@s:u7
+Comment aller au marché ? = Bozorga qanday boriladi?
+Allez tout droit jusqu'au feu, puis à gauche. = Svetoforgacha to'g'ri boring, keyin chapga.
+L'arrêt de bus est derrière le pont. = Avtobus bekati ko'prik ortida.
+@s:u8
+Samedi, nous sommes allés à la campagne. = Shanba kuni qishloqqa bordik.
+Hier, j'ai regardé le match avec des amis. = Kecha do'stlarim bilan o'yinni ko'rdim.
+Nous nous sommes promenés longtemps dans le parc. = Bog'da uzoq sayr qildik.
+@s:u9
+Il gèle aujourd'hui, prends une écharpe. = Bugun ayoz, sharf ol.
+Demain, il y aura de la pluie et du vent. = Ertaga yomg'ir va shamol bo'ladi.
+L'été, il fait très chaud ici. = Yozda bu yer juda issiq.
+@s:u10
+J'ai de la tension. = Qon bosimim baland.
+Appelez le SAMU, s'il vous plaît ! = Iltimos, tez yordam chaqiring!
+@s:u11
+Quand est-ce qu'on est payés ? = Maoshni qachon olamiz?
+Je travaille depuis un mois sans jour de repos. = Bir oydan beri dam olishsiz ishlayapman.
+Nous devons signer le contrat de travail. = Mehnat shartnomasini imzolashimiz kerak.
+@s:u12
+Mon vol a deux heures de retard. = Reysim ikki soat kechikyapti.
+Où est-ce que je peux acheter un billet de train ? = Poyezd chiptasini qayerdan olsam bo'ladi?
+J'ai réservé une chambre à l'hôtel. = Mehmonxonadan xona band qildim.
+@q1
+Depuis combien de temps vous habitez en France ? = Fransiyada qancha vaqtdan beri yashaysiz?
+Qu'est-ce que vous faites pendant votre temps libre ? = Bo'sh vaqtingizda nima qilasiz?
+Parlez-moi de votre famille. = Oilangiz haqida gapirib bering.
+Où travaillez-vous en ce moment ? = Hozir qayerda ishlaysiz?
+Qu'est-ce que vous aimez manger ? = Nimani yeyishni yoqtirasiz?
+Comment allez-vous au travail ? = Ishga qanday borasiz?
+Quel temps fait-il dans votre pays ? = Mamlakatingizda ob-havo qanday?
+Vous faites du sport ? = Sport bilan shug'ullanasizmi?
+Où faites-vous vos courses d'habitude ? = Odatda qayerdan xarid qilasiz?
+Pourquoi apprenez-vous le français ? = Fransuz tilini nega o'rganyapsiz?
+@q3
+Racontez le plus beau jour de votre vie. = Hayotingizdagi eng chiroyli kunni gapirib bering.
+Qu'est-ce que vous changeriez dans votre ville ? = Shahringizda nimani o'zgartirgan bo'lardingiz?
+Quelles difficultés rencontrent les gens qui partent travailler à l'étranger ? = Chet elga ishlashga ketganlar qanday qiyinchiliklarga duch keladi?
+Le français est-il difficile à apprendre ? Pourquoi ? = Fransuz tilini o'rganish qiyinmi? Nega?
+Parlez des traditions de votre pays. = Mamlakatingiz an'analari haqida gapiring.
+Qu'est-ce qui est plus important : un bon salaire ou un travail intéressant ? = Nima muhimroq: yaxshi maoshmi yoki qiziqarli ishmi?
+Quels sont vos projets pour l'avenir ? = Kelajak uchun qanday rejalaringiz bor?
+Quelle est la différence entre la vie en ville et à la campagne ? = Shahar va qishloq hayoti o'rtasida qanday farq bor?
+Quel conseil donneriez-vous à quelqu'un qui vient pour la première fois dans votre pays ? = Mamlakatingizga birinchi marta kelayotgan odamga qanday maslahat berardingiz?
+Parlez d'une personne que vous respectez. = Hurmat qiladigan odamingiz haqida gapiring.
+@task:6
+Décrivez votre journée de travail. = Ish kuningizni tasvirlab bering.
+- à quelle heure vous vous levez
+- comment vous allez au travail
+- ce que vous faites au travail
+- ce que vous faites le soir
+> Vos horaires vous conviennent ?
+@task:7
+Parlez d'une fête que vous aimez. = Yaxshi ko'radigan bayramingiz haqida gapiring.
+- comment elle s'appelle
+- quand on la fête
+- ce qu'on mange et ce qu'on fait
+- pourquoi vous l'aimez
+> Comment les Français fêtent-ils Noël ?
+@write:0
+Écrivez à un ami pour parler de votre nouveau travail. = Do'stingizga yangi ishingiz haqida yozing.
+- où vous travaillez
+- ce que vous faites
+- ce qui vous plaît et ce qui ne vous plaît pas
+@write:1
+Vous voulez prendre des congés. Écrivez un message à votre patron. = Ta'til olmoqchisiz. Boshlig'ingizga xabar yozing.
+- à partir de quand et pour combien de jours
+- pourquoi
+- qui vous remplacera

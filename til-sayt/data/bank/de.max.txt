@@ -1,0 +1,275 @@
+// Nemis tili — beshinchi to'plam
+@w:basics
+jeder = har bir
+niemand = hech kim
+einige = ba'zilar
+fast = deyarli
+zusammen = birga
+getrennt = alohida
+sofort = darhol
+danach = keyin
+endlich = nihoyat
+außerdem = bundan tashqari
+zum Beispiel = masalan
+wenigstens = hech bo'lmaganda
+plötzlich = birdan
+im Voraus = oldindan
+@w:greet
+Schön, Sie zu sehen! = Sizni ko'rganimdan xursandman!
+Lange nicht gesehen! = Ko'rishmaganimizga ancha bo'ldi!
+Grüßen Sie Ihre Familie! = Oilangizga salom ayting!
+Frohes Fest! = Bayramingiz bilan!
+Willkommen! = Xush kelibsiz!
+Guten Appetit! = Yoqimli ishtaha!
+Gute Besserung! = Tezroq tuzaling!
+@w:verbs
+entscheiden = qaror qilmoq
+probieren = sinab ko'rmoq
+verlieren = yo'qotmoq
+finden = topmoq
+versprechen = va'da bermoq
+einladen = taklif qilmoq
+sich bedanken = minnatdorchilik bildirmoq
+sich entschuldigen = uzr so'ramoq
+zweifeln = shubhalanmoq
+überzeugen = ishontirmoq
+ablehnen = rad etmoq
+sich beschweren = shikoyat qilmoq
+sich verspäten = kechikmoq
+verdienen = pul topmoq
+ausgeben = sarflamoq
+@w:adjectives
+schwierig = qiyin
+sicher = xavfsiz
+frei = bo'sh, ozod
+beschäftigt = band
+laut = baland (ovoz)
+leise = sokin
+bequem = qulay
+höflich = xushmuomala
+unhöflich = qo'pol
+ehrlich = halol
+großzügig = saxiy
+geizig = ziqna
+ordentlich = tartibli
+aufmerksam = e'tiborli
+frisch = yangi, toza
+@w:numbers
+zweihundert = ikki yuz
+fünfhundert = besh yuz
+eine Million = million
+die Hälfte = yarim
+das Prozent = foiz
+dritte = uchinchi
+zehnte = o'ninchi
+die Zahl = son
+@w:family
+der Schwiegersohn = kuyov (qizning eri)
+die Schwiegertochter = kelin
+die Witwe = beva ayol
+die Scheidung = ajrashish
+erziehen = tarbiyalamoq
+@w:body
+die Leber = jigar
+das Blut = qon
+die Wange = yonoq
+die Wirbelsäule = umurtqa pog'onasi
+@w:hospital
+die Blutuntersuchung = qon tahlili
+der Krankenwagen = tez yordam mashinasi
+der Schnupfen = tumov
+die Salbe = malham
+der Hausarzt = oilaviy shifokor
+der Chirurg = jarroh
+das Schmerzmittel = og'riq qoldiruvchi dori
+die Impfung = emlash
+@w:food
+der Brei = bo'tqa
+das Hähnchen = tovuq
+der Kuchen = pirog
+die Marmelade = murabbo
+der Quark = tvorog
+die Rosinen = mayiz
+die Kräuter = ko'katlar
+die Gewürze = ziravorlar
+der Dill = shivit
+der Koriander = kashnich
+@w:shop
+der Kassenbon = chek
+das Wechselgeld = qaytim
+das Bargeld = naqd pul
+der Geldbeutel = hamyon
+@w:home
+das Treppenhaus = zinapoya
+der Flur = koridor
+der Kleiderschrank = kiyim shkafi
+das Schloss = qulf
+@w:clothes
+@w:city
+der Gehweg = trotuar
+der Parkplatz = avtoturargoh
+der Geldautomat = bankomat
+der Stadtrand = shahar chekkasi
+@w:work
+der freie Tag = dam olish kuni
+der Dienstplan = ish jadvali
+der Arbeitsvertrag = mehnat shartnomasi
+die Kündigung = ishdan bo'shatish
+@w:safety
+die Arbeitshandschuhe = ish qo'lqoplari
+der Verbandskasten = dori qutisi
+die Verletzung = jarohat
+der Brand = yong'in
+@w:construction
+das Brett = taxta
+die Bohrmaschine = drel
+@w:factory
+die Verpackung = qadoqlash
+die Anlage = uskuna
+die Störung = buzilish
+der Lieferschein = yuk xati
+der Lagerarbeiter = omborchi
+@w:docs
+der Reisepass = pasport
+die Steuernummer = soliq raqami
+die Krankenversicherung = tibbiy sug'urta
+die Bescheinigung = ma'lumotnoma
+die Vollmacht = ishonchnoma
+@w:phone
+das Guthaben aufladen = hisobni to'ldirmoq
+der Videoanruf = videoqo'ng'iroq
+@w:daily
+aufwachen = uyg'onmoq
+zu Mittag essen = tushlik qilmoq
+zu Abend essen = kechki ovqat yemoq
+ins Bett gehen = yotmoq
+bügeln = dazmollamoq
+einkaufen gehen = do'konga bormoq
+@w:weather
+regnerisch = yomg'irli
+windig = shamolli
+der Frost = ayoz
+der Grad = gradus
+das Glatteis = muzlagan yo'l
+schwül = dim
+minus zehn Grad = minus o'n daraja
+@w:feelings
+die Freude = quvonch
+die Trauer = g'am
+die Angst = qo'rquv
+die Wut = jahl
+die Überraschung = hayrat
+vermissen = sog'inmoq
+sich Sorgen machen = xavotirlanmoq
+stolz sein = faxrlanmoq
+peinlich = uyatli
+die Einsamkeit = yolg'izlik
+das Heimweh = vatan sog'inchi
+die Hoffnung = umid
+das Vertrauen = ishonch
+@w:travel
+der Flug = reys
+die Passkontrolle = pasport nazorati
+die Rückfahrkarte = qaytish chiptasi
+@w:sport
+das Laufen = yugurish
+das Schwimmen = suzish
+der Spieler = o'yinchi
+der Spielstand = hisob
+der Sieg = g'alaba
+das Aufwärmen = badan qizdirish
+die Niederlage = mag'lubiyat
+@w:animals
+@w:study
+die Unterrichtsstunde = dars
+der Kugelschreiber = ruchka
+wiederholen = takrorlamoq
+die Aussprache = talaffuz
+@s:u1
+Freut mich, ich heiße Alisher. = Tanishganimdan xursandman, mening ismim Alisher.
+Ich komme aus Samarkand. = Men Samarqanddan kelganman.
+Wollen wir uns duzen? = «Sen» deb gaplashamizmi?
+@s:u2
+In unserem Team sind zwölf Leute. = Jamoamizda o'n ikki kishi bor.
+@s:u3
+Meine Frau arbeitet als Lehrerin. = Xotinim o'qituvchi bo'lib ishlaydi.
+Ich habe zwei Kinder, einen Sohn und eine Tochter. = Ikki farzandim bor: o'g'il va qiz.
+Jeden Abend rufe ich meine Mutter an. = Har kechqurun onamga qo'ng'iroq qilaman.
+@s:u4
+Nach der Arbeit koche ich das Abendessen. = Ishdan keyin kechki ovqat pishiraman.
+Am Wochenende wasche ich Wäsche und räume auf. = Dam olish kunlari kir yuvaman va yig'ishtiraman.
+@s:u5
+Ich möchte Reis mit Hähnchen und einen Tee. = Tovuqli guruch va choy olmoqchiman.
+Die Suppe ist sehr lecker. = Sho'rva juda mazali.
+@s:u6
+Gibt es auf diese Jacke Rabatt? = Bu kurtkaga chegirma bormi?
+Ich brauche eine größere Größe. = Menga kattaroq o'lcham kerak.
+@s:u7
+Wie komme ich zum Markt? = Bozorga qanday borsam bo'ladi?
+Gehen Sie geradeaus bis zur Ampel, dann links. = Svetoforgacha to'g'ri yuring, keyin chapga.
+Die Haltestelle ist hinter der Brücke. = Bekat ko'prik ortida.
+@s:u8
+Am Samstag sind wir aufs Land gefahren. = Shanba kuni qishloqqa bordik.
+Gestern habe ich mit Freunden Fußball geschaut. = Kecha do'stlarim bilan futbol ko'rdim.
+Wir sind lange im Park spazieren gegangen. = Bog'da uzoq sayr qildik.
+@s:u9
+Heute ist es kalt, nimm einen Schal mit. = Bugun sovuq, sharf olib ol.
+Morgen gibt es Regen und starken Wind. = Ertaga yomg'ir va kuchli shamol bo'ladi.
+Im Sommer ist es hier sehr heiß. = Yozda bu yer juda issiq.
+@s:u10
+Ich habe hohen Blutdruck. = Qon bosimim baland.
+Rufen Sie bitte einen Krankenwagen! = Iltimos, tez yordam chaqiring!
+@s:u11
+Wann bekommen wir das Gehalt? = Maoshni qachon olamiz?
+Ich arbeite schon einen Monat ohne freien Tag. = Bir oydan beri dam olishsiz ishlayapman.
+Wir müssen den Arbeitsvertrag unterschreiben. = Mehnat shartnomasini imzolashimiz kerak.
+@s:u12
+Mein Flug hat zwei Stunden Verspätung. = Reysim ikki soat kechikyapti.
+Wo kann ich eine Fahrkarte kaufen? = Chiptani qayerdan sotib olsam bo'ladi?
+Ich habe ein Zimmer im Hotel reserviert. = Mehmonxonadan xona band qildim.
+@q1
+Wie lange leben Sie schon in Deutschland? = Germaniyada qancha vaqtdan beri yashaysiz?
+Was machen Sie in Ihrer Freizeit? = Bo'sh vaqtingizda nima qilasiz?
+Erzählen Sie kurz von Ihrer Familie. = Oilangiz haqida qisqacha gapirib bering.
+Wo arbeiten Sie im Moment? = Hozir qayerda ishlaysiz?
+Was essen Sie gern? = Nimani yeyishni yoqtirasiz?
+Wie kommen Sie zur Arbeit? = Ishga qanday borasiz?
+Wie ist das Wetter in Ihrer Heimat? = Vataningizda ob-havo qanday?
+Treiben Sie Sport? = Sport bilan shug'ullanasizmi?
+Wo kaufen Sie normalerweise ein? = Odatda qayerdan xarid qilasiz?
+Warum lernen Sie Deutsch? = Nemis tilini nima uchun o'rganyapsiz?
+@q3
+Erzählen Sie vom schönsten Tag in Ihrem Leben. = Hayotingizdagi eng chiroyli kun haqida gapirib bering.
+Was würden Sie in Ihrer Stadt ändern? = Shahringizda nimani o'zgartirgan bo'lardingiz?
+Welche Probleme haben Menschen, die in ein neues Land ziehen? = Yangi mamlakatga ko'chgan odamlar qanday muammolarga duch keladi?
+Ist Deutsch schwer zu lernen? Warum? = Nemis tilini o'rganish qiyinmi? Nima uchun?
+Erzählen Sie von den Traditionen Ihres Landes. = Mamlakatingiz an'analari haqida gapirib bering.
+Was ist wichtiger: ein hohes Gehalt oder eine interessante Arbeit? = Nima muhimroq: yuqori maoshmi yoki qiziqarli ishmi?
+Welche Pläne haben Sie für die Zukunft? = Kelajak uchun qanday rejalaringiz bor?
+Was ist der Unterschied zwischen dem Leben in der Stadt und auf dem Land? = Shahar va qishloq hayoti o'rtasida qanday farq bor?
+Welchen Rat geben Sie jemandem, der zum ersten Mal nach Deutschland kommt? = Germaniyaga birinchi marta kelayotgan odamga qanday maslahat berasiz?
+Erzählen Sie von einem Menschen, den Sie respektieren. = Hurmat qiladigan odamingiz haqida gapirib bering.
+@task:6
+Erzählen Sie von Ihrem Arbeitstag. = Ish kuningiz haqida gapirib bering.
+- wann Sie aufstehen
+- wie Sie zur Arbeit kommen
+- was Sie bei der Arbeit machen
+- was Sie am Abend machen
+> Gefällt Ihnen Ihr Dienstplan?
+@task:7
+Erzählen Sie von einem Fest, das Sie gern feiern. = Yaxshi ko'radigan bayramingiz haqida gapirib bering.
+- wie das Fest heißt
+- wann man es feiert
+- was man kocht und macht
+- warum Sie es mögen
+> Welche Feste feiert man in Deutschland?
+@write:0
+Schreiben Sie einem Freund über Ihre neue Arbeit. = Do'stingizga yangi ishingiz haqida yozing.
+- wo Sie arbeiten
+- was Sie machen
+- was Ihnen gefällt und was nicht
+@write:1
+Sie möchten Urlaub nehmen. Schreiben Sie an Ihren Chef. = Ta'til olmoqchisiz. Boshlig'ingizga yozing.
+- ab wann und wie lange
+- warum
+- wer Sie vertritt

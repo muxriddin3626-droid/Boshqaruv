@@ -1,0 +1,262 @@
+// Polyak tili — beshinchi to'plam
+@w:basics
+każdy = har bir
+nikt = hech kim
+niektórzy = ba'zilar
+prawie = deyarli
+razem = birga
+osobno = alohida
+od razu = darhol
+potem = keyin
+wreszcie = nihoyat
+poza tym = bundan tashqari
+na przykład = masalan
+przynajmniej = hech bo'lmaganda
+nagle = birdan
+z góry = oldindan
+@w:greet
+miło cię widzieć = seni ko'rganimdan xursandman
+pozdrów rodzinę = oilangga salom ayt
+wszystkiego dobrego = hamma yaxshilik tilayman
+powodzenia = omad
+wesołych świąt = bayramingiz bilan
+gratulacje = tabriklayman
+smacznego = yoqimli ishtaha
+wracaj do zdrowia = tezroq tuzal
+@w:verbs
+mieć nadzieję = umid qilmoq
+decydować = qaror qilmoq
+próbować = sinab ko'rmoq
+zgubić = yo'qotmoq
+obiecać = va'da bermoq
+zapraszać = taklif qilmoq
+dziękować = minnatdorchilik bildirmoq
+przepraszać = uzr so'ramoq
+wątpić = shubhalanmoq
+przekonać = ishontirmoq
+zgadzać się = rozi bo'lmoq
+narzekać = shikoyat qilmoq
+zarabiać = pul topmoq
+wydawać pieniądze = pul sarflamoq
+@w:adjectives
+bezpieczny = xavfsiz
+zajęty = band
+głośny = shovqinli
+cichy = sokin
+wygodny = qulay
+uprzejmy = xushmuomala
+niegrzeczny = qo'pol
+uczciwy = halol
+hojny = saxiy
+skąpy = ziqna
+uważny = e'tiborli
+smaczny = mazali
+świeży = yangi, toza
+@w:numbers
+dwieście = ikki yuz
+pięćset = besh yuz
+połowa = yarim
+procent = foiz
+trzeci = uchinchi
+dziesiąty = o'ninchi
+@w:family
+zięć = kuyov (qizning eri)
+synowa = kelin
+wdowa = beva ayol
+rozwód = ajrashish
+wychowywać = tarbiyalamoq
+@w:body
+wątroba = jigar
+policzek = yonoq
+kręgosłup = umurtqa pog'onasi
+@w:hospital
+badanie krwi = qon tahlili
+katar = tumov
+maść = malham
+lekarz rodzinny = oilaviy shifokor
+chirurg = jarroh
+lek przeciwbólowy = og'riq qoldiruvchi dori
+szczepienie = emlash
+@w:food
+kasza = bo'tqa, yorma
+pierogi = chuchvara (pirogi)
+dżem = murabbo
+rodzynki = mayiz
+zioła = ko'katlar
+przyprawy = ziravorlar
+koperek = shivit
+kolendra = kashnich
+sezam = kunjut
+@w:shop
+rabat = chegirma
+wymiana = almashtirish
+portfel = hamyon
+hurtowo = ulgurji
+@w:home
+klatka schodowa = zinapoya
+korytarz = koridor
+właściciel mieszkania = uy egasi
+@w:clothes
+odzież robocza = ish kiyimi
+@w:city
+sygnalizacja świetlna = svetofor
+targ = bozor
+bankomat = bankomat
+przedmieścia = shahar chekkasi
+@w:work
+pensja = maosh
+grafik = ish jadvali
+umowa o pracę = mehnat shartnomasi
+kolega z pracy = hamkasb
+zwolnienie = ishdan bo'shatish
+rozmowa kwalifikacyjna = ishga kirish suhbati
+doświadczenie zawodowe = ish tajribasi
+@w:safety
+rękawice robocze = ish qo'lqoplari
+szkolenie BHP = mehnat xavfsizligi bo'yicha o'qitish
+uraz = jarohat
+@w:construction
+deska = taxta
+@w:factory
+taśma produkcyjna = konveyer
+pakowanie = qadoqlash
+sprzęt = uskuna
+awaria = buzilish
+list przewozowy = yuk xati
+magazynier = omborchi
+@w:docs
+ubezpieczenie zdrowotne = tibbiy sug'urta
+zaświadczenie = ma'lumotnoma
+pełnomocnictwo = ishonchnoma
+@w:phone
+doładować = hisobni to'ldirmoq
+@w:daily
+jeść obiad = tushlik qilmoq
+jeść kolację = kechki ovqat yemoq
+zmywać naczynia = idish yuvmoq
+@w:weather
+deszczowo = yomg'irli
+wietrznie = shamolli
+gołoledź = muzlagan yo'l
+parno = dim
+minus dziesięć = minus o'n
+@w:feelings
+radość = quvonch
+smutek = g'am
+strach = qo'rquv
+złość = jahl
+zaskoczenie = hayrat
+być dumnym = faxrlanmoq
+wstyd = uyat
+samotność = yolg'izlik
+tęsknota za domem = uyni sog'inish
+zaufanie = ishonch
+@w:travel
+dworzec kolejowy = temir yo'l vokzali
+wejście na pokład = samolyotga chiqish
+kontrola paszportowa = pasport nazorati
+bilet powrotny = qaytish chiptasi
+@w:sport
+bieganie = yugurish
+pływanie = suzish
+zawodnik = o'yinchi
+wynik = hisob
+zwycięstwo = g'alaba
+rozgrzewka = badan qizdirish
+porażka = mag'lubiyat
+@w:animals
+@w:study
+praca domowa = uy vazifasi
+plan lekcji = dars jadvali
+powtarzać = takrorlamoq
+wymowa = talaffuz
+reguła = qoida
+kurs językowy = til kursi
+@s:u1
+Miło mi, mam na imię Alisher. = Tanishganimdan xursandman, ismim Alisher.
+Przyjechałem z Samarkandy. = Samarqanddan keldim.
+Możesz mówić do mnie Ali. = Meni Ali deb chaqirishing mumkin.
+@s:u2
+W naszej brygadzie jest dwanaście osób. = Brigadamizda o'n ikki kishi bor.
+Mam trzech braci. = Uchta aka-ukam bor.
+@s:u3
+Moja żona pracuje jako nauczycielka. = Xotinim o'qituvchi bo'lib ishlaydi.
+Mam dwoje dzieci, syna i córkę. = Ikki farzandim bor: o'g'il va qiz.
+Co wieczór dzwonię do mamy. = Har kechqurun onamga qo'ng'iroq qilaman.
+@s:u4
+Wstaję o szóstej rano. = Men ertalab soat oltida turaman.
+Po pracy gotuję kolację. = Ishdan keyin kechki ovqat pishiraman.
+W weekend robię pranie i sprzątam. = Dam olish kunlari kir yuvaman va yig'ishtiraman.
+@s:u5
+Poproszę ryż z kurczakiem i herbatę. = Tovuqli guruch va choy bering.
+Ta zupa jest bardzo smaczna. = Bu sho'rva juda mazali.
+@s:u6
+Czy na tę kurtkę jest rabat? = Bu kurtkaga chegirma bormi?
+Potrzebuję większego rozmiaru. = Menga kattaroq o'lcham kerak.
+@s:u7
+Jak dojść na targ? = Bozorga qanday boriladi?
+Proszę iść prosto do świateł, potem w lewo. = Svetoforgacha to'g'ri boring, keyin chapga.
+Przystanek jest za mostem. = Bekat ko'prik ortida.
+@s:u8
+W sobotę pojechaliśmy na wieś. = Shanba kuni qishloqqa bordik.
+Wczoraj oglądałem mecz z kolegami. = Kecha do'stlarim bilan o'yin ko'rdim.
+Długo spacerowaliśmy po parku. = Bog'da uzoq sayr qildik.
+@s:u9
+Dzisiaj jest mróz, weź szalik. = Bugun ayoz, sharf ol.
+Jutro będzie padać i mocno wiać. = Ertaga yomg'ir yog'adi va qattiq shamol esadi.
+Latem jest tu bardzo gorąco. = Yozda bu yer juda issiq.
+@s:u10
+Mam wysokie ciśnienie. = Qon bosimim baland.
+@s:u11
+Od miesiąca pracuję bez dnia wolnego. = Bir oydan beri dam olishsiz ishlayapman.
+Musimy podpisać umowę o pracę. = Mehnat shartnomasini imzolashimiz kerak.
+@s:u12
+Mój lot jest opóźniony o dwie godziny. = Reysim ikki soatga kechikyapti.
+Gdzie mogę kupić bilet na pociąg? = Poyezd chiptasini qayerdan olsam bo'ladi?
+Zarezerwowałem pokój w hotelu. = Mehmonxonadan xona band qildim.
+@q1
+Jak długo mieszkasz w Polsce? = Polshada qancha vaqtdan beri yashaysan?
+Co robisz w wolnym czasie? = Bo'sh vaqtingda nima qilasan?
+Opowiedz o swojej rodzinie. = Oilang haqida gapirib ber.
+Gdzie teraz pracujesz? = Hozir qayerda ishlaysan?
+Jakie jedzenie lubisz? = Qanday ovqatni yoqtirasan?
+Jak dojeżdżasz do pracy? = Ishga qanday borasan?
+Jaka jest pogoda w twoim kraju? = Mamlakatingda ob-havo qanday?
+Czy uprawiasz sport? = Sport bilan shug'ullanasanmi?
+Gdzie zwykle robisz zakupy? = Odatda qayerdan xarid qilasan?
+Dlaczego uczysz się polskiego? = Polyak tilini nega o'rganyapsan?
+@q3
+Opowiedz o najlepszym dniu w swoim życiu. = Hayotingdagi eng yaxshi kun haqida gapirib ber.
+Co zmieniłbyś w swoim mieście? = Shahringda nimani o'zgartirgan bo'larding?
+Jakie problemy mają ludzie, którzy wyjeżdżają do pracy za granicę? = Chet elga ishlashga ketganlar qanday muammolarga duch keladi?
+Czy polski jest trudny? Dlaczego? = Polyak tili qiyinmi? Nega?
+Opowiedz o tradycjach swojego kraju. = Mamlakating an'analari haqida gapirib ber.
+Co jest ważniejsze: wysoka pensja czy ciekawa praca? = Nima muhimroq: yuqori maoshmi yoki qiziqarli ishmi?
+Jakie masz plany na przyszłość? = Kelajak uchun qanday rejalaring bor?
+Czym różni się życie w mieście od życia na wsi? = Shahar hayoti qishloqdagidan nimasi bilan farq qiladi?
+Co poradziłbyś komuś, kto pierwszy raz jedzie do twojego kraju? = Mamlakatingga birinchi marta borayotganga nima maslahat berarding?
+Opowiedz o osobie, którą szanujesz. = Hurmat qiladigan odaming haqida gapirib ber.
+@task:6
+Opowiedz o swoim dniu pracy. = Ish kuning haqida gapirib ber.
+- o której wstajesz
+- jak dojeżdżasz do pracy
+- co robisz w pracy
+- co robisz wieczorem
+> Czy podoba ci się twój grafik?
+@task:7
+Opowiedz o święcie, które lubisz. = Yaxshi ko'radigan bayraming haqida gapirib ber.
+- jak się nazywa
+- kiedy się je obchodzi
+- co się gotuje i robi
+- dlaczego je lubisz
+> Jak Polacy obchodzą Boże Narodzenie?
+@write:0
+Napisz do kolegi list o swojej nowej pracy. = Do'stingga yangi ishing haqida xat yoz.
+- gdzie pracujesz
+- co robisz
+- co ci się podoba, a co nie
+@write:1
+Chcesz wziąć urlop. Napisz wiadomość do szefa. = Ta'til olmoqchisan. Boshliqqa xabar yoz.
+- od kiedy i na ile dni
+- dlaczego
+- kto cię zastąpi

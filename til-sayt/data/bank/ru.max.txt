@@ -1,0 +1,398 @@
+// Rus tili — beshinchi to'plam
+@w:basics
+каждый = har bir
+никто = hech kim
+некоторые = ba'zilar
+почти = deyarli
+вместе = birga
+отдельно = alohida
+сразу = darhol
+потом = keyin
+наконец = nihoyat
+кроме того = bundan tashqari
+@w:greet
+давно не виделись = ko'rishmaganimizga ancha bo'ldi
+как дела на работе? = ishlar qalay?
+всего доброго = yaxshi qoling
+счастливо = omad
+с праздником = bayramingiz bilan
+приятного аппетита = yoqimli ishtaha
+@w:verbs
+решать = hal qilmoq
+пробовать = sinab ko'rmoq
+терять = yo'qotmoq
+находить = topmoq
+обещать = va'da bermoq
+приглашать = taklif qilmoq
+благодарить = minnatdorchilik bildirmoq
+извиняться = uzr so'ramoq
+@w:adjectives
+сложный = murakkab
+опасный = xavfli
+безопасный = xavfsiz
+свободный = bo'sh, ozod
+занятый = band
+громкий = baland (ovoz)
+тихий = sokin
+удобный = qulay
+@w:numbers
+двести = ikki yuz
+пятьсот = besh yuz
+половина = yarim
+процент = foiz
+третий = uchinchi
+десятый = o'ninchi
+сотый = yuzinchi
+@w:family
+свекровь = qaynona (erining onasi)
+зять = kuyov (qizning eri)
+невестка = kelin
+@w:body
+печень = jigar
+@w:hospital
+анализ крови = qon tahlili
+больничный лист = kasallik varaqasi
+аллергия = allergiya
+насморк = tumov
+мазь = malham
+@w:food
+плов = palov
+котлета = kotlet
+пельмени = chuchvara
+салат = salat
+пирог = pirog
+варенье = murabbo
+сметана = smetana
+творог = tvorog
+@w:shop
+вернуть товар = tovarni qaytarmoq
+@w:home
+подъезд = podyezd
+коридор = koridor
+шкаф для одежды = kiyim shkafi
+квартплата = kvartira to'lovi
+@w:clothes
+@w:city
+парковка = avtoturargoh
+@w:work
+график работы = ish jadvali
+сверхурочные = qo'shimcha ish soatlari
+@w:safety
+запасной выход = zaxira chiqish
+осторожно = ehtiyot bo'ling
+опасная зона = xavfli zona
+@w:construction
+кран = ko'targich kran
+@w:factory
+норма выработки = ish normasi
+оборудование = uskuna
+поломка = buzilish
+@w:docs
+медицинский полис = tibbiy polis
+@w:phone
+пополнить баланс = hisobni to'ldirmoq
+@w:daily
+гладить = dazmollamoq
+@w:weather
+облачно = bulutli
+дождливо = yomg'irli
+ветрено = shamolli
+лёд = muz
+@w:feelings
+радость = quvonch
+грусть = g'am
+страх = qo'rquv
+злость = jahl
+удивление = hayrat
+скучать = sog'inmoq
+гордиться = faxrlanmoq
+@w:travel
+задержка = kechikish
+@w:sport
+плавание = suzish
+игрок = o'yinchi
+победа = g'alaba
+@w:animals
+@w:study
+перемена = tanaffus
+@s:u1
+Очень приятно, меня зовут Алишер. = Tanishganimdan xursandman, mening ismim Alisher.
+Я приехал из Самарканда. = Men Samarqanddan keldim.
+Давайте перейдём на «ты». = Keling, «sen»ga o'tamiz.
+@s:u2
+Мой номер телефона: девять, девять, восемь. = Telefon raqamim: to'qqiz, to'qqiz, sakkiz.
+У нас в бригаде двенадцать человек. = Brigadamizda o'n ikki kishi bor.
+@s:u3
+Моя жена работает учительницей. = Xotinim o'qituvchi bo'lib ishlaydi.
+У меня двое детей: сын и дочь. = Ikki farzandim bor: o'g'il va qiz.
+Каждый вечер я звоню маме. = Har kechqurun onamga qo'ng'iroq qilaman.
+@s:u4
+Я встаю в шесть часов утра. = Men ertalab soat oltida turaman.
+После работы я готовлю ужин. = Ishdan keyin kechki ovqat tayyorlayman.
+По выходным я стираю и убираю. = Dam olish kunlari kir yuvaman va yig'ishtiraman.
+@s:u5
+Я хочу заказать плов и чай. = Palov va choy buyurtma qilmoqchiman.
+Этот суп очень вкусный. = Bu sho'rva juda mazali.
+Принесите, пожалуйста, счёт. = Iltimos, hisobni olib keling.
+@s:u6
+Есть ли скидка на эту куртку? = Bu kurtkaga chegirma bormi?
+Мне нужен размер побольше. = Menga kattaroq o'lcham kerak.
+@s:u7
+Как доехать до рынка? = Bozorga qanday borsa bo'ladi?
+Идите прямо до светофора, потом налево. = Svetoforgacha to'g'ri yuring, keyin chapga.
+Остановка находится за мостом. = Bekat ko'prik ortida.
+@s:u8
+В субботу мы ездили за город. = Shanba kuni shahar tashqarisiga bordik.
+Вчера я смотрел футбол с друзьями. = Kecha do'stlarim bilan futbol ko'rdim.
+Мы долго гуляли в парке. = Bog'da uzoq sayr qildik.
+@s:u9
+Сегодня на улице мороз, надень шарф. = Bugun tashqarida ayoz, sharf taq.
+Завтра будет дождь и сильный ветер. = Ertaga yomg'ir va kuchli shamol bo'ladi.
+Летом здесь бывает очень жарко. = Yozda bu yer juda issiq bo'ladi.
+@s:u10
+У меня высокое давление. = Qon bosimim baland.
+Мне нужен больничный лист. = Menga kasallik varaqasi kerak.
+Вызовите скорую помощь, пожалуйста! = Iltimos, tez yordam chaqiring!
+@s:u11
+Я работаю без выходных уже месяц. = Bir oydan beri dam olishsiz ishlayapman.
+Надо подписать трудовой договор. = Mehnat shartnomasini imzolash kerak.
+@s:u12
+Мой рейс задерживается на два часа. = Reysim ikki soatga kechikyapti.
+Где можно купить билет на поезд? = Poyezd chiptasini qayerdan sotib olsa bo'ladi?
+Я забронировал номер в гостинице. = Mehmonxonadan xona band qildim.
+@q1
+Сколько лет вы живёте в России? = Rossiyada necha yildan beri yashaysiz?
+Что вы делаете в свободное время? = Bo'sh vaqtingizda nima qilasiz?
+Какая у вас семья? = Oilangiz qanday?
+Где вы работаете сейчас? = Hozir qayerda ishlaysiz?
+Какую еду вы любите? = Qanday ovqatni yaxshi ko'rasiz?
+Как вы добираетесь до работы? = Ishga qanday borasiz?
+Какая погода у вас на родине? = Vataningizda ob-havo qanday?
+Вы любите спорт? = Sportni yaxshi ko'rasizmi?
+Где вы обычно покупаете продукты? = Oziq-ovqatni odatda qayerdan olasiz?
+Зачем вы учите русский язык? = Rus tilini nima uchun o'rganyapsiz?
+@q3
+Расскажите о своём лучшем дне в жизни. = Hayotingizdagi eng yaxshi kun haqida gapirib bering.
+Что бы вы изменили в своём городе? = Shahringizda nimani o'zgartirgan bo'lardingiz?
+Какие трудности бывают у мигрантов? = Migrantlarda qanday qiyinchiliklar bo'ladi?
+Как вы думаете, легко ли выучить русский язык? Почему? = Sizningcha, rus tilini o'rganish osonmi? Nima uchun?
+Расскажите о традициях вашей страны. = Mamlakatingiz an'analari haqida gapirib bering.
+Что важнее: высокая зарплата или интересная работа? = Nima muhimroq: yuqori maoshmi yoki qiziqarli ishmi?
+Как вы планируете своё будущее? = Kelajagingizni qanday rejalashtiryapsiz?
+Чем отличается жизнь в большом городе от жизни в деревне? = Katta shahardagi hayot qishloqdagidan nimasi bilan farq qiladi?
+Какой совет вы бы дали человеку, который впервые едет в Россию? = Rossiyaga birinchi marta borayotgan odamga qanday maslahat berardingiz?
+Расскажите о человеке, которого вы уважаете. = Hurmat qiladigan odamingiz haqida gapirib bering.
+@task:6
+Расскажите о своём рабочем дне. = Ish kuningiz haqida gapirib bering.
+- во сколько вы встаёте
+- как вы добираетесь до работы
+- что вы делаете на работе
+- что вы делаете вечером
+> Вам нравится ваш график работы?
+@task:7
+Расскажите о празднике, который вы любите. = Yaxshi ko'radigan bayramingiz haqida gapirib bering.
+- как называется праздник
+- когда его отмечают
+- что готовят и что делают
+- почему он вам нравится
+> Как отмечают праздники в России?
+@write:0
+Напишите письмо другу о вашей новой работе. = Do'stingizga yangi ishingiz haqida xat yozing.
+- где вы работаете
+- что вы делаете
+- что вам нравится и что не нравится
+@write:1
+Вы хотите взять отпуск. Напишите заявление начальнику. = Ta'til olmoqchisiz. Boshliqqa ariza yozing.
+- с какого числа и на сколько дней
+- причина отпуска
+- кто будет вас заменять
+@x:history
+Как назывался первый русский космонавт? | Юрий Гагарин | Алексей Леонов | Сергей Королёв | Герман Титов | Kosmosga birinchi bo'lib Yuriy Gagarin uchgan (1961).
+В каком году распался СССР? | в 1991 году | в 1985 году | в 1999 году | в 1945 году | SSSR 1991-yilda tarqalgan.
+Кто написал роман «Война и мир»? | Лев Толстой | Фёдор Достоевский | Александр Пушкин | Антон Чехов | «Urush va tinchlik» — Lev Tolstoy asari.
+Какой город называют «северной столицей»? | Санкт-Петербург | Мурманск | Архангельск | Новгород | Sankt-Peterburg «shimoliy poytaxt» deb ataladi.
+Какое море омывает Крым? | Чёрное море | Белое море | Балтийское море | Каспийское море | Qrimni Qora dengiz yuvadi.
+Как называется самая длинная река в Европе? | Волга | Дон | Обь | Енисей | Yevropadagi eng uzun daryo — Volga.
+Какой праздник отмечают 9 мая? | День Победы | День России | День народного единства | Новый год | 9-may — G'alaba kuni.
+Кто был первым президентом России? | Борис Ельцин | Михаил Горбачёв | Владимир Путин | Дмитрий Медведев | Rossiyaning birinchi prezidenti — Boris Yelsin.
+@x:law
+Сколько дней можно находиться в России без регистрации? | 7 рабочих дней | 30 дней | 90 дней | 1 год | Kelgandan keyin 7 ish kuni ichida ro'yxatdan o'tish kerak.
+Кто выдаёт патент на работу иностранцу? | МВД (отдел по вопросам миграции) | налоговая служба | банк | работодатель | Patentni IIV migratsiya bo'limi beradi.
+Что нужно платить каждый месяц за патент? | НДФЛ (фиксированный авансовый платёж) | штраф | квартплату | госпошлину за паспорт | Patent uchun har oy qat'iy avans to'lovi (NDFL) to'lanadi.
+С какого возраста в России можно работать без согласия родителей? | с 16 лет | с 14 лет | с 18 лет | с 21 года | 16 yoshdan ota-ona roziligisiz ishlash mumkin.
+Какой максимальный срок пребывания для безвизовых иностранцев без патента? | 90 дней в течение 180 дней | 30 дней в году | 1 год | без ограничений | Vizasiz chet elliklar 180 kun ichida 90 kungacha bo'lishi mumkin.
+Какой номер нужно набрать, чтобы вызвать полицию? | 102 | 101 | 103 | 104 | Politsiya — 102 (yagona raqam 112).
+Сколько часов в неделю длится нормальное рабочее время? | 40 часов | 36 часов | 48 часов | 50 часов | Odatdagi ish vaqti haftasiga 40 soat.
+Что должен выдать работодатель при приёме на работу? | трудовой договор | паспорт | визу | диплом | Ishga olishda ish beruvchi mehnat shartnomasini tuzishi shart.
+@w:basics
+впрочем = aytgancha
+следовательно = demak
+например = masalan
+по крайней мере = hech bo'lmaganda
+во-первых = birinchidan
+во-вторых = ikkinchidan
+в основном = asosan
+вдруг = birdan
+заранее = oldindan
+@w:verbs
+сомневаться = shubhalanmoq
+убеждать = ishontirmoq
+предлагать = taklif qilmoq
+отказываться = rad etmoq
+соглашаться = rozi bo'lmoq
+жаловаться = shikoyat qilmoq
+успевать = ulgurmoq
+зарабатывать = pul topmoq
+тратить = sarflamoq
+@w:adjectives
+вежливый = xushmuomala
+грубый = qo'pol
+честный = halol
+щедрый = saxiy
+жадный = ziqna
+аккуратный = ozoda, puxta
+небрежный = beparvo
+внимательный = e'tiborli
+вкусный = mazali
+свежий = yangi (meva, non)
+@w:family
+сирота = yetim
+вдова = beva ayol
+холостой = uylanmagan
+замужем = turmushga chiqqan
+развод = ajrashish
+сватовство = sovchilik
+поколение = avlod
+предки = ajdodlar
+воспитывать = tarbiyalamoq
+@w:body
+висок = chakka
+затылок = ensa
+ладонь = kaft
+позвоночник = umurtqa pog'onasi
+сустав = bo'g'im
+щека = yonoq
+@w:hospital
+терапевт = terapevt
+хирург = jarroh
+обезболивающее = og'riq qoldiruvchi dori
+жаропонижающее = isitma tushiruvchi dori
+противопоказания = qarshi ko'rsatmalar
+выздоравливать = tuzalmoq
+прививка = emlash
+@w:food
+курятина = tovuq go'shti
+изюм = mayiz
+кунжут = kunjut
+зелень = ko'katlar
+укроп = shivit
+кинза = kashnich
+специи = ziravorlar
+@w:shop
+витрина = vitrina
+прилавок = peshtaxta
+оптом = ulgurji
+в розницу = chakana
+обмен = almashtirish
+кошелёк = hamyon
+выгодно = foydali
+переплатить = ortiqcha to'lamoq
+@w:home
+подоконник = deraza tokchasi
+обои = gulqog'oz
+счётчик = hisoblagich
+замок = qulf
+съёмная квартира = ijara kvartira
+мусоропровод = axlat quvuri
+@w:clothes
+молния = zamok (kiyimda)
+комбинезон = kombinezon
+тапочки = shippak
+@w:city
+пешеходный переход = piyodalar o'tish joyi
+окраина = chekka hudud
+центр города = shahar markazi
+администрация = hokimiyat
+отделение полиции = politsiya bo'limi
+банкомат = bankomat
+фонтан = favvora
+@w:work
+подработка = qo'shimcha ish
+заказчик = buyurtmachi
+@w:safety
+короткое замыкание = qisqa tutashuv
+утечка газа = gaz sizishi
+высоковольтный = yuqori kuchlanishli
+страховочный пояс = himoya kamari
+@w:construction
+арматура = armatura
+штукатурка = suvoq
+уровень = sath o'lchagich
+перфоратор = perforator
+@w:factory
+сортировка = saralash
+маркировка = markirovka
+накладная = yuk xati
+кладовщик = omborchi
+грузчик = yuk tashuvchi
+фасовка = qadoqlab tortish
+сырьё и материалы = xom ashyo va materiallar
+@w:docs
+доверенность = ishonchnoma
+перевод документов = hujjatlar tarjimasi
+анкета = anketa
+квитанция = kvitansiya
+@w:phone
+вайфай = Wi-Fi
+интернет-банк = internet-bank
+перевод денег = pul o'tkazmasi
+номер карты = karta raqami
+код из СМС = SMS kod
+мошенники = firibgarlar
+батарея села = batareya tugadi
+@w:daily
+опаздывать на работу = ishga kechikmoq
+платить за квартиру = kvartira uchun to'lamoq
+звонить домой = uyga qo'ng'iroq qilmoq
+готовить обед = tushlik tayyorlamoq
+отдыхать после работы = ishdan keyin dam olmoq
+@w:weather
+метель = bo'ron (qorli)
+гололёд = muzlagan yo'l
+сугроб = qor uyumi
+слякоть = loy-shalabbo
+оттепель = iliq kunlar (qishda)
+духота = dim havo
+плюс пять = plyus besh
+минус десять = minus o'n
+@w:feelings
+одиночество = yolg'izlik
+тоска = sog'inch
+надежда = umid
+доверие = ishonch
+обида = xafagarchilik
+ревность = rashk
+равнодушный = befarq
+благодарный = minnatdor
+расстроенный = xafa
+довольный = mamnun
+@w:travel
+плацкарт = platskart vagon
+проводник = provodnik
+расписание поездов = poyezdlar jadvali
+опоздать на поезд = poyezdga kechikmoq
+путешествовать = sayohat qilmoq
+@w:sport
+ворота = darvoza
+разминка = badan qizdirish
+турник = turnik
+гантели = gantellar
+забег = yugurish musobaqasi
+спортсмен = sportchi
+поражение = mag'lubiyat
+@w:animals
+баран = qo'chqor
+@w:study
+произношение = talaffuz
+диктант = diktant
+сочинение = insho

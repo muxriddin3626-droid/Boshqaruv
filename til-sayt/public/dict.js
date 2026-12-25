@@ -1,4 +1,4 @@
-// Lug'at kitobi: o'rganilgan va qidirilgan barcha so'zlar bir joyda. So'zni bossangiz — ovozda
+// Lug'at kitobi: bazadagi barcha so'zlar (mavzular bo'yicha), o'rganilgan va qidirilgan so'zlar bir joyda. So'zni bossangiz — ovozda
 // aytiladi va o'zbekcha harflarda qanday o'qilishi (urg'u bilan) ko'rsatiladi. Yangi so'zni
 // o'zbekcha yoki o'rganilayotgan tilda qidirish mumkin.
 window.Dict = (() => {
@@ -7,7 +7,7 @@ window.Dict = (() => {
   const T = window.THEMES;
   const $ = (id) => document.getElementById(id);
   const MAX_CACHE = 500;
-  const PAGE = 60;
+  const PAGE = 100;
 
   const cacheKey = (lang) => `tu-dict-${lang}`;
   const loadCache = (lang) => window.Store.get(cacheKey(lang), {});
@@ -16,6 +16,10 @@ window.Dict = (() => {
   let filter = 'all';
   let query = '';
   let shown = PAGE;
+
+  // So'zning o'zbekcha harflarda o'qilishi (koreyschada Hangul jadvali bo'yicha).
+  const readOf = (lang, w) =>
+    lang === 'ko' ? (window.Hangul ? window.Hangul.translit(String(w)) : '') : window.Reading ? window.Reading.reading(lang, w) : '';
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -68,7 +72,40 @@ window.Dict = (() => {
     return pending.get(k);
   }
 
-  // Hamma so'zlar: lug'at to'plamlari, takrorlash daftari va qidirilganlar.
+  // Bazadagi barcha so'zlar serverdan bir marta olinadi (1 kun saqlanadi).
+  const bankKey = (lang) => `tu-dictbank-${lang}`;
+  const bankMem = {};
+  const bankLoading = {};
+  function bankWords(lang) {
+    if (bankMem[lang]) return bankMem[lang];
+    const saved = window.Store.get(bankKey(lang), null);
+    if (saved && saved.words && Date.now() - saved.at < 864e5) return (bankMem[lang] = saved.words);
+    return saved && saved.words ? saved.words : [];
+  }
+  function loadBank(lang) {
+    if (bankMem[lang] || bankLoading[lang]) return bankLoading[lang] || Promise.resolve();
+    const saved = window.Store.get(bankKey(lang), null);
+    if (saved && saved.words && Date.now() - saved.at < 864e5) {
+      bankMem[lang] = saved.words;
+      return Promise.resolve();
+    }
+    bankLoading[lang] = App.postJson('/api/dict/all', { lang })
+      .then((r) => {
+        if (!r || !Array.isArray(r.words)) return;
+        bankMem[lang] = r.words;
+        window.Store.set(bankKey(lang), { at: Date.now(), words: r.words });
+        if (App.lang() === lang) {
+          renderCard();
+          if (view === 'list' && !$('dictScreen').hidden) renderList();
+        }
+      })
+      .catch(() => {})
+      .finally(() => delete bankLoading[lang]);
+    return bankLoading[lang];
+  }
+
+  // Hamma so'zlar: baza, lug'at to'plamlari, takrorlash daftari va qidirilganlar.
+  // «mine» — o'quvchining o'z so'zlari (yodlagan, daftardagi yoki qidirgan).
   function allWords(lang) {
     const map = new Map();
     const add = (w, src) => {
@@ -77,25 +114,33 @@ window.Dict = (() => {
       const prev = map.get(k);
       if (prev) {
         prev.src.add(src);
+        if (src !== 'bank' && !src.startsWith('b:')) prev.src.add('mine');
         prev.example = prev.example || w.example || '';
         prev.example_uz = prev.example_uz || w.example_uz || '';
         return;
       }
-      map.set(k, { word: String(w.word).trim(), translation: String(w.translation).trim(), example: w.example || '', example_uz: w.example_uz || '', src: new Set([src]) });
+      const tags = new Set([src]);
+      if (src !== 'bank' && !src.startsWith('b:')) tags.add('mine');
+      map.set(k, { word: String(w.word).trim(), translation: String(w.translation).trim(), example: w.example || '', example_uz: w.example_uz || '', src: tags });
     };
     const vocab = App.loadStored(`tu-vocab-${lang}`) || {};
     for (const [id, th] of Object.entries(vocab)) for (const p of th.packs || []) for (const w of p.words || []) add(w, `t:${id}`);
     for (const c of Learn.deckList(lang)) if (c.kind !== 'mistake' && String(c.word).split(/\s+/).length <= 3) add(c, c.level >= Learn.LEARNED_LEVEL ? 'learned' : 'deck');
     for (const [k, e] of Object.entries(loadCache(lang))) if (!k.startsWith('?') && e.word) add(e, 'search');
+    for (const [word, translation, theme] of bankWords(lang)) {
+      add({ word, translation }, 'bank');
+      map.get(norm(word)).src.add(`t:${theme}`);
+    }
     return [...map.values()].sort((a, b) => a.word.localeCompare(b.word, lang));
   }
 
   function renderCard() {
     const lang = App.lang();
     if (!lang) return;
+    loadBank(lang);
     const n = allWords(lang).length;
     $('dictCount').textContent = n ? String(n) : '';
-    $('dictDesc').textContent = n ? `${n} ta so'z · bosing — qanday aytilishini eshiting` : "So'z qidiring — aytilishi va misoli bilan";
+    $('dictDesc').textContent = n ? `${n} ta so'z, 26 mavzu · bosing — qanday aytilishini eshiting` : "So'z qidiring — aytilishi va misoli bilan";
   }
 
   // ---------- Ro'yxat ----------
@@ -131,7 +176,11 @@ window.Dict = (() => {
 
     // Filtrlar: hammasi, yodlanganlar, qidirilganlar va mavzular.
     const chips = el('div', 'dict-chips');
-    const opts = [['all', 'Hammasi'], ['learned', '✅ Yodlangan'], ['search', '🔎 Qidirilgan']];
+    const mine = words.filter((w) => w.src.has('mine')).length;
+    const opts = [['all', `📖 Hammasi (${words.length})`]];
+    if (mine) opts.push(['mine', `⭐ Mening so'zlarim (${mine})`]);
+    if (words.some((w) => w.src.has('learned'))) opts.push(['learned', '✅ Yodlangan']);
+    if (words.some((w) => w.src.has('search'))) opts.push(['search', '🔎 Qidirilgan']);
     const themes = new Set(words.flatMap((w) => [...w.src].filter((s) => s.startsWith('t:'))));
     for (const t of T.THEMES) if (themes.has(`t:${t.id}`)) opts.push([`t:${t.id}`, `${t.icon} ${t.title}`]);
     if (!opts.some((o) => o[0] === filter)) filter = 'all';
@@ -167,7 +216,8 @@ window.Dict = (() => {
         b.type = 'button';
         const hit = cached(lang, w.word);
         const left = el('span', 'dict-word');
-        left.append(el('b', '', w.word), el('small', 'dict-pron', hit && hit.pron ? `[${hit.pron}]` : ''));
+        const read = hit && hit.pron ? hit.pron : readOf(lang, w.word);
+        left.append(el('b', '', w.word), el('small', 'dict-pron', read ? `[${read}]` : ''));
         b.append(left, el('span', 'dict-tr', w.translation), el('span', 'dict-play', '🔊'));
         b.addEventListener('click', () => openEntry(w));
         li.appendChild(b);
@@ -215,7 +265,8 @@ window.Dict = (() => {
 
     const fill = (e) => {
       word.textContent = e.word || w.word;
-      pron.textContent = e.pron ? `[ ${e.pron} ]` : '';
+      const read = e.pron || readOf(lang, e.word || w.word);
+      pron.textContent = read ? `[ ${read} ]` : '';
       pron.title = "O'zbekcha harflarda o'qilishi. KATTA harflar — urg'uli bo'g'in";
       tr.textContent = w.translation || e.translation || '';
       note.textContent = e.note || '';
@@ -268,6 +319,7 @@ window.Dict = (() => {
   }
 
   function open() {
+    loadBank(App.lang());
     query = '';
     filter = 'all';
     shown = PAGE;

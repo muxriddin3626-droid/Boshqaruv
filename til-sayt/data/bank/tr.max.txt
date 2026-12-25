@@ -1,0 +1,263 @@
+// Turk tili — beshinchi to'plam
+@w:basics
+her = har bir
+hiç kimse = hech kim
+bazıları = ba'zilar
+neredeyse = deyarli
+birlikte = birga
+ayrı = alohida
+hemen = darhol
+sonra = keyin
+sonunda = nihoyat
+ayrıca = bundan tashqari
+örneğin = masalan
+en azından = hech bo'lmaganda
+aniden = birdan
+önceden = oldindan
+@w:greet
+sizi gördüğüme sevindim = sizni ko'rganimdan xursandman
+çok uzun zaman oldu = ko'rishmaganimizga ancha bo'ldi
+ailene selam söyle = oilangga salom ayt
+her şey gönlünce olsun = hamma narsa ko'nglingdagidek bo'lsin
+bayramınız kutlu olsun = bayramingiz muborak bo'lsin
+@w:verbs
+ummak = umid qilmoq
+karar vermek = qaror qilmoq
+kaybetmek = yo'qotmoq
+söz vermek = va'da bermoq
+davet etmek = taklif qilmoq
+teşekkür etmek = minnatdorchilik bildirmoq
+özür dilemek = uzr so'ramoq
+şüphelenmek = shubhalanmoq
+ikna etmek = ishontirmoq
+reddetmek = rad etmoq
+şikâyet etmek = shikoyat qilmoq
+para kazanmak = pul topmoq
+harcamak = sarflamoq
+@w:adjectives
+güvenli = xavfsiz
+gürültülü = shovqinli
+sessiz = sokin
+rahat = qulay
+kibar = xushmuomala
+kaba = qo'pol
+dürüst = halol
+cömert = saxiy
+cimri = ziqna
+dikkatli = e'tiborli
+taze = yangi, toza
+@w:numbers
+iki yüz = ikki yuz
+beş yüz = besh yuz
+yarım = yarim
+yüzde = foiz
+üçüncü = uchinchi
+onuncu = o'ninchi
+sayı = son
+@w:family
+akrabalar = qarindoshlar
+dul = beva
+bekâr = turmush qurmagan
+evli = uylangan
+boşanma = ajrashish
+yetiştirmek = tarbiyalamoq
+@w:body
+karaciğer = jigar
+deri = teri
+yanak = yonoq
+omurga = umurtqa pog'onasi
+@w:hospital
+kan tahlili = qon tahlili
+burun akıntısı = tumov
+merhem = malham
+aile hekimi = oilaviy shifokor
+cerrah = jarroh
+ağrı kesici = og'riq qoldiruvchi dori
+aşı = emlash
+@w:food
+lapa = bo'tqa
+börek = pirog (börek)
+reçel = murabbo
+kuru üzüm = mayiz
+yeşillik = ko'katlar
+baharat = ziravorlar
+dereotu = shivit
+kişniş = kashnich
+susam = kunjut
+@w:shop
+değiştirmek = almashtirmoq
+sıra = navbat
+cüzdan = hamyon
+toptan = ulgurji
+@w:home
+koridor = koridor
+gardırop = kiyim shkafi
+faturalar = kommunal to'lovlar
+kilit = qulf
+@w:clothes
+iş elbisesi = ish kiyimi
+@w:city
+bankamatik = bankomat
+şehir dışı = shahar tashqarisi
+@w:work
+ücret = ish haqi
+tatil günü = dam olish kuni
+mesai saatleri = ish jadvali
+iş sözleşmesi = mehnat shartnomasi
+kovulmak = ishdan haydalmoq
+iş deneyimi = ish tajribasi
+@w:safety
+iş eldiveni = ish qo'lqopi
+sigara içilmez = chekish taqiqlangan
+güvenlik eğitimi = xavfsizlik yo'riqnomasi
+yaralanma = jarohat
+@w:construction
+şerit metre = ruletka
+@w:factory
+konveyör = konveyer
+paketleme = qadoqlash
+ekipman = uskuna
+arıza = buzilish
+irsaliye = yuk xati
+depo görevlisi = omborchi
+@w:docs
+oturma izni = yashash ruxsatnomasi
+kayıt = ro'yxatdan o'tish
+sağlık sigortası = tibbiy sug'urta
+belge = hujjat, ma'lumotnoma
+vekâletname = ishonchnoma
+@w:phone
+kontör yüklemek = hisobni to'ldirmoq
+wifi = Wi-Fi
+havale = pul o'tkazmasi
+@w:daily
+kahvaltı etmek = nonushta qilmoq
+öğle yemeği yemek = tushlik qilmoq
+akşam yemeği yemek = kechki ovqat yemoq
+dişlerini fırçalamak = tish yuvmoq
+alışverişe gitmek = xaridga bormoq
+@w:weather
+yağmurlu = yomg'irli
+rüzgârlı = shamolli
+ayaz = ayoz
+buzlanma = muzlash
+nemli = nam, dim
+eksi on = minus o'n
+@w:feelings
+sevinç = quvonch
+üzüntü = g'am
+korku = qo'rquv
+öfke = jahl
+şaşkınlık = hayrat
+endişelenmek = xavotirlanmoq
+gurur duymak = faxrlanmoq
+yalnızlık = yolg'izlik
+memleket hasreti = vatan sog'inchi
+güven = ishonch
+@w:travel
+gar = vokzal
+gidiş-dönüş bileti = borib-kelish chiptasi
+@w:sport
+koşu = yugurish
+yüzme = suzish
+oyuncu = o'yinchi
+skor = hisob
+galibiyet = g'alaba
+ısınma = badan qizdirish
+mağlubiyet = mag'lubiyat
+@w:animals
+@w:study
+tükenmez kalem = ruchka
+ders programı = dars jadvali
+teneffüs = tanaffus
+tekrar etmek = takrorlamoq
+telaffuz = talaffuz
+dil kursu = til kursi
+@s:u1
+Memnun oldum, benim adım Alişer. = Tanishganimdan xursandman, mening ismim Alisher.
+Semerkant'tan geldim. = Samarqanddan keldim.
+Bana Ali diyebilirsiniz. = Meni Ali deb chaqirishingiz mumkin.
+@s:u2
+Ekibimizde on iki kişi var. = Jamoamizda o'n ikki kishi bor.
+@s:u3
+Eşim öğretmen olarak çalışıyor. = Turmush o'rtog'im o'qituvchi bo'lib ishlaydi.
+İki çocuğum var: bir oğlum ve bir kızım. = Ikki farzandim bor: bir o'g'il va bir qiz.
+Her akşam annemi ararım. = Har kechqurun onamga qo'ng'iroq qilaman.
+@s:u4
+İşten sonra akşam yemeği pişiririm. = Ishdan keyin kechki ovqat pishiraman.
+Hafta sonu çamaşır yıkar ve evi toplarım. = Dam olish kunlari kir yuvaman va uyni yig'ishtiraman.
+@s:u5
+Tavuklu pilav ve bir çay istiyorum. = Tovuqli palov va bitta choy istayman.
+Bu çorba çok lezzetli. = Bu sho'rva juda mazali.
+@s:u6
+Bu cekette indirim var mı? = Bu kurtkada chegirma bormi?
+Bir büyük beden lazım. = Bir o'lcham kattasi kerak.
+@s:u7
+Pazara nasıl gidebilirim? = Bozorga qanday borsam bo'ladi?
+Trafik ışığına kadar düz gidin, sonra sola dönün. = Svetoforgacha to'g'ri boring, keyin chapga buriling.
+Durak köprünün arkasında. = Bekat ko'prik ortida.
+@s:u8
+Cumartesi köye gittik. = Shanba kuni qishloqqa bordik.
+Dün arkadaşlarımla maç izledim. = Kecha do'stlarim bilan o'yin ko'rdim.
+Parkta uzun süre yürüdük. = Bog'da uzoq sayr qildik.
+@s:u9
+Bugün hava çok soğuk, atkını al. = Bugun havo juda sovuq, sharfingni ol.
+Yarın yağmur ve kuvvetli rüzgâr olacak. = Ertaga yomg'ir va kuchli shamol bo'ladi.
+Yazın burası çok sıcak olur. = Yozda bu yer juda issiq bo'ladi.
+@s:u10
+Tansiyonum yüksek. = Qon bosimim baland.
+Bana rapor lazım. = Menga kasallik varaqasi kerak.
+@s:u11
+Maaşlar ne zaman yatacak? = Maosh qachon tushadi?
+Bir aydır izin günü olmadan çalışıyorum. = Bir oydan beri dam olishsiz ishlayapman.
+İş sözleşmesini imzalamamız lazım. = Mehnat shartnomasini imzolashimiz kerak.
+@s:u12
+Uçuşum iki saat rötarlı. = Reysim ikki soat kechikyapti.
+Tren biletini nereden alabilirim? = Poyezd chiptasini qayerdan olsam bo'ladi?
+Otelde bir oda ayırttım. = Mehmonxonadan xona band qildim.
+@q1
+Ne zamandır Türkiye'de yaşıyorsunuz? = Qachondan beri Turkiyada yashaysiz?
+Boş zamanlarınızda ne yaparsınız? = Bo'sh vaqtingizda nima qilasiz?
+Ailenizden bahseder misiniz? = Oilangiz haqida gapirib berasizmi?
+Şu anda nerede çalışıyorsunuz? = Hozir qayerda ishlaysiz?
+Ne tür yemekleri seversiniz? = Qanday ovqatlarni yoqtirasiz?
+İşe nasıl gidiyorsunuz? = Ishga qanday borasiz?
+Memleketinizde hava nasıl? = Vataningizda ob-havo qanday?
+Spor yapar mısınız? = Sport bilan shug'ullanasizmi?
+Alışverişi genelde nereden yaparsınız? = Xaridni odatda qayerdan qilasiz?
+Türkçeyi neden öğreniyorsunuz? = Turk tilini nima uchun o'rganyapsiz?
+@q3
+Hayatınızın en güzel gününü anlatın. = Hayotingizdagi eng chiroyli kunni gapirib bering.
+Şehrinizde neyi değiştirirdiniz? = Shahringizda nimani o'zgartirgan bo'lardingiz?
+Başka ülkeye taşınan insanlar hangi zorluklarla karşılaşır? = Boshqa mamlakatga ko'chganlar qanday qiyinchiliklarga duch keladi?
+Türkçe öğrenmek zor mu? Neden? = Turk tilini o'rganish qiyinmi? Nima uchun?
+Ülkenizin geleneklerini anlatın. = Mamlakatingiz an'analarini gapirib bering.
+Hangisi daha önemli: yüksek maaş mı, ilginç bir iş mi? = Qaysi biri muhimroq: yuqori maoshmi yoki qiziqarli ishmi?
+Gelecek için planlarınız neler? = Kelajak uchun rejalaringiz qanday?
+Büyük şehirde yaşamak ile köyde yaşamak arasında ne fark var? = Katta shaharda va qishloqda yashash o'rtasida qanday farq bor?
+Ülkenize ilk kez gelecek birine ne tavsiye edersiniz? = Mamlakatingizga birinchi marta keladigan odamga nima maslahat berasiz?
+Saygı duyduğunuz bir insanı anlatın. = Hurmat qiladigan odamingizni gapirib bering.
+@task:6
+İş gününüzü anlatın. = Ish kuningizni gapirib bering.
+- kaçta kalkıyorsunuz
+- işe nasıl gidiyorsunuz
+- işte ne yapıyorsunuz
+- akşamları ne yapıyorsunuz
+> Çalışma saatlerinizden memnun musunuz?
+@task:7
+Sevdiğiniz bir bayramı anlatın. = Yaxshi ko'radigan bayramingizni gapirib bering.
+- bayramın adı ne
+- ne zaman kutlanıyor
+- neler pişiriliyor ve yapılıyor
+- neden seviyorsunuz
+> Türkiye'de bayramlar nasıl kutlanır?
+@write:0
+Bir arkadaşınıza yeni işinizi anlatan bir mektup yazın. = Do'stingizga yangi ishingiz haqida xat yozing.
+- nerede çalışıyorsunuz
+- ne yapıyorsunuz
+- neyi seviyor, neyi sevmiyorsunuz
+@write:1
+İzin almak istiyorsunuz. Müdürünüze bir dilekçe yazın. = Ta'til olmoqchisiz. Rahbaringizga ariza yozing.
+- hangi tarihten itibaren ve kaç gün
+- izin sebebi
+- yerinize kim bakacak

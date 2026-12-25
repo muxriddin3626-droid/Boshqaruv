@@ -1528,3 +1528,17 @@ body.ko-tr-off [data-ko-tr]::after { display: none; }
 .rec-row .recording { background: var(--danger); border-color: var(--danger); color: #fff; }
 .rec-note { color: var(--muted); font-size: 14px; min-height: 1.2em; text-align: center; }
 .vc-tools button { padding: 8px 14px; font-size: 14px; border-radius: 999px; }
+
+/* Harf yozish (write.js) */
+.wr-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.wr-step { font-size: 13px; font-weight: 700; color: var(--accent, #2d6cdf); }
+.wr-info { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); cursor: pointer; }
+.wr-glyph { font-size: 26px; }
+.wr-pad { display: flex; justify-content: center; margin: 6px 0 10px; }
+.wr-canvas { width: 100%; max-width: 420px; touch-action: none; border: 2px solid var(--border); border-radius: 18px; background: #fffdf7; cursor: crosshair; box-shadow: 0 2px 0 var(--border); }
+[data-theme="dark"] .wr-canvas { background: #fbf8ef; }
+.wr-tip { font-size: 14px; color: var(--muted); margin: 0 0 12px; }
+.wr-msg { display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; min-height: 8px; margin-bottom: 10px; font-size: 15px; }
+.wr-msg b { font-size: 20px; }
+.wr-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.wr-actions .primary.big { flex: 1 1 100%; }
