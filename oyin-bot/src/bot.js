@@ -73,8 +73,19 @@ const gameButtons = (prefix) =>
   Markup.inlineKeyboard(pairs(Object.keys(GAME).map((kind) => btn(GAME[kind], `${prefix}:${kind}`))));
 const html = (extra = {}) => ({ parse_mode: 'HTML', ...extra });
 
+// Davra o'yinining menyudagi nomi. Oddiy durak ham bor, shuning uchun davradagisi alohida yoziladi.
+const partyLabel = (kind) => (kind === 'durak' ? '🃏 Durak, 3-4 kishi' : `${party.KINDS[kind].icon} ${party.KINDS[kind].name}`);
+// Hamma o'yin menyuda. Qisqa nomlar uchtadan, uzunlari ikkitadan: telefonda qirqilib qolmasin.
+const GAME_ROWS = [
+  ['chess', 'checkers', 'nardi'], ['durak', 'domino', 'p:billiard'], ['four', 'sea'], ['gomoku', 'p:mafiya', 'p:ludo'],
+  ['p:kubik', 'p:poyga'], ['p:ilon', 'p:rang'], ['p:krokodil', 'p:bilimdon', 'p:penalti'], ['p:soz', 'p:juft', 'p:tort'],
+  ['p:moda', 'p:shirinlik'], ['p:xona', 'p:aybdor'], ['p:bilasan', 'p:durak'], ['p:haqiqat'],
+];
+const placed = new Set(GAME_ROWS.flat());
+// Yangi o'yin qo'shilib, yuqoriga yozilmay qolsa ham menyudan tushib qolmaydi.
+const forgotten = [...Object.keys(GAME), ...Object.keys(party.KINDS).map((kind) => `p:${kind}`)].filter((id) => !placed.has(id));
 const menuRows = [
-  ...pairs(Object.values(GAME)),
+  ...[...GAME_ROWS, ...pairs(forgotten)].map((row) => row.map((id) => (id.startsWith('p:') ? partyLabel(id.slice(2)) : GAME[id]))),
   [MENU.PARTY, MENU.PUZZLE],
   [MENU.TOUR, MENU.GIFT],
   [MENU.QUESTS, MENU.FRIENDS],
@@ -83,6 +94,7 @@ const menuRows = [
   [MENU.PROFILE, MENU.TOP],
 ];
 const menu = Markup.keyboard(menuRows).resize();
+const MENU_VERSION = 2; // menyu o'zgarsa oshiriladi, eski foydalanuvchilarga yangisi bir marta yuboriladi
 const adminMenu = Markup.keyboard([[admin.LABEL], ...menuRows]).resize();
 
 const LIVE = { LIKE: '❤️ Yoqdi', NEXT: '➡️ Keyingisi', STOP: '⏹ Tugatish', REPORT: '🚫 Shikoyat', GAME: '💘 Oʻyin oʻynaymiz' };
@@ -514,7 +526,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   }
 
   bot.start(async (ctx) => {
-    await db.setUser(ctx.from.id, { step: null });
+    await db.setUser(ctx.from.id, { step: null, menu_v: MENU_VERSION });
     await picture(ctx.from.id, 'salom',
       `👋 Assalomu alaykum, <b>${esc(ctx.user.name)}</b>!\n\n<b>27 xil oʻyin bitta botda</b>\n` +
         `${quote('♟ Shaxmat, nardi, durak, mafiya va boshqalar\n🆚 Jonli raqiblar yoki doʻstlaringiz bilan\n🏆 Reyting, haftalik liga va kechki turnir\n🎁 Har kuni sovgʻa va jumboq\n💬 Xohlasangiz, yangi tanishlar (18+)')}\n\nOʻyinni tanlang 👇`,
@@ -540,7 +552,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
         '❓ <b>Yordam</b>\nBoʻlimni bosing, toʻliq ochiladi.',
         `🎮 <b>Oʻyinlar</b>\n${folded([
           `<b>${Object.values(GAME).join(' / ')}</b> - reytingi yaqin onlayn raqib topadi. Yarim daqiqada odam chiqmasa, kompyuter raqib 🤖 qoʻshiladi.`,
-          '<b>🎉 Davra oʻyinlari</b> - Kubiklar jangi, Yugurish poygasi, Ilonlar jangi, Penalti, Uy dizayni, Kim aybdor?, Meni bilasanmi?, Soʻz topish, Moda bellashuvi, Shirinliklar jangi, Tort ustasi, Juftini top, Mafiya, Ludo, Krokodil va boshqalar: tasodifiy odamlar yoki doʻstlaringiz bilan.',
+          '<b>Yashil tugmalar yoki 🎉 Davra oʻyinlari</b> - Kubiklar jangi, Yugurish poygasi, Ilonlar jangi, Penalti, Uy dizayni, Kim aybdor?, Meni bilasanmi?, Soʻz topish, Moda bellashuvi, Shirinliklar jangi, Tort ustasi, Juftini top, Mafiya, Ludo, Krokodil va boshqalar: tasodifiy odamlar yoki doʻstlaringiz bilan.',
           "<b>👫 Do'st bilan</b> - do'stingizga yuboriladigan taklif havolasi.",
           '<b>📱 Bitta telefonda</b> - yoningizdagi odam bilan navbatma-navbat.',
           '<b>👨‍👩‍👧 Guruhda oʻynash</b> - botni guruhga qoʻshib, /oyin deb yozing.',
@@ -575,6 +587,10 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   const onMenu = (label, fn) =>
     bot.hears(label, async (ctx) => {
       if (ctx.user.step) await db.setUser(ctx.from.id, { step: null });
+      if (ctx.user.menu_v < MENU_VERSION) {
+        await db.setUser(ctx.from.id, { menu_v: MENU_VERSION });
+        await ctx.reply('🎮 <b>Menyu yangilandi!</b> Endi hamma oʻyinlar pastdagi tugmalarda 👇', html(menuOf(ctx.from.id)));
+      }
       return fn(ctx);
     });
 
@@ -795,12 +811,17 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (!Object.hasOwn(party.KINDS, kind) || !party.KINDS[kind].sizes.includes(size)) return;
     await sayTable(ctx, await (ctx.match[3] === '1' ? party.find : party.create)(ctx.from.id, kind, size));
   });
-  bot.action(/^pk:([a-z]+)$/, async (ctx) => {
-    const kind = ctx.match[1];
-    if (!Object.hasOwn(party.KINDS, kind)) return;
+  const showKind = (ctx, kind) => {
     const { icon, name, about } = party.KINDS[kind];
-    await ctx.reply(`${icon} <b>${name}</b>\n\n${quote(about)}\n\n🎲 Tasodifiy odamlar bilan yoki 👫 doʻstlaringizni chaqirib oʻynang.`, html(partySizes(kind)));
-  });
+    return ctx.reply(`${icon} <b>${name}</b>\n\n${quote(about)}\n\n🎲 Tasodifiy odamlar bilan yoki 👫 doʻstlaringizni chaqirib oʻynang.`, html(partySizes(kind)));
+  };
+  bot.action(/^pk:([a-z]+)$/, (ctx) => Object.hasOwn(party.KINDS, ctx.match[1]) && showKind(ctx, ctx.match[1]));
+  for (const kind of Object.keys(party.KINDS)) {
+    onMenu(partyLabel(kind), (ctx) => {
+      const t = party.activeOf(ctx.from.id);
+      return t ? sayTable(ctx, { state: 'seated', table: t }) : showKind(ctx, kind);
+    });
+  }
   bot.action('ptleave', async (ctx) => {
     await dropButtons(ctx);
     const was = party.activeOf(ctx.from.id);

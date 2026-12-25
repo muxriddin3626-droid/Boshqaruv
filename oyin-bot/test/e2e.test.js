@@ -746,8 +746,19 @@ test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya
 test('3 kishilik durak: havola, restart, yakun va robotli stol', async () => {
   const ids = [461, 462, 463];
   await msg(461, '/start');
-  await msg(461, '🎉 Davra oʻyinlari');
-  await press(461, 'pk:durak');
+  // Hamma o'yin menyuda turadi va har bir tugma ishlaydi.
+  const keys = sent.findLast((m) => m.chat_id === 461 && m.reply_markup?.keyboard).reply_markup.keyboard.flat().map((b) => b.text);
+  for (const { icon, name } of Object.values(require('../src/davra'))) assert.ok(keys.some((k) => k.startsWith(`${icon} ${name}`)), name);
+  assert.equal(new Set(keys).size, keys.length, 'bir xil yozuvli tugma yoʻq');
+  await msg(461, '🐍 Ilonlar jangi');
+  assert.match(lastText(461), /Ilonlar jangi/);
+  assert.equal(last(461).reply_markup.inline_keyboard[0][0].callback_data, 'pt:ilon:2:1');
+  await msg(461, '🃏 Durak, 3-4 kishi');
+  // Menyusi eski odamga yangisi bir marta keladi, /start bosganga kelmaydi.
+  await msg(499, '🎉 Davra oʻyinlari');
+  await msg(499, '⚽️ Penalti');
+  const news = (id) => sent.filter((m) => m.chat_id === id && /Menyu yangilandi/.test(m.text || '')).length;
+  assert.deepEqual([news(499), news(461)], [1, 0]);
   await press(461, 'pt:durak:3:0');
   const invite = await saw(461, /start=p_\w+/);
   const id = invite.text.match(/start=(p_(\w+))/);

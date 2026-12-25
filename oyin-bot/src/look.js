@@ -8,8 +8,9 @@ const folded = (text) => `<blockquote expandable>${text}</blockquote>`;
 const RED = /^(❌ Rad|⛔️|🏳|🗑)/u;
 const GREEN = /^(✅|▶️|➕|⚔️)/u;
 const BLUE = /^(🔁|📤|📡 Yangi|❤️ Tanishish|💬 Obuna)/u;
-// Pastki menyu: o'yinlar ko'k, davra va jumboq yashil, tanishuv qizil.
+// Pastki menyu: doska o'yinlari ko'k, davra o'yinlari va jumboq yashil, tanishuv qizil.
 const KEYS = [
+  [/^(🃏 Durak,|🎲 Ludo|🟦|🏃|🐍|⚽|💞|🕵|🛋|🔤|👗|🍬|🎂|🎀|🕶|🌈|🧠|🎱|🎨)/u, 'success'],
   [/^(♟ Shaxmat|⚫|🔴|🎲|🃏|🧩|🚢|❌ Besh)/u, 'primary'],
   [/^(🎉|♟ Kunlik|💘)/u, 'success'],
   [/^(💬|📡)/u, 'danger'],
