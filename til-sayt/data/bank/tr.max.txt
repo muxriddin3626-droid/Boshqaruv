@@ -85,7 +85,7 @@ dereotu = shivit
 kişniş = kashnich
 susam = kunjut
 @w:shop
-değiştirmek (ürün) = almashtirmoq
+değiştirmek = almashtirmoq
 sıra = navbat
 cüzdan = hamyon
 toptan = ulgurji

@@ -160,7 +160,7 @@
 هادئ البال = xotirjam
 وحدة = yolg'izlik
 حنين = sog'inch
-أمل (اسم) = umid
+أمل = umid
 ثقة = ishonch
 @w:travel
 محطة القطار = vokzal

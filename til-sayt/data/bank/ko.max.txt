@@ -1,0 +1,275 @@
+// Koreys tili — beshinchi to'plam
+@w:basics
+각각 = har biri
+아무도 = hech kim (inkor bilan)
+어떤 사람들 = ba'zi odamlar
+거의 = deyarli
+따로 = alohida
+바로 = darhol
+그다음에 = keyin
+드디어 = nihoyat
+게다가 = bundan tashqari
+예를 들면 = masalan
+적어도 = hech bo'lmaganda
+갑자기 = birdan
+미리 = oldindan
+@w:greet
+만나서 반가워요 = ko'rganimdan xursandman
+가족에게 안부 전해 주세요 = oilangizga salom ayting
+모든 일이 잘되길 바랍니다 = hamma ishingiz yurishsin
+행운을 빌어요 = omad tilayman
+명절 잘 보내세요 = bayramni yaxshi o'tkazing
+빨리 나으세요 = tezroq tuzaling
+@w:verbs
+바라다 = umid qilmoq
+무서워하다 = qo'rqmoq
+결정하다 = qaror qilmoq
+해 보다 = sinab ko'rmoq
+잃어버리다 = yo'qotmoq
+약속하다 = va'da bermoq
+초대하다 = taklif qilmoq
+감사하다 = minnatdor bo'lmoq
+사과하다 = uzr so'ramoq
+의심하다 = shubhalanmoq
+설득하다 = ishontirmoq
+동의하다 = rozi bo'lmoq
+불평하다 = shikoyat qilmoq
+돈을 벌다 = pul topmoq
+쓰다 = sarflamoq
+@w:adjectives
+위험하다 = xavfli
+안전하다 = xavfsiz
+바쁘다 = band
+시끄럽다 = shovqinli
+조용하다 = sokin
+편하다 = qulay
+예의 바르다 = xushmuomala
+무례하다 = qo'pol
+정직하다 = halol
+너그럽다 = saxiy
+인색하다 = ziqna
+꼼꼼하다 = puxta
+신선하다 = yangi, toza
+@w:numbers
+이백 = ikki yuz
+오백 = besh yuz
+절반 = yarmi
+퍼센트 = foiz
+셋째 = uchinchi
+열째 = o'ninchi
+@w:family
+고모 = amma
+손녀 = nevara (qiz)
+미혼 = turmush qurmagan
+기혼 = uylangan
+이혼 = ajrashish
+키우다 = tarbiyalamoq, o'stirmoq
+@w:body
+심장 = yurak
+간 = jigar
+볼 = yonoq
+@w:hospital
+피검사 = qon tahlili
+진단서 = tibbiy xulosa
+콧물 = tumov
+알약 = tabletka
+연고 = malham
+내과 = ichki kasalliklar bo'limi
+외과 = jarrohlik
+예방 주사 = emlash
+@w:food
+죽 = bo'tqa
+만두 = chuchvara
+떡 = guruch noni (tteok)
+건포도 = mayiz
+채소 = sabzavotlar
+양념 = ziravor, sous
+고수 = kashnich
+참깨 = kunjut
+국수 = lag'mon, makaron
+@w:shop
+행사 = aksiya
+거스름돈 = qaytim
+지갑 = hamyon
+도매 = ulgurji
+@w:home
+계단 = zinapoya
+베란다 = balkon
+복도 = koridor
+자물쇠 = qulf
+@w:clothes
+재킷 = kurtka
+코트 = palto
+스웨터 = sviter
+@w:city
+다리 = ko'prik
+모스크 = masjid
+현금 인출기 = bankomat
+변두리 = shahar chekkasi
+@w:work
+시급 = soatbay ish haqi
+근무표 = ish jadvali
+수습 기간 = sinov muddati
+해고 = ishdan bo'shatish
+구인 광고 = ish e'loni
+@w:safety
+작업 장갑 = ish qo'lqoplari
+조심하세요 = ehtiyot bo'ling
+부상 = jarohat
+미끄럽다 = sirpanchiq
+화재 = yong'in
+@w:construction
+판자 = taxta
+@w:factory
+교대 근무 = smenali ish
+불량품 = brak
+장비 = uskuna
+고장 = buzilish
+납품서 = yuk xati
+창고 직원 = omborchi
+@w:docs
+등록 = ro'yxatdan o'tish
+세금 번호 = soliq raqami
+증명서 = ma'lumotnoma
+위임장 = ishonchnoma
+연장하다 = uzaytirmoq
+복사본 = nusxa
+@w:phone
+송금 = pul o'tkazmasi
+@w:daily
+깨다 = uyg'onmoq
+점심을 먹다 = tushlik qilmoq
+저녁을 먹다 = kechki ovqat yemoq
+다림질하다 = dazmollamoq
+@w:weather
+비가 오다 = yomg'ir yog'moq
+바람이 불다 = shamol esmoq
+서리 = qirov
+눈 = qor
+습하다 = nam, dim
+영하 십 도 = minus o'n daraja
+황사 = sariq chang
+@w:feelings
+기쁘다 = xursand
+슬프다 = qayg'uli
+무섭다 = qo'rqinchli
+화나다 = jahli chiqmoq
+놀라다 = hayron bo'lmoq
+그립다 = sog'inmoq
+걱정하다 = xavotirlanmoq
+자랑스럽다 = faxrli
+창피하다 = uyatli
+편안하다 = xotirjam
+외롭다 = yolg'iz
+고향이 그립다 = vatanni sog'inmoq
+믿음 = ishonch
+고맙다 = minnatdor
+만족하다 = mamnun bo'lmoq
+@w:travel
+기차역 = vokzal
+항공편 = reys
+환승 = o'tirib o'tish
+여행 가방 = chamadon
+출입국 심사 = pasport nazorati
+왕복표 = borib-kelish chiptasi
+@w:sport
+선수 = o'yinchi
+승리 = g'alaba
+준비 운동 = badan qizdirish
+바둑 = baduk (o'yin)
+패배 = mag'lubiyat
+@w:animals
+말 = ot
+@w:study
+볼펜 = ruchka
+성적 = baho
+복습하다 = takrorlamoq
+발음 = talaffuz
+한국어 수업 = koreys tili darsi
+@s:u1
+만나서 반갑습니다. 저는 알리셰르입니다. = Tanishganimdan xursandman. Men Alisherman.
+저는 사마르칸트에서 왔어요. = Men Samarqanddan keldim.
+그냥 알리라고 불러 주세요. = Shunchaki Ali deb chaqiring.
+@s:u2
+우리 팀에는 열두 명이 있어요. = Jamoamizda o'n ikki kishi bor.
+형이 세 명 있어요. = Uchta akam bor.
+@s:u3
+제 아내는 선생님이에요. = Xotinim o'qituvchi.
+아이가 둘 있어요. 아들 하나, 딸 하나요. = Ikki farzandim bor: bir o'g'il, bir qiz.
+매일 저녁 어머니께 전화해요. = Har kechqurun onamga qo'ng'iroq qilaman.
+@s:u4
+퇴근 후에 저녁을 만들어요. = Ishdan keyin kechki ovqat tayyorlayman.
+주말에는 빨래하고 청소해요. = Dam olish kunlari kir yuvaman va tozalayman.
+@s:u5
+비빔밥 하나하고 물 주세요. = Bitta pibimpap va suv bering.
+이 국이 정말 맛있어요. = Bu sho'rva juda mazali.
+@s:u6
+이 재킷 할인돼요? = Bu kurtkaga chegirma bormi?
+@s:u7
+시장에 어떻게 가요? = Bozorga qanday boriladi?
+신호등까지 쭉 가서 왼쪽으로 가세요. = Svetoforgacha to'g'ri boring, keyin chapga.
+정류장은 다리 건너편에 있어요. = Bekat ko'prikning narigi tomonida.
+@s:u8
+토요일에 시골에 갔어요. = Shanba kuni qishloqqa bordim.
+어제 친구들하고 축구를 봤어요. = Kecha do'stlarim bilan futbol ko'rdim.
+공원에서 오래 산책했어요. = Bog'da uzoq sayr qildim.
+@s:u9
+오늘 너무 추워요. 목도리 하세요. = Bugun juda sovuq. Sharf taqing.
+내일은 비가 오고 바람이 많이 불 거예요. = Ertaga yomg'ir yog'adi va kuchli shamol bo'ladi.
+여기 여름은 정말 더워요. = Bu yerda yoz juda issiq.
+@s:u10
+혈압이 높아요. = Qon bosimim baland.
+구급차 좀 불러 주세요! = Iltimos, tez yordam chaqiring!
+@s:u11
+한 달 동안 쉬는 날 없이 일했어요. = Bir oy dam olishsiz ishladim.
+근로 계약서에 서명해야 해요. = Mehnat shartnomasiga imzo chekish kerak.
+@s:u12
+비행기가 두 시간 지연됐어요. = Samolyot ikki soatga kechikdi.
+기차표는 어디에서 사요? = Poyezd chiptasini qayerdan olaman?
+호텔 방을 예약했어요. = Mehmonxonadan xona band qildim.
+@q1
+한국에서 얼마나 살았어요? = Koreyada qancha yashadingiz?
+쉬는 날에 보통 뭐 해요? = Dam olish kunida odatda nima qilasiz?
+가족을 소개해 주세요. = Oilangizni tanishtiring.
+지금 어디에서 일해요? = Hozir qayerda ishlaysiz?
+무슨 음식을 좋아해요? = Qanday ovqatni yoqtirasiz?
+회사에 어떻게 가요? = Ishxonaga qanday borasiz?
+고향 날씨는 어때요? = Yurtingizda ob-havo qanday?
+운동을 좋아해요? = Sportni yoqtirasizmi?
+보통 어디에서 장을 봐요? = Odatda qayerdan xarid qilasiz?
+한국어를 왜 배워요? = Koreys tilini nega o'rganyapsiz?
+@q3
+인생에서 가장 행복했던 날에 대해 이야기해 주세요. = Hayotingizdagi eng baxtli kun haqida gapirib bering.
+살고 있는 도시에서 무엇을 바꾸고 싶어요? = Yashayotgan shahringizda nimani o'zgartirgingiz keladi?
+외국에서 일하는 사람들은 어떤 어려움이 있어요? = Chet elda ishlaydiganlar qanday qiyinchiliklarga duch keladi?
+한국어 배우기가 어려워요? 왜요? = Koreys tilini o'rganish qiyinmi? Nega?
+고향의 전통을 소개해 주세요. = Yurtingiz an'analarini tanishtiring.
+월급이 많은 일과 재미있는 일 중에 무엇이 더 중요해요? = Maoshi ko'p ish bilan qiziqarli ishdan qaysi biri muhimroq?
+앞으로의 계획이 뭐예요? = Kelajak rejalaringiz qanday?
+도시 생활과 시골 생활은 어떻게 달라요? = Shahar va qishloq hayoti qanday farq qiladi?
+고향에 처음 가는 사람에게 무엇을 추천하고 싶어요? = Yurtingizga birinchi marta borayotgan odamga nimani tavsiya qilasiz?
+존경하는 사람에 대해 이야기해 주세요. = Hurmat qiladigan odamingiz haqida gapirib bering.
+@task:6
+하루 일과에 대해 이야기해 주세요. = Kunlik ish tartibingiz haqida gapirib bering.
+- 몇 시에 일어나요
+- 회사에 어떻게 가요
+- 회사에서 무슨 일을 해요
+- 저녁에 뭐 해요
+> 근무 시간이 마음에 들어요?
+@task:7
+좋아하는 명절에 대해 이야기해 주세요. = Yaxshi ko'radigan bayramingiz haqida gapirib bering.
+- 명절 이름이 뭐예요
+- 언제 지내요
+- 무엇을 먹고 무엇을 해요
+- 왜 좋아해요
+> 한국의 설날은 어떻게 보내요?
+@write:0
+친구에게 새 직장에 대해 편지를 쓰세요. = Do'stingizga yangi ishingiz haqida xat yozing.
+- 어디에서 일해요
+- 무슨 일을 해요
+- 좋은 점과 힘든 점
+@write:1
+휴가를 내고 싶어요. 사장님께 메시지를 쓰세요. = Ta'til olmoqchisiz. Xo'jayiningizga xabar yozing.
+- 언제부터 며칠 동안
+- 휴가 이유
+- 누가 대신 일할 거예요

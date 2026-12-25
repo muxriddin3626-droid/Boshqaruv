@@ -167,10 +167,10 @@
 إطار الباب = eshik romi
 تسقيف = tom yopish
 لحام = payvandlash
-لحام (عامل) = payvandchi
+لحام = payvandchi
 كهربائي = elektrchi
 سباك = santexnik
-دهان (عامل) = bo'yoqchi
+دهان = bo'yoqchi
 @w:factory
 مراقب = nazoratchi
 مواد خام = xom ashyo
@@ -217,7 +217,7 @@
 في المساء = kechqurun
 @w:weather
 برق = chaqmoq
-برد (ثلج) = do'l
+برد = do'l
 قوس قزح = kamalak
 مناخ = iqlim
 النشرة الجوية = ob-havo ma'lumoti

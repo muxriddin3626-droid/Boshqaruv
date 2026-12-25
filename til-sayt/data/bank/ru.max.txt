@@ -82,7 +82,7 @@
 осторожно = ehtiyot bo'ling
 опасная зона = xavfli zona
 @w:construction
-кран (строительный) = ko'targich kran
+кран = ko'targich kran
 @w:factory
 норма выработки = ish normasi
 оборудование = uskuna
@@ -305,7 +305,7 @@
 съёмная квартира = ijara kvartira
 мусоропровод = axlat quvuri
 @w:clothes
-молния (на одежде) = zamok (kiyimda)
+молния = zamok (kiyimda)
 комбинезон = kombinezon
 тапочки = shippak
 @w:city
@@ -327,7 +327,7 @@
 @w:construction
 арматура = armatura
 штукатурка = suvoq
-уровень (инструмент) = sath o'lchagich
+уровень = sath o'lchagich
 перфоратор = perforator
 @w:factory
 сортировка = saralash

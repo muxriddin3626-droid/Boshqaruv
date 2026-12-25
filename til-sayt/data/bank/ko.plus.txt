@@ -93,7 +93,7 @@
 고추 = qalampir
 레몬 = limon
 바나나 = banan
-배 (과일) = nok
+배 = nok
 살구 = o'rik
 견과류 = yong'oqlar
 꿀 = asal

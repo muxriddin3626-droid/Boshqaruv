@@ -147,7 +147,6 @@
 零下十度 = minus o'n daraja
 沙尘暴 = chang bo'roni
 @w:feelings
-害怕 (感觉) = qo'rquv
 想念 = sog'inmoq
 不好意思 = uyalaman, kechirasiz
 平静 = xotirjam
