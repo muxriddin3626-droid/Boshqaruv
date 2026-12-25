@@ -1,0 +1,272 @@
+// Turk tili — oltinchi to'plam
+@w:basics
+eskisi gibi = avvalgidek
+zamanında = o'z vaqtida
+yavaş yavaş = asta-sekin
+mutlaka = albatta, shart
+tam tersine = aksincha
+bu arada = darvoqe
+üstelik = ustiga-ustak
+arada sırada = ba'zan
+oldukça = ancha
+aslında = aslida
+@w:greet
+doğum günün kutlu olsun = tug'ilgan kuning bilan
+çok yaşa = sog' bo'l (aksirganda)
+hayırlı olsun = muborak bo'lsin
+@w:verbs
+ödünç vermek = qarz bermoq
+borç almak = qarz olmoq
+geri ödemek = qaytarib to'lamoq
+para biriktirmek = pul yig'moq
+uyarmak = ogohlantirmoq
+izin vermek = ruxsat bermoq
+yasaklamak = taqiqlamoq
+tamir etmek = ta'mirlamoq
+işe başvurmak = ishga ariza bermoq
+@w:adjectives
+son kullanma tarihi geçmiş = muddati o'tgan
+bedava = bepul
+ücretli = pullik
+acil = shoshilinch
+kalıcı = doimiy
+geçici = vaqtinchalik
+tecrübeli = tajribali
+dakik = o'z vaqtida keladigan
+@w:numbers
+bir buçuk = bir yarim
+düzine = o'n ikkita
+çift = juft
+iki katı = ikki barobar
+beşinci = beshinchi
+sekizinci = sakkizinchi
+yüzüncü = yuzinchi
+tek sayı = toq son
+çift sayı = juft son
+@w:family
+üvey baba = o'gay ota
+üvey anne = o'gay ona
+üvey kardeş = o'gay aka-uka
+yetim = yetim
+vasi = vasiy
+torun çocuğu = chevara
+dünür = quda
+@w:body
+avuç içi = kaft
+şakak = chakka
+ense = ensa
+ayak bileği = to'piq
+böbrek = buyrak
+@w:hospital
+burkulma = paylar cho'zilishi
+beyin sarsıntısı = miya chayqalishi
+sargı bezi = bint
+serum = tomchilatgich
+@w:food
+lor peyniri = tvorog
+sucuk = kolbasa (sucuk)
+poğaça = bulochka
+türlü = sabzavotli quyuq ovqat
+patates kızartması = qovurilgan kartoshka
+yoğurt = yogurt
+kaymak = qaymoq
+ayçiçek yağı = kungaboqar yog'i
+erişte = ugra
+kıyma = qiyma
+mercimek çorbası = yasmiq sho'rva
+@w:shop
+satış elemanı = sotuvchi
+indirim kartı = chegirma kartasi
+son kullanma tarihi = yaroqlilik muddati
+vitrin = vitrina
+fatura = hisob-faktura
+@w:home
+kapı zili = eshik qo'ng'irog'i
+kiler = omborxona
+elektrik düğmesi = chiroq o'chirgichi
+lavabo = rakovina
+depozito = garov puli
+ev arkadaşı = kvartiradosh
+@w:clothes
+bere = shapka
+iş tulumu = ish kombinezoni
+terlik = shippak
+bornoz = xalat
+atlet = mayka
+ayakkabı numarası = poyabzal o'lchami
+@w:city
+sahil = sohil
+pazar yeri = bozor
+çeşme = favvora, buloq
+anıt = haykal
+göbek = aylanma yo'l
+@w:work
+ustabaşı = brigadir
+şantiye şefi = qurilish rahbari
+avans = avans
+maaş bordrosu = ish haqi varaqasi
+yıllık izin = yillik ta'til
+işten çıkarılma = ishdan bo'shatish
+işçi = ishchi
+@w:safety
+dikkat = diqqat
+tehlikeli bölge = xavfli hudud
+elektrik çarpması = elektr toki urishi
+iş güvenliği eğitimi = xavfsizlik bo'yicha o'qitish
+iş kazası = ishdagi baxtsiz hodisa
+@w:construction
+sıva = suvoq
+inşaat demiri = armatura
+kalıp = qolip
+kırıcı delici = perforator
+taşlama = bolgarka
+çekül = shoqul
+duvar örme = g'isht terish
+el arabası = qo'l arava
+@w:factory
+tezgâh = stanok
+konveyör bandı = konveyer
+paketlemeci = qadoqlovchi
+depo işçisi = omborchi
+üretim miktarı = ishlab chiqarish hajmi
+kalite kontrol = sifat nazorati
+@w:docs
+adres kaydı = manzil bo'yicha ro'yxat
+yabancı kimlik numarası = chet ellik raqami
+sağlık raporu = tibbiy ma'lumotnoma
+noter onaylı tercüme = notarial tarjima
+dekont = to'lov kvitansiyasi
+@w:phone
+bakiye = hisob qoldig'i
+tarife = tarif
+dolaşım = rouming
+TL yüklemek = hisob to'ldirmoq
+cep numarası = telefon raqami
+doğrulama kodu = tasdiqlash kodi
+@w:daily
+yüzünü yıkamak = yuz yuvmoq
+ütülemek = dazmollamoq
+süpürmek = supurmoq
+çöpü çıkarmak = axlat chiqarmoq
+@w:weather
+gök gürültülü fırtına = momaqaldiroqli bo'ron
+sağanak = jala
+tipi = qorli bo'ron
+çamur = loy
+sıcak dalgası = jazirama
+nem = namlik
+kırağı = qirov
+@w:feelings
+bıktım = jonimga tegdi
+endişe = xavotir
+özgüven = o'ziga ishonch
+@w:travel
+binmek = chiqmoq (transportga)
+inmek = tushmoq (transportdan)
+gidiş dönüş bileti = borib-kelish chiptasi
+@w:sport
+sabah sporu = ertalabki badantarbiya
+antrenman = mashg'ulot
+barfiks demiri = turnik
+dambıl = gantel
+@w:animals
+koç = qo'chqor
+kuzu = qo'zi
+teke = taka
+tay = toy
+civciv = jo'ja
+hindi = kurka
+leylek = laylak
+@w:study
+alıştırma = mashq
+dikte = diktant
+kompozisyon = insho
+hâl eki = kelishik qo'shimchasi
+fiil = fe'l
+isim = ot (so'z turkumi)
+sıfat = sifat
+vurgu = urg'u
+yazım = imlo
+çeviri = tarjima
+Türkçe kursu = turk tili kursi
+@s:u1
+Türkiye'ye çalışmaya geldim. = Turkiyaga ishlash uchun keldim.
+Memleketim Özbekistan. = Mening vatanim — O'zbekiston.
+@s:u2
+Otuz iki yaşındayım. = Men o'ttiz ikki yoshdaman.
+Beş çocuğum var. = Beshta farzandim bor.
+@s:u3
+Kız kardeşim üniversitede okuyor. = Singlim universitetda o'qiydi.
+@s:u4
+Her akşam çöpü çıkarırım. = Har kechqurun axlat chiqaraman.
+Cumartesi günleri pazara giderim. = Shanba kunlari bozorga boraman.
+@s:u5
+Bir kilo kıyma, lütfen. = Bir kilo qiyma, iltimos.
+Poğaçalar hâlâ sıcak. = Bulochkalar hali issiq.
+@s:u6
+Bu sütün son kullanma tarihi geçmiş. = Bu sutning muddati o'tib ketgan.
+Fişsiz iade yapabilir miyim? = Cheksiz qaytarsam bo'ladimi?
+@s:u7
+Metro alışveriş merkezinin yanında. = Metro savdo markazi yonida.
+Alt geçitten karşıya geçin. = Yer osti o'tish joyidan narigi tomonga o'ting.
+@s:u8
+Geçen yıl eve otobüsle gittim. = O'tgan yili uyga avtobusda bordim.
+Yazın denizdeydik. = Yozda dengizda edik.
+@s:u9
+Yarın yollarda buzlanma olacak. = Ertaga yo'llarda muz bo'ladi.
+Dikkat, dolu yağıyor! = Ehtiyot bo'ling, do'l yog'yapti!
+@s:u10
+İşte elimi yaktım. = Ishda qo'limni kuydirdim.
+Ayağımın röntgenini çektiler. = Oyog'imni rentgendan o'tkazishdi.
+@s:u11
+Ustabaşı yarın avans var diyor. = Brigadir ertaga avans bor deyapti.
+Maaş bordromu almadım. = Ish haqi varaqamni olmadim.
+@s:u12
+Oturma iznimi uzatmam lazım. = Yashash ruxsatnomamni uzaytirishim kerak.
+Noter onaylı tercümeyi nerede yaptırabilirim? = Notarial tarjimani qayerda qildirsam bo'ladi?
+@q1
+Ne zamandır Türkiye'desiniz? = Qachondan beri Turkiyadasiz?
+Yalnız mı yaşıyorsunuz, ev arkadaşlarıyla mı? = Yolg'iz yashaysizmi yoki kvartiradoshlar bilanmi?
+Günde kaç saat çalışıyorsunuz? = Kuniga necha soat ishlaysiz?
+Kahvaltıda genelde ne yersiniz? = Nonushtada odatda nima yeysiz?
+Ailenizi ne sıklıkla ararsınız? = Oilangizga qanchalik tez-tez qo'ng'iroq qilasiz?
+En sevdiğiniz bayram hangisi? = Eng sevimli bayramingiz qaysi?
+Yemek yapmayı sever misiniz? = Ovqat pishirishni yoqtirasizmi?
+Nasıl havaları seversiniz? = Qanday ob-havoni yoqtirasiz?
+İşe neyle gidiyorsunuz? = Ishga nima bilan borasiz?
+Dün akşam ne yaptınız? = Kecha kechqurun nima qildingiz?
+@q3
+Türkiye'ye geldikten sonra hayatınız nasıl değişti? = Turkiyaga kelganingizdan keyin hayotingiz qanday o'zgardi?
+Yurt dışında ilk kez çalışacak birine ne tavsiye edersiniz? = Chet elda birinchi marta ishlaydiganga nima maslahat berasiz?
+İşteki haklarınızı bilmek neden önemli? = Ishdagi huquqlaringizni bilish nega muhim?
+Hangi Türk gelenekleri size ilginç geliyor? = Qaysi turk an'analari sizga qiziq?
+Sizin için iyi bir iş nedir? = Siz uchun yaxshi ish nima?
+Büyük şehirde boş zamanınızı nasıl geçiriyorsunuz? = Katta shaharda bo'sh vaqtingizni qanday o'tkazasiz?
+İşteki en zor gününüzü anlatın. = Ishdagi eng qiyin kuningizni gapirib bering.
+Kirada oturmak mı daha iyi, ev almak mı? Neden? = Ijarada yashash yaxshimi yoki uy olishmi? Nega?
+Türkçeyi nasıl öğreniyorsunuz? = Turk tilini qanday o'rganyapsiz?
+Beş yıl sonra kendinizi nerede görüyorsunuz? = Besh yildan keyin o'zingizni qayerda ko'rasiz?
+@task:8
+Türkiye'de belgelerinizi nasıl hallettiğinizi anlatın. = Turkiyada hujjatlaringizni qanday hal qilganingizni gapirib bering.
+- hangi belgeler gerekti
+- nerelere gittiniz
+- ne kadar sürdü
+- ne zordu
+> Şimdi neyi farklı yapardınız?
+@task:9
+Memleketinizi anlatın. = Tug'ilgan yurtingiz haqida gapirib bering.
+- nerede
+- neyle ünlü
+- orada ne görülebilir
+- neden seviyorsunuz
+> Oraya dönmek ister misiniz?
+@write:0
+Bir arkadaşınıza yeni evinizi anlatan bir mesaj yazın. = Do'stingizga yangi uyingiz haqida xabar yozing.
+- nerede
+- nasıl bir ev
+- kirası ne kadar
+@write:1
+Müdürünüze yıllık izin dilekçesi yazın. = Boshlig'ingizga yillik ta'til arizasi yozing.
+- hangi tarihten itibaren
+- kaç gün
+- sebebi
