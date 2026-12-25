@@ -1,10 +1,12 @@
 // Telegram bilan aloqa uzilsa (socket hang up), so'rov o'zi qayta yuboriladi va hech qachon cheksiz kutmaydi.
+// Telegram juda ko'p xabardan charchasa (429), aytgan vaqtini kutadi.
 // Prototipga qo'yiladi: telegraf har bir update uchun alohida Telegram obyekti yaratadi.
 const { Telegram, TelegramError } = require('telegraf');
 
 const LOST = new Set(['ECONNRESET', 'EPIPE', 'ECONNREFUSED', 'EAI_AGAIN', 'ETIMEDOUT', 'ENETUNREACH', 'EHOSTUNREACH', 'UND_ERR_SOCKET']);
 const TRIES = 3;
 const WAIT_MS = 40000;
+const MAX_PAUSE = 30; // soniya
 
 // Telefondan kelgan fayl (Buffer). Telegraf uni hajmini aytmasdan bo'laklab yuboradi va Render'da aloqa
 // uzilib qolardi, shuning uchun faylni Node'ning o'z fetch'i Content-Length bilan yuboradi.
@@ -33,6 +35,12 @@ function patch(proto = Telegram.prototype, wait = WAIT_MS) {
         if (Object.values(payload).some(isFile)) return await upload(this, method, payload, stop.signal);
         return await callApi.call(this, method, payload, { ...options, signal: stop.signal });
       } catch (e) {
+        // Telegram "sekinroq" desa (429), xabar yo'qolmaydi: aytgan vaqtini kutib qayta yuboriladi.
+        const pause = e.response?.parameters?.retry_after;
+        if (pause && pause <= MAX_PAUSE && i < TRIES && method !== 'sendChatAction') {
+          await new Promise((r) => setTimeout(r, pause * 1000 + Math.random() * 1000));
+          continue;
+        }
         const code = e.cause?.code || e.code;
         if (!LOST.has(code) || i === TRIES) throw e;
         console.warn(`Telegram aloqasi uzildi (${method}, ${code}), qayta yuborilmoqda.`);

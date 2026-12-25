@@ -40,3 +40,14 @@ test('ishga tushishda Telegram javobi kutiladi, notoʻgʻri token esa darrov bil
   await assert.rejects(patient(async () => { n++; throw err('ETIMEDOUT'); }, 3, 1));
   assert.equal(n, 3);
 });
+
+test('Telegram "sekinroq" desa (429) xabar yoʻqolmaydi', async () => {
+  const slow = (sec) => Object.assign(err(429), { response: { error_code: 429, parameters: { retry_after: sec } } });
+  const busy = make(async function () { if (++this.n < 2) throw slow(1); return 'ok'; });
+  const at = Date.now();
+  assert.equal(await busy.callApi('sendMessage', {}), 'ok');
+  assert.ok(Date.now() - at >= 1000, 'aytilgan vaqt kutiladi');
+  const long = make(async function () { this.n++; throw slow(600); });
+  await assert.rejects(long.callApi('sendMessage', {}));
+  assert.equal(long.n, 1, 'juda uzoq kutilmaydi');
+});
