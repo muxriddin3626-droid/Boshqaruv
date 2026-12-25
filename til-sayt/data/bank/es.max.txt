@@ -1,0 +1,262 @@
+// Ispan tili — beshinchi to'plam
+@w:basics
+cada = har bir
+nadie = hech kim
+algunos = ba'zilar
+casi = deyarli
+juntos = birga
+por separado = alohida
+enseguida = darhol
+después = keyin
+por fin = nihoyat
+además = bundan tashqari
+por ejemplo = masalan
+al menos = hech bo'lmaganda
+de repente = birdan
+con antelación = oldindan
+@w:greet
+me alegro de verte = seni ko'rganimdan xursandman
+cuánto tiempo = ko'rishmaganimizga ancha bo'ldi
+saludos a tu familia = oilangga salom
+que te vaya bien = ishlaring yurishsin
+buena suerte = omad
+felices fiestas = bayramingiz bilan
+felicidades = tabriklayman
+buen provecho = yoqimli ishtaha
+que te mejores = tezroq tuzal
+@w:verbs
+decidir = qaror qilmoq
+probar = sinab ko'rmoq
+perder = yo'qotmoq
+prometer = va'da bermoq
+invitar = taklif qilmoq
+agradecer = minnatdorchilik bildirmoq
+pedir perdón = uzr so'ramoq
+dudar = shubhalanmoq
+convencer = ishontirmoq
+estar de acuerdo = rozi bo'lmoq
+quejarse = shikoyat qilmoq
+ganar dinero = pul topmoq
+gastar = sarflamoq
+@w:adjectives
+seguro = xavfsiz
+ocupado = band
+ruidoso = shovqinli
+cómodo = qulay
+educado = xushmuomala
+maleducado = odobsiz
+honesto = halol
+generoso = saxiy
+tacaño = ziqna
+atento = e'tiborli
+rico = mazali; boy
+fresco = yangi, toza; salqin
+@w:numbers
+doscientos = ikki yuz
+quinientos = besh yuz
+la mitad = yarmi
+por ciento = foiz
+tercero = uchinchi
+décimo = o'ninchi
+@w:family
+el yerno = kuyov (qizning eri)
+la nuera = kelin
+la viuda = beva ayol
+el divorcio = ajrashish
+criar = tarbiyalamoq
+@w:body
+el hígado = jigar
+la mejilla = yonoq
+la columna = umurtqa pog'onasi
+@w:hospital
+el análisis de sangre = qon tahlili
+la pomada = malham
+el médico de cabecera = oilaviy shifokor
+el cirujano = jarroh
+el analgésico = og'riq qoldiruvchi dori
+la vacuna = vaksina
+@w:food
+las gachas = bo'tqa
+la empanada = somsa (empanada)
+la mermelada = murabbo
+las pasas = mayiz
+las hierbas = ko'katlar
+las especias = ziravorlar
+el eneldo = shivit
+el cilantro = kashnich
+el sésamo = kunjut
+@w:shop
+la oferta = aksiya
+el efectivo = naqd pul
+cambiar un producto = tovarni almashtirmoq
+el envío a domicilio = uyga yetkazib berish
+la cartera = hamyon
+al por mayor = ulgurji
+@w:home
+el pasillo = koridor
+los gastos de comunidad = kommunal to'lovlar
+la cerradura = qulf
+@w:clothes
+@w:city
+el cajero automático = bankomat
+las afueras = shahar chekkasi
+@w:work
+el contrato de trabajo = mehnat shartnomasi
+el compañero de trabajo = hamkasb
+el despido = ishdan bo'shatish
+la oferta de empleo = ish taklifi
+la entrevista de trabajo = ishga kirish suhbati
+la experiencia laboral = ish tajribasi
+@w:safety
+los guantes de trabajo = ish qo'lqoplari
+la formación de seguridad = xavfsizlik bo'yicha o'qitish
+la lesión = jarohat
+@w:construction
+la tabla = taxta
+el tejado de casa = uy tomi
+la cinta métrica = ruletka
+@w:factory
+la cadena de montaje = konveyer
+el embalaje = qadoqlash
+la avería = buzilish
+el albarán = yuk xati
+el mozo de almacén = omborchi
+@w:docs
+la tarjeta sanitaria = tibbiy karta
+el poder notarial = ishonchnoma
+la fotocopia = nusxa
+@w:phone
+recargar = to'ldirmoq
+el audio = ovozli xabar
+@w:daily
+almorzar = tushlik qilmoq
+cenar = kechki ovqat yemoq
+hacer la colada = kir yuvmoq
+@w:weather
+lluvioso = yomg'irli
+ventoso = shamolli
+la helada = ayoz
+el bochorno = dim issiq
+bajo cero = noldan past
+menos diez = minus o'n
+@w:feelings
+la alegría = quvonch
+la tristeza = g'am
+el miedo = qo'rquv
+el enfado = jahl
+la sorpresa = hayrat
+preocuparse = xavotirlanmoq
+estar orgulloso = faxrlanmoq
+la vergüenza = uyat
+sereno = xotirjam
+la soledad = yolg'izlik
+la morriña = vatan sog'inchi
+la confianza = ishonch
+@w:travel
+la estación de tren = temir yo'l vokzali
+el control de pasaportes = pasport nazorati
+el billete de ida y vuelta = borib-kelish chiptasi
+@w:sport
+la natación = suzish
+el equipo de fútbol = futbol jamoasi
+el jugador = o'yinchi
+el marcador = hisob
+la victoria = g'alaba
+el calentamiento = badan qizdirish
+la derrota = mag'lubiyat
+@w:animals
+@w:study
+el examen final = yakuniy imtihon
+el recreo = tanaffus
+repasar = takrorlamoq
+la pronunciación = talaffuz
+el curso de idiomas = til kursi
+@s:u1
+Encantado, me llamo Alisher. = Tanishganimdan xursandman, ismim Alisher.
+Vengo de Samarcanda. = Samarqanddan kelganman.
+Puedes llamarme Ali. = Meni Ali deb chaqirishing mumkin.
+@s:u2
+En nuestro equipo hay doce personas. = Jamoamizda o'n ikki kishi bor.
+Tengo tres hermanos. = Uchta aka-ukam bor.
+@s:u3
+Mi mujer trabaja de profesora. = Xotinim o'qituvchi bo'lib ishlaydi.
+Tengo dos hijos, un niño y una niña. = Ikki farzandim bor: o'g'il va qiz.
+Llamo a mi madre todas las noches. = Har kechqurun onamga qo'ng'iroq qilaman.
+@s:u4
+Después del trabajo preparo la cena. = Ishdan keyin kechki ovqat tayyorlayman.
+El fin de semana hago la colada y ordeno la casa. = Dam olish kunlari kir yuvaman va uyni yig'ishtiraman.
+@s:u5
+Quiero arroz con pollo y un té. = Tovuqli guruch va choy istayman.
+Esta sopa está muy rica. = Bu sho'rva juda mazali.
+@s:u6
+¿Hay descuento en esta chaqueta? = Bu kurtkaga chegirma bormi?
+Necesito una talla más grande. = Menga kattaroq o'lcham kerak.
+@s:u7
+¿Cómo llego al mercado? = Bozorga qanday boraman?
+Siga recto hasta el semáforo y luego a la izquierda. = Svetoforgacha to'g'ri yuring, keyin chapga.
+La parada está detrás del puente. = Bekat ko'prik ortida.
+@s:u8
+El sábado fuimos al campo. = Shanba kuni qishloqqa bordik.
+Ayer vi el partido con mis amigos. = Kecha do'stlarim bilan o'yinni ko'rdim.
+Paseamos mucho tiempo por el parque. = Bog'da uzoq sayr qildik.
+@s:u9
+Hoy hace mucho frío, coge la bufanda. = Bugun juda sovuq, sharfni ol.
+Mañana va a llover y hará mucho viento. = Ertaga yomg'ir yog'adi va kuchli shamol bo'ladi.
+En verano aquí hace mucho calor. = Yozda bu yer juda issiq.
+@s:u10
+Tengo la tensión alta. = Qon bosimim baland.
+¡Llamen a una ambulancia, por favor! = Iltimos, tez yordam chaqiring!
+@s:u11
+¿Cuándo cobramos? = Maoshni qachon olamiz?
+Llevo un mes trabajando sin día libre. = Bir oydan beri dam olishsiz ishlayapman.
+Tenemos que firmar el contrato de trabajo. = Mehnat shartnomasini imzolashimiz kerak.
+@s:u12
+Mi vuelo tiene dos horas de retraso. = Reysim ikki soat kechikyapti.
+¿Dónde puedo comprar un billete de tren? = Poyezd chiptasini qayerdan olsam bo'ladi?
+He reservado una habitación en el hotel. = Mehmonxonadan xona band qildim.
+@q1
+¿Cuánto tiempo llevas viviendo en España? = Ispaniyada qancha vaqtdan beri yashaysan?
+¿Qué haces en tu tiempo libre? = Bo'sh vaqtingda nima qilasan?
+Háblame de tu familia. = Oilang haqida gapirib ber.
+¿Dónde trabajas ahora? = Hozir qayerda ishlaysan?
+¿Qué comida te gusta? = Qanday ovqatni yoqtirasan?
+¿Cómo vas al trabajo? = Ishga qanday borasan?
+¿Qué tiempo hace en tu país? = Mamlakatingda ob-havo qanday?
+¿Haces deporte? = Sport bilan shug'ullanasanmi?
+¿Dónde haces la compra normalmente? = Odatda qayerdan xarid qilasan?
+¿Por qué aprendes español? = Ispan tilini nega o'rganyapsan?
+@q3
+Cuéntame el día más feliz de tu vida. = Hayotingdagi eng baxtli kunni gapirib ber.
+¿Qué cambiarías en tu ciudad? = Shahringda nimani o'zgartirarding?
+¿Qué problemas tienen las personas que se van a trabajar al extranjero? = Chet elga ishlashga ketganlar qanday muammolarga duch keladi?
+¿Es difícil aprender español? ¿Por qué? = Ispan tilini o'rganish qiyinmi? Nega?
+Háblame de las tradiciones de tu país. = Mamlakating an'analari haqida gapirib ber.
+¿Qué es más importante: un buen sueldo o un trabajo interesante? = Nima muhimroq: yaxshi maoshmi yoki qiziqarli ishmi?
+¿Qué planes tienes para el futuro? = Kelajak uchun qanday rejalaring bor?
+¿En qué se diferencia la vida en la ciudad de la vida en el pueblo? = Shahar hayoti qishloqdagidan nimasi bilan farq qiladi?
+¿Qué consejo le darías a alguien que visita tu país por primera vez? = Mamlakatingga birinchi marta kelgan odamga qanday maslahat berarding?
+Háblame de una persona a la que respetas. = Hurmat qiladigan odaming haqida gapirib ber.
+@task:6
+Describe tu día de trabajo. = Ish kuningni tasvirlab ber.
+- a qué hora te levantas
+- cómo vas al trabajo
+- qué haces en el trabajo
+- qué haces por la noche
+> ¿Te gusta tu horario?
+@task:7
+Habla de una fiesta que te gusta. = Yaxshi ko'radigan bayraming haqida gapir.
+- cómo se llama
+- cuándo se celebra
+- qué se come y qué se hace
+- por qué te gusta
+> ¿Cómo se celebra la Navidad en España?
+@write:0
+Escribe a un amigo sobre tu nuevo trabajo. = Do'stingga yangi ishing haqida yoz.
+- dónde trabajas
+- qué haces
+- qué te gusta y qué no
+@write:1
+Quieres pedir vacaciones. Escribe un mensaje a tu jefe. = Ta'til so'ramoqchisan. Boshliqqa xabar yoz.
+- desde cuándo y cuántos días
+- por qué
+- quién te va a sustituir
