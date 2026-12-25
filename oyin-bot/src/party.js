@@ -21,7 +21,7 @@ const PAY = {
   first: { coins: 25, xp: 25, points: 3 }, safe: { coins: 12, xp: 12, points: 1 }, loser: { coins: 3, xp: 5, points: 0 },
 };
 
-const events = new EventEmitter(); // 'start', 'update', 'frame' (jonli o'yin qadami), 'turn', 'react', 'say', 'ink', 'end'
+const events = new EventEmitter(); // 'wait' (stol, kim), 'start', 'update', 'frame' (jonli o'yin qadami), 'turn', 'react', 'say', 'ink', 'end'
 const tables = new Map();
 const byUser = new Map();
 const human = (id) => id > 0;
@@ -137,13 +137,26 @@ const enter = (fn) =>
     return { state: 'ok', table };
   });
 
+// Yangi ochiq stol odam kutyapti.
+function wait(t, userId) {
+  if (t.open) events.emit('wait', t, userId);
+  return t;
+}
+// Onlayn odamlarga taklif ketdi: javob berishga ulgursin.
+function hold(t) {
+  if (t.status !== 'open') return false;
+  t.since += FILL_MS / 2;
+  events.emit('update', t);
+  return true;
+}
+
 // Ochiq stolga o'tirish (bo'lmasa yangisi ochiladi).
 const find = enter(async (userId, kind, size) => {
   if (KINDS[kind].adult && !db.isAdult(await db.getUser(userId))) return { state: 'adult' };
   for (const t of tables.values()) {
     if (t.status === 'open' && t.open && t.kind === kind && t.size === size && !(await clash(t, userId))) return sit(t, userId);
   }
-  return make(userId, kind, size, true);
+  return wait(await make(userId, kind, size, true), userId);
 });
 const create = enter((userId, kind, size) => make(userId, kind, size, false));
 const join = enter(async (userId, id) => {
@@ -158,7 +171,7 @@ const again = enter(async (userId, old) => {
   if (next?.status === 'open' && !(await clash(next, userId))) return sit(next, userId);
   const t = await make(userId, old.kind, old.size, old.open);
   old.next = t.id;
-  return t;
+  return wait(t, userId);
 });
 
 const fill = lobby.locked(async (t) => {
@@ -418,6 +431,6 @@ async function sweep(now = Date.now()) {
 }
 
 module.exports = {
-  KINDS, events, restore, find, create, host, setMessage, inChat, join, fill, leave, move, back, react, say, draw, view, sweep, seatOf, human,
+  KINDS, events, hold, restore, find, create, host, setMessage, inChat, join, fill, leave, move, back, react, say, draw, view, sweep, seatOf, human,
   again, get: (id) => tables.get(id), activeOf: (id) => byUser.get(id) || null, setLink: (fn) => (linkOf = fn),
 };

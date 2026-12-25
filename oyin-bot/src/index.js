@@ -9,6 +9,7 @@ const rewards = require('./rewards');
 const party = require('./party');
 const daily = require('./daily');
 const stream = require('./stream');
+const call = require('./call');
 const awake = require('./awake');
 const { patient } = require('./net');
 const { createBot } = require('./bot');
@@ -36,6 +37,7 @@ async function describe(bot) {
 async function main() {
   await db.ready;
   const { adminCommands, bot, closeStale, tourSay, leagueSay, writeHelp, social } = createBot({ token, publicUrl, adminIds, apiRoot: process.env.TELEGRAM_API_ROOT });
+  await call.init();
   await robot.init();
   await games.restore();
   await party.restore();

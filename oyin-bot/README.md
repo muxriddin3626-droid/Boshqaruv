@@ -12,7 +12,8 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
 ## Imkoniyatlar
 
 - **♟ Shaxmat / ⚫ Shashka / 🔴 To'rtta qator / 🎲 Nardi** - navbatdagi reytingi eng yaqin odam bilan juftlaydi
-  Yarim daqiqada odam topilmasa, robot qo'shiladi (yoki darhol robot tanlanadi:
+  Shu o'yinni ko'p o'ynagan onlayn odamlarga "o'ynaysizmi?" degan taklif boradi (`src/call.js`).
+  Bir daqiqagacha odam topilmasa, robot qo'shiladi (yoki darhol robot tanlanadi:
   oson, o'rta, kuchli). Robotlarning ismi bor (Malika, Jasur...), yonida doim 🤖
   belgisi turadi, tanishuvda qatnashmaydi va reytingga ta'sir qilmaydi. Shashka - rus shashkasi,
   nardi - uzun nardi qoidasi bo'yicha. Durak, domino va dengiz jangida raqibning qo'li

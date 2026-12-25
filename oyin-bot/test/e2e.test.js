@@ -1569,3 +1569,29 @@ test('admin boʻlimi: tugmalar, odamlar, shikoyat, karta; begonaga yopiq', async
   await press(ADMIN, 'adm:rep');
   assert.ok(!sent.slice(k).some((m) => /964/.test(m.text || '')));
 });
+
+test('onlayn odamga taklif: rozi boʻlsa oʻyin boshlanadi, kech qolsa aytiladi, oʻchirsa kelmaydi', async () => {
+  // 482 va 483 besh qatorni o'ynab ko'rgan, hozir bo'sh.
+  for (const id of [482, 483]) {
+    await msg(id, '/start');
+    await press(id, 'bot:gomoku:easy');
+    await until(() => last(id).reply_markup?.inline_keyboard?.[0][0].web_app, 'robot oʻyini');
+    await press(id, `quit:${gameIdOf(last(id))}`);
+    await saw(id, /bekor qilindi/);
+  }
+  await msg(481, '/start');
+  await msg(481, '❌ Besh qator');
+  const [a, b] = [await saw(482, /raqib qidiryapti\. Oʻynaysizmi/), await saw(483, /Oʻynaysizmi/)];
+  assert.match(a.text, /Besh qator[^]*U&lt;481&gt;/);
+  const code = button(a, /Oʻynayman/).callback_data;
+  await press(482, code);
+  assert.match((await saw(482, /Raqib topildi/)).text, /U&lt;481&gt;/);
+  await saw(481, /Raqib topildi/);
+  await until(() => edits.some((e) => e.chat_id === 483 && /endi kutmayapti/.test(e.text)), 'eskirgan taklif');
+  await press(483, button(b, /Oʻynayman/).callback_data);
+  assert.match(lastText(483), /Kech qoldingiz/);
+  await press(483, 'calls:1');
+  assert.match(lastText(483), /endi kelmaydi/);
+  await msg(483, '👤 Profil');
+  assert.ok(button(last(483), /takliflarini yoqish/));
+});

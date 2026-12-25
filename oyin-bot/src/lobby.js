@@ -1,12 +1,16 @@
 // Raqib topish: navbat, do'stga havola va revansh. Hammasi bitta ketma-ket
 // qulf ostida bajariladi - bir odam bir vaqtda ikki o'yinga tushib qolmaydi.
 const crypto = require('crypto');
+const { EventEmitter } = require('events');
 const db = require('./db');
 const games = require('./games');
 const robot = require('./robot');
 
 const ROBOT_WAIT_MS = 30 * 1000;
+const HOLD_MS = 30 * 1000; // onlayn odamlarga taklif ketgan bo'lsa, robot shuncha kechroq keladi
 const INVITE_MS = 24 * 60 * 60 * 1000;
+
+const events = new EventEmitter(); // 'wait' (id, kind) - navbatda qoldi, 'stop' (id)
 
 let chain = Promise.resolve();
 const locked = (fn) => (...args) => {
@@ -39,12 +43,29 @@ const search = locked(async (userId, kind) => {
     return 'started';
   }
   await db.run('INSERT OR REPLACE INTO oyin_queue VALUES (?, ?, ?)', userId, kind, Date.now());
+  events.emit('wait', userId, kind);
   return 'waiting';
 });
 
-const cancel = locked(leaveQueue);
+const cancel = locked(async (id) => {
+  await leaveQueue(id);
+  events.emit('stop', id);
+});
 
-// Yarim daqiqada odam topilmaganlarga robot qo'shadi.
+// Hali qidiryaptimi? Bo'lsa, robot kelishini kechiktiradi.
+const hold = async (id, kind) =>
+  (await db.all('UPDATE oyin_queue SET since = since + ? WHERE user_id = ? AND kind = ? RETURNING user_id', HOLD_MS, id, kind)).length > 0;
+
+// Taklifga rozi bo'lgan odamni aynan qidirgan odam bilan ulaydi. Natija: 'started' | 'playing' | 'late'
+const meet = locked(async (userId, hostId, kind) => {
+  if (games.activeOf(userId)) return 'playing';
+  const waits = await db.one('SELECT 1 FROM oyin_queue WHERE user_id = ? AND kind = ?', hostId, kind);
+  if (!waits || games.activeOf(hostId) || (await db.blocked(userId, hostId))) return 'late';
+  await begin(kind, userId, hostId);
+  return 'started';
+});
+
+// Yarim daqiqada (taklif ketgan bo'lsa, bir daqiqada) odam topilmaganlarga robot qo'shadi.
 const addRobots = locked(async () => {
   const rows = await db.all(
     'DELETE FROM oyin_queue WHERE since < ? RETURNING user_id, kind',
@@ -117,4 +138,4 @@ const rematch = locked(async (userId, gameId) => {
   return { state: 'offered', rival: repeat ? null : rival.id };
 });
 
-module.exports = { locked, begin, search, cancel, addRobots, withRobot, invite, accept, rematch, duel, rivalIn };
+module.exports = { events, hold, meet, locked, begin, search, cancel, addRobots, withRobot, invite, accept, rematch, duel, rivalIn };

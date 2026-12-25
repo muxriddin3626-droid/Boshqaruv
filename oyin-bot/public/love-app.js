@@ -493,7 +493,7 @@ const board = (id) => (location.href = `./?game=${id}&from=app`);
 function drawPlay() {
   if (seeking) {
     view.replaceChildren(head("O'yin"), empty(GAMES[seeking][0], `${GAMES[seeking][1]}: raqib qidirilmoqda...`, spinner(),
-      el('p', { className: 'hint' }, "Yarim daqiqada odam topilmasa, kompyuter raqib 🤖 qo'shiladi."),
+      el('p', { className: 'hint' }, "Shu oʻyinni yoqtiradigan onlayn odamlarga ham yozamiz. Bir daqiqagacha odam topilmasa, kompyuter raqib 🤖 qoʻshiladi."),
       el('button', { className: 'btn', type: 'button', onclick: act(async () => { await api('stop'); seeking = null; drawPlay(); }) }, 'Bekor qilish')));
     return;
   }

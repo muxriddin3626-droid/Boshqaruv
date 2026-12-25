@@ -32,6 +32,9 @@ function currentDay(now = Date.now()) {
   return now < endOf(today) ? today : dayOf(now + DAY_MS);
 }
 
+// Turnir ayni paytda ketayotgan bo'lsa, uning kuni.
+const liveDay = (now = Date.now()) => (now >= startOf(dayOf(now)) && now < endOf(dayOf(now)) ? dayOf(now) : null);
+
 let ensured = null;
 async function ensure(day) {
   if (ensured === day) return;
@@ -157,4 +160,4 @@ async function tick(say, now = Date.now()) {
 
 const crowns = async (userId) => (await db.one('SELECT COUNT(*) AS n FROM oyin_tours WHERE champion = ?', userId)).n;
 
-module.exports = { START, MINUTES, info, join, pause, leave, table, tick, crowns, currentDay };
+module.exports = { START, MINUTES, info, join, pause, leave, table, tick, crowns, currentDay, liveDay };
