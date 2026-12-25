@@ -253,6 +253,13 @@ async function refresh(userId) {
   emit('update', g);
 }
 
+// Raqib yozmoqchi: yosh savoli ochiq doskada chiqadi. Hech qaysi doska ochiq bo'lmasa false.
+function askAge(g, color) {
+  const seen = { n: 0 };
+  emit('age', g, color, seen);
+  return seen.n > 0;
+}
+
 // O'yinchining darajasi va do'kondan olgan bezaklari.
 const look = (u, id) => ({ level: isRobot(id) ? '' : rewards.level(u.xp).icon, frame: rewards.wearing(u, 'frame'), back: rewards.wearing(u, 'back') });
 
@@ -283,7 +290,7 @@ function sweep() {
 let watching = () => false;
 
 module.exports = {
-  events, create, restore, join, move, resign, offerDraw, say, react, reactions, look, view, sweep, colorOf, finish, isRobot, refresh,
+  events, create, restore, join, move, resign, offerDraw, say, react, reactions, askAge, look, view, sweep, colorOf, finish, isRobot, refresh,
   get: (id) => games.get(id), watching: (...args) => watching(...args), setWatching: (fn) => (watching = fn),
   // Shu turnirning tugamagan o'yini bormi?
   tourBusy: (day) => [...games.values()].some((g) => g.tour === day && (g.status === 'waiting' || g.status === 'active')),

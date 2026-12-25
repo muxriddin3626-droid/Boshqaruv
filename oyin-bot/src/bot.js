@@ -65,7 +65,7 @@ const REASONS = {
 };
 const LEVELS = { easy: '🤖 Oson', medium: '🤖 Oʻrta', hard: '🤖 Kuchli' };
 const GENDERS = { m: 'Yigit', f: 'Qiz' };
-const AGE_TEXT = `🎂 <b>Yoshingiz nechada?</b>\nRaqam bilan yozing, masalan: 21\n\n${quote('Erkin yozishish faqat 18 yoshdan kattalar uchun.')}`;
+const AGE_TEXT = `🎂 <b>Yoshingiz nechada?</b>\nRaqam bilan yozing, masalan: 21\n\n${quote('Bir marta soʻraladi.')}`;
 const WANTS = { m: 'Yigitlar', f: 'Qizlar', any: 'Farqi yoʻq' };
 
 // Anketa oxirigacha to'ldirilganmi ("o'zim haqimda" bo'sh qolishi mumkin).
@@ -657,21 +657,33 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   // Doskada yozish yopiq bo'lganda "Xabar yozish" bosilsa - nima qilish kerakligi.
   async function writeHelp(g, color) {
     const me = await db.getUser(g.players[color]);
-    if (minor(me)) return 'Erkin yozishish 18 yoshdan ochiladi. Hozircha tayyor iboralardan foydalaning.';
-    if (!db.isAdult(me)) {
-      await db.setUser(me.id, { step: 'age_only' });
-      return (await send(me.id, AGE_TEXT))
-        ? 'Botga xabar yubordim: yoshingizni oʻsha yerda kiriting.'
-        : 'Botga xabar yuborib boʻlmadi. Avval botga /start yozing.';
-    }
-    if (!subs.canWrite(me)) return null; // doska to'lov oynasini ochadi
+    if (minor(me)) return { t: 'notice', text: 'Yozish siz uchun hali ochilmagan. Tayyor iboralar esa ochiq 👇' };
+    if (!db.isAdult(me)) return { t: 'age' }; // yosh doskaning o'zida so'raladi
+    if (!subs.canWrite(me)) return { t: 'pay' };
     const rival = await db.getUser(g.players[color === 'w' ? 'b' : 'w']);
+    // Raqib doskada bo'lsa savol o'sha yerda chiqadi, bo'lmasa botdan boradi.
     if (!rival.age && !g.ageAsked) {
       g.ageAsked = true;
-      await send(rival.id, `✍️ Raqibingiz <b>${esc(me.name)}</b> siz bilan yozishmoqchi. Buning uchun yoshingizni kiriting.`,
-        Markup.inlineKeyboard([btn('Yoshimni kiritish', 'agecheck')]));
+      if (!games.askAge(g, color === 'w' ? 'b' : 'w')) {
+        await send(rival.id, `✍️ Raqibingiz <b>${esc(me.name)}</b> siz bilan yozishmoqchi. Buning uchun yoshingizni kiriting.`,
+          Markup.inlineKeyboard([btn('Yoshimni kiritish', 'agecheck')]));
+      }
     }
-    return 'Siz yoza olasiz ✅ Chat ikkala oʻyinchi ham 18+ ekanini bildirganda ochiladi. Hozircha tayyor iboralardan foydalaning.';
+    // Raqib yoshi nima ekani (kiritmaganmi yoki yoshmi) aytilmaydi.
+    return { t: 'notice', text: 'Siz yoza olasiz ✅ Raqib tomonda yozish hali ochilmagan. Ochilsa, yozish joyi shu yerda chiqadi. Hozircha tayyor iboralar 👇' };
+  }
+
+  // Yosh doskada kiritildi. Bir marta: keyin bu yerdan o'zgartirib bo'lmaydi.
+  async function setAge(g, color, age) {
+    const id = g.players[color];
+    const me = await db.getUser(id);
+    if (!me.age) {
+      if (!Number.isInteger(age) || age < 7 || age > 99) return { t: 'age' };
+      const step = ['age_only', 'sub_age'].includes(me.step) ? { step: null } : {};
+      await db.setUser(id, { ...db.ageFields(age), ...(age < 18 ? { visible: 0 } : {}), ...step });
+      await games.refresh(id);
+    }
+    return g.freeChat && subs.canWrite(await db.getUser(id)) ? null : writeHelp(g, color);
   }
 
   bot.action('agecheck', async (ctx) => {
@@ -1679,7 +1691,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     return ctx.reply('Menyudan tanlang 👇', menuOf(ctx.from.id));
   });
 
-  return { adminCommands: adminTools.commands, bot, closeStale, tourSay, leagueSay, writeHelp, social };
+  return { adminCommands: adminTools.commands, bot, closeStale, tourSay, leagueSay, writeHelp, setAge, social };
 }
 
 module.exports = { createBot };

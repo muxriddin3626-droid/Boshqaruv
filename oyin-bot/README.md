@@ -85,6 +85,7 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
   Savollar ro'yxati: `src/questions.js`.
 - **Xavfsizlik** - tanishuv va erkin matnli chat 18+ (yosh foydalanuvchining o'zi
   aytganicha olinadi, tekshirilmaydi); boshqalar uchun faqat tayyor iboralar.
+  Doskada yosh oʻsha ekranning oʻzida bir marta soʻraladi (`setAge`).
   Shikoyat qilingan odam shu foydalanuvchiga boshqa tushmaydi, shikoyat adminlarga boradi.
 
 - **💬 Obuna** - 3 ta ❤️ va 5 ta xabar bepul (bir martalik, `FREE_LIKES`, `FREE_MSGS`), keyin obuna (30 kun).

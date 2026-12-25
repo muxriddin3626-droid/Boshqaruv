@@ -127,7 +127,7 @@ function photoServer(loadPhoto, type = 'image/jpeg', max = 100) {
   };
 }
 
-function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
+function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) {
   const servePhoto = photoServer(loadPhoto);
   const serveVoice = photoServer(loadPhoto, 'audio/wav', 8);
   const gamePhoto = (gameId, color, sig) => {
@@ -173,6 +173,14 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
 
   games.events.on('update', (g) => {
     for (const ws of wss.clients) if (ws.game === g) send(ws, { t: 'state', g: games.view(g, ws.color) });
+  });
+
+  games.events.on('age', (g, color, seen) => {
+    for (const ws of wss.clients) {
+      if (ws.game !== g || ws.color !== color || ws.readyState !== 1) continue;
+      seen.n++;
+      send(ws, { t: 'age', asked: true });
+    }
   });
 
   games.events.on('react', (g, from, emoji) => {
@@ -387,8 +395,12 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
         ws.payAt = Date.now();
         // Obuna kerak bo'lsa doskada to'lov oynasi ochiladi, aks holda sababi aytiladi.
         writeHelp(g, color)
-          .then((text) => send(ws, text ? { t: 'notice', text } : { t: 'pay' }))
+          .then((reply) => send(ws, reply))
           .catch((e) => console.error('Yozish yordami ketmadi:', e.message));
+      }
+      if (msg.t === 'age' && !g.robot && Date.now() - (ws.ageAt || 0) > 700) {
+        ws.ageAt = Date.now();
+        setAge(g, color, msg.age).then((reply) => reply && send(ws, reply)).catch((e) => console.error('Yosh saqlanmadi:', e.message));
       }
       if (msg.t === 'chat' && Date.now() - (ws.chatAt || 0) > 700) {
         ws.chatAt = Date.now();

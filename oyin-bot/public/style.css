@@ -488,3 +488,10 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .deal { display: grid; gap: 6px; width: 100%; overflow: hidden; border-radius: 14px; background: #fdf6e3; color: #1d2142; padding-bottom: 9px; } .deal-name { padding: 6px; background: #d9eee6; font-size: 18px; } .deal-name[style] { color: #fff; text-shadow: 0 1px 3px #0009; } .deal p { margin: 0; padding: 0 8px; font-weight: 700; font-size: 14px; } .deal-rent { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; } .deal-rent i { padding: 2px 6px; border-radius: 8px; background: #e8dfc6; font-style: normal; font-size: 12px; font-weight: 700; } .deal-rent .on { background: #ffd54f; }
 .deal-acts { display: flex; justify-content: center; gap: 7px; width: 100%; } #board .deal-acts .act { min-width: 0; padding: 0 8px; font-size: 15px; } .trade-mid > .act { flex: none; padding: 0 22px; min-height: 42px; } #board .trade-mid .act.soft { background: #fff; color: #1d2142; } .rich-title { font-size: 19px; } .rich { margin: 0; font-size: 16px; } .rich.me { font-weight: 900; color: #ffe45c; }
 @media (prefers-reduced-motion: reduce) { .trade-dice.roll svg { animation: none; } .pawn { transition: none; } }
+
+/* Doskada yoshni kiritish */
+#age { margin-top: 8px; padding: 12px; border: 1px solid var(--accent); border-radius: 14px; background: #1c1938; }
+#age[hidden] { display: none; } #age label { display: block; margin-bottom: 8px; font-weight: 700; } #age div { display: flex; gap: 8px; }
+#age input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--text); font: inherit; }
+#age button { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-text); font-weight: 700; } #age [type=button] { background: var(--panel); color: var(--text); }
+#age.asked { position: sticky; bottom: 8px; z-index: 20; box-shadow: 0 -8px 30px rgba(0, 0, 0, .6); }

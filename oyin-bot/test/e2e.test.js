@@ -81,6 +81,7 @@ async function board(id, game, data = initData(id)) {
     const m = JSON.parse(raw);
     if (m.t === 'state') c.state = m.g;
     else if (m.t === 'notice') c.notice = m.text;
+    else if (m.t === 'age') c.age = m;
     else if (m.t === 'pay') c.payOpen = true;
     else if (m.t === 'react') (c.reacts ||= []).push(m);
     else if (['next', 'again', 'wait', 'refused'].includes(m.t)) c[m.t] = m;
@@ -565,19 +566,18 @@ test('yosh kiritilmagan ikki oʻyinchi: tugma yoshni soʻraydi, chat oʻyin ichi
   const [a, b] = g.wId === 67 ? [g.w, g.b] : [g.b, g.w];
   assert.deepEqual([a.state.canWrite, a.state.freeChat], [false, false]);
   a.send({ t: 'pay' });
-  assert.match(await until(() => a.notice, 'eslatma'), /Botga xabar yubordim/);
-  assert.match(lastText(67), /Yoshingiz nechada/);
-  await msg(67, '25');
-  assert.match(lastText(67), /Rahmat/);
+  await until(() => a.age, 'yosh savoli');
+  assert.ok(!b.age, 'savol faqat bosgan odamga');
+  a.send({ t: 'age', age: 25 });
+  assert.match(await until(() => a.notice, 'eslatma'), /Raqib tomonda/);
   assert.equal(a.state.subscribed, true, 'bepul xabari bor');
   assert.equal(a.state.canWrite, false, 'raqib yoshi hali nomaʼlum');
-
-  a.notice = null;
-  await new Promise((r) => setTimeout(r, 2100));
-  a.send({ t: 'pay' });
-  assert.match(await until(() => a.notice, 'eslatma'), /ikkala oʻyinchi/);
-  await press(68, button(await saw(68, /yozishmoqchi/), /Yoshimni/).callback_data);
-  await msg(68, '30');
+  assert.equal((await until(() => b.age, 'raqibga savol')).asked, true);
+  b.age = null;
+  b.send({ t: 'age', age: 300 });
+  await until(() => b.age, 'notoʻgʻri yosh qayta soʻraladi');
+  await new Promise((r) => setTimeout(r, 800));
+  b.send({ t: 'age', age: 30 });
   await until(() => a.state.canWrite, 'chat ochilishi');
   a.send({ t: 'chat', text: 'salom raqib' });
   await until(() => b.state.chat.length, 'xabar');
@@ -587,10 +587,14 @@ test('yosh kiritilmagan ikki oʻyinchi: tugma yoshni soʻraydi, chat oʻyin ichi
   const h = await startGame(67, 69, '⚫ Shashka');
   const c = h.wId === 69 ? h.w : h.b;
   c.send({ t: 'pay' });
-  await until(() => c.notice, 'eslatma');
-  await msg(69, '15');
-  assert.match(lastText(69), /18 yoshdan/);
-  assert.equal(c.state.freeChat, false);
+  await until(() => c.age, 'yosh savoli');
+  c.send({ t: 'age', age: 15 });
+  assert.match(await until(() => c.notice, 'eslatma'), /Tayyor iboralar/);
+  await new Promise((r) => setTimeout(r, 800));
+  c.send({ t: 'age', age: 40 }); // yoshni shu yerdan oshirib boʻlmaydi
+  c.send({ t: 'chat', text: 'erkin matn' });
+  await new Promise((r) => setTimeout(r, 300));
+  assert.deepEqual([c.state.freeChat, c.state.chat.length], [false, 0]);
   c.send({ t: 'resign' });
 });
 

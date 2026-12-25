@@ -39,7 +39,7 @@ async function describe(bot) {
 
 async function main() {
   await db.ready;
-  const { adminCommands, bot, closeStale, tourSay, leagueSay, writeHelp, social } = createBot({ token, publicUrl, adminIds, apiRoot: process.env.TELEGRAM_API_ROOT });
+  const { adminCommands, bot, closeStale, tourSay, leagueSay, writeHelp, setAge, social } = createBot({ token, publicUrl, adminIds, apiRoot: process.env.TELEGRAM_API_ROOT });
   await call.init();
   await robot.init();
   await games.restore();
@@ -83,7 +83,7 @@ async function main() {
   };
 
   const port = process.env.PORT || 3000;
-  createServer({ token, webhook, loadPhoto, writeHelp, social }).listen(port, () => console.log(`Bot ishga tushdi: @${bot.botInfo.username}, port ${port}`));
+  createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }).listen(port, () => console.log(`Bot ishga tushdi: @${bot.botInfo.username}, port ${port}`));
 
   awake.start(publicUrl);
   gone.check(bot.telegram).then((n) => n !== null && console.log(`Botni bloklab ketganlar tekshirildi: ${n} kishi yashirildi`)).catch((e) => console.error('Bloklaganlar tekshirilmadi:', e.message));

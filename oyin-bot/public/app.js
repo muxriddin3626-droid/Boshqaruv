@@ -26,6 +26,17 @@ function notice(text) {
   else alert(text);
 }
 
+// Yosh bir marta, o'yin ekranining o'zida so'raladi. asked - raqib yozmoqchi, o'yinni to'xtatmaymiz.
+function askAge(asked) {
+  const form = $('#age');
+  form.querySelector('label').textContent = asked ? '✍️ Raqib siz bilan yozishmoqchi. Yoshingiz nechada?' : '✍️ Yozishdan oldin: yoshingiz nechada?';
+  form.classList.toggle('asked', Boolean(asked));
+  form.hidden = false;
+  if (asked) return buzz('turn');
+  form.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  $('#years').focus({ preventScroll: true });
+}
+
 // Tanishuv ilovasidan kelingan bo'lsa, orqaga qaytish tugmasi.
 if (query.get('from') === 'app' && tg?.BackButton) {
   tg.BackButton.show();
@@ -99,6 +110,10 @@ function connect() {
     }
     if (msg.t === 'pay') {
       openPay().catch((e) => notice(e.message));
+      return;
+    }
+    if (msg.t === 'age') {
+      askAge(msg.asked);
       return;
     }
     if (msg.t === 'notice') {
@@ -498,6 +513,7 @@ function render() {
   if (g.canWrite && $('#chat').hidden) closePay(); // admin ruxsat berdi
   $('#chat').hidden = !g.canWrite;
   $('#text').placeholder = g.freeMsgs ? `Xabar... (${g.freeMsgs} ta bepul)` : 'Xabar...';
+  if (g.canWrite || ended()) $('#age').hidden = true;
   $('#pay').hidden = g.canWrite || g.robot || ended();
   $('#pay').textContent = g.subscribed ? '✍️ Xabar yozish' : `🔒 Xabar yozish - obuna ${g.price}`;
   if (!$('#phrases').children.length) {
@@ -565,6 +581,13 @@ function ask(text, yes) {
 }
 $('#resign').onclick = () =>
   ask(g?.status === 'waiting' ? "O'yindan chiqasizmi?" : 'Taslim bo‘lasizmi?', () => send({ t: 'resign' }));
+$('#age').onsubmit = (e) => {
+  e.preventDefault();
+  send({ t: 'age', age: Number($('#years').value) });
+  $('#age').hidden = true;
+  $('#years').blur();
+};
+$('#age [type=button]').onclick = () => ($('#age').hidden = true);
 $('#chat').onsubmit = (e) => {
   e.preventDefault();
   if (!$('#text').value.trim()) return;
