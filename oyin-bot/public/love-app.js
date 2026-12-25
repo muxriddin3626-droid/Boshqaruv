@@ -280,7 +280,7 @@ function likeLimit() {
   me.free.likes = 0;
   openLayer('shade', el('div', { className: 'sheet stack' },
     el('h1', {}, `${me.free.maxLikes} ta bepul ❤️ tugadi`),
-    el('p', { className: 'hint' }, `Obuna bilan ❤️ va xabarlar cheksiz: ${me.price}, ${me.days} kun.`),
+    el('p', { className: 'hint' }, `Obuna bilan ❤️ ${me.free.write ? '' : 'va xabarlar '}cheksiz: ${me.price}, ${me.days} kun.`),
     el('button', { className: 'btn main', type: 'button', onclick: act(async () => { closeLayer(); await buy(); }) }, '💎 Obuna olish'),
     el('button', { className: 'btn', type: 'button', onclick: closeLayer }, 'Keyinroq')));
 }
@@ -665,11 +665,13 @@ function openers() {
   return el('div', { id: 'nomsg', className: 'center' }, el('p', { className: 'hint' }, 'Hali xabar yoʻq. Shu savollardan biri bilan boshlang yoki 🎲 oʻyinga chaqiring:'), box);
 }
 
+const writesFree = () => me.sub || me.free.write; // obuna yoki qizlar imtiyozi
+
 function writer(id) {
-  if (!me.sub && !me.free.msgs) {
+  if (!writesFree() && !me.free.msgs) {
     return el('div', { className: 'write' }, el('button', { className: 'btn main wide', type: 'button', onclick: act(buy) }, `🔒 Xabar yozish - obuna ${me.price}`));
   }
-  const input = el('input', { className: 'field', maxLength: 1000, placeholder: me.sub ? 'Xabar...' : `Xabar... (${me.free.msgs} ta bepul)`, ariaLabel: 'Xabar', autocomplete: 'off' });
+  const input = el('input', { className: 'field', maxLength: 1000, placeholder: writesFree() ? 'Xabar...' : `Xabar... (${me.free.msgs} ta bepul)`, ariaLabel: 'Xabar', autocomplete: 'off' });
   const send = el('button', { className: 'btn main', ariaLabel: 'Ovoz yozish' }, '🎤');
   let typedAt = 0;
   input.addEventListener('input', () => {
@@ -690,7 +692,7 @@ function writer(id) {
     try {
       await api('say', { id, text });
       await refreshChat();
-      if (!me.sub) {
+      if (!writesFree()) {
         me = await api('me');
         // Bepul xabar qolgan bo'lsa maydon joyida turadi, klaviatura yopilmasin.
         if (me.free.msgs) input.placeholder = `Xabar... (${me.free.msgs} ta bepul)`;
@@ -733,7 +735,7 @@ async function startVoice(id, form) {
       const { blob, sec } = await rec.stop();
       if (sec < 1) throw new Error('Juda qisqa, biroz uzunroq gapiring.');
       await api('voice', blob, { 'X-Peer': id });
-      if (!me.sub) me = await api('me');
+      if (!writesFree()) me = await api('me');
       await refreshChat();
     } catch (e) {
       if (e.status !== 402) throw e;

@@ -274,7 +274,7 @@ function view(g, color) {
     players: { w: person('w'), b: person('b') },
     drawFrom: g.drawFrom, winner: g.winner, reason: g.reason, delta: g.delta || null, reward: g.reward?.[color] || null, felt: rewards.wearing(g.users[color], 'felt'),
     robot: g.robot, tour: Boolean(g.tour), chat: g.chat, freeChat: g.freeChat, canWrite: g.freeChat && subs.canWrite(g.users[color]), subscribed: subs.canWrite(g.users[color]),
-    freeMsgs: subs.active(g.users[color]) ? null : subs.msgsLeft(g.users[color]), price: subs.PRICE, phrases: PHRASES, reactions: reactions(g),
+    freeMsgs: subs.writesFree(g.users[color]) ? null : subs.msgsLeft(g.users[color]), price: subs.PRICE, phrases: PHRASES, reactions: reactions(g),
   };
 }
 

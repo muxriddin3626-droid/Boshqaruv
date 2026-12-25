@@ -162,6 +162,7 @@ const ADDED = [
   ['oyin_users', 'skin_back', 'TEXT'],
   ['oyin_users', 'skin_felt', 'TEXT'],
   ['oyin_users', 'skin_frame', 'TEXT'],
+  ['oyin_users', 'was_m', 'INTEGER NOT NULL DEFAULT 0'], // anketada "yigit" bo'lganmi (qizlarga yozish bepul)
 ];
 
 const ready = (async () => {
@@ -172,6 +173,7 @@ const ready = (async () => {
   }
   await client.execute('CREATE INDEX IF NOT EXISTS oyin_games_tour ON oyin_games (tour)');
   await client.execute('CREATE INDEX IF NOT EXISTS oyin_users_ref ON oyin_users (ref_by)');
+  await client.execute("UPDATE oyin_users SET was_m = 1 WHERE gender = 'm' AND was_m = 0");
 })();
 
 const clean = (args) => args.map((v) => (typeof v === 'string' ? whole(v) : v));
@@ -200,6 +202,7 @@ async function touchUser(from) {
 
 // fields kalitlari faqat kod ichida beriladi (foydalanuvchidan kelmaydi).
 function setUser(id, fields) {
+  if (fields.gender === 'm') fields = { ...fields, was_m: 1 };
   const keys = Object.keys(fields);
   return run(
     `UPDATE oyin_users SET ${keys.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`,

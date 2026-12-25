@@ -14,17 +14,21 @@ const active = (user) => Boolean(user && user.sub_until > Date.now());
 
 const likesLeft = (u) => Math.max(0, FREE_LIKES - u.likes_used);
 const msgsLeft = (u) => Math.max(0, FREE_MSGS - u.msgs_used);
-const canWrite = (u) => active(u) || msgsLeft(u) > 0;
+// Qizlarga yozish bepul. Avval "yigit" bo'lib, keyin jinsini almashtirgan odam
+// "Haqiqiy odam" ✓ tekshiruvidan o'tmaguncha bu imtiyozni olmaydi.
+const girl = (u) => Boolean(u && u.gender === 'f' && (!u.was_m || u.verified));
+const writesFree = (u) => active(u) || girl(u);
+const canWrite = (u) => writesFree(u) || msgsLeft(u) > 0;
 
-// Obuna bo'lsa bepul, bo'lmasa bitta bepul imkoniyatni sarflaydi. Qolmagan bo'lsa false.
-const spend = (column, max) => async (userId) => {
+// free(odam) - obuna yoki qizlar imtiyozi. Obuna bo'lsa bepul, bo'lmasa bitta bepul imkoniyatni sarflaydi. Qolmagan bo'lsa false.
+const spend = (column, max, free) => async (userId) => {
   const user = await db.getUser(userId);
-  if (active(user)) return true;
+  if (free(user)) return true;
   const rows = await db.all(`UPDATE oyin_users SET ${column} = ${column} + 1 WHERE id = ? AND ${column} < ? RETURNING id`, userId, max);
   return rows.length > 0;
 };
-const useLike = spend('likes_used', FREE_LIKES);
-const useMsg = spend('msgs_used', FREE_MSGS);
+const useLike = spend('likes_used', FREE_LIKES, active);
+const useMsg = spend('msgs_used', FREE_MSGS, writesFree);
 // Xabar yetib bormagan bo'lsa, imkoniyat qaytariladi.
 const refundMsg = (userId) => db.run('UPDATE oyin_users SET msgs_used = max(0, msgs_used - 1) WHERE id = ?', userId);
 
@@ -90,6 +94,6 @@ const received = (userId) =>
   db.all("SELECT gift, COUNT(*) AS n FROM oyin_receipts WHERE peer_id = ? AND status = 'approved' GROUP BY gift", userId);
 
 module.exports = {
-  DAYS, PRICE, FREE_LIKES, FREE_MSGS, likesLeft, msgsLeft, canWrite, useLike, useMsg, refundMsg, received,
+  DAYS, PRICE, FREE_LIKES, FREE_MSGS, likesLeft, msgsLeft, girl, writesFree, canWrite, useLike, useMsg, refundMsg, received,
   active, extend, card, setCard, pendingOf, pending, receipt, addReceipt, decide,
 };

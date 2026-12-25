@@ -172,7 +172,7 @@ async function next(ws, msg) {
 async function say(ws, c, text) {
   const clean = cut(String(text ?? '').replace(/\s+/g, ' ').trim(), 120);
   if (!clean) return;
-  // Tayyor iboralar bepul, erkin matn - xabar kabi (bepul 1 ta, keyin obuna).
+  // Tayyor iboralar bepul, erkin matn - xabar kabi (qizlarga bepul, boshqalarga 5 ta, keyin obuna).
   if (!PHRASES.includes(clean) && !(await subs.useMsg(ws.userId))) {
     send(ws, 'pay');
     return;

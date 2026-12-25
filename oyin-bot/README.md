@@ -89,6 +89,7 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
   Shikoyat qilingan odam shu foydalanuvchiga boshqa tushmaydi, shikoyat adminlarga boradi.
 
 - **💬 Obuna** - 3 ta ❤️ va 5 ta xabar bepul (bir martalik, `FREE_LIKES`, `FREE_MSGS`), keyin obuna (30 kun).
+  Qizlarga xabar yozish doim bepul (`subs.girl`). Jinsini yigitdan qizga almashtirgan odam avval ✓ tekshiruvidan o'tadi (`was_m`).
 - **🎁 Sovg'alar** - matchga pullik rasm-sovg'a; ro'yxat va narxlar `src/gifts.js` da.
   To'lov ikkalasida bir xil.
   To'lov ilovaning ichida: karta raqami, chek yuborish (rasm yoki PDF), keyin admin ✅ yoki ❌ bosadi.

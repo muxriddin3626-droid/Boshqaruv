@@ -61,6 +61,7 @@ const person = (u, me) => ({
   ratings: Object.fromEntries(Object.keys(KINDS).map((k) => [k, u[k]])),
 });
 
+const GIRLS = 'Qizlarga yozish bepul: tanishuv anketasini toʻldiring.';
 const complete = (u) => Boolean(u.gender && u.want && u.city && u.about !== null);
 
 // ---------- Matchlar va xabarlar ----------
@@ -155,7 +156,7 @@ function createApi({ auth, social, push, online }) {
 
   async function orderOf(me, { gift, id }) {
     if (!db.isAdult(me)) fail('Obuna 18+ uchun. Avval yoshingizni kiriting.', 403);
-    if (!gift) return { title: `💎 Obuna: ${subs.DAYS} kun`, price: subs.PRICE, note: 'Cheksiz ❤️ va xabarlar.' };
+    if (!gift) return { title: `💎 Obuna: ${subs.DAYS} kun`, price: subs.PRICE, note: subs.girl(me) ? 'Cheksiz ❤️. Xabar yozish sizga obunasiz ham bepul.' : `Cheksiz ❤️ va xabarlar.${me.gender ? '' : ` ${GIRLS}`}` };
     if (!Object.hasOwn(GIFTS, gift)) fail("Sovg'ani tanlang.");
     const u = await needMatch(me, { id });
     return {
@@ -178,7 +179,7 @@ function createApi({ auth, social, push, online }) {
         ...person(me), age: me.age, want: me.want, goal: me.goal, visible: Boolean(me.visible),
         minor: Boolean(me.age && me.adult_from > Date.now()), complete: db.isAdult(me) && complete(me),
         filters: { min: me.f_min, max: me.f_max, city: Boolean(me.f_city) },
-        sub: subs.active(me) ? me.sub_until : null, free: { likes: subs.likesLeft(me), msgs: subs.msgsLeft(me), maxLikes: subs.FREE_LIKES }, price: subs.PRICE, days: subs.DAYS,
+        sub: subs.active(me) ? me.sub_until : null, free: { likes: subs.likesLeft(me), msgs: subs.msgsLeft(me), maxLikes: subs.FREE_LIKES, write: subs.girl(me) }, price: subs.PRICE, days: subs.DAYS,
         options: { goals: GOALS, interests: INTERESTS, gifts: GIFTS, quiz: match.QUIZ, openers: match.OPENERS, reacts: REACTS, voiceMax: VOICE.max },
         quiz: me.quiz ? [...me.quiz].map(Number) : null, check: await match.checkState(me), supers: await match.supersLeft(me), gifts: await subs.received(me.id),
         game: games.activeOf(me.id)?.id || null, party: party.activeOf(me.id)?.id || null,
@@ -374,11 +375,11 @@ function createApi({ auth, social, push, online }) {
       try {
         file = await social.saveVoice(me.id, buffer);
       } catch (e) {
-        if (!subs.active(me)) await subs.refundMsg(me.id);
+        if (!subs.writesFree(me)) await subs.refundMsg(me.id);
         throw e;
       }
       const id = await addMessage(me, u.id, 'voice', `${sec}:${file}`);
-      if (!subs.active(me)) await games.refresh(me.id);
+      if (!subs.writesFree(me)) await games.refresh(me.id);
       return { id };
     },
 
@@ -387,7 +388,7 @@ function createApi({ auth, social, push, online }) {
       const text = String(body.text || '').trim().slice(0, 1000) || fail('Xabar yozing.');
       if (!(await subs.useMsg(me.id))) fail('obuna', 402);
       const id = await addMessage(me, u.id, 'text', text);
-      if (!subs.active(me)) await games.refresh(me.id);
+      if (!subs.writesFree(me)) await games.refresh(me.id);
       return { id };
     },
 

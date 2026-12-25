@@ -457,8 +457,8 @@ test('doskadagi rasm: figura, 18+ rasm va himoyalangan havola', async () => {
 });
 
 test('obuna: karta, chek, admin ruxsati, rad etish va bekor qilish', async () => {
-  await form(65, 30, 'm', 'f', false);
-  await form(66, 28, 'f', 'm', false);
+  await form(65, 30, 'm', 'any', false);
+  await form(66, 28, 'm', 'any', false);
   await press(65, 'live');
   await press(66, 'live');
   const count = () => sent.filter((m) => m.chat_id === 66).length;
@@ -559,6 +559,33 @@ test('obuna: karta, chek, admin ruxsati, rad etish va bekor qilish', async () =>
   await msg(66, 'ikkinchisi');
   assert.match(lastText(66), /obuna kerak/);
   for (const id of [65, 66]) await press(id, 'wipeyes');
+});
+
+test('qiz bola yigitga efirda ham, doskada ham bepul yozadi, yigitga esa obuna kerak', async () => {
+  await form(75, 30, 'm', 'f', false);
+  await form(76, 28, 'f', 'm', false);
+  await press(75, 'live');
+  await press(76, 'live');
+  assert.match(lastText(76), /Matn, ovozli xabar/);
+  for (const text of ['bir', 'ikki', 'uch']) {
+    await msg(76, text);
+    assert.ok(lastText(75).includes(text));
+  }
+  const g = await startGame(75, 76, '⚫ Shashka');
+  const [a, b] = g.wId === 75 ? [g.w, g.b] : [g.b, g.w];
+  assert.deepEqual([a.state.freeMsgs, b.state.freeMsgs, b.state.canWrite], [1, null, true]);
+  a.send({ t: 'chat', text: 'bitta bepul' });
+  await until(() => !a.state.canWrite && b.state.chat.length, 'yigitning bepul xabari');
+  for (const n of [2, 3]) {
+    b.send({ t: 'chat', text: `javob ${n}` });
+    await until(() => a.state.chat.length === n, 'qizning xabari');
+    await new Promise((r) => setTimeout(r, 750));
+  }
+  assert.equal(b.state.canWrite, true);
+  a.send({ t: 'pay' });
+  await until(() => a.payOpen, 'yigitga toʻlov oynasi');
+  a.send({ t: 'resign' });
+  for (const id of [75, 76]) await press(id, 'wipeyes');
 });
 
 test('yosh kiritilmagan ikki oʻyinchi: tugma yoshni soʻraydi, chat oʻyin ichida ochiladi', async () => {
@@ -1438,7 +1465,7 @@ test('video efir: boshlash, koʻrish, oʻtkazish, oʻzi ulanish, signal, yozish 
   const pause = (ms) => new Promise((r) => setTimeout(r, ms));
   for (const id of [901, 902, 903, 904, 905, 906]) {
     await msg(id, '/start');
-    if (id < 906) await call(id, 'save', { age: 25, gender: id % 2 ? 'f' : 'm', want: 'any', city: 'Nukus', about: '' });
+    if (id < 906) await call(id, 'save', { age: 25, gender: id % 2 ? 'm' : 'f', want: 'any', city: 'Nukus', about: '' });
   }
   await msg(901, '📡 Efirda tanishish');
   await saw(901, /Video efir/);
