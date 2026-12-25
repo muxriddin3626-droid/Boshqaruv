@@ -43,6 +43,8 @@ const FILES = {
   '/app/p-kubik.js': ['p-kubik.js', 'text/javascript; charset=utf-8'],
   '/app/p-poyga.js': ['p-poyga.js', 'text/javascript; charset=utf-8'],
   '/app/p-ilon.js': ['p-ilon.js', 'text/javascript; charset=utf-8'],
+  '/app/p-shar.js': ['p-shar.js', 'text/javascript; charset=utf-8'],
+  '/app/shar-sim.js': ['shar-sim.js', 'text/javascript; charset=utf-8'],
   '/app/p-penalti.js': ['p-penalti.js', 'text/javascript; charset=utf-8'],
   '/app/canvas.js': ['canvas.js', 'text/javascript; charset=utf-8'],
   '/app/p-bilasan.js': ['p-bilasan.js', 'text/javascript; charset=utf-8'],
@@ -251,7 +253,10 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
   });
   // Jonli o'yin: sekin internetda eskirgan qadamlar yig'ilib qolmasin.
   party.events.on('frame', (t) => {
-    for (const ws of wss.clients) if (ws.party === t && ws.bufferedAmount < 20000) partyState(ws);
+    for (const ws of wss.clients) {
+      const i = ws.party === t && ws.bufferedAmount < 20000 ? party.seatOf(t, ws.seat) : -1;
+      if (i >= 0 && !t.left?.has(ws.seat)) send(ws, { t: 'frame', g: party.frame(t, i) });
+    }
   });
   party.events.on('say', (t, from, text) => {
     for (const ws of wss.clients) if (ws.party === t) send(ws, { t: 'say', seat: from, text });

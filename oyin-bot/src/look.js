@@ -10,7 +10,7 @@ const GREEN = /^(✅|▶️|➕|⚔️)/u;
 const BLUE = /^(🔁|📤|📡 Yangi|❤️ Tanishish|💬 Obuna)/u;
 // Pastki menyu: doska o'yinlari ko'k, davra o'yinlari va jumboq yashil, tanishuv qizil.
 const KEYS = [
-  [/^(🃏 Durak,|🎲 Ludo|🟦|🏃|🐍|⚽|💞|🕵|🛋|🔤|👗|🍬|🎂|🎀|🕶|🌈|🧠|🎱|🎨)/u, 'success'],
+  [/^(🃏 Durak,|🎲 Ludo|🟦|🏁|🏃|🐍|⚽|💞|🕵|🛋|🔤|👗|🍬|🎂|🎀|🕶|🌈|🧠|🎱|🎨)/u, 'success'],
   [/^(♟ Shaxmat|⚫|🔴|🎲|🃏|🧩|🚢|❌ Besh)/u, 'primary'],
   [/^(🎉|♟ Kunlik|💘)/u, 'success'],
   [/^(💬|📡)/u, 'danger'],
@@ -34,7 +34,7 @@ function patch(proto = Telegram.prototype) {
   };
 }
 
-const VERSION = 4; // rasm almashtirilsa oshiriladi, aks holda Telegram eskisini ko'rsataveradi
+const VERSION = 5; // rasm almashtirilsa oshiriladi, aks holda Telegram eskisini ko'rsataveradi
 const MAX_CAPTION = 1000;
 const WIN = '5046509860389126442'; // 🎉 mushak effekti
 

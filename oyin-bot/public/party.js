@@ -83,7 +83,7 @@ function connect() {
     }
     if (msg.t === 'say') return game?.said?.(msg, g, ui);
     const at = Date.now();
-    queue = queue.then(() => take(msg.g, at)).catch((err) => console.error(err));
+    queue = queue.then(() => (msg.t !== 'frame' ? take(msg.g, at) : g && take({ ...g, ...msg.g, seats: g.seats.map((s, i) => ({ ...s, ...msg.g.seats[i] })) }, at))).catch((err) => console.error(err));
   };
   ws.onclose = () => {
     if (busy && !fatal) {

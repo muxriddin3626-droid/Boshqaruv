@@ -224,6 +224,12 @@ export const GUIDE = {
     [row(cap('<b>🍎</b>', '+1'), cap('<b>🐍</b>', 'uzayadi')), 'Olma yesangiz uzayasiz. Boshma-bosh urilishda <b>uzuni qoladi</b>.'],
     [grass('<rect x="6" y="6" width="248" height="118" rx="8" fill="none" stroke="#eb462d" stroke-width="13"/>' + snake('M90 65H160', '#35d07f', 161, 65)), 'Birozdan keyin chetlari qizarib, <b>maydon torayadi</b>. Oʻrtaga qochib oling.'],
   ]],
+  shar: ['Sharlar poygasi', '3 ta poygada sharingiz oldinroq yetib borsin.', [
+    [row(cap('<b>🔴</b>', 'shar'), cap('<b>📍</b>', 'viloyat'), cap('<b>⚽️</b>', 'jamoa')), 'Avval <b>shar tanlaysiz</b> va ustiga ismingiz, viloyatingiz yoki jamoangizni yozasiz.'],
+    [row(cap('<b>⬅️</b>', 'chapga'), cap('<b>⬇️</b>', 'pastga'), cap('<b>➡️</b>', 'oʻngga')), 'Shar oʻzi dumalaydi. Har poygada uni <b>3 marta turtib</b> yuborasiz: tugma bilan yoki barmoqni surib.'],
+    [big('🎯', '💨'), 'Shoshilmang: turtishni <b>qiya yoʻlda</b> yoki qoziqqa tiqilganda ishlating. Raqibni ham urib yuborsa boʻladi!'],
+    [row(cap('<b>🏁</b>', '3 ta poyga'), cap('<b>+10</b>', 'har raqibga')), 'Ortda qolgan <b>har bir raqib uchun 10 ochko</b>. Yoʻl har poygada yangi.'],
+  ]],
   penalti: ['Penalti', '5 ta zarbadan raqibdan koʻp gol uring.', [
     [big('⚽️', '🥅'), 'Navbatingiz kelsa, darvozadan <b>joy tanlaysiz</b>: tepa yoki past, chap, oʻrta, oʻng.'],
     [big('🧤', '🤔'), 'Keyin rol almashadi: <b>darvozabon boʻlib</b> qayerga sakrashni tanlaysiz. Raqib tanlovingizni koʻrmaydi.'],

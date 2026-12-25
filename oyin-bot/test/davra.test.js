@@ -613,6 +613,44 @@ test('ilonlar: urilish, uzuni qolishi, torayish va yakun', () => {
   for (const bad of ['4', '', '00', '-']) assert.equal(rules.ok(s, 0, bad), false);
 });
 
+test('sharlar: poyga tugaydi, yoʻl telefonda ham bir xil, turtish cheklangan', () => {
+  const rules = KINDS.shar;
+  const sim = require('../public/shar-sim');
+  for (let k = 0; k < 24; k++) {
+    const n = rules.sizes[k % 4];
+    const s = rules.start(`sh${k}`, n);
+    s.bots = [...Array(n).keys()];
+    for (let c = 0; !s.over; c++) {
+      assert.ok(c < 1500 && rules.limit(s) >= 100);
+      rules.apply(s, -1, 'davom');
+      assert.ok(s.balls.every((o) => Number.isFinite(o.x + o.y + o.a) && Math.abs(o.x) <= sim.W + 0.5 && o.y < s.track.end + 5), 'shar yoʻldan chiqmaydi');
+      assert.deepEqual(sim.track(rules.view(s, 0).seed), s.track);
+      if (s.phase === 'show') assert.deepEqual([...s.rank].sort((a, b) => a - b), [...Array(n).keys()]);
+    }
+    assert.equal(s.score.reduce((a, b) => a + b), 3 * 5 * n * (n - 1));
+    assert.equal(rules.result(s).length, n);
+  }
+  const s = rules.start('sh', 2);
+  assert.ok(rules.ok(s, 0, 'c5') && !rules.ok(s, 0, 'c1') && !rules.ok(s, 0, '1'), 'band shar olinmaydi');
+  for (const bad of ['c12', 'n', 'nv99', 'nx1', 'n<b>', 'ok ', '0', '4', '']) assert.equal(rules.ok(s, 0, bad), false, bad);
+  rules.steer(s, 0, 'c5');
+  rules.steer(s, 0, 'nv7');
+  assert.deepEqual([rules.seat(s, 0).color, rules.seat(s, 0).label, rules.seat(s, 1).label], [5, 'Navoiy', null]);
+  for (const i of [0, 1]) rules.steer(s, i, 'ok');
+  assert.equal(rules.ok(s, 0, 'c6'), false);
+  rules.apply(s);
+  assert.equal(s.phase, 'ready');
+  assert.equal(rules.ok(s, 0, '1'), false, 'start berilmagan');
+  rules.apply(s);
+  for (let left = 3; left; left--) {
+    assert.ok(rules.ok(s, 0, '1'));
+    rules.steer(s, 0, '1');
+    assert.equal(rules.ok(s, 0, '1'), false, 'ketma-ket bosib boʻlmaydi');
+    for (let k = 0; k < 7; k++) rules.apply(s);
+  }
+  assert.equal(rules.ok(s, 0, '1'), false, 'uchtadan ortiq turtilmaydi');
+});
+
 test('penalti: tanlov yashirin, erta yakun va qoʻshimcha zarba', () => {
   const rules = KINDS.penalti;
   const ends = { goal: 0, save: 0, miss: 0 };

@@ -6,6 +6,7 @@ module.exports = {
   kubik: require('./kubik'),
   poyga: require('./poyga'),
   ilon: require('./ilon'),
+  shar: require('./shar'),
   penalti: require('./penalti'),
   bilasan: require('./bilasan'),
   aybdor: require('./aybdor'),

@@ -398,25 +398,29 @@ let linkOf = () => null;
 
 function view(t, me) {
   const s = t.engine;
-  const done = t.status === 'done';
   return {
     id: t.id, kind: t.kind, name: t.rules.name, icon: t.rules.icon, about: t.rules.about,
     size: t.size, status: t.status, open: t.open, me, host: me === 0,
     link: t.status === 'open' ? linkOf(t.id) : null, fillIn: t.status === 'open' && t.open ? Math.max(0, FILL_MS - (Date.now() - t.since)) : null,
-    seats: t.seats.map((id, i) => ({
-      name: t.users[i].name, ...games.look(t.users[i], id), ...avatar.view(t, i),
-      auto: human(id) && t.auto.has(i), ...(s && t.rules.seat(s, i, done, me)),
-    })),
+    seats: t.seats.map((id, i) => ({ name: t.users[i].name, ...games.look(t.users[i], id), ...avatar.view(t, i), ...seat(t, i, me) })),
     felt: rewards.wearing(t.users[me], 'felt'), reactions: games.reactions(t), reward: t.rewards[me] || null,
     chat: Boolean(t.rules.chat && t.freeChat),
-    ...(s && {
-      ...t.rules.view(s, me), mine: t.status === 'active' && t.rules.waiting(s).includes(me),
-      // Faqat navbati kelganga: boshqaga yuborilsa, qo'lidagi kartasi bilinib qoladi.
-      moves: t.status === 'active' && t.rules.waiting(s).includes(me) ? t.rules.legal(s, me).map((id) => ({ id })) : [],
-      time: Math.max(0, limitOf(t) - (Date.now() - t.turnAt)), limit: limitOf(t),
-    }),
+    ...(s && moving(t, me)),
   };
 }
+const seat = (t, i, me) => ({ auto: human(t.seats[i]) && t.auto.has(i), ...(t.engine && t.rules.seat(t.engine, i, t.status === 'done', me)) });
+function moving(t, me) {
+  const s = t.engine;
+  const mine = t.status === 'active' && t.rules.waiting(s).includes(me);
+  return {
+    ...t.rules.view(s, me), mine,
+    // Faqat navbati kelganga: boshqaga yuborilsa, qo'lidagi kartasi bilinib qoladi.
+    moves: mine ? t.rules.legal(s, me).map((id) => ({ id })) : [],
+    time: Math.max(0, limitOf(t) - (Date.now() - t.turnAt)), limit: limitOf(t),
+  };
+}
+// Jonli o'yin qadami: ism, rasm kabi o'zgarmaydigan narsalarsiz, internet kam ketsin.
+const frame = (t, me) => ({ ...moving(t, me), seats: t.seats.map((_, i) => seat(t, i, me)) });
 
 async function sweep(now = Date.now()) {
   for (const t of [...tables.values()]) {
@@ -431,6 +435,6 @@ async function sweep(now = Date.now()) {
 }
 
 module.exports = {
-  KINDS, events, hold, restore, find, create, host, setMessage, inChat, join, fill, leave, move, back, react, say, draw, view, sweep, seatOf, human,
+  KINDS, events, hold, restore, find, create, host, setMessage, inChat, join, fill, leave, move, back, react, say, draw, view, frame, sweep, seatOf, human,
   again, get: (id) => tables.get(id), activeOf: (id) => byUser.get(id) || null, setLink: (fn) => (linkOf = fn),
 };
