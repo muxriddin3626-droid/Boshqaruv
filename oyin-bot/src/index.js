@@ -10,6 +10,7 @@ const party = require('./party');
 const daily = require('./daily');
 const stream = require('./stream');
 const awake = require('./awake');
+const { patient } = require('./net');
 const { createBot } = require('./bot');
 const { createServer } = require('./web');
 
@@ -40,7 +41,7 @@ async function main() {
   await party.restore();
   await daily.clean();
   await live.restore();
-  bot.botInfo = await bot.telegram.getMe();
+  bot.botInfo = await patient(() => bot.telegram.getMe());
   const webhook = await bot.createWebhook({ domain: publicUrl });
   await bot.telegram.setChatMenuButton({
     menuButton: { type: 'web_app', text: '💘 Tanishuv', web_app: { url: `${publicUrl}/app/love` } },

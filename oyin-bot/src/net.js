@@ -2,7 +2,7 @@
 // Prototipga qo'yiladi: telegraf har bir update uchun alohida Telegram obyekti yaratadi.
 const { Telegram, TelegramError } = require('telegraf');
 
-const LOST = new Set(['ECONNRESET', 'EPIPE', 'ECONNREFUSED', 'EAI_AGAIN', 'UND_ERR_SOCKET']);
+const LOST = new Set(['ECONNRESET', 'EPIPE', 'ECONNREFUSED', 'EAI_AGAIN', 'ETIMEDOUT', 'ENETUNREACH', 'EHOSTUNREACH', 'UND_ERR_SOCKET']);
 const TRIES = 3;
 const WAIT_MS = 40000;
 
@@ -44,4 +44,17 @@ function patch(proto = Telegram.prototype, wait = WAIT_MS) {
   };
 }
 
-module.exports = { patch };
+// Ishga tushishda Telegram bir oz javob bermasa, bot yiqilmaydi. Telegramning o'z rad javobi (noto'g'ri token) darrov qaytadi.
+async function patient(fn, tries = 10, pause = 2000) {
+  for (let i = 1; ; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      if (e instanceof TelegramError || i === tries) throw e;
+      console.warn(`Telegram javob bermadi (${e.code || e.name}), qayta urinilmoqda: ${i}`);
+      await new Promise((r) => setTimeout(r, pause));
+    }
+  }
+}
+
+module.exports = { patch, patient };

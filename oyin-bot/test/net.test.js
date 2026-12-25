@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { patch } = require('../src/net');
+const { TelegramError } = require('telegraf');
+const { patch, patient } = require('../src/net');
 
 const make = (fn, wait) => {
   const proto = { n: 0, callApi: fn };
@@ -27,4 +28,15 @@ test('Telegramning oʻz xatosi qaytarilmaydi, javob kelmasa kutish toʻxtaydi', 
   }, 30);
   await assert.rejects(silent.callApi('sendPhoto', {}), { code: 'ABORT' });
   assert.equal(silent.n, 1);
+});
+
+test('ishga tushishda Telegram javobi kutiladi, notoʻgʻri token esa darrov bildiriladi', async () => {
+  let n = 0;
+  assert.equal(await patient(async () => { if (++n < 5) throw err('ETIMEDOUT'); return 'men'; }, 10, 1), 'men');
+  n = 0;
+  await assert.rejects(patient(async () => { n++; throw new TelegramError({ error_code: 401, description: 'Unauthorized' }); }, 10, 1));
+  assert.equal(n, 1);
+  n = 0;
+  await assert.rejects(patient(async () => { n++; throw err('ETIMEDOUT'); }, 3, 1));
+  assert.equal(n, 3);
 });
