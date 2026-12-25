@@ -72,6 +72,7 @@ const SCHEMA = [
     created_at INTEGER NOT NULL
   )`,
   'CREATE TABLE IF NOT EXISTS oyin_tastes (user_id INTEGER NOT NULL, kind TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (kind, user_id))',
+  'CREATE INDEX IF NOT EXISTS oyin_tastes_user ON oyin_tastes (user_id)',
   'CREATE TABLE IF NOT EXISTS oyin_queue (user_id INTEGER PRIMARY KEY, kind TEXT NOT NULL, since INTEGER NOT NULL)',
   "CREATE TABLE IF NOT EXISTS oyin_tours (day TEXT PRIMARY KEY, kind TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', champion INTEGER)",
   'CREATE TABLE IF NOT EXISTS oyin_tour_players (day TEXT NOT NULL, user_id INTEGER NOT NULL, active INTEGER NOT NULL DEFAULT 1, PRIMARY KEY (day, user_id))',

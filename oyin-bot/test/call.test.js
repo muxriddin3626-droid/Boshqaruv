@@ -49,7 +49,7 @@ test('eski oʻyinlardan qiziqish toʻldiriladi', async () => {
 });
 
 test('taklif faqat shu oʻyinni yoqtiradigan, boʻsh va onlayn odamga boradi', async () => {
-  await person(1);
+  await person(1, 'sea');
   await person(2, 'chess');
   await person(3, 'nardi'); // boshqa o'yin
   await person(4, 'chess', { call_off: 1 });
@@ -79,7 +79,7 @@ test('taklif faqat shu oʻyinni yoqtiradigan, boʻsh va onlayn odamga boradi', a
 
 test('taklif koʻpaymaydi: orada tanaffus, qidiruv tugasa tugmalar yangilanadi', async () => {
   asks.length = overs.length = 0;
-  for (const id of [11, 12, 13]) await person(id);
+  for (const id of [11, 12, 13]) await person(id, 'sea');
   for (const id of [14, 15]) await person(id, 'domino');
   await taste(15, 'domino', 9);
   await lobby.search(11, 'domino');
@@ -100,7 +100,7 @@ test('taklif koʻpaymaydi: orada tanaffus, qidiruv tugasa tugmalar yangilanadi',
 
 test('davra stoli: taklif, 18+ va stol toʻlishi', async () => {
   asks.length = overs.length = 0;
-  await person(21, null, db.ageFields(25));
+  await person(21, 'sea', db.ageFields(25));
   await person(22, 'p:krokodil', db.ageFields(15));
   await person(23, 'p:krokodil', db.ageFields(30));
   const { table: k } = await party.find(21, 'krokodil', 3);
@@ -111,7 +111,7 @@ test('davra stoli: taklif, 18+ va stol toʻlishi', async () => {
   assert.equal((await party.join(23, k.id)).state, 'ok');
 
   asks.length = 0;
-  for (const id of [31, 32]) await person(id);
+  for (const id of [31, 32]) await person(id, 'sea');
   for (const id of [33, 34]) await person(id, 'p:penalti');
   const { table: t } = await party.find(31, 'penalti', 2);
   await until(() => asks.length === 2, 'penalti');
@@ -126,4 +126,20 @@ test('davra stoli: taklif, 18+ va stol toʻlishi', async () => {
   await party.create(32, 'ludo', 2);
   await calm();
   assert.equal(asks.length, 0);
+});
+
+test('yangi odamga ham boradi, lekin oʻyinni biladiganlar oldinda', async () => {
+  asks.length = 0;
+  await person(41, 'sea');
+  await person(42); // hali hech narsa o'ynamagan
+  await person(43, 'gomoku');
+  await person(44, 'nardi'); // faqat boshqa o'yin
+  assert.deepEqual((await call.fans(41, 'gomoku')).map((u) => u.id), [43, 42]);
+  await lobby.search(41, 'gomoku');
+  await until(() => asks.length === 2, 'ikki taklif');
+  await person(45, null, { call_off: 1 });
+  await person(46, null, db.ageFields(15));
+  await calm();
+  assert.deepEqual((await call.fans(41, 'p:krokodil', true)).map((u) => u.id), [], 'oʻchirgan va yoshi kichik yangi odamga bormaydi');
+  assert.deepEqual((await call.fans(41, 'p:ludo')).map((u) => u.id).filter((id) => id > 41), [46]);
 });

@@ -38,18 +38,18 @@ const played = (ids, kind) => {
 
 const busy = (id) => friends.playing(id) || Boolean(live.partnerOf(id));
 
-// Taklif boradigan odamlar: shu o'yinni ko'p o'ynaganlar oldinda.
+// Taklif boradigan odamlar: shu o'yinni ko'p o'ynaganlar oldinda, keyin hali hech narsa o'ynamagan yangilar.
 async function fans(host, kind, adult, now = Date.now()) {
   const ids = friends.recent(ONLINE_MS).filter((id) => id !== host && !busy(id) && (quietUntil.get(id) || 0) <= now);
   if (!ids.length) return [];
   const rows = await db.all(
-    `SELECT u.* FROM oyin_tastes t JOIN oyin_users u ON u.id = t.user_id
-     WHERE t.kind = ?1 AND u.banned = 0 AND u.call_off = 0 AND u.step IS NULL
+    `SELECT u.* FROM oyin_users u LEFT JOIN oyin_tastes t ON t.user_id = u.id AND t.kind = ?1
+     WHERE (t.n IS NOT NULL OR NOT EXISTS (SELECT 1 FROM oyin_tastes x WHERE x.user_id = u.id)) AND u.banned = 0 AND u.call_off = 0 AND u.step IS NULL
        AND u.id IN (SELECT value FROM json_each(?2))
        AND NOT EXISTS (SELECT 1 FROM oyin_queue q WHERE q.user_id = u.id)
        AND NOT EXISTS (SELECT 1 FROM oyin_tour_players p WHERE p.day = ?4 AND p.user_id = u.id AND p.active = 1)
        AND NOT EXISTS (SELECT 1 FROM oyin_blocks b WHERE (b.from_id = ?3 AND b.to_id = u.id) OR (b.from_id = u.id AND b.to_id = ?3))
-     ORDER BY t.n DESC LIMIT 50`,
+     ORDER BY COALESCE(t.n, 0) DESC LIMIT 50`,
     kind, JSON.stringify(ids), host, tour.liveDay(now) || ''
   );
   return rows.filter((u) => !adult || db.isAdult(u)).slice(0, MAX);

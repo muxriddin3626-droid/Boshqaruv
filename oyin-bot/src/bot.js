@@ -206,7 +206,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const share = `https://t.me/share/url?url=${encodeURIComponent(partyLink(t.id))}&text=${encodeURIComponent(`${t.rules.icon} ${t.rules.name} oʻynaymizmi? Stolda joy bor!`)}`;
     return ctx.reply(
       `<b>${t.rules.icon} ${t.rules.name}, ${t.size} kishilik</b>\n👥 Hozir stolda ${t.seats.length} kishi\n\n` +
-        (t.open ? quote('Odamlar yigʻilmoqda, shu oʻyinni yoqtiradigan onlayn odamlarga ham yozaman. Bir daqiqagacha toʻlmasa, boʻsh joylarga kompyuter 🤖 oʻtiradi.') : `Doʻstlaringizga shu havolani yuboring:\n${partyLink(t.id)}\n\n${quote('Hamma yigʻilsa, oʻyin oʻzi boshlanadi.')}`),
+        (t.open ? quote('Odamlar yigʻilmoqda, onlayn odamlarga ham yozaman. Bir daqiqagacha toʻlmasa, boʻsh joylarga kompyuter 🤖 oʻtiradi.') : `Doʻstlaringizga shu havolani yuboring:\n${partyLink(t.id)}\n\n${quote('Hamma yigʻilsa, oʻyin oʻzi boshlanadi.')}`),
       html({ ...Markup.inlineKeyboard([[partyButton(t)], [Markup.button.url('📤 Doʻstni chaqirish', share), btn('✖️ Chiqish', 'ptleave')]]), link_preview_options: { is_disabled: true } })
     );
   }
@@ -552,7 +552,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       [
         '❓ <b>Yordam</b>\nBoʻlimni bosing, toʻliq ochiladi.',
         `🎮 <b>Oʻyinlar</b>\n${folded([
-          `<b>${Object.values(GAME).join(' / ')}</b> - reytingi yaqin onlayn raqib topadi, shu oʻyinni yoqtiradigan onlayn odamlarga ham taklif yuboradi. Bir daqiqagacha odam chiqmasa, kompyuter raqib 🤖 qoʻshiladi.`,
+          `<b>${Object.values(GAME).join(' / ')}</b> - reytingi yaqin onlayn raqib topadi, onlayn odamlarga ham taklif yuboradi. Bir daqiqagacha odam chiqmasa, kompyuter raqib 🤖 qoʻshiladi.`,
           '<b>Yashil tugmalar yoki 🎉 Davra oʻyinlari</b> - Kubiklar jangi, Yugurish poygasi, Ilonlar jangi, Penalti, Uy dizayni, Kim aybdor?, Meni bilasanmi?, Soʻz topish, Moda bellashuvi, Shirinliklar jangi, Tort ustasi, Juftini top, Mafiya, Ludo, Krokodil va boshqalar: tasodifiy odamlar yoki doʻstlaringiz bilan.',
           "<b>👫 Do'st bilan</b> - do'stingizga yuboriladigan taklif havolasi.",
           '<b>📱 Bitta telefonda</b> - yoningizdagi odam bilan navbatma-navbat.',
@@ -782,7 +782,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (result === 'playing') return sayPlaying(ctx);
     if (result === 'waiting') {
       await ctx.reply(
-        `🔎 <b>${GAME[kind]}: raqib qidirilmoqda...</b>\n\n${quote('Shu oʻyinni yoqtiradigan onlayn odamlarga ham yozaman. Bir daqiqagacha odam topilmasa, kompyuter raqib 🤖 qoʻshaman.')}\n\nKutmasdan u bilan boshlash ham mumkin 👇`,
+        `🔎 <b>${GAME[kind]}: raqib qidirilmoqda...</b>\n\n${quote('Onlayn odamlarga ham yozaman. Bir daqiqagacha odam topilmasa, kompyuter raqib 🤖 qoʻshaman.')}\n\nKutmasdan u bilan boshlash ham mumkin 👇`,
         html(Markup.inlineKeyboard([
           Object.entries(LEVELS).map(([level, text]) => btn(text, `bot:${kind}:${level}`)),
           [btn('✖️ Bekor qilish', 'stop')],
@@ -842,7 +842,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await dropButtons(ctx);
     const off = Number(ctx.match[1]);
     await db.setUser(ctx.from.id, { call_off: off });
-    await ctx.reply(off ? '🔕 Oʻyin takliflari endi kelmaydi. Profil boʻlimidan qayta yoqasiz.' : '🔔 Kimdir siz yoqtirgan oʻyinga raqib qidirsa, yozaman.', html(Markup.inlineKeyboard([callsButton({ call_off: off })])));
+    await ctx.reply(off ? '🔕 Oʻyin takliflari endi kelmaydi. Profil boʻlimidan qayta yoqasiz.' : '🔔 Kimdir raqib qidirsa, sizga yozaman.', html(Markup.inlineKeyboard([callsButton({ call_off: off })])));
   });
 
   onMenu(MENU.TOUR, showTour);
