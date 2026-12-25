@@ -1,0 +1,306 @@
+// Ispan tili — oltinchi to'plam
+@w:basics
+como antes = avvalgidek
+a tiempo = o'z vaqtida
+poco a poco = asta-sekin
+sin falta = albatta, shart
+al contrario = aksincha
+por cierto = darvoqe
+encima = ustiga-ustak
+de vez en cuando = ba'zan
+bastante = ancha; yetarli
+en realidad = aslida
+@w:greet
+buen viaje = oq yo'l
+feliz cumpleaños = tug'ilgan kuning bilan
+salud = sog' bo'l (aksirganda)
+que tengas un buen día = kuning yaxshi o'tsin
+feliz año nuevo = Yangi yiling bilan
+buen fin de semana = yaxshi dam olish kunlari
+@w:verbs
+prestar = qarz bermoq
+pedir prestado = qarz olmoq
+devolver el dinero = pulni qaytarmoq
+ahorrar = tejamoq
+permitir = ruxsat bermoq
+prohibir = taqiqlamoq
+rechazar = rad etmoq
+poner una reclamación = shikoyat yozmoq
+arreglar = tuzatmoq
+solicitar un empleo = ishga ariza bermoq
+@w:adjectives
+caducado = muddati o'tgan
+de pago = pullik
+urgente = shoshilinch
+fijo = doimiy
+temporal = vaqtinchalik
+con experiencia = tajribali
+vago = dangasa
+puntual = o'z vaqtida keladigan
+grosero = qo'pol
+@w:numbers
+uno y medio = bir yarim
+un cuarto = chorak
+una docena = o'n ikkita
+el doble = ikki barobar
+quinto = beshinchi
+octavo = sakkizinchi
+centésimo = yuzinchi
+número impar = toq son
+número par = juft son
+@w:family
+el padrastro = o'gay ota
+la madrastra = o'gay ona
+el hermanastro = o'gay aka-uka
+el huérfano = yetim
+el tutor legal = vasiy
+el bisnieto = chevara
+el consuegro = quda
+@w:body
+la palma = kaft
+la pestaña = kiprik
+la sien = chakka
+la nuca = ensa
+el tobillo = to'piq
+@w:hospital
+el esguince = paylar cho'zilishi
+la conmoción cerebral = miya chayqalishi
+el gotero = tomchilatgich
+@w:food
+el requesón = tvorog
+el chorizo = chorizo kolbasa
+el bollo = bulochka
+el guiso = quyuq sho'rva
+las patatas fritas = qovurilgan kartoshka
+el yogur = yogurt
+la nata = qaymoq
+el aceite de girasol = kungaboqar yog'i
+los fideos = ugra
+la carne picada = qiyma
+la tortilla = kartoshkali omlet
+@w:shop
+la fecha de caducidad = yaroqlilik muddati
+el escaparate = vitrina
+la factura = hisob-faktura
+el reembolso = pulni qaytarish
+@w:home
+el portero automático = domofon
+el trastero = omborxona
+el interruptor = o'chirgich
+el lavabo = rakovina
+el radiador = radiator
+los recibos = to'lovlar
+el compañero de piso = kvartiradosh
+el contrato de alquiler = ijara shartnomasi
+el piso compartido = umumiy kvartira
+@w:clothes
+el plumífero = qishki kurtka
+el mono de trabajo = ish kombinezoni
+las zapatillas de casa = shippak
+el albornoz = xalat
+la camiseta de tirantes = mayka
+el cuello de la camisa = yoqa
+el número de calzado = poyabzal o'lchami
+@w:city
+la periferia = shahar chekkasi
+el paseo marítimo = sohil bo'yi
+el mercadillo = bozorcha
+la fuente = favvora; manba
+el monumento = yodgorlik
+la rotonda = aylanma yo'l
+@w:work
+el encargado = brigadir
+el jefe de obra = qurilish rahbari
+el adelanto = avans
+la amonestación = ogohlantirish
+el contrato indefinido = muddatsiz shartnoma
+el contrato temporal = muddatli shartnoma
+el finiquito = yakuniy hisob-kitob
+la baja voluntaria = o'z xohishi bilan ketish
+el empresario = ish beruvchi
+@w:safety
+el arnés = himoya kamari
+la zona peligrosa = xavfli hudud
+la descarga eléctrica = tok urishi
+la alta tensión = yuqori kuchlanish
+prohibido el paso = kirish taqiqlangan
+el accidente laboral = ishdagi baxtsiz hodisa
+el 112 = favqulodda raqam (112)
+@w:construction
+la armadura = armatura
+el encofrado = qolip
+el martillo percutor = perforator
+la radial = bolgarka
+la plomada = shoqul
+la albañilería = g'isht terish
+la carretilla = qo'l arava
+@w:factory
+la máquina herramienta = stanok
+el empaquetador = qadoqlovchi
+el carretillero = yuklagich haydovchisi
+el preparador de pedidos = buyurtma yig'uvchi
+la pieza defectuosa = nuqsonli detal
+el ensamblaje = yig'ish
+el control de calidad = sifat nazorati
+@w:docs
+la tarjeta de residencia = yashash kartasi
+el permiso de trabajo = ishlash ruxsatnomasi
+la cita previa = oldindan yozilish
+la seguridad social = ijtimoiy sug'urta
+el seguro médico = tibbiy sug'urta
+el certificado médico = tibbiy ma'lumotnoma
+la autorización = ruxsatnoma, ishonchnoma
+la renovación = yangilash
+la extranjería = chet elliklar idorasi
+el justificante de pago = to'lov tasdig'i
+@w:phone
+el saldo = hisob qoldig'i
+la itinerancia = rouming
+el número de móvil = telefon raqami
+llamar más tarde = keyinroq qo'ng'iroq qilmoq
+el SMS = SMS
+la app = ilova
+el PIN = PIN-kod
+el código de verificación = tasdiqlash kodi
+el buzón de voz = ovozli pochta
+@w:daily
+tender la ropa = kirni yoymoq
+barrer = supurmoq
+limpiar la casa = uyni tozalamoq
+dormirse = uxlab qolmoq
+@w:weather
+el chaparrón = jala
+la ventisca = qorli bo'ron
+el barro = loy
+el pronóstico = ob-havo ma'lumoti
+la ola de calor = jazirama
+hiela = muzlayapti
+la humedad = namlik
+el deshielo = qor erishi
+llueve a cántaros = chelaklab quyyapti
+hace bueno = havo yaxshi
+@w:feelings
+avergonzado = uyalgan
+estoy harto = jonimga tegdi
+la inquietud = xavotir
+la autoestima = o'ziga hurmat
+@w:travel
+los horarios = jadval
+hacer transbordo = o'tirib o'tmoq
+subir = chiqmoq (transportga)
+bajar = tushmoq (transportdan)
+la facturación = ro'yxatdan o'tish (reysga)
+el revisor = nazoratchi
+el AVE = tezyurar poyezd
+la tarjeta de embarque = bort taloni
+@w:sport
+la gimnasia = gimnastika
+el entrenamiento = mashg'ulot
+la barra de dominadas = turnik
+las pesas = gantel, og'irliklar
+el footing = yugurish
+marcar un gol = gol urmoq
+la musculación = kuch mashqlari
+@w:animals
+el carnero = qo'chqor
+el cordero lechal = qo'zi
+el macho cabrío = taka
+el potro = toy
+el pollito = jo'ja
+el pavo = kurka
+la cigüeña = laylak
+@w:study
+el ejercicio = mashq
+el dictado = diktant
+la redacción = insho
+la conjugación = tuslanish
+el verbo = fe'l
+el sustantivo = ot (so'z turkumi)
+el adjetivo = sifat
+la tilde = urg'u belgisi
+la ortografía = imlo
+la traducción = tarjima
+el profesor de español = ispan tili o'qituvchisi
+el DELE = DELE imtihoni
+@s:u1
+He venido a España a trabajar. = Ispaniyaga ishlash uchun keldim.
+Mi país es Uzbekistán. = Mening yurtim — O'zbekiston.
+@s:u2
+Tengo treinta y dos años. = Men o'ttiz ikki yoshdaman.
+Tengo cinco hijos. = Beshta farzandim bor.
+@s:u3
+Mi padre es conductor. = Otam haydovchi.
+Mi hermana estudia en la universidad. = Opam universitetda o'qiydi.
+@s:u4
+Saco la basura todas las noches. = Har kechqurun axlat chiqaraman.
+Los sábados voy al mercadillo. = Shanba kunlari bozorchaga boraman.
+@s:u5
+Un kilo de carne picada, por favor. = Bir kilo qiyma, iltimos.
+El pan todavía está caliente. = Non hali issiq.
+@s:u6
+Esta leche está caducada. = Bu sutning muddati o'tgan.
+¿Me pueden devolver el dinero sin tique? = Cheksiz pulimni qaytarishadimi?
+@s:u7
+El metro está al lado del centro comercial. = Metro savdo markazi yonida.
+Cruce por el paso subterráneo. = Yer osti o'tish joyidan o'ting.
+@s:u8
+El año pasado fui a casa en avión. = O'tgan yili uyga samolyotda bordim.
+Este verano estuvimos en la playa. = Bu yoz plyajda bo'ldik.
+@s:u9
+Mañana va a granizar. = Ertaga do'l yog'adi.
+Hoy hace un calor horrible. = Bugun dahshatli issiq.
+@s:u10
+Me quemé la mano en el trabajo. = Ishda qo'limni kuydirdim.
+Me hicieron una radiografía del tobillo. = To'pig'imni rentgendan o'tkazishdi.
+@s:u11
+El encargado dice que mañana dan el adelanto. = Brigadir ertaga avans beriladi deyapti.
+No me han dado la nómina. = Ish haqi varaqamni berishmadi.
+@s:u12
+Tengo que renovar la tarjeta de residencia. = Yashash kartamni yangilashim kerak.
+He pedido cita previa en extranjería. = Chet elliklar idorasiga oldindan yozildim.
+@q1
+¿Desde cuándo estás en España? = Qachondan beri Ispaniyadasan?
+¿Vives solo o en un piso compartido? = Yolg'iz yashaysanmi yoki umumiy kvartiradami?
+¿Cuántas horas trabajas al día? = Kuniga necha soat ishlaysan?
+¿Qué desayunas normalmente? = Odatda nonushtaga nima yeysan?
+¿Llamas a menudo a tu familia? = Oilangga tez-tez qo'ng'iroq qilasanmi?
+¿Cuál es tu fiesta favorita? = Sevimli bayraming qaysi?
+¿Te gusta cocinar? = Ovqat pishirishni yoqtirasanmi?
+¿Qué estación del año prefieres? = Qaysi faslni afzal ko'rasan?
+¿Cómo vas al trabajo normalmente? = Odatda ishga qanday borasan?
+¿Qué hiciste anoche? = Kecha kechqurun nima qilding?
+@q3
+¿Cómo ha cambiado tu vida desde que llegaste a España? = Ispaniyaga kelganingdan beri hayoting qanday o'zgardi?
+¿Qué le aconsejarías a alguien que trabaja en el extranjero por primera vez? = Chet elda birinchi marta ishlaydiganga nima maslahat berarding?
+¿Por qué es importante conocer tus derechos laborales? = Mehnat huquqlaringni bilish nega muhim?
+¿Qué costumbres españolas te parecen interesantes? = Qaysi ispan odatlari senga qiziq?
+¿Qué es para ti un buen trabajo? = Sen uchun yaxshi ish nima?
+¿Cómo pasas el tiempo libre en una ciudad grande? = Katta shaharda bo'sh vaqtingni qanday o'tkazasan?
+Cuéntame tu día de trabajo más difícil. = Eng qiyin ish kuningni gapirib ber.
+¿Es mejor alquilar o comprar una vivienda? ¿Por qué? = Uyni ijaraga olgan yaxshimi yoki sotib olganmi? Nega?
+¿Cómo estudias español? = Ispan tilini qanday o'rganyapsan?
+¿Dónde te ves dentro de cinco años? = Besh yildan keyin o'zingni qayerda ko'rasan?
+@task:8
+Cuenta cómo arreglaste tus papeles en España. = Ispaniyada hujjatlaringni qanday rasmiylashtirganingni gapir.
+- qué documentos necesitabas
+- adónde fuiste
+- cuánto tiempo tardó
+- qué fue difícil
+> ¿Qué harías diferente ahora?
+@task:9
+Habla de tu ciudad natal. = Tug'ilgan shahring haqida gapir.
+- dónde está
+- por qué es famosa
+- qué se puede ver allí
+- por qué te gusta
+> ¿Te gustaría volver?
+@write:0
+Escribe a un amigo sobre tu nuevo piso. = Do'stingga yangi kvartirang haqida yoz.
+- dónde está
+- cómo es
+- cuánto cuesta el alquiler
+@write:1
+Escribe al encargado para pedir días libres. = Brigadirga dam olish kunlarini so'rab yoz.
+- desde cuándo
+- cuántos días
+- el motivo

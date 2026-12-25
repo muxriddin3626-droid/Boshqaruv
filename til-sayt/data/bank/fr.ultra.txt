@@ -1,0 +1,309 @@
+// Fransuz tili — oltinchi to'plam
+@w:basics
+comme avant = avvalgidek
+à l'heure = o'z vaqtida
+peu à peu = asta-sekin
+absolument = albatta, shart
+au contraire = aksincha
+d'ailleurs = darvoqe
+de plus = ustiga-ustak
+de temps en temps = ba'zan
+assez = ancha; yetarli
+en fait = aslida
+@w:greet
+bon voyage = oq yo'l
+joyeux anniversaire = tug'ilgan kuning bilan
+à tes souhaits = sog' bo'l (aksirganda)
+bonne journée = kuningiz yaxshi o'tsin
+bonne année = Yangi yilingiz bilan
+bon week-end = yaxshi dam olish kunlari
+à tout à l'heure = birozdan keyin ko'rishamiz
+@w:verbs
+prêter = qarz bermoq
+emprunter = qarz olmoq
+rembourser = qaytarib to'lamoq
+économiser = tejamoq
+prévenir = ogohlantirmoq
+permettre = ruxsat bermoq
+interdire = taqiqlamoq
+refuser = rad etmoq
+porter plainte = shikoyat bermoq
+réparer = ta'mirlamoq
+postuler = ishga ariza bermoq
+@w:adjectives
+périmé = muddati o'tgan
+payant = pullik
+urgent = shoshilinch
+permanent = doimiy
+temporaire = vaqtinchalik
+expérimenté = tajribali
+ponctuel = o'z vaqtida keladigan
+grossier = qo'pol
+@w:numbers
+un et demi = bir yarim
+une douzaine = o'n ikkita
+le double = ikki barobar
+cinquième = beshinchi
+huitième = sakkizinchi
+centième = yuzinchi
+nombre impair = toq son
+nombre pair = juft son
+@w:family
+la marraine = cho'qintirgan ona
+le demi-frère = o'gay aka-uka
+l'orphelin = yetim
+le tuteur = vasiy
+l'arrière-petit-fils = chevara
+les beaux-parents = qaynota-qaynona
+le parrain = cho'qintirgan ota
+@w:body
+la paume = kaft
+le cil = kiprik
+la tempe = chakka
+la nuque = ensa
+la cheville = to'piq
+le rein = buyrak
+@w:hospital
+l'entorse = paylar cho'zilishi
+la commotion cérébrale = miya chayqalishi
+le bandage = bint
+la perfusion = tomchilatgich
+l'accueil = qabulxona
+@w:food
+le fromage blanc = tvorog
+la saucisse = kolbasa
+le petit pain = bulochka
+le ragoût = quyuq sho'rva
+les frites = qovurilgan kartoshka
+le yaourt = yogurt
+la crème fraîche = qaymoq
+l'huile de tournesol = kungaboqar yog'i
+les pâtes = makaron
+la viande hachée = qiyma
+la baguette = baget non
+@w:shop
+l'échange = almashtirish
+le sac plastique = paket
+la date limite = yaroqlilik muddati
+la vitrine = vitrina
+la facture = hisob-faktura
+@w:home
+l'interphone = domofon
+la cave = podval
+l'interrupteur = o'chirgich
+le lavabo = rakovina
+le radiateur = radiator
+les factures = to'lovlar
+le colocataire = kvartiradosh
+le bail = ijara shartnomasi
+la colocation = umumiy kvartira
+@w:clothes
+la doudoune = qishki kurtka
+le bleu de travail = ish kiyimi
+les chaussons = shippak
+le peignoir = xalat
+le débardeur = mayka
+la pointure = poyabzal o'lchami
+@w:city
+le feu rouge = qizil chiroq
+la périphérie = shahar chekkasi
+les quais = sohil bo'yi
+le marché couvert = yopiq bozor
+la fontaine = favvora
+le monument = yodgorlik
+le rond-point = aylanma yo'l
+@w:work
+le chef de chantier = qurilish rahbari
+le travail de nuit = tungi ish
+l'acompte = avans
+le CDI = muddatsiz shartnoma
+le CDD = muddatli shartnoma
+la démission = ishdan ketish (o'z xohishi bilan)
+le salarié = xodim
+@w:safety
+le harnais = himoya kamari
+le gilet jaune = yorqin jilet
+la zone dangereuse = xavfli hudud
+l'électrocution = tok urishi
+la haute tension = yuqori kuchlanish
+défense d'entrer = kirish taqiqlangan
+l'accident du travail = ishdagi baxtsiz hodisa
+le 15 = tez yordam raqami (15)
+@w:construction
+le ferraillage = armatura
+le coffrage = qolip
+le perforateur = perforator
+la meuleuse = bolgarka
+le niveau à bulle = tarozi (qurilish)
+le fil à plomb = shoqul
+la maçonnerie = g'isht terish
+la brouette = qo'l arava
+@w:factory
+la machine-outil = stanok
+le tapis roulant = konveyer
+l'emballeur = qadoqlovchi
+le cariste = yuklagich haydovchisi
+le préparateur de commandes = buyurtma yig'uvchi
+la pièce défectueuse = nuqsonli detal
+le rendement = ish unumi
+l'assemblage = yig'ish
+le chef d'atelier = sex boshlig'i
+le contrôle qualité = sifat nazorati
+@w:docs
+l'autorisation de travail = ishlash ruxsatnomasi
+le numéro de sécurité sociale = ijtimoiy sug'urta raqami
+la mutuelle = qo'shimcha tibbiy sug'urta
+le certificat médical = tibbiy ma'lumotnoma
+la traduction assermentée = qasamyod tarjimon tarjimasi
+le récépissé = vaqtinchalik hujjat
+l'avis d'imposition = soliq xabarnomasi
+@w:phone
+le crédit = hisob qoldig'i
+l'itinérance = rouming
+recharger son téléphone = telefonni quvvatlamoq
+le numéro de portable = telefon raqami
+le texto = SMS
+l'appli = ilova
+le code PIN = PIN-kod
+le code de vérification = tasdiqlash kodi
+la messagerie = ovozli pochta
+@w:daily
+prendre une douche = dush qabul qilmoq
+étendre le linge = kirni yoymoq
+balayer = supurmoq
+sortir les poubelles = axlat chiqarmoq
+faire le ménage = uyni tozalamoq
+faire la cuisine = ovqat pishirmoq
+s'endormir = uxlab qolmoq
+@w:weather
+l'averse = jala
+la tempête de neige = qorli bo'ron
+la gadoue = loy
+la canicule = jazirama
+il gèle = muzlayapti
+l'humidité = namlik
+le dégel = qor erishi
+il pleut à verse = chelaklab quyyapti
+il fait doux = havo iliq
+@w:feelings
+nerveux = asabiy
+gêné = noqulay his qilgan
+j'en ai marre = jonimga tegdi
+l'inquiétude = xavotir
+la confiance en soi = o'ziga ishonch
+@w:travel
+changer de train = poyezd almashtirmoq
+monter = chiqmoq (transportga)
+descendre = tushmoq (transportdan)
+composter = chiptani tasdiqlamoq
+le TGV = tezyurar poyezd
+@w:sport
+la gym = gimnastika
+l'entraînement = mashg'ulot
+la barre de traction = turnik
+les haltères = gantel
+le jogging = yugurish
+marquer un but = gol urmoq
+la musculation = kuch mashqlari
+@w:animals
+le bélier = qo'chqor
+le bouc = taka
+le poulain = toy
+le poussin = jo'ja
+la dinde = kurka
+la cigogne = laylak
+@w:study
+l'exercice = mashq
+la dictée = diktant
+la rédaction = insho
+la conjugaison = tuslanish
+le verbe = fe'l
+le nom = ot (so'z turkumi)
+l'adjectif = sifat
+l'accent = urg'u; aksent
+l'orthographe = imlo
+la traduction = tarjima
+le professeur de français = fransuz tili o'qituvchisi
+le DELF = DELF imtihoni
+@s:u1
+Je suis venu en France pour travailler. = Fransiyaga ishlash uchun keldim.
+Mon pays natal, c'est l'Ouzbékistan. = Mening vatanim — O'zbekiston.
+@s:u2
+J'ai trente-deux ans. = Men o'ttiz ikki yoshdaman.
+J'ai cinq enfants. = Beshta farzandim bor.
+@s:u3
+Mon père est chauffeur. = Otam haydovchi.
+Ma sœur fait des études à la fac. = Opam universitetda o'qiydi.
+@s:u4
+Je sors les poubelles tous les soirs. = Har kechqurun axlat chiqaraman.
+Le samedi, je vais au marché. = Shanba kuni bozorga boraman.
+@s:u5
+Un kilo de viande hachée, s'il vous plaît. = Bir kilo qiyma, iltimos.
+La baguette est encore chaude. = Non hali issiq.
+@s:u6
+Ce lait est périmé. = Bu sutning muddati o'tgan.
+Je peux être remboursé sans ticket ? = Cheksiz pulimni qaytarib olsam bo'ladimi?
+@s:u7
+Le métro est à côté du centre commercial. = Metro savdo markazi yonida.
+Prenez le passage souterrain. = Yer osti o'tish joyidan o'ting.
+@s:u8
+L'année dernière, je suis rentré chez moi en avion. = O'tgan yili uyga samolyotda bordim.
+Cet été, nous étions à la mer. = Bu yoz dengizda bo'ldik.
+@s:u9
+Demain, il y aura du verglas. = Ertaga yo'llar muzlaydi.
+Attention, il grêle ! = Ehtiyot bo'ling, do'l yog'yapti!
+@s:u10
+Je me suis brûlé la main au travail. = Ishda qo'limni kuydirdim.
+On m'a fait une radio de la cheville. = To'pig'imni rentgendan o'tkazishdi.
+@s:u11
+Le chef d'équipe dit qu'on aura un acompte demain. = Brigadir ertaga avans olamiz deyapti.
+Je n'ai pas reçu ma fiche de paie. = Ish haqi varaqamni olmadim.
+@s:u12
+Je dois renouveler mon titre de séjour. = Yashash ruxsatnomamni yangilashim kerak.
+J'ai rendez-vous à la préfecture lundi. = Dushanba kuni prefekturada uchrashuvim bor.
+@q1
+Depuis quand êtes-vous en France ? = Qachondan beri Fransiyadasiz?
+Vous vivez seul ou en colocation ? = Yolg'iz yashaysizmi yoki umumiy kvartirada?
+Combien d'heures travaillez-vous par jour ? = Kuniga necha soat ishlaysiz?
+Que mangez-vous le matin ? = Ertalab nima yeysiz?
+Vous appelez votre famille souvent ? = Oilangizga tez-tez qo'ng'iroq qilasizmi?
+Quelle est votre fête préférée ? = Sevimli bayramingiz qaysi?
+Vous aimez cuisiner ? = Ovqat pishirishni yoqtirasizmi?
+Quelle saison préférez-vous ? = Qaysi faslni yoqtirasiz?
+Vous allez au travail comment ? = Ishga qanday borasiz?
+Qu'est-ce que vous avez fait hier soir ? = Kecha kechqurun nima qildingiz?
+@q3
+Comment votre vie a-t-elle changé depuis votre arrivée en France ? = Fransiyaga kelganingizdan beri hayotingiz qanday o'zgardi?
+Quels conseils donneriez-vous à quelqu'un qui travaille à l'étranger pour la première fois ? = Chet elda birinchi marta ishlaydiganga qanday maslahat berasiz?
+Pourquoi est-il important de connaître ses droits au travail ? = Ishda huquqlaringizni bilish nega muhim?
+Quelles habitudes françaises vous semblent intéressantes ? = Qaysi fransuz odatlari sizga qiziq tuyuladi?
+Pour vous, qu'est-ce qu'un bon travail ? = Siz uchun yaxshi ish nima?
+Comment passez-vous votre temps libre dans une grande ville ? = Katta shaharda bo'sh vaqtingizni qanday o'tkazasiz?
+Racontez votre journée de travail la plus difficile. = Eng qiyin ish kuningizni gapirib bering.
+Vaut-il mieux louer ou acheter un logement ? Pourquoi ? = Uyni ijaraga olgan yaxshimi yoki sotib olganmi? Nega?
+Comment apprenez-vous le français ? = Fransuz tilini qanday o'rganyapsiz?
+Où vous voyez-vous dans cinq ans ? = Besh yildan keyin o'zingizni qayerda ko'rasiz?
+@task:8
+Racontez comment vous avez fait vos papiers en France. = Fransiyada hujjatlaringizni qanday rasmiylashtirganingizni gapirib bering.
+- quels documents il fallait
+- où vous êtes allé
+- combien de temps ça a pris
+- ce qui était difficile
+> Que feriez-vous autrement aujourd'hui ?
+@task:9
+Parlez de votre ville natale. = Tug'ilgan shahringiz haqida gapiring.
+- où elle se trouve
+- pour quoi elle est connue
+- ce qu'on peut y voir
+- pourquoi vous l'aimez
+> Aimeriez-vous y retourner ?
+@write:0
+Écrivez à un ami pour décrire votre nouveau logement. = Do'stingizga yangi uyingizni tasvirlab yozing.
+- où il se trouve
+- comment il est
+- combien coûte le loyer
+@write:1
+Écrivez une demande de congés à votre chef d'équipe. = Brigadiringizga ta'til so'rab ariza yozing.
+- à partir de quand
+- pour combien de jours
+- la raison

@@ -141,7 +141,7 @@ const MAX_BODY_BYTES = 400 * 1024;
 const STARTER = { role: 'user', content: 'Salom! Darsni boshlaymiz.' };
 
 // Bitta IP manzildan daqiqasiga cheklangan miqdorda so'rov qabul qilinadi.
-const LIMITS = { chat: 20, tts: 90, word: 30 };
+const LIMITS = { chat: 20, tts: 90, word: 30, dictall: 15 };
 const hits = new Map();
 
 function rateLimited(kind, ip) {
@@ -833,7 +833,7 @@ async function handleNews(req, res) {
 
 // Lug'at kitobi: bazadagi barcha so'zlar (AI ishlatilmaydi, bepul).
 async function handleDictAll(req, res) {
-  if (rateLimited('chat', clientIp(req))) {
+  if (rateLimited('dictall', clientIp(req))) {
     sendJson(res, 429, { error: "So'rovlar juda ko'p. Bir daqiqadan keyin yana urinib ko'ring." });
     return;
   }

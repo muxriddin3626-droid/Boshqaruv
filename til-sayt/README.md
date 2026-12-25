@@ -187,7 +187,7 @@ Ma'lumotlar: `public/alphabet-data.js`.
 
 ### Lug'at kitobi
 
-Menyudagi **📖 Lug'at kitobi** — bazadagi **barcha so'zlar** (har tilda ~1200 ta, 26 mavzu), o'rganilgan
+Menyudagi **📖 Lug'at kitobi** — bazadagi **barcha so'zlar** (har tilda ~1350 ta, 26 mavzu), o'rganilgan
 to'plamlar, takrorlash daftari va qidirilgan so'zlar bir ro'yxatda (alifbo tartibida; «Hammasi», «Mening
 so'zlarim» va mavzu bo'yicha filtr). Bazadagi so'zlar `/api/dict/all` dan bir marta olinadi (AI
 ishlatilmaydi, brauzerda 1 kun saqlanadi); ro'yxatda har so'zning o'qilishi darhol ko'rinadi. So'zni bossangiz — ovozda aytiladi va
@@ -315,11 +315,11 @@ bo'limlari, og'zaki va yozma sinov topshiriqlari, lug'at qidiruvi va subtitrdagi
 uchun Claude kreditlari tugasa ham bu bo'limlar ishlayveradi, ularning har bir so'rovi esa bepul.
 
 Baza `data/bank/<til>.txt` fayllarida (11 til). Qo'shimchalarni `<til>.<nom>.txt` fayliga yozish mumkin
-(masalan, `de.more.txt`, `de.extra.txt`, `de.plus.txt`, `de.max.txt`), ular avtomatik qo'shiladi (tartibi:
-asosiy fayl, `more`, `extra`, `plus`, `max`, keyin qolganlari — eng kerakli so'zlar birinchi to'plamga
-tushadi). Har tilda 26 mavzu bo'yicha ~1170–1300 so'z (har mavzuda ~45 ta) va kursning 12 bosqichi bo'yicha ~215 gap (tarjimasi bilan) bor. Shuningdek, og'zaki
-sinov uchun 25 tadan oddiy va murakkab savol, 8 ta monolog topshirig'i va har yozma ish turi uchun 4 tadan
-topshiriq kiritilgan. Rus tili uchun patent imtihonining tarix (24) va qonunchilik (22) savollari
+(masalan, `de.more.txt`, `de.extra.txt`, `de.plus.txt`, `de.max.txt`, `de.ultra.txt`), ular avtomatik qo'shiladi
+(tartibi: asosiy fayl, `more`, `extra`, `plus`, `max`, `ultra`, keyin qolganlari — eng kerakli so'zlar birinchi to'plamga
+tushadi). Har tilda 26 mavzu bo'yicha ~1320–1410 so'z (har mavzuda ~50 ta) va kursning 12 bosqichi bo'yicha ~240 gap (tarjimasi bilan) bor. Shuningdek, og'zaki
+sinov uchun 35 tadan oddiy va murakkab savol, 10 ta monolog topshirig'i va har yozma ish turi uchun 5 tadan
+topshiriq kiritilgan. Rus tili uchun patent imtihonining tarix (30) va qonunchilik (28) savollari
 ham bor. Test 7 xil savoldan aralash tuziladi: so'z ma'nosi, tarjimadan so'z, ortiqcha so'z, gap ma'nosi,
 tarjimadan gap, bo'sh joyni to'ldirish, gapdagi so'z ma'nosi. Bir xil yozilib, ma'nosi boshqa so'zlar
 (yap. はち — sakkiz / ari) noto'g'ri variant sifatida chiqmaydi, lug'atda esa ikkala ma'nosi ko'rsatiladi.
