@@ -1,0 +1,269 @@
+// Ingliz tili — oltinchi to'plam
+@w:basics
+as before = avvalgidek
+on time = o'z vaqtida
+gradually = asta-sekin
+definitely = albatta
+on the contrary = aksincha
+by the way = darvoqe
+besides = bundan tashqari
+now and then = ba'zan
+quite = ancha
+actually = aslida
+@w:greet
+have a safe trip = oq yo'l
+have a nice evening = kechqurun yaxshi o'tsin
+happy birthday = tug'ilgan kuning bilan
+bless you = sog' bo'ling (aksirganda)
+don't mention it = arzimaydi
+cheers = rahmat; salomatlik uchun
+take care = o'zingizni ehtiyot qiling
+have a good weekend = yaxshi dam olish kunlari
+nice to meet you too = men ham tanishganimdan xursandman
+@w:verbs
+lend = qarz bermoq
+borrow = qarz olmoq
+pay back = qaytarib to'lamoq
+save money = pul tejamoq
+warn = ogohlantirmoq
+allow = ruxsat bermoq
+forbid = taqiqlamoq
+repair = ta'mirlamoq
+apply for a job = ishga ariza bermoq
+@w:adjectives
+expired = muddati o'tgan
+free of charge = bepul
+urgent = shoshilinch
+permanent = doimiy
+temporary = vaqtinchalik
+experienced = tajribali
+punctual = o'z vaqtida keladigan
+@w:numbers
+one and a half = bir yarim
+a quarter = chorak
+a dozen = o'n ikkita
+double = ikki barobar
+fifth = beshinchi
+eighth = sakkizinchi
+odd number = toq son
+even number = juft son
+@w:family
+stepfather = o'gay ota
+stepmother = o'gay ona
+half-brother = o'gay aka-uka
+godfather = cho'qintirgan ota
+orphan = yetim
+guardian = vasiy
+great-grandson = chevara
+in-laws = qaynota-qaynona
+@w:body
+palm = kaft
+fingernail = tirnoq
+eyelash = kiprik
+temple = chakka; ibodatxona
+ankle = to'piq
+thumb = bosh barmoq
+@w:hospital
+sprain = paylar cho'zilishi
+concussion = miya chayqalishi
+drip = tomchilatgich
+A&E = shoshilinch qabul bo'limi
+@w:food
+cottage cheese = tvorog
+sausage = kolbasa
+bread roll = bulochka
+stew = quyuq sho'rva
+fried potatoes = qovurilgan kartoshka
+yoghurt = yogurt
+cream = qaymoq
+sunflower oil = kungaboqar yog'i
+noodles = lag'mon
+minced meat = qiyma
+@w:shop
+carrier bag = paket
+best before = yaroqlilik muddati
+shop window = vitrina
+self-checkout = o'zi to'lash kassasi
+@w:home
+doorbell = eshik qo'ng'irog'i
+storeroom = omborxona
+light switch = chiroq o'chirgichi
+sink = rakovina
+radiator = radiator
+flatmate = kvartiradosh
+@w:clothes
+woolly hat = jun shapka
+puffer jacket = qishki kurtka
+overalls = kombinezon
+slippers = shippak
+dressing gown = xalat
+vest = mayka
+shoe size = poyabzal o'lchami
+@w:city
+neighbourhood = mahalla
+riverside = daryo bo'yi
+main station = markaziy vokzal
+fountain = favvora
+monument = haykal
+roundabout = aylanma yo'l
+@w:work
+foreman = brigadir
+site manager = qurilish rahbari
+advance = avans
+warning = ogohlantirish
+annual leave = yillik ta'til
+@w:safety
+safety harness = himoya kamari
+watch out = ehtiyot bo'ling
+danger zone = xavfli hudud
+electric shock = elektr toki urishi
+accident at work = ishdagi baxtsiz hodisa
+@w:construction
+plaster wall = suvoqli devor
+rebar = armatura
+formwork = qolip
+hammer drill = perforator
+angle grinder = bolgarka
+plumb line = shoqul
+bricklaying = g'isht terish
+wheelbarrow = qo'l arava
+@w:factory
+machine tool = stanok
+packer = qadoqlovchi
+reject = brak
+output = ishlab chiqarish hajmi
+quality control = sifat nazorati
+@w:docs
+tax number = soliq raqami
+medical certificate = tibbiy ma'lumotnoma
+certified translation = tasdiqlangan tarjima
+Home Office = ichki ishlar vazirligi (Britaniya)
+@w:phone
+credit = hisob qoldig'i
+plan = tarif
+roaming = rouming
+mobile number = telefon raqami
+verification code = tasdiqlash kodi
+@w:daily
+have a wash = yuvinmoq
+sweep = supurmoq
+do the dishes = idish yuvmoq
+@w:weather
+downpour = jala
+blizzard = qorli bo'ron
+slush = qor-loy
+thaw = qor erishi
+heatwave = jazirama
+humidity = namlik
+@w:feelings
+offended = xafa bo'lgan
+fed up = jonga tegdi
+self-confidence = o'ziga ishonch
+@w:travel
+get on = chiqmoq (transportga)
+get off = tushmoq (transportdan)
+check-in = ro'yxatdan o'tish (reysga)
+@w:sport
+morning exercises = ertalabki badantarbiya
+pull-up bar = turnik
+dumbbells = gantel
+jogging = yugurish
+@w:animals
+ram = qo'chqor
+billy goat = taka
+foal = toy
+chick = jo'ja
+turkey = kurka
+stork = laylak
+@w:study
+exercise = mashq
+dictation = diktant
+essay = insho
+tense = zamon (grammatika)
+verb = fe'l
+noun = ot (so'z turkumi)
+adjective = sifat
+stress = urg'u
+spelling = imlo
+English course = ingliz tili kursi
+@s:u1
+I came to Britain to work. = Britaniyaga ishlash uchun keldim.
+My homeland is Uzbekistan. = Mening vatanim — O'zbekiston.
+@s:u2
+I'm thirty-two years old. = Men o'ttiz ikki yoshdaman.
+I have five children. = Beshta farzandim bor.
+@s:u3
+My sister studies at university. = Opam universitetda o'qiydi.
+@s:u4
+I take out the rubbish every evening. = Har kechqurun axlat chiqaraman.
+On Saturdays I go to the market. = Shanba kunlari bozorga boraman.
+@s:u5
+A kilo of minced meat, please. = Bir kilo qiyma, iltimos.
+The bread rolls are still warm. = Bulochkalar hali iliq.
+@s:u6
+This milk has expired. = Bu sutning muddati o'tgan.
+Can I get a refund without a receipt? = Cheksiz pulimni qaytarib olsam bo'ladimi?
+@s:u7
+The station is next to the shopping centre. = Stansiya savdo markazi yonida.
+Go straight on at the roundabout. = Aylanma yo'lda to'g'riga yuring.
+@s:u8
+Last year I went home by train. = O'tgan yili uyga poyezdda bordim.
+In summer we were at the seaside. = Yozda dengiz bo'yida bo'ldik.
+@s:u9
+There will be black ice tomorrow. = Ertaga muz yo'l bo'ladi.
+Watch out, it's hailing! = Ehtiyot bo'ling, do'l yog'yapti!
+@s:u10
+I burnt my hand at work. = Ishda qo'limni kuydirib oldim.
+They did an X-ray of my foot. = Oyog'imni rentgendan o'tkazishdi.
+@s:u11
+The foreman says we get an advance tomorrow. = Brigadir ertaga avans olamiz deyapti.
+I didn't get my payslip. = Ish haqi varaqamni olmadim.
+@s:u12
+I need to renew my visa. = Vizamni uzaytirishim kerak.
+Where can I get a certified translation? = Tasdiqlangan tarjimani qayerdan olsam bo'ladi?
+@q1
+How long have you been in the UK? = Britaniyada qancha vaqtdan beri yuribsiz?
+Do you live alone or with flatmates? = Yolg'iz yashaysizmi yoki kvartiradoshlar bilanmi?
+How many hours do you work a day? = Kuniga necha soat ishlaysiz?
+What do you usually have for breakfast? = Nonushtaga odatda nima yeysiz?
+How often do you call your family? = Oilangizga qanchalik tez-tez qo'ng'iroq qilasiz?
+What is your favourite holiday? = Sevimli bayramingiz qaysi?
+Do you like cooking? = Ovqat pishirishni yoqtirasizmi?
+What kind of weather do you like? = Qanday ob-havoni yoqtirasiz?
+How do you get to work? = Ishga qanday borasiz?
+What did you do last night? = Kecha kechqurun nima qildingiz?
+@q3
+How has your life changed since you moved abroad? = Chet elga ko'chganingizdan beri hayotingiz qanday o'zgardi?
+What advice would you give someone working abroad for the first time? = Chet elda birinchi marta ishlaydiganga qanday maslahat berasiz?
+Why is it important to know your rights at work? = Ishda huquqlaringizni bilish nega muhim?
+Which British customs do you find interesting? = Qaysi Britaniya odatlari sizga qiziq?
+What makes a job a good job for you? = Siz uchun ishni nima yaxshi qiladi?
+How do you spend your free time in a big city? = Katta shaharda bo'sh vaqtingizni qanday o'tkazasiz?
+Tell me about your hardest day at work. = Ishdagi eng qiyin kuningiz haqida gapirib bering.
+Is it better to rent or to buy a home? Why? = Uyni ijaraga olgan yaxshimi yoki sotib olganmi? Nega?
+How are you learning English? = Ingliz tilini qanday o'rganyapsiz?
+Where do you see yourself in five years? = Besh yildan keyin o'zingizni qayerda ko'rasiz?
+@task:8
+Talk about how you sorted out your documents abroad. = Chet elda hujjatlaringizni qanday rasmiylashtirganingiz haqida gapiring.
+- which documents you needed
+- where you had to go
+- how long it took
+- what was difficult
+> What would you do differently now?
+@task:9
+Talk about your home town. = Tug'ilgan shahringiz haqida gapiring.
+- where it is
+- what it is famous for
+- what you can see there
+- why you like it
+> Would you like to go back there?
+@write:0
+Write to a friend about your new flat. = Do'stingizga yangi kvartirangiz haqida yozing.
+- where it is
+- what it is like
+- how much the rent is
+@write:1
+Write a holiday request to your manager. = Boshlig'ingizga ta'til so'rab xat yozing.
+- from what date
+- how many days
+- the reason

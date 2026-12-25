@@ -1,0 +1,267 @@
+// Nemis tili — oltinchi to'plam
+@w:basics
+nach wie vor = avvalgidek
+rechtzeitig = o'z vaqtida
+allmählich = asta-sekin
+unbedingt = albatta, shart
+im Gegenteil = aksincha
+übrigens = darvoqe
+ab und zu = ba'zan
+ziemlich = ancha
+eigentlich = aslida
+@w:greet
+gute Reise = oq yo'l
+schönen Feierabend = ishdan keyin yaxshi dam oling
+alles Gute zum Geburtstag = tug'ilgan kuningiz bilan
+Gesundheit = sog' bo'ling (aksirganda)
+bis bald = tez orada ko'rishguncha
+Grüß Gott = salom (janubda)
+Mahlzeit = yoqimli ishtaha (ishda)
+schönes Wochenende = yaxshi dam olish kunlari
+@w:verbs
+ausleihen = qarzga olmoq
+zurückzahlen = qaytarib to'lamoq
+sparen = tejamoq
+warnen = ogohlantirmoq
+erlauben = ruxsat bermoq
+verbieten = taqiqlamoq
+reparieren = ta'mirlamoq
+@w:adjectives
+abgelaufen = muddati o'tgan
+kostenpflichtig = pullik
+dringend = shoshilinch
+unbefristet = muddatsiz
+befristet = muddatli
+erfahren = tajribali
+pünktlich = o'z vaqtida keladigan
+@w:numbers
+anderthalb = bir yarim
+ein Viertel = chorak
+ein Dutzend = o'n ikkita
+doppelt = ikki barobar
+fünfte = beshinchi
+achte = sakkizinchi
+hundertste = yuzinchi
+ungerade = toq
+gerade Zahl = juft son
+@w:family
+der Stiefvater = o'gay ota
+die Stiefmutter = o'gay ona
+der Halbbruder = o'gay aka-uka
+der Pate = cho'qintirgan ota
+die Waise = yetim
+der Vormund = vasiy
+der Urenkel = chevara
+die Schwiegereltern = qaynota-qaynona
+@w:body
+die Handfläche = kaft
+die Wimper = kiprik
+die Schläfe = chakka
+der Knöchel = to'piq
+@w:hospital
+der Knochenbruch = suyak sinishi
+die Verstauchung = paylar cho'zilishi
+die Gehirnerschütterung = miya chayqalishi
+die Infusion = tomchilatgich
+@w:food
+die Wurst = kolbasa
+das Brötchen = bulochka
+die Brezel = krendel
+der Eintopf = quyuq sho'rva
+die Bratkartoffeln = qovurilgan kartoshka
+der Joghurt = yogurt
+die Sahne = qaymoq
+das Sonnenblumenöl = kungaboqar yog'i
+die Nudeln = makaron, lag'mon
+das Hackfleisch = qiyma
+@w:shop
+das Pfand = idish garovi
+das Mindesthaltbarkeitsdatum = yaroqlilik muddati
+das Schaufenster = vitrina
+billiger = arzonroq
+@w:home
+die Klingel = qo'ng'iroq
+der Abstellraum = omborxona
+der Lichtschalter = chiroq o'chirgichi
+das Waschbecken = rakovina
+die Wohngemeinschaft = umumiy kvartira (WG)
+die Mülltrennung = axlatni saralash
+@w:clothes
+die Daunenjacke = qishki kurtka
+die Arbeitshose = ish shimi
+die Hausschuhe = shippak
+der Bademantel = xalat
+die Unterhose = ichki ishton
+das Unterhemd = mayka
+die Schuhgröße = poyabzal o'lchami
+@w:city
+die S-Bahn = shahar elektr poyezdi
+das Ufer = sohil
+der Hauptbahnhof = markaziy vokzal
+der Wochenmarkt = haftalik bozor
+der Brunnen = favvora
+das Denkmal = haykal
+@w:work
+der Vorarbeiter = brigadir
+der Bauleiter = qurilish rahbari
+der Vorschuss = avans
+die Abmahnung = ogohlantirish (ishda)
+die Lohnabrechnung = ish haqi varaqasi
+der Urlaubsantrag = ta'til arizasi
+@w:safety
+der Schutzhelm = kaska
+Vorsicht = ehtiyot bo'ling
+der Gefahrenbereich = xavfli hudud
+die Hochspannung = yuqori kuchlanish
+die Sicherheitsunterweisung = xavfsizlik yo'riqnomasi
+der Arbeitsunfall = ishdagi baxtsiz hodisa
+@w:construction
+der Putz = suvoq
+die Bewehrung = armatura
+die Schalung = qolip
+der Bohrhammer = perforator
+der Winkelschleifer = bolgarka
+das Lot = shoqul
+das Mauerwerk = g'isht terish
+die Schubkarre = qo'l arava
+@w:factory
+die Werkzeugmaschine = stanok
+der Packer = qadoqlovchi
+das Schweißen = payvandlash
+die Qualitätskontrolle = sifat nazorati
+@w:docs
+der Aufenthaltstitel = yashash ruxsatnomasi
+die Krankenversicherungskarte = tibbiy sug'urta kartasi
+das ärztliche Attest = tibbiy ma'lumotnoma
+die beglaubigte Übersetzung = tasdiqlangan tarjima
+@w:phone
+der Tarif = tarif
+das Roaming = rouming
+die Handynummer = telefon raqami
+der Bestätigungscode = tasdiqlash kodi
+@w:daily
+sich waschen = yuvinmoq
+fegen = supurmoq
+@w:weather
+der Platzregen = jala
+der Schneesturm = qorli bo'ron
+der Schneematsch = qor-loy
+das Tauwetter = qor erishi
+die Wettervorhersage = ob-havo ma'lumoti
+die Luftfeuchtigkeit = namlik
+@w:feelings
+es reicht mir = jonimga tegdi
+das Selbstvertrauen = o'ziga ishonch
+@w:travel
+einsteigen = chiqmoq (transportga)
+aussteigen = tushmoq (transportdan)
+der Check-in = ro'yxatdan o'tish (reysga)
+der Bahnsteig = platforma
+@w:sport
+die Morgengymnastik = ertalabki badantarbiya
+das Training = mashg'ulot
+die Klimmzugstange = turnik
+die Hanteln = gantel
+das Joggen = yugurish
+das Unentschieden = durang
+@w:animals
+der Widder = qo'chqor
+das Lamm = qo'zi
+der Ziegenbock = taka
+das Fohlen = toy
+das Küken = jo'ja
+der Truthahn = kurka
+das Kaninchen = quyon
+der Storch = laylak
+@w:study
+die Übung = mashq
+das Diktat = diktant
+der Aufsatz = insho
+der Fall = kelishik
+das Verb = fe'l
+das Nomen = ot (so'z turkumi)
+das Adjektiv = sifat
+die Betonung = urg'u
+der Artikel = artikl
+der Deutschkurs = nemis tili kursi
+@s:u1
+Ich bin zum Arbeiten nach Deutschland gekommen. = Germaniyaga ishlash uchun keldim.
+Meine Heimat ist Usbekistan. = Mening vatanim — O'zbekiston.
+@s:u2
+Ich bin zweiunddreißig Jahre alt. = Men o'ttiz ikki yoshdaman.
+Ich habe fünf Kinder. = Beshta farzandim bor.
+@s:u3
+Meine Schwester studiert an der Uni. = Opam universitetda o'qiydi.
+@s:u4
+Ich bringe jeden Abend den Müll raus. = Har kechqurun axlat chiqaraman.
+Samstags gehe ich auf den Wochenmarkt. = Shanba kunlari haftalik bozorga boraman.
+@s:u5
+Ein Kilo Hackfleisch, bitte. = Bir kilo qiyma, iltimos.
+Die Brötchen sind noch warm. = Bulochkalar hali iliq.
+@s:u6
+Die Milch ist abgelaufen. = Sutning muddati o'tib ketgan.
+Kann ich das ohne Kassenbon umtauschen? = Buni cheksiz almashtirsam bo'ladimi?
+@s:u7
+Die U-Bahn ist neben dem Einkaufszentrum. = Metro savdo markazi yonida.
+Gehen Sie durch die Unterführung. = Yer osti o'tish joyidan o'ting.
+@s:u8
+Letztes Jahr bin ich mit dem Zug nach Hause gefahren. = O'tgan yili uyga poyezdda bordim.
+Im Sommer waren wir am Meer. = Yozda dengizda bo'ldik.
+@s:u9
+Morgen soll es Glatteis geben. = Ertaga muz yo'l bo'larmish.
+Vorsicht, es hagelt! = Ehtiyot bo'ling, do'l yog'yapti!
+@s:u10
+Ich habe mir bei der Arbeit die Hand verbrannt. = Ishda qo'limni kuydirib oldim.
+Mein Fuß wurde geröntgt. = Oyog'imni rentgendan o'tkazishdi.
+@s:u11
+Der Vorarbeiter sagt, morgen gibt es Vorschuss. = Brigadir ertaga avans beriladi deyapti.
+Ich habe meine Lohnabrechnung nicht bekommen. = Ish haqi varaqamni olmadim.
+@s:u12
+Ich muss meinen Aufenthaltstitel verlängern. = Yashash ruxsatnomamni uzaytirishim kerak.
+Wo bekomme ich eine beglaubigte Übersetzung? = Tasdiqlangan tarjimani qayerdan olsam bo'ladi?
+@q1
+Seit wann sind Sie in Deutschland? = Germaniyada qachondan beri yuribsiz?
+Wohnen Sie allein oder in einer WG? = Yolg'iz yashaysizmi yoki umumiy kvartiradami?
+Wie viele Stunden arbeiten Sie am Tag? = Kuniga necha soat ishlaysiz?
+Was essen Sie meistens zum Frühstück? = Nonushtada ko'pincha nima yeysiz?
+Wie oft telefonieren Sie mit Ihrer Familie? = Oilangiz bilan qanchalik tez-tez gaplashasiz?
+Was ist Ihr Lieblingsfest? = Sevimli bayramingiz qaysi?
+Kochen Sie gern? = Ovqat pishirishni yoqtirasizmi?
+Welches Wetter mögen Sie? = Qanday ob-havoni yoqtirasiz?
+Womit fahren Sie zur Arbeit? = Ishga nima bilan borasiz?
+Was haben Sie gestern Abend gemacht? = Kecha kechqurun nima qildingiz?
+@q3
+Wie hat sich Ihr Leben in Deutschland verändert? = Germaniyada hayotingiz qanday o'zgardi?
+Was raten Sie jemandem, der zum ersten Mal in Deutschland arbeitet? = Germaniyada birinchi marta ishlaydiganga nima maslahat berasiz?
+Warum ist es wichtig, seine Rechte als Arbeitnehmer zu kennen? = Xodim sifatida huquqlaringizni bilish nega muhim?
+Welche deutschen Gewohnheiten finden Sie interessant? = Qaysi nemis odatlari sizga qiziq?
+Was ist für Sie eine gute Arbeit? = Siz uchun yaxshi ish nima?
+Wie verbringen Sie Ihre Freizeit in einer großen Stadt? = Katta shaharda bo'sh vaqtingizni qanday o'tkazasiz?
+Erzählen Sie von Ihrem schwierigsten Arbeitstag. = Eng qiyin ish kuningiz haqida gapirib bering.
+Was finden Sie an der Mülltrennung sinnvoll? = Axlatni saralashning nimasi foydali deb o'ylaysiz?
+Wie lernen Sie Deutsch? = Nemis tilini qanday o'rganyapsiz?
+Wo sehen Sie sich in fünf Jahren? = Besh yildan keyin o'zingizni qayerda ko'rasiz?
+@task:8
+Erzählen Sie, wie Sie Ihre Papiere in Deutschland erledigt haben. = Germaniyada hujjatlaringizni qanday rasmiylashtirganingizni gapirib bering.
+- welche Dokumente Sie brauchten
+- zu welchen Ämtern Sie gegangen sind
+- wie lange es gedauert hat
+- was schwierig war
+> Was würden Sie heute anders machen?
+@task:9
+Erzählen Sie von Ihrer Heimatstadt. = Tug'ilgan shahringiz haqida gapirib bering.
+- wo sie liegt
+- wofür sie bekannt ist
+- was man dort sehen kann
+- warum Sie sie mögen
+> Möchten Sie dorthin zurück?
+@write:0
+Schreiben Sie einem Freund über Ihre neue Wohnung. = Do'stingizga yangi kvartirangiz haqida yozing.
+- wo sie liegt
+- wie sie ist
+- wie hoch die Miete ist
+@write:1
+Schreiben Sie einen Urlaubsantrag an Ihren Chef. = Boshlig'ingizga ta'til arizasi yozing.
+- ab wann
+- wie viele Tage
+- der Grund

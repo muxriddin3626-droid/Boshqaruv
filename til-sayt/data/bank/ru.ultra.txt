@@ -1,0 +1,243 @@
+// Rus tili — oltinchi to'plam
+@w:basics
+по-прежнему = avvalgidek
+вовремя = o'z vaqtida
+постепенно = asta-sekin
+обязательно = albatta, shart
+наоборот = aksincha
+вдобавок = ustiga-ustak
+насквозь = teshib o'tib
+понемногу = ozdan-ozdan
+@w:greet
+с приездом = xush kelibsiz (safardan)
+приятного отдыха = yaxshi dam oling
+с днём рождения = tug'ilgan kuningiz bilan
+земляк = hamyurt
+будьте здоровы = sog' bo'ling (aksirganda)
+всего хорошего = hamma yaxshilik
+не стоит благодарности = arzimaydi
+@w:verbs
+одалживать = qarz bermoq
+возвращать долг = qarzni qaytarmoq
+откладывать деньги = pul yig'moq
+предупреждать = ogohlantirmoq
+разрешать = ruxsat bermoq
+запрещать = taqiqlamoq
+угощать = mehmon qilmoq
+ремонтировать = ta'mirlamoq
+@w:adjectives
+выгодный = foydali
+просроченный = muddati o'tgan
+бесплатный = bepul
+платный = pullik
+срочный = shoshilinch
+постоянный = doimiy
+временный = vaqtinchalik
+опытный = tajribali
+@w:numbers
+полтора = bir yarim
+дюжина = o'n ikkita
+сотня = yuztalik
+двойной = ikki barobar
+пятый = beshinchi
+восьмой = sakkizinchi
+нечётный = toq
+@w:family
+отчим = o'gay ota
+мачеха = o'gay ona
+сводный брат = o'gay aka-uka
+крёстный = cho'qintirgan ota
+опекун = vasiy
+правнук = chevara
+сват = quda
+@w:body
+ресница = kiprik
+лодыжка = to'piq
+почка = buyrak
+@w:hospital
+вывих = chiqib ketish
+сотрясение = miya chayqalishi
+давление подскочило = bosim ko'tarildi
+капельница = tomchilatgich
+регистратура = qabulxona
+@w:food
+гречка = grechka
+макароны = makaron
+колбаса = kolbasa
+оладьи = quymoq
+компот = kompot
+кефир = kefir
+сгущёнка = quyultirilgan sut
+подсолнечное масло = kungaboqar yog'i
+лапша = lag'mon, ugra
+@w:shop
+срок годности = yaroqlilik muddati
+дешевле = arzonroq
+@w:home
+домофон = domofon
+кладовка = omborxona
+выключатель = o'chirgich
+раковина = rakovina
+прописка = propiska
+общежитие = yotoqxona
+@w:clothes
+пуховик = qishki kurtka
+спецовка = maxsus ish kiyimi
+майка = mayka
+размер обуви = poyabzal o'lchami
+@w:city
+переход = o'tish joyi
+набережная = sohil bo'yi
+памятник = haykal
+@w:work
+прораб = prorab
+вахта = vaxta usulida ishlash
+@w:safety
+электрический ток = elektr toki
+высокое напряжение = yuqori kuchlanish
+@w:construction
+опалубка = qolip
+болгарка = bolgarka
+отвес = shoqul
+кирпичная кладка = g'isht terish
+тачка = zambil arava
+@w:factory
+упаковщик = qadoqlovchi
+мастер цеха = sex ustasi
+@w:docs
+полис ОМС = tibbiy sug'urta polisi
+нотариальный перевод = notarial tarjima
+@w:phone
+тариф = tarif
+роуминг = rouming
+пополнить = to'ldirmoq
+код подтверждения = tasdiqlash kodi
+@w:daily
+подметать = supurmoq
+выносить мусор = axlat chiqarmoq
+@w:weather
+ливень = jala
+влажность = namlik
+@w:feelings
+обижаться = xafa bo'lmoq
+надоело = jonga tegdi
+счастлив = baxtli
+одинокий = yolg'iz
+тревога = xavotir
+уверенность = ishonch
+@w:travel
+полка = polka (poyezdda)
+@w:sport
+зарядка утром = ertalabki badantarbiya
+тренировка = mashg'ulot
+@w:animals
+ягнёнок = qo'zi
+козёл = taka
+жеребёнок = toy
+цыплёнок = jo'ja
+индюк = kurka
+кролик = quyon
+@w:study
+упражнение = mashq
+падеж = kelishik
+глагол = fe'l
+существительное = ot (so'z turkumi)
+прилагательное = sifat
+ударение = urg'u
+экзамен по русскому = rus tili imtihoni
+@s:u1
+Я приехал в Москву на заработки. = Men Moskvaga ishlash uchun keldim.
+Моя родина — Узбекистан. = Mening vatanim — O'zbekiston.
+@s:u2
+Мне тридцать два года. = Men o'ttiz ikki yoshdaman.
+У меня пятеро детей. = Mening beshta farzandim bor.
+@s:u3
+Мой отец работает водителем. = Otam haydovchi bo'lib ishlaydi.
+Сестра учится в университете. = Opam universitetda o'qiydi.
+@s:u4
+Я выношу мусор каждый вечер. = Men har kechqurun axlat chiqaraman.
+По воскресеньям я хожу на рынок. = Yakshanba kunlari bozorga boraman.
+@s:u5
+Дайте, пожалуйста, килограмм гречки. = Iltimos, bir kilo grechka bering.
+Пельмени со сметаной очень вкусные. = Smetanali chuchvara juda mazali.
+@s:u6
+У этого молока истёк срок годности. = Bu sutning yaroqlilik muddati o'tib ketgan.
+Можно вернуть товар без чека? = Tovarni cheksiz qaytarsa bo'ladimi?
+@s:u7
+Метро находится рядом с торговым центром. = Metro savdo markazi yonida.
+Перейдите дорогу по подземному переходу. = Yo'lni yer osti o'tish joyidan kesib o'ting.
+@s:u8
+В прошлом году я ездил домой на поезде. = O'tgan yili uyga poyezdda bordim.
+Летом мы отдыхали на море. = Yozda dengizda dam oldik.
+@s:u9
+Завтра обещают метель. = Ertaga qorli bo'ron bo'ladi deyishyapti.
+Осторожно, на улице гололёд. = Ehtiyot bo'ling, ko'chada muz yo'l.
+@s:u10
+Я обжёг руку на работе. = Ishda qo'limni kuydirib oldim.
+Мне сделали рентген ноги. = Oyog'imni rentgendan o'tkazishdi.
+@s:u11
+Бригадир сказал, что завтра аванс. = Brigadir ertaga avans deb aytdi.
+За опоздание дают штраф. = Kechikkanga jarima beriladi.
+@s:u12
+Мне нужно продлить патент. = Patentimni uzaytirishim kerak.
+Где можно сделать нотариальный перевод паспорта? = Pasportning notarial tarjimasini qayerda qilsa bo'ladi?
+@q1
+Как давно вы в России? = Rossiyada qancha vaqtdan beri yuribsiz?
+Вы живёте в общежитии или снимаете квартиру? = Yotoqxonada yashaysizmi yoki kvartira ijaraga olasizmi?
+Сколько часов вы работаете в день? = Kuniga necha soat ishlaysiz?
+Что вы обычно едите на завтрак? = Nonushtada odatda nima yeysiz?
+Как часто вы звоните домой? = Uyga qanchalik tez-tez qo'ng'iroq qilasiz?
+Какой у вас любимый праздник? = Sevimli bayramingiz qaysi?
+Вы умеете готовить? = Ovqat pishirishni bilasizmi?
+Какая погода вам нравится? = Qanday ob-havo sizga yoqadi?
+На каком транспорте вы ездите? = Qaysi transportda yurasiz?
+Что вы делали вчера вечером? = Kecha kechqurun nima qildingiz?
+@q3
+Как изменилась ваша жизнь после переезда в Россию? = Rossiyaga ko'chib kelganingizdan keyin hayotingiz qanday o'zgardi?
+Что бы вы посоветовали человеку, который впервые едет на работу в Россию? = Rossiyaga birinchi marta ishlashga kelayotgan odamga nima maslahat berasiz?
+Почему важно знать свои права на работе? = Ishda o'z huquqlaringizni bilish nega muhim?
+Какие русские традиции вам кажутся интересными? = Qaysi rus an'analari sizga qiziq tuyuladi?
+Что для вас значит хорошая работа? = Siz uchun yaxshi ish nima degani?
+Как вы проводите свободное время в большом городе? = Katta shaharda bo'sh vaqtingizni qanday o'tkazasiz?
+Расскажите о самом трудном дне на работе. = Ishdagi eng qiyin kuningiz haqida gapirib bering.
+Чем отличается зима в России от зимы на вашей родине? = Rossiyadagi qish vataningizdagi qishdan nimasi bilan farq qiladi?
+Как вы учите русский язык? = Rus tilini qanday o'rganyapsiz?
+Где вы видите себя через пять лет? = Besh yildan keyin o'zingizni qayerda ko'rasiz?
+@task:8
+Расскажите о том, как вы оформляли документы в России. = Rossiyada hujjatlarni qanday rasmiylashtirganingiz haqida gapirib bering.
+- какие документы были нужны
+- куда вы ходили
+- сколько времени это заняло
+- что было трудно
+> Что бы вы сделали по-другому?
+@task:9
+Расскажите о своём родном городе. = Tug'ilgan shahringiz haqida gapirib bering.
+- где он находится
+- чем он известен
+- что там можно посмотреть
+- почему вы его любите
+> Хотели бы вы туда вернуться?
+@write:0
+Напишите другу о своей новой квартире. = Do'stingizga yangi kvartirangiz haqida yozing.
+- где она находится
+- какая она
+- сколько стоит аренда
+@write:1
+Напишите заявление на отпуск на имя начальника. = Boshliq nomiga ta'til uchun ariza yozing.
+- с какого числа
+- на сколько дней
+- причина
+@x:history
+В каком году была Куликовская битва? | В 1380 году | В 1240 году | В 1480 году | В 1612 году | Куликовская битва произошла в 1380 году; Дмитрий Донской разбил войско Мамая.
+Кто основал Санкт-Петербург? | Пётр I | Иван Грозный | Екатерина II | Александр I | Пётр I основал Санкт-Петербург в 1703 году.
+В каком году отменили крепостное право в России? | В 1861 году | В 1812 году | В 1905 году | В 1917 году | Крепостное право отменил Александр II в 1861 году.
+Кто был первым президентом России? | Борис Ельцин | Михаил Горбачёв | Владимир Путин | Дмитрий Медведев | Борис Ельцин стал первым президентом России в 1991 году.
+Когда закончилась Великая Отечественная война? | 9 мая 1945 года | 22 июня 1941 года | 1 сентября 1939 года | 12 апреля 1961 года | День Победы — 9 мая 1945 года.
+Кто первым полетел в космос? | Юрий Гагарин | Герман Титов | Валентина Терешкова | Алексей Леонов | Юрий Гагарин полетел в космос 12 апреля 1961 года.
+@x:law
+С какого возраста можно работать в России без согласия родителей? | С 16 лет | С 14 лет | С 18 лет | С 21 года | С 16 лет можно заключать трудовой договор самостоятельно.
+Сколько дней ежегодного оплачиваемого отпуска положено по закону? | 28 календарных дней | 14 дней | 21 день | 30 дней | Минимальный ежегодный отпуск — 28 календарных дней.
+Какой номер телефона службы спасения? | 112 | 01 | 911 | 100 | Единый номер экстренных служб — 112.
+Сколько часов в неделю составляет нормальная продолжительность рабочего времени? | 40 часов | 36 часов | 48 часов | 45 часов | Нормальная продолжительность рабочего времени — не более 40 часов в неделю.
+Что обязан сделать иностранный гражданин после приезда в Россию? | Встать на миграционный учёт | Купить машину | Получить гражданство | Открыть фирму | Иностранец должен встать на миграционный учёт по месту пребывания.
+Какой документ даёт право иностранцу из безвизовой страны работать у физических и юридических лиц? | Патент | Водительские права | Студенческий билет | Загранпаспорт | Гражданам безвизовых стран для работы нужен патент.
