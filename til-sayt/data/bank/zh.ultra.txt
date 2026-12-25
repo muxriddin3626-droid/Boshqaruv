@@ -1,0 +1,261 @@
+// Xitoy tili — oltinchi to'plam
+@w:basics
+跟以前一样 = avvalgidek
+按时 = o'z vaqtida
+逐渐 = asta-sekin
+一定 = albatta
+相反 = aksincha
+顺便说一下 = darvoqe
+而且 = bundan tashqari
+偶尔 = ba'zan
+相当 = ancha
+其实 = aslida
+@w:greet
+生日快乐 = tug'ilgan kuningiz bilan
+不用谢 = arzimaydi
+辛苦了 = charchamang
+恭喜发财 = boylik tilayman (Bahor bayramida)
+新年快乐 = Yangi yilingiz bilan
+@w:verbs
+借给 = qarz bermoq
+借钱 = qarz olmoq
+还钱 = qarzni qaytarmoq
+存钱 = pul yig'moq
+提醒 = eslatmoq
+允许 = ruxsat bermoq
+投诉 = shikoyat qilmoq
+修理 = ta'mirlamoq
+应聘 = ishga ariza bermoq
+@w:adjectives
+过期 = muddati o'tgan
+收费 = pullik
+紧急 = shoshilinch
+长期 = uzoq muddatli
+临时 = vaqtinchalik
+有经验 = tajribali
+准时 = o'z vaqtida
+@w:numbers
+一个半 = bir yarim
+四分之一 = chorak
+一打 = o'n ikkita
+两倍 = ikki barobar
+第五 = beshinchi
+第八 = sakkizinchi
+第一百 = yuzinchi
+单数 = toq son
+双数 = juft son
+@w:family
+继父 = o'gay ota
+继母 = o'gay ona
+同父异母的兄弟 = o'gay aka-uka
+孤儿 = yetim
+监护人 = vasiy
+曾孙 = chevara
+公公 = qaynota (erning otasi)
+亲家 = quda
+@w:body
+手掌 = kaft
+太阳穴 = chakka
+后脑勺 = ensa
+脚踝 = to'piq
+肾 = buyrak
+@w:hospital
+烫伤 = kuyish
+扭伤 = paylar cho'zilishi
+脑震荡 = miya chayqalishi
+输液 = tomchilatgich
+拍片子 = rentgen qildirmoq
+@w:food
+香肠 = kolbasa
+馒头 = bug'da pishgan non
+炖菜 = dimlama
+炸薯条 = qovurilgan kartoshka
+酸奶 = yogurt
+奶油 = qaymoq
+葵花籽油 = kungaboqar yog'i
+拉面 = lag'mon
+肉馅 = qiyma
+@w:shop
+会员卡 = a'zolik kartasi
+塑料袋 = paket
+保质期 = yaroqlilik muddati
+橱窗 = vitrina
+特价 = maxsus narx
+退款 = pulni qaytarish
+@w:home
+门铃 = eshik qo'ng'irog'i
+储藏室 = omborxona
+开关 = o'chirgich
+洗手池 = rakovina
+室友 = xonadosh
+@w:clothes
+毛线帽 = jun shapka
+拖鞋 = shippak
+浴袍 = xalat
+背心 = mayka
+鞋码 = poyabzal o'lchami
+@w:city
+河边 = daryo bo'yi
+长途汽车站 = avtovokzal
+菜市场 = bozor
+喷泉 = favvora
+纪念碑 = yodgorlik
+购物中心 = savdo markazi
+环岛 = aylanma yo'l
+@w:work
+工头 = brigadir
+项目经理 = loyiha rahbari
+班次 = smena
+预支工资 = avans
+年假 = yillik ta'til
+辞退 = ishdan bo'shatish
+雇主 = ish beruvchi
+@w:safety
+危险区域 = xavfli hudud
+触电 = tok urishi
+高压 = yuqori kuchlanish
+工伤 = ishdagi jarohat
+@w:construction
+抹灰 = suvoq
+模板 = qolip
+电锤 = perforator
+角磨机 = bolgarka
+铅垂线 = shoqul
+砌砖 = g'isht termoq
+手推车 = qo'l arava
+@w:factory
+机床 = stanok
+传送带 = konveyer
+包装工 = qadoqlovchi
+仓库管理员 = omborchi
+@w:docs
+体检报告 = tibbiy ko'rik xulosasi
+公证翻译 = notarial tarjima
+续签 = uzaytirmoq (viza)
+收据 = kvitansiya
+@w:phone
+话费余额 = hisob qoldig'i
+套餐 = tarif
+漫游 = rouming
+手机号 = telefon raqami
+验证码 = tasdiqlash kodi
+@w:daily
+醒来 = uyg'onmoq
+扫地 = supurmoq
+@w:weather
+雷阵雨 = momaqaldiroqli yomg'ir
+暴雨 = jala
+暴风雪 = qorli bo'ron
+路面结冰 = yo'l muzlashi
+高温 = jazirama
+霜冻 = ayoz
+湿度 = namlik
+雾霾 = smog
+@w:feelings
+委屈 = nohaq xafa bo'lgan
+烦死了 = jonimga tegdi
+自信 = o'ziga ishonch
+@w:travel
+上车 = transportga chiqmoq
+下车 = transportdan tushmoq
+值机 = reysga ro'yxatdan o'tish
+@w:sport
+晨练 = ertalabki badantarbiya
+单杠 = turnik
+哑铃 = gantel
+@w:animals
+公羊 = qo'chqor
+小羊 = qo'zi
+公山羊 = taka
+小马 = toy
+小鸡 = jo'ja
+火鸡 = kurka
+鹳 = laylak
+@w:study
+听写 = diktant
+作文 = insho
+声调 = ohang (ton)
+动词 = fe'l
+名词 = ot (so'z turkumi)
+形容词 = sifat
+拼音 = pinyin
+@s:u1
+我来中国打工。 = Xitoyga ishlash uchun keldim.
+我的家乡在乌兹别克斯坦。 = Mening yurtim O'zbekistonda.
+@s:u2
+我三十二岁。 = Men o'ttiz ikki yoshdaman.
+我有五个孩子。 = Beshta farzandim bor.
+@s:u3
+我妹妹在上大学。 = Singlim universitetda o'qiyapti.
+@s:u4
+我每天晚上倒垃圾。 = Har kechqurun axlat chiqaraman.
+周六我去菜市场。 = Shanba kuni bozorga boraman.
+@s:u5
+请给我一公斤肉馅。 = Iltimos, bir kilo qiyma bering.
+包子还是热的。 = Somsalar hali issiq.
+@s:u6
+这个牛奶过期了。 = Bu sutning muddati o'tib ketgan.
+没有小票能退款吗？ = Cheksiz pulni qaytarsa bo'ladimi?
+@s:u7
+地铁站在购物中心旁边。 = Metro bekati savdo markazi yonida.
+请走地下通道过马路。 = Yo'lni yer osti o'tish joyidan kesib o'ting.
+@s:u8
+去年我坐火车回家了。 = O'tgan yili uyga poyezdda bordim.
+@s:u9
+明天有沙尘暴。 = Ertaga qum bo'roni bo'ladi.
+小心，下冰雹了！ = Ehtiyot bo'ling, do'l yog'yapti!
+@s:u10
+我在工作的时候烫伤了手。 = Ishlayotganimda qo'limni kuydirib oldim.
+医生让我去拍片子。 = Shifokor meni rentgenga yubordi.
+@s:u11
+工头说明天发预支工资。 = Brigadir ertaga avans beriladi dedi.
+我没收到工资单。 = Ish haqi varaqamni olmadim.
+@s:u12
+我要续签居留许可。 = Yashash ruxsatnomamni uzaytirishim kerak.
+在哪里可以做公证翻译？ = Notarial tarjimani qayerda qilsa bo'ladi?
+@q1
+你来中国多长时间了？ = Xitoyga kelganingizga qancha bo'ldi?
+你一个人住还是跟室友住？ = Yolg'iz yashaysizmi yoki xonadosh bilanmi?
+你一天工作几个小时？ = Kuniga necha soat ishlaysiz?
+你早饭一般吃什么？ = Nonushtada odatda nima yeysiz?
+你多久给家里打一次电话？ = Uyga qanchalik tez-tez qo'ng'iroq qilasiz?
+你最喜欢什么节日？ = Eng yoqtirgan bayramingiz qaysi?
+你喜欢做饭吗？ = Ovqat pishirishni yoqtirasizmi?
+你喜欢什么样的天气？ = Qanday ob-havoni yoqtirasiz?
+你怎么去上班？ = Ishga qanday borasiz?
+你昨天晚上做了什么？ = Kecha kechqurun nima qildingiz?
+@q3
+来中国以后，你的生活有什么变化？ = Xitoyga kelganingizdan keyin hayotingizda qanday o'zgarishlar bo'ldi?
+你会给第一次出国工作的人什么建议？ = Birinchi marta chet elga ishlashga borayotganga qanday maslahat berasiz?
+为什么要了解自己的劳动权利？ = Nega o'z mehnat huquqlaringizni bilish kerak?
+你觉得中国的哪些习惯很有意思？ = Xitoyning qaysi odatlari sizga qiziq tuyuladi?
+对你来说，什么是好工作？ = Siz uchun yaxshi ish nima?
+在大城市你怎么过业余时间？ = Katta shaharda bo'sh vaqtingizni qanday o'tkazasiz?
+说说你工作中最难的一天。 = Ishingizdagi eng qiyin kun haqida gapiring.
+租房好还是买房好？为什么？ = Uy ijarasi yaxshimi yoki uy sotib olishmi? Nega?
+你是怎么学汉语的？ = Xitoy tilini qanday o'rganyapsiz?
+五年以后你想做什么？ = Besh yildan keyin nima qilmoqchisiz?
+@task:8
+说说你在中国办手续的经历。 = Xitoyda hujjat rasmiylashtirish tajribangiz haqida gapiring.
+- 需要哪些材料
+- 去了哪些地方
+- 用了多长时间
+- 有什么困难
+> 现在你会怎么做？
+@task:9
+介绍一下你的家乡。 = Tug'ilgan yurtingizni tanishtiring.
+- 在哪儿
+- 有什么有名的
+- 那儿可以看什么
+- 你为什么喜欢它
+> 你想回去吗？
+@write:0
+给朋友写一封信，介绍你的新房子。 = Do'stingizga yangi uyingiz haqida xat yozing.
+- 在哪儿
+- 什么样
+- 房租多少
+@write:1
+给经理写一份请假申请。 = Boshliqqa ta'til arizasi yozing.
+- 从哪天开始
+- 请几天
+- 原因

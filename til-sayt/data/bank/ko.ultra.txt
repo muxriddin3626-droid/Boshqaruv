@@ -1,0 +1,266 @@
+// Koreys tili — oltinchi to'plam
+@w:basics
+예전처럼 = avvalgidek
+제때 = o'z vaqtida
+점점 = asta-sekin
+반드시 = albatta, shart
+오히려 = aksincha
+그런데 말이야 = darvoqe
+꽤 = ancha
+사실은 = aslida
+@w:greet
+안녕히 주무세요 = xayrli tun
+새해 복 많이 받으세요 = Yangi yilingiz muborak
+오래간만이에요 = ko'rishmaganimizga ancha bo'ldi
+@w:verbs
+빌려주다 = qarz bermoq
+돈을 빌리다 = qarz olmoq
+갚다 = qarzni qaytarmoq
+저축하다 = pul yig'moq
+경고하다 = ogohlantirmoq
+허락하다 = ruxsat bermoq
+금지하다 = taqiqlamoq
+거절하다 = rad etmoq
+수리하다 = ta'mirlamoq
+지원하다 = ishga ariza bermoq
+@w:adjectives
+유통기한이 지나다 = muddati o'tmoq
+유료 = pullik
+급하다 = shoshilinch
+영구적 = doimiy
+임시 = vaqtinchalik
+경험이 많다 = tajribali
+시간을 잘 지키다 = vaqtga rioya qilmoq
+@w:numbers
+한 개 반 = bir yarim
+사분의 일 = chorak
+한 다스 = o'n ikkita
+두 배 = ikki barobar
+다섯째 = beshinchi
+여덟째 = sakkizinchi
+백 번째 = yuzinchi
+홀수 = toq son
+짝수 = juft son
+@w:family
+새아버지 = o'gay ota
+새어머니 = o'gay ona
+이복형제 = o'gay aka-uka
+고아 = yetim
+보호자 = vasiy, qaramog'ida olgan shaxs
+증손자 = chevara
+시아버지 = qaynota (erning otasi)
+사돈 = quda
+@w:body
+손바닥 = kaft
+관자놀이 = chakka
+뒤통수 = ensa
+발뒤꿈치 = tovon
+신장 = buyrak
+@w:hospital
+삐다 = payi cho'zilmoq
+뇌진탕 = miya chayqalishi
+링거 = tomchilatgich
+접수처 = ro'yxatga olish joyi
+@w:food
+소시지 = kolbasa
+찐빵 = bug'da pishgan bulochka
+찌개 = quyuq sho'rva
+감자튀김 = qovurilgan kartoshka
+요구르트 = yogurt
+생크림 = qaymoq
+식용유 = o'simlik yog'i
+다진 고기 = qiyma
+@w:shop
+유통기한 = yaroqlilik muddati
+진열장 = vitrina
+특가 = maxsus narx
+@w:home
+초인종 = eshik qo'ng'irog'i
+스위치 = o'chirgich
+세면대 = rakovina
+보일러 = isitish qozoni
+룸메이트 = xonadosh
+@w:clothes
+털모자 = jun shapka
+슬리퍼 = shippak
+가운 = xalat
+러닝셔츠 = mayka
+신발 사이즈 = poyabzal o'lchami
+@w:city
+교외 = shahar chekkasi
+강변 = daryo bo'yi
+고속버스 터미널 = avtovokzal
+재래시장 = an'anaviy bozor
+분수 = favvora
+기념비 = yodgorlik
+쇼핑몰 = savdo markazi
+로터리 = aylanma yo'l
+@w:work
+현장 소장 = qurilish rahbari
+가불 = avans
+경고 = ogohlantirish
+급여 명세서 = ish haqi varaqasi
+연차 = yillik ta'til
+근로자 = ishchi
+@w:safety
+위험 구역 = xavfli hudud
+감전 = tok urishi
+산업 재해 = ishlab chiqarishdagi baxtsiz hodisa
+@w:construction
+미장 = suvoq
+거푸집 = qolip
+함마드릴 = perforator
+그라인더 = bolgarka
+다림추 = shoqul
+벽돌 쌓기 = g'isht terish
+믹서 = beton qorgich
+손수레 = qo'l arava
+@w:factory
+공작 기계 = stanok
+포장 작업자 = qadoqlovchi
+창고 관리자 = omborchi
+생산량 = ishlab chiqarish hajmi
+품질 검사 = sifat nazorati
+@w:docs
+체류 허가 = yashash ruxsatnomasi
+취업 허가 = ishlash ruxsatnomasi
+외국인 등록 = chet ellikni ro'yxatga olish
+건강 검진 = tibbiy ko'rik
+공증 번역 = notarial tarjima
+출입국 관리 사무소 = migratsiya idorasi
+@w:phone
+잔액 = hisob qoldig'i
+요금제 = tarif
+로밍 = rouming
+휴대폰 번호 = telefon raqami
+인증 번호 = tasdiqlash kodi
+@w:daily
+쓸다 = supurmoq
+@w:weather
+천둥 번개 = momaqaldiroq va chaqmoq
+소나기 = jala
+눈보라 = qorli bo'ron
+빙판길 = muz yo'l
+폭염 = jazirama
+한파 = qattiq sovuq
+습도 = namlik
+미세먼지 = mayda chang
+@w:feelings
+긴장되다 = hayajonlanmoq
+서운하다 = xafa bo'lmoq
+부끄럽다 = uyalmoq
+지겹다 = jonga tegmoq
+피곤하다 = charchamoq
+행복하다 = baxtli bo'lmoq
+걱정 = xavotir
+자신감 = o'ziga ishonch
+@w:travel
+타다 = minmoq (transportga)
+탑승 수속 = reysga ro'yxatdan o'tish
+승강장 = platforma
+@w:sport
+아침 체조 = ertalabki badantarbiya
+훈련 = mashg'ulot
+철봉 = turnik
+아령 = gantel
+우승 = g'olib bo'lish
+@w:animals
+숫양 = qo'chqor
+새끼 양 = qo'zi
+숫염소 = taka
+망아지 = toy
+병아리 = jo'ja
+칠면조 = kurka
+꿀벌 = asalari
+황새 = laylak
+@w:study
+연습 문제 = mashq
+받아쓰기 = diktant
+작문 = insho
+조사 = yuklama (grammatika)
+동사 = fe'l
+명사 = ot (so'z turkumi)
+형용사 = sifat
+받침 = bo'g'in oxiridagi undosh
+존댓말 = hurmat shakli
+한국어 교실 = koreys tili kursi
+@s:u1
+저는 일하러 한국에 왔어요. = Koreyaga ishlash uchun keldim.
+제 고향은 우즈베키스탄이에요. = Mening yurtim — O'zbekiston.
+@s:u2
+저는 서른두 살이에요. = Men o'ttiz ikki yoshdaman.
+아이가 다섯 명 있어요. = Beshta farzandim bor.
+@s:u3
+여동생은 대학교에 다녀요. = Singlim universitetda o'qiydi.
+@s:u4
+저는 매일 저녁 쓰레기를 버려요. = Har kechqurun axlat tashlayman.
+토요일에 재래시장에 가요. = Shanba kuni bozorga boraman.
+@s:u5
+다진 고기 일 킬로 주세요. = Bir kilo qiyma bering.
+만두가 아직 따뜻해요. = Chuchvara hali iliq.
+@s:u6
+이 우유는 유통기한이 지났어요. = Bu sutning muddati o'tib ketgan.
+영수증 없이 환불돼요? = Cheksiz pulni qaytarsa bo'ladimi?
+@s:u7
+지하철역은 쇼핑몰 옆에 있어요. = Metro bekati savdo markazi yonida.
+지하도로 건너가세요. = Yer osti o'tish joyidan o'ting.
+@s:u8
+작년에 비행기로 고향에 갔어요. = O'tgan yili yurtimga samolyotda bordim.
+@s:u9
+내일은 미세먼지가 심해요. = Ertaga mayda chang ko'p bo'ladi.
+조심하세요, 빙판길이에요! = Ehtiyot bo'ling, yo'l muz!
+@s:u10
+일하다가 손에 화상을 입었어요. = Ishlayotib qo'limni kuydirdim.
+발목 엑스레이를 찍었어요. = To'pig'imni rentgendan o'tkazishdi.
+@s:u11
+반장님이 내일 가불을 준대요. = Brigadir ertaga avans beradi deyapti.
+급여 명세서를 못 받았어요. = Ish haqi varaqamni olmadim.
+@s:u12
+체류 기간을 연장해야 해요. = Yashash muddatimni uzaytirishim kerak.
+외국인 등록증은 어디에서 만들어요? = Chet ellik guvohnomasini qayerda qilishadi?
+@q1
+한국에 온 지 얼마나 됐어요? = Koreyaga kelganingizga qancha bo'ldi?
+혼자 살아요, 룸메이트하고 살아요? = Yolg'iz yashaysizmi yoki xonadosh bilanmi?
+하루에 몇 시간 일해요? = Kuniga necha soat ishlaysiz?
+아침에 보통 뭘 먹어요? = Ertalab odatda nima yeysiz?
+가족한테 얼마나 자주 전화해요? = Oilangizga qanchalik tez-tez qo'ng'iroq qilasiz?
+제일 좋아하는 명절이 뭐예요? = Eng yoqtirgan bayramingiz qaysi?
+요리하는 거 좋아해요? = Ovqat pishirishni yoqtirasizmi?
+어떤 날씨를 좋아해요? = Qanday ob-havoni yoqtirasiz?
+회사에 뭘 타고 가요? = Ishga nima bilan borasiz?
+어제 저녁에 뭐 했어요? = Kecha kechqurun nima qildingiz?
+@q3
+한국에 온 후에 생활이 어떻게 바뀌었어요? = Koreyaga kelganingizdan keyin hayotingiz qanday o'zgardi?
+처음 외국에서 일하는 사람에게 어떤 조언을 하고 싶어요? = Chet elda birinchi marta ishlaydiganga qanday maslahat berasiz?
+근로자의 권리를 아는 것이 왜 중요해요? = Ishchi huquqlarini bilish nega muhim?
+한국의 어떤 문화가 재미있어요? = Koreyaning qaysi madaniyati sizga qiziq?
+좋은 직장은 어떤 직장이라고 생각해요? = Yaxshi ish joyi qanday bo'ladi deb o'ylaysiz?
+큰 도시에서 여가 시간을 어떻게 보내요? = Katta shaharda bo'sh vaqtni qanday o'tkazasiz?
+일하면서 가장 힘들었던 날에 대해 이야기해 주세요. = Ishdagi eng qiyin kuningiz haqida gapirib bering.
+전세와 월세 중에 뭐가 더 좋아요? 왜요? = Jonse va oylik ijaradan qaysi biri yaxshi? Nega?
+한국어를 어떻게 공부해요? = Koreys tilini qanday o'rganyapsiz?
+오 년 후에 무엇을 하고 싶어요? = Besh yildan keyin nima qilmoqchisiz?
+@task:8
+한국에서 서류를 어떻게 준비했는지 이야기해 보세요. = Koreyada hujjatlarni qanday tayyorlaganingiz haqida gapiring.
+- 어떤 서류가 필요했어요
+- 어디에 갔어요
+- 시간이 얼마나 걸렸어요
+- 뭐가 어려웠어요
+> 지금이라면 어떻게 하겠어요?
+@task:9
+고향에 대해 이야기해 보세요. = Yurtingiz haqida gapiring.
+- 어디에 있어요
+- 뭐가 유명해요
+- 거기에서 뭘 볼 수 있어요
+- 왜 좋아해요
+> 고향에 돌아가고 싶어요?
+@write:0
+친구에게 새 집에 대해 편지를 쓰세요. = Do'stingizga yangi uyingiz haqida xat yozing.
+- 어디에 있어요
+- 어떤 집이에요
+- 월세가 얼마예요
+@write:1
+반장님에게 연차 신청 문자를 쓰세요. = Brigadirga yillik ta'til so'rab xabar yozing.
+- 언제부터
+- 며칠 동안
+- 이유
