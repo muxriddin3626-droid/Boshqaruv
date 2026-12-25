@@ -638,18 +638,18 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     );
   }
 
-  // To'lov qabul qilinadigan karta. Karta yoki admin yo'q bo'lsa - null.
-  const payCard = async () => (adminIds.length ? subs.card() : null);
+  // To'lov qabul qilinadigan kartalar. Karta yoki admin yo'q bo'lsa - bo'sh.
+  const payCards = async () => (adminIds.length ? subs.cards() : []);
 
   async function askPayment(userId, title, price, note) {
     if (await subs.pendingOf(userId)) return Boolean(await send(userId, '⏳ Oldingi chekingiz adminda, tasdiqlanishini kuting.'));
-    const card = await payCard();
-    if (!card) return Boolean(await send(userId, 'Toʻlov hozircha ulanmagan. Keyinroq urinib koʻring.'));
+    const cards = await payCards();
+    if (!cards.length) return Boolean(await send(userId, 'Toʻlov hozircha ulanmagan. Keyinroq urinib koʻring.'));
     await db.setUser(userId, { step: 'receipt' });
     return Boolean(await send(
       userId,
-      `${title}\n\n<b>1-qadam.</b> Shu kartaga <b>${esc(price)}</b> oʻtkazing:\n` +
-        `💳 <code>${card.number.replace(/(\d{4})(?=\d)/g, '$1 ')}</code>\n👤 ${esc(card.owner)}\n\n` +
+      `${title}\n\n<b>1-qadam.</b> ${cards.length > 1 ? 'Shu kartalardan biriga' : 'Shu kartaga'} <b>${esc(price)}</b> oʻtkazing:\n` +
+        `${cards.map((c) => `💳 ${c.brand}: <code>${subs.groups(c.number)}</code>\n👤 ${esc(c.owner)}`).join('\n\n')}\n\n` +
         '<b>2-qadam.</b> Toʻlov cheki skrinshotini shu yerga yuboring.\n<b>3-qadam.</b> Chek kelishi bilan darrov ochiladi. Admin keyin tekshiradi.\n\n' +
         quote(`${note} Muammo boʻlsa: /tolov`),
       Markup.inlineKeyboard([btn('✖️ Bekor qilish', 'paycancel')])
@@ -1445,7 +1445,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   // Tanishuv ilovasi (src/love.js) uchun bot amallari.
   const asCtx = (me) => ({ from: { id: me.id }, user: me, reply: (text, extra) => send(me.id, text, extra) });
   const social = {
-    like, payCard, quitLive, befriend, askRematch, checkers: adminIds.length, friendsNow, callToGame, callToTable, link: botLink,
+    like, payCards, quitLive, befriend, askRematch, checkers: adminIds.length, friendsNow, callToGame, callToTable, link: botLink,
     report: (me, id, note) => report(asCtx(me), id, note),
     goLive: (me) => goLive(asCtx(me)),
     notifyMessage: (me, id, sealed, kind) =>

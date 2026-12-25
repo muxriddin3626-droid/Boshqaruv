@@ -13,6 +13,7 @@ const CSS = `
 .pay .bank { padding: 16px; border-radius: 18px; background: linear-gradient(135deg, #7a2d8f, #c22f6d); color: #fff; display: grid; gap: 6px; }
 .pay .num { font: 600 21px/1.3 ui-monospace, monospace; white-space: nowrap; user-select: all; }
 .pay button { min-height: 48px; padding: 10px 16px; border-radius: 14px; border: 1px solid #3a3a60; background: #24244a; color: inherit; font: 600 16px/1.3 Nunito, system-ui, sans-serif; cursor: pointer; }
+.pay .bank button { min-height: 44px; margin-top: 4px; background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .3); }
 .pay button.main { background: #ff3f86; border-color: #ff3f86; color: #fff; }
 .pay button:disabled { opacity: .55; }
 .pay .bad { color: #ff9b9b; }
@@ -115,14 +116,18 @@ export async function openPay(what = {}) {
   if (info.needAge) askAge();
   else if (info.pending) waiting();
   else {
-    const bank = tag('div', '', 'bank');
-    bank.append(tag('span', info.card.number.replace(/(\d{4})(?=\d)/g, '$1 '), 'num'), tag('span', info.card.owner));
-    const copyB = tag('button', '📋 Karta raqamidan nusxa olish');
-    copyB.type = 'button';
-    copyB.onclick = async () => {
-      await copy(info.card.number);
-      copyB.textContent = '✅ Nusxa olindi';
-    };
+    const several = info.cards.length > 1;
+    const banks = info.cards.map((c) => {
+      const bank = tag('div', '', 'bank');
+      const copyB = tag('button', '📋 Karta raqamidan nusxa olish');
+      copyB.type = 'button';
+      copyB.onclick = async () => {
+        await copy(c.number);
+        copyB.textContent = '✅ Nusxa olindi';
+      };
+      bank.append(tag('b', c.brand), tag('span', c.number.replace(/(\d{4})(?=\d)/g, '$1 '), 'num'), tag('span', c.owner), copyB);
+      return bank;
+    });
     const file = Object.assign(tag('input'), { type: 'file', accept: 'image/*,application/pdf', hidden: true });
     const pick = tag('button', '📸 Chekni tanlash', 'main');
     pick.type = 'button';
@@ -163,7 +168,7 @@ export async function openPay(what = {}) {
       }
     };
     box.replaceChildren(tag('h2', info.title), tag('div', info.price, 'sum'), tag('p', info.note, 'dim'),
-      tag('p', "1. Shu kartaga pul o'tkazing:"), bank, copyB, tag('p', '2. Chek skrinshotini yuboring, darrov ochiladi:'), file, preview, pick, sendB, note, close);
+      tag('p', several ? "1. Shu kartalardan biriga pul o'tkazing:" : "1. Shu kartaga pul o'tkazing:"), ...banks, tag('p', '2. Chek skrinshotini yuboring, darrov ochiladi:'), file, preview, pick, sendB, note, close);
   }
   document.body.append(shade);
 }

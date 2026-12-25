@@ -62,3 +62,16 @@ test('chek darrov ochiladi, bekor qilinsa faqat oʻsha 30 kun olinadi', async ()
   const d = await subs.addReceipt(7, { fileId: 'f', uniqueId: 'd', kind: 'photo' });
   assert.equal(await subs.trusted(d), true, 'toʻlagani tasdiqlangan odamga yana darrov');
 });
+
+test('kartalar: eski bitta karta saqlanadi, Visa qoʻshiladi, oxirgisi oʻchmaydi', async () => {
+  await db.ready;
+  assert.deepEqual(await subs.cards(), []);
+  await db.run("INSERT INTO oyin_settings (key, value) VALUES ('card', ?)", JSON.stringify({ number: '8600000000000001', owner: 'A' }));
+  assert.equal(await subs.addCard({ number: '4111111111111111', owner: 'B' }), 'ok');
+  assert.equal(await subs.addCard({ number: '4111111111111112', owner: 'B' }), 'wrong');
+  assert.equal(await subs.addCard({ number: '4111111111111111', owner: 'C' }), 'ok');
+  assert.deepEqual((await subs.cards()).map((c) => [c.brand, c.owner]), [['Uzcard', 'A'], ['Visa', 'C']]);
+  assert.equal(await subs.dropCard('8600000000000001'), true);
+  assert.equal(await subs.dropCard('4111111111111111'), false);
+  assert.equal((await subs.cards()).length, 1);
+});

@@ -43,13 +43,43 @@ async function extend(userId, days) {
   return rows[0]?.sub_until ?? null;
 }
 
-async function card() {
+// To'lov kartalari: [{ number, owner, brand }]. Eski yozuvda bitta karta obyekt bo'lib turgan.
+const MAX_CARDS = 4;
+const brand = (number) =>
+  /^(8600|5614|6262)/.test(number) ? 'Uzcard' : /^9860/.test(number) ? 'Humo' : /^4/.test(number) ? 'Visa' : /^(5[1-5]|2[2-7])/.test(number) ? 'Mastercard' : 'Karta';
+const groups = (number) => number.replace(/(\d{4})(?=\d)/g, '$1 ');
+
+async function cards() {
   const row = await db.one("SELECT value FROM oyin_settings WHERE key = 'card'");
-  return row && JSON.parse(row.value); // { number, owner }
+  return (row ? [].concat(JSON.parse(row.value)) : []).map(({ number, owner }) => ({ number, owner, brand: brand(number) }));
 }
 
-const setCard = (value) =>
-  db.run("INSERT OR REPLACE INTO oyin_settings (key, value) VALUES ('card', ?)", JSON.stringify(value));
+const saveCards = (list) =>
+  db.run("INSERT OR REPLACE INTO oyin_settings (key, value) VALUES ('card', ?)", JSON.stringify(list.map(({ number, owner }) => ({ number, owner }))));
+
+// Raqam terishda xato bo'lsa pul begonaga ketadi: Visa va Mastercard nazorat raqami bilan tekshiriladi.
+const luhn = (number) => [...number].reverse().reduce((sum, d, i) => sum + (i % 2 ? (d * 2 > 9 ? d * 2 - 9 : d * 2) : Number(d)), 0) % 10 === 0;
+
+// Shu raqam bor bo'lsa ismi yangilanadi. Natija: 'ok' | 'wrong' | 'full'
+async function addCard({ number, owner }) {
+  if (['Visa', 'Mastercard'].includes(brand(number)) && !luhn(number)) return 'wrong';
+  const list = await cards();
+  const same = list.find((c) => c.number === number);
+  if (same) same.owner = owner;
+  else if (list.length >= MAX_CARDS) return 'full';
+  else list.push({ number, owner });
+  await saveCards(list);
+  return 'ok';
+}
+
+// Oxirgi karta o'chmaydi, aks holda to'lov to'xtab qoladi.
+async function dropCard(number) {
+  const list = await cards();
+  const rest = list.filter((c) => c.number !== number);
+  if (!rest.length) return false;
+  await saveCards(rest);
+  return true;
+}
 
 const pendingOf = (userId) => db.one("SELECT id FROM oyin_receipts WHERE user_id = ? AND status = 'pending'", userId);
 // Admin ko'rishi kerak bo'lganlar: kutayotgan va darrov ochilgan cheklar.
@@ -125,5 +155,5 @@ const received = (userId) =>
 
 module.exports = {
   DAYS, PRICE, FREE_LIKES, FREE_MSGS, likesLeft, msgsLeft, girl, writesFree, canWrite, useLike, useMsg, refundMsg, received,
-  active, extend, card, setCard, pendingOf, pending, receipt, addReceipt, decide, trusted, settle, review,
+  active, extend, cards, addCard, dropCard, groups, pendingOf, pending, receipt, addReceipt, decide, trusted, settle, review,
 };

@@ -15,15 +15,15 @@ function setup(bot, { Markup, btn, esc, html, day, isAdmin, onMenu, adminLink, s
 
   async function panel() {
     const midnight = Math.floor((Date.now() + 5 * 3600e3) / 864e5) * 864e5 - 5 * 3600e3;
-    const [all, today, forms, paid, banned, left, receipts, checks, reports, card] = await Promise.all([
+    const [all, today, forms, paid, banned, left, receipts, checks, reports, cards] = await Promise.all([
       count('oyin_users WHERE id > 0'), count('oyin_users WHERE id > 0 AND created_at >= ?', midnight),
       count('oyin_users WHERE id > 0 AND visible = 1'), count('oyin_users WHERE id > 0 AND sub_until > ?', Date.now()),
-      count('oyin_users WHERE banned = 1'), count('oyin_users WHERE gone > 0'), subs.pending(), match.pendingChecks(), count(`(SELECT DISTINCT r.to_id FROM ${OPEN})`), subs.card(),
+      count('oyin_users WHERE banned = 1'), count('oyin_users WHERE gone > 0'), subs.pending(), match.pendingChecks(), count(`(SELECT DISTINCT r.to_id FROM ${OPEN})`), subs.cards(),
     ]);
     const n = (x) => (x ? ` (${x})` : '');
     return [
       `🛠 <b>Admin boʻlimi</b>\n\n👥 Odamlar: <b>${all}</b>, bugun +${today}\n💬 Anketalar: ${forms}\n⭐ Obunachilar: ${paid}\n🔴 Hozir jonli efirda: ${stream.count()}\n` +
-        `⛔️ Bloklangan: ${banned}\n🚪 Botni oʻzi bloklab ketgan: ${left}\n💳 Karta: ${card ? `•••• ${esc(card.number.slice(-4))}` : '<b>kiritilmagan, toʻlov ishlamaydi</b>'}`,
+        `⛔️ Bloklangan: ${banned}\n🚪 Botni oʻzi bloklab ketgan: ${left}\n💳 Karta: ${cards.length ? cards.map((c) => `${c.brand} •••• ${c.number.slice(-4)}`).join(', ') : '<b>kiritilmagan, toʻlov ishlamaydi</b>'}`,
       html(Markup.inlineKeyboard([
         [btn(`🧾 Cheklar${n(receipts.length)}`, 'adm:pay'), btn(`🚨 Shikoyatlar${n(reports)}`, 'adm:rep')],
         [btn(`🪪 Selfilar${n(checks.length)}`, 'adm:chk'), btn('👥 Odamlar', 'adm:new')],
@@ -102,11 +102,23 @@ function setup(bot, { Markup, btn, esc, html, day, isAdmin, onMenu, adminLink, s
 
   // ---------- Karta ----------
 
+  async function cardList() {
+    const cards = await subs.cards();
+    return [
+      `${cards.length ? `💳 Toʻlov kartalari:\n${cards.map((c) => `${c.brand}: ${subs.groups(c.number)}, ${c.owner}`).join('\n')}\n\n` : ''}Yangi karta qoʻshish uchun shunday yozib yuboring (16 raqam va egasining ismi):\n0000 0000 0000 0000 Ism Familiya`,
+      Markup.inlineKeyboard([
+        ...(cards.length > 1 ? cards.map((c) => [btn(`🗑 ${c.brand} •••• ${c.number.slice(-4)}`, `adm:delcard:${c.number}`)]) : []),
+        [btn('✖️ Bekor qilish', 'adm:nocard')],
+      ]),
+    ];
+  }
   bot.action('adm:card', only(async (ctx) => {
-    const card = await subs.card();
     await db.setUser(ctx.from.id, { step: 'adm_card' });
-    await ctx.reply(`${card ? `Hozirgi karta: ${card.number.replace(/(\d{4})(?=\d)/g, '$1 ')}, ${card.owner}\n\n` : ''}Yangi kartani shunday yozib yuboring (16 raqam va egasining ismi):\n0000 0000 0000 0000 Ism Familiya`,
-      Markup.inlineKeyboard([btn('✖️ Bekor qilish', 'adm:nocard')]));
+    await ctx.reply(...(await cardList()));
+  }));
+  bot.action(/^adm:delcard:(\d{16})$/, only(async (ctx) => {
+    const ok = await subs.dropCard(ctx.match[1]);
+    await ctx.reply(ok ? `🗑 •••• ${ctx.match[1].slice(-4)} oʻchirildi, endi toʻlovda koʻrinmaydi.` : 'Oxirgi karta oʻchmaydi, avval yangisini qoʻshing.');
   }));
   bot.action('adm:nocard', only(async (ctx) => {
     if (ctx.user.step === 'adm_card') await db.setUser(ctx.from.id, { step: null });
@@ -116,9 +128,12 @@ function setup(bot, { Markup, btn, esc, html, day, isAdmin, onMenu, adminLink, s
     const [, digits, owner] = text.trim().match(/^([\d ]+?)\s*([^\d\s].*)$/s) || [];
     const number = (digits || '').replace(/ /g, '');
     if (number.length !== 16) return ctx.reply('Shunday yozing (16 raqam va karta egasining ismi):\n/karta 0000 0000 0000 0000 Ism Familiya');
+    const res = await subs.addCard({ number, owner: owner.trim().slice(0, 60) });
+    if (res === 'wrong') return ctx.reply('Karta raqamida xato bor. Kartadagi 16 raqamni qayta tekshirib yozing.');
     if (ctx.user.step === 'adm_card') await db.setUser(ctx.from.id, { step: null });
-    await subs.setCard({ number, owner: owner.trim().slice(0, 60) });
-    return ctx.reply('✅ Karta saqlandi. Obuna va sovgʻa uchun toʻlovda shu karta koʻrsatiladi.');
+    if (res === 'full') return ctx.reply('4 ta karta bor. Avval bittasini oʻchiring: 🛠 Admin → 💳 Karta.');
+    const cards = await subs.cards();
+    return ctx.reply(`✅ Karta saqlandi. Toʻlovda ${cards.length > 1 ? `${cards.length} ta karta koʻrinadi, odam oʻziga qulayini tanlaydi` : 'shu karta koʻrinadi'}:\n${cards.map((c) => `${c.brand} •••• ${c.number.slice(-4)}`).join('\n')}`);
   }
 
   // Admin "/" yozganda /admin ro'yxatda tursin.

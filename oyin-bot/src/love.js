@@ -165,7 +165,10 @@ function createApi({ auth, social, push, online }) {
     };
   }
   const needCheckers = async () => social.checkers || fail("Tasdiqlash hozircha ulanmagan. Keyinroq urinib ko'ring.", 503);
-  const needCard = async () => (await social.payCard()) || fail("To'lov hozircha ulanmagan. Keyinroq urinib ko'ring.", 503);
+  const needCards = async () => {
+    const cards = await social.payCards();
+    return cards.length ? cards : fail("To'lov hozircha ulanmagan. Keyinroq urinib ko'ring.", 503);
+  };
 
   const methods = {
     ...rewards.methods(fail),
@@ -407,13 +410,13 @@ function createApi({ auth, social, push, online }) {
       if (!me.age) return { needAge: true };
       const order = await orderOf(me, body);
       if (await subs.pendingOf(me.id)) return { pending: true };
-      const card = await needCard();
-      return { title: order.title, price: order.price, note: order.note, card };
+      const cards = await needCards();
+      return { title: order.title, price: order.price, note: order.note, cards, card: cards[0] }; // card - ilovasi eski nusxada ochiq turganlar uchun
     },
 
     async receipt(me, buffer, headers) {
       const order = await orderOf(me, { gift: headers['x-gift'], id: headers['x-peer'] });
-      await needCard();
+      await needCards();
       const pdf = buffer.subarray(0, 5).toString('latin1') === '%PDF-';
       const image = buffer.length > 100 && [0xffd8ff, 0x89504e].includes(buffer.readUIntBE(0, 3));
       if (!pdf && !image) fail('Chekni rasm yoki PDF qilib yuboring.');

@@ -482,6 +482,13 @@ test('obuna: karta, chek, admin ruxsati, rad etish va bekor qilish', async () =>
   await msg(ADMIN, '/karta 1111 2222 3333 4444 Test <Egasi>');
   await press(65, buy);
   assert.match(lastText(65), /<code>1111 2222 3333 4444<\/code>\n👤 Test &lt;Egasi&gt;/);
+  // ikkinchi karta: Visa
+  await msg(ADMIN, '/karta 4111 1111 1111 1112 Test Visa');
+  assert.match(lastText(ADMIN), /raqamida xato/);
+  await msg(ADMIN, '/karta 4111 1111 1111 1111 Test Visa');
+  assert.match(lastText(ADMIN), /2 ta karta/);
+  await press(65, buy);
+  assert.match(lastText(65), /kartalardan biriga[^]*1111 2222 3333 4444[^]*Visa: <code>4111 1111 1111 1111/);
   await msg(65, 'toʻladim');
   assert.match(lastText(65), /skrinshotini rasm/);
 
@@ -721,6 +728,7 @@ test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya
   const order = await call(301, 'pay', { id: p302, gift: 'bear' });
   assert.match(order.title, /Ayiqcha/);
   assert.deepEqual([order.price, order.card.number], ['10 000 soʻm', '1111222233334444']);
+  assert.deepEqual(order.cards.map((c) => c.brand), ['Karta', 'Visa']);
   assert.equal((await call(301, 'pay')).price, '15 000 soʻm');
   dropFiles = 2; // chek yuborilayotganda aloqa ikki marta uziladi - bot o'zi qayta yuboradi
   assert.equal(await pay('bear', Buffer.alloc(300)), 400, 'chek emas');
@@ -1614,10 +1622,15 @@ test('admin boʻlimi: tugmalar, odamlar, shikoyat, karta; begonaga yopiq', async
   await press(ADMIN, 'adm:card');
   await msg(ADMIN, 'xato');
   assert.match(lastText(ADMIN), /Shunday yozing/);
-  await msg(ADMIN, '5555 6666 7777 8888 Yangi Ega');
+  await msg(ADMIN, '8600 6666 7777 8888 Yangi Ega');
   assert.match(lastText(ADMIN), /Karta saqlandi/);
   await press(ADMIN, 'adm:card');
-  assert.match(lastText(ADMIN), /5555 6666 7777 8888, Yangi Ega/);
+  assert.match(lastText(ADMIN), /8600 6666 7777 8888, Yangi Ega/);
+  await press(961, 'adm:delcard:8600666677778888');
+  await press(ADMIN, 'adm:card');
+  assert.match(lastText(ADMIN), /7777 8888/, 'faqat admin oʻchiradi');
+  await press(ADMIN, 'adm:delcard:8600666677778888');
+  assert.match(lastText(ADMIN), /8888 oʻchirildi/);
   await press(ADMIN, 'adm:nocard');
 
   for (const [id, g] of [[963, 'm'], [964, 'f']]) await form(id, 25, g, g === 'm' ? 'f' : 'm', true);
