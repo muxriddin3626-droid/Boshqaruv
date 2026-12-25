@@ -1,0 +1,329 @@
+// Polyak tili — qo'shimcha so'zlar, gaplar va savollar
+@w:basics
+może = balki
+zawsze = doim
+nigdy = hech qachon
+tutaj = bu yerda
+tam = u yerda
+teraz = hozir
+też = ham
+bardzo = juda
+@w:greet
+do zobaczenia = ko'rishguncha
+do jutra = ertagacha
+witam = salom (rasmiy)
+słucham? = labbay?
+nie ma problemu = muammo yo'q
+powodzenia! = omad!
+smacznego! = yoqimli ishtaha!
+na zdrowie! = sog'ligingiz uchun!
+@w:verbs
+widzieć = ko'rmoq
+słyszeć = eshitmoq
+jechać = (transportda) bormoq
+pomagać = yordam bermoq
+czekać = kutmoq
+pytać = so'ramoq
+odpowiadać = javob bermoq
+rozumieć = tushunmoq
+@w:adjectives
+ładny = chiroyli
+szybki = tez
+wolny = sekin, bo'sh
+łatwy = oson
+trudny = qiyin
+czysty = toza
+brudny = iflos
+biały = oq
+@w:numbers
+sześć = olti
+siedem = yetti
+osiem = sakkiz
+dziewięć = to'qqiz
+trzydzieści = o'ttiz
+tysiąc = ming
+tydzień = hafta
+miesiąc = oy
+@w:family
+wujek = amaki, tog'a
+ciocia = xola, amma
+kuzyn = amakivachcha
+wnuczka = nevara (qiz)
+żonaty = uylangan
+kawaler = bo'ydoq
+ślub = to'y
+krewni = qarindoshlar
+@w:body
+nos = burun
+ucho = quloq
+usta = og'iz
+stopa = oyoq panjasi
+palec = barmoq
+skóra = teri
+kolano = tizza
+krew = qon
+@w:hospital
+przeziębienie = shamollash
+kaszel = yo'tal
+zastrzyk = ukol
+rana = yara
+przychodnia = poliklinika
+SOR = shoshilinch bo'lim
+dentysta = tish shifokori
+badanie = tekshiruv
+@w:food
+kurczak = tovuq
+pomidor = pomidor
+ogórek = bodring
+cebula = piyoz
+cukier = shakar
+sól = tuz
+sok = sharbat
+owoce = mevalar
+@w:shop
+godziny otwarcia = ish vaqti
+otwarte = ochiq
+zamknięte = yopiq
+wymienić = almashtirmoq
+wyprzedaż = chegirmali sotuv
+supermarket = supermarket
+sztuka = dona
+opakowanie = qadoq
+@w:home
+salon = mehmonxona xona
+kanapa = divan
+pralka = kir yuvish mashinasi
+kuchenka = plita
+ogrzewanie = isitish
+prąd = elektr
+właściciel = uy egasi
+balkon = balkon
+@w:clothes
+pasek = kamar
+spódnica = yubka
+koszulka = futbolka
+kozaki = etik
+szalik = sharf
+przymierzyć = kiyib ko'rmoq
+przymierzalnia = kiyinish xonasi
+pasować = to'g'ri kelmoq
+@w:city
+urząd miasta = shahar hokimligi
+poczta = pochta
+meczet = masjid
+park = park
+skrzyżowanie = chorraha
+most = ko'prik
+taksówka = taksi
+przesiadka = boshqa transportga o'tish
+@w:work
+oferta pracy = ish e'loni
+czas pracy = ish vaqti
+pracodawca = ish beruvchi
+pracownik = xodim
+zwolnić się = ishdan bo'shamoq
+okres próbny = sinov muddati
+stawka = stavka (soatbay to'lov)
+agencja pracy = ish agentligi
+@w:safety
+kamizelka odblaskowa = signal jilet
+nauszniki = quloq himoyasi
+ślisko = sirpanchiq
+niebezpieczeństwo = xavf
+gaśnica = o't o'chirgich
+zakaz palenia = chekish taqiqlangan
+pas bezpieczeństwa = xavfsizlik kamari
+ranny = jarohatlangan
+@w:construction
+łopata = belkurak
+piasek = qum
+beton = beton
+piła = arra
+dźwig = kran
+malować = bo'yamoq
+farba = bo'yoq
+rusztowanie = havoza
+@w:factory
+dostawa = yetkazib berish
+ciężarówka = yuk mashinasi
+ładować = yuklamoq
+rozładować = tushirmoq
+skaner = skaner
+zamówienie = buyurtma
+etykieta = yorliq
+nocna zmiana = tungi smena
+@w:docs
+dowód osobisty = shaxsiy guvohnoma
+akt urodzenia = tug'ilganlik guvohnomasi
+dyplom = diplom
+PESEL = PESEL raqami
+NIP = soliq raqami
+termin = muddat, navbat
+opłata = to'lov, yig'im
+pieczątka = muhr
+@w:phone
+doładowanie = hisobni to'ldirish
+karta SIM = SIM-karta
+bateria = batareya
+naładować = quvvatlamoq
+zajęte = band
+pobrać = yuklab olmoq
+rozmowa wideo = video qo'ng'iroq
+zasięg = aloqa qamrovi
+@w:daily
+ubierać się = kiyinmoq
+myć zęby = tish yuvmoq
+sprzątać = yig'ishtirmoq
+iść na spacer = sayrga chiqmoq
+prać = kir yuvmoq
+zmywać = idish yuvmoq
+wcześnie = erta
+późno = kech
+@w:weather
+mgła = tuman
+burza = bo'ron, momaqaldiroq
+mokry = ho'l
+suchy = quruq
+temperatura = harorat
+słonecznie = quyoshli
+pochmurno = bulutli
+mróz = ayoz
+@w:feelings
+miłość = sevgi
+śmiać się = kulmoq
+płakać = yig'lamoq
+samotny = yolg'iz
+martwić się = xavotirlanmoq
+odważny = jasur
+zestresowany = stressda
+cieszyć się = xursand bo'lmoq
+@w:travel
+granica = chegara
+cło = bojxona
+pokój jednoosobowy = bir kishilik xona
+rozkład jazdy = jadval
+opóźnienie = kechikish
+miejsce = o'rin
+peron = perron
+mapa = xarita
+@w:sport
+jeździć na rowerze = velosiped haydamoq
+tańczyć = raqsga tushmoq
+bramka = gol, darvoza
+trener = murabbiy
+śpiewać = qo'shiq aytmoq
+rysować = rasm chizmoq
+koncert = konsert
+kino = kino
+@w:animals
+osioł = eshak
+wielbłąd = tuya
+koza = echki
+zając = quyon
+lew = sher
+wąż = ilon
+pszczoła = ari
+kaczka = o'rdak
+@w:study
+ocena = baho
+błąd = xato
+pytanie = savol
+odpowiedź = javob
+certyfikat = sertifikat
+ćwiczyć = mashq qilmoq
+biblioteka = kutubxona
+język polski = polyak tili
+@s:u1
+To jest mój kolega Bekzod. = Bu mening do'stim Bekzod.
+Mówię trochę po polsku. = Ozroq polyakcha gapiraman.
+Czy mówi pan po angielsku? = Inglizcha gapirasizmi?
+Proszę powtórzyć. = Iltimos, takrorlang.
+@s:u2
+Mieszkam pod numerem dwanaście. = O'n ikkinchi raqamda yashayman.
+Jest nas czworo. = Biz to'rt kishimiz.
+Bilet kosztuje cztery złote. = Chipta to'rt zlotiy turadi.
+Mieszkam tu od dwóch lat. = Bu yerda ikki yildan beri yashayman.
+@s:u3
+Mój wujek mieszka w Samarkandzie. = Amakim Samarqandda yashaydi.
+Moja córka chodzi do szkoły. = Qizim maktabga boradi.
+W niedzielę jedziemy do rodziców. = Yakshanba kuni ota-onamnikiga boramiz.
+Mój syn jest bardzo mądry. = O'g'lim juda aqlli.
+@s:u4
+W weekend długo śpię. = Dam olish kunlari uzoq uxlayman.
+Codziennie rano ćwiczę. = Har kuni ertalab mashq qilaman.
+Praca zaczyna się o ósmej. = Ish sakkizda boshlanadi.
+Po pracy idę do sklepu. = Ishdan keyin do'konga boraman.
+@s:u5
+Jestem głodny. = Qornim och.
+Poproszę szklankę wody. = Bir stakan suv bering, iltimos.
+Czy to mięso jest halal? = Bu go'sht halolmi?
+Jemy razem kolację. = Kechki ovqatni birga yeymiz.
+@s:u6
+Czy jest w kolorze niebieskim? = Ko'k rangdagisi bormi?
+Czy mogę to przymierzyć? = Kiyib ko'rsam bo'ladimi?
+Te spodnie na mnie nie pasują. = Bu shim menga to'g'ri kelmaydi.
+O której otwierają sklep? = Do'kon soat nechada ochiladi?
+@s:u7
+Gdzie jest najbliższy przystanek? = Eng yaqin bekat qayerda?
+Muszę się przesiąść. = Boshqa transportga o'tishim kerak.
+Jak dojechać do urzędu? = Idoraga qanday borsa bo'ladi?
+To jest tuż za rogiem. = Shundoq burilishda.
+@s:u8
+Byliśmy w kinie. = Biz kinoda bo'ldik.
+W niedzielę sprzątałem mieszkanie. = Yakshanba kuni kvartirani yig'ishtirdim.
+Przeczytałem nową książkę. = Yangi kitob o'qib chiqdim.
+Pogoda była ładna. = Havo yaxshi edi.
+@s:u9
+Dzisiaj jest wietrznie. = Bugun shamol.
+Jesienią często pada. = Kuzda tez-tez yomg'ir yog'adi.
+Załóż szalik! = Sharf o'rab ol!
+Dzisiaj jest dwadzieścia stopni. = Bugun yigirma daraja.
+@s:u10
+Mam kaszel i katar. = Yo'talim va tumovim bor.
+Jestem przeziębiony. = Shamollab qoldim.
+Proszę wezwać karetkę! = Iltimos, tez yordam chaqiring!
+Mam uczulenie na penicylinę. = Penitsillinga allergiyam bor.
+@s:u11
+Szukam pracy jako kierowca. = Haydovchi bo'lib ish qidiryapman.
+Mam prawo jazdy. = Haydovchilik guvohnomam bor.
+Pracuję czterdzieści godzin tygodniowo. = Haftasiga qirq soat ishlayman.
+Jutro mam rozmowę o pracę. = Ertaga ish suhbatim bor.
+@s:u12
+Zarezerwowałem pokój. = Xona band qildim.
+Gdzie jest moja walizka? = Chamadonim qayerda?
+Pociąg ma dziesięć minut opóźnienia. = Poyezd o'n daqiqa kechikyapti.
+Poproszę bilet do Poznania. = Poznanga bitta chipta, iltimos.
+@q1
+Jak długo uczy się pan polskiego? = Qancha vaqtdan beri polyak tilini o'rganyapsiz?
+Co pan lubi jeść? = Nima yeyishni yoqtirasiz?
+Czy ma pan rodzeństwo? = Aka-uka, opa-singillaringiz bormi?
+Co pan robił w ostatni weekend? = O'tgan dam olish kunlari nima qildingiz?
+@q3
+Czy dzieci powinny wcześnie uczyć się języków? = Bolalar tillarni erta o'rganishi kerakmi?
+Czy internet jest dobry dla rodziny? = Internet oila uchun yaxshimi?
+Jak radzić sobie ze stresem? = Stress bilan qanday kurashish mumkin?
+Jak zmieni się praca w przyszłości? = Kelajakda ish qanday o'zgaradi?
+@task:2
+Proszę opowiedzieć o swoim mieście. = Shahringiz haqida gapirib bering.
+- Gdzie leży miasto?
+- Co można tam zobaczyć?
+- Co się panu tam podoba?
+- Co by pan zmienił?
+> Czy chciałby pan tam kiedyś wrócić?
+@task:3
+Proszę opowiedzieć o święcie w Uzbekistanie. = O'zbekistondagi bir bayram haqida gapirib bering.
+- Kiedy je obchodzicie?
+- Co robicie w ten dzień?
+- Co jecie?
+- Dlaczego lubi pan to święto?
+> Jakie polskie święta pan zna?
+@write:0
+Jesteś chory i nie możesz przyjść do pracy. Napisz wiadomość do kierownika. = Kasalsiz va ishga bora olmaysiz. Rahbaringizga xabar yozing.
+- Dlaczego nie przyjdziesz?
+- Ile dni zostaniesz w domu?
+- Kiedy wrócisz do pracy?
+@write:1
+Co jest lepsze w wolnym czasie: sport czy czytanie? Napisz swoją opinię. = Bo'sh vaqtda nima yaxshi: sportmi yoki kitob o'qishmi? Fikringizni yozing.
+- zalety sportu
+- zalety czytania
+- co robisz ty?

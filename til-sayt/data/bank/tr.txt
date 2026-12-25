@@ -1,0 +1,485 @@
+// Turk tili — tayyor o'quv bazasi (src/bank.js formati)
+@w:basics
+evet = ha
+hayır = yo'q
+lütfen = iltimos
+teşekkürler = rahmat
+ben = men
+sen = sen
+biz = biz
+ne = nima
+kim = kim
+nerede = qayerda
+iyi = yaxshi
+kötü = yomon
+@w:greet
+merhaba = salom
+günaydın = xayrli tong
+iyi günler = xayrli kun
+iyi akşamlar = xayrli kech
+hoşça kal = xayr
+görüşürüz = ko'rishguncha
+pardon = kechirasiz
+özür dilerim = uzr so'rayman
+nasılsın? = qalaysan?
+memnun oldum = tanishganimdan xursandman
+benim adım ... = mening ismim ...
+iyi geceler = xayrli tun
+@w:verbs
+gitmek = bormoq
+gelmek = kelmoq
+yapmak = qilmoq
+yemek = yemoq
+içmek = ichmoq
+çalışmak = ishlamoq
+konuşmak = gapirmoq
+bilmek = bilmoq
+istemek = xohlamoq
+almak = olmoq, sotib olmoq
+uyumak = uxlamoq
+öğrenmek = o'rganmoq
+@w:adjectives
+büyük = katta
+küçük = kichik
+sıcak = issiq
+soğuk = sovuq
+yeni = yangi
+eski = eski
+ucuz = arzon
+pahalı = qimmat
+kırmızı = qizil
+mavi = ko'k
+yeşil = yashil
+siyah = qora
+@w:numbers
+bir = bir
+iki = ikki
+üç = uch
+dört = to'rt
+beş = besh
+on = o'n
+yirmi = yigirma
+yüz = yuz
+bugün = bugun
+yarın = ertaga
+dün = kecha
+saat = soat
+@w:family
+anne = ona
+baba = ota
+ağabey = aka
+abla = opa
+kardeş = uka, singil
+oğul = o'g'il
+kız = qiz
+eş = turmush o'rtog'i
+ebeveyn = ota-ona
+çocuk = bola
+büyükanne = buvi
+büyükbaba = bobo
+@w:body
+baş = bosh
+el = qo'l (kaft)
+bacak = oyoq
+karın = qorin
+sırt = orqa
+göz = ko'z
+diş = tish
+boğaz = tomoq
+kalp = yurak
+kol = qo'l
+ateş = isitma
+ağrı = og'riq
+@w:hospital
+doktor = shifokor
+hastane = kasalxona
+eczane = dorixona
+ilaç = dori
+reçete = retsept
+sigorta = sug'urta
+randevu = qabul vaqti
+ambulans = tez yordam
+hasta = kasal
+sağlıklı = sog'lom
+hap = tabletka
+rapor = kasallik varaqasi
+@w:food
+ekmek = non
+su = suv
+süt = sut
+çay = choy
+kahve = qahva
+et = go'sht
+pilav = guruch oshi
+elma = olma
+patates = kartoshka
+yumurta = tuxum
+peynir = pishloq
+çorba = sho'rva
+@w:shop
+fiyat = narx
+para = pul
+kasa = kassa
+dükkân = do'kon
+indirim = chegirma
+poşet = paket
+ödemek = to'lamoq
+kilo = kilogramm
+para üstü = qaytim
+fiş = chek
+nakit = naqd
+kart = karta
+@w:home
+ev = uy
+oda = xona
+mutfak = oshxona
+banyo = hammom
+yatak = karavot
+masa = stol
+sandalye = stul
+buzdolabı = muzlatgich
+kira = ijara
+anahtar = kalit
+pencere = deraza
+kapı = eshik
+@w:clothes
+ceket = kurtka
+pantolon = shim
+gömlek = ko'ylak
+ayakkabı = poyabzal
+kazak = sviter
+şapka = shapka
+elbise = ko'ylak (ayollar)
+beden = o'lcham
+çorap = paypoq
+mont = palto
+eldiven = qo'lqop
+giymek = kiymoq
+@w:city
+istasyon = vokzal
+otobüs = avtobus
+metro = metro
+sokak = ko'cha
+durak = bekat
+bilet = chipta
+sola = chapga
+sağa = o'ngga
+düz = to'g'ri
+trafik ışığı = svetofor
+banka = bank
+pazar = bozor
+@w:work
+iş = ish
+patron = xo'jayin
+iş arkadaşı = hamkasb
+maaş = maosh
+vardiya = smena
+sözleşme = shartnoma
+izin = ta'til, ruxsat
+tatil = dam olish
+mesai = ish vaqti
+şirket = kompaniya
+iş görüşmesi = ish suhbati
+tecrübe = tajriba
+@w:safety
+dikkat! = diqqat!
+dur! = to'xta!
+baret = kaska
+eldiven = qo'lqop
+iş ayakkabısı = ish poyabzali
+tehlikeli = xavfli
+acil çıkış = favqulodda chiqish
+kaza = baxtsiz hodisa
+yangın = yong'in
+yasak = taqiqlangan
+koruyucu gözlük = himoya ko'zoynagi
+ilk yardım çantası = birinchi yordam qutisi
+@w:construction
+çekiç = bolg'a
+matkap = drel
+merdiven = narvon
+çimento = sement
+tuğla = g'isht
+tahta = taxta
+vida = vint
+çivi = mix
+şantiye = qurilish maydoni
+ölçmek = o'lchamoq
+duvar = devor
+çatı = tom
+@w:factory
+fabrika = zavod
+makine = stanok
+depo = ombor
+bant = konveyer
+palet = poddon
+paketlemek = qadoqlamoq
+koli = quti
+mal = tovar
+forklift = yuk ko'targich
+mola = tanaffus
+üretim = ishlab chiqarish
+kalite = sifat
+@w:docs
+pasaport = pasport
+vize = viza
+ikamet izni = yashash ruxsatnomasi
+başvuru = ariza
+form = blanka
+imza = imzo
+göç idaresi = migratsiya idorasi
+çalışma izni = ishlash ruxsatnomasi
+adres = manzil
+banka hesabı = bank hisobi
+konsolosluk = konsullik
+fotokopi = nusxa
+@w:phone
+cep telefonu = mobil telefon
+aramak = qo'ng'iroq qilmoq
+mesaj = xabar
+internet = internet
+uygulama = ilova
+numara = raqam
+şifre = parol
+yazmak = yozmoq
+şarj aleti = quvvatlagich
+kablosuz internet = Wi-Fi
+e-posta = elektron xat
+geri aramak = qayta qo'ng'iroq qilmoq
+@w:daily
+kalkmak = turmoq (uyqudan)
+kahvaltı yapmak = nonushta qilmoq
+duş almak = dush qabul qilmoq
+işe gitmek = ishga bormoq
+yemek yapmak = ovqat pishirmoq
+alışveriş yapmak = xarid qilmoq
+televizyon izlemek = televizor ko'rmoq
+yatmak = yotmoq
+kahvaltı = nonushta
+öğle yemeği = tushlik
+akşam yemeği = kechki ovqat
+her gün = har kuni
+@w:weather
+hava = havo, ob-havo
+güneş = quyosh
+yağmur = yomg'ir
+kar = qor
+rüzgâr = shamol
+ılık = iliq
+yaz = yoz
+kış = qish
+ilkbahar = bahor
+sonbahar = kuz
+derece = daraja
+bulut = bulut
+@w:feelings
+mutlu = baxtli
+üzgün = xafa
+yorgun = charchagan
+gergin = asabiy
+sakin = xotirjam
+kızgın = jahldor
+sevinçli = xursand
+sıkılmış = zerikkan
+korkmak = qo'rqmoq
+nazik = muloyim
+gururlu = faxrlanayotgan
+şaşkın = hayron
+@w:travel
+havalimanı = aeroport
+uçak = samolyot
+otel = mehmonxona
+bagaj = bagaj
+bavul = chamadon
+uçak bileti = aviachipta
+yolculuk = safar
+rezervasyon = band qilish
+tren = poyezd
+kalkış = jo'nash
+varış = yetib kelish
+uçuş = reys
+@w:sport
+futbol = futbol
+yüzmek = suzmoq
+koşmak = yugurmoq
+spor salonu = sport zali
+oynamak = o'ynamoq
+maç = o'yin, uchrashuv
+takım = jamoa
+kazanmak = yutmoq
+hobi = hobbi
+yürüyüş = sayr
+hafta sonu = dam olish kunlari
+okumak = o'qimoq
+@w:animals
+köpek = it
+kedi = mushuk
+at = ot
+inek = sigir
+kuş = qush
+koyun = qo'y
+balık = baliq
+tavuk = tovuq
+ayı = ayiq
+kurt = bo'ri
+fare = sichqon
+hayvan = hayvon
+@w:study
+okul = maktab
+üniversite = universitet
+öğretmen = o'qituvchi
+öğrenci = talaba
+kitap = kitob
+defter = daftar
+kalem = ruchka
+sınav = imtihon
+ödev = uy vazifasi
+kurs = kurs
+ders = dars
+sözlük = lug'at
+@s:u1
+Merhaba! Benim adım Aziz. = Salom! Mening ismim Aziz.
+Senin adın ne? = Isming nima?
+Ben Özbekistanlıyım. = Men o'zbekistonlikman.
+Nerelisiniz? = Siz qayerliksiz?
+Tanıştığıma memnun oldum. = Tanishganimdan xursandman.
+Şimdi İstanbul'da yaşıyorum. = Hozir Istanbulda yashayapman.
+Nasılsınız? = Qalaysiz?
+İyiyim, teşekkür ederim. = Yaxshiman, rahmat.
+@s:u2
+Yirmi beş yaşındayım. = Yigirma besh yoshdaman.
+Kaç yaşındasın? = Necha yoshdasan?
+Telefon numaram sıfır beş yüz otuz. = Telefon raqamim nol besh yuz o'ttiz.
+Bu ne kadar? = Bu qancha?
+Bu on lira. = Bu o'n lira.
+İki çocuğum var. = Ikki farzandim bor.
+Ağabeyim otuz yaşında. = Akam o'ttiz yoshda.
+Otobüs beş dakika sonra gelir. = Avtobus besh daqiqadan keyin keladi.
+@s:u3
+Bu benim ailem. = Bu mening oilam.
+Babam şoför olarak çalışıyor. = Otam haydovchi bo'lib ishlaydi.
+Annem öğretmen. = Onam o'qituvchi.
+Bir kız kardeşim ve iki erkek kardeşim var. = Bitta singlim va ikkita ukam bor.
+Kız kardeşimin adı Malika. = Singlimning ismi Malika.
+Evli misin? = Uylanganmisan?
+Annem ve babam Taşkent'te yaşıyor. = Onam va otam Toshkentda yashaydi.
+Biz büyük bir aileyiz. = Biz katta oilamiz.
+@s:u4
+Saat altıda kalkarım. = Soat oltida turaman.
+Sonra kahvaltı yaparım. = Keyin nonushta qilaman.
+İşe otobüsle giderim. = Ishga avtobusda boraman.
+Sekizden beşe kadar çalışırım. = Sakkizdan beshgacha ishlayman.
+Akşamları yemek yaparım. = Kechqurunlari ovqat pishiraman.
+Saat kaç? = Soat necha?
+Pazartesi izinliyim. = Dushanba kuni dam olaman.
+Saat on birde yatarım. = Soat o'n birda yotaman.
+@s:u5
+Bir çay lütfen. = Bitta choy, iltimos.
+Ne yemeyi seversin? = Nima yeyishni yaxshi ko'rasan?
+Ben pilavı çok severim. = Men oshni juda yaxshi ko'raman.
+Hesap lütfen. = Hisob, iltimos.
+Çorbanız var mı? = Sho'rvangiz bormi?
+Kahve içmem. = Qahva ichmayman.
+Yemek çok lezzetli. = Ovqat juda mazali.
+Kahvaltıda ekmek ve peynir yerim. = Nonushtada non va pishloq yeyman.
+@s:u6
+Süt nerede? = Sut qayerda?
+Bir ceket arıyorum. = Kurtka qidiryapman.
+Bunun büyük bedeni var mı? = Buning katta o'lchami bormi?
+Kartla ödeyebilir miyim? = Karta bilan to'lay olamanmi?
+Bu çok pahalı. = Bu juda qimmat.
+Bir kilo elma alayım. = Bir kilo olma olay.
+Poşet ister misiniz? = Paket kerakmi?
+Buyurun, fişiniz. = Marhamat, chekingiz.
+@s:u7
+Affedersiniz, istasyon nerede? = Kechirasiz, vokzal qayerda?
+Düz gidin, sonra sola dönün. = To'g'ri boring, keyin chapga buriling.
+Eczane bankanın yanında. = Dorixona bankning yonida.
+Merkeze hangi otobüs gidiyor? = Markazga qaysi avtobus boradi?
+Bir bilet istiyorum. = Bitta chipta xohlayman.
+Buradan uzak mı? = Bu yerdan uzoqmi?
+Bir sonraki durakta inin. = Keyingi bekatda tushing.
+Kayboldum. = Adashib qoldim.
+@s:u8
+Hafta sonu parka gittim. = Dam olish kunlari parkka bordim.
+Arkadaşlarımla futbol oynadım. = Do'stlarim bilan futbol o'ynadim.
+Birlikte yemek yaptık. = Birga ovqat pishirdik.
+Cumartesi ne yaptın? = Shanba kuni nima qilding?
+Antalya'ya gittim. = Antalyaga bordim.
+Dün geç saate kadar uyudum. = Kecha kechgacha uxladim.
+Bir film izledik. = Bir film ko'rdik.
+Film çok ilginçti. = Film juda qiziq edi.
+@s:u9
+Bugün hava soğuk. = Bugun havo sovuq.
+Sabahtan beri yağmur yağıyor. = Ertalabdan beri yomg'ir yog'yapti.
+Kalın bir mont giy. = Qalin palto kiy.
+Yazın hava çok sıcak. = Yozda havo juda issiq.
+Yarın kar yağabilir. = Ertaga qor yog'ishi mumkin.
+Bugün bot giyiyorum. = Bugun etik kiyyapman.
+Kış sonbahardan daha soğuk. = Qish kuzdan sovuqroq.
+Güneş parlıyor. = Quyosh charaqlayapti.
+@s:u10
+Başım ağrıyor. = Boshim og'riyapti.
+Sırtım ağrıyor. = Orqam og'riyapti.
+Doktora gitmem lazım. = Shifokorga borishim kerak.
+Ne zamandan beri ateşiniz var? = Qachondan beri isitmangiz bor?
+Bu ilacı günde üç kez için. = Bu dorini kuniga uch marta iching.
+Evde dinlenmelisiniz. = Uyda dam olishingiz kerak.
+İş için rapor lazım. = Ish uchun kasallik varaqasi kerak.
+Geçmiş olsun! = Tezroq tuzaling!
+@s:u11
+İnşaat işçisi olarak çalışıyorum. = Quruvchi bo'lib ishlayapman.
+Üç yıllık tecrübem var. = Uch yillik tajribam bor.
+Ekip çalışmasına yatkınım. = Jamoada ishlashga moyilman.
+Ne zaman başlayabilirim? = Qachon boshlay olaman?
+Maaş ne kadar? = Maosh qancha?
+Gece vardiyasında çalışıyorum. = Tungi smenada ishlayapman.
+Bir yıllık sözleşmem var. = Bir yillik shartnomam bor.
+Patronum çok iyi biri. = Xo'jayinim juda yaxshi odam.
+@s:u12
+Yazın Kapadokya'ya gideceğim. = Yozda Kappadokiyaga boraman.
+Bir otel rezervasyonu yapacağım. = Mehmonxona band qilaman.
+İki gecelik bir oda istiyorum. = Ikki kechalik xona xohlayman.
+Tren saat kaçta kalkıyor? = Poyezd soat nechada jo'naydi?
+Vaktim olursa İzmir'e de gideceğim. = Vaqtim bo'lsa, Izmirga ham boraman.
+Gelecek hafta eve uçuyorum. = Kelasi hafta uyga uchyapman.
+Kahvaltı fiyata dahil mi? = Nonushta narxga kiradimi?
+Bu yolculuğu sabırsızlıkla bekliyorum. = Bu safarni intiqlik bilan kutyapman.
+@q1
+Adınız ne ve nerelisiniz? = Ismingiz nima va qayerliksiz?
+Şimdi nerede yaşıyorsunuz? = Hozir qayerda yashayapsiz?
+Ne iş yapıyorsunuz? = Qanday ish qilasiz?
+Boş zamanlarınızda ne yaparsınız? = Bo'sh vaqtingizda nima qilasiz?
+Neden Türkçe öğreniyorsunuz? = Nega turk tilini o'rganyapsiz?
+Bir gününüz nasıl geçiyor? = Kuningiz qanday o'tadi?
+@q3
+Şehirde mi yaşamak daha iyi, köyde mi? = Shaharda yashash yaxshimi yoki qishloqda?
+Yabancı dil öğrenmek neden önemli? = Chet tili o'rganish nega muhim?
+Gelecekte hangi işi yapmak istersiniz? = Kelajakda qanday ish qilishni xohlaysiz?
+Bir işte sizin için en önemli şey nedir? = Ishda siz uchun eng muhimi nima?
+Türkiye ile Özbekistan arasındaki benzerlikler nelerdir? = Turkiya va O'zbekiston o'rtasidagi o'xshashliklar nimalar?
+Seyahat etmeyi sever misiniz? Nereye gitmek istersiniz? = Sayohatni yoqtirasizmi? Qayerga borishni xohlaysiz?
+@task:0
+Ailenizi anlatın. = Oilangiz haqida gapirib bering.
+- Ailenizde kimler var?
+- Aileniz nerede yaşıyor?
+- Birlikte ne yaparsınız?
+- Aile sizin için neden önemli?
+> Ailenizi ne sıklıkla görüyorsunuz?
+@task:1
+İşinizi ya da hayalinizdeki işi anlatın. = Ishingiz yoki orzuingizdagi ish haqida gapirib bering.
+- İşte ne yapıyorsunuz?
+- Nerede ve ne zaman çalışıyorsunuz?
+- İşinizin sevdiğiniz yanı ne?
+- Zor olan ne?
+> Gelecekte başka bir iş yapmak ister misiniz?
+@write:0
+Arkadaşınıza bir e-posta yazın. Yeni bir eve taşındınız. = Do'stingizga e-mail yozing. Yangi uyga ko'chdingiz.
+- Yeni ev nerede?
+- Ev nasıl?
+- Arkadaşınızı davet edin.
+@write:1
+Büyük bir şehirde çalışmak daha mı iyi? Görüşünüzü yazın. = Katta shaharda ishlash yaxshiroqmi? Fikringizni yozing.
+- büyük şehrin avantajları
+- büyük şehrin dezavantajları
+- kendi deneyiminiz

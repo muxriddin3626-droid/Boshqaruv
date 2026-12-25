@@ -5,9 +5,9 @@
 const db = require('./db');
 const costs = require('./costs');
 
-const LANGS = ['ru', 'de', 'ko', 'en'];
-const COUNTRY = { ru: 'Rossiya', de: 'Germaniya', ko: 'Janubiy Koreya', en: 'Buyuk Britaniya va AQSh' };
-const LANG_NAME = { ru: 'rus tili', de: 'nemis tili', ko: 'koreys tili', en: 'ingliz tili' };
+const LANGS = ['ru', 'de', 'ko', 'en', 'tr', 'ar', 'zh', 'ja', 'pl', 'fr', 'es'];
+const COUNTRY = { ru: 'Rossiya', de: 'Germaniya', ko: 'Janubiy Koreya', en: 'Buyuk Britaniya va AQSh', tr: 'Turkiya', ar: "Birlashgan Arab Amirliklari va Saudiya Arabistoni", zh: 'Xitoy', ja: 'Yaponiya', pl: 'Polsha', fr: 'Fransiya', es: 'Ispaniya' };
+const LANG_NAME = { ru: 'rus tili', de: 'nemis tili', ko: 'koreys tili', en: 'ingliz tili', tr: 'turk tili', ar: 'arab tili', zh: 'xitoy tili', ja: 'yapon tili', pl: 'polyak tili', fr: 'fransuz tili', es: 'ispan tili' };
 const RULE_TOPICS = {
   ru: "Rossiyada chet el fuqarolari (ayniqsa O'zbekiston fuqarolari) uchun: patent olish tartibi va hujjatlar, patent imtihoni (rus tili, tarix, qonunchilik asoslari) talablari va o'tish bali, patent uchun oylik to'lov (Moskva va boshqa hududlar), migratsiya hisobiga turish muddatlari, so'nggi o'zgarishlar va yangi qoidalar.",
   de: "Germaniyaga O'zbekiston fuqarolari uchun: ishlash va o'qish vizalari, Chancenkarte, malakali mutaxassislar uchun talablar, Goethe-Zertifikat imtihonlari (A1-B1) tartibi, oila birlashuvi uchun til talabi, so'nggi o'zgarishlar.",
@@ -15,6 +15,20 @@ const RULE_TOPICS = {
 };
 RULE_TOPICS.en =
   "O'zbekistondagi o'quvchilar uchun: IELTS imtihoni (Academic va General) — narxi, formati, ro'yxatdan o'tish va sanalar (British Council, IDP), natija qancha muddat amal qiladi; O'zbekistondagi CEFR (Multilevel) ingliz tili imtihoni — formati, darajalari, imtiyozlari (grant, OTMga kirish, ustama); Buyuk Britaniya va AQSh talaba vizasi uchun til talablari; so'nggi o'zgarishlar.";
+RULE_TOPICS.tr =
+  "Turkiyaga O'zbekiston fuqarolari uchun: vizasiz kirish muddati, ish ruxsatnomasi (çalışma izni) va ikamet olish tartibi, Türkiye Bursları granti va universitetlarga kirish (YÖS), TÖMER va Yunus Emre turk tili imtihonlari (TYS), so'nggi o'zgarishlar.";
+RULE_TOPICS.ar =
+  "BAA, Saudiya Arabistoni va Qatarda O'zbekiston fuqarolari uchun: ish vizasi va ish shartnomasi tartibi, rasmiy ish beruvchi orqali borish va firibgarlardan saqlanish, viza va iqama talablari, ish haqi va mehnat huquqlari, so'nggi o'zgarishlar.";
+RULE_TOPICS.zh =
+  "Xitoy bilan savdo va o'qish uchun O'zbekiston fuqarolari: biznes va talaba vizasi, Kanton (Canton Fair) ko'rgazmasi sanalari, Xitoy hukumati granti (CSC), HSK imtihoni darajalari va sanalari, import-eksport bo'yicha so'nggi o'zgarishlar.";
+RULE_TOPICS.ja =
+  "Yaponiyaga O'zbekiston fuqarolari uchun: Tokutei Ginou (SSW, malakali ishchi) vizasi va sohalari (parvarish, qurilish, qishloq xo'jaligi, oziq-ovqat), JFT-Basic va JLPT (N5-N4) imtihonlari sanalari, texnik stajyor dasturi, rasmiy agentlik orqali borish, so'nggi o'zgarishlar.";
+RULE_TOPICS.pl =
+  "Polshaga O'zbekiston fuqarolari uchun: ish vizasi va ish ruxsatnomasi (zezwolenie na pracę), karta pobytu, rasmiy ish beruvchi orqali borish va firibgarlardan saqlanish, polyak tili B1 davlat sertifikati, so'nggi o'zgarishlar.";
+RULE_TOPICS.fr =
+  "Fransiya va Kanadada (Kvebek) o'qish va ishlash uchun: talaba vizasi, Campus France tartibi, DELF/DALF va TCF imtihonlari sanalari va narxi (Toshkentdagi Alliance Française), so'nggi o'zgarishlar.";
+RULE_TOPICS.es =
+  "Ispaniyada o'qish va ishlash uchun O'zbekiston fuqarolari: talaba va ish vizasi, DELE va SIELE imtihonlari (Instituto Cervantes), so'nggi o'zgarishlar.";
 const RULES_MAX_AGE = 7 * 86400000;
 const RETRY_AFTER = 12 * 3600000;
 

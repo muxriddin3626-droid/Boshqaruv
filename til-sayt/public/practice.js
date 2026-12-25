@@ -97,7 +97,7 @@ window.Practice = (() => {
     $('courseCount').textContent = `${doneCount}/${C.UNITS.length}`;
 
     $('examCardDesc').textContent =
-      { ru: '🛂 Patent imtihoni va ТРКИ formatida sinov', de: 'Goethe-Zertifikat formatida sinov', ko: '🏭 EPS-TOPIK va TOPIK I formatida sinov', en: '🎓 IELTS va CEFR (Multilevel) formatida sinov' }[lang];
+      { ru: '🛂 Patent imtihoni va ТРКИ formatida sinov', de: 'Goethe-Zertifikat formatida sinov', ko: '🏭 EPS-TOPIK va TOPIK I formatida sinov', en: '🎓 IELTS va CEFR (Multilevel) formatida sinov', tr: '🇹🇷 TYS (Yunus Emre) formatida sinov', ar: '🕌 Arab tili CEFR darajasi bo\'yicha sinov', zh: '🀄 HSK formatida sinov', ja: '🗾 JLPT va JFT-Basic formatida sinov', pl: '🇵🇱 Polyak tili B1 sertifikati formatida sinov', fr: '🇫🇷 DELF formatida sinov', es: '🇪🇸 DELE formatida sinov' }[lang];
 
     const stats = Learn.deckStats(lang);
     $('reviewDesc').textContent = stats.total
@@ -417,7 +417,7 @@ window.Practice = (() => {
       num.title = 'Tarjimasi';
       p.appendChild(num);
       const glossary = sent.words.map((w) => ({ ...w, key: norm(w.form) }));
-      sent.text.split(/\s+/).forEach((tok) => {
+      window.Games.pieces(sent.text).forEach((tok) => {
         const w = button('st-word', tok, () => {
           const key = norm(tok);
           const hit = glossary.find((g) => g.key === key) || glossary.find((g) => key && g.key.split(' ').includes(key));

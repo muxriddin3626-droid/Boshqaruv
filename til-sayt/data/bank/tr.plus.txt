@@ -1,0 +1,284 @@
+// Turk tili — to'rtinchi to'plam
+@w:basics
+hepsi = hammasi
+hiçbir şey = hech narsa
+bir şey = biror narsa
+başka = boshqa
+sadece = faqat
+yine = yana
+zaten = allaqachon
+henüz değil = hali emas
+sık sık = tez-tez
+bazen = ba'zan
+@w:greet
+her şey yolunda = hammasi joyida
+buyurun, girin = marhamat, kiring
+oturun = o'tiring
+ya siz? = sizchi?
+ben de = men ham
+tamam = mayli, xo'p
+tabii ki = albatta
+doğru = to'g'ri
+bilmiyorum = bilmayman
+anlamadım = tushunmadim
+@w:verbs
+oturmak = o'tirmoq
+ayakta durmak = tik turmoq
+unutmak = unutmoq
+hatırlamak = eslamoq
+seçmek = tanlamoq
+satmak = sotmoq
+geri dönmek = qaytmoq
+girmek = kirmoq
+çıkmak = chiqmoq
+@w:adjectives
+yanlış = noto'g'ri
+boş = bo'sh
+dolu = to'la
+yumuşak = yumshoq
+sert = qattiq
+tatlı = shirin
+acı = achchiq
+tuzlu = sho'r
+karanlık = qorong'i
+aydınlık = yorug'
+@w:numbers
+on beş = o'n besh
+kırk = qirq
+altmış = oltmish
+yetmiş = yetmish
+seksen = sakson
+doksan = to'qson
+çeyrek = chorak
+birinci = birinchi
+ikinci = ikkinchi
+son = oxirgi
+@w:family
+gelin = kelin
+damat = kuyov
+bebek = chaqaloq
+genç kız = o'smir qiz
+yetişkin = katta yoshli
+erkek çocuk = o'g'il bola
+kız çocuk = qiz bola
+hamile = homilador
+doğum günü = tug'ilgan kun
+evlenmek = uylanmoq, turmushga chiqmoq
+@w:body
+kaş = qosh
+kirpik = kiprik
+dudak = lab
+çene = iyak
+tırnak = tirnoq
+bilek = bilak
+uyluk = son
+topuk = tovon
+kemik = suyak
+kas = mushak
+@w:hospital
+röntgen = rentgen
+midem bulanıyor = ko'nglim aynayapti
+ishal = ich ketish
+başım dönüyor = boshim aylanyapti
+kırık = siniq
+yanık = kuyish
+şişlik = shish
+vitamin = vitamin
+göz doktoru = ko'z shifokori
+tahlil sonucu = tahlil natijasi
+@w:food
+un = un
+yağ = yog'
+sarımsak = sarimsoq
+biber = qalampir
+limon = limon
+muz = banan
+armut = nok
+kayısı = o'rik
+ceviz = yong'oq
+bal = asal
+@w:shop
+terazi = tarozi
+sepet = savat
+litre = litr
+gram = gramm
+yarım kilo = yarim kilo
+bir çift = bir juft
+stokta yok = sotuvda yo'q
+online sipariş = onlayn buyurtma
+fiyat etiketi = narx yorlig'i
+kasiyer = kassir
+@w:home
+elektrikli süpürge = changyutgich
+çaydanlık = choynak
+tencere = qozon
+halı = gilam
+perde = parda
+priz = rozetka
+musluk = jo'mrak
+sıcak su = issiq suv
+tamir = ta'mirlash
+taşınmak = ko'chib o'tmoq
+@w:clothes
+takım elbise = kostyum
+kravat = galstuk
+eşofman = sport kostyumi
+pijama = pijama
+başörtüsü = ro'mol
+yüzük = uzuk
+kol saati = qo'l soati
+yaka = yoqa
+sandalet = sandal
+@w:city
+müze = muzey
+tiyatro = teatr
+otogar = avtovokzal
+alt geçit = yer osti o'tish joyi
+viraj = burilish
+trafik sıkışıklığı = tirbandlik
+yolcu = yo'lovchi
+şoför = haydovchi
+trafik işareti = yo'l belgisi
+sokak adı = ko'cha nomi
+@w:work
+işsizlik = ishsizlik
+nitelik = malaka
+sorumluluk = mas'uliyat
+toplantı = yig'ilish
+talimat = ko'rsatma
+iş seyahati = xizmat safari
+işe almak = ishga olmoq
+işten çıkarmak = ishdan bo'shatmoq
+beceri = ko'nikma
+@w:safety
+zehirli = zaharli
+patlama = portlash
+kimyasallar = kimyoviy moddalar
+acil durum = favqulodda holat
+haber vermek = xabar bermoq
+itfaiye = o't o'chirish xizmati
+yangın alarmı = yong'in signali
+güvenlik önlemleri = xavfsizlik choralari
+kurallar = qoidalar
+gaz maskesi = gazniqob
+@w:construction
+alçı = gips
+macun = shpaklyovka
+cam = shisha
+kapı kasası = eshik romi
+çatı kaplama = tom yopish
+kaynak = payvandlash
+kaynakçı = payvandchi
+elektrikçi = elektrchi
+tesisatçı = santexnik
+boyacı = bo'yoqchi
+@w:factory
+kontrolör = nazoratchi
+hammadde = xom ashyo
+bitmiş ürün = tayyor mahsulot
+parti = partiya (tovar)
+sayım = inventarizatsiya
+mal kabul = tovar qabuli
+sevkiyat = jo'natish
+vardiya amiri = smena boshlig'i
+iş planı = ish rejasi
+soğuk hava deposu = sovutish ombori
+@w:docs
+başvuru yapmak = ariza topshirmoq
+ret = rad etish
+onaylandı = tasdiqlandi
+para cezası = jarima
+mahkeme = sud
+avukat = advokat
+sigorta poliçesi = sug'urta polisi
+evlilik cüzdanı = nikoh guvohnomasi
+ehliyet = haydovchilik guvohnomasi
+yurt dışına çıkış = mamlakatdan chiqish
+@w:phone
+kamera = kamera
+hafıza = xotira
+güncellemek = yangilamoq
+kapatmak (telefon) = o'chirmoq
+açmak (telefon) = yoqmoq
+engellemek = bloklamoq
+paylaşmak = ulashmoq
+bağlantı linki = havola
+hesap = akkaunt, hisob
+bildirim = bildirishnoma
+@w:daily
+yüz yıkamak = yuz yuvmoq
+saç taramak = soch taramoq
+eve dönmek = uyga qaytmoq
+otobüse binmek = avtobusga chiqmoq
+telefona bakmak = telefonga qaramoq
+yemek yemek = ovqatlanmoq
+yatmadan önce = uxlashdan oldin
+sabah erkenden = ertalab barvaqt
+öğle arasında = tushlik tanaffusida
+akşamları = kechqurunlari
+@w:weather
+şimşek = chaqmoq
+dolu yağışı = do'l
+gökkuşağı = kamalak
+iklim = iqlim
+hava durumu = ob-havo ma'lumoti
+gün batımı = quyosh botishi
+gün doğumu = quyosh chiqishi
+sıcak bir gün = issiq kun
+soğuk bir gece = sovuq kecha
+sel = sel, suv toshqini
+@w:feelings
+güvenilir = ishonchli
+inatçı = qaysar
+sabırlı = sabrli
+sabırsız = sabrsiz
+tembel = dangasa
+çalışkan = mehnatkash
+açık sözlü = ochiq ko'ngil
+utangaç = tortinchoq
+neşeli = xushchaqchaq
+katı = qattiqqo'l
+@w:travel
+seyahat acentesi = sayohat agentligi
+yol ücreti = yo'l haqi
+kompartıman = kupe
+üst yatak = yuqori o'rin
+alt yatak = pastki o'rin
+taksi çağırmak = taksi chaqirmoq
+hediyelik eşya = esdalik sovg'a
+plaj = plyaj
+çadır = chodir
+kayıp bagaj = yo'qolgan bagaj
+@w:sport
+beraberlik = durang
+hakem = hakam
+taraftar = muxlis
+şampiyon = chempion
+yarışma = musobaqa
+madalya = medal
+tenis = tennis
+yoga = yoga
+yüzme havuzu = suzish havzasi
+antrenman yapmak = mashq qilmoq
+@w:animals
+kelebek = kapalak
+serçe = chumchuq
+karga = qarg'a
+kurbağa = baqa
+kirpi = tipratikan
+sincap = olmaxon
+balina = kit
+köpekbalığı = akula
+boğa = buqa
+buzağı = buzoq
+@w:study
+meslek yüksekokulu = kollej
+mezun = bitiruvchi
+üniversiteye girmek = universitetga kirmoq
+giriş sınavı = kirish imtihoni
+test = test
+cevap kâğıdı = javob varag'i
+hatayı düzeltmek = xatoni tuzatmoq
+ezberlemek = yodlamoq
+açıklamak = tushuntirmoq
+örnek = misol

@@ -11,6 +11,7 @@ const fresh = require('./fresh');
 const db = require('./db');
 const costs = require('./costs');
 const pool = require('./pool');
+const bank = require('./bank');
 const appSettings = require('./settings');
 const auth = require('./auth');
 const prep = require('./prep');
@@ -77,14 +78,34 @@ const OPENAI_KEY = process.env.OPENAI_API_KEY;
 const OPENAI_BASE = (process.env.OPENAI_BASE_URL || 'https://api.openai.com').replace(/\/+$/, '');
 const OPENAI_TTS_MODEL = process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts';
 // Har ustozning bitta ovozi — u barcha tillarda (o'zbekcha izohlarda ham) shu ovozda gapiradi.
-const OPENAI_VOICES = { ru: 'coral', de: 'ash', ko: 'nova', en: 'sage' };
+const OPENAI_VOICES = { ru: 'coral', de: 'ash', ko: 'nova', en: 'sage', tr: 'shimmer', ar: 'onyx', zh: 'alloy', ja: 'nova', pl: 'coral', fr: 'echo', es: 'shimmer' };
 const OPENAI_STYLE = {
   ru: 'a warm, friendly female Russian teacher from Moscow',
   de: 'a calm, friendly male German teacher from Berlin',
   ko: 'a cheerful, friendly female Korean teacher from Seoul',
   en: 'a warm, friendly female English teacher from London (British accent)',
+  tr: 'a warm, cheerful female Turkish teacher from Istanbul',
+  ar: 'a calm, kind male Arabic teacher (clear Modern Standard Arabic)',
+  zh: 'a gentle, friendly female Mandarin Chinese teacher from Beijing (very clear tones)',
+  ja: 'a polite, gentle female Japanese teacher from Tokyo',
+  pl: 'a friendly, cheerful female Polish teacher from Warsaw',
+  fr: 'a warm, friendly male French teacher from Paris',
+  es: 'a lively, warm female Spanish teacher from Madrid',
 };
-const SPEECH_LANG = { ru: 'Russian', de: 'German', ko: 'Korean', en: 'English', uz: 'Uzbek (Latin script, natural Uzbek pronunciation)' };
+const SPEECH_LANG = {
+  ru: 'Russian',
+  de: 'German',
+  ko: 'Korean',
+  en: 'English',
+  tr: 'Turkish',
+  ar: 'Arabic (Modern Standard Arabic)',
+  zh: 'Mandarin Chinese (pronounce every tone clearly and correctly)',
+  ja: 'Japanese',
+  pl: 'Polish',
+  fr: 'French',
+  es: 'Spanish (Spain)',
+  uz: 'Uzbek (Latin script, natural Uzbek pronunciation)',
+};
 const AZURE_KEY = process.env.AZURE_SPEECH_KEY;
 const AZURE_REGION = process.env.AZURE_SPEECH_REGION;
 // Har bir ustozning ovozi: o'z tili, o'zbekcha tushuntirish va boshqa til uchun.
@@ -93,8 +114,20 @@ const VOICES = {
   de: { de: 'de-DE-ConradNeural', uz: 'uz-UZ-SardorNeural', ru: 'ru-RU-DmitryNeural', ko: 'ko-KR-InJoonNeural', en: 'en-US-GuyNeural' },
   ko: { ko: 'ko-KR-SunHiNeural', uz: 'uz-UZ-MadinaNeural', ru: 'ru-RU-SvetlanaNeural', de: 'de-DE-KatjaNeural', en: 'en-US-JennyNeural' },
   en: { en: 'en-GB-SoniaNeural', uz: 'uz-UZ-MadinaNeural', ru: 'ru-RU-SvetlanaNeural', de: 'de-DE-KatjaNeural', ko: 'ko-KR-SunHiNeural' },
+  tr: { tr: 'tr-TR-EmelNeural', uz: 'uz-UZ-MadinaNeural' },
+  ar: { ar: 'ar-SA-HamedNeural', uz: 'uz-UZ-SardorNeural' },
+  zh: { zh: 'zh-CN-XiaoxiaoNeural', uz: 'uz-UZ-MadinaNeural' },
+  ja: { ja: 'ja-JP-NanamiNeural', uz: 'uz-UZ-MadinaNeural' },
+  pl: { pl: 'pl-PL-AgnieszkaNeural', uz: 'uz-UZ-MadinaNeural' },
+  fr: { fr: 'fr-FR-HenriNeural', uz: 'uz-UZ-SardorNeural' },
+  es: { es: 'es-ES-ElviraNeural', uz: 'uz-UZ-MadinaNeural' },
 };
-const VOICE_LOCALES = { ru: 'ru-RU', de: 'de-DE', ko: 'ko-KR', en: 'en-GB', uz: 'uz-UZ' };
+// Ustozning o'z ro'yxatida bo'lmagan til uchun standart ovoz.
+const BASE_VOICES = {
+  ru: 'ru-RU-SvetlanaNeural', de: 'de-DE-KatjaNeural', ko: 'ko-KR-SunHiNeural', en: 'en-US-JennyNeural',
+  tr: 'tr-TR-EmelNeural', ar: 'ar-SA-ZariyahNeural', zh: 'zh-CN-XiaoxiaoNeural', ja: 'ja-JP-NanamiNeural', pl: 'pl-PL-AgnieszkaNeural', fr: 'fr-FR-DeniseNeural', es: 'es-ES-ElviraNeural', uz: 'uz-UZ-MadinaNeural',
+};
+const VOICE_LOCALES = { ru: 'ru-RU', de: 'de-DE', ko: 'ko-KR', en: 'en-GB', tr: 'tr-TR', ar: 'ar-SA', zh: 'zh-CN', ja: 'ja-JP', pl: 'pl-PL', fr: 'fr-FR', es: 'es-ES', uz: 'uz-UZ' };
 const MAX_TTS_CHARS = 600;
 
 // Suhbat tarixi brauzerda saqlanadi va har so'rovda yuboriladi. Server suhbat
@@ -373,7 +406,9 @@ async function handleChat(req, res) {
       sendJson(res, 200, { ...REFUSAL_REPLY, lessonToken });
       return;
     }
-    const segments = (reply.segments || []).filter((s) => s && typeof s.text === 'string' && s.text.trim());
+    const segments = (reply.segments || [])
+      .filter((s) => s && typeof s.text === 'string' && s.text.trim())
+      .map((s) => (s.read && typeof s.read === 'string' && s.read.trim() ? { lang: s.lang, text: s.text, read: s.read.trim().slice(0, 400) } : { lang: s.lang, text: s.text }));
     if (!segments.length) throw new Error("Bo'sh javob");
     if (q) await q.commit();
     sendJson(res, 200, {
@@ -435,7 +470,10 @@ async function handleMnemo(req, res) {
     await pool.add('mnemo', key, data, 3);
     sendJson(res, 200, data);
   } catch (err) {
-    sendClaudeError(res, err);
+    // AI ishlamasa — bazadan: o'zbekchaga o'xshashlik, talaffuzga o'xshash so'z yoki bo'g'inlab takrorlash.
+    const local = bank.mnemo(lang, word, tr);
+    if (local) sendJson(res, 200, { ...local, local: true });
+    else sendClaudeError(res, err);
   }
 }
 
@@ -459,6 +497,11 @@ async function handleDict(req, res) {
     sendJson(res, 200, ready.data);
     return;
   }
+  const local = bank.lookup(lang, q);
+  if (local) {
+    sendJson(res, 200, local);
+    return;
+  }
   try {
     const out = await askJson({
       system: dictPrompt(lang),
@@ -479,6 +522,10 @@ async function handleDict(req, res) {
     if (data.found) await pool.add('dict', key, data, 1);
     sendJson(res, 200, data);
   } catch (err) {
+    if (bank.has(lang)) {
+      sendJson(res, 200, { found: false, word: '', translation: '', pron: '', note: '', example: '', example_uz: '' });
+      return;
+    }
     sendClaudeError(res, err);
   }
 }
@@ -502,6 +549,11 @@ async function handleWord(req, res) {
   const key = `${lang}|${word.toLowerCase()}|${context.toLowerCase()}`;
   if (wordCache.has(key)) {
     sendJson(res, 200, { uz: wordCache.get(key) });
+    return;
+  }
+  const local = bank.lookup(lang, word);
+  if (local) {
+    sendJson(res, 200, { uz: local.translation });
     return;
   }
   try {
@@ -726,6 +778,15 @@ async function handleGame(req, res) {
   const shared = Boolean(settings.unit || settings.prof || settings.exam || !personal);
   const poolKey = [lang, type, settings.unit || '', settings.prof || '', settings.exam ? 'x' : '', settings.unit || settings.prof ? '' : `${settings.topic}:${settings.level}`].join('|');
 
+  if (bank.has(lang)) {
+    const game = await fromBank('game', poolKey, () => bank.game(lang, type, settings));
+    const size = game && (game.pairs || game.items || game.sentences || []).length;
+    if (size >= 3) {
+      await q.commit();
+      sendJson(res, 200, game);
+      return;
+    }
+  }
   try {
     const hit = shared && (await pool.take('game', poolKey, { target: 6 }));
     if (hit) {
@@ -792,6 +853,14 @@ async function handleVocab(req, res) {
   const poolKey = `${body.lang}|${theme.id}|${level}`;
   const known = new Set(exclude.map((w) => w.toLowerCase()));
   const newWords = (pack) => pack.words.filter((w) => !known.has(w.word.toLowerCase()));
+  if (bank.has(body.lang)) {
+    const fromPool = (await pool.list('vocab', poolKey)).map((it) => newWords(it.data)).find((w) => w.length >= 15);
+    const words = fromPool && Math.random() < 0.4 ? fromPool : bank.vocab(body.lang, theme.id, exclude);
+    const list = words && words.length ? words : fromPool;
+    await q.commit();
+    sendJson(res, 200, { words: list || [] });
+    return;
+  }
   try {
     // Ombordagi to'plamlardan o'quvchi hali ko'rmaganini beramiz (kamida 15 ta yangi so'z bo'lsa).
     const hit = await pool.take('vocab', poolKey, { target: 1, accept: (it) => newWords(it.data).length >= 15 });
@@ -859,6 +928,14 @@ async function handleGrammar(req, res) {
   }
   const gKey = `${body.lang}|${unit.id}`;
   const notId = Number.isInteger(body.not) ? body.not : -1;
+  if (bank.has(body.lang)) {
+    const items = (await pool.list('grammar', gKey)).filter((it) => it.id !== notId);
+    const hit = items.length && Math.random() < 0.5 ? items[Math.floor(Math.random() * items.length)] : null;
+    const card = hit ? { ...hit.data, v: hit.id } : { ...bank.grammar(body.lang, unit.id), v: -2 };
+    await q.commit();
+    sendJson(res, 200, card);
+    return;
+  }
   try {
     // Har bosqich uchun 3 tagacha tushuntirish varianti; «Boshqacha tushuntir» boshqasini beradi.
     const hit = await pool.take('grammar', gKey, { target: notId >= 0 ? 3 : 1, accept: (it) => it.id !== notId });
@@ -914,6 +991,12 @@ async function handlePlacement(req, res) {
   const q = await account.quota(req, 'practice');
   if (!q.ok) {
     account.sendLimit(res, q);
+    return;
+  }
+  if (bank.has(body.lang)) {
+    const test = await fromBank('placement', body.lang, () => bank.placement(body.lang));
+    await q.commit();
+    sendJson(res, 200, test);
     return;
   }
   try {
@@ -1013,6 +1096,15 @@ async function handleExamSection(req, res) {
   // mustasno: u yangilanib turadigan qoidalarga tayanadi, shuning uchun har safar yangidan tuziladi.
   const sharedExam = found.section.id !== 'law';
   const examKey = `${body.lang}|${found.exam.id}|${found.section.id}`;
+  const fromBankExam = () => bank.examSection(body.lang, found.exam, found.section, found.kind);
+  if (sharedExam && bank.has(body.lang)) {
+    const content = await fromBank('exam', examKey, fromBankExam);
+    if (content) {
+      await q.commit();
+      sendJson(res, 200, content);
+      return;
+    }
+  }
   try {
     const hit = sharedExam && (await pool.take('exam', examKey, { target: 8 }));
     if (hit) {
@@ -1035,11 +1127,17 @@ async function handleExamSection(req, res) {
     await q.commit();
     sendJson(res, 200, content);
   } catch (err) {
+    const backup = bank.has(body.lang) && fromBankExam();
+    if (backup) {
+      await q.commit();
+      sendJson(res, 200, backup);
+      return;
+    }
     sendClaudeError(res, err);
   }
 }
 
-// ---------- Imtihonga tayyorgarlik: og'zaki sinov va yozma ish (4 til) ----------
+// ---------- Imtihonga tayyorgarlik: og'zaki sinov va yozma ish (11 til) ----------
 
 const PREP_LANGS = Object.keys(prep.PREP.EXAMS);
 const numIn = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
@@ -1051,6 +1149,13 @@ async function pooled(kind, key, target, seen, seenOf, build) {
   const fresh = await build();
   if (fresh) await pool.add(kind, key, fresh, target);
   return fresh;
+}
+
+// Tayyor bazadan (data/bank) AI'siz tuziladi. Omborda avval AI tuzgan variantlar bo'lsa, ba'zan ulardan beriladi.
+async function fromBank(kind, key, build, accept = () => true) {
+  const items = (await pool.list(kind, key)).filter(accept);
+  if (items.length && Math.random() < 0.4) return items[Math.floor(Math.random() * items.length)].data;
+  return build();
 }
 
 const seenList = (v) => (Array.isArray(v) ? v.map((x) => str(x, 160)).slice(0, 40) : []);
@@ -1102,7 +1207,9 @@ async function handleSpeakTest(req, res) {
   const key = body.lang === 'en' ? 'en' : `${body.lang}|${level}`;
   const seen = seenList(body.seen);
   try {
-    const test = await pooled('speak', key, 20, seen, (d) => d.part2.task, () => buildSpeakTest(body.lang, level, seen));
+    const test = bank.has(body.lang)
+      ? await fromBank('speak', key, () => bank.speakTest(body.lang, seen), (it) => !seen.includes(it.data.part2.task))
+      : await pooled('speak', key, 20, seen, (d) => d.part2.task, () => buildSpeakTest(body.lang, level, seen));
     if (!test) {
       sendJson(res, 502, { error: "Savollarni tayyorlab bo'lmadi, qayta urinib ko'ring." });
       return;
@@ -1204,7 +1311,10 @@ async function handleWriteTask(req, res) {
   const key = `${body.lang}|${kind.id}|${body.lang === 'en' ? 'all' : level}`;
   const seen = seenList(body.seen);
   try {
-    const task = await pooled('write', key, 15, seen, (d) => d.task.slice(0, 160), () => buildWriteTask(body.lang, level, kind.id, seen));
+    const kindIndex = Math.max(0, prep.PREP.EXAMS[body.lang].writing.findIndex((w) => w.id === kind.id));
+    const task = bank.has(body.lang)
+      ? await fromBank('write', key, () => bank.writeTask(body.lang, kindIndex, seen), (it) => !seen.includes(it.data.task.slice(0, 160)))
+      : await pooled('write', key, 15, seen, (d) => d.task.slice(0, 160), () => buildWriteTask(body.lang, level, kind.id, seen));
     if (!task) {
       sendJson(res, 502, { error: "Topshiriqni tayyorlab bo'lmadi, qayta urinib ko'ring." });
       return;
@@ -1384,7 +1494,7 @@ async function azureSpeech(tutor, lang, text, slow) {
   const rate = slow ? '-35%' : lang === 'uz' ? '0%' : '-8%';
   const ssml =
     `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${VOICE_LOCALES[lang]}">` +
-    `<voice name="${VOICES[tutor][lang]}"><prosody rate="${rate}">${escapeXml(text)}</prosody></voice></speak>`;
+    `<voice name="${VOICES[tutor][lang] || BASE_VOICES[lang]}"><prosody rate="${rate}">${escapeXml(text)}</prosody></voice></speak>`;
   const r = await fetch(`https://${AZURE_REGION}.tts.speech.microsoft.com/cognitiveservices/v1`, {
     method: 'POST',
     headers: {

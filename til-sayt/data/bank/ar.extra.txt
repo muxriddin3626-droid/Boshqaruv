@@ -1,0 +1,376 @@
+// Arab tili — uchinchi to'plam
+@w:basics
+متى = qachon
+لماذا = nega
+كم = qancha, nechta
+كيف = qanday
+هو = u (erkak)
+هي = u (ayol)
+هم = ular
+هذا = bu
+يوجد = bor
+ليس = emas
+@w:greet
+شكرا جزيلا = katta rahmat
+عطلة سعيدة = yaxshi dam oling
+رحلة سعيدة = oq yo'l
+ألف مبروك = chin dildan tabriklayman
+لحظة من فضلك = bir daqiqa, iltimos
+ما اسمك؟ = ismingiz nima?
+في أمان الله = Allohning panohida
+زمان ما شفتك = ko'rishmaganimizga ancha bo'ldi
+بالهناء والشفاء = yoqimli ishtaha
+إن شاء الله = inshaalloh
+@w:verbs
+أخذ = oldi
+أعطى = berdi
+سكن = yashadi
+أحب = sevdi
+فكر = o'yladi
+قرأ = o'qidi
+فتح = ochdi
+أغلق = yopdi
+بدأ = boshladi
+بحث = qidirdi
+@w:adjectives
+عال = baland
+منخفض = past
+طويل = uzun
+قصير = qisqa
+واسع = keng
+ضيق = tor
+ذكي = aqlli
+مهم = muhim
+بسيط = oddiy
+أصفر = sariq
+@w:numbers
+أحد عشر = o'n bir
+اثنا عشر = o'n ikki
+خمسون = ellik
+مليون = million
+دقيقة = daqiqa
+سنة = yil
+الإثنين = dushanba
+الجمعة = juma
+الأحد = yakshanba
+نصف = yarim
+@w:family
+ابن الأخ = jiyan (akaning o'g'li)
+حماة = qaynona
+حمو = qaynota
+توأم = egizak
+جار = qo'shni
+شاب = yosh yigit
+عجوز = keksa
+مطلق = ajrashgan
+عائلة = oila
+خطيب = kuyov (unashtirilgan)
+@w:body
+رقبة = bo'yin
+وجه = yuz
+شعر = soch
+صدر = ko'krak
+جبهة = peshona
+كوع = tirsak
+لسان = til
+رئة = o'pka
+معدة = oshqozon
+دم = qon
+@w:hospital
+أعراض = alomatlar
+مرض = kasallik
+عملية = operatsiya
+ضمادة = bint
+ميزان حرارة = termometr
+لصقة جروح = plastir
+تشخيص = tashxis
+ضغط الدم = qon bosimi
+حساسية = allergiya
+ممرضة = hamshira
+@w:food
+جزر = sabzi
+زبدة = sariyog'
+لحم بقر = mol go'shti
+لحم غنم = qo'y go'shti
+عنب = uzum
+بطيخ = tarvuz
+ملعقة = qoshiq
+شوكة = vilka
+سكين = pichoq
+لذيذ = mazali
+@w:shop
+زبون = mijoz
+بائع = sotuvchi
+مجانا = bepul
+ضمان = kafolat
+استرجاع = qaytarish
+طابور = navbat
+عربة التسوق = xarid aravachasi
+بكم هذا؟ = bu qancha?
+فاصل = savdolashdi
+تخفيضات = chegirmalar
+@w:home
+خزانة = shkaf
+مرآة = ko'zgu
+وسادة = yostiq
+بطانية = ko'rpa
+أرضية = pol
+طابق = qavat
+مصعد = lift
+فواتير = to'lov varaqalari
+تأمين الإيجار = garov puli
+قمامة = axlat
+@w:clothes
+حذاء رياضي = krossovka
+جينز = jinsi shim
+ملابس داخلية = ichki kiyim
+جيب = cho'ntak
+زر = tugma
+سحاب = zamok (kiyimda)
+شورت = kalta shim
+ملابس العمل = ish kiyimi
+عباءة = abaya
+ثوب = tobe (erkaklar ko'ylagi)
+@w:city
+ميدان = maydon
+مركز تسوق = savdo markazi
+مقهى = kafe
+ترام = tramvay
+مشاة = piyodalar
+رصيف المشاة = trotuar
+حي = mahalla
+مركز الشرطة = politsiya bo'limi
+موقف سيارات = avtoturargoh
+مستشفى قريب = yaqin kasalxona
+@w:work
+ترقية = lavozim oshishi
+مكان العمل = ish joyi
+مطعم الموظفين = xodimlar oshxonasi
+سيرة ذاتية = rezyume
+تدريب = amaliyot, o'qitish
+دوام جزئي = yarim stavka
+دوام كامل = to'liq stavka
+كشف الراتب = ish haqi varaqasi
+نهاية الخدمة = ishdan ketish to'lovi
+نقل الكفالة = kafilni o'zgartirish
+@w:safety
+إخلاء = evakuatsiya
+إسعافات أولية = birinchi yordam
+ارتفاع = balandlik
+سقط = yiqildi
+نقطة التجمع = yig'ilish joyi
+تحذير = ogohlantirish
+لا تلمس = tegmang
+ضغط عال = yuqori kuchlanish
+كمامة = niqob
+السلامة المهنية = mehnat xavfsizligi
+@w:construction
+دلو = chelak
+مفك = otvyortka
+فرشاة = mo'yqalam
+بلاط = kafel
+أنبوب = quvur
+سلك = sim
+ميزان مياه = shoviz
+شريط قياس = ruletka
+خلاطة إسمنت = beton qorgich
+أساس = poydevor
+@w:factory
+خط الإنتاج = ishlab chiqarish liniyasi
+مشغل = operator
+قطعة غيار = ehtiyot qism
+أداة = asbob
+فحص الجودة = sifat tekshiruvi
+تجميع = yig'ish
+عيب = nuqson
+كمية = miqdor
+وردية صباحية = ertalabki smena
+هدف يومي = kunlik me'yor
+@w:docs
+مدة الصلاحية = amal qilish muddati
+ترجمة = tarjima
+موثق = notarius
+بصمة = barmoq izi
+صورة شخصية = shaxsiy surat
+شرطة = politsiya
+تأشيرة خروج وعودة = chiqib-qaytish vizasi
+فحص طبي = tibbiy ko'rik
+جوازات = pasport idorasi
+أبشر = Absher (davlat ilovasi)
+@w:phone
+شاشة = ekran
+سماعات = quloqchin
+رسالة صوتية = ovozli xabar
+أرسل = jo'natdi
+صورة = surat
+تحويل الأموال = pul o'tkazish
+لا توجد شبكة = tarmoq yo'q
+الاتصال ضعيف = aloqa kuchsiz
+بيانات الجوال = mobil internet
+خلص الشحن = zaryad tugadi
+@w:daily
+قرأ كتابا = kitob o'qidi
+اتصل بأمه = onasiga qo'ng'iroq qildi
+صلى = namoz o'qidi
+استعجل = shoshildi
+تأخر = kechikdi
+رمى القمامة = axlatni tashladi
+استراح = dam oldi
+كوى الملابس = kiyim dazmolladi
+قيلولة = kunduzgi uyqu
+@w:weather
+سماء = osmon
+جبل = tog'
+نهر = daryo
+بحر = dengiz
+غابة = o'rmon
+شجرة = daraxt
+وردة = gul
+حر شديد = jazirama
+رطوبة = namlik
+عاصفة رملية = qum bo'roni
+@w:feelings
+خجل = uyaldi
+غيور = rashkchi
+أمل = umid
+آمن = ishondi
+زعلان = xafa
+سعادة = baxt
+خيبة أمل = hafsala pir bo'lishi
+ممتن = minnatdor
+اشتاق = sog'indi
+مستغرب = hayron
+@w:travel
+صعود الطائرة = samolyotga chiqish
+إقلاع = uchish
+هبوط = qo'nish
+حقيبة يد = qo'l yuki
+ذهاب وعودة = borib-kelish
+تسجيل الوصول = ro'yxatdan o'tish
+جولة = ekskursiya
+سائح = sayyoh
+معالم = diqqatga sazovor joylar
+@w:sport
+ملاكمة = boks
+مصارعة = kurash
+شطرنج = shaxmat
+كرة الطائرة = voleybol
+كرة السلة = basketbol
+ملعب = stadion
+نادي = klub
+تسلق الجبال = tog'ga chiqish
+وقت الفراغ = bo'sh vaqt
+شاهد المباراة = o'yinni tomosha qildi
+@w:animals
+ديك = xo'roz
+حمامة = kaptar
+نسر = burgut
+ثعلب = tulki
+فيل = fil
+قرد = maymun
+سلحفاة = toshbaqa
+نملة = chumoli
+بعوضة = chivin
+صقر = lochin
+@w:study
+فصل = sinf
+قاعة = auditoriya
+محاضرة = ma'ruza
+أستاذ = domla
+فصل دراسي = semestr
+كتاب مدرسي = darslik
+كلمة = so'z
+قاعدة = qoida
+نحو = grammatika (nahv)
+منحة = grant, stipendiya
+@s:u1
+لا أفهم العربية جيدا. = Arabchani yaxshi tushunmayman.
+تكلم ببطء من فضلك. = Sekinroq gapiring, iltimos.
+أين تعمل؟ = Qayerda ishlaysiz?
+أنا جديد هنا. = Men bu yerda yangiman.
+@s:u2
+اليوم الإثنين. = Bugun dushanba.
+الساعة الثانية والنصف. = Soat ikki yarim.
+عندي ولدان. = Ikki farzandim bor.
+رقم هاتفي صفر خمسة … = Telefon raqamim nol besh …
+@s:u3
+أخي أكبر مني. = Akam mendan katta.
+أختي تدرس الطب. = Singlim tibbiyotda o'qiydi.
+@s:u4
+أستريح ساعة في الظهر. = Tushda bir soat dam olaman.
+أغسل الملابس يوم السبت. = Shanba kuni kir yuvaman.
+في المساء أطبخ لعائلتي. = Kechqurun oilam uchun ovqat pishiraman.
+@s:u5
+أنا عطشان. = Chanqadim.
+قليلا من الخبز من فضلك. = Ozroq non, iltimos.
+لا آكل لحم الخنزير. = Cho'chqa go'shti yemayman.
+@s:u6
+أعطني كيسا من فضلك. = Paket bering, iltimos.
+هل عندك مقاس أكبر؟ = Kattaroq o'lchami bormi?
+سآخذ هذا. = Shuni olaman.
+هل أستطيع الدفع بالبطاقة؟ = Karta bilan to'lay olamanmi?
+@s:u7
+بكم التذكرة؟ = Chipta qancha?
+يجب أن أذهب إلى المحطة. = Bekatga borishim kerak.
+هل هذه المحطة التالية؟ = Bu keyingi bekatmi?
+@s:u8
+أمس كنت في البيت. = Kecha uyda edim.
+في الصيف ذهبنا إلى البحر. = Yozda dengizga bordik.
+لعبنا كرة القدم. = Futbol o'ynadik.
+قابلت صديقا قديما. = Eski do'stimni uchratdim.
+@s:u9
+الجو حار جدا في الصيف. = Yozda havo juda issiq.
+غدا ستمطر. = Ertaga yomg'ir yog'adi.
+الرطوبة عالية اليوم. = Bugun namlik yuqori.
+خذ مظلة! = Soyabon ol!
+@s:u10
+عندي ألم في الأسنان. = Tishim og'riyapti.
+أحتاج إجازة مرضية. = Menga kasallik varaqasi kerak.
+لا أشعر أنني بخير. = O'zimni yaxshi his qilmayapman.
+أريد موعدا مع الطبيب. = Shifokorga yozilmoqchiman.
+@s:u11
+أعمل في موقع البناء. = Qurilish maydonida ishlayman.
+متى ينزل الراتب؟ = Maosh qachon tushadi?
+أحتاج يوم إجازة. = Menga bir kun dam kerak.
+البس الخوذة! = Kaskani kiy!
+@s:u12
+أين الجوازات؟ = Pasport nazorati qayerda?
+رحلتي في الساعة الثامنة. = Reysim soat sakkizda.
+هل عندكم غرفة فارغة؟ = Bo'sh xonangiz bormi?
+بكم التاكسي إلى المطار؟ = Aeroportgacha taksi qancha?
+@q1
+من أين أنت؟ = Qayerdansiz?
+ما عملك؟ = Ishingiz nima?
+ماذا تفعل في المساء عادة؟ = Kechqurun odatda nima qilasiz?
+أي فصل تحب أكثر؟ = Qaysi faslni ko'proq yoqtirasiz?
+أي مدينة عربية تريد أن تزور؟ = Qaysi arab shahriga bormoqchisiz?
+@q3
+لماذا يعمل كثير من الناس في الخارج؟ = Nega ko'p odamlar chet elda ishlaydi?
+ما الأهم: المال أم العائلة؟ = Nima muhimroq: pulmi yoki oila?
+ما أسرع طريقة لتعلم لغة؟ = Til o'rganishning eng tez yo'li qaysi?
+هل الحياة في المدينة أفضل من القرية؟ = Shahar hayoti qishloqdan yaxshiroqmi?
+ما صفات الزميل الجيد؟ = Yaxshi hamkasbning fazilatlari qanday?
+@task:4
+تحدث عن عملك. = Ishingiz haqida gapiring.
+- أين تعمل؟
+- ماذا تفعل في العمل؟
+- كيف ساعات عملك؟
+- ماذا تحب وماذا لا تحب؟
+> أي عمل تريد في المستقبل؟
+@task:5
+تحدث عن صديقك المقرب. = Yaqin do'stingiz haqida gapiring.
+- ما اسمه؟
+- كيف تعرفتما؟
+- كيف شخصيته؟
+- ماذا تفعلان معا؟
+> هل من السهل أن تجد أصدقاء في بلد آخر؟
+@write:0
+تبحث عن شقة للإيجار. اكتب رسالة إلى صاحب البيت. = Ijaraga kvartira qidiryapsiz. Uy egasiga xabar yozing.
+- متى تريد أن تنتقل؟
+- كم شخصا سيسكن؟
+- اسأل عن الإيجار والفواتير.
+@write:1
+هل العمل في الخارج جيد؟ اكتب رأيك. = Chet elda ishlash yaxshimi? Fikringizni yozing.
+- الإيجابيات
+- السلبيات
+- تجربتك

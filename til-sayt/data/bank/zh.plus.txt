@@ -1,0 +1,280 @@
+// Xitoy tili — to'rtinchi to'plam
+@w:basics
+所有 = hamma
+什么都不 = hech narsa
+一些东西 = biror narsa
+别的 = boshqa
+只 = faqat
+再 = yana
+已经 = allaqachon
+还没 = hali yo'q
+经常 = tez-tez
+有时候 = ba'zan
+@w:greet
+一切都好 = hammasi joyida
+请进 = kiring
+请坐 = o'tiring
+你呢？ = senchi?
+我也是 = men ham
+好吧 = mayli
+当然 = albatta
+对 = to'g'ri
+我不知道 = bilmayman
+我没听懂 = tushunmadim
+@w:verbs
+坐 = o'tirmoq
+站 = tik turmoq
+忘记 = unutmoq
+记得 = eslamoq
+选择 = tanlamoq
+卖 = sotmoq
+回来 = qaytib kelmoq
+进去 = kirmoq
+出去 = chiqmoq
+改变 = o'zgartirmoq
+@w:adjectives
+错 = noto'g'ri
+空 = bo'sh
+满 = to'la
+软 = yumshoq
+硬 = qattiq
+甜 = shirin
+辣 = achchiq
+咸 = sho'r
+暗 = qorong'i
+亮 = yorug'
+@w:numbers
+十五 = o'n besh
+四十 = qirq
+六十 = oltmish
+七十 = yetmish
+八十 = sakson
+九十 = to'qson
+一刻 = chorak (soat)
+第一 = birinchi
+第二 = ikkinchi
+最后 = oxirgi
+@w:family
+新娘 = kelin
+新郎 = kuyov
+婴儿 = chaqaloq
+青少年 = o'smir
+大人 = kattalar
+男孩 = o'g'il bola
+女孩 = qiz bola
+怀孕 = homilador
+生日 = tug'ilgan kun
+结婚 = turmush qurmoq
+@w:body
+眉毛 = qosh
+睫毛 = kiprik
+嘴唇 = lab
+下巴 = iyak
+指甲 = tirnoq
+手腕 = bilak
+大腿 = son
+脚后跟 = tovon
+骨头 = suyak
+肌肉 = mushak
+@w:hospital
+X光 = rentgen
+恶心 = ko'ngil aynishi
+拉肚子 = ich ketish
+头晕 = bosh aylanishi
+骨折 = siniq
+烧伤 = kuyish
+肿 = shish
+维生素 = vitamin
+眼科 = ko'z bo'limi
+检查结果 = tekshiruv natijasi
+@w:food
+面粉 = un
+油 = yog'
+大蒜 = sarimsoq
+辣椒 = qalampir
+柠檬 = limon
+香蕉 = banan
+梨 = nok
+杏 = o'rik
+坚果 = yong'oqlar
+蜂蜜 = asal
+@w:shop
+秤 = tarozi
+篮子 = savat
+升 = litr
+克 = gramm
+一斤 = yarim kilo (jin)
+一双 = bir juft
+卖完了 = sotilib ketdi
+网上订购 = onlayn buyurtma
+价签 = narx yorlig'i
+收银员 = kassir
+@w:home
+吸尘器 = changyutgich
+水壶 = choynak
+锅 = qozon
+地毯 = gilam
+窗帘 = parda
+插座 = rozetka
+水龙头 = jo'mrak
+热水 = issiq suv
+装修 = ta'mirlash
+搬家 = ko'chib o'tmoq
+@w:clothes
+西装 = kostyum
+领带 = galstuk
+运动服 = sport kiyimi
+睡衣 = pijama
+头巾 = ro'mol
+戒指 = uzuk
+手表 = qo'l soati
+袖子 = yeng
+领子 = yoqa
+凉鞋 = sandal
+@w:city
+博物馆 = muzey
+剧院 = teatr
+汽车站 = avtovokzal
+地下通道 = yer osti o'tish joyi
+拐弯 = burilish
+堵车 = tirbandlik
+乘客 = yo'lovchi
+司机 = haydovchi
+路标 = yo'l belgisi
+街道名 = ko'cha nomi
+@w:work
+失业 = ishsizlik
+资格 = malaka
+责任 = mas'uliyat
+报告 = hisobot
+开会 = yig'ilish o'tkazmoq
+指示 = ko'rsatma
+解雇 = ishdan bo'shatmoq
+技能 = ko'nikma
+@w:safety
+有毒 = zaharli
+爆炸 = portlash
+化学品 = kimyoviy moddalar
+紧急情况 = favqulodda holat
+报告情况 = xabar bermoq
+消防员 = o't o'chiruvchi
+火警 = yong'in signali
+安全措施 = xavfsizlik choralari
+规定 = qoidalar
+防毒面具 = gazniqob
+@w:construction
+石膏 = gips
+腻子 = shpaklyovka
+玻璃 = shisha
+门框 = eshik romi
+屋顶施工 = tom yopish
+焊接 = payvandlash
+焊工 = payvandchi
+电工 = elektrchi
+水管工 = santexnik
+油漆工 = bo'yoqchi
+@w:factory
+质检员 = sifat nazoratchisi
+原料 = xom ashyo
+成品 = tayyor mahsulot
+批次 = partiya (tovar)
+盘点 = inventarizatsiya
+收货 = tovar qabuli
+班长 = smena boshlig'i
+工作计划 = ish rejasi
+冷库 = sovutish ombori
+@w:docs
+拒绝 = rad etish
+批准 = tasdiqlash
+罚款 = jarima
+法院 = sud
+律师 = advokat
+保险单 = sug'urta polisi
+结婚证 = nikoh guvohnomasi
+驾照 = haydovchilik guvohnomasi
+出境 = mamlakatdan chiqish
+@w:phone
+相机 = kamera
+内存 = xotira
+更新 = yangilamoq
+关机 = o'chirmoq
+开机 = yoqmoq
+拉黑 = bloklamoq
+分享 = ulashmoq
+链接 = havola
+账号 = akkaunt
+通知 = bildirishnoma
+@w:daily
+洗脸 = yuz yuvmoq
+梳头 = soch taramoq
+回家 = uyga qaytmoq
+上公交车 = avtobusga chiqmoq
+看手机 = telefon ko'rmoq
+吃饭 = ovqatlanmoq
+睡觉前 = uxlashdan oldin
+一大早 = ertalab barvaqt
+午饭时 = tushlikda
+每天晚上 = har kechqurun
+@w:weather
+闪电 = chaqmoq
+冰雹 = do'l
+彩虹 = kamalak
+气候 = iqlim
+天气预报 = ob-havo ma'lumoti
+日落 = quyosh botishi
+日出 = quyosh chiqishi
+热天 = issiq kun
+冷的夜晚 = sovuq kecha
+洪水 = suv toshqini
+@w:feelings
+可靠 = ishonchli
+固执 = qaysar
+耐心 = sabrli
+没耐心 = sabrsiz
+懒 = dangasa
+勤劳 = mehnatkash
+开朗 = ochiq ko'ngil
+快乐 = xushchaqchaq
+严格 = qattiqqo'l
+@w:travel
+旅行社 = sayohat agentligi
+车费 = yo'l haqi
+卧铺 = yotoqli o'rin
+上铺 = yuqori o'rin
+下铺 = pastki o'rin
+叫出租车 = taksi chaqirmoq
+纪念品 = esdalik sovg'a
+海滩 = plyaj
+帐篷 = chodir
+丢失的行李 = yo'qolgan bagaj
+@w:sport
+平局 = durang
+裁判 = hakam
+球迷 = muxlis
+冠军 = chempion
+奖牌 = medal
+网球 = tennis
+瑜伽 = yoga
+游泳池 = suzish havzasi
+训练 = mashq qilmoq
+@w:animals
+蝴蝶 = kapalak
+麻雀 = chumchuq
+乌鸦 = qarg'a
+青蛙 = baqa
+刺猬 = tipratikan
+松鼠 = olmaxon
+鲸鱼 = kit
+鲨鱼 = akula
+公牛 = buqa
+小牛 = buzoq
+@w:study
+学院 = kollej
+毕业生 = bitiruvchi
+上大学 = universitetga kirmoq
+入学考试 = kirish imtihoni
+测验 = test
+答题卡 = javob varag'i
+改错 = xatoni tuzatmoq
+解释 = tushuntirmoq
+例子 = misol

@@ -29,6 +29,19 @@ window.Vocab = (() => {
   }
 
   const say = (text) => App.speak([{ lang: App.lang(), text }]);
+  const saySlow = (text) => App.speak([{ lang: App.lang(), text, slow: true }]);
+  // O'qilishi (rus, koreys, yapon) va o'zbekchaga o'xshashligi — yodlashni osonlashtiradi.
+  // Koreyscha matn ostiga o'qilishni hangul.js o'zi qo'shadi — takrorlanmasin.
+  const readingOf = (w) => (window.Reading && App.lang() !== 'ko' ? window.Reading.reading(App.lang(), w.word) : '');
+  const cognateOf = (w) => (window.Reading ? window.Reading.cognate(App.lang(), w.word, w.translation) : '');
+  function hints(w) {
+    const out = [];
+    const r = readingOf(w);
+    if (r) out.push(el('span', 'vc-read', `[${r}]`));
+    const c = cognateOf(w);
+    if (c) out.push(el('span', 'vc-cog', `🤝 O'zbekchaga o'xshaydi: ${c}`));
+    return out;
+  }
   const shuffle = (arr) => arr.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 
   // ---------- Kunlik maqsad ----------
@@ -200,7 +213,7 @@ window.Vocab = (() => {
       const b = button('vc-word', '', () => say(w.word));
       const head = el('span', 'vc-word-head');
       head.append(el('b', '', w.word), el('span', 'vc-tr', w.translation));
-      b.append(head);
+      b.append(head, ...hints(w));
       if (w.example) {
         b.append(el('span', 'vc-ex', w.example), el('span', 'vc-ex-uz', w.example_uz));
       }
@@ -224,7 +237,7 @@ window.Vocab = (() => {
     const pack = load(App.lang())[themeId].packs[i];
     const start = pack.learned ? 0 : pack.done || 0;
     const words = pack.words.slice(start, count ? start + count : undefined);
-    drill = { i, start, words, fresh: !pack.learned, chunk: 0, queue: [], correct: 0, asked: 0, wrongs: new Set() };
+    drill = { i, start, words, fresh: !pack.learned, chunk: 0, queue: [], correct: 0, asked: 0, wrongs: new Set(), known: new Set() };
     introChunk();
   }
 
@@ -248,22 +261,31 @@ window.Vocab = (() => {
     body.textContent = '';
     body.appendChild(el('p', 'hint-left', `Yangi so'z ${drill.chunk * CHUNK + k + 1} / ${drill.words.length} · Ovoz chiqarib takrorlang`));
     const card = button('vc-flash', '', () => say(w.word));
-    card.append(el('span', 'vc-flash-word', w.word), el('span', 'vc-flash-tr', w.translation));
+    card.append(el('span', 'vc-flash-word', w.word), ...hints(w), el('span', 'vc-flash-tr', w.translation));
     if (w.example) card.append(el('span', 'vc-ex', w.example), el('span', 'vc-ex-uz', w.example_uz));
     body.appendChild(card);
+    const tools = el('div', 'vc-tools');
+    tools.append(
+      button('secondary small', '🔊 Yana', () => say(w.word)),
+      button('secondary small', '🐢 Sekin', () => saySlow(w.word)),
+      button('secondary small', '✓ Bilaman', () => {
+        // Biladigan so'z testda so'ralmaydi, lekin daftarga tushadi.
+        drill.known.add(w.word);
+        goOn();
+      })
+    );
+    body.appendChild(tools);
     body.appendChild(window.Mnemo.box(App.lang(), w.word, w.translation, { auto: true }));
     setTimeout(() => say(w.word), 250);
     const next = k + 1 < words.length;
-    body.appendChild(
-      button('primary big vc-next', next ? 'Keyingi so\'z →' : "✍️ Endi tekshiramiz", () => {
-        if (next) introChunk(k + 1);
-        else {
-          // Har so'z ikki marta so'raladi: so'z → tarjima va tarjima → so'z.
-          drill.queue = shuffle([...words.map((x) => ({ w: x, dir: 'tr' })), ...words.map((x) => ({ w: x, dir: 'word' }))]);
-          ask();
-        }
-      })
-    );
+    function goOn() {
+      if (next) return introChunk(k + 1);
+      // Avval so'z → tarjima (osonroq), keyin tarjima → so'z. Bilgan so'zlar so'ralmaydi.
+      const learn = words.filter((x) => !drill.known.has(x.word));
+      drill.queue = [...shuffle(learn.map((x) => ({ w: x, dir: 'tr' }))), ...shuffle(learn.map((x) => ({ w: x, dir: 'word' })))];
+      ask();
+    }
+    body.appendChild(button('primary big vc-next', next ? 'Keyingi so\'z →' : "✍️ Endi tekshiramiz", goOn));
   }
 
   function ask() {
@@ -278,6 +300,7 @@ window.Vocab = (() => {
     body.appendChild(el('p', 'hint-left', toTr ? "Tarjimasini tanlang:" : "So'zni tanlang:"));
     const big = button(`vc-flash small${toTr ? '' : ' no-tr'}`, '', () => toTr && say(w.word));
     big.append(el('span', 'vc-flash-word', toTr ? w.word : w.translation));
+    if (toTr && readingOf(w)) big.append(el('span', 'vc-read', `[${readingOf(w)}]`)); // o'xshashlik nishoni javobni ochib qo'ymasligi uchun faqat o'qilishi
     body.appendChild(big);
     if (toTr) setTimeout(() => say(w.word), 250);
     const others = shuffle(drill.words.filter((x) => x !== w)).slice(0, 3);
@@ -291,16 +314,29 @@ window.Vocab = (() => {
         const ok = o === w;
         b.classList.add(ok ? 'correct' : 'wrong');
         grid.querySelectorAll('.option').forEach((x) => {
-          if (x.textContent === (toTr ? w.translation : w.word)) x.classList.add('correct');
+          if (x.dataset.key === (toTr ? w.translation : w.word)) x.classList.add('correct');
         });
         if (ok) drill.correct++;
         else {
           drill.wrongs.add(w.word);
           drill.queue.push({ w, dir }); // xato qilingan so'z yana so'raladi
+          // Xato bo'lsa — so'z, o'qilishi va eslab qolish yo'li yana ko'rsatiladi.
+          const fix = el('div', 'vc-fix');
+          const r = readingOf(w);
+          fix.append(el('b', '', `${w.word}${r ? ` [${r}]` : ''} — ${w.translation}`));
+          const m = window.Mnemo.cached(App.lang(), w.word);
+          if (m && m.hook) fix.append(el('span', '', m.hook.replace(/\*/g, '')));
+          body.appendChild(fix);
         }
-        if (!toTr) say(w.word);
-        setTimeout(ask, ok ? 900 : 2000);
+        if (!toTr || !ok) say(w.word);
+        if (ok) setTimeout(ask, 900);
+        else body.appendChild(button('primary big vc-next', 'Tushundim →', ask));
       });
+      b.dataset.key = toTr ? o.translation : o.word;
+      if (!toTr) {
+        const r = readingOf(o);
+        if (r) b.append(el('small', 'vc-read', ` [${r}]`));
+      }
       grid.appendChild(b);
     }
     body.appendChild(grid);

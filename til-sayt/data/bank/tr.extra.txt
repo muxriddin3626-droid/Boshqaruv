@@ -1,0 +1,372 @@
+// Turk tili — uchinchi to'plam
+@w:basics
+ne zaman = qachon
+neden = nega
+kaç = nechta
+nasıl = qanday
+o = u
+onlar = ular
+siz = siz
+bu = bu
+var = bor
+yok = yo'q
+@w:greet
+çok teşekkür ederim = katta rahmat
+iyi hafta sonları = yaxshi dam olish kunlari
+iyi yolculuklar = oq yo'l
+tebrikler = tabriklayman
+bir dakika lütfen = bir daqiqa, iltimos
+adınız ne? = ismingiz nima?
+kendine iyi bak = o'zingni ehtiyot qil
+uzun zamandır görüşemedik = ko'rishmaganimizga ancha bo'ldi
+afiyet olsun = yoqimli ishtaha
+geçmiş olsun = tezroq tuzaling
+@w:verbs
+vermek = bermoq
+yaşamak = yashamoq
+sevmek = sevmoq
+düşünmek = o'ylamoq
+açmak = ochmoq
+kapatmak = yopmoq
+başlamak = boshlamoq
+bulmak = topmoq
+@w:adjectives
+yüksek = baland
+alçak = past
+uzun = uzun
+kısa = qisqa
+geniş = keng
+dar = tor
+akıllı = aqlli
+önemli = muhim
+basit = oddiy
+sarı = sariq
+@w:numbers
+on bir = o'n bir
+on iki = o'n ikki
+elli = ellik
+milyon = million
+dakika = daqiqa
+yıl = yil
+pazartesi = dushanba
+cuma = juma
+buçuk = yarim
+@w:family
+yeğen = jiyan
+kayınvalide = qaynona
+kayınpeder = qaynota
+ikiz = egizak
+komşu = qo'shni
+genç = yosh
+yaşlı = keksa
+boşanmış = ajrashgan
+nişanlı = unashtirilgan
+aile = oila
+@w:body
+boyun = bo'yin
+saç = soch
+göğüs = ko'krak
+alın = peshona
+dirsek = tirsak
+dil = til
+akciğer = o'pka
+mide = oshqozon
+kan = qon
+@w:hospital
+belirti = alomat
+hastalık = kasallik
+ameliyat = operatsiya
+sargı = bint
+termometre = termometr
+yara bandı = plastir
+teşhis = tashxis
+tansiyon = qon bosimi
+alerji = allergiya
+hemşire = hamshira
+@w:food
+havuç = sabzi
+tereyağı = sariyog'
+dana eti = mol go'shti
+kuzu eti = qo'zi go'shti
+üzüm = uzum
+karpuz = tarvuz
+kaşık = qoshiq
+çatal = vilka
+bıçak = pichoq
+lezzetli = mazali
+@w:shop
+müşteri = mijoz
+satıcı = sotuvchi
+ücretsiz = bepul
+garanti = kafolat
+iade = qaytarish
+kuyruk = navbat
+alışveriş arabası = xarid aravachasi
+bu ne kadar? = bu qancha?
+pazarlık = savdolashish
+indirimli = chegirmali
+@w:home
+dolap = shkaf
+ayna = ko'zgu
+yastık = yostiq
+yorgan = ko'rpa
+yer = pol
+tavan = shift
+kat = qavat
+asansör = lift
+aidat = kommunal to'lov
+çöp = axlat
+@w:clothes
+spor ayakkabı = krossovka
+kot pantolon = jinsi shim
+iç çamaşırı = ichki kiyim
+cep = cho'ntak
+düğme = tugma
+fermuar = zamok (kiyimda)
+şort = kalta shim
+iş kıyafeti = ish kiyimi
+bluz = bluzka
+moda = moda
+@w:city
+meydan = maydon
+alışveriş merkezi = savdo markazi
+kafe = kafe
+tramvay = tramvay
+yaya = piyoda
+kaldırım = trotuar
+mahalle = mahalla
+karakol = politsiya bo'limi
+otopark = avtoturargoh
+çarşı = bozor, savdo ko'chasi
+@w:work
+prim = mukofot puli
+terfi = lavozim oshishi
+iş yeri = ish joyi
+yemekhane = oshxona (ishda)
+özgeçmiş = rezyume
+staj = amaliyot
+yarı zamanlı = yarim stavka
+tam zamanlı = to'liq stavka
+bordro = ish haqi varaqasi
+fazla mesai = qo'shimcha ish
+@w:safety
+tahliye = evakuatsiya
+ilk yardım = birinchi yordam
+yükseklik = balandlik
+düşmek = yiqilmoq
+toplanma alanı = yig'ilish joyi
+uyarı = ogohlantirish
+dokunmayın = tegmang
+yüksek gerilim = yuqori kuchlanish
+maske = niqob
+iş güvenliği = mehnat xavfsizligi
+@w:construction
+kova = chelak
+tornavida = otvyortka
+fırça = mo'yqalam
+fayans = kafel
+boru = quvur
+kablo = kabel
+su terazisi = shoviz
+metre = ruletka
+betoniyer = beton qorgich
+temel = poydevor
+@w:factory
+operatör = operator
+parça = detal
+alet = asbob
+kontrol etmek = tekshirmoq
+montaj = yig'ish
+hatalı ürün = nuqsonli mahsulot
+miktar = miqdor
+sabah vardiyası = ertalabki smena
+hedef = maqsad, reja
+@w:docs
+uzatmak = uzaytirmoq
+geçerlilik tarihi = amal qilish muddati
+tercüme = tarjima
+mühür = muhr
+nüfus müdürlüğü = aholi ro'yxati idorasi
+ikametgah = yashash joyi
+parmak izi = barmoq izi
+vesikalık fotoğraf = hujjat uchun surat
+polis = politsiya
+e-Devlet = e-Devlet (davlat portali)
+@w:phone
+ekran = ekran
+kulaklık seti = quloqchin
+sesli mesaj = ovozli xabar
+göndermek = jo'natmoq
+fotoğraf = surat
+para göndermek = pul o'tkazmoq
+çekmiyor = aloqa yo'q
+bağlantı kötü = aloqa yomon
+mobil veri = mobil internet
+şarjım bitti = zaryadim tugadi
+@w:daily
+kitap okumak = kitob o'qimoq
+annemi aramak = onamga qo'ng'iroq qilmoq
+namaz kılmak = namoz o'qimoq
+acele etmek = shoshilmoq
+geç kalmak = kechikmoq
+tıraş olmak = soqol olmoq
+çöpü atmak = axlatni tashlamoq
+dinlenmek = dam olmoq
+uyanmak = uyg'onmoq
+ütü yapmak = dazmollamoq
+@w:weather
+gökyüzü = osmon
+dağ = tog'
+nehir = daryo
+deniz = dengiz
+orman = o'rmon
+ağaç = daraxt
+çiçek = gul
+sıcak hava = issiq havo
+buz = muz
+yağmur yağıyor = yomg'ir yog'yapti
+@w:feelings
+utanmak = uyalmoq
+kıskanç = rashkchi
+umut = umid
+inanmak = ishonmoq
+kırgın = ko'ngli og'rigan
+mutluluk = baxt
+hayal kırıklığı = hafsala pir bo'lishi
+minnettar = minnatdor
+özlemek = sog'inmoq
+şaşırmak = hayron qolmoq
+@w:travel
+biniş = samolyotga chiqish
+iniş = qo'nish
+el bagajı = qo'l yuki
+gidiş-dönüş = borib-kelish
+check-in = ro'yxatdan o'tish
+tur = ekskursiya
+turist = sayyoh
+görülecek yerler = ko'rishga arziydigan joylar
+konaklama = turar joy
+pasaport kontrolü = pasport nazorati
+@w:sport
+boks = boks
+güreş = kurash
+satranç = shaxmat
+voleybol = voleybol
+basketbol = basketbol
+stadyum = stadion
+kulüp = klub
+doğa yürüyüşü = tabiatda piyoda sayr
+boş zaman = bo'sh vaqt
+maç izlemek = o'yin tomosha qilmoq
+@w:animals
+horoz = xo'roz
+domuz = cho'chqa
+güvercin = kaptar
+kartal = burgut
+tilki = tulki
+fil = fil
+maymun = maymun
+kaplumbağa = toshbaqa
+karınca = chumoli
+sivrisinek = chivin
+@w:study
+sınıf = sinf
+amfi = auditoriya
+konferans = ma'ruza
+hoca = domla
+dönem = semestr
+ders kitabı = darslik
+kelime = so'z
+kural = qoida
+dil bilgisi = grammatika
+TÖMER = TÖMER (til markazi)
+@s:u1
+Türkçeyi iyi anlamıyorum. = Turkchani yaxshi tushunmayman.
+Daha yavaş konuşur musunuz? = Sekinroq gapira olasizmi?
+Nerede çalışıyorsunuz? = Qayerda ishlaysiz?
+Ben burada yeniyim. = Men bu yerda yangiman.
+@s:u2
+Bugün pazartesi. = Bugun dushanba.
+Saat iki buçuk. = Soat ikki yarim.
+Telefon numaram sıfır beş yüz … = Telefon raqamim nol besh yuz …
+@s:u3
+Annemle babam Taşkent'te yaşıyor. = Onam bilan otam Toshkentda yashaydi.
+Ağabeyim benden büyük. = Akam mendan katta.
+Kalabalık bir aileyiz. = Biz katta oilamiz.
+Kız kardeşim tıp okuyor. = Singlim tibbiyotda o'qiydi.
+@s:u4
+Öğlen bir saat mola veririm. = Tushda bir soat tanaffus qilaman.
+Cumartesi günleri çamaşır yıkarım. = Shanba kunlari kir yuvaman.
+Akşamları ailem için yemek yaparım. = Kechqurunlari oilam uchun ovqat qilaman.
+@s:u5
+Susadım. = Chanqadim.
+Biraz daha ekmek lütfen. = Yana ozroq non, iltimos.
+Domuz eti yemiyorum. = Cho'chqa go'shti yemayman.
+@s:u6
+Poşet alabilir miyim? = Paket olsam bo'ladimi?
+Bir büyük bedeni var mı? = Bir o'lcham kattasi bormi?
+Bunu alıyorum. = Shuni olaman.
+@s:u7
+Bilet ne kadar? = Chipta qancha?
+İstasyona gitmem lazım. = Vokzalga borishim kerak.
+Bir sonraki durak bu mu? = Keyingi bekat shumi?
+@s:u8
+Dün evdeydim. = Kecha uyda edim.
+Yazın denize gittik. = Yozda dengizga bordik.
+Futbol oynadık. = Futbol o'ynadik.
+Eski bir arkadaşımla karşılaştım. = Eski do'stim bilan uchrashib qoldim.
+@s:u9
+Dışarıda eksi on derece. = Tashqarida minus o'n daraja.
+Yarın kar yağacak. = Ertaga qor yog'adi.
+Şemsiyeni al! = Soyaboningni ol!
+@s:u10
+Dişim ağrıyor. = Tishim og'riyapti.
+Rapor almam lazım. = Kasallik varaqasi olishim kerak.
+Kendimi iyi hissetmiyorum. = O'zimni yaxshi his qilmayapman.
+Doktordan randevu almak istiyorum. = Shifokorga yozilmoqchiman.
+@s:u11
+Şantiyede çalışıyorum. = Qurilishda ishlayman.
+Maaş ne zaman yatıyor? = Maosh qachon tushadi?
+Bir gün izin istiyorum. = Bir kun javob so'rayman.
+Baretinizi takın! = Kaskangizni kiying!
+@s:u12
+Pasaport kontrolü nerede? = Pasport nazorati qayerda?
+Uçağım saat sekizde. = Samolyotim soat sakkizda.
+Boş odanız var mı? = Bo'sh xonangiz bormi?
+Havalimanına taksi ne kadar? = Aeroportgacha taksi qancha?
+@q1
+Nerelisiniz? = Qayerliksiz?
+Ne iş yapıyorsunuz? = Nima ish qilasiz?
+Akşamları genelde ne yaparsınız? = Kechqurunlari odatda nima qilasiz?
+En çok hangi mevsimi seversiniz? = Qaysi faslni eng ko'p yoqtirasiz?
+Türkiye'de hangi şehri görmek istersiniz? = Turkiyada qaysi shaharni ko'rmoqchisiz?
+@q3
+İnsanlar neden yurt dışında çalışıyor? = Odamlar nega chet elda ishlaydi?
+Para mı daha önemli, aile mi? = Pul muhimroqmi yoki oila?
+Bir dil en hızlı nasıl öğrenilir? = Til eng tez qanday o'rganiladi?
+Büyük şehirde mi yaşamak daha iyi, köyde mi? = Katta shaharda yashash yaxshimi yoki qishloqda?
+İyi bir iş arkadaşı nasıl olmalı? = Yaxshi hamkasb qanday bo'lishi kerak?
+@task:4
+İşinizi anlatın. = Ishingiz haqida gapiring.
+- Nerede çalışıyorsunuz?
+- İşte ne yapıyorsunuz?
+- Çalışma saatleriniz nasıl?
+- Neyi seviyorsunuz, neyi sevmiyorsunuz?
+> Gelecekte hangi işi yapmak istersiniz?
+@task:5
+En iyi arkadaşınızı anlatın. = Eng yaqin do'stingiz haqida gapiring.
+- Adı ne?
+- Nasıl tanıştınız?
+- Nasıl biri?
+- Birlikte ne yapıyorsunuz?
+> Yurt dışında arkadaş edinmek kolay mı?
+@write:0
+Kiralık bir ev arıyorsunuz. Ev sahibine mesaj yazın. = Ijaraga uy qidiryapsiz. Uy egasiga xabar yozing.
+- Ne zaman taşınmak istiyorsunuz?
+- Kaç kişi yaşayacak?
+- Kira ve aidatı sorun.
+@write:1
+Yurt dışında çalışmak iyi mi? Görüşünüzü yazın. = Chet elda ishlash yaxshimi? Fikringizni yozing.
+- avantajları
+- dezavantajları
+- sizin deneyiminiz

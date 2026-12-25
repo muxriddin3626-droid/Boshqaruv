@@ -1,0 +1,329 @@
+// Fransuz tili — qo'shimcha so'zlar, gaplar va savollar
+@w:basics
+peut-être = balki
+toujours = doim
+jamais = hech qachon
+ici = bu yerda
+là-bas = u yerda
+maintenant = hozir
+aussi = ham
+très = juda
+@w:greet
+à demain = ertagacha
+à plus tard = keyinroq ko'rishamiz
+comment ? = nima dedingiz?
+pas de problème = muammo yo'q
+bonne chance ! = omad!
+de rien = arzimaydi
+bon appétit ! = yoqimli ishtaha!
+félicitations ! = tabriklayman!
+@w:verbs
+voir = ko'rmoq
+entendre = eshitmoq
+conduire = mashina haydamoq
+aider = yordam bermoq
+attendre = kutmoq
+demander = so'ramoq
+répondre = javob bermoq
+comprendre = tushunmoq
+@w:adjectives
+beau = chiroyli
+rapide = tez
+lent = sekin
+facile = oson
+difficile = qiyin
+propre = toza
+sale = iflos
+blanc = oq
+@w:numbers
+six = olti
+sept = yetti
+huit = sakkiz
+neuf = to'qqiz
+trente = o'ttiz
+mille = ming
+la semaine = hafta
+le mois = oy
+@w:family
+l'oncle = amaki, tog'a
+la tante = xola, amma
+le cousin = amakivachcha
+la petite-fille = nevara (qiz)
+marié = uylangan
+célibataire = bo'ydoq
+le mariage = to'y
+la famille proche = yaqin qarindoshlar
+@w:body
+le nez = burun
+l'oreille = quloq
+la bouche = og'iz
+le pied = oyoq panjasi
+le doigt = barmoq
+la peau = teri
+le genou = tizza
+l'épaule = yelka
+@w:hospital
+le rhume = shamollash
+la toux = yo'tal
+la piqûre = ukol
+la blessure = jarohat
+le cabinet médical = shifokor qabulxonasi
+le dentiste = tish shifokori
+l'examen médical = tibbiy ko'rik
+la carte Vitale = tibbiy sug'urta kartasi
+@w:food
+le poulet = tovuq
+la tomate = pomidor
+le concombre = bodring
+l'oignon = piyoz
+le sucre = shakar
+le sel = tuz
+le jus = sharbat
+les fruits = mevalar
+@w:shop
+les horaires = ish vaqti
+ouvert = ochiq
+fermé = yopiq
+échanger = almashtirmoq
+les soldes = chegirmali sotuv
+le supermarché = supermarket
+la pièce = dona
+le paquet = qadoq
+@w:home
+le salon = mehmonxona xona
+le canapé = divan
+la machine à laver = kir yuvish mashinasi
+la cuisinière = plita
+le chauffage = isitish
+l'électricité = elektr
+le propriétaire = uy egasi
+le balcon = balkon
+@w:clothes
+la ceinture = kamar
+la jupe = yubka
+le tee-shirt = futbolka
+les bottes = etik
+l'écharpe = sharf
+essayer = kiyib ko'rmoq
+la cabine d'essayage = kiyinish xonasi
+aller bien = to'g'ri kelmoq
+@w:city
+la mairie = shahar hokimligi
+la poste = pochta
+la mosquée = masjid
+le parc = park
+le carrefour = chorraha
+le pont = ko'prik
+le taxi = taksi
+la correspondance = boshqa liniyaga o'tish
+@w:work
+l'offre d'emploi = ish e'loni
+les horaires de travail = ish vaqti
+l'employeur = ish beruvchi
+l'employé = xodim
+démissionner = ishdan bo'shamoq
+la période d'essai = sinov muddati
+le stage = amaliyot
+le job étudiant = talabalar ishi
+@w:safety
+le gilet fluorescent = signal jilet
+le casque antibruit = quloq himoyasi
+glissant = sirpanchiq
+le danger = xavf
+l'extincteur = o't o'chirgich
+défense de fumer = chekish taqiqlangan
+la ceinture de sécurité = xavfsizlik kamari
+blessé = jarohatlangan
+@w:construction
+la pelle = belkurak
+le sable = qum
+le béton = beton
+la scie = arra
+la grue = kran
+peindre = bo'yamoq
+la peinture = bo'yoq
+l'échafaudage = havoza
+@w:factory
+la livraison = yetkazib berish
+le camion = yuk mashinasi
+charger = yuklamoq
+décharger = tushirmoq
+le scanner = skaner
+la commande = buyurtma
+l'étiquette = yorliq
+l'équipe de nuit = tungi smena
+@w:docs
+la carte d'identité = shaxsiy guvohnoma
+l'acte de naissance = tug'ilganlik guvohnomasi
+le diplôme = diplom
+le justificatif de domicile = yashash joyi hujjati
+la lettre d'admission = qabul xati
+les frais = to'lovlar
+le tampon = muhr
+la traduction certifiée = tasdiqlangan tarjima
+@w:phone
+le forfait = tarif
+la carte SIM = SIM-karta
+la batterie = batareya
+recharger = quvvatlamoq
+occupé = band
+télécharger = yuklab olmoq
+l'appel vidéo = video qo'ng'iroq
+le réseau = tarmoq
+@w:daily
+s'habiller = kiyinmoq
+se brosser les dents = tish yuvmoq
+ranger = yig'ishtirmoq
+se promener = sayr qilmoq
+faire la lessive = kir yuvmoq
+faire la vaisselle = idish yuvmoq
+tôt = erta
+tard = kech
+@w:weather
+le brouillard = tuman
+l'orage = momaqaldiroq
+la tempête = bo'ron
+mouillé = ho'l
+sec = quruq
+la température = harorat
+ensoleillé = quyoshli
+nuageux = bulutli
+@w:feelings
+l'amour = sevgi
+rire = kulmoq
+pleurer = yig'lamoq
+satisfait = mamnun
+seul = yolg'iz
+inquiet = xavotirli
+courageux = jasur
+détendu = bo'shashgan
+@w:travel
+la frontière = chegara
+la douane = bojxona
+la chambre simple = bir kishilik xona
+les horaires des trains = poyezdlar jadvali
+le retard = kechikish
+la place = o'rin
+le quai = perron
+le plan = xarita
+@w:sport
+faire du vélo = velosiped haydamoq
+danser = raqsga tushmoq
+le but = gol
+l'entraîneur = murabbiy
+chanter = qo'shiq aytmoq
+dessiner = rasm chizmoq
+le concert = konsert
+le cinéma = kinoteatr
+@w:animals
+l'âne = eshak
+le chameau = tuya
+la chèvre = echki
+le lapin = quyon
+le lion = sher
+le serpent = ilon
+l'abeille = ari
+le canard = o'rdak
+@w:study
+la note = baho
+la faute = xato
+la question = savol
+la réponse = javob
+le certificat = sertifikat
+s'entraîner = mashq qilmoq
+la bibliothèque = kutubxona
+la bourse = grant, stipendiya
+@s:u1
+Voici mon ami Bekzod. = Mana mening do'stim Bekzod.
+Je parle un peu français. = Ozroq fransuzcha gapiraman.
+Vous parlez anglais ? = Inglizcha gapirasizmi?
+Vous pouvez répéter, s'il vous plaît ? = Takrorlay olasizmi, iltimos?
+@s:u2
+J'habite au numéro douze. = O'n ikkinchi uyda yashayman.
+Nous sommes quatre. = Biz to'rt kishimiz.
+Le billet coûte deux euros. = Chipta ikki yevro turadi.
+J'habite ici depuis deux ans. = Bu yerda ikki yildan beri yashayman.
+@s:u3
+Mon oncle habite à Samarcande. = Amakim Samarqandda yashaydi.
+Ma fille va à l'école. = Qizim maktabga boradi.
+Le dimanche, nous allons chez mes parents. = Yakshanbalari ota-onamnikiga boramiz.
+Mon fils est très intelligent. = O'g'lim juda aqlli.
+@s:u4
+Le week-end, je dors tard. = Dam olish kunlari kech turaman.
+Je fais du sport tous les matins. = Har tong sport bilan shug'ullanaman.
+Le travail commence à huit heures. = Ish soat sakkizda boshlanadi.
+Après le travail, je fais les courses. = Ishdan keyin xarid qilaman.
+@s:u5
+J'ai faim. = Qornim och.
+Un verre d'eau, s'il vous plaît. = Bir stakan suv, iltimos.
+Cette viande est halal ? = Bu go'sht halolmi?
+Nous dînons ensemble. = Birga kechki ovqat yeymiz.
+@s:u6
+Vous l'avez en bleu ? = Buning ko'ki bormi?
+Je peux l'essayer ? = Kiyib ko'rsam bo'ladimi?
+Ce pantalon ne me va pas. = Bu shim menga to'g'ri kelmaydi.
+À quelle heure ouvre le magasin ? = Do'kon soat nechada ochiladi?
+@s:u7
+Où est l'arrêt le plus proche ? = Eng yaqin bekat qayerda?
+Je dois changer de ligne. = Boshqa liniyaga o'tishim kerak.
+Comment aller à la mairie ? = Shahar hokimligiga qanday boriladi?
+C'est juste au coin de la rue. = Shundoq ko'cha burchagida.
+@s:u8
+Nous sommes allés au cinéma. = Biz kinoteatrga bordik.
+Dimanche, j'ai rangé mon appartement. = Yakshanba kuni kvartiramni yig'ishtirdim.
+J'ai lu un nouveau livre. = Yangi kitob o'qidim.
+Il faisait beau. = Havo yaxshi edi.
+@s:u9
+Il y a du vent aujourd'hui. = Bugun shamol bor.
+En automne, il pleut souvent. = Kuzda tez-tez yomg'ir yog'adi.
+Mets une écharpe ! = Sharf o'rab ol!
+Il fait vingt degrés aujourd'hui. = Bugun yigirma daraja.
+@s:u10
+Je tousse et j'ai le nez qui coule. = Yo'talyapman va tumovim bor.
+J'ai attrapé un rhume. = Shamollab qoldim.
+Appelez une ambulance, s'il vous plaît ! = Tez yordam chaqiring, iltimos!
+Je suis allergique à la pénicilline. = Penitsillinga allergiyam bor.
+@s:u11
+Je cherche un job étudiant. = Talabalar uchun ish qidiryapman.
+J'ai un permis de conduire. = Haydovchilik guvohnomam bor.
+Je travaille vingt heures par semaine. = Haftasiga yigirma soat ishlayman.
+Demain, j'ai un entretien d'embauche. = Ertaga ish suhbatim bor.
+@s:u12
+J'ai réservé une chambre. = Xona band qildim.
+Où est ma valise ? = Chamadonim qayerda?
+Le train a dix minutes de retard. = Poyezd o'n daqiqa kechikyapti.
+Un billet pour Marseille, s'il vous plaît. = Marselga bitta chipta, iltimos.
+@q1
+Depuis combien de temps apprenez-vous le français ? = Qancha vaqtdan beri fransuz tilini o'rganyapsiz?
+Quelle cuisine aimez-vous ? = Qaysi oshxona taomlarini yoqtirasiz?
+Avez-vous des frères et sœurs ? = Aka-uka, opa-singillaringiz bormi?
+Qu'avez-vous fait le week-end dernier ? = O'tgan dam olish kunlari nima qildingiz?
+@q3
+Les enfants doivent-ils apprendre les langues tôt ? = Bolalar tillarni erta o'rganishi kerakmi?
+Internet est-il bon pour la vie de famille ? = Internet oilaviy hayot uchun yaxshimi?
+Comment gérer le stress pendant les examens ? = Imtihonlar paytida stressni qanday yengish mumkin?
+Quels sont les avantages des études à l'étranger ? = Chet elda o'qishning afzalliklari qanday?
+@task:2
+Parlez de votre ville natale. = Tug'ilgan shahringiz haqida gapiring.
+- Où se trouve-t-elle ?
+- Qu'est-ce qu'on peut y voir ?
+- Qu'est-ce que vous aimez là-bas ?
+- Qu'est-ce que vous voudriez changer ?
+> Voulez-vous y retourner plus tard ?
+@task:3
+Présentez une fête d'Ouzbékistan. = O'zbekistondagi bir bayramni tanishtiring.
+- Quand la célèbre-t-on ?
+- Que fait-on ce jour-là ?
+- Que mange-t-on ?
+- Pourquoi aimez-vous cette fête ?
+> Connaissez-vous des fêtes françaises ?
+@write:0
+Vous êtes malade et ne pouvez pas aller en cours. Écrivez un mail à votre professeur. = Kasal bo'lib, darsga bora olmaysiz. O'qituvchingizga xat yozing.
+- Expliquez pourquoi
+- Dites combien de temps vous serez absent
+- Demandez les devoirs
+@write:1
+Faut-il travailler pendant ses études ? Donnez votre opinion. = O'qish davomida ishlash kerakmi? Fikringizni bildiring.
+- les avantages
+- les inconvénients
+- votre conclusion

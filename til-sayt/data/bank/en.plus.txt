@@ -1,0 +1,281 @@
+// Ingliz tili — to'rtinchi to'plam
+@w:basics
+all = hamma
+nothing = hech narsa
+something = biror narsa
+other = boshqa
+only = faqat
+again = yana
+already = allaqachon
+not yet = hali yo'q
+often = tez-tez
+sometimes = ba'zan
+@w:greet
+everything's fine = hammasi joyida
+come in = kiring
+have a seat = o'tiring
+and you? = sizchi?
+me too = men ham
+OK = mayli
+of course = albatta
+that's right = to'g'ri
+I don't know = bilmayman
+I didn't understand = tushunmadim
+@w:verbs
+sit = o'tirmoq
+stand = tik turmoq
+forget = unutmoq
+remember = eslamoq
+choose = tanlamoq
+sell = sotmoq
+come back = qaytib kelmoq
+enter = kirmoq
+go out = chiqmoq
+@w:adjectives
+wrong = noto'g'ri
+empty = bo'sh
+full = to'la
+soft = yumshoq
+hard = qattiq
+sweet = shirin
+spicy = achchiq
+salty = sho'r
+dark = qorong'i
+@w:numbers
+fifteen = o'n besh
+forty = qirq
+sixty = oltmish
+seventy = yetmish
+eighty = sakson
+ninety = to'qson
+quarter = chorak
+first = birinchi
+second = ikkinchi
+last = oxirgi
+@w:family
+bride = kelin
+groom = kuyov
+baby = chaqaloq
+teenager = o'smir
+adults = kattalar
+boy = o'g'il bola
+girl = qiz bola
+pregnant = homilador
+birthday = tug'ilgan kun
+get married = turmush qurmoq
+@w:body
+eyebrow = qosh
+eyelashes = kiprik
+lips = lablar
+chin = iyak
+wrist = bilak
+thigh = son
+heel = tovon
+bone = suyak
+muscle = mushak
+@w:hospital
+X-ray = rentgen
+I feel sick = ko'nglim aynayapti
+diarrhoea = ich ketish
+I feel dizzy = boshim aylanyapti
+fracture = siniq
+burn = kuyish
+swelling = shish
+vitamins = vitaminlar
+optician = ko'z mutaxassisi
+test results = tahlil natijalari
+@w:food
+flour = un
+oil = yog'
+garlic = sarimsoq
+pepper = qalampir
+lemon = limon
+banana = banan
+pear = nok
+apricot = o'rik
+nuts = yong'oqlar
+honey = asal
+@w:shop
+scales = tarozi
+basket = savat
+litre = litr
+gram = gramm
+half a kilo = yarim kilo
+a pair = bir juft
+out of stock = sotuvda yo'q
+order online = onlayn buyurtma qilmoq
+price tag = narx yorlig'i
+cashier = kassir
+@w:home
+vacuum cleaner = changyutgich
+kettle = choynak (elektr)
+pot = qozon
+carpet = gilam
+curtains = parda
+socket = rozetka
+tap = jo'mrak
+hot water = issiq suv
+repairs = ta'mirlash
+move house = ko'chib o'tmoq
+@w:clothes
+suit = kostyum
+tie = galstuk
+tracksuit = sport kostyumi
+pyjamas = pijama
+headscarf = ro'mol
+ring = uzuk
+watch = qo'l soati
+sleeve = yeng
+collar = yoqa
+sandals = sandal
+@w:city
+museum = muzey
+theatre = teatr
+bus station = avtovokzal
+subway = yer osti o'tish joyi
+turning = burilish
+traffic jam = tirbandlik
+passenger = yo'lovchi
+driver = haydovchi
+road sign = yo'l belgisi
+street name = ko'cha nomi
+@w:work
+unemployment = ishsizlik
+qualification = malaka
+responsibility = mas'uliyat
+report = hisobot
+meeting = yig'ilish
+instruction = ko'rsatma
+business trip = xizmat safari
+hire = ishga olmoq
+skills = ko'nikmalar
+@w:safety
+toxic = zaharli
+explosion = portlash
+chemicals = kimyoviy moddalar
+emergency = favqulodda holat
+report it = xabar bermoq
+fire brigade = o't o'chiruvchilar
+fire alarm = yong'in signali
+safety measures = xavfsizlik choralari
+regulations = qoidalar
+respirator = respirator
+@w:construction
+plasterboard = gipsokarton
+filler = shpaklyovka
+glass = shisha
+door frame = eshik romi
+roofing = tom yopish
+welding = payvandlash
+welder = payvandchi
+electrician = elektrchi
+plumber = santexnik
+painter = bo'yoqchi
+@w:factory
+inspector = nazoratchi
+raw materials = xom ashyo
+finished product = tayyor mahsulot
+batch = partiya (tovar)
+stocktaking = inventarizatsiya
+goods in = tovar qabuli
+dispatch = jo'natish
+shift supervisor = smena boshlig'i
+work plan = ish rejasi
+cold store = sovutish ombori
+@w:docs
+apply = ariza topshirmoq
+refusal = rad etish
+approved = tasdiqlandi
+fine = jarima
+court = sud
+lawyer = advokat
+insurance policy = sug'urta polisi
+marriage certificate = nikoh guvohnomasi
+driving licence = haydovchilik guvohnomasi
+leave the country = mamlakatdan chiqmoq
+@w:phone
+camera = kamera
+storage = xotira
+update = yangilamoq
+turn off = o'chirmoq
+turn on = yoqmoq
+block = bloklamoq
+share = ulashmoq
+link = havola
+account = akkaunt
+notification = bildirishnoma
+@w:daily
+wash your face = yuz yuvmoq
+comb your hair = soch taramoq
+come home = uyga qaytmoq
+get on the bus = avtobusga chiqmoq
+check my phone = telefonimni ko'rmoq
+have a meal = ovqatlanmoq
+before bed = uxlashdan oldin
+early in the morning = ertalab barvaqt
+at lunchtime = tushlikda
+in the evenings = kechqurunlari
+@w:weather
+lightning = chaqmoq
+hail = do'l
+rainbow = kamalak
+climate = iqlim
+weather forecast = ob-havo ma'lumoti
+sunset = quyosh botishi
+sunrise = quyosh chiqishi
+a hot day = issiq kun
+a cold night = sovuq kecha
+flood = suv toshqini
+@w:feelings
+reliable = ishonchli
+stubborn = qaysar
+patient = sabrli
+impatient = sabrsiz
+lazy = dangasa
+hard-working = mehnatkash
+open-minded = ochiq fikrli
+shy = tortinchoq
+cheerful = xushchaqchaq
+strict = qattiqqo'l
+@w:travel
+travel agency = sayohat agentligi
+fare = yo'l haqi
+compartment = kupe
+top bunk = yuqori o'rin
+bottom bunk = pastki o'rin
+call a taxi = taksi chaqirmoq
+souvenir = esdalik sovg'a
+beach = plyaj
+tent = chodir
+lost luggage = yo'qolgan bagaj
+@w:sport
+referee = hakam
+fan = muxlis
+champion = chempion
+competition = musobaqa
+medal = medal
+tennis = tennis
+yoga = yoga
+swimming pool = suzish havzasi
+@w:animals
+butterfly = kapalak
+sparrow = chumchuq
+crow = qarg'a
+frog = baqa
+hedgehog = tipratikan
+squirrel = olmaxon
+whale = kit
+shark = akula
+bull = buqa
+calf = buzoq
+@w:study
+college = kollej
+graduate = bitiruvchi
+apply to university = universitetga hujjat topshirmoq
+entrance exam = kirish imtihoni
+test = test
+answer sheet = javob varag'i
+correct a mistake = xatoni tuzatmoq
+memorise = yodlamoq
+explain = tushuntirmoq
+example = misol

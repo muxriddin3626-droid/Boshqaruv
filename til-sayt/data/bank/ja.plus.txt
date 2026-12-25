@@ -1,0 +1,282 @@
+// Yapon tili — to'rtinchi to'plam
+@w:basics
+みんな = hamma
+なにも = hech narsa (inkor bilan)
+なにか = biror narsa
+ほかの = boshqa
+だけ = faqat
+また = yana
+もう = allaqachon
+まだ = hali
+よく = tez-tez
+ときどき = ba'zan
+@w:greet
+どうぞ はいって = kiring
+どうぞ すわって = o'tiring
+あなたは？ = sizchi?
+わたしも = men ham
+いいですよ = mayli
+もちろん = albatta
+そうです = to'g'ri, shunday
+わかりません = bilmayman, tushunmayman
+もう いちど = yana bir marta
+@w:verbs
+すわる = o'tirmoq
+たつ = tik turmoq
+わすれる = unutmoq
+おぼえる = eslab qolmoq
+えらぶ = tanlamoq
+うる = sotmoq
+かえってくる = qaytib kelmoq
+はいる = kirmoq
+でる = chiqmoq
+へんこうする = o'zgartirmoq
+@w:adjectives
+ちがう = noto'g'ri, boshqacha
+からっぽ = bo'sh
+いっぱい = to'la
+やわらかい = yumshoq
+かたい = qattiq
+あまい = shirin
+からい = achchiq
+しょっぱい = sho'r
+くらい = qorong'i
+あかるい = yorug'
+@w:numbers
+じゅうご = o'n besh
+よんじゅう = qirq
+ろくじゅう = oltmish
+ななじゅう = yetmish
+はちじゅう = sakson
+きゅうじゅう = to'qson
+じゅうごふん = o'n besh daqiqa
+いちばんめ = birinchi
+にばんめ = ikkinchi
+さいご = oxirgi
+@w:family
+はなよめ = kelin
+はなむこ = kuyov
+あかちゃん = chaqaloq
+わかもの = yoshlar
+おとな = katta odam
+おとこのこ = o'g'il bola
+おんなのこ = qiz bola
+にんしん = homiladorlik
+たんじょうび = tug'ilgan kun
+けっこんする = turmush qurmoq
+@w:body
+まゆげ = qosh
+まつげ = kiprik
+くちびる = lab
+あごさき = iyak uchi
+つめ = tirnoq
+てくび = bilak
+ふともも = son
+かかと = tovon
+ほね = suyak
+きんにく = mushak
+@w:hospital
+レントゲン = rentgen
+はきけ = ko'ngil aynishi
+げり = ich ketish
+めまい = bosh aylanishi
+こっせつ = siniq
+やけど = kuyish
+ビタミン = vitamin
+がんか = ko'z bo'limi
+けんさけっか = tekshiruv natijasi
+@w:food
+こむぎこ = un
+あぶら = yog'
+にんにく = sarimsoq
+とうがらし = qalampir
+レモン = limon
+バナナ = banan
+なし = nok
+あんず = o'rik
+ナッツ = yong'oqlar
+はちみつ = asal
+@w:shop
+はかり = tarozi
+かご = savat
+リットル = litr
+グラム = gramm
+ごひゃくグラム = besh yuz gramm
+いっそく = bir juft
+うりきれ = sotilib ketdi
+ネットちゅうもん = onlayn buyurtma
+ねふだ = narx yorlig'i
+レジがかり = kassir
+@w:home
+そうじき = changyutgich
+やかん = choynak
+なべ = qozon
+じゅうたん = gilam
+カーテン = parda
+コンセント = rozetka
+じゃぐち = jo'mrak
+おゆ = issiq suv
+しゅうり = ta'mirlash
+ひっこす = ko'chib o'tmoq
+@w:clothes
+スーツ = kostyum
+ネクタイ = galstuk
+ジャージ = sport kiyimi
+パジャマ = pijama
+スカーフ = ro'mol
+ゆびわ = uzuk
+うでどけい = qo'l soati
+そで = yeng
+えり = yoqa
+サンダル = sandal
+@w:city
+はくぶつかん = muzey
+げきじょう = teatr
+バスターミナル = avtovokzal
+ちかどう = yer osti o'tish joyi
+まがりかど = burilish, muyulish
+じゅうたい = tirbandlik
+じょうきゃく = yo'lovchi
+うんてんしゅ = haydovchi
+ひょうしき = yo'l belgisi
+とおりのなまえ = ko'cha nomi
+@w:work
+しつぎょう = ishsizlik
+せきにん = mas'uliyat
+ほうこくしょ = hisobot
+かいぎ = yig'ilish
+しじ = ko'rsatma
+しゅっちょう = xizmat safari
+さいようする = ishga olmoq
+かいこする = ishdan bo'shatmoq
+ぎじゅつ = texnika, ko'nikma
+@w:safety
+ゆうどく = zaharli
+ばくはつ = portlash
+かがくやくひん = kimyoviy moddalar
+きんきゅうじたい = favqulodda holat
+ほうこくする = xabar bermoq
+しょうぼうし = o't o'chiruvchi
+かさいけいほう = yong'in signali
+あんぜんたいさく = xavfsizlik choralari
+きそく = qoidalar
+ぼうどくマスク = gazniqob
+@w:construction
+せっこう = gips
+パテ = shpaklyovka
+ガラス = shisha
+ドアわく = eshik romi
+やねこうじ = tom yopish
+ようせつ = payvandlash
+ようせつこう = payvandchi
+でんきこう = elektrchi
+はいかんこう = santexnik
+とそうこう = bo'yoqchi
+@w:factory
+けんさいん = nazoratchi
+げんりょう = xom ashyo
+かんせいひん = tayyor mahsulot
+ロット = partiya (tovar)
+たなおろし = inventarizatsiya
+にゅうか = tovar qabuli
+しゅっか = jo'natish
+さぎょうけいかく = ish rejasi
+れいとうこ = sovutish ombori
+@w:docs
+しんせいする = ariza topshirmoq
+きょひ = rad etish
+きょか = ruxsat
+ばっきん = jarima
+さいばんしょ = sud
+べんごし = advokat
+ほけんしょうけん = sug'urta polisi
+こんいんとどけ = nikoh arizasi
+うんてんめんきょ = haydovchilik guvohnomasi
+しゅっこく = mamlakatdan chiqish
+@w:phone
+カメラ = kamera
+ストレージ = xotira
+アップデート = yangilash
+でんげんをきる = o'chirmoq
+でんげんをいれる = yoqmoq
+ブロックする = bloklamoq
+シェアする = ulashmoq
+リンク = havola
+アカウント = akkaunt
+つうち = bildirishnoma
+@w:daily
+かおをあらう = yuz yuvmoq
+かみをとかす = soch taramoq
+いえにかえる = uyga qaytmoq
+バスにのる = avtobusga chiqmoq
+スマホをみる = telefon ko'rmoq
+ごはんをたべる = ovqatlanmoq
+ねるまえに = uxlashdan oldin
+あさはやく = ertalab barvaqt
+ひるやすみに = tushlik tanaffusida
+まいばん = har kechqurun
+@w:weather
+ひょう = do'l
+にじ = kamalak
+きこう = iqlim
+てんきよほう = ob-havo ma'lumoti
+ゆうひ = botayotgan quyosh
+ひので = quyosh chiqishi
+あついひ = issiq kun
+さむいよる = sovuq kecha
+こうずい = suv toshqini
+@w:feelings
+たよりになる = ishonchli
+がんこ = qaysar
+がまんづよい = sabrli
+せっかち = sabrsiz, shoshqaloq
+なまけもの = dangasa
+はたらきもの = mehnatkash
+すなお = ochiq ko'ngil
+はずかしがり = tortinchoq
+ほがらか = xushchaqchaq
+きびしい = qattiqqo'l
+@w:travel
+りょこうがいしゃ = sayohat agentligi
+うんちん = yo'l haqi
+しんだいしゃ = yotoqli vagon
+うえのベッド = yuqori o'rin
+したのベッド = pastki o'rin
+タクシーをよぶ = taksi chaqirmoq
+おみやげ = esdalik sovg'a
+すなはま = plyaj
+テント = chodir
+ふんしつにもつ = yo'qolgan bagaj
+@w:sport
+ひきわけ = durang
+しんぱん = hakam
+ファン = muxlis
+チャンピオン = chempion
+たいかい = musobaqa
+メダル = medal
+テニス = tennis
+ヨガ = yoga
+プール = suzish havzasi
+トレーニング = mashg'ulot
+@w:animals
+ちょうちょ = kapalak
+すずめ = chumchuq
+カラス = qarg'a
+カエル = baqa
+ハリネズミ = tipratikan
+リス = olmaxon
+クジラ = kit
+サメ = akula
+おうし = buqa
+こうし = buzoq
+@w:study
+せんもんがっこう = kasb-hunar kolleji
+そつぎょうせい = bitiruvchi
+にゅうがくする = o'qishga kirmoq
+にゅうがくしけん = kirish imtihoni
+テスト = test
+かいとうようし = javob varag'i
+まちがいをなおす = xatoni tuzatmoq
+あんきする = yodlamoq
+せつめいする = tushuntirmoq
+れい = misol

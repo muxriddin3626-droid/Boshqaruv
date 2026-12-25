@@ -27,7 +27,7 @@ window.Drill = (() => {
   const shuffle = (arr) => arr.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
   const say = (text, slow) => App.speak([{ lang: App.lang(), text, slow }]);
   const body = () => $('drillBody');
-  const { words: splitWords, matchWords } = window.Games;
+  const { words: splitWords, matchWords, pieces, joinPieces } = window.Games;
   const same = (a, b) => splitWords(a).join(' ') === splitWords(b).join(' ');
 
   function screen(title) {
@@ -109,14 +109,15 @@ window.Drill = (() => {
   function paintPhrase(box, text, marks) {
     box.textContent = '';
     let w = 0;
-    const tokens = text.split(/\s+/);
+    const tokens = pieces(text);
+    const gap = joinPieces(['', ''], text);
     tokens.forEach((tok, k) => {
       const span = el('span', 'sw', tok);
       const n = splitWords(tok).length;
       if (marks && n) span.classList.add(marks[w] ? 'ok' : 'miss');
       w += n;
       box.appendChild(span);
-      if (k < tokens.length - 1) box.appendChild(document.createTextNode(' '));
+      if (gap && k < tokens.length - 1) box.appendChild(document.createTextNode(gap));
     });
   }
 
@@ -215,7 +216,7 @@ window.Drill = (() => {
     const streak = (mState(ms.lang)[mId(m)] || {}).streak || 0;
     $('drillScore').textContent = `${ms.i + 1}/${ms.items.length}`;
     // Bosqich: 0 — to'g'risini tanlash, 1 — gapni yig'ish, 2 — aytish (mikrofon bo'lmasa yana yig'ish).
-    const tokens = m.correct.split(/\s+/);
+    const tokens = pieces(m.correct);
     const step = streak === 0 ? 'choose' : streak === 1 && tokens.length >= 3 ? 'build' : SR ? 'speak' : tokens.length >= 3 ? 'build' : 'choose';
     if (step === 'choose') stepChoose(m);
     else if (step === 'build') stepBuild(m, tokens);
@@ -254,7 +255,7 @@ window.Drill = (() => {
       if (wrongs.length >= 2) break;
       if (!same(o.correct, m.correct) && o.wrong && !same(o.wrong, m.correct) && !wrongs.some((w) => same(w, o.wrong))) wrongs.push(o.wrong);
     }
-    if (!wrongs.length) wrongs.push(m.correct.split(/\s+/).reverse().join(' '));
+    if (!wrongs.length) wrongs.push(joinPieces(pieces(m.correct).reverse(), m.correct));
     if (m.explanation) b.appendChild(el('p', 'dr-hint', `💡 ${m.explanation}`));
     const grid = el('div', 'options no-tr');
     for (const opt of shuffle([m.correct, ...wrongs])) {
@@ -283,7 +284,7 @@ window.Drill = (() => {
     const check = button('primary big', 'Tekshirish', () => {
       check.hidden = true;
       pool.hidden = true;
-      result(m, same(placed.map((t) => t.textContent).join(' '), m.correct));
+      result(m, same(joinPieces(placed.map((t) => t.textContent), m.correct), m.correct));
     });
     check.disabled = true;
     shuffle(tokens).forEach((tok) => {

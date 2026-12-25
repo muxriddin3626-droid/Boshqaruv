@@ -1,8 +1,19 @@
-# Til Ustoz — rus, nemis, koreys va ingliz tili ovozli o'qituvchisi
+# Til Ustoz — 11 tilning ovozli o'qituvchisi (rus, nemis, koreys, ingliz, turk, arab, xitoy, yapon, polyak, fransuz, ispan)
 
-Rus, nemis, koreys yoki ingliz tilini **ovozli suhbat** orqali o'rgatadigan veb-sayt (goprep.gg
+Rus, nemis, koreys, ingliz, turk, arab, xitoy, yapon, polyak, fransuz yoki ispan tilini **ovozli suhbat** orqali o'rgatadigan veb-sayt (goprep.gg
 uslubida). Telefonda ham, kompyuterda ham ishlaydi:
 
+- yangi tillar: turk tilida ustoz **Zeynep** (o'zbek tiliga o'xshash so'z va qo'shimchalarni eslatadi,
+  Turkiyada ishlash/o'qish va savdo kurslari, TYS sinovi), arab tilida ustoz **Tariq** (fusha + kundalik
+  va ish suhbati, har arabcha gap ostida **lotincha o'qilishi**, Fors ko'rfazi davlatlarida ishlash kursi),
+  yapon tilida ustoz **Yuki** (kana + oddiy kanji, har gap ostida **romaji**, Yaponiyada ishlash — Tokutei Ginou
+  kursi, JFT-Basic va JLPT sinovlari), polyak tilida **Kasia** (Polshada ishlash: zavod, ombor, haydovchi,
+  karta pobytu), fransuz tilida **Pierre** va ispan tilida **Sofía** (chet elda o'qish, DELF / DELE sinovlari);
+  xitoy tilida ustoz **Mei** (soddalashtirilgan iyerogliflar, har gap ostida **ohangli pinyin**, savdo va
+  import-eksport kursi, HSK sinovi). Arabcha matn o'ngdan chapga ko'rsatiladi, xitoycha gap so'zlarga
+  ajratiladi (ustiga bosib tarjimasini ko'rish mumkin);
+- ustoz qiyofasi: **🐱 Mushukcha** (standart), **🤖 Robotcha** (ekranda yonadigan ko'zlar, antenna),
+  **☁️ Bulutcha** yoki **💊 Klassik** — sozlamalarda tanlanadi, har birida 6 ta kayfiyat;
 - til tanlanadi: rus tilida ustoz **Anna**, nemis tilida ustoz **Hans**, ingliz
   tilida ustoz **Emma** (IELTS va CEFR sinovlari bilan), koreys tilida ustoz **Minji** (Hangul bilan, hurmatli 해요체 uslubida; qo'shimchalarni
   o'zbek tili qo'shimchalariga qiyoslab tushuntiradi);
@@ -152,7 +163,14 @@ kasbiy kurs). Anketani sozlamalardan qayta to'ldirish mumkin (`public/survey.js`
 
 Bu ma'lumotlarning hammasi foydalanuvchi brauzerida (localStorage) saqlanadi.
 
-### Alifbo (rus, nemis, ingliz)
+### Alifbo (rus, nemis, ingliz, turk, arab, polyak, fransuz, ispan, yapon kana, xitoy pinyin)
+
+Turk alifbosi (C, Ç, Ş, Ğ, I/İ, Ö, Ü), arab alifbosi (shakli o'xshash harflar guruhlari, qalin harflar,
+harakatlar, quyosh/oy harflari) va xitoy tili uchun pinyin va 4 ta ohang + birinchi iyerogliflar.
+Yapon tili uchun hiragana, katakana va birinchi kanjilar (8 bosqich); polyak (W, C, Ł, cz/sz/rz, ą/ę), fransuz
+(o'qilmaydigan harflar, ou/oi/eau, burun unlilari) va ispan (ñ, j, ll, urg'u qoidalari) o'qish darslari.
+Xitoy tilida «So'z yozish» mashqida pinyin ohang belgisi bilan yig'iladi (ortiqcha harflar — o'sha
+unlining boshqa ohanglari), arab tilida — harakatsiz harflar o'ngdan chapga.
 
 Menyudagi **🔤 Rus / Nemis / Ingliz alifbosi** (koreys tili uchun — alohida «Hangul alifbosi»):
 har tilda 8 bosqich — harflar (ovozi, o'zbekcha o'qilishi va izohi), qoidalar va misol so'zlar
@@ -286,6 +304,44 @@ So'zlar ↔ Test). «To'xtatish» bilan to'xtatiladi, natija oynasidagi belgi bi
 Imtihon va kurs bosqichlarida o'yinlar avtomatik almashmaydi.
 
 O'qituvchining qoidalari va o'yin topshiriqlari `src/prompt.js` faylida turadi.
+
+### Tayyor o'quv bazasi (AI'siz)
+
+Ovozli darsdan boshqa hamma bo'lim AI'siz, tayyor bazadan ishlaydi: o'yinlar (test, so'z juftlash, gap
+tuzish, eshitib top, talaffuz, hikoya), lug'at to'plamlari, grammatika kartochkalari, daraja testi, imtihon
+bo'limlari, og'zaki va yozma sinov topshiriqlari, lug'at qidiruvi va subtitrdagi so'z tarjimasi. Shuning
+uchun Claude kreditlari tugasa ham bu bo'limlar ishlayveradi, ularning har bir so'rovi esa bepul.
+
+Baza `data/bank/<til>.txt` fayllarida (11 til). Qo'shimchalarni `<til>.<nom>.txt` fayliga yozish mumkin
+(masalan, `de.more.txt`, `de.extra.txt`, `de.plus.txt`), ular avtomatik qo'shiladi (tartibi: asosiy fayl,
+`more`, `extra`, `plus`, keyin qolganlari — eng kerakli so'zlar birinchi to'plamga tushadi). Har tilda 26
+mavzu bo'yicha ~1030 so'z (har mavzuda ~40 ta) va kursning 12 bosqichi bo'yicha ~185 gap (tarjimasi bilan) bor. Shuningdek, og'zaki
+sinov uchun 15 tadan oddiy va murakkab savol, 6 ta monolog topshirig'i va har yozma ish turi uchun 3 tadan
+topshiriq kiritilgan. Rus tili uchun patent imtihonining tarix (16) va qonunchilik (14) savollari
+ham bor. Test 7 xil savoldan aralash tuziladi: so'z ma'nosi, tarjimadan so'z, ortiqcha so'z, gap ma'nosi,
+tarjimadan gap, bo'sh joyni to'ldirish, gapdagi so'z ma'nosi. Bir xil yozilib, ma'nosi boshqa so'zlar
+(yap. はち — sakkiz / ari) noto'g'ri variant sifatida chiqmaydi, lug'atda esa ikkala ma'nosi ko'rsatiladi.
+`src/bank.js` shu ma'lumotlardan har safar yangi aralash mashq tuzadi. Omborda avval AI tuzgan variantlar
+bo'lsa, ular ham aralashtirib beriladi. Yaponcha gaplarda so'z birikmalari orasiga bo'shliq qo'yiladi:
+ekranda u ko'rinmaydi, «Gap tuzish» o'yini esa gapni shu joylardan bo'laklarga ajratadi. AI faqat
+ovozli dars, dars hisoboti, eslab qolish yo'li, javoblarni baholash va bazada yo'q so'zlarni tarjima
+qilish uchun ishlatiladi.
+
+### So'z yodlashni osonlashtiruvchi yordamchilar
+
+- **O'qilishi.** `public/reading.js` rus va yapon (kana) so'zlarining lotincha o'qilishini beradi
+  (`счастье` → «schastye», `しゅっちょう` → «shutchou»). Koreyscha o'qilishni `hangul.js` qo'shadi.
+  Lug'at kartochkasi, so'zlar ro'yxati va test savolida ko'rsatiladi.
+- **O'zbekchaga o'xshash so'zlar.** `Reading.cognate` so'z o'zbekcha tarjimasiga o'xshasa (tr. `deniz` —
+  dengiz, rus. `шкаф` — shkaf), kartochkada «🤝 O'zbekchaga o'xshaydi» nishonini chiqaradi.
+- **AI'siz eslab qolish yo'li.** AI ishlamasa, `/api/mnemo` xato bermaydi: `bank.mnemo` bazadan
+  o'xshash o'zbekcha so'z topadi yoki talaffuzga o'xshash o'zbekcha «kalit so'z» tanlaydi. Topilmasa,
+  bo'g'inlab takrorlashni maslahat beradi.
+- **Kartochkada:** «🔊 Yana», «🐢 Sekin» (sekin talaffuz), «✓ Bilaman» (biladigan so'z testda so'ralmaydi,
+  daftarga esa yaxshi baho bilan tushadi). Test avval so'z → tarjima, keyin tarjima → so'z tartibida
+  beriladi. Xato javobdan keyin so'z, o'qilishi va eslab qolish yo'li yana ko'rsatiladi.
+- **Misol gaplar.** Har so'z uchun misol gap avval mavzu bosqichlaridan, topilmasa butun bazadan
+  qidiriladi; kelishik va qo'shimchali shakllari ham hisobga olinadi (`квартира` → `квартиру`).
 
 ## Tuzilishi
 
@@ -436,7 +492,7 @@ foydalanuvchilar bo'yicha (kirmaganlarning ma'lumoti faqat ularning telefonida).
 
 | Tarif | Kunlik ovozli dars | 1 oy | 3 oy | 1 yil |
 |---|---|---|---|---|
-| **Premium · To'liq** | 10 daqiqa | 149 000 | 402 000 | 1 341 000 |
+| **Premium · To'liq** | 10 daqiqa | 199 000 | 537 000 | 1 791 000 |
 
 Sotuvda bitta tarif. Eski tariflar (Mini, Light, Standard, Pro) sotilmaydi, lekin ularni
 avval olganlar muddati tugaguncha o'z daqiqalarida qoladi (`public/plans.js` → `LEGACY`).
@@ -482,7 +538,7 @@ xabar bilan o'tadi, obunani admin foydalanuvchi oynasidan qo'lda yoqadi.
 
 ### Sotuvga yordam beradigan qismlar
 
-- **Kunlik narx** — narxlar yonida «≈ kuniga 5 000 so'm» va bosh sahifada repetitor bilan solishtirish
+- **Kunlik narx** — narxlar yonida «≈ kuniga 6 600 so'm» va bosh sahifada repetitor bilan solishtirish
   (repetitor narxi taxminiy: bir soati ~100 000 so'm, `public/index.html` → `landCompare`).
 - **Shaxsiy reja** — daraja testidan keyin: A2, B1 va kurs oxirigacha taxminiy muddat va sana
   (har bosqich ≈ 3 kun, `public/study.js` → `personalPlan`).

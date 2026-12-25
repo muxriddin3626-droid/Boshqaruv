@@ -1,0 +1,284 @@
+// Rus tili — to'rtinchi to'plam
+@w:basics
+все = hamma
+ничего = hech narsa
+что-нибудь = biror narsa
+другой = boshqa
+только = faqat
+ещё = yana
+уже = allaqachon
+ещё нет = hali yo'q
+часто = tez-tez
+иногда = ba'zan
+@w:greet
+всё в порядке = hammasi joyida
+заходите = kiring
+садитесь = o'tiring
+а вы? = sizchi?
+я тоже = men ham
+ладно = mayli
+конечно = albatta
+правильно = to'g'ri
+не знаю = bilmayman
+я не понял = tushunmadim
+@w:verbs
+сидеть = o'tirmoq
+стоять = tik turmoq
+забыть = unutmoq
+помнить = eslamoq
+выбирать = tanlamoq
+продавать = sotmoq
+возвращаться = qaytmoq
+входить = kirmoq
+выходить = chiqmoq
+менять = o'zgartirmoq
+@w:adjectives
+правильный = to'g'ri
+неправильный = noto'g'ri
+пустой = bo'sh
+полный = to'la
+мягкий = yumshoq
+твёрдый = qattiq
+сладкий = shirin
+острый = achchiq
+солёный = sho'r
+тёмный = qorong'i
+@w:numbers
+пятнадцать = o'n besh
+сорок = qirq
+шестьдесят = oltmish
+семьдесят = yetmish
+восемьдесят = sakson
+девяносто = to'qson
+четверть = chorak
+первый = birinchi
+второй = ikkinchi
+последний = oxirgi
+@w:family
+невеста = kelin
+жених = kuyov
+младенец = chaqaloq
+подросток = o'smir
+взрослые = kattalar
+мальчик = o'g'il bola
+девочка = qiz bola
+беременная = homilador
+день рождения = tug'ilgan kun
+жениться = uylanmoq
+@w:body
+бровь = qosh
+ресницы = kiprik
+губы = lablar
+подбородок = iyak
+ноготь = tirnoq
+запястье = bilak
+бедро = son
+пятка = tovon
+кость = suyak
+мышца = mushak
+@w:hospital
+рентген = rentgen
+тошнит = ko'ngil aynayapti
+понос = ich ketish
+кружится голова = bosh aylanyapti
+перелом = siniq
+ожог = kuyish
+опухоль = shish
+витамины = vitaminlar
+окулист = ko'z shifokori
+выписка = kasallik tarixidan ko'chirma
+@w:food
+мука = un
+растительное масло = o'simlik yog'i
+чеснок = sarimsoq
+перец = qalampir
+лимон = limon
+банан = banan
+груша = nok
+абрикос = o'rik
+орехи = yong'oq
+мёд = asal
+@w:shop
+весы = tarozi
+корзина = savat
+литр = litr
+грамм = gramm
+полкило = yarim kilo
+пара = bir juft
+нет в наличии = sotuvda yo'q
+заказ онлайн = onlayn buyurtma
+ценник = narx yorlig'i
+кассир = kassir
+@w:home
+пылесос = changyutgich
+чайник = choynak
+кастрюля = qozon, kastryul
+ковёр = gilam
+шторы = parda
+розетка = rozetka
+горячая вода = issiq suv
+ремонт = ta'mirlash
+переезжать = ko'chib o'tmoq
+@w:clothes
+костюм = kostyum
+галстук = galstuk
+спортивный костюм = sport kostyumi
+пижама = pijama
+платок = ro'mol
+тюбетейка = do'ppi
+кольцо = uzuk
+наручные часы = qo'l soati
+рукав = yeng
+воротник = yoqa
+@w:city
+музей = muzey
+театр = teatr
+автовокзал = avtovokzal
+подземный переход = yer osti o'tish joyi
+поворот = burilish
+пробка = tirbandlik
+пассажир = yo'lovchi
+водитель = haydovchi
+дорожный знак = yo'l belgisi
+название улицы = ko'cha nomi
+@w:work
+безработица = ishsizlik
+квалификация = malaka
+ответственность = mas'uliyat
+отчёт = hisobot
+собрание = yig'ilish
+приказ = buyruq
+командировка = xizmat safari
+принять на работу = ishga qabul qilmoq
+уволить = ishdan bo'shatmoq
+обучение = o'qitish
+@w:safety
+ядовитый = zaharli
+взрыв = portlash
+химикаты = kimyoviy moddalar
+чрезвычайная ситуация = favqulodda holat
+сообщить = xabar bermoq
+пожарные = o't o'chiruvchilar
+пожарная сигнализация = yong'in signali
+меры безопасности = xavfsizlik choralari
+правила = qoidalar
+противогаз = gazniqob
+@w:construction
+гипс = gips
+шпаклёвка = shpaklyovka
+стекло = shisha
+дверная рама = eshik romi
+кровля = tom yopish
+сварка = payvandlash
+сварщик = payvandchi
+электрик = elektrchi
+сантехник = santexnik
+маляр = bo'yoqchi
+@w:factory
+контролёр = nazoratchi
+сырьё = xom ashyo
+готовая продукция = tayyor mahsulot
+партия = partiya (tovar)
+инвентаризация = inventarizatsiya
+приёмка = qabul qilish (tovar)
+отгрузка = jo'natish
+начальник смены = smena boshlig'i
+план работы = ish rejasi
+холодильная камера = sovutish xonasi
+@w:docs
+подать заявление = ariza topshirmoq
+отказ = rad etish
+разрешено = ruxsat berildi
+штраф за нарушение = qoidabuzarlik uchun jarima
+суд = sud
+адвокат = advokat
+страховой полис = sug'urta polisi
+свидетельство о браке = nikoh guvohnomasi
+водительские права = haydovchilik guvohnomasi
+выезд = chiqib ketish
+@w:phone
+камера = kamera
+память = xotira
+обновить = yangilamoq
+выключить = o'chirmoq
+включить = yoqmoq
+заблокировать = bloklamoq
+поделиться = ulashmoq
+ссылка = havola
+аккаунт = akkaunt
+уведомление = bildirishnoma
+@w:daily
+умыть лицо = yuz yuvmoq
+причёсываться = soch taramoq
+возвращаться домой = uyga qaytmoq
+садиться в автобус = avtobusga chiqmoq
+смотреть телефон = telefon ko'rmoq
+перед сном = uxlashdan oldin
+рано утром = ertalab barvaqt
+в обед = tushlikda
+по вечерам = kechqurunlari
+@w:weather
+град = do'l
+радуга = kamalak
+климат = iqlim
+прогноз погоды = ob-havo ma'lumoti
+закат = quyosh botishi
+рассвет = tong otishi
+жаркий день = issiq kun
+холодная ночь = sovuq kecha
+наводнение = suv toshqini
+@w:feelings
+надёжный = ishonchli
+упрямый = qaysar
+терпеливый = sabrli
+нетерпеливый = sabrsiz
+ленивый = dangasa
+трудолюбивый = mehnatkash
+открытый = ochiq ko'ngil
+застенчивый = tortinchoq
+жизнерадостный = xushchaqchaq
+строгий = qattiqqo'l
+@w:travel
+турагентство = sayohat agentligi
+стоимость проезда = yo'l haqi
+купе = kupe
+верхняя полка = yuqori o'rin
+нижняя полка = pastki o'rin
+вызвать такси = taksi chaqirmoq
+сувенир = esdalik sovg'a
+пляж = plyaj
+палатка = chodir
+потерянный багаж = yo'qolgan bagaj
+@w:sport
+ничья = durang
+судья = hakam
+болельщик = muxlis
+чемпион = chempion
+соревнование = musobaqa
+медаль = medal
+теннис = tennis
+йога = yoga
+бассейн = suzish havzasi
+тренироваться = mashq qilmoq
+@w:animals
+бабочка = kapalak
+воробей = chumchuq
+ворона = qarg'a
+лягушка = baqa
+ёж = tipratikan
+белка = olmaxon
+кит = kit
+акула = akula
+бык = buqa
+телёнок = buzoq
+@w:study
+колледж = kollej
+выпускник = bitiruvchi
+поступать = o'qishga kirmoq
+вступительный экзамен = kirish imtihoni
+тест = test
+бланк ответов = javob varag'i
+исправить ошибку = xatoni tuzatmoq
+запоминать = yodlamoq
+объяснять = tushuntirmoq
+пример = misol

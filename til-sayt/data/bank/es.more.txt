@@ -1,0 +1,329 @@
+// Ispan tili — qo'shimcha so'zlar, gaplar va savollar
+@w:basics
+quizás = balki
+siempre = doim
+nunca = hech qachon
+aquí = bu yerda
+allí = u yerda
+ahora = hozir
+también = ham
+muy = juda
+@w:greet
+hasta mañana = ertagacha
+hasta pronto = tez orada ko'rishamiz
+¿cómo? = nima dedingiz?
+no pasa nada = hechqisi yo'q
+¡suerte! = omad!
+de nada = arzimaydi
+¡buen provecho! = yoqimli ishtaha!
+¡felicidades! = tabriklayman!
+@w:verbs
+ver = ko'rmoq
+oír = eshitmoq
+conducir = mashina haydamoq
+ayudar = yordam bermoq
+esperar = kutmoq
+preguntar = so'ramoq
+responder = javob bermoq
+entender = tushunmoq
+@w:adjectives
+bonito = chiroyli
+rápido = tez
+lento = sekin
+fácil = oson
+difícil = qiyin
+limpio = toza
+sucio = iflos
+blanco = oq
+@w:numbers
+seis = olti
+siete = yetti
+ocho = sakkiz
+nueve = to'qqiz
+treinta = o'ttiz
+mil = ming
+la semana = hafta
+el mes = oy
+@w:family
+el tío = amaki, tog'a
+la tía = xola, amma
+el primo = amakivachcha
+la nieta = nevara (qiz)
+casado = uylangan
+soltero = bo'ydoq
+la boda = to'y
+los parientes = qarindoshlar
+@w:body
+la nariz = burun
+la oreja = quloq
+la boca = og'iz
+el pie = oyoq panjasi
+el dedo = barmoq
+la piel = teri
+la rodilla = tizza
+el hombro = yelka
+@w:hospital
+el resfriado = shamollash
+la tos = yo'tal
+la inyección = ukol
+la herida = yara
+el centro de salud = poliklinika
+urgencias = shoshilinch bo'lim
+el dentista = tish shifokori
+el análisis = tahlil
+@w:food
+el pollo = tovuq
+el tomate = pomidor
+el pepino = bodring
+la cebolla = piyoz
+el azúcar = shakar
+la sal = tuz
+el zumo = sharbat
+la fruta = meva
+@w:shop
+el horario = ish vaqti
+abierto = ochiq
+cerrado = yopiq
+cambiar = almashtirmoq
+las rebajas = chegirmali sotuv
+el supermercado = supermarket
+la unidad = dona
+el paquete = qadoq
+@w:home
+el salón = mehmonxona xona
+el sofá = divan
+la lavadora = kir yuvish mashinasi
+el horno = pech, duxovka
+la calefacción = isitish
+la luz = chiroq, elektr
+el casero = uy egasi
+el balcón = balkon
+@w:clothes
+el cinturón = kamar
+la falda = yubka
+la camiseta = futbolka
+las botas = etik
+la bufanda = sharf
+probarse = kiyib ko'rmoq
+el probador = kiyinish xonasi
+quedar bien = to'g'ri kelmoq
+@w:city
+el ayuntamiento = shahar hokimligi
+correos = pochta
+la mezquita = masjid
+el parque = park
+el cruce = chorraha
+el puente = ko'prik
+el taxi = taksi
+el transbordo = boshqa transportga o'tish
+@w:work
+la oferta de trabajo = ish e'loni
+el horario laboral = ish vaqti
+el empleador = ish beruvchi
+el empleado = xodim
+dimitir = ishdan bo'shamoq
+el periodo de prueba = sinov muddati
+las prácticas = amaliyot
+la media jornada = yarim stavka
+@w:safety
+el chaleco reflectante = signal jilet
+los tapones = quloq tiqini
+resbaladizo = sirpanchiq
+el peligro = xavf
+el extintor = o't o'chirgich
+prohibido fumar = chekish taqiqlangan
+el cinturón de seguridad = xavfsizlik kamari
+herido = jarohatlangan
+@w:construction
+la pala = belkurak
+la arena = qum
+el hormigón = beton
+la sierra = arra
+la grúa = kran
+pintar = bo'yamoq
+la pintura = bo'yoq
+el andamio = havoza
+@w:factory
+la entrega = yetkazib berish
+el camión = yuk mashinasi
+cargar = yuklamoq
+descargar = tushirmoq
+el escáner = skaner
+el pedido = buyurtma
+la etiqueta = yorliq
+el turno de noche = tungi smena
+@w:docs
+el DNI = shaxsiy guvohnoma
+la partida de nacimiento = tug'ilganlik guvohnomasi
+el título = diplom
+el NIE = chet ellik raqami (NIE)
+la carta de admisión = qabul xati
+la tasa = yig'im
+el sello = muhr
+la traducción jurada = tasdiqlangan tarjima
+@w:phone
+la tarifa = tarif
+la tarjeta SIM = SIM-karta
+la batería = batareya
+cargar el móvil = telefonni quvvatlamoq
+comunica = band
+descargar = yuklab olmoq
+la videollamada = video qo'ng'iroq
+la cobertura = aloqa qamrovi
+@w:daily
+vestirse = kiyinmoq
+lavarse los dientes = tish yuvmoq
+ordenar = yig'ishtirmoq
+dar un paseo = sayr qilmoq
+poner la lavadora = kir yuvmoq
+fregar los platos = idish yuvmoq
+temprano = erta
+tarde = kech
+@w:weather
+la niebla = tuman
+la tormenta = bo'ron, momaqaldiroq
+mojado = ho'l
+seco = quruq
+la temperatura = harorat
+soleado = quyoshli
+nublado = bulutli
+el calor = issiq
+@w:feelings
+el amor = sevgi
+reír = kulmoq
+llorar = yig'lamoq
+satisfecho = mamnun
+solo = yolg'iz
+preocupado = xavotirli
+valiente = jasur
+relajado = bo'shashgan
+@w:travel
+la frontera = chegara
+la aduana = bojxona
+la habitación individual = bir kishilik xona
+el horario de trenes = poyezdlar jadvali
+el retraso = kechikish
+el asiento = o'rindiq
+el andén = perron
+el mapa = xarita
+@w:sport
+montar en bici = velosiped haydamoq
+bailar = raqsga tushmoq
+el gol = gol
+el entrenador = murabbiy
+cantar = qo'shiq aytmoq
+dibujar = rasm chizmoq
+el concierto = konsert
+el cine = kinoteatr
+@w:animals
+el burro = eshak
+el camello = tuya
+la cabra = echki
+el conejo = quyon
+el león = sher
+la serpiente = ilon
+la abeja = ari
+el pato = o'rdak
+@w:study
+la nota = baho
+el error = xato
+la pregunta = savol
+la respuesta = javob
+el certificado = sertifikat
+practicar = mashq qilmoq
+la biblioteca = kutubxona
+la beca = grant, stipendiya
+@s:u1
+Este es mi amigo Bekzod. = Bu mening do'stim Bekzod.
+Hablo un poco de español. = Ozroq ispancha gapiraman.
+¿Habla usted inglés? = Inglizcha gapirasizmi?
+¿Puede repetir, por favor? = Takrorlay olasizmi, iltimos?
+@s:u2
+Vivo en el número doce. = O'n ikkinchi uyda yashayman.
+Somos cuatro en casa. = Uyda to'rt kishimiz.
+El billete cuesta dos euros. = Chipta ikki yevro turadi.
+Vivo aquí desde hace dos años. = Bu yerda ikki yildan beri yashayman.
+@s:u3
+Mi tío vive en Samarcanda. = Amakim Samarqandda yashaydi.
+Mi hija va al colegio. = Qizim maktabga boradi.
+Los domingos visitamos a mis padres. = Yakshanbalari ota-onamnikiga boramiz.
+Mi hijo es muy listo. = O'g'lim juda aqlli.
+@s:u4
+Los fines de semana duermo mucho. = Dam olish kunlari ko'p uxlayman.
+Hago deporte todas las mañanas. = Har tong sport qilaman.
+El trabajo empieza a las ocho. = Ish sakkizda boshlanadi.
+Después del trabajo hago la compra. = Ishdan keyin xarid qilaman.
+@s:u5
+Tengo hambre. = Qornim och.
+Un vaso de agua, por favor. = Bir stakan suv, iltimos.
+¿Esta carne es halal? = Bu go'sht halolmi?
+Cenamos juntos. = Birga kechki ovqat yeymiz.
+@s:u6
+¿Lo tiene en azul? = Buning ko'ki bormi?
+¿Puedo probármelo? = Kiyib ko'rsam bo'ladimi?
+Estos pantalones no me quedan bien. = Bu shim menga to'g'ri kelmaydi.
+¿A qué hora abre la tienda? = Do'kon soat nechada ochiladi?
+@s:u7
+¿Dónde está la parada más cercana? = Eng yaqin bekat qayerda?
+Tengo que hacer transbordo. = Boshqa transportga o'tishim kerak.
+¿Cómo llego al ayuntamiento? = Shahar hokimligiga qanday boraman?
+Está justo en la esquina. = Shundoq burchakda.
+@s:u8
+Fuimos al cine. = Kinoga bordik.
+El domingo limpié mi piso. = Yakshanba kuni kvartiramni tozaladim.
+Leí un libro nuevo. = Yangi kitob o'qidim.
+Hizo muy buen tiempo. = Havo juda yaxshi bo'ldi.
+@s:u9
+Hoy hace viento. = Bugun shamol.
+En otoño llueve a menudo. = Kuzda tez-tez yomg'ir yog'adi.
+¡Ponte una bufanda! = Sharf o'rab ol!
+Hoy estamos a veinte grados. = Bugun yigirma daraja.
+@s:u10
+Tengo tos y mocos. = Yo'talim va tumovim bor.
+Estoy resfriado. = Shamollaganman.
+¡Llame a una ambulancia, por favor! = Iltimos, tez yordam chaqiring!
+Soy alérgico a la penicilina. = Penitsillinga allergiyam bor.
+@s:u11
+Busco un trabajo de media jornada. = Yarim stavkali ish qidiryapman.
+Tengo carné de conducir. = Haydovchilik guvohnomam bor.
+Trabajo veinte horas a la semana. = Haftasiga yigirma soat ishlayman.
+Mañana tengo una entrevista de trabajo. = Ertaga ish suhbatim bor.
+@s:u12
+He reservado una habitación. = Xona band qilganman.
+¿Dónde está mi maleta? = Chamadonim qayerda?
+El tren lleva diez minutos de retraso. = Poyezd o'n daqiqa kechikyapti.
+Un billete para Valencia, por favor. = Valensiyaga bitta chipta, iltimos.
+@q1
+¿Cuánto tiempo lleva estudiando español? = Qancha vaqtdan beri ispan tilini o'rganyapsiz?
+¿Qué comida le gusta? = Qanday taomni yoqtirasiz?
+¿Tiene hermanos? = Aka-uka, opa-singillaringiz bormi?
+¿Qué hizo el fin de semana pasado? = O'tgan dam olish kunlari nima qildingiz?
+@q3
+¿Deben los niños aprender idiomas desde pequeños? = Bolalar tillarni kichikligidan o'rganishi kerakmi?
+¿Es internet bueno para la vida familiar? = Internet oilaviy hayot uchun yaxshimi?
+¿Cómo se puede controlar el estrés? = Stressni qanday nazorat qilish mumkin?
+¿Qué ventajas tiene estudiar en otro país? = Boshqa davlatda o'qishning qanday afzalliklari bor?
+@task:2
+Hable de su ciudad natal. = Tug'ilgan shahringiz haqida gapiring.
+- ¿Dónde está?
+- ¿Qué se puede ver allí?
+- ¿Qué le gusta de ella?
+- ¿Qué cambiaría?
+> ¿Le gustaría volver a vivir allí?
+@task:3
+Presente una fiesta de Uzbekistán. = O'zbekistondagi bir bayramni tanishtiring.
+- ¿Cuándo se celebra?
+- ¿Qué se hace ese día?
+- ¿Qué se come?
+- ¿Por qué le gusta?
+> ¿Conoce alguna fiesta española?
+@write:0
+Está enfermo y no puede ir a clase. Escriba un correo a su profesor. = Kasal bo'lib, darsga bora olmaysiz. O'qituvchingizga xat yozing.
+- explique por qué
+- diga cuántos días faltará
+- pregunte por los deberes
+@write:1
+¿Es bueno trabajar mientras se estudia? Escriba su opinión. = O'qish bilan birga ishlash yaxshimi? Fikringizni yozing.
+- las ventajas
+- las desventajas
+- su conclusión

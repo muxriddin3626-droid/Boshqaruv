@@ -20,7 +20,7 @@
   ];
 
   const DEFAULT_PRICES = {
-    premium: { 1: 149000, 3: 402000, 12: 1341000 },
+    premium: { 1: 199000, 3: 537000, 12: 1791000 },
   };
 
   const byId = (id) => PLANS.find((p) => p.id === id) || LEGACY.find((p) => p.id === id) || null;

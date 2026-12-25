@@ -154,6 +154,21 @@ h1 {
   to { transform: scaleY(1.12) scaleX(1.03); }
 }
 
+/* Robotcha antennasi gapirganda va tinglaganda yonib-o'chadi */
+.face-slot .antenna { transform-box: fill-box; transform-origin: center; }
+.face-slot[data-state="speaking"] .antenna, .face-slot[data-state="listening"] .antenna { animation: blink 0.6s ease-in-out infinite alternate; }
+@keyframes blink { from { opacity: 0.45; transform: scale(0.85); } to { opacity: 1; transform: scale(1.15); } }
+/* Mushukcha quloqlari tinglaganda qimirlaydi */
+.face-slot .ears { transform-box: view-box; transform-origin: 120px 90px; }
+.face-slot[data-state="listening"] .ears { animation: ears 0.8s ease-in-out infinite alternate; }
+@keyframes ears { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+
+/* Qiyofa tanlash */
+.face-picks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.face-pick { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px 10px; border: 1.5px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; }
+.face-pick.selected { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.face-pick .face-slot { width: 100%; margin: 0 0 2px; pointer-events: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .face-slot *, .face-slot svg { animation: none !important; }
 }
@@ -163,12 +178,15 @@ h1 {
 .lang-cards {
   width: 100%;
   max-width: 460px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 10px;
 }
 
 .lang-card {
+  flex: 0 0 calc((100% - 20px) / 3);
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -266,6 +284,11 @@ h1 {
 .tutor-text .seg { transition: opacity .2s; }
 .tutor-text.speaking .seg:not(.now) { opacity: .45; }
 .tutor-text .seg.uz { color: var(--muted); font-size: 15px; }
+/* Arabcha va xitoycha matn ostida o'qilishi (lotincha / pinyin) */
+.tutor-text .seg.has-read { display: inline-flex; max-width: 100%; flex-direction: column; align-items: center; vertical-align: top; margin: 0 2px 4px; }
+.tutor-text .seg.has-read .seg-text { font-size: 1.15em; }
+.tutor-text .seg-read { display: block; font-size: 13px; color: var(--muted); font-style: italic; letter-spacing: .02em; }
+.tutor-text .seg[lang="ar"] .seg-text { font-size: 1.3em; line-height: 1.7; }
 .tutor-text .w { cursor: pointer; border-radius: 4px; padding: 0 1px; border-bottom: 1px dashed color-mix(in srgb, var(--text) 35%, transparent); }
 .tutor-text .w:hover, .tutor-text .w.on { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 .tutor-tip { margin: 4px 0 0; font-size: 11px; color: var(--muted); }
@@ -1387,6 +1410,14 @@ body.ko-tr-off [data-ko-tr]::after { display: none; }
 .vc-flash-word { font-size: 32px; font-weight: 700; }
 .vc-flash-tr { font-size: 20px; color: #2fb36d; font-weight: 600; }
 .vc-next { width: 100%; }
+.vc-read { font-size: 14px; color: var(--muted); font-style: italic; letter-spacing: 0.02em; }
+.vc-flash .vc-read { font-size: 17px; }
+.option .vc-read { display: block; font-size: 12px; }
+.vc-cog { align-self: flex-start; font-size: 13px; padding: 2px 10px; border-radius: 999px; background: rgba(47, 179, 109, 0.14); color: #1f8a52; font-weight: 600; }
+.vc-flash .vc-cog { align-self: center; }
+.vc-tools { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: -6px 0 12px; }
+.vc-fix { display: flex; flex-direction: column; gap: 4px; margin: 12px 0; padding: 12px 14px; border-radius: 14px; background: rgba(240, 90, 90, 0.1); border: 1px solid rgba(240, 90, 90, 0.35); font-size: 14px; }
+.vc-fix b { font-size: 16px; }
 
 /* Obuna tariflari */
 .period-tabs { display: flex; gap: 6px; padding: 4px; margin: 10px 0 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); }
@@ -1496,3 +1527,4 @@ body.ko-tr-off [data-ko-tr]::after { display: none; }
 .rec-row button:disabled { opacity: 0.45; }
 .rec-row .recording { background: var(--danger); border-color: var(--danger); color: #fff; }
 .rec-note { color: var(--muted); font-size: 14px; min-height: 1.2em; text-align: center; }
+.vc-tools button { padding: 8px 14px; font-size: 14px; border-radius: 999px; }

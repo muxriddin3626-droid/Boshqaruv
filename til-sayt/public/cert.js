@@ -6,7 +6,7 @@ window.Cert = (() => {
   const Learn = window.Learn;
   const $ = (id) => document.getElementById(id);
   const LEVELS = ['A1', 'A2', 'B1'];
-  const LANG_NAMES = { ru: 'Rus tili', de: 'Nemis tili', ko: 'Koreys tili', en: 'Ingliz tili' };
+  const LANG_NAMES = { ru: 'Rus tili', de: 'Nemis tili', ko: 'Koreys tili', en: 'Ingliz tili', tr: 'Turk tili', ar: 'Arab tili', zh: 'Xitoy tili', ja: 'Yapon tili', pl: 'Polyak tili', fr: 'Fransuz tili', es: 'Ispan tili' };
   const NAME_KEY = 'tu-name';
   const certsKey = () => `tu-certs-${App.lang()}`;
 

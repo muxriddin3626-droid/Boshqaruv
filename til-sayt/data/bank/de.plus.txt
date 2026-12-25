@@ -1,0 +1,286 @@
+// Nemis tili — to'rtinchi to'plam
+@w:basics
+alle = hamma
+nichts = hech narsa
+etwas = biror narsa
+andere = boshqa
+nur = faqat
+noch einmal = yana bir marta
+schon = allaqachon
+noch nicht = hali yo'q
+oft = tez-tez
+manchmal = ba'zan
+@w:greet
+alles in Ordnung = hammasi joyida
+Kommen Sie herein! = kiring!
+Setzen Sie sich! = o'tiring!
+Und Ihnen? = sizchi?
+ich auch = men ham
+in Ordnung = mayli
+natürlich = albatta
+richtig = to'g'ri
+Ich weiß nicht. = bilmayman
+Ich habe nicht verstanden. = tushunmadim
+@w:verbs
+sitzen = o'tirmoq
+stehen = tik turmoq
+vergessen = unutmoq
+sich erinnern = eslamoq
+wählen = tanlamoq
+verkaufen = sotmoq
+zurückkommen = qaytib kelmoq
+hineingehen = kirmoq
+hinausgehen = chiqmoq
+ändern = o'zgartirmoq
+@w:adjectives
+falsch = noto'g'ri
+leer = bo'sh
+voll = to'la
+weich = yumshoq
+hart = qattiq
+süß = shirin
+scharf = achchiq
+salzig = sho'r
+dunkel = qorong'i
+hell = yorug'
+@w:numbers
+fünfzehn = o'n besh
+vierzig = qirq
+sechzig = oltmish
+siebzig = yetmish
+achtzig = sakson
+neunzig = to'qson
+das Viertel = chorak
+erste = birinchi
+zweite = ikkinchi
+letzte = oxirgi
+@w:family
+die Braut = kelin
+der Bräutigam = kuyov
+das Baby = chaqaloq
+der Jugendliche = o'smir
+die Erwachsenen = kattalar
+der Junge = o'g'il bola
+das Mädchen = qiz bola
+schwanger = homilador
+der Geburtstag = tug'ilgan kun
+heiraten = turmush qurmoq
+@w:body
+die Augenbraue = qosh
+die Wimpern = kiprik
+die Lippen = lablar
+das Kinn = iyak
+der Fingernagel = tirnoq
+das Handgelenk = bilak
+der Oberschenkel = son
+die Ferse = tovon
+der Knochen = suyak
+der Muskel = mushak
+@w:hospital
+das Röntgen = rentgen
+mir ist übel = ko'nglim aynayapti
+der Durchfall = ich ketish
+mir ist schwindlig = boshim aylanyapti
+der Bruch = siniq
+die Verbrennung = kuyish
+die Schwellung = shish
+die Vitamine = vitaminlar
+der Augenarzt = ko'z shifokori
+der Befund = tekshiruv natijasi
+@w:food
+das Mehl = un
+das Öl = yog'
+der Knoblauch = sarimsoq
+der Pfeffer = qalampir
+die Zitrone = limon
+die Banane = banan
+die Birne = nok
+die Aprikose = o'rik
+die Nüsse = yong'oqlar
+der Honig = asal
+@w:shop
+die Waage = tarozi
+der Korb = savat
+der Liter = litr
+das Gramm = gramm
+ein halbes Kilo = yarim kilo
+ein Paar = bir juft
+ausverkauft = sotuvda yo'q
+online bestellen = onlayn buyurtma qilmoq
+das Preisschild = narx yorlig'i
+der Kassierer = kassir
+@w:home
+der Staubsauger = changyutgich
+der Wasserkocher = choynak (elektr)
+der Topf = qozon
+der Teppich = gilam
+die Gardinen = parda
+die Steckdose = rozetka
+der Wasserhahn = jo'mrak
+das warme Wasser = issiq suv
+die Reparatur = ta'mirlash
+umziehen = ko'chib o'tmoq
+@w:clothes
+der Anzug = kostyum
+die Krawatte = galstuk
+der Trainingsanzug = sport kostyumi
+der Schlafanzug = pijama
+das Kopftuch = ro'mol
+der Ring = uzuk
+die Armbanduhr = qo'l soati
+der Ärmel = yeng
+der Kragen = yoqa
+die Sandalen = sandal
+@w:city
+das Museum = muzey
+das Theater = teatr
+der Busbahnhof = avtovokzal
+die Unterführung = yer osti o'tish joyi
+die Kurve = burilish
+der Stau = tirbandlik
+der Fahrgast = yo'lovchi
+der Fahrer = haydovchi
+das Verkehrszeichen = yo'l belgisi
+der Straßenname = ko'cha nomi
+@w:work
+die Arbeitslosigkeit = ishsizlik
+die Qualifikation = malaka
+die Verantwortung = mas'uliyat
+der Bericht = hisobot
+die Besprechung = yig'ilish
+die Anweisung = ko'rsatma
+die Dienstreise = xizmat safari
+einstellen = ishga olmoq
+entlassen = ishdan bo'shatmoq
+die Weiterbildung = malaka oshirish
+@w:safety
+giftig = zaharli
+die Explosion = portlash
+die Chemikalien = kimyoviy moddalar
+der Notfall = favqulodda holat
+melden = xabar bermoq
+die Feuerwehr = o't o'chiruvchilar
+der Feueralarm = yong'in signali
+die Schutzmaßnahmen = xavfsizlik choralari
+die Vorschriften = qoidalar
+die Atemschutzmaske = nafas himoya niqobi
+@w:construction
+der Gips = gips
+die Spachtelmasse = shpaklyovka
+das Glas = shisha
+der Türrahmen = eshik romi
+das Dachdecken = tom yopish
+schweißen = payvandlamoq
+der Schweißer = payvandchi
+der Elektriker = elektrchi
+der Klempner = santexnik
+der Maler = bo'yoqchi
+@w:factory
+der Kontrolleur = nazoratchi
+der Rohstoff = xom ashyo
+das Fertigprodukt = tayyor mahsulot
+die Charge = partiya (tovar)
+die Inventur = inventarizatsiya
+der Wareneingang = tovar qabuli
+der Versand = jo'natish
+der Schichtleiter = smena boshlig'i
+der Arbeitsplan = ish rejasi
+das Kühlhaus = sovutish ombori
+@w:docs
+einen Antrag stellen = ariza topshirmoq
+die Ablehnung = rad etish
+genehmigt = ruxsat berildi
+das Bußgeld = jarima
+das Gericht = sud
+der Anwalt = advokat
+die Versicherungspolice = sug'urta polisi
+die Heiratsurkunde = nikoh guvohnomasi
+der Führerschein = haydovchilik guvohnomasi
+die Abmeldung = ro'yxatdan chiqish
+@w:phone
+die Kamera = kamera
+der Speicher = xotira
+aktualisieren = yangilamoq
+ausschalten = o'chirmoq
+einschalten = yoqmoq
+blockieren = bloklamoq
+teilen = ulashmoq
+der Link = havola
+die Benachrichtigung = bildirishnoma
+@w:daily
+das Gesicht waschen = yuz yuvmoq
+sich kämmen = soch taramoq
+nach Hause kommen = uyga qaytmoq
+in den Bus steigen = avtobusga chiqmoq
+aufs Handy schauen = telefonga qaramoq
+essen gehen = ovqatlangani bormoq
+vor dem Schlafen = uxlashdan oldin
+früh am Morgen = ertalab barvaqt
+in der Mittagspause = tushlik tanaffusida
+abends = kechqurunlari
+@w:weather
+der Blitz = chaqmoq
+der Hagel = do'l
+der Regenbogen = kamalak
+das Klima = iqlim
+der Wetterbericht = ob-havo ma'lumoti
+der Sonnenuntergang = quyosh botishi
+der Sonnenaufgang = quyosh chiqishi
+ein heißer Tag = issiq kun
+eine kalte Nacht = sovuq kecha
+die Überschwemmung = suv toshqini
+@w:feelings
+zuverlässig = ishonchli
+stur = qaysar
+geduldig = sabrli
+ungeduldig = sabrsiz
+faul = dangasa
+fleißig = mehnatkash
+offen = ochiq ko'ngil
+schüchtern = tortinchoq
+fröhlich = xushchaqchaq
+streng = qattiqqo'l
+@w:travel
+das Reisebüro = sayohat agentligi
+der Fahrpreis = yo'l haqi
+das Abteil = kupe
+das obere Bett = yuqori o'rin
+das untere Bett = pastki o'rin
+ein Taxi rufen = taksi chaqirmoq
+das Souvenir = esdalik sovg'a
+der Strand = plyaj
+das Zelt = chodir
+das verlorene Gepäck = yo'qolgan bagaj
+@w:sport
+unentschieden = durang
+der Schiedsrichter = hakam
+der Fan = muxlis
+der Meister = chempion
+der Wettkampf = musobaqa
+die Medaille = medal
+das Tennis = tennis
+das Yoga = yoga
+das Schwimmbad = suzish havzasi
+trainieren = mashq qilmoq
+@w:animals
+der Schmetterling = kapalak
+der Spatz = chumchuq
+die Krähe = qarg'a
+der Frosch = baqa
+der Igel = tipratikan
+das Eichhörnchen = olmaxon
+der Wal = kit
+der Hai = akula
+der Stier = buqa
+das Kalb = buzoq
+@w:study
+die Berufsschule = kasb-hunar maktabi
+der Absolvent = bitiruvchi
+sich bewerben = hujjat topshirmoq
+die Aufnahmeprüfung = kirish imtihoni
+der Test = test
+der Antwortbogen = javob varag'i
+den Fehler korrigieren = xatoni tuzatmoq
+auswendig lernen = yod olmoq
+erklären = tushuntirmoq
+das Beispiel = misol

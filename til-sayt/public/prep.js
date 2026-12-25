@@ -1,4 +1,4 @@
-// Imtihonga tayyorgarlik (4 til): maqsad imtihon va sana, og'zaki sinov (Speaking mock) va yozma ish tekshiruvi.
+// Imtihonga tayyorgarlik (11 til): maqsad imtihon va sana, og'zaki sinov (Speaking mock) va yozma ish tekshiruvi.
 // Ingliz tili — IELTS band (0-9); rus, nemis, koreys — ТРКИ / Goethe / TOPIK formatida, CEFR daraja (A1-C2).
 window.Prep = (() => {
   const App = window.App;
@@ -32,7 +32,7 @@ window.Prep = (() => {
   const saveHistory = (h, l = lang()) => App.store(histKey(l), h);
   const fmt = (v, l = lang()) => P.label(ex(l).scale, v);
   const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-  const wordCount = (t) => String(t).split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+  const wordCount = (t) => window.Games.words(String(t)).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
   const today = () => new Date().toLocaleDateString('sv-SE');
 
   // O'quvchining darajasi: daraja testi → sozlamalar → anketa.
