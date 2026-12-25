@@ -102,6 +102,11 @@ async function take(next, at) {
   const was = g;
   g = next;
   gotAt = at;
+  // Tez-tez yangilanadigan o'yinlar tugmalarni qayta chizmaydi, aks holda bosish yo'qoladi.
+  if (game.frame && !fresh && was?.status === 'active' && g.status === 'active') {
+    game.frame(g, ui);
+    return effects(was);
+  }
   document.title = g.name;
   render();
   howButton($('#how'), g.kind);
@@ -196,6 +201,7 @@ const ui = {
     g.mine = false;
     render();
   },
+  age: () => Date.now() - gotAt, // oxirgi xabardan beri o'tgan vaqt
   send: (id) => send({ t: 'move', id }), // javobni kutmasdan, ekran o'zgarmaydi
   ink: (op) => send({ t: 'ink', op }),
   say: (value) => send({ t: 'chat', text: value }),

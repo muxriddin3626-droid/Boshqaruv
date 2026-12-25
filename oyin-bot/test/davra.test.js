@@ -515,3 +515,118 @@ test('soʻz topish: ranglar toʻgʻri, soʻz va harflar yashirin', () => {
   rules.apply(s, 1, 'bahor@180000');
   assert.deepEqual([s.gain, s.phase], [[0, 120], 'show']);
 });
+
+test('kubiklar: hammaga bir xil shakl, qator portlaydi, joy qolmasa tozalanadi', () => {
+  const rules = KINDS.kubik;
+  for (let k = 0; k < 12; k++) {
+    const n = rules.sizes[k % 3];
+    let count = 0;
+    const res = play(rules, `ku${k}`, n, (s) => s.play.forEach((p) => {
+      assert.ok(p.cells.length === 64 && p.cells.every((c) => /^[.0-6]$/.test(c)));
+      assert.ok(p.done || p.hand.some((x) => x && p.cells.some((_, at) => rules.fits(p.cells, rules.SHAPES[x.shape], at))), 'yurish doim bor');
+    }), (s, i) => (count++ > 60 * n ? '-' : rules.policy(s, i)));
+    if (k < 4) same(rules, `ku${k}`, n, res);
+  }
+  const s = rules.start('ku', 2);
+  assert.deepEqual(rules.view(s, 0).hand, rules.view(s, 1).hand);
+  for (const bad of ['', '3-0', '0-64', '0-99', '0', 'a-b']) assert.equal(rules.ok(s, 0, bad), false, bad);
+  const dot = rules.SHAPES.findIndex((x) => x.length === 1);
+  const p = s.play[0];
+  for (let c = 0; c < 7; c++) p.cells[c] = '1';
+  p.cells[40] = '2';
+  p.hand = [{ shape: dot, color: 3 }, { shape: dot, color: 3 }, null];
+  assert.equal(rules.ok(s, 0, '0-0'), false, 'band katak');
+  rules.apply(s, 0, '0-7');
+  assert.deepEqual([s.score[0], p.last.lines, p.cells.filter((x) => x !== '.').length], [11, 1, 1]);
+  p.cells = Array(64).fill('1').map((x, k) => (k % 9 === 0 ? '.' : x));
+  p.hand = [{ shape: dot, color: 3 }, { shape: rules.SHAPES.findIndex((x) => x.length === 9), color: 1 }, null];
+  p.cells[1] = p.cells[8] = '.';
+  rules.apply(s, 0, '0-0');
+  assert.deepEqual([p.last.stuck, p.cells.join('')], [true, '.'.repeat(64)]);
+});
+
+test('poyga: yoʻl oʻtsa boʻladigan, oldinga sakrab ketib boʻlmaydi', () => {
+  const rules = KINDS.poyga;
+  const best = (track, from = 0) => track.slice(from).map((r) => { const k = ['o', '.', 'h'].map((x) => r.indexOf(x)).find((x) => x >= 0); return r[k] === 'h' ? k + 3 : k; }).join('');
+  for (let k = 0; k < 40; k++) {
+    const track = rules.track(`po${k}`);
+    assert.equal(track.length, rules.ROWS);
+    assert.ok(track.every((r) => /^[.ohX]{3}$/.test(r) && r !== 'XXX'));
+    const s = rules.start(`po${k}`, 2);
+    const run = best(track);
+    for (let at = 0; at < rules.ROWS; at += 60) rules.apply(s, 0, `${at}:${run.slice(at, at + 60)}@999999`);
+    assert.deepEqual([s.run[0].lives, s.run[0].row, s.run[0].done], [3, rules.ROWS, true]);
+  }
+  const s = rules.start('po', 2);
+  assert.equal(rules.clean(s, '0:111@99999'), '0:111', 'vaqtni telefon yozolmaydi');
+  rules.apply(s, 0, `0:${'1'.repeat(80)}@0`);
+  assert.equal(s.run[0].row, 0, 'start berilmasdan yugurib boʻlmaydi');
+  rules.apply(s, 0, `0:${'1'.repeat(80)}@5500`);
+  assert.ok(s.run[0].row >= 9 && s.run[0].row <= 14);
+  for (const bad of ['', '0:', '0:6', '-1:0', '0:1x', `0:${'1'.repeat(81)}`]) assert.equal(rules.ok(s, 0, bad), false, bad);
+  rules.apply(s, 0, `400:1@${rules.when(401)}`); // aloqa uzilgan: o'tkazib yuborilgan qatorlar joyida yugurgandek
+  assert.ok(s.run[0].done && s.run[0].lives === 0);
+  rules.apply(s, 1, '-');
+  assert.ok(s.over);
+  // Telefondagi formula shu formulaning teskarisi.
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../public/p-poyga.js'), 'utf8');
+  const road = Function(`const READY = ${rules.READY}; return ${src.match(/const road = (\(ms\) => \{[^]*?\n\});/)[1]}`)();
+  for (const row of [0, 10, 100, 440]) assert.ok(Math.abs(road(rules.when(row)) - row) < 1e-6);
+  assert.ok(src.includes(`[${rules.READY}, 6, `));
+});
+
+test('ilonlar: urilish, uzuni qolishi, torayish va yakun', () => {
+  const rules = KINDS.ilon;
+  for (let k = 0; k < 30; k++) {
+    const n = rules.sizes[k % 3];
+    const s = rules.start(`il${k}`, n);
+    s.bots = [...Array(n).keys()];
+    for (let c = 0; !s.over; c++) {
+      assert.ok(c < 3000 && rules.limit(s) >= 145);
+      rules.apply(s, -1, 'davom');
+      const cells = s.snakes.filter((x) => x.alive).flatMap((x) => x.body);
+      assert.equal(new Set(cells).size, cells.length, 'ilonlar ustma-ust tushmaydi');
+      assert.ok(cells.every((x) => x >= 0 && x < rules.W * rules.H) && s.apples.every((x) => !cells.includes(x)));
+    }
+    assert.equal(rules.result(s).length, n);
+  }
+  const at = (x, y) => y * rules.W + x;
+  const face = (a, b) => {
+    const s = rules.start('il', 2);
+    rules.apply(s);
+    s.apples = [at(14, 18), at(0, 18), at(0, 0)];
+    Object.assign(s.snakes[0], { body: a, dir: 1 });
+    Object.assign(s.snakes[1], { body: b, dir: 3 });
+    rules.apply(s);
+    return s;
+  };
+  let s = face([at(5, 9), at(4, 9), at(3, 9), at(2, 9)], [at(7, 9), at(8, 9), at(9, 9)]);
+  assert.deepEqual([s.snakes.map((x) => x.alive), s.gain, s.phase], [[true, false], [10, 0], 'show']);
+  s = face([at(5, 9), at(4, 9), at(3, 9)], [at(7, 9), at(8, 9), at(9, 9)]);
+  assert.deepEqual([s.snakes.map((x) => x.alive), s.gain], [[false, false], [0, 0]]);
+  s = rules.start('il', 2);
+  rules.steer(s, 0, '0');
+  assert.deepEqual(s.snakes[0].queue, [], 'orqaga burilib boʻlmaydi');
+  rules.steer(s, 0, '1');
+  rules.steer(s, 0, '0');
+  assert.deepEqual(s.snakes[0].queue, [1, 0]);
+  for (const bad of ['4', '', '00', '-']) assert.equal(rules.ok(s, 0, bad), false);
+});
+
+test('penalti: tanlov yashirin, erta yakun va qoʻshimcha zarba', () => {
+  const rules = KINDS.penalti;
+  const ends = { goal: 0, save: 0, miss: 0 };
+  for (let k = 0; k < 200; k++) {
+    const res = play(rules, `pe${k}`, 2, (s, i) => {
+      if (!s.over && s.phase === 'pick' && i in s.picks) assert.deepEqual([rules.view(s, 1 - i).pick, rules.view(s, 1 - i).shot], [null, null]);
+      if (s.phase === 'show' && s.shot) ends[s.shot.how] += 1 / 2;
+    });
+    assert.ok(res.s.k <= 20 && res.s.log.every((x) => x.length <= 10));
+    if (k < 20) same(rules, `pe${k}`, 2, res);
+  }
+  const all = ends.goal + ends.save + ends.miss;
+  assert.ok(ends.goal / all > 0.6 && ends.goal / all < 0.85, `gol ulushi ${ends.goal / all}`);
+  assert.equal(rules.decided({ log: [[1, 1, 1], [0, 0, 0]], score: [3, 0], k: 6 }), true);
+  assert.equal(rules.decided({ log: [[1, 1, 1], [0, 0]], score: [3, 0], k: 5 }), false);
+  assert.equal(rules.decided({ log: [Array(6), Array(5)], score: [4, 3], k: 11 }), false, 'ikkinchisi ham tepsin');
+});

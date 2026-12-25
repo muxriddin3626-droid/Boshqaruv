@@ -1,0 +1,80 @@
+// "Penalti" ekrani: darvoza, tepish va sakrash.
+import { make, button } from './table.js';
+import { sound, buzz } from './fx.js';
+
+export const quiet = true;
+export const clock = true;
+const WHERE = ['chap tepa', 'oʻrta tepa', 'oʻng tepa', 'chap past', 'oʻrta past', 'oʻng past'];
+let my = { at: '' };
+
+export const how = (g) => ({ first: 'win', loser: 'loss', safe: 'draw' })[g.how];
+export function hint(g, ui) {
+  if (g.status === 'done') return { first: '🏆 Siz yutdingiz!', loser: `${ui.short(g.best)} yutdi`, safe: '🤝 Durang' }[g.how];
+  return '';
+}
+export function effects(was, g) {
+  if (g.phase !== 'show' || was.phase === 'show') return was.phase !== g.phase && sound('pop');
+  sound('move');
+  const good = (g.shot.how === 'goal') === (g.shot.who === g.me);
+  setTimeout(() => {
+    sound(g.shot.how === 'goal' ? 'coin' : 'hit');
+    buzz(good ? 'win' : 'loss');
+  }, 620);
+}
+export function tick(g, left, part) {
+  const bar = document.querySelector('.quiz-time i');
+  if (bar) bar.style.width = g.phase === 'pick' ? part : '0%';
+}
+
+const keeper = (color) => `<svg viewBox="0 0 100 120" aria-hidden="true"><path d="M50 58L16 22M50 58L84 22" stroke="${color}" stroke-width="13" stroke-linecap="round"/><circle cx="15" cy="20" r="10" fill="#fff3c4"/><circle cx="85" cy="20" r="10" fill="#fff3c4"/><path d="M42 84L36 114M58 84L64 114" stroke="#20304f" stroke-width="12" stroke-linecap="round"/><rect x="32" y="44" width="36" height="46" rx="13" fill="${color}"/><circle cx="50" cy="29" r="15" fill="#ffd9ba"/><path d="M35 28Q35 11 50 11Q65 11 65 28Q58 20 50 20Q42 20 35 28Z" fill="#3a2417"/><circle cx="45" cy="30" r="2" fill="#222"/><circle cx="55" cy="30" r="2" fill="#222"/></svg>`;
+const BALL = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#fff" stroke="#222" stroke-width="2"/><path d="M20 12l7 5-2.6 8h-8.8L13 17z" fill="#222"/><path d="M20 12V3M27 17l9-3M24.4 25l5 8M15.6 25l-5 8M13 17l-9-3" stroke="#222" stroke-width="2"/></svg>';
+
+export function render(root, g, ui) {
+  const done = g.status === 'done';
+  const she = 1 - g.me;
+  const top = make('div', 'seats n2 quiz-seats');
+  top.append(...[g.me, she].map((i) => {
+    const s = g.seats[i];
+    const body = make('span', 'score');
+    body.append(ui.text('b', '', String(s.score)));
+    const dots = make('span', 'kicks', Array.from({ length: Math.max(g.each, s.log.length) }, (_, k) => `<i class="${s.log[k] === 'goal' ? 'goal' : s.log[k] ? 'no' : ''}"></i>`).join(''));
+    body.append(dots);
+    return ui.seat(i, { role: done && g.how !== 'safe' ? (s.place === 1 ? '🥇' : '🥈') : g.kicker === i ? '⚽️' : '🧤', body, on: false });
+  }));
+  const kick = g.kicker === g.me;
+  const show = g.phase === 'show';
+  const say = done ? `${hint(g, ui)}` : show ? '' : !g.mine ? `✅ ${ui.short(she)} tanlayapti...` : kick ? '⚽️ Siz tepasiz. Joyni bosing!' : '🧤 Siz darvozabonsiz. Qayerga sakraysiz?';
+
+  const at = `${g.id}${g.k}${show || done}`;
+  if (my.at !== at) {
+    // Sahna bir marta quriladi: qayta chizilsa, harakat boshidan ketib qolardi.
+    const goal = make('div', 'goal');
+    const zones = make('div', 'zones');
+    const man = make('span', 'keeper', keeper(kick ? '#ff6b7d' : '#35b37e'));
+    const ball = make('span', 'ball', BALL);
+    goal.append(make('span', 'net'), man, zones, ball);
+    my = { at, goal, zones, man, ball, word: ui.text('b', 'verdict', '') };
+    goal.append(my.word);
+    if (g.shot && !done) {
+      const { to, dive, how: end, who } = g.shot;
+      man.innerHTML = keeper(who === g.me ? '#ff6b7d' : '#35b37e');
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        ball.classList.add('fly', `z${to}`, end);
+        man.classList.add(`d${dive}`);
+      }));
+      setTimeout(() => {
+        my.word.textContent = end === 'goal' ? 'GOOOL! ⚽️' : end === 'save' ? 'Ushladi! 🧤' : 'Oshib ketdi! 😬';
+        my.word.className = `verdict on ${end}`;
+        goal.classList.toggle('shake', end === 'goal');
+      }, 640);
+    }
+  }
+  my.zones.replaceChildren(...(show || done ? [] : WHERE.map((name, k) => button(`zone${g.pick === k ? ' on' : ''}`, g.pick === k ? (kick ? '⚽️' : '🧤') : '', g.mine && (() => {
+    g.pick = k;
+    sound('check');
+    ui.play(String(k));
+  }), `${kick ? 'Tepish' : 'Sakrash'}: ${name}`))));
+  const extra = g.k >= g.each * 2 && !done ? 'Qoʻshimcha zarbalar! ' : '';
+  root.replaceChildren(top, ui.text('p', 'pick-ask', extra + say), my.goal, make('span', 'quiz-time', '<i></i>'),
+    ui.text('p', 'quiz-foot', done ? `Hisob: ${g.seats[g.me].score} : ${g.seats[she].score}` : show ? '' : kick ? 'Tepaga tepsangiz ushlash qiyin, lekin oshib ketishi mumkin' : 'Tepaga sakrasangiz, pastni ham ushlab qolishingiz mumkin'));
+}

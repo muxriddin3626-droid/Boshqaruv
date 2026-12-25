@@ -40,6 +40,11 @@ const FILES = {
   '/app/p-shirinlik.js': ['p-shirinlik.js', 'text/javascript; charset=utf-8'],
   '/app/p-tort.js': ['p-tort.js', 'text/javascript; charset=utf-8'],
   '/app/p-juft.js': ['p-juft.js', 'text/javascript; charset=utf-8'],
+  '/app/p-kubik.js': ['p-kubik.js', 'text/javascript; charset=utf-8'],
+  '/app/p-poyga.js': ['p-poyga.js', 'text/javascript; charset=utf-8'],
+  '/app/p-ilon.js': ['p-ilon.js', 'text/javascript; charset=utf-8'],
+  '/app/p-penalti.js': ['p-penalti.js', 'text/javascript; charset=utf-8'],
+  '/app/canvas.js': ['canvas.js', 'text/javascript; charset=utf-8'],
   '/app/p-bilasan.js': ['p-bilasan.js', 'text/javascript; charset=utf-8'],
   '/app/p-aybdor.js': ['p-aybdor.js', 'text/javascript; charset=utf-8'],
   '/app/p-xona.js': ['p-xona.js', 'text/javascript; charset=utf-8'],
@@ -243,6 +248,10 @@ function createServer({ token, webhook, loadPhoto, writeHelp, social }) {
   };
   party.events.on('update', (t) => {
     for (const ws of wss.clients) if (ws.party === t) partyState(ws);
+  });
+  // Jonli o'yin: sekin internetda eskirgan qadamlar yig'ilib qolmasin.
+  party.events.on('frame', (t) => {
+    for (const ws of wss.clients) if (ws.party === t && ws.bufferedAmount < 20000) partyState(ws);
   });
   party.events.on('say', (t, from, text) => {
     for (const ws of wss.clients) if (ws.party === t) send(ws, { t: 'say', seat: from, text });

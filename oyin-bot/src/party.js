@@ -21,7 +21,7 @@ const PAY = {
   first: { coins: 25, xp: 25, points: 3 }, safe: { coins: 12, xp: 12, points: 1 }, loser: { coins: 3, xp: 5, points: 0 },
 };
 
-const events = new EventEmitter(); // 'start', 'update', 'turn', 'react', 'say', 'ink', 'end'
+const events = new EventEmitter(); // 'start', 'update', 'frame' (jonli o'yin qadami), 'turn', 'react', 'say', 'ink', 'end'
 const tables = new Map();
 const byUser = new Map();
 const human = (id) => id > 0;
@@ -258,26 +258,29 @@ function expire(t) {
 
 function act(t, i, id) {
   if (t.status !== 'active') return;
+  const { live } = t.rules;
+  if (live) t.engine.bots = t.seats.map((_, k) => k).filter((k) => isRobot(t, k));
   // Javob tezligi yurish bilan birga saqlanadi: restartdan keyin ham ochko o'zgarmaydi.
   const note = t.rules.stamp && i >= 0 && id !== '-' ? t.rules.stamp(t.engine, id, (Date.now() - t.turnAt) / SPEED) : id;
   t.rules.apply(t.engine, i, note);
-  t.moves.push(`${i}:${note}`);
+  if (!live) t.moves.push(`${i}:${note}`);
   if (t.engine.over) {
     finish(t).catch((e) => console.error('Stol yakunlanmadi:', e.message));
     return;
   }
-  save(t);
+  if (!live) save(t);
   kick(t);
-  events.emit('update', t);
+  events.emit(live ? 'frame' : 'update', t);
 }
 
 function move(t, i, id) {
   const { rules, engine } = t;
-  if (t.status !== 'active' || typeof id !== 'string' || id.length > 200 || !rules.waiting(engine).includes(i)) return false;
+  if (t.status !== 'active' || typeof id !== 'string' || id.length > 200 || !(rules.live || rules.waiting(engine).includes(i))) return false;
   if (rules.clean) id = rules.clean(engine, id);
   if (!(rules.ok ? rules.ok(engine, i, id) : rules.legal(engine, i).includes(id))) return false;
   awake(t, i);
-  act(t, i, id);
+  if (rules.live) rules.steer(engine, i, id);
+  else act(t, i, id);
   return true;
 }
 

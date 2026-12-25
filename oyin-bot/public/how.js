@@ -62,6 +62,10 @@ const home = (text) => `<span class="how-room">${room(text)}</span>`;
 const who = (text, out) => `<span class="how-face${out ? ' ruled' : ''}">${suspect(text)}</span>`;
 const word = (letters, marks) => `<span class="how-word">${letters.map((c, k) => `<i class="${marks[k]}">${c}</i>`).join('')}</span>`;
 
+const cubes = (w, text) => `<span class="how-bricks" style="--w:${w}">${[...text].map((x) => `<i class="brick${x === '.' ? '' : ` k${x}`}"></i>`).join('')}</span>`;
+const snake = (d, color, x, y) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${color}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x}" cy="${y - 4}" r="3" fill="#14122b"/><circle cx="${x}" cy="${y + 4}" r="3" fill="#14122b"/>`;
+const grass = (body) => pic(260, 130, `<rect width="260" height="130" rx="10" fill="#17402f"/>${body}`);
+
 // ---------- Rang-barang ----------
 const RANG = { r: '#e5383b', y: '#f4b400', g: '#2fa84f', b: '#2b7de9' };
 const rang = (c, mark) => pic(66, 94, `<rect width="66" height="94" rx="9" fill="#fff"/><rect x="4" y="4" width="58" height="86" rx="6" fill="${RANG[c] || '#26262b'}"/>
@@ -201,6 +205,30 @@ export const GUIDE = {
     [row(cap(word(['B'], ['g']), 'joyida'), cap(word(['H'], ['y']), 'bor'), cap(word(['A'], ['']), 'yoʻq')), '<b>Yashil</b> - harf oʻz joyida. <b>Sariq</b> - soʻzda bor, joyi boshqa. <b>Toʻq</b> - bunday harf yoʻq.'],
     [word(['Oʻ', 'Gʻ', 'Sh', 'Ch'], ['g', 'g', 'g', 'g']), 'Oʻ, Gʻ, Sh, Ch - <b>bitta harf</b> hisoblanadi. Masalan, «quyosh» 5 harfli.'],
     [row(cap('<b>1️⃣</b>', '120'), cap('<b>3️⃣</b>', '80'), cap('<b>6️⃣</b>', '20')), '6 ta urinish bor. Qancha <b>tez topsangiz</b>, shuncha koʻp ochko.'],
+  ]],
+  kubik: ['Kubiklar jangi', '2 daqiqada raqibdan koʻp ochko yigʻing.', [
+    [row(cubes(2, '3.33'), cubes(3, '111'), cubes(2, '2222')), 'Pastda 3 ta shakl bor. Istaganini <b>barmoq bilan maydonga suring</b>. Raqibga ham aynan shu shakllar tushadi.'],
+    [cubes(8, '..4..5..0011223300...55.'), 'Qator yoki ustun <b>toʻlsa, portlaydi</b> va joy ochiladi.'],
+    [row(cap('<b>💥</b>', '1 qator +10'), cap('<b>💥💥</b>', '2 qator +30')), 'Bir yoʻla koʻp qator yoki <b>ketma-ket portlatsangiz</b>, ochko koʻpayib boradi.'],
+    [big('🧹', '−30'), 'Joy qolmasa, maydon tozalanadi, lekin <b>30 ochko</b> ketadi. Shoshilib toʻldirib qoʻymang.'],
+  ]],
+  poyga: ['Yugurish poygasi', 'Raqibdan uzoqroq yuguring, koʻproq tanga oling.', [
+    [big('👈', '🏃', '👉'), 'Oʻzi yuguradi. Barmoqni <b>chapga yoki oʻngga suring</b>, yoʻlak oʻzgaradi.'],
+    [row(cap('<b>👆</b>', 'sakrash'), cap('<b>🚧</b>', 'past toʻsiq')), 'Past toʻsiq chiqsa, <b>tepaga suring</b>, sakrab oʻtadi.'],
+    [row(cap('<b>🚃</b>', 'aylanib oʻting'), cap('<b>❤️</b>', '3 ta jon')), 'Vagondan sakrab boʻlmaydi, <b>boshqa yoʻlakka oʻting</b>. 3 marta urilsangiz, yugurish tugaydi.'],
+    [row(cap('<b>📏</b>', '1 m = 1'), cap('<b>🪙</b>', '+3'), cap('<b>🏁</b>', 'jon +30')), 'Yoʻl <b>hammaga bir xil</b>. Marraga yetsangiz, qolgan har jon uchun 30 ochko qoʻshiladi.'],
+  ]],
+  ilon: ['Ilonlar jangi', '3 ta raundda oxirgi boʻlib qoling.', [
+    [grass(snake('M40 95H120V45H165', '#35d07f', 166, 45) + '<text x="205" y="56" font-size="32">🍎</text>'), 'Ilon oʻzi yuradi. <b>Barmoqni suring</b>, oʻsha tomonga buriladi. Sizniki oq hoshiyali.'],
+    [grass(snake('M30 65H150', '#35d07f', 151, 65) + snake('M190 20V110', '#ff6b7d', 190, 110) + '<text x="152" y="50" font-size="30">💥</text>'), 'Devorga, oʻzingizga yoki <b>boshqa ilonga urilsangiz</b>, raunddan chiqasiz. Raqib yoʻlini toʻsing!'],
+    [row(cap('<b>🍎</b>', '+1'), cap('<b>🐍</b>', 'uzayadi')), 'Olma yesangiz uzayasiz. Boshma-bosh urilishda <b>uzuni qoladi</b>.'],
+    [grass('<rect x="6" y="6" width="248" height="118" rx="8" fill="none" stroke="#eb462d" stroke-width="13"/>' + snake('M90 65H160', '#35d07f', 161, 65)), 'Birozdan keyin chetlari qizarib, <b>maydon torayadi</b>. Oʻrtaga qochib oling.'],
+  ]],
+  penalti: ['Penalti', '5 ta zarbadan raqibdan koʻp gol uring.', [
+    [big('⚽️', '🥅'), 'Navbatingiz kelsa, darvozadan <b>joy tanlaysiz</b>: tepa yoki past, chap, oʻrta, oʻng.'],
+    [big('🧤', '🤔'), 'Keyin rol almashadi: <b>darvozabon boʻlib</b> qayerga sakrashni tanlaysiz. Raqib tanlovingizni koʻrmaydi.'],
+    [row(cap('<b>⬆️</b>', 'ushlash qiyin'), cap('<b>⬇️</b>', 'oshib ketmaydi')), '<b>Tepaga</b> tepsangiz ushlash qiyinroq, lekin baʼzan oshib ketadi.'],
+    [big('🔥', '⚽️', '🔥'), '5 tadan keyin durang boʻlsa, <b>qoʻshimcha zarbalar</b> tepiladi.'],
   ]],
   billiard: ['Billiard', 'Birinchi boʻlib 8 ta shar tushiring. Hamma qizil shar bir xil.', [
     [felt(`<path d="M75 128 75 62" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/>${ball(75, 52, '#d62828')}${ball(75, 128, '#fff')}${label(98, 104, '👆', '#fff', 26)}`), 'Stolga <b>barmoq qoʻyib suring</b>, chiziq oq shar qayoqqa ketishini koʻrsatadi. ◀ ▶ tugmalari bilan aniq toʻgʻrilaysiz.'],

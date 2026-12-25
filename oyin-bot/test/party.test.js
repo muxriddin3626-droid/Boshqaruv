@@ -169,7 +169,8 @@ test('hamma davra oʻyinlari: sir saqlanadi, saqlangan yurishlardan tiklanadi, m
           const row = await db.one('SELECT * FROM oyin_parties WHERE id = ?', t.id);
           const again = rules.start(t.id, size);
           for (const m of row.moves.split(' ').filter(Boolean)) rules.apply(again, Number(m.slice(0, m.indexOf(':'))), m.slice(m.indexOf(':') + 1));
-          assert.equal(rules.step(again), rules.step(t.engine), `${kind}: bazadan tiklanadi`);
+          if (rules.live) assert.equal(row.moves, '', `${kind}: jonli oʻyin qadamlari bazaga yozilmaydi`);
+          else assert.equal(rules.step(again), rules.step(t.engine), `${kind}: bazadan tiklanadi`);
         }
         const i = wait[k % (wait.length || 1)];
         if (i === undefined || !party.move(t, i, rules.policy(s, i))) await new Promise((r) => setTimeout(r, 1));

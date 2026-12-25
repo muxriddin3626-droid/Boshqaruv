@@ -19,7 +19,8 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
   telefonga umuman yuborilmaydi (robot ham ko'rmaydi).
 - **🎉 Davra o'yinlari** - bitta stolda bir necha kishi, ochiq stol yoki do'stlar havolasi:
   🃏 durak (3-4), 🕶 mafiya (6-10), 🌈 rang-barang (2-4), 🎲 ludo (2-4), 🧠 bilimdon (2-4), 🎱 billiard (2), 👗 moda bellashuvi (3-6), 🍬 shirinliklar jangi (2-4), 🎂 tort ustasi (2-4), 🎀 juftini top (2-4),
-  💞 meni bilasanmi? (2), 🕵️ kim aybdor? (2-4), 🛋️ uy dizayni (2-4), 🔤 soʻz topish (2-4).
+  💞 meni bilasanmi? (2), 🕵️ kim aybdor? (2-4), 🛋️ uy dizayni (2-4), 🔤 soʻz topish (2-4),
+  🟦 kubiklar jangi, 🏃 yugurish poygasi, 🐍 ilonlar jangi (2-4), ⚽️ penalti (2).
   Qoidalar `src/davra/`, stollar `src/party.js`, ko'rinishi `public/party.*` va `public/p-*.js`.
   Ochiq stol 40 soniyada to'lmasa, bo'sh joylarga 🤖 o'tiradi (`PARTY_FILL_MS`). Ikki marta kechikkan yoki
   chiqib ketgan odam o'rniga kompyuter yuradi. Viktorina savollari `src/davra/savollar.js` da.
@@ -38,6 +39,9 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
 - **👗 Moda bellashuvi** (`src/davra/moda.js`) - mavzuga qizchani kiyintirish; ovoz berishda kimniki ekani yashirin. Kiyimlar rasmi `public/doll.js`, moslik jadvali `THEMES`.
 - **🍬 Shirinliklar jangi** (`src/davra/shirinlik.js`) - 3 tasini yonma-yon qilish, hammaga bir xil maydon, 20 yurish. Hisobni server qiladi.
 - **🎂 Tort ustasi** (`src/davra/tort.js`), **🎀 Juftini top** (`src/davra/juft.js`). Yashirin narsa (buyurtma, yopiq karta) telefonga yuborilmaydi. Rasmlar: `public/sweets.js`.
+- **🐍 Ilonlar jangi** (`src/davra/ilon.js`) - jonli oʻyin (`live: true`): maydonni server yuritadi, har qadam bazaga yozilmaydi, restartda oʻyin boshidan boshlanadi.
+- **🏃 Yugurish poygasi** (`src/davra/poyga.js`) - yoʻl telefonda chiziladi, urilish va ochkoni server hisoblaydi. Tezlik formulasi `public/p-poyga.js` bilan bir xil boʻlishi kerak (test tekshiradi).
+- **🟦 Kubiklar jangi** (`src/davra/kubik.js`), **⚽️ Penalti** (`src/davra/penalti.js`). Harakatli maydon uchun umumiy kod: `public/canvas.js`.
 - **🛋️ Uy dizayni** (`src/davra/xona.js`) - mijoz istagi va byudjetga mos xona. Jihozlar rasmi `public/xona.js`, narxlar ikkala faylda bir xil boʻlishi kerak (test tekshiradi).
 - **🕵️ Kim aybdor?** (`src/davra/aybdor.js`) - 12 gumondordan aybdorni savol bilan topish, javob faqat soʻraganga boradi. Yuzlar `public/yuz.js`, voqealar `public/p-aybdor.js`.
 - **💞 Meni bilasanmi?** (`src/davra/bilasan.js`), savollari `tanlovlar.js`. **🔤 Soʻz topish** (`src/davra/soz.js`), soʻzlari `besh.js` (oʻ, gʻ, sh, ch - bitta harf).
