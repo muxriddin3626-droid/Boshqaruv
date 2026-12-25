@@ -1,0 +1,41 @@
+// Botni bloklab ketganlarni aniqlash: 403 javob va bir martalik tekshiruv.
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+process.env.DB_PATH = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'oyin-')), 'g.db');
+process.env.TURSO_DATABASE_URL = '';
+const db = require('../src/db');
+const gone = require('../src/gone');
+
+const refuse = (code, description) => Object.assign(new Error(description), { response: { error_code: code, description } });
+const isGone = async (id) => (await db.getUser(id)).gone > 0;
+
+test('faqat haqiqiy blok belgilanadi, xato yuqoriga oʻtadi', async () => {
+  await db.ready;
+  for (const id of [1, 2, 3, 4]) await db.touchUser({ id, first_name: `U${id}` });
+  const errors = {
+    1: refuse(403, 'Forbidden: bot was blocked by the user'), 2: refuse(403, "Forbidden: bot can't initiate conversation with a user"),
+    3: refuse(400, 'Bad Request: chat not found'), 4: refuse(403, 'Forbidden: user is deactivated'),
+  };
+  const proto = { async callApi(method, { chat_id: id }) { if (errors[id]) throw errors[id]; return 'ok'; } };
+  gone.patch(proto);
+  for (const id of [1, 2, 3, 4]) await assert.rejects(proto.callApi('sendMessage', { chat_id: id }), errors[id]);
+  assert.equal(await proto.callApi('sendMessage', { chat_id: 9 }), 'ok');
+  assert.deepEqual(await Promise.all([1, 2, 3, 4].map(isGone)), [true, false, false, true]);
+  await gone.clear(1);
+  assert.equal(await isGone(1), false);
+});
+
+test('eski bloklaganlar bir marta tekshiriladi', async () => {
+  for (const id of [11, 12, 13]) await db.touchUser({ id, first_name: `U${id}` });
+  for (const id of [11, 12]) await db.setUser(id, { visible: 1 });
+  const asked = [];
+  const telegram = { sendChatAction: async (id) => { asked.push(id); if (id === 12) { await gone.mark(id); throw refuse(403, 'blocked'); } } };
+  assert.equal(await gone.check(telegram, 1), 2); // 4 va 12
+  assert.deepEqual(asked, [11, 12], 'faqat koʻrinadigan anketalar');
+  assert.equal(await gone.check(telegram, 1), null);
+  assert.equal(asked.length, 2);
+});

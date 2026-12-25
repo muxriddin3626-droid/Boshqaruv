@@ -15,15 +15,15 @@ function setup(bot, { Markup, btn, esc, html, day, isAdmin, onMenu, adminLink, s
 
   async function panel() {
     const midnight = Math.floor((Date.now() + 5 * 3600e3) / 864e5) * 864e5 - 5 * 3600e3;
-    const [all, today, forms, paid, banned, receipts, checks, reports, card] = await Promise.all([
+    const [all, today, forms, paid, banned, left, receipts, checks, reports, card] = await Promise.all([
       count('oyin_users WHERE id > 0'), count('oyin_users WHERE id > 0 AND created_at >= ?', midnight),
       count('oyin_users WHERE id > 0 AND visible = 1'), count('oyin_users WHERE id > 0 AND sub_until > ?', Date.now()),
-      count('oyin_users WHERE banned = 1'), subs.pending(), match.pendingChecks(), count(`(SELECT DISTINCT r.to_id FROM ${OPEN})`), subs.card(),
+      count('oyin_users WHERE banned = 1'), count('oyin_users WHERE gone > 0'), subs.pending(), match.pendingChecks(), count(`(SELECT DISTINCT r.to_id FROM ${OPEN})`), subs.card(),
     ]);
     const n = (x) => (x ? ` (${x})` : '');
     return [
       `🛠 <b>Admin boʻlimi</b>\n\n👥 Odamlar: <b>${all}</b>, bugun +${today}\n💬 Anketalar: ${forms}\n⭐ Obunachilar: ${paid}\n🔴 Hozir jonli efirda: ${stream.count()}\n` +
-        `⛔️ Bloklangan: ${banned}\n💳 Karta: ${card ? `•••• ${esc(card.number.slice(-4))}` : '<b>kiritilmagan, toʻlov ishlamaydi</b>'}`,
+        `⛔️ Bloklangan: ${banned}\n🚪 Botni oʻzi bloklab ketgan: ${left}\n💳 Karta: ${card ? `•••• ${esc(card.number.slice(-4))}` : '<b>kiritilmagan, toʻlov ishlamaydi</b>'}`,
       html(Markup.inlineKeyboard([
         [btn(`🧾 Cheklar${n(receipts.length)}`, 'adm:pay'), btn(`🚨 Shikoyatlar${n(reports)}`, 'adm:rep')],
         [btn(`🪪 Selfilar${n(checks.length)}`, 'adm:chk'), btn('👥 Odamlar', 'adm:new')],
@@ -70,7 +70,7 @@ function setup(bot, { Markup, btn, esc, html, day, isAdmin, onMenu, adminLink, s
     const reports = await count('oyin_reports WHERE to_id = ?', u.id);
     const text = `${adminLink(u)} (<code>${u.id}</code>)\n${u.age ? `${u.age} yosh` : 'Yoshi kiritilmagan'}${u.city ? `, ${esc(u.city)}` : ''}\n` +
       `Anketa: ${u.visible ? 'koʻrinadi' : 'yoʻq yoki yashirin'}\nObuna: ${subs.active(u) ? `${day(u.sub_until)} gacha` : 'yoʻq'}\nTanga: ${u.coins}\nShikoyatlar: ${reports}` +
-      `${u.about ? `\n\n${esc(u.about)}` : ''}${u.banned ? '\n\n⛔️ <b>Bloklangan</b>' : ''}`;
+      `${u.about ? `\n\n${esc(u.about)}` : ''}${u.banned ? '\n\n⛔️ <b>Bloklangan</b>' : ''}${u.gone ? '\n\n🚪 Botni bloklab ketgan, tanishuvda koʻrinmaydi' : ''}`;
     const keys = html(Markup.inlineKeyboard([
       [u.banned ? btn('✅ Blokdan chiqarish', `unban:${u.id}`) : btn('⛔️ Bloklash', `ban:${u.id}`)],
       [btn(`⭐ Obuna +${subs.DAYS} kun`, `adm:s:${u.id}:${subs.DAYS}`), ...(subs.active(u) ? [btn('Obunani bekor qilish', `adm:s:${u.id}:0`)] : [])],

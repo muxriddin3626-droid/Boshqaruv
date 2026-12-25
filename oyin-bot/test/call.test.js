@@ -54,6 +54,7 @@ test('taklif faqat shu oʻyinni yoqtiradigan, boʻsh va onlayn odamga boradi', a
   await person(3, 'nardi'); // boshqa o'yin
   await person(4, 'chess', { call_off: 1 });
   await person(5, 'chess', { banned: 1 });
+  await person(9005, 'chess', { gone: 1 }); // botni bloklagan
   await person(6, 'chess', { step: 'age' }); // savolga javob yozyapti
   await person(7, 'chess');
   await db.block(7, 1);

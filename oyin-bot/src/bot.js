@@ -19,6 +19,8 @@ const admin = require('./admin');
 require('./net').patch();
 const look = require('./look');
 look.patch();
+const gone = require('./gone');
+gone.patch();
 const { quote, folded } = look;
 const group = require('./group');
 const { KINDS } = require('./rules');
@@ -462,9 +464,21 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
 
   group.setup(bot, { esc, pairs, resultText });
 
+  // Odam botni blokladi yoki blokdan chiqardi.
+  bot.on('my_chat_member', async (ctx) => {
+    if (ctx.chat.type !== 'private') return;
+    const { id } = ctx.chat;
+    if (ctx.myChatMember.new_chat_member.status !== 'kicked') return void (await gone.clear(id));
+    await gone.mark(id);
+    friends.forget(id);
+    await lobby.cancel(id);
+    await quitLive(id);
+  });
+
   bot.use(async (ctx, next) => {
     if (ctx.chat?.type !== 'private' || !ctx.from) return;
     ctx.user = await db.touchUser(ctx.from);
+    if (ctx.user.gone) await gone.clear(ctx.from.id);
     if (ctx.user.banned) return;
     friends.touch(ctx.from.id);
     games.watching(ctx.from.id, true); // ilovada kutayotgan boʻlsa, xabarlar endi suhbatga keladi
@@ -1120,7 +1134,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   // Natija: 'match' | 'liked' | 'repeat' | 'gone'
   async function like(me, id, sup = false) {
     const u = await db.getUser(id);
-    if (!u || !u.visible || u.banned || (await db.blocked(me.id, id))) return 'gone';
+    if (!u || !u.visible || u.banned || u.gone || (await db.blocked(me.id, id))) return 'gone';
     const before = await db.one('SELECT val FROM oyin_likes WHERE from_id = ? AND to_id = ?', me.id, id);
     if (before?.val === 1) return 'repeat';
     if (!(await subs.useLike(me.id))) return 'limit';

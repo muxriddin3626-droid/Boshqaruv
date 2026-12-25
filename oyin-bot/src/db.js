@@ -116,6 +116,7 @@ const SCHEMA = [
 
 // Eski bazalarga keyin qo'shilgan ustunlar.
 const ADDED = [
+  ['oyin_users', 'gone', 'INTEGER NOT NULL DEFAULT 0'], // botni bloklagan payti (src/gone.js)
   ['oyin_users', 'call_off', 'INTEGER NOT NULL DEFAULT 0'], // "o'ynaysizmi?" takliflari kelmasin
   ['oyin_users', 'menu_v', 'INTEGER NOT NULL DEFAULT 0'], // qaysi menyu yuborilgan
   ['oyin_reports', 'seen', 'INTEGER NOT NULL DEFAULT 0'], // admin ko'rib chiqqan
@@ -229,7 +230,7 @@ function ageFields(age) {
 function profiles(me, limit, only = 0) {
   return all(
     `SELECT u.*, EXISTS (SELECT 1 FROM oyin_supers s WHERE s.from_id = u.id AND s.to_id = ?) AS sup FROM oyin_users u
-     WHERE u.id != ? AND u.visible = 1 AND u.banned = 0
+     WHERE u.id != ? AND u.visible = 1 AND u.banned = 0 AND u.gone = 0
        AND (? = 'any' OR u.gender = ?)
        AND (u.want = 'any' OR u.want = ?)
        AND u.age >= ? AND u.age <= ?

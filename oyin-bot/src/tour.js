@@ -152,7 +152,7 @@ async function tick(say, now = Date.now()) {
     } else if (t.status === 'open' && now >= start - REMIND_MS) {
       await setStatus(t.day, 'reminded');
       const ids = new Set(await joined());
-      const fans = await db.all('SELECT id FROM oyin_users WHERE tour_notify = 1 AND banned = 0');
+      const fans = await db.all('SELECT id FROM oyin_users WHERE tour_notify = 1 AND banned = 0 AND gone = 0');
       await say.remind(t, [...ids], fans.map((r) => r.id).filter((id) => !ids.has(id)));
     }
   }

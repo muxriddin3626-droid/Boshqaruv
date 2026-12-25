@@ -440,7 +440,7 @@ function drawChats() {
     const found = lists.matches.filter((p) => `${p.name} ${p.last?.text || ''}`.toLowerCase().includes(q));
     rows.replaceChildren(...found.map((p) =>
       el('button', { className: 'row', type: 'button', onclick: () => openChat(p.id) }, avatar(p),
-        el('div', { className: 'mid' }, el('b', {}, p.name, p.verified && el('span', { className: 'ok' }, '✓')), el('span', { className: 'hint' }, p.typing > Date.now() ? 'yozmoqda...' : p.last ? `${p.last.mine ? 'Siz: ' : ''}${p.last.text}` : 'Salom deb yozing 👋')),
+        el('div', { className: 'mid' }, el('b', {}, p.name, p.verified && el('span', { className: 'ok' }, '✓')), el('span', { className: 'hint' }, p.typing > Date.now() ? 'yozmoqda...' : p.gone && !p.online ? 'Botdan chiqib ketgan' : p.last ? `${p.last.mine ? 'Siz: ' : ''}${p.last.text}` : 'Salom deb yozing 👋')),
         el('div', { className: 'side' }, p.last && el('span', { className: 'hint' }, when(p.last.at)), p.unread > 0 && el('span', { className: 'badge' }, String(p.unread))))));
     if (!found.length) rows.replaceChildren(el('p', { className: 'hint center', style: 'padding:24px' }, 'Hech narsa topilmadi.'));
   };
@@ -629,7 +629,7 @@ async function openChat(id) {
     log.replaceChildren();
     chat.read = read;
     if (!messages.length) log.append(openers());
-    const calm = peer.online ? 'onlayn' : peer.city || '';
+    const calm = peer.online ? 'onlayn' : peer.gone ? 'botdan chiqib ketgan' : peer.city || '';
     const state = el('span', { className: 'hint', id: 'state' }, calm);
     chat.calm = calm;
     layer.firstChild.replaceChildren(

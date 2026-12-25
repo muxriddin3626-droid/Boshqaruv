@@ -44,7 +44,7 @@ async function fans(host, kind, adult, now = Date.now()) {
   if (!ids.length) return [];
   const rows = await db.all(
     `SELECT u.* FROM oyin_users u LEFT JOIN oyin_tastes t ON t.user_id = u.id AND t.kind = ?1
-     WHERE (t.n IS NOT NULL OR NOT EXISTS (SELECT 1 FROM oyin_tastes x WHERE x.user_id = u.id)) AND u.banned = 0 AND u.call_off = 0 AND u.step IS NULL
+     WHERE (t.n IS NOT NULL OR NOT EXISTS (SELECT 1 FROM oyin_tastes x WHERE x.user_id = u.id)) AND u.banned = 0 AND u.gone = 0 AND u.call_off = 0 AND u.step IS NULL
        AND u.id IN (SELECT value FROM json_each(?2))
        AND NOT EXISTS (SELECT 1 FROM oyin_queue q WHERE q.user_id = u.id)
        AND NOT EXISTS (SELECT 1 FROM oyin_tour_players p WHERE p.day = ?4 AND p.user_id = u.id AND p.active = 1)

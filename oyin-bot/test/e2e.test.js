@@ -20,6 +20,7 @@ let api;
 let update = 1;
 
 const edits = [];
+const left = new Set(); // botni bloklagan odamlar
 // Telegram buzuq HTML xabarni butunlay rad etadi, shuning uchun har bir yuborilgan matn tekshiriladi.
 const broken = [];
 function checkHtml(body) {
@@ -117,6 +118,10 @@ test.before(async () => {
     const method = req.url.split('/').pop();
     if (method === 'setWebhook') hook = { path: new URL(body.url).pathname, secret: body.secret_token };
     if (body.text || body.caption) checkHtml(body);
+    if (left.has(body.chat_id)) {
+      res.statusCode = 403;
+      return res.end(JSON.stringify({ ok: false, error_code: 403, description: 'Forbidden: bot was blocked by the user' }));
+    }
     if (method === 'editMessageText') edits.push(body);
     if (method === 'sendMessage' || method === 'sendPhoto' || method === 'copyMessage' || method === 'sendDocument' || method === 'sendMediaGroup') sent.push(body);
     const result = multipart ? { message_id: 7, photo: [{ file_id: 'yuklangan' }], document: { file_id: 'yuklangan-pdf' } } : method === 'getMe' ? { id: 1, is_bot: true, first_name: 'B', username: 'oyin_test_bot' } : method === 'getFile' ? { file_id: body.file_id, file_path: `photos/${body.file_id}` } : { message_id: 1 };
@@ -1594,4 +1599,50 @@ test('onlayn odamga taklif: rozi boʻlsa oʻyin boshlanadi, kech qolsa aytiladi,
   assert.match(lastText(483), /endi kelmaydi/);
   await msg(483, '👤 Profil');
   assert.ok(button(last(483), /takliflarini yoqish/));
+});
+
+test('botni bloklagan odam tanishuvda koʻrinmaydi, qaytsa yana chiqadi', async () => {
+  const ask = async (id, name, body = {}) =>
+    (await fetch(`http://localhost:${port}/api/${name}`, { method: 'POST', headers: { 'X-Init-Data': initData(id) }, body: JSON.stringify(body) })).json();
+  const member = (id, status) => post({ my_chat_member: { ...who(id), date: 1, old_chat_member: { user: { id: 1 }, status: 'member' }, new_chat_member: { user: { id: 1 }, status } } });
+  await form(971, 25, 'm', 'f');
+  await form(972, 25, 'f', 'm');
+  // Anketa ko'p bo'lsa kartalar aralash keladi, shuning uchun bir necha marta qaraladi (soniyasiga so'rov cheklangan).
+  const sees = async (id, other) => {
+    for (let k = 0; k < 8; k++) {
+      const { people } = await ask(id, 'deck');
+      assert.ok(people, 'kartalar keldi');
+      const found = people.find((p) => p.name === `U<${other}>`);
+      if (found) return found.id;
+      await new Promise((r) => setTimeout(r, 150));
+    }
+    return null;
+  };
+  const target = await sees(971, 972);
+  assert.ok(target);
+
+  await member(972, 'kicked');
+  assert.equal(await sees(971, 972), null, 'bloklagach yoʻqoladi');
+  assert.equal((await ask(971, 'swipe', { id: target, like: true })).gone, true);
+  await member(972, 'member');
+  assert.ok(await sees(971, 972), 'blokdan chiqarsa yana koʻrinadi');
+
+  // Xabar kelmay qolgan holat: 403 dan bilinadi, odam o'zi yozsa qaytadi.
+  left.add(972);
+  await ask(971, 'swipe', { id: target, like: true });
+  await msg(ADMIN, '/odam 972');
+  await press(ADMIN, 'adm:u:972');
+  assert.match(lastText(ADMIN), /Botni bloklab ketgan/);
+  await press(ADMIN, 'adm:home');
+  assert.match(edits.at(-1).text, /bloklab ketgan: 1/);
+  assert.deepEqual((await ask(972, 'matches')).likers.map((p) => p.name), ['U<971>']);
+  left.delete(972);
+  await msg(972, '/start');
+  await press(ADMIN, 'adm:u:972');
+  assert.doesNotMatch(lastText(ADMIN), /Botni bloklab ketgan/);
+
+  // Yoqtirgan odam ketsa, "sizni yoqtirganlar"da turmaydi.
+  await member(971, 'kicked');
+  assert.deepEqual((await ask(972, 'matches')).likers, []);
+  await member(971, 'member');
 });

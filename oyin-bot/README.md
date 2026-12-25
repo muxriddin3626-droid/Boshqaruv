@@ -48,6 +48,7 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
 - **🕵️ Kim aybdor?** (`src/davra/aybdor.js`) - 12 gumondordan aybdorni savol bilan topish, javob faqat soʻraganga boradi. Yuzlar `public/yuz.js`, voqealar `public/p-aybdor.js`.
 - **💞 Meni bilasanmi?** (`src/davra/bilasan.js`), savollari `tanlovlar.js`. **🔤 Soʻz topish** (`src/davra/soz.js`), soʻzlari `besh.js` (oʻ, gʻ, sh, ch - bitta harf).
 - **🧩 Kunlik jumboq** (`src/puzzle.js`) - bir yurishda mot, hammaga bir xil. Holatlar Lichess ochiq bazasidan (CC0): `jumboqlar.json`.
+- **🚪 Botni bloklaganlar** (`src/gone.js`) - `my_chat_member` yoki 403 javobdan bilinadi (`oyin_users.gone`), tanishuv va takliflarda koʻrinmaydi. Botga qaytsa, oʻzi yana koʻrinadi.
 - **📤 Ulashish** (`src/share.js`, `public/share.js`) - gʻalaba rasmi; havolani bosgan doʻstdan egasiga chaqiruv boradi. Rasmli xabar uchun BotFather'da `/setinline` kerak boʻlishi mumkin, boʻlmasa oddiy havola ketadi.
 - **🎨 Koʻrinish** (`src/look.js`) - tugma ranglari, iqtibos qutisi, boʻlim rasmlari va gʻalaba effekti. Rasmlar `public/img` da, `node tools/rasmlar.js` chizadi (Playwright kerak); rasm oʻzgarsa `VERSION` oshiriladi. Shrift: Nunito (OFL), `public/font`.
 - **🔄 Qayta oʻynash** - tugagan har oʻyin ekranida (`again` xabari, `src/web.js`): robot darrov rozi, odamga taklif boradi, davra oʻyinida yangi stolga yigʻiladi.

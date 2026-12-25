@@ -20,6 +20,7 @@ const seen = new Map();
 const calls = new Map();
 
 const touch = (id) => seen.set(id, Date.now());
+const forget = (id) => seen.delete(id);
 const online = (id) => Date.now() - (seen.get(id) || 0) < ONLINE_MS;
 const recent = (ms) => [...seen].filter(([, at]) => Date.now() - at < ms).map(([id]) => id);
 const playing = (id) => Boolean(games.activeOf(id) || party.activeOf(id));
@@ -160,4 +161,4 @@ function methods(fail, social) {
   };
 }
 
-module.exports = { events, REF, touch, online, recent, playing, list, requests, are, add, accept, drop, invited, settle, methods };
+module.exports = { events, REF, touch, forget, online, recent, playing, list, requests, are, add, accept, drop, invited, settle, methods };

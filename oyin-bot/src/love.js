@@ -56,7 +56,7 @@ const listOf = (text) => (text ? text.split('|') : []);
 const person = (u, me) => ({
   id: seal(u.id), name: u.name, age: u.age, gender: u.gender, city: u.city, about: u.about || '',
   goal: GOALS[u.goal] || null, interests: listOf(u.interests), photo: faceUrl(u),
-  verified: Boolean(u.verified), sup: Boolean(u.sup), fit: me ? match.score(me, u) : null,
+  verified: Boolean(u.verified), gone: u.gone > 0, sup: Boolean(u.sup), fit: me ? match.score(me, u) : null,
   level: rewards.level(u.xp), frame: rewards.wearing(u, 'frame'),
   ratings: Object.fromEntries(Object.keys(KINDS).map((k) => [k, u[k]])),
 });
@@ -87,7 +87,7 @@ const lastText = (u) =>
 
 const likers = (id) =>
   db.all(
-    `SELECT u.*, s.day IS NOT NULL AS sup FROM oyin_likes l JOIN oyin_users u ON u.id = l.from_id AND u.banned = 0 AND u.visible = 1
+    `SELECT u.*, s.day IS NOT NULL AS sup FROM oyin_likes l JOIN oyin_users u ON u.id = l.from_id AND u.banned = 0 AND u.gone = 0 AND u.visible = 1
      LEFT JOIN oyin_supers s ON s.from_id = u.id AND s.to_id = ?1
      WHERE l.to_id = ?1 AND l.val = 1 AND ${NOT_BLOCKED}
        AND NOT EXISTS (SELECT 1 FROM oyin_likes m WHERE m.from_id = ?1 AND m.to_id = u.id)

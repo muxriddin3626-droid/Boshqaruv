@@ -10,6 +10,7 @@ const party = require('./party');
 const daily = require('./daily');
 const stream = require('./stream');
 const call = require('./call');
+const gone = require('./gone');
 const awake = require('./awake');
 const { patient } = require('./net');
 const { createBot } = require('./bot');
@@ -85,6 +86,7 @@ async function main() {
   createServer({ token, webhook, loadPhoto, writeHelp, social }).listen(port, () => console.log(`Bot ishga tushdi: @${bot.botInfo.username}, port ${port}`));
 
   awake.start(publicUrl);
+  gone.check(bot.telegram).then((n) => n !== null && console.log(`Botni bloklab ketganlar tekshirildi: ${n} kishi yashirildi`)).catch((e) => console.error('Bloklaganlar tekshirilmadi:', e.message));
 
   // Sozlamalar ahvoli log'da ko'rinib tursin (maxfiy qiymatlar yozilmaydi).
   console.log('Video efir:', await stream.check());
