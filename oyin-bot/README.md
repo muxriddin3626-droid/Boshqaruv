@@ -25,7 +25,7 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
   🃏 durak (3-4), 🕶 mafiya (6-10), 🌈 rang-barang (2-4), 🎲 ludo (2-4), 🧠 bilimdon (2-4), 🎱 billiard (2), 👗 moda bellashuvi (3-6), 🍬 shirinliklar jangi (2-4), 🎂 tort ustasi (2-4), 🎀 juftini top (2-4),
   💞 meni bilasanmi? (2), 🕵️ kim aybdor? (2-4), 🛋️ uy dizayni (2-4), 🔤 soʻz topish (2-4),
   🟦 kubiklar jangi, 🏃 yugurish poygasi, 🐍 ilonlar jangi (2-4), 🏁 sharlar poygasi (2, 4, 6, 8), ⚽️ penalti (2),
-  🍉 meva qoʻshish, 🎈 pufakchalar jangi, 🔠 harflardan soʻz, ☕️ kafe bekasi (2-4), 🏎 mashina poygasi (2-4), 🥊 boks (2), 🏀 basketbol (2), 🏒 aeroxokkey (2), 💣 bombachi, 🎯 tanklar jangi, 🏰 savdogar (2-4).
+  🐱 mushukcha tarbiyasi, 🔍 yashirin buyumlar (2-4), 💄 makiyaj saloni (3, 4, 6), 🍉 meva qoʻshish, 🎈 pufakchalar jangi, 🔠 harflardan soʻz, ☕️ kafe bekasi (2-4), 🏎 mashina poygasi (2-4), 🥊 boks (2), 🏀 basketbol (2), 🏒 aeroxokkey (2), 💣 bombachi, 🎯 tanklar jangi, 🏰 savdogar (2-4).
   Qoidalar `src/davra/`, stollar `src/party.js`, ko'rinishi `public/party.*` va `public/p-*.js`.
   Ochiq stol 12-20 soniyada to'lmasa, bo'sh joylarga 🤖 o'tiradi (`PARTY_FILL_MS`). Ikki marta kechikkan yoki
   chiqib ketgan odam o'rniga kompyuter yuradi. Viktorina savollari `src/davra/savollar.js` da.
@@ -51,6 +51,8 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
 - **🎂 Tort ustasi** (`src/davra/tort.js`), **🎀 Juftini top** (`src/davra/juft.js`). Yashirin narsa (buyurtma, yopiq karta) telefonga yuborilmaydi. Rasmlar: `public/sweets.js`.
 - **🐍 Ilonlar jangi** (`src/davra/ilon.js`) - jonli oʻyin (`live: true`): maydonni server yuritadi, har qadam bazaga yozilmaydi, restartda oʻyin boshidan boshlanadi.
 - **🍉 Meva qoʻshish** (`src/davra/meva.js`), **☕️ Kafe bekasi** (`src/davra/kafe.js`) - hisob telefonda darhol yuradi, serverga faqat bosishlar vaqti boradi va `public/meva-sim.js`, `public/kafe-sim.js` bilan qayta yurgiziladi. Meva fizikasida faqat + - * / va ildiz ishlatiladi: natija hamma telefonda bir xil chiqishi shart.
+- **🐱 Mushukcha tarbiyasi** (`src/davra/mushuk.js`) - kafe kabi: hisob `public/mushuk-sim.js` da. **🔍 Yashirin buyumlar** (`src/davra/yashirin.js`) - sahnani telefon ham, server ham bitta sondan yasaydi (`public/yashirin-sim.js`), buyum qoʻshish uchun roʻyxatga yozish kifoya.
+- **💄 Makiyaj saloni** (`src/davra/makiyaj.js`) va **👗 Moda** bitta umumiy qoidada: `src/davra/korik.js`, ekrani `public/korik.js`. Mijoz yuzi `public/yuzcha.js` da chiziladi.
 - **🎈 Pufakchalar jangi** (`src/davra/pufak.js`), **🔠 Harflardan soʻz** (`src/davra/harf.js`), lugʻati `lugat.js`: soʻz qoʻshish uchun roʻyxatga yozish kifoya.
 - **🏎 Mashina poygasi** (`src/davra/avto.js`) va **🥊 Boks** (`src/davra/boks.js`) - jonli oʻyinlar. Poyga fizikasi `public/avto-sim.js` da: server yuritadi, telefon oldindan chizadi. Boks vaqtlari `public/p-boks.js` bilan bir xil boʻlishi kerak (test tekshiradi).
 - **🏀 Basketbol** (`src/davra/basket.js`) - navbat bilan otish, toʻp yoʻli `public/basket-sim.js` da, ikkala tomonda bir xil hisoblanadi.

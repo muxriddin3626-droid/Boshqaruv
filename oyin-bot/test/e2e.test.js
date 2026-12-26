@@ -852,7 +852,7 @@ test('3 kishilik durak: havola, restart, yakun va robotli stol', async () => {
   const keys = sent.findLast((m) => m.chat_id === 461 && m.reply_markup?.keyboard).reply_markup.keyboard.flat().map((b) => b.text);
   for (const { icon, name } of Object.values(require('../src/davra'))) assert.ok(keys.some((k) => k.startsWith(`${icon} ${name}`)), name);
   assert.equal(new Set(keys).size, keys.length, 'bir xil yozuvli tugma yoʻq');
-  assert.deepEqual(keys.slice(0, 3).map((k) => k.split(' ')[1]), ['Meva', 'Kafe', 'Pufakchalar']);
+  assert.deepEqual(keys.slice(0, 3).map((k) => k.split(' ')[1]), ['Mushukcha', 'Makiyaj', 'Kafe']);
   // Do'st bilan bo'limida ham hamma o'yin bor.
   await msg(461, keys.find((k) => k === "👫 Do'st bilan"));
   const withFriend = last(461).reply_markup.inline_keyboard.flat().map((b) => b.callback_data);
@@ -943,7 +943,8 @@ test('3 kishilik durak: havola, restart, yakun va robotli stol', async () => {
     ['kubik', 3, 'Kubiklar jangi'], ['poyga', 2, 'Yugurish poygasi'], ['ilon', 4, 'Ilonlar jangi'], ['penalti', 2, 'Penalti'], ['shar', 8, 'Sharlar poygasi'],
     ['xokkey', 2, 'Aeroxokkey'], ['bomba', 4, 'Bombachi'], ['tank', 3, 'Tanklar jangi'], ['savdo', 4, 'Savdogar'],
     ['avto', 3, 'Mashina poygasi'], ['boks', 2, 'Boks'], ['basket', 2, 'Basketbol'],
-    ['meva', 2, 'Meva qoʻshish'], ['pufak', 3, 'Pufakchalar jangi'], ['harf', 4, 'Harflardan soʻz'], ['kafe', 2, 'Kafe bekasi']]) {
+    ['meva', 2, 'Meva qoʻshish'], ['pufak', 3, 'Pufakchalar jangi'], ['harf', 4, 'Harflardan soʻz'], ['kafe', 2, 'Kafe bekasi'],
+    ['mushuk', 2, 'Mushukcha tarbiyasi'], ['makiyaj', 3, 'Makiyaj saloni'], ['yashirin', 4, 'Yashirin buyumlar']]) {
     await press(user, `pk:${kind}`);
     assert.ok(button(last(user), new RegExp(`${size} kishi`)));
     await press(user, `pt:${kind}:${size}:1`);

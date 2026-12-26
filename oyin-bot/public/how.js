@@ -6,6 +6,8 @@ import { doll } from './doll.js';
 import { candy, cake, DEFS } from './sweets.js';
 import { room } from './xona.js';
 import { face as suspect } from './yuz.js';
+import { face } from './yuzcha.js';
+import { cat } from './mushukcha.js';
 
 const make = (tag, cls = '', html = '') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
 const pic = (w, h, body) => `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${body}</svg>`;
@@ -247,6 +249,24 @@ export const GUIDE = {
     [row(cap('<b>+10</b>', '3 harf'), cap('<b>+35</b>', '5 harf'), cap('<b>+80</b>', '7 harf')), '<b>Uzun soʻz</b> koʻproq ochko beradi. Adashsangiz ochko ketmaydi.'],
     [row(cap('<b>Sh</b>', 'bitta'), cap('<b>Oʻ</b>', 'bitta'), cap('<b>🔄</b>', 'aralashtirish')), 'Sh, Ch, Oʻ, Gʻ <b>bitta harf</b> hisoblanadi. Oʻrtadagi tugma harflarni aralashtiradi.'],
     [big('1️⃣', '2️⃣', '🏆'), '<b>Ikki raund</b>, hammaga bir xil harflar. Oxirida topilmagan soʻzlarni ham koʻrasiz.'],
+  ]],
+  mushuk: ['Mushukcha tarbiyasi', 'Mushukchangizni raqibnikidan baxtliroq qiling.', [
+    [row(`<span class="how-cat">${cat('want', 0, 0)}</span>`, cap('<b>🐟</b>', 'istagi')), 'Pufakchada mushukcha <b>nima xohlashi</b> chiqadi. Pastdan oʻshani tanlang.'],
+    [big('🛁', '🧶', '🤚', '😴'), 'Keyin ishni bajaring: koʻpikni yoring, koptokni tuting, <b>barmoq bilan silang</b>, chiroqlarni oʻchiring.'],
+    [big('⚡️', '💖', '➕'), '<b>Tez</b> bajarsangiz va ketma-ket adashmasangiz, koʻproq ochko. Notoʻgʻri tanlasangiz 3 ochko ketadi.'],
+    [row(...[1, 2, 3].map((n) => `<span class="how-cat">${cat('happy', n, n)}</span>`)), 'Mushukcha ulgʻayadi: <b>qoʻngʻiroqcha, bantik va toj</b> oladi. Kutib qolsa, xafa boʻladi.'],
+  ]],
+  makiyaj: ['Makiyaj saloni', '3 ta mijozga eng chiroyli makiyajni qiling.', [
+    [row(`<span class="how-face">${face('0.0.0.0.0.1.1.0.0')}</span>`, '<b>➡️</b>', `<span class="how-face">${face('5.2.2.1.3.1.1.1.1')}</span>`), 'Mijoz <b>nima xohlashini</b> aytadi: masalan, tilla soya, qizil lab va toj.'],
+    [big('🎨', '👄', '💅', '💇‍♀️'), 'Boʻlimni bosing va rang tanlang: koʻz soyasi, kiprik, lab, yonoq, tirnoq, soch, sirgʻa, bezak.'],
+    [big('🤍', '➡️', '❤️'), 'Keyin hammaniki yonma-yon chiqadi. <b>Kimniki ekani yashirin</b>, eng yoqqaniga ovoz bering.'],
+    [row(cap('<b>🎯</b>', '100 gacha'), cap('<b>❤️</b>', '+50')), 'Mijoz soʻraganiga moslik <b>100 ochkogacha</b>, har bir ovoz <b>50 ochko</b>.'],
+  ]],
+  yashirin: ['Yashirin buyumlar', 'Buyumlarni raqibdan oldin toping.', [
+    [row(cap('<b>🗝️</b>', 'Kalit'), cap('<b>💍</b>', 'Uzuk'), cap('<b>🦋</b>', 'Kapalak')), 'Pastda <b>topish kerak boʻlgan</b> 10 ta buyum turadi. Ularni katta rasmdan qidiring.'],
+    [big('👆', '🗝️', '✅'), 'Topsangiz <b>ustiga bosing</b>: +10 ochko. Kim birinchi bossa, oʻshaniki.'],
+    [big('❌', '⏳', '➖'), 'Boshqa narsani bossangiz 2 ochko ketadi va <b>bir zum</b> kutasiz. Shoshib bosmang!'],
+    [big('1️⃣', '2️⃣', '3️⃣', '✨'), '<b>3 ta rasm</b>, har biri qiyinroq. Vaqt tugayotganda ✨ qayerga qarashni koʻrsatadi.'],
   ]],
   kafe: ['Kafe bekasi', 'Mijozlarni xursand qilib, choychaqa yigʻing.', [
     [big('👩', '💭', '☕️'), 'Mijoz tepasida <b>nima xohlashi</b> turadi. Pastdan oʻsha taomni bosing, tayyorlana boshlaydi.'],

@@ -811,6 +811,109 @@ test('kafe: mijoz, kuyish, ketib qolish va telefon hisobi', () => {
   assert.deepEqual([1000, 3500, 9000].map((t) => sim.stage(hot, 2, t)), ['cook', 'ready', 'burnt']);
 });
 
+test('mushukcha: istak, adashish, xafa boʻlish va telefon hisobi', () => {
+  const rules = KINDS.mushuk;
+  const sim = require('../public/mushuk-sim');
+  for (let k = 0; k < 12; k++) {
+    const n = rules.sizes[k % 3];
+    const res = timed(rules, `mu${k}`, n);
+    if (k < 4) same(rules, `mu${k}`, n, res);
+    assert.ok(res.s.play.every((p) => p.sim.happy > 5), 'robot ishlaydi');
+  }
+  const s = rules.start('mu', 2);
+  for (const bad of ['', 'r', '5:7', '9:1,5:1', '90000:1', '1:1,']) assert.equal(rules.ok(s, 0, bad), false, bad);
+  const want = sim.wish(s.seed, 0);
+  const mine = sim.make(s.seed);
+  const taps = [[500, want], ...Array.from({ length: sim.STEPS[want] }, (_, k) => [600 + k * 100, sim.STEP])];
+  for (const [t, a] of taps) sim.tap(mine, t, a);
+  rules.apply(s, 0, `${taps.map((x) => x.join(':')).join()}@9000`);
+  assert.deepEqual(s.play[0].sim, mine);
+  assert.deepEqual([mine.happy, mine.k, mine.score > 15], [1, 1, true]);
+  rules.apply(s, 1, `80000:${want}@9000`);
+  assert.equal(s.play[1].sim.on, false, 'kelmagan vaqtda bosib boʻlmaydi');
+  // Juda tez bosish qadam hisoblanmaydi, adashsa birinchi ochko ketadi.
+  const fast = sim.make(s.seed);
+  sim.tap(fast, 500, want);
+  for (let k = 0; k < 40; k++) sim.tap(fast, 501, sim.STEP);
+  assert.deepEqual([fast.happy, fast.left], [0, sim.STEPS[want]]);
+  const was = mine.score;
+  sim.tap(mine, mine.at + 10, (mine.a + 1) % 6);
+  assert.equal(mine.score, was - 3);
+  sim.run(mine, 80000);
+  assert.ok(mine.lost > 3 && mine.score === 0);
+  for (let k = 1; k < 60; k++) assert.notEqual(sim.wish(7, k), sim.wish(7, k - 1));
+});
+
+test('yashirin buyumlar: rasm toʻgʻri, kim oldin topsa oʻshaniki', () => {
+  const rules = KINDS.yashirin;
+  const sim = require('../public/yashirin-sim');
+  for (const [title, , ...things] of sim.SCENES) {
+    assert.equal(new Set(things.map((x) => x[0])).size, things.length, title);
+    assert.equal(new Set(things.map((x) => x[1])).size, things.length, title);
+  }
+  for (let seed = 0; seed < 60; seed++) {
+    const all = Array.from({ length: sim.ROUNDS }, (_, q) => sim.scene(seed, q));
+    assert.equal(new Set(all.map((x) => x.at)).size, sim.ROUNDS, 'sahnalar takrorlanmaydi');
+    for (const { items, find } of all) {
+      assert.equal(new Set(find).size, sim.FIND);
+      for (const k of find) assert.equal(items.filter((x) => x[0] === items[k][0]).length, 1, 'topiladigan buyum bitta');
+      for (const [, x, y, size] of items) assert.ok(x > size * 0.5 && x < sim.W - size * 0.5 && y > size * 0.5 && y < sim.H - size * 0.5);
+    }
+  }
+  for (let k = 0; k < 40; k++) {
+    const n = rules.sizes[k % 3];
+    const res = timed(rules, `ya${k}`, n);
+    if (k < 10) same(rules, `ya${k}`, n, res);
+  }
+  const s = rules.start('ya', 2);
+  const { find, items } = sim.scene(s.seed, 0);
+  const other = items.map((_, k) => k).find((k) => !find.includes(k));
+  for (const bad of ['', '-1', '42', '100', 'a', '<b>']) assert.equal(rules.ok(s, 0, bad), false, bad);
+  rules.apply(s, 0, `${find[0]}@100`);
+  rules.apply(s, 1, `${find[0]}@101`);
+  assert.deepEqual([s.score, s.found], [[rules.FOUND, 0], [1, 0]]);
+  rules.apply(s, 0, `${other}@200`);
+  rules.apply(s, 0, `${find[1]}@300`);
+  assert.deepEqual([s.score[0], s.found[0]], [rules.FOUND - rules.WRONG, 1], 'adashgan bir zum kutadi');
+  rules.apply(s, 0, `${find[1]}@900`);
+  assert.equal(s.found[0], 2);
+  assert.equal('find' in rules.view(s, 0), false);
+});
+
+test('makiyaj: soʻrovga mosi 100 ochko, ovoz paytida egasi yashirin, rasm toʻgʻri', async () => {
+  const rules = KINDS.makiyaj;
+  for (let k = 0; k < 90; k++) {
+    const n = rules.sizes[k % 3];
+    const res = play(rules, `mk${k}`, n, (s) => {
+      if (s.over || s.phase !== 'vote') return;
+      for (let me = 0; me < n; me++) assert.ok(rules.view(s, me).show.every((x) => !('who' in x) && !('votes' in x)));
+    });
+    if (k < 20) same(rules, `mk${k}`, n, res);
+  }
+  const s = rules.start('mk', 3);
+  for (const bad of ['', '0.0.0', '8.0.0.0.0.0.0.0.0', '0.4.0.0.0.0.0.0.0', '0.0.0.0.0.0.0.0.0.0']) assert.equal(rules.ok(s, 0, bad), false, bad);
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../public/yuzcha.js'), 'utf8');
+  const { NAMES, SHADOWS, LIPS, CHEEKS, NAILS, HAIRS, hairColors, face } = await import(`data:text/javascript,${encodeURIComponent(src)}`);
+  assert.deepEqual([SHADOWS, NAMES.lash, LIPS, CHEEKS, NAILS, NAMES.hair, HAIRS, NAMES.ear, NAMES.decor].map((x) => x.length), rules.SIZES);
+  assert.deepEqual([NAMES.shadow, NAMES.lips, NAMES.cheek, NAMES.nails, hairColors(7)].map((x) => x.length), [8, 8, 4, 8, 6]);
+  rules.SIZES.forEach((n, k) => {
+    for (let x = 0; x < n; x++) {
+      const look = Array(9).fill(0);
+      look[k] = x;
+      assert.doesNotMatch(face(look.join('.')), /undefined|NaN/);
+    }
+  });
+  const at = [0, 1, 2, 4, 5, 7, 8];
+  rules.THEMES.forEach(([title, , , , ...lists], theme) => {
+    const look = Array(9).fill(0);
+    lists.forEach((list, j) => {
+      assert.ok(list.length && list.every((x) => x < rules.SIZES[at[j]]), title);
+      look[at[j]] = list[0];
+    });
+    assert.equal(rules.fit(theme, look.join('.')), 100, title);
+  });
+});
+
 test('mashina poygasi: marra, buyumlar, yoʻl telefonda ham bir xil', () => {
   const rules = KINDS.avto;
   const sim = require('../public/avto-sim');

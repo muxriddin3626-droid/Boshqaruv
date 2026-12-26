@@ -34,7 +34,7 @@ function patch(proto = Telegram.prototype) {
   };
 }
 
-const VERSION = 5; // rasm almashtirilsa oshiriladi, aks holda Telegram eskisini ko'rsataveradi
+const VERSION = 6; // rasm almashtirilsa oshiriladi, aks holda Telegram eskisini ko'rsataveradi
 const MAX_CAPTION = 1000;
 const WIN = '5046509860389126442'; // 🎉 mushak effekti
 
