@@ -13,6 +13,7 @@ const call = require('./call');
 const gone = require('./gone');
 const awake = require('./awake');
 const leavers = require('./leavers');
+const gather = require('./gather');
 const { patient } = require('./net');
 const { createBot } = require('./bot');
 const { createServer } = require('./web');
@@ -40,7 +41,7 @@ async function describe(bot) {
 
 async function main() {
   await db.ready;
-  const { adminCommands, bot, closeStale, tourSay, leagueSay, writeHelp, setAge, social } = createBot({ token, publicUrl, adminIds, apiRoot: process.env.TELEGRAM_API_ROOT });
+  const { adminCommands, bot, closeStale, gatherSay, tourSay, leagueSay, writeHelp, setAge, social } = createBot({ token, publicUrl, adminIds, apiRoot: process.env.TELEGRAM_API_ROOT });
   await call.init();
   await robot.init();
   await games.restore();
@@ -76,6 +77,8 @@ async function main() {
     setTimeout(fillQueue, 5000);
   };
   fillQueue();
+  // Koʻp odamga yozadi, shuning uchun navbatlarni toʻxtatmasdan alohida yuradi.
+  setInterval(() => gather.tick(gatherSay).then((n) => n !== null && console.log(`Birga oʻynash: ${n} kishiga yozildi`)).catch((e) => console.error('Birga oʻynash xatosi:', e.message)), 30000);
 
   const loadPhoto = async (fileId) => {
     const res = await fetch(await bot.telegram.getFileLink(fileId), { signal: AbortSignal.timeout(10000) });

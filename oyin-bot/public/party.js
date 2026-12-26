@@ -51,7 +51,7 @@ function connect() {
   ws = new WebSocket(`${location.origin.replace('http', 'ws')}/ws`);
   ws.onopen = () => {
     if (g) fresh = true;
-    send({ t: 'party', initData: tg?.initData || '', id: query.get('id') });
+    send({ t: query.has('new') ? 'quick' : 'party', initData: tg?.initData || '', id: query.get('id') });
   };
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);

@@ -263,6 +263,19 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
     return send(ws, { t: 'next', party: t.id });
   }
 
+  // "Hozir oʻynash": yangi odamga stol darrov ochiladi va oʻyin boshlanadi.
+  const QUICK = 'xokkey';
+  async function quick(ws, msg) {
+    const id = verifyInitData(msg.initData, token);
+    if (!id) return send(ws, { t: 'error', text: 'Oʻyinni bot ichidagi tugma orqali qayta oching.' });
+    const { state, table: t } = await party.quick(id, QUICK, party.KINDS[QUICK].sizes[0]);
+    if (state === 'playing') return send(ws, { t: 'error', text: 'Avval boshlangan oʻyiningizni tugating.' });
+    if (!t) return send(ws, { t: 'error', text: 'Oʻyin ochilmadi. Botga /start yozing.' });
+    t.online ||= (seat) => t.seats[seat] === id || online(t, seat);
+    if (state === 'ok' && t.status === 'open') await party.fill(t);
+    return send(ws, { t: 'next', party: t.id });
+  }
+
   // ---------- Davra stollari ----------
 
   const online = (t, i) => [...wss.clients].some((ws) => ws.party === t && ws.seat === t.seats[i] && ws.readyState === 1);
@@ -379,6 +392,11 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
       if (ws.party) return partyMessage(ws, msg);
       if (!ws.game) {
         if (msg.t === 'party') return joinParty(ws, msg);
+        if (msg.t === 'quick') {
+          if (Date.now() - (ws.againAt || 0) < 700) return;
+          ws.againAt = Date.now();
+          return void quick(ws, msg).catch((e) => console.error('Tezkor oʻyin ochilmadi:', e.message));
+        }
         if (msg.t === 'app') ws.userId ||= verifyInitData(msg.initData, token);
         else if (msg.t === 'cast' && ws.userId) stream.handle(ws, msg);
         else if (msg.t === 'local') openLocal(ws, msg);

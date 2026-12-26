@@ -14,7 +14,7 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
 - **♟ Shaxmat / ⚫ Shashka / 🔴 To'rtta qator / 🎲 Nardi** - navbatdagi reytingi eng yaqin odam bilan juftlaydi
   Shu o'yinni ko'p o'ynagan va hali hech narsa o'ynamagan yangi onlayn odamlarga "o'ynaysizmi?" degan taklif boradi (`src/call.js`):
   ismsiz, bir odamga 30 daqiqada koʻpi bilan bitta (`oyin_users.call_quiet`).
-  Bir daqiqagacha odam topilmasa, robot qo'shiladi (yoki darhol robot tanlanadi:
+  20 soniyacha odam topilmasa, robot qo'shiladi (yoki darhol robot tanlanadi:
   oson, o'rta, kuchli). Robotlarning ismi bor (Malika, Jasur...), yonida doim 🤖
   belgisi turadi, tanishuvda qatnashmaydi va reytingga ta'sir qilmaydi.
   Odam kam paytda yana 6 ta robot yordam beradi: odam yutsa keyingisi kuchli, yutqazsa oson bo'ladi.
@@ -27,9 +27,11 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
   🟦 kubiklar jangi, 🏃 yugurish poygasi, 🐍 ilonlar jangi (2-4), 🏁 sharlar poygasi (2, 4, 6, 8), ⚽️ penalti (2),
   🏒 aeroxokkey (2), 💣 bombachi, 🎯 tanklar jangi, 🏰 savdogar (2-4).
   Qoidalar `src/davra/`, stollar `src/party.js`, ko'rinishi `public/party.*` va `public/p-*.js`.
-  Ochiq stol 40 soniyada to'lmasa, bo'sh joylarga 🤖 o'tiradi (`PARTY_FILL_MS`). Ikki marta kechikkan yoki
+  Ochiq stol 12-20 soniyada to'lmasa, bo'sh joylarga 🤖 o'tiradi (`PARTY_FILL_MS`). Ikki marta kechikkan yoki
   chiqib ketgan odam o'rniga kompyuter yuradi. Viktorina savollari `src/davra/savollar.js` da.
   Mafiyada erkin yozish faqat stoldagi hamma 18+ bo'lsa ochiladi, aks holda tayyor iboralar bilan.
+- **▶️ Hozir oʻynash** - hali oʻynamagan odam /start bossa, menyu oʻrniga bitta tugma: Aeroxokkey darrov ochiladi, menyu birinchi oʻyindan keyin keladi.
+- **🎉 Birga oʻynaymiz** (`src/gather.js`) - har kuni 20:00 da (`GATHER_START`) hammaga bitta oʻyinga chaqiruv, 3 kun javobsiz qolganga bormaydi.
 - **🎁 Tanga, daraja, liga** - `src/rewards.js`, narxlar `src/items.js`, ilova `public/club.*`. Kunlik sovg'a,
   o'yin uchun tanga (kuniga 20 o'yin, bitta raqib bilan 5 o'yingacha), bezaklar do'koni, dushanbada tugaydigan
   liga (300/200/100 tanga), nishonlar. Tanga pulga sotilmaydi va almashmaydi.

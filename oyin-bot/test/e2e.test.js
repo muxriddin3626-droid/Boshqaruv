@@ -813,6 +813,25 @@ test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya
 test('3 kishilik durak: havola, restart, yakun va robotli stol', async () => {
   const ids = [461, 462, 463];
   await msg(461, '/start');
+  // Yangi odamga menyu emas, bitta tugma: oʻyin darrov ochiladi.
+  assert.equal(last(461).reply_markup.keyboard, undefined);
+  assert.match(button(last(461), /Hozir oʻynash/).web_app.url, /app\/party\?new=1$/);
+  const fast = new WebSocket(`ws://localhost:${port}/ws`);
+  let opened = null;
+  fast.on('message', (raw) => (opened = JSON.parse(raw)));
+  await new Promise((r) => fast.on('open', r));
+  await msg(460, '/start');
+  fast.send(JSON.stringify({ t: 'quick', initData: initData(460) }));
+  await until(() => opened, 'tezkor oʻyin');
+  assert.equal(opened.t, 'next');
+  fast.send(JSON.stringify({ t: 'party', initData: initData(460), id: opened.party }));
+  await until(() => opened.t === 'party', 'stol');
+  assert.deepEqual([opened.g.kind, opened.g.status, opened.g.seats.some((s) => /🤖/.test(s.name))], ['xokkey', 'active', true]);
+  fast.close();
+  await press(460, 'ptleave');
+  await msg(460, '/start');
+  assert.ok(last(460).reply_markup.keyboard, 'oʻynagan odamga menyu');
+  await press(461, 'menu');
   // Hamma o'yin menyuda turadi va har bir tugma ishlaydi.
   const keys = sent.findLast((m) => m.chat_id === 461 && m.reply_markup?.keyboard).reply_markup.keyboard.flat().map((b) => b.text);
   for (const { icon, name } of Object.values(require('../src/davra'))) assert.ok(keys.some((k) => k.startsWith(`${icon} ${name}`)), name);
@@ -1011,7 +1030,7 @@ test('durak, domino, dengiz jangi, besh qator: yashirin qoʻl, restart, yakun va
     const id = 411 + i;
     await msg(id, '/start');
     await press(id, `bot:${kind}:hard`);
-    const c = await board(id, gameIdOf(await until(() => last(id)?.reply_markup?.inline_keyboard?.flat().some((b) => b.web_app) && last(id), kind)));
+    const c = await board(id, gameIdOf(await until(() => last(id)?.reply_markup?.inline_keyboard?.flat().some((b) => /game=/.test(b.web_app?.url)) && last(id), kind)));
     for (let n = 0; n < 2; n++) {
       await until(() => c.state.moves.length, `${kind}: robot yurishi`);
       c.send({ t: 'move', id: c.state.moves[0].id });

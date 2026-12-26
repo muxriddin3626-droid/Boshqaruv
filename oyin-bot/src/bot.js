@@ -20,6 +20,7 @@ require('./net').patch();
 const look = require('./look');
 look.patch();
 const gone = require('./gone');
+const gather = require('./gather');
 const { cut } = require('./text');
 gone.patch();
 const { quote, folded } = look;
@@ -210,7 +211,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const share = `https://t.me/share/url?url=${encodeURIComponent(partyLink(t.id))}&text=${encodeURIComponent(`${t.rules.icon} ${t.rules.name} oʻynaymizmi? Stolda joy bor!`)}`;
     return ctx.reply(
       `<b>${t.rules.icon} ${t.rules.name}, ${t.size} kishilik</b>\n👥 Hozir stolda ${t.seats.length} kishi\n\n` +
-        (t.open ? quote('Odamlar yigʻilmoqda, onlayn odamlarga ham yozaman. Bir daqiqagacha toʻlmasa, boʻsh joylarga kompyuter 🤖 oʻtiradi.') : `Doʻstlaringizga shu havolani yuboring:\n${partyLink(t.id)}\n\n${quote('Hamma yigʻilsa, oʻyin oʻzi boshlanadi.')}`),
+        (t.open ? quote('Odamlar yigʻilmoqda, onlayn odamlarga ham yozaman. 20 soniyacha toʻlmasa, boʻsh joylarga kompyuter 🤖 oʻtiradi.') : `Doʻstlaringizga shu havolani yuboring:\n${partyLink(t.id)}\n\n${quote('Hamma yigʻilsa, oʻyin oʻzi boshlanadi.')}`),
       html({ ...Markup.inlineKeyboard([[partyButton(t)], [Markup.button.url('📤 Doʻstni chaqirish', share), btn('✖️ Chiqish', 'ptleave')]]), link_preview_options: { is_disabled: true } })
     );
   }
@@ -481,6 +482,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (ctx.chat?.type !== 'private' || !ctx.from) return;
     ctx.user = await db.touchUser(ctx.from);
     if (ctx.user.gone) await gone.clear(ctx.from.id);
+    if (ctx.user.gather_miss) await db.setUser(ctx.from.id, { gather_miss: 0 });
     if (ctx.user.banned) return;
     friends.touch(ctx.from.id);
     games.watching(ctx.from.id, true); // ilovada kutayotgan boʻlsa, xabarlar endi suhbatga keladi
@@ -542,11 +544,30 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       html(Markup.inlineKeyboard([[btn('🤖 Kompyuter bilan', `bot:${kind}:easy`), btn('🔎 Odam qidirish', `find:${kind}`)]])));
   }
 
+  // Hali hech narsa oʻynamagan odamga 30 dan ortiq tugma oʻrniga bitta: bosishi bilan oʻyin ochiladi.
+  const sendMenu = async (id, text) => {
+    await db.setUser(id, { menu_v: MENU_VERSION });
+    await send(id, text, menuOf(id));
+  };
+  bot.action('menu', (ctx) => sendMenu(ctx.from.id, '🎮 <b>32 xil oʻyin</b>\nPastdagi tugmalardan tanlang 👇'));
+  party.events.on('end', async (t) => {
+    for (const id of t.seats.filter(party.human)) {
+      if ((await db.getUser(id))?.menu_v === 0) await sendMenu(id, '🎮 <b>Botda yana 31 xil oʻyin bor!</b>\nPastdagi tugmalardan tanlang 👇');
+    }
+  });
+
   bot.start(async (ctx) => {
-    await db.setUser(ctx.from.id, { step: null, menu_v: MENU_VERSION });
+    await db.setUser(ctx.from.id, { step: null });
+    const fresh = !ctx.payload && ctx.user.menu_v === 0 && !isAdmin(ctx.from.id) && !(await db.one('SELECT 1 FROM oyin_tastes WHERE user_id = ?', ctx.from.id));
+    if (fresh) {
+      return picture(ctx.from.id, 'salom',
+        `👋 Assalomu alaykum, <b>${esc(ctx.user.name)}</b>!\n\n🏒 <b>Aeroxokkey</b>: shaybani raqib darvozasiga uring.\n${quote('Tugmani bosing, oʻyin darrov boshlanadi. Jonli odam boʻlmasa, raqibingiz kompyuter 🤖 boʻladi.')}`,
+        Markup.inlineKeyboard([[Markup.button.webApp('▶️ Hozir oʻynash', `${publicUrl}/app/party?new=1`)], [btn('🎮 Hamma oʻyinlar (32 ta)', 'menu')]]));
+    }
+    await db.setUser(ctx.from.id, { menu_v: MENU_VERSION });
     await picture(ctx.from.id, 'salom',
       `👋 Assalomu alaykum, <b>${esc(ctx.user.name)}</b>!\n\n<b>32 xil oʻyin bitta botda</b>\n` +
-        `${quote('♟ Shaxmat, nardi, durak, mafiya va boshqalar\n🆚 Jonli raqiblar yoki doʻstlaringiz bilan\n🏆 Reyting, haftalik liga va kechki turnir\n🎁 Har kuni sovgʻa va jumboq\n💬 Xohlasangiz, yangi tanishlar (18+)')}\n\nOʻyinni tanlang 👇`,
+        `${quote('♟ Shaxmat, nardi, durak, mafiya va boshqalar\n🆚 Jonli raqiblar yoki doʻstlaringiz bilan\n🏆 Reyting, haftalik liga va kechki turnir\n🎉 Har kuni ${gather.START} da birga oʻynaymiz\n🎁 Har kuni sovgʻa va jumboq\n💬 Xohlasangiz, yangi tanishlar (18+)')}\n\nOʻyinni tanlang 👇`,
       menuOf(ctx.from.id)
     );
     const [tag, code] = [ctx.payload?.slice(0, 2), ctx.payload?.slice(2)];
@@ -568,7 +589,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       [
         '❓ <b>Yordam</b>\nBoʻlimni bosing, toʻliq ochiladi.',
         `🎮 <b>Oʻyinlar</b>\n${folded([
-          `<b>${Object.values(GAME).join(' / ')}</b> - reytingi yaqin onlayn raqib topadi, onlayn odamlarga ham taklif yuboradi. Bir daqiqagacha odam chiqmasa, kompyuter raqib 🤖 qoʻshiladi.`,
+          `<b>${Object.values(GAME).join(' / ')}</b> - reytingi yaqin onlayn raqib topadi, onlayn odamlarga ham taklif yuboradi. 20 soniyacha odam chiqmasa, kompyuter raqib 🤖 qoʻshiladi.`,
           '<b>Yashil tugmalar yoki 🎉 Davra oʻyinlari</b> - Aeroxokkey, Bombachi, Tanklar jangi, Savdogar, Sharlar poygasi, Kubiklar jangi, Yugurish poygasi, Ilonlar jangi, Penalti, Uy dizayni, Kim aybdor?, Meni bilasanmi?, Soʻz topish, Moda bellashuvi, Shirinliklar jangi, Tort ustasi, Juftini top, Mafiya, Ludo, Krokodil va boshqalar: tasodifiy odamlar yoki doʻstlaringiz bilan.',
           "<b>👫 Do'st bilan</b> - do'stingizga yuboriladigan taklif havolasi.",
           '<b>📱 Bitta telefonda</b> - yoningizdagi odam bilan navbatma-navbat.',
@@ -848,7 +869,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (result === 'playing') return sayPlaying(ctx);
     if (result === 'waiting') {
       await ctx.reply(
-        `🔎 <b>${GAME[kind]}: raqib qidirilmoqda...</b>\n\n${quote('Onlayn odamlarga ham yozaman. Bir daqiqagacha odam topilmasa, kompyuter raqib 🤖 qoʻshaman.')}\n\nKutmasdan u bilan boshlash ham mumkin 👇`,
+        `🔎 <b>${GAME[kind]}: raqib qidirilmoqda...</b>\n\n${quote('Onlayn odamlarga ham yozaman. 20 soniyacha odam topilmasa, kompyuter raqib 🤖 qoʻshaman.')}\n\nKutmasdan u bilan boshlash ham mumkin 👇`,
         html(Markup.inlineKeyboard([
           Object.entries(LEVELS).map(([level, text]) => btn(text, `bot:${kind}:${level}`)),
           [btn('✖️ Bekor qilish', 'stop')],
@@ -882,6 +903,11 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     over: (id, message, c) =>
       bot.telegram.editMessageText(id, message, undefined, `⌛️ <b>${callName(c)}</b>\nBu taklif tugadi.`, html(Markup.inlineKeyboard([callAgain(c)]))).catch(() => {}),
   });
+  const gatherSay = (id, kind, size) => {
+    const { icon, name } = party.KINDS[kind];
+    return send(id, `🎉 <b>Birga oʻynaymiz!</b>\n\nBugungi oʻyin: ${icon} <b>${name}</b>\n${quote(`Har kuni ${gather.START} da hammani bitta oʻyinga chaqiraman, shunda jonli raqib koʻproq boʻladi.`)}`,
+      Markup.inlineKeyboard([[btn('✅ Qoʻshilish', `pt:${kind}:${size}:1`)], [btn('🔕 Taklif kelmasin', 'calls:1')]]));
+  };
   bot.action(/^cy:(\w+)$/, async (ctx) => {
     await dropButtons(ctx);
     const seat = party.activeOf(ctx.from.id);
@@ -1731,7 +1757,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     return ctx.reply('Menyudan tanlang 👇', menuOf(ctx.from.id));
   });
 
-  return { adminCommands: adminTools.commands, bot, closeStale, tourSay, leagueSay, writeHelp, setAge, social };
+  return { adminCommands: adminTools.commands, bot, closeStale, gatherSay, tourSay, leagueSay, writeHelp, setAge, social };
 }
 
 module.exports = { createBot };

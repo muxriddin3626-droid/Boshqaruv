@@ -15,7 +15,7 @@ const { shuffle } = require('./dice');
 
 const SPEED = (Number(process.env.PARTY_TURN_MS) || 40000) / 40000; // testlar uchun
 const AUTO = 0.3; // o'zi yurmayotgan o'yinchi ortiqcha kuttirmasin
-const FILL_MS = Number(process.env.PARTY_FILL_MS) || 40 * 1000; // ochiq stolda odam kutish
+const FILL_MS = Number(process.env.PARTY_FILL_MS) || 12 * 1000; // ochiq stolda odam kutish
 const OPEN_MS = 30 * 60 * 1000; // do'stlar stoli
 const KEEP_MS = 10 * 60 * 1000;
 const ROBOT_MS = 1000;
@@ -24,6 +24,8 @@ const PAY = {
 };
 
 const events = new EventEmitter(); // 'wait' (stol, kim), 'start', 'update', 'frame' (jonli o'yin qadami), 'turn', 'react', 'say', 'ink', 'end'
+let extraWait = () => 0; // birga o'ynash vaqtida stol uzoqroq kutadi (src/gather.js)
+const fillMs = (t) => FILL_MS + extraWait(t);
 const tables = new Map();
 const byUser = new Map();
 const human = (id) => id > 0;
@@ -147,7 +149,7 @@ function wait(t, userId) {
 // Onlayn odamlarga taklif ketdi: javob berishga ulgursin.
 function hold(t) {
   if (t.status !== 'open') return false;
-  t.since += FILL_MS / 2;
+  t.since += FILL_MS * 0.4;
   events.emit('update', t);
   return true;
 }
@@ -159,6 +161,14 @@ const find = enter(async (userId, kind, size) => {
     if (t.status === 'open' && t.open && t.kind === kind && t.size === size && !(await clash(t, userId))) return sit(t, userId);
   }
   return wait(await make(userId, kind, size, true), userId);
+});
+// Yangi odamning birinchi o'yini: odam kutayotgan stol bo'lsa o'shanga, bo'lmasa kutmasdan kompyuter bilan.
+const quick = enter(async (userId, kind, size) => {
+  if ((await db.getUser(userId))?.banned) return null;
+  for (const t of tables.values()) {
+    if (t.status === 'open' && t.open && t.kind === kind && t.size === size && t.seats.length && !(await clash(t, userId))) return sit(t, userId);
+  }
+  return make(userId, kind, size, false);
 });
 const create = enter((userId, kind, size) => make(userId, kind, size, false));
 const join = enter(async (userId, id) => {
@@ -413,7 +423,7 @@ function view(t, me) {
   return {
     id: t.id, kind: t.kind, name: t.rules.name, icon: t.rules.icon, about: t.rules.about,
     size: t.size, status: t.status, open: t.open, me, host: me === 0,
-    link: t.status === 'open' ? linkOf(t.id) : null, fillIn: t.status === 'open' && t.open ? Math.max(0, FILL_MS - (Date.now() - t.since)) : null,
+    link: t.status === 'open' ? linkOf(t.id) : null, fillIn: t.status === 'open' && t.open ? Math.max(0, fillMs(t) - (Date.now() - t.since)) : null,
     seats: t.seats.map((id, i) => ({ name: t.users[i].name, ...games.look(t.users[i], id), ...avatar.view(t, i), ...seat(t, i, me) })),
     felt: rewards.wearing(t.users[me], 'felt'), reactions: games.reactions(t), left: taps.left(t, me, games.reactions(t)), reward: t.rewards[me] || null,
     chat: Boolean(t.rules.chat && t.freeChat),
@@ -437,7 +447,7 @@ const frame = (t, me) => ({ ...moving(t, me), seats: t.seats.map((_, i) => seat(
 async function sweep(now = Date.now()) {
   for (const t of [...tables.values()]) {
     if (t.status !== 'open') continue;
-    if (t.open && now - t.since > FILL_MS) await fill(t);
+    if (t.open && now - t.since > fillMs(t)) await fill(t);
     else if (!t.open && now - t.since > OPEN_MS) {
       close(t);
       await save(t);
@@ -448,5 +458,5 @@ async function sweep(now = Date.now()) {
 
 module.exports = {
   KINDS, events, hold, restore, find, create, host, setMessage, inChat, join, fill, leave, move, back, react, say, draw, view, frame, sweep, seatOf, human,
-  again, get: (id) => tables.get(id), activeOf: (id) => byUser.get(id) || null, setLink: (fn) => (linkOf = fn),
+  again, quick, setWait: (fn) => (extraWait = fn), get: (id) => tables.get(id), activeOf: (id) => byUser.get(id) || null, setLink: (fn) => (linkOf = fn),
 };

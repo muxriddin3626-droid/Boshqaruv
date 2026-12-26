@@ -484,7 +484,7 @@ function render() {
   $('#same').className = `act${again === 'asked' ? ' asked' : ''}`;
   $('#same').disabled = ['again', 'search'].includes(again);
   $('#newRival').hidden = again === 'search';
-  if (ended() && again) $('#status').textContent = { asked: '🔄 Raqib yana oʻynamoqchi!', again: 'Taklif yuborildi, raqib javobini kutyapmiz', search: 'Bir daqiqagacha odam topilmasa, kompyuter 🤖 oʻynaydi' }[again];
+  if (ended() && again) $('#status').textContent = { asked: '🔄 Raqib yana oʻynamoqchi!', again: 'Taklif yuborildi, raqib javobini kutyapmiz', search: '20 soniyacha odam topilmasa, kompyuter 🤖 oʻynaydi' }[again];
   $('#reactions').hidden = g.status !== 'active' && g.status !== 'done';
   if ($('#reactions').children.length !== g.reactions.length) {
     $('#reactions').replaceChildren(...g.reactions.map((emoji) => {

@@ -6,8 +6,8 @@ const db = require('./db');
 const games = require('./games');
 const robot = require('./robot');
 
-const ROBOT_WAIT_MS = 30 * 1000;
-const HOLD_MS = 30 * 1000; // onlayn odamlarga taklif ketgan bo'lsa, robot shuncha kechroq keladi
+const ROBOT_WAIT_MS = 12 * 1000; // navbat 5 soniyada bir tekshiriladi
+const HOLD_MS = 5 * 1000; // onlayn odamlarga taklif ketgan bo'lsa, robot shuncha kechroq keladi
 const INVITE_MS = 24 * 60 * 60 * 1000;
 
 const events = new EventEmitter(); // 'wait' (id, kind) - navbatda qoldi, 'stop' (id)
@@ -65,7 +65,7 @@ const meet = locked(async (userId, hostId, kind) => {
   return 'started';
 });
 
-// Yarim daqiqada (taklif ketgan bo'lsa, bir daqiqada) odam topilmaganlarga robot qo'shadi.
+// 20 soniyacha odam topilmaganlarga robot qo'shadi.
 const addRobots = locked(async () => {
   const rows = await db.all(
     'DELETE FROM oyin_queue WHERE since < ? RETURNING user_id, kind',

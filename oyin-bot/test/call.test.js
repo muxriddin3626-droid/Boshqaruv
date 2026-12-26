@@ -67,7 +67,7 @@ test('taklif faqat shu oʻyinni yoqtiradigan, boʻsh va onlayn odamga boradi', a
   await until(() => asks.length, 'taklif');
   await calm();
   assert.deepEqual(asks.map(([id]) => id), [2]);
-  assert.ok((await since(1)) > before + 25000, 'robot kechroq keladi');
+  assert.ok((await since(1)) > before + 4500, 'robot kechroq keladi');
 
   const { code } = asks[0][1];
   assert.equal(call.take(3, code), null, 'begona kod ishlamaydi');
@@ -119,7 +119,7 @@ test('davra stoli: taklif, 18+ va stol toʻlishi', async () => {
   const { table: t } = await party.find(31, 'penalti', 2);
   await until(() => asks.length === 2, 'penalti');
   await calm();
-  assert.ok(party.view(t, 0).fillIn > 41000, 'stol uzoqroq kutadi');
+  assert.ok(party.view(t, 0).fillIn > 12500, 'stol uzoqroq kutadi');
   await party.join(33, call.take(33, asks[0][1].code).table.id);
   assert.equal(t.status, 'active');
   assert.deepEqual(overs, [34], 'ulgurmaganga aytiladi');
