@@ -817,6 +817,12 @@ test('3 kishilik durak: havola, restart, yakun va robotli stol', async () => {
   const keys = sent.findLast((m) => m.chat_id === 461 && m.reply_markup?.keyboard).reply_markup.keyboard.flat().map((b) => b.text);
   for (const { icon, name } of Object.values(require('../src/davra'))) assert.ok(keys.some((k) => k.startsWith(`${icon} ${name}`)), name);
   assert.equal(new Set(keys).size, keys.length, 'bir xil yozuvli tugma yoʻq');
+  assert.deepEqual(keys.slice(0, 3).map((k) => k.split(' ')[1]), ['Aeroxokkey', 'Bombachi', 'Tanklar']);
+  // Do'st bilan bo'limida ham hamma o'yin bor.
+  await msg(461, keys.find((k) => k === "👫 Do'st bilan"));
+  const withFriend = last(461).reply_markup.inline_keyboard.flat().map((b) => b.callback_data);
+  for (const kind of Object.keys(require('../src/davra'))) assert.ok(withFriend.includes(`pk:${kind}`), kind);
+  assert.ok(withFriend.includes('inv:chess'));
   await msg(461, '🐍 Ilonlar jangi');
   assert.match(lastText(461), /Ilonlar jangi/);
   assert.equal(last(461).reply_markup.inline_keyboard[0][0].callback_data, 'pt:ilon:2:1');

@@ -3,14 +3,14 @@
 //   apply(s, i, id), policy(s, i) - kompyuter, view(s, men), seat(s, i, tugadi, men), result(s) - first/safe/loser.
 //   live: true - jonli o'yin: maydon limit(s) oralig'ida o'zi yuradi, odam steer(s, i, id) bilan boshqaradi, s.bots - robotlar joyi.
 module.exports = {
-  kubik: require('./kubik'),
-  poyga: require('./poyga'),
-  ilon: require('./ilon'),
-  shar: require('./shar'),
   xokkey: require('./xokkey'),
   bomba: require('./bomba'),
   tank: require('./tank'),
   savdo: require('./savdo'),
+  kubik: require('./kubik'),
+  poyga: require('./poyga'),
+  ilon: require('./ilon'),
+  shar: require('./shar'),
   penalti: require('./penalti'),
   bilasan: require('./bilasan'),
   aybdor: require('./aybdor'),
