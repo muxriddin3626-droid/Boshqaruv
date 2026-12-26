@@ -13,8 +13,9 @@ const ONLINE_MS = 15 * 60 * 1000; // botda yoki ilovada oxirgi marta ko'ringan v
 const GAP_MS = 30 * 60 * 1000; // bitta odamga takliflar orasi
 const REST_MS = 60 * 60 * 1000; // "Hozir emas" degan odamga shuncha vaqt yozilmaydi
 const MAX = 10;
+const LIVE_MS = 10 * 60 * 1000; // taklif shuncha vaqt ishlaydi: odam xabarni darrov ko'rmasligi mumkin
 
-const calls = new Map(); // kod -> { code, host, kind, table, sent: Map(id -> xabar), closed }
+const calls = new Map(); // kod -> { code, host, kind, table, sent: Map(id -> xabar) }
 const quietUntil = new Map(); // bazada ham turadi: bot qayta ishga tushsa odam yana bezovta qilinmasin
 function hush(id, ms) {
   const until = Date.now() + ms;
@@ -67,28 +68,25 @@ async function seek(host, kind, table = null) {
   if (!me || me.banned) return;
   // Shu orada raqib topilgan yoki qidiruv to'xtatilgan bo'lishi mumkin. Javob berishga ulgursin deb robot kechroq keladi.
   if (!(await (table ? party.hold(table) : lobby.hold(host, kind)))) return;
-  const c = { code: crypto.randomBytes(8).toString('hex'), host, kind, table, sent: new Map(), closed: false };
+  const c = { code: crypto.randomBytes(8).toString('hex'), host, kind, table, sent: new Map() };
   calls.set(c.code, c);
+  setTimeout(() => expire(c), LIVE_MS).unref();
   await Promise.all(list.map(async (u) => {
     if ((quietUntil.get(u.id) || 0) > Date.now()) return; // boshqa taklif ayni paytda ketdi
     hush(u.id, GAP_MS);
     c.sent.set(u.id, null);
     const m = await say.ask(u.id, c);
     if (!m) return c.sent.delete(u.id);
-    if (c.closed) say.over(u.id, m.message_id, c);
-    else if (c.sent.has(u.id)) c.sent.set(u.id, m.message_id);
+    if (c.sent.has(u.id)) c.sent.set(u.id, m.message_id);
   }));
 }
 const start = (...args) => seek(...args).catch((e) => console.error('Taklif yuborilmadi:', e.message));
 
-// Qidiruv tugadi: javob bermaganlarning xabaridagi tugmalar eskirib qolmasin.
-function close(match) {
-  for (const c of [...calls.values()]) {
-    if (!match(c)) continue;
-    c.closed = true;
-    calls.delete(c.code);
-    for (const [id, message] of c.sent) if (message) say.over(id, message, c);
-  }
+// Vaqti o'tdi: xabar oddiy "o'ynash" tugmasiga aylanadi. O'yin boshlanib ketsa ham taklif shungacha ishlayveradi:
+// kech javob bergan odam robotning o'rniga o'tiradi yoki unga boshqa raqib qidiriladi (src/bot.js).
+function expire(c) {
+  calls.delete(c.code);
+  for (const [id, message] of c.sent) if (message) say.over(id, message, c);
 }
 
 // Taklifga javob. Natija: taklif yoki null (eskirgan yoki bu odamga yuborilmagan).
@@ -99,14 +97,11 @@ function take(id, code) {
 const rest = (id) => hush(id, REST_MS);
 
 lobby.events.on('wait', (id, kind) => start(id, kind));
-lobby.events.on('stop', (id) => close((c) => c.host === id && !c.table));
 games.events.on('start', (g) => {
   const ids = Object.values(g.players);
   if (!g.tour) played(ids, g.kind);
-  close((c) => !c.table && ids.includes(c.host));
 });
 party.events.on('wait', (t, id) => start(id, t.kind, t));
-party.events.on('update', (t) => t.status !== 'open' && calls.size && close((c) => c.table === t));
 party.events.on('start', (t) => played(t.seats, `p:${t.kind}`));
 
-module.exports = { init, take, rest, fans, setSay: (x) => (say = x) };
+module.exports = { init, take, rest, fans, expire, setSay: (x) => (say = x) };

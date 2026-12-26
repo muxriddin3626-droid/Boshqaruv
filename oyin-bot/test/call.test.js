@@ -67,7 +67,7 @@ test('taklif faqat shu oʻyinni yoqtiradigan, boʻsh va onlayn odamga boradi', a
   await until(() => asks.length, 'taklif');
   await calm();
   assert.deepEqual(asks.map(([id]) => id), [2]);
-  assert.ok((await since(1)) > before + 4500, 'robot kechroq keladi');
+  assert.ok((await since(1)) > before + 14500, 'robot kechroq keladi');
 
   const { code } = asks[0][1];
   assert.equal(call.take(3, code), null, 'begona kod ishlamaydi');
@@ -78,7 +78,7 @@ test('taklif faqat shu oʻyinni yoqtiradigan, boʻsh va onlayn odamga boradi', a
   await until(async () => (await db.one("SELECT n FROM oyin_tastes WHERE user_id = 2 AND kind = 'chess'")).n === 2, 'qiziqish oshdi');
 });
 
-test('taklif koʻpaymaydi: orada tanaffus, qidiruv tugasa tugmalar yangilanadi', async () => {
+test('taklif koʻpaymaydi: orada tanaffus, qidiruv tugasa ham taklif 10 daqiqa turadi', async () => {
   asks.length = overs.length = 0;
   for (const id of [11, 12, 13]) await person(id, 'sea');
   for (const id of [14, 15]) await person(id, 'domino');
@@ -87,11 +87,15 @@ test('taklif koʻpaymaydi: orada tanaffus, qidiruv tugasa tugmalar yangilanadi',
   await until(() => asks.length === 2, 'ikki taklif');
   assert.equal(asks[0][0], 15, 'koʻp oʻynagan oldinda');
   await calm();
-  const { code } = asks[0][1];
+  const [, c] = asks[0];
   await lobby.cancel(11);
-  assert.deepEqual(overs.sort(), [14, 15]);
-  assert.equal(call.take(15, code), null);
+  await calm();
+  assert.deepEqual(overs, [], 'raqib band boʻlsa ham xabar oʻchib qolmaydi');
+  assert.equal(call.take(15, c.code), c);
   assert.equal(await lobby.meet(15, 11, 'domino'), 'late');
+  call.expire(c);
+  assert.deepEqual(overs, [14], 'vaqti oʻtgach javob bermaganniki yangilanadi');
+  assert.equal(call.take(14, c.code), null);
   const at = Date.now();
   await lobby.search(12, 'domino');
   await calm();
@@ -122,7 +126,10 @@ test('davra stoli: taklif, 18+ va stol toʻlishi', async () => {
   assert.ok(party.view(t, 0).fillIn > 12500, 'stol uzoqroq kutadi');
   await party.join(33, call.take(33, asks[0][1].code).table.id);
   assert.equal(t.status, 'active');
-  assert.deepEqual(overs, [34], 'ulgurmaganga aytiladi');
+  assert.deepEqual(overs, []);
+  // Ulgurmagan odam: stol odamlar bilan toʻlgan boʻlsa joy yoʻq.
+  assert.equal(call.take(34, asks[1][1].code).table, t);
+  assert.equal((await party.replace(34, t.id)).state, 'gone');
   // Do'stlar uchun yopiq stolga begonalar chaqirilmaydi.
   asks.length = 0;
   await person(35, 'p:ludo');

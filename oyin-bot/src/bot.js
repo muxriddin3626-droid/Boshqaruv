@@ -228,7 +228,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   }
   const joinTable = async (ctx, id) => sayTable(ctx, await party.join(ctx.from.id, id));
 
-  const people = (t) => t.seats.filter((id) => party.human(id) && !t.left?.has(id));
+  const people = (t) => t.seats.filter((id) => party.human(id) && !t.left?.has(id) && !t.coming?.has(id));
   party.events.on('start', (t) => {
     for (const id of people(t)) {
       if (t.online?.(party.seatOf(t, id))) continue;
@@ -606,7 +606,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       [
         '❓ <b>Yordam</b>\nBoʻlimni bosing, toʻliq ochiladi.',
         `🎮 <b>Oʻyinlar</b>\n${folded([
-          `<b>${Object.values(GAME).join(' / ')}</b> - reytingi yaqin onlayn raqib topadi, onlayn odamlarga ham taklif yuboradi. 20 soniyacha odam chiqmasa, kompyuter raqib 🤖 qoʻshiladi.`,
+          `<b>${Object.values(GAME).join(' / ')}</b> - reytingi yaqin onlayn raqib topadi, onlayn odamlarga ham taklif yuboradi. Yarim daqiqada odam chiqmasa, kompyuter raqib 🤖 qoʻshiladi.`,
           '<b>Yashil tugmalar yoki 🎉 Davra oʻyinlari</b> - Mushukcha tarbiyasi, Makiyaj saloni, Yashirin buyumlar, Meva qoʻshish, Kafe bekasi, Pufakchalar jangi, Harflardan soʻz, Mashina poygasi, Boks, Basketbol, Aeroxokkey, Bombachi, Tanklar jangi, Savdogar, Sharlar poygasi, Kubiklar jangi, Yugurish poygasi, Ilonlar jangi, Penalti, Uy dizayni, Kim aybdor?, Meni bilasanmi?, Soʻz topish, Moda bellashuvi, Shirinliklar jangi, Tort ustasi, Juftini top, Mafiya, Ludo, Krokodil va boshqalar: tasodifiy odamlar yoki doʻstlaringiz bilan.',
           "<b>👫 Do'st bilan</b> - do'stingizga yuboriladigan taklif havolasi.",
           '<b>📱 Bitta telefonda</b> - yoningizdagi odam bilan navbatma-navbat.',
@@ -886,7 +886,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (result === 'playing') return sayPlaying(ctx);
     if (result === 'waiting') {
       await ctx.reply(
-        `🔎 <b>${GAME[kind]}: raqib qidirilmoqda...</b>\n\n${quote('Onlayn odamlarga ham yozaman. 20 soniyacha odam topilmasa, kompyuter raqib 🤖 qoʻshaman.')}\n\nKutmasdan u bilan boshlash ham mumkin 👇`,
+        `🔎 <b>${GAME[kind]}: raqib qidirilmoqda...</b>\n\n${quote('Onlayn odamlarga ham yozaman. Yarim daqiqada odam topilmasa, kompyuter raqib 🤖 qoʻshaman.')}\n\nKutmasdan u bilan boshlash ham mumkin 👇`,
         html(Markup.inlineKeyboard([
           Object.entries(LEVELS).map(([level, text]) => btn(text, `bot:${kind}:${level}`)),
           [btn('✖️ Bekor qilish', 'stop')],
@@ -915,10 +915,10 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   const callAgain = (c) => btn('🎮 Men ham oʻynayman', c.table ? `pk:${c.kind}` : `find:${c.kind}`);
   call.setSay({
     ask: (id, c) =>
-      send(id, `🎮 <b>${callName(c)}</b>\n\n${c.table ? `Stolda boʻsh joy bor (${c.table.size} kishilik)` : 'Raqib tayyor'}. Oʻynaysizmi?`,
-        Markup.inlineKeyboard([[btn('✅ Oʻynayman', `cy:${c.code}`), btn('✖️ Hozir emas', `cx:${c.code}`)], [btn('🔕 Taklif kelmasin', 'calls:1')]])),
+      send(id, `🎮 <b>${callName(c)}</b>\n\n${c.table ? `Stolda boʻsh joy bor (${c.table.size} kishilik)` : 'Bir oʻyinchi raqib qidiryapti'}. Oʻynaysizmi?`,
+        Markup.inlineKeyboard([[btn('✅ Oʻynayman', `cy:${c.code}:${c.kind}:${c.table?.size || 0}`), btn('✖️ Hozir emas', `cx:${c.code}`)], [btn('🔕 Taklif kelmasin', 'calls:1')]])),
     over: (id, message, c) =>
-      bot.telegram.editMessageText(id, message, undefined, `⌛️ <b>${callName(c)}</b>\nBu taklif tugadi.`, html(Markup.inlineKeyboard([callAgain(c)]))).catch(() => {}),
+      bot.telegram.editMessageText(id, message, undefined, `🎮 <b>${callName(c)}</b>\nIstalgan payt oʻynashingiz mumkin 👇`, html(Markup.inlineKeyboard([callAgain(c)]))).catch(() => {}),
   });
   const gatherSay = (id, kind, size, { gift, back }) => {
     const { icon, name } = party.KINDS[kind];
@@ -932,7 +932,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     return send(id, `🎉 <b>Birga oʻynaymiz!</b>\n\nBugungi oʻyin: ${icon} <b>${name}</b>\n${quote(`Har kuni ${gather.START} da hammani bitta oʻyinga chaqiraman, shunda jonli raqib koʻproq boʻladi.`)}${prize}`,
       Markup.inlineKeyboard([[btn('✅ Qoʻshilish', `pt:${kind}:${size}:1`)], ...(gift ? [[btn(`🎁 +${gift.coins} 🪙 olish`, 'gift')]] : []), [btn('🔕 Taklif kelmasin', 'calls:1')]]));
   };
-  bot.action(/^cy:(\w+)$/, async (ctx) => {
+  bot.action(/^cy:(\w+?)(?::([a-z]+):(\d+))?$/, async (ctx) => {
     await dropButtons(ctx);
     const seat = party.activeOf(ctx.from.id);
     if (games.activeOf(ctx.from.id)) return sayPlaying(ctx);
@@ -941,12 +941,20 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (c?.table) {
       const result = await party.join(ctx.from.id, c.table.id);
       if (result.state !== 'gone') return sayTable(ctx, result);
+      // Oʻyin robot bilan boshlanib ketgan: robotning joyi shu odamga.
+      const { state, table } = await party.replace(ctx.from.id, c.table.id);
+      if (state === 'ok') return ctx.reply(`🎮 <b>${callName(c)}: joyingiz tayyor!</b>\n${quote('Oʻyin boshlangan, hozir oʻrningizga kompyuter yurib turibdi. Kirsangiz, oʻzingiz davom ettirasiz.')}`, html(Markup.inlineKeyboard([partyButton(table, '▶️ Oʻyinga kirish')])));
+      if (state !== 'gone') return sayTable(ctx, { state, table });
     } else if (c) {
       const state = await lobby.meet(ctx.from.id, c.host, c.kind);
       if (state === 'playing') return sayPlaying(ctx);
       if (state === 'started') return;
     }
-    await ctx.reply('⌛️ Kech qoldingiz, oʻyin boshlanib ketdi. Oʻzingiz boshlang, raqib topib beraman 👇', c ? html(Markup.inlineKeyboard([callAgain(c)])) : menuOf(ctx.from.id));
+    // Raqib band boʻlib qolgan: quruq qaytarmaymiz, darrov boshqa raqib qidiramiz.
+    const [, , kind, size] = ctx.match;
+    if (Object.hasOwn(GAME, kind || '')) return search(ctx, kind);
+    if (party.KINDS[kind]?.sizes.includes(Number(size))) return sayTable(ctx, await party.find(ctx.from.id, kind, Number(size)));
+    return ctx.reply('Raqib band boʻlib qoldi. Oʻyinni tanlang, yangisini topaman 👇', menuOf(ctx.from.id));
   });
   bot.action(/^cx:(\w+)$/, async (ctx) => {
     call.take(ctx.from.id, ctx.match[1]);

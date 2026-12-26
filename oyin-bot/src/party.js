@@ -177,6 +177,24 @@ const join = enter(async (userId, id) => {
   return t?.status === 'open' && !(await clash(t, userId)) ? sit(t, userId) : null;
 });
 
+// Taklifga kechroq javob bergan odam: o'yin robot bilan boshlangan bo'lsa, robotning joyiga o'tiradi.
+// Sahifani ochguncha o'rniga hali kompyuter yuradi (t.coming), o'yin to'xtab qolmaydi.
+const replace = enter(async (userId, id) => {
+  const t = tables.get(id);
+  const me = await db.getUser(userId);
+  if (t?.status !== 'active' || !t.open || t.rules.artist || !me || me.banned || (t.rules.adult && !db.isAdult(me)) || (await clash(t, userId))) return null;
+  const i = t.seats.findIndex((x) => !human(x));
+  if (t.status !== 'active' || i < 0 || !t.seats.some((x) => human(x) && !t.left?.has(x))) return null;
+  (t.coming ||= new Set()).add(userId);
+  t.seats[i] = userId;
+  t.users[i] = me;
+  t.freeChat = t.users.every((u) => u.id < 0 || db.isAdult(u));
+  t.auto.add(i);
+  byUser.set(userId, t);
+  save(t);
+  return t;
+});
+
 // Tugagan stoldan keyin yana o'ynash: birinchi bosgan yangi stol ochadi, qolganlar o'shanga o'tiradi.
 const again = enter(async (userId, old) => {
   if ((await db.getUser(userId))?.banned) return null;
@@ -225,7 +243,7 @@ function close(t) {
 
 // ---------- O'yin ----------
 
-const isRobot = (t, i) => !human(t.seats[i]) || Boolean(t.left?.has(t.seats[i]));
+const isRobot = (t, i) => !human(t.seats[i]) || Boolean(t.left?.has(t.seats[i]) || t.coming?.has(t.seats[i]));
 const limitOf = (t) => (t.rules.limit?.(t.engine) ?? t.rules.ms) * SPEED;
 
 function halt(t) {
@@ -370,6 +388,10 @@ function awake(t, i) {
 function back(t, i) {
   t.here.add(i);
   awake(t, i);
+  if (t.coming?.delete(t.seats[i]) && t.status === 'active') {
+    kick(t); // endi navbati kelsa, kompyuter emas, o'zi yuradi
+    events.emit('joined', t, i);
+  }
 }
 
 async function finish(t) {
@@ -459,6 +481,6 @@ async function sweep(now = Date.now()) {
 }
 
 module.exports = {
-  KINDS, events, hold, restore, find, create, host, setMessage, inChat, join, fill, leave, move, back, react, say, draw, view, frame, sweep, seatOf, human,
+  KINDS, events, hold, restore, find, create, host, setMessage, inChat, join, replace, fill, leave, move, back, react, say, draw, view, frame, sweep, seatOf, human,
   again, quick, setWait: (fn) => (extraWait = fn), get: (id) => tables.get(id), activeOf: (id) => byUser.get(id) || null, setLink: (fn) => (linkOf = fn),
 };

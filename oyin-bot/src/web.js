@@ -345,6 +345,13 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
   party.events.on('say', (t, from, text) => {
     for (const ws of wss.clients) if (ws.party === t) send(ws, { t: 'say', seat: from, text });
   });
+  // Robot oʻrniga jonli odam oʻtirdi. Holat ham birga ketadi: ilovasi eski nusxada ochiqlar adashmasin.
+  party.events.on('joined', (t, from) => {
+    for (const ws of wss.clients) {
+      const i = ws.party === t ? party.seatOf(t, ws.seat) : -1;
+      if (i >= 0 && i !== from && !t.left?.has(ws.seat)) send(ws, { t: 'joined', name: t.users[from].name, g: party.view(t, i) });
+    }
+  });
   party.events.on('react', (t, from, emoji) => {
     for (const ws of wss.clients) if (ws.party === t) send(ws, { t: 'react', emoji, seat: from });
   });

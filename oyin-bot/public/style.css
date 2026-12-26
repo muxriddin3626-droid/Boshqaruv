@@ -571,3 +571,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .actions .next, #next { flex: 1 1 100%; background: linear-gradient(#7be495, #2fae5c); color: #06270f; font-weight: 800; }
 #next { width: 100%; max-width: none; margin-bottom: 10px; font-size: 16px; }
 #next[hidden] { display: none; }
+
+/* Robot oʻrniga odam kelgani haqida xabar: oʻyinni toʻsmaydi */
+.came { position: fixed; left: 50%; top: calc(10px + env(safe-area-inset-top)); z-index: 30; width: max-content; max-width: calc(100vw - 24px); transform: translateX(-50%); padding: 10px 18px; border-radius: 18px; background: #17803d; color: #fff; font-weight: 700; text-align: center; box-shadow: 0 6px 20px rgba(0, 0, 0, .4); pointer-events: none; }

@@ -1732,7 +1732,7 @@ test('admin boʻlimi: tugmalar, odamlar, shikoyat, karta; begonaga yopiq', async
   assert.ok(!sent.slice(k).some((m) => /964/.test(m.text || '')));
 });
 
-test('onlayn odamga taklif: rozi boʻlsa oʻyin boshlanadi, kech qolsa aytiladi, oʻchirsa kelmaydi', async () => {
+test('onlayn odamga taklif: rozi boʻlsa oʻyin boshlanadi, kech qolsa boshqa raqib qidiriladi, oʻchirsa kelmaydi', async () => {
   // 482 va 483 besh qatorni o'ynab ko'rgan, hozir bo'sh.
   for (const id of [482, 483]) {
     await msg(id, '/start');
@@ -1743,16 +1743,17 @@ test('onlayn odamga taklif: rozi boʻlsa oʻyin boshlanadi, kech qolsa aytiladi,
   }
   await msg(481, '/start');
   await msg(481, '❌ Besh qator');
-  const [a, b] = [await saw(482, /Raqib tayyor\. Oʻynaysizmi/), await saw(483, /Oʻynaysizmi/)];
+  const [a, b] = [await saw(482, /raqib qidiryapti\. Oʻynaysizmi/), await saw(483, /Oʻynaysizmi/)];
   assert.match(a.text, /Besh qator/);
   assert.doesNotMatch(a.text + b.text, /481/, 'taklifda ism yoʻq');
   const code = button(a, /Oʻynayman/).callback_data;
   await press(482, code);
   assert.match((await saw(482, /Raqib topildi/)).text, /U&lt;481&gt;/);
   await saw(481, /Raqib topildi/);
-  await until(() => edits.some((e) => e.chat_id === 483 && /taklif tugadi/.test(e.text)), 'eskirgan taklif');
+  assert.ok(!edits.some((e) => e.chat_id === 483 && /Besh qator/.test(e.text)), 'taklif oʻchib qolmaydi');
   await press(483, button(b, /Oʻynayman/).callback_data);
-  assert.match(lastText(483), /Kech qoldingiz/);
+  await saw(483, /Besh qator: raqib qidirilmoqda/);
+  await press(483, 'stop');
   await press(483, 'calls:1');
   assert.match(lastText(483), /endi kelmaydi/);
   await msg(483, '👤 Profil');

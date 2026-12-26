@@ -81,6 +81,11 @@ function connect() {
     }
     if (msg.t === 'pay') return openPay().catch((e) => notice(e.message));
     if (msg.t === 'notice') return notice(msg.text);
+    if (msg.t === 'joined') { // robot oʻrniga odam keldi: ism va rasm yangilansin
+      fresh = true;
+      renamed = true;
+      came(msg.name);
+    }
     if (msg.t === 'react') {
       const from = msg.seat === g?.me ? $('#mine .face') : $(`[data-seat="${msg.seat}"] .face`);
       return from && react(msg.emoji, from);
@@ -105,6 +110,24 @@ function connect() {
   };
 }
 
+let renamed = false;
+// Ko'p o'yinlar joylarni bir marta chizadi: yangi odamning ismi va rasmi shu yerda almashadi.
+function rename() {
+  renamed = false;
+  for (const el of document.querySelectorAll('#board [data-seat]')) {
+    const s = g.seats[el.dataset.seat];
+    if (!s) continue;
+    el.querySelector('.who')?.replaceChildren(s.name);
+    el.querySelector('.face')?.replaceWith(face(s));
+  }
+}
+function came(name) {
+  document.querySelector('.came')?.remove();
+  const box = text('div', 'came', `🎉 ${name} keldi! Endi jonli odam bilan oʻynayapsiz`);
+  box.setAttribute('role', 'status');
+  document.body.append(box);
+  setTimeout(() => box.remove(), 3500);
+}
 const notice = (text) => (tg?.initData && tg.isVersionAtLeast?.('6.2') ? tg.showAlert(text) : alert(text));
 
 async function take(next, at) {
@@ -121,6 +144,7 @@ async function take(next, at) {
   render();
   howButton($('#how'), g.kind);
   if (fresh) game.rejoined?.(g, ui);
+  if (renamed) rename();
   fresh = false;
   if (was) effects(was);
   else if (g.status !== 'done') firstTime(g.kind);

@@ -221,3 +221,37 @@ test('rasm: faqat chizuvchi chizadi, kompyuter oʻzi chizadi, begonalar stoli 18
   assert.ok(robot && person, 'ikkalasi ham chizdi');
   assert.ok(got.some(([, op]) => op[0] === 'x'));
 });
+
+test('kech kelgan odam robotning joyiga oʻtiradi: ochguncha kompyuter yuradi, begona stolga va odam joyiga oʻtmaydi', async () => {
+  for (const id of [601, 602, 603, 604]) await db.touchUser({ id, first_name: `K${id}` });
+  const { table: t } = await party.find(601, 'xokkey', 2);
+  assert.equal((await party.replace(602, t.id)).state, 'gone', 'hali boshlanmagan stolga oddiy yoʻl bilan kiradi');
+  await party.fill(t);
+  party.back(t, party.seatOf(t, 601));
+  const joined = [];
+  party.events.on('joined', (x, i) => joined.push([x, i]));
+  await db.block(603, 601);
+  assert.equal((await party.replace(603, t.id)).state, 'gone', 'bloklaganlar uchrashmaydi');
+  const r = await party.replace(602, t.id);
+  assert.equal(r.state, 'ok');
+  const i = party.seatOf(t, 602);
+  assert.equal(t.users[i].name, 'K602');
+  assert.equal(party.activeOf(602), t);
+  await new Promise((done) => setTimeout(done, 30));
+  assert.ok(t.engine.bots.includes(i), 'ochguncha kompyuter yuradi');
+  assert.equal(joined.length, 0);
+  party.back(t, i);
+  assert.deepEqual(joined, [[t, i]]);
+  await new Promise((done) => setTimeout(done, 30));
+  assert.ok(!t.engine.bots.includes(i), 'endi oʻzi yuradi');
+  party.back(t, i);
+  assert.equal(joined.length, 1, 'qayta ochsa xabar takrorlanmaydi');
+  assert.equal((await party.replace(604, t.id)).state, 'gone', 'odamning joyi olinmaydi');
+  await party.leave(602);
+  await party.leave(601);
+  // Doʻstlar stoliga (yopiq) ham kirilmaydi.
+  const { table: shut } = await party.create(601, 'xokkey', 2);
+  await party.fill(shut);
+  assert.equal((await party.replace(602, shut.id)).state, 'gone');
+  await party.leave(601);
+});
