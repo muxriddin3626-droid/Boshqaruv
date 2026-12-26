@@ -852,7 +852,14 @@ test('3 kishilik durak: havola, restart, yakun va robotli stol', async () => {
   const keys = sent.findLast((m) => m.chat_id === 461 && m.reply_markup?.keyboard).reply_markup.keyboard.flat().map((b) => b.text);
   for (const { icon, name } of Object.values(require('../src/davra'))) assert.ok(keys.some((k) => k.startsWith(`${icon} ${name}`)), name);
   assert.equal(new Set(keys).size, keys.length, 'bir xil yozuvli tugma yoʻq');
-  assert.deepEqual(keys.slice(0, 3).map((k) => k.split(' ')[1]), ['Mushukcha', 'Makiyaj', 'Kafe']);
+  assert.deepEqual(keys.slice(1, 4).map((k) => k.split(' ')[1]), ['Mushukcha', 'Makiyaj', 'Kafe']);
+  // Bir kishilik o'yinlar: har bir tugma o'z sahifasini ochadi, sahifa fayllari bor.
+  await msg(461, keys[0]);
+  const solo = last(461).reply_markup.inline_keyboard.flat();
+  assert.equal(solo.length, 8);
+  const pageOf = async (name) => (await fetch(`http://localhost:${port}/app/${name}`)).status;
+  for (const b of solo) assert.match(b.web_app.url, /\/app\/yakka\?g=[a-z]+$/);
+  for (const f of ['yakka', 'yakka.css', 'yakka.js', 'yakka-sim.js', 'rasmlar.js', 'y-suv.js', 'y-uchta.js', 'y-avtobus.js', 'y-kosinka.js', 'y-blok.js', 'y-son.js', 'y-rasm.js', 'y-mushuk.js', 'mushukcha.js', 'cards.js', 'canvas.js', 'share.js']) assert.equal(await pageOf(f), 200, f);
   // Do'st bilan bo'limida ham hamma o'yin bor.
   await msg(461, keys.find((k) => k === "👫 Do'st bilan"));
   const withFriend = last(461).reply_markup.inline_keyboard.flat().map((b) => b.callback_data);

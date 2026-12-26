@@ -29,6 +29,7 @@ const group = require('./group');
 const { KINDS } = require('./rules');
 const GIFTS = require('./gifts');
 const { seal, unseal } = require('./secret');
+const yakka = require('./yakka');
 const DUEL_QUESTIONS = require('./questions');
 
 const GAME = {
@@ -43,6 +44,7 @@ const XO_SIDES = { w: '❌ (birinchi yurasiz)', b: '⭕' };
 // Karta, domino va kemada rang yo'q.
 const sideText = (kind, c) => (KINDS[kind].hidden ? '' : `🎨 Siz: ${({ four: FOUR_SIDES, gomoku: XO_SIDES }[kind] || SIDES)[c]}\n`);
 const MENU = {
+  SOLO: '🌸 Bir kishilik oʻyinlar',
   PARTY: '🎉 Davra oʻyinlari',
   PUZZLE: '♟ Kunlik jumboq',
   TOUR: '👑 Kechki turnir',
@@ -93,6 +95,7 @@ const placed = new Set(GAME_ROWS.flat());
 // Yangi o'yin qo'shilib, yuqoriga yozilmay qolsa ham menyudan tushib qolmaydi.
 const forgotten = [...Object.keys(GAME), ...Object.keys(party.KINDS).map((kind) => `p:${kind}`)].filter((id) => !placed.has(id));
 const menuRows = [
+  [MENU.SOLO],
   ...[...GAME_ROWS, ...pairs(forgotten)].map((row) => row.map((id) => (id.startsWith('p:') ? partyLabel(id.slice(2)) : GAME[id]))),
   [MENU.PARTY, MENU.PUZZLE],
   [MENU.TOUR, MENU.GIFT],
@@ -102,7 +105,7 @@ const menuRows = [
   [MENU.PROFILE, MENU.TOP],
 ];
 const menu = Markup.keyboard(menuRows).resize();
-const MENU_VERSION = 8; // menyu o'zgarsa oshiriladi, eski foydalanuvchilarga yangisi bir marta yuboriladi
+const MENU_VERSION = 9; // menyu o'zgarsa oshiriladi, eski foydalanuvchilarga yangisi bir marta yuboriladi
 const adminMenu = Markup.keyboard([[admin.LABEL], ...menuRows]).resize();
 
 const LIVE = { LIKE: '❤️ Yoqdi', NEXT: '➡️ Keyingisi', STOP: '⏹ Tugatish', REPORT: '🚫 Shikoyat', GAME: '💘 Oʻyin oʻynaymiz' };
@@ -299,7 +302,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const asks = await friends.requests(ctx.from.id);
     const lines = list.slice(0, 20).map((u) => `${friends.playing(u.id) ? '🎮' : friends.online(u.id) ? '🟢' : '⚪️'} ${esc(u.name)}`);
     const link = botLink(`r_${seal(ctx.from.id)}`);
-    const share = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('Kel, birga oʻynaymiz! 42 xil oʻyin bor 🎮')}`;
+    const share = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('Kel, birga oʻynaymiz! 50 xil oʻyin bor 🎮')}`;
     await picture(ctx.from.id, 'dostlar',
       `🤝 <b>Doʻstlarim</b> (${list.length})\n${quote(lines.join('\n') || 'Hali yoʻq. Oʻyindan keyin raqibni qoʻshing yoki havolangizni yuboring.')}${asks.length ? `\n📩 <b>Yangi soʻrov: ${asks.length} ta</b>` : ''}\n\n` +
         `🎁 <b>Doʻst chaqiring</b>\nU birinchi oʻyinini oʻynasa, sizga <b>+${friends.REF.host} 🪙</b>, unga <b>+${friends.REF.guest} 🪙</b>.\n\nHavolangiz:\n${link}`,
@@ -563,10 +566,10 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await db.setUser(id, { menu_v: MENU_VERSION });
     await send(id, text, menuOf(id));
   };
-  bot.action('menu', (ctx) => sendMenu(ctx.from.id, '🎮 <b>42 xil oʻyin</b>\nPastdagi tugmalardan tanlang 👇'));
+  bot.action('menu', (ctx) => sendMenu(ctx.from.id, '🎮 <b>50 xil oʻyin</b>\nPastdagi tugmalardan tanlang 👇'));
   party.events.on('end', async (t) => {
     for (const id of t.seats.filter(party.human)) {
-      if ((await db.getUser(id))?.menu_v === 0) await sendMenu(id, '🎮 <b>Botda yana 31 xil oʻyin bor!</b>\nPastdagi tugmalardan tanlang 👇');
+      if ((await db.getUser(id))?.menu_v === 0) await sendMenu(id, '🎮 <b>Botda 50 xil oʻyin bor!</b>\nPastdagi tugmalardan tanlang 👇');
     }
   });
 
@@ -576,12 +579,12 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (fresh) {
       return picture(ctx.from.id, 'salom',
         `👋 Assalomu alaykum, <b>${esc(ctx.user.name)}</b>!\n\n🏒 <b>Aeroxokkey</b>: shaybani raqib darvozasiga uring.\n${quote('Tugmani bosing, oʻyin darrov boshlanadi. Jonli odam boʻlmasa, raqibingiz kompyuter 🤖 boʻladi.')}`,
-        Markup.inlineKeyboard([[Markup.button.webApp('▶️ Hozir oʻynash', `${publicUrl}/app/party?new=1`)], [btn('🎮 Hamma oʻyinlar (42 ta)', 'menu')]]));
+        Markup.inlineKeyboard([[Markup.button.webApp('▶️ Hozir oʻynash', `${publicUrl}/app/party?new=1`)], [btn('🎮 Hamma oʻyinlar (50 ta)', 'menu')]]));
     }
     await db.setUser(ctx.from.id, { menu_v: MENU_VERSION });
     await picture(ctx.from.id, 'salom',
-      `👋 Assalomu alaykum, <b>${esc(ctx.user.name)}</b>!\n\n<b>42 xil oʻyin bitta botda</b>\n` +
-        `${quote('♟ Shaxmat, nardi, durak, mafiya va boshqalar\n🆚 Jonli raqiblar yoki doʻstlaringiz bilan\n🏆 Reyting, haftalik liga va kechki turnir\n🎉 Har kuni ${gather.START} da birga oʻynaymiz\n🎁 Har kuni sovgʻa va jumboq\n💬 Xohlasangiz, yangi tanishlar (18+)')}\n\nOʻyinni tanlang 👇`,
+      `👋 Assalomu alaykum, <b>${esc(ctx.user.name)}</b>!\n\n<b>50 xil oʻyin bitta botda</b>\n` +
+        `${quote('♟ Shaxmat, nardi, durak, mafiya va boshqalar\n🆚 Jonli raqiblar yoki doʻstlaringiz bilan\n🏆 Reyting, haftalik liga va kechki turnir\n🎉 Har kuni ${gather.START} da birga oʻynaymiz\n🌸 Bir kishilik oʻyinlar ham bor\n🎁 Har kuni sovgʻa va jumboq\n💬 Xohlasangiz, yangi tanishlar (18+)')}\n\nOʻyinni tanlang 👇`,
       menuOf(ctx.from.id)
     );
     const [tag, code] = [ctx.payload?.slice(0, 2), ctx.payload?.slice(2)];
@@ -991,6 +994,12 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   onMenu(MENU.PARTY, showParty);
   onMenu('👥 3-4 kishilik durak', showParty); // eski klaviatura
   bot.action('pk', showParty);
+  // Bir kishilik o'yinlar raqibsiz: tugma to'g'ridan-to'g'ri o'yinni ochadi.
+  const showSolo = (ctx) =>
+    picture(ctx.from.id, 'yakka', `🌸 <b>Bir kishilik oʻyinlar</b>\n\nRaqib kutmaysiz, xohlagan vaqtda oʻynaysiz.\n${quote(`Har bosqichga +${yakka.WIN} 🪙, har oʻninchisiga +${yakka.TENTH} 🪙\n🐱 Mushukchangizni har kuni boqing`)}`,
+      Markup.inlineKeyboard(pairs(yakka.KINDS.map((kind) => Markup.button.webApp(yakka.NAMES[kind].join(' '), `${publicUrl}/app/yakka?g=${kind}`)))));
+  onMenu(MENU.SOLO, showSolo);
+  onMenu('/yakka', showSolo);
   onMenu(MENU.PUZZLE, async (ctx) => {
     const p = await puzzle.view(ctx.from.id);
     await picture(ctx.from.id, 'jumboq',

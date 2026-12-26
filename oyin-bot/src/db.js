@@ -90,6 +90,8 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS oyin_quests (user_id INTEGER NOT NULL, day TEXT NOT NULL, keys TEXT NOT NULL, claimed TEXT NOT NULL DEFAULT '', PRIMARY KEY (user_id, day))",
   'CREATE TABLE IF NOT EXISTS oyin_puzzles (user_id INTEGER NOT NULL, day TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0, solved INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, day))',
   'CREATE INDEX IF NOT EXISTS oyin_puzzles_day ON oyin_puzzles (day, solved)',
+  // Bir kishilik o'yinlar: level - yutilgan bosqichlar, best - rekord, data - mushukcha yoki bo'yalgan rasmlar.
+  'CREATE TABLE IF NOT EXISTS oyin_solo (user_id INTEGER NOT NULL, kind TEXT NOT NULL, level INTEGER NOT NULL DEFAULT 0, best INTEGER NOT NULL DEFAULT 0, data TEXT, updated INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, kind))',
   'CREATE TABLE IF NOT EXISTS oyin_weeks (week TEXT PRIMARY KEY, winner INTEGER)',
   'CREATE TABLE IF NOT EXISTS oyin_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
   `CREATE TABLE IF NOT EXISTS oyin_receipts (

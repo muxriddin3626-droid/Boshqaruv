@@ -12,6 +12,7 @@ const daily = require('./daily');
 const match = require('./match');
 const stream = require('./stream');
 const puzzle = require('./puzzle');
+const yakka = require('./yakka');
 const share = require('./share');
 const GIFTS = require('./gifts');
 const { KINDS } = require('./rules');
@@ -196,6 +197,7 @@ function createApi({ auth, social, push, online }) {
     ...stream.methods(fail, social),
     ...friends.methods(fail, social),
     ...puzzle.methods(fail),
+    ...yakka.methods(fail),
     ...share.methods(fail, social),
     async me(me) {
       return {

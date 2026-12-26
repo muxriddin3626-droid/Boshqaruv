@@ -20,7 +20,18 @@ const DRESS = [
   '<g transform="translate(206 58) rotate(24)"><path d="M0 0l-28-16q-7 17 2 34zM0 0l28-16q7 17-2 34z" fill="#ff4d86"/><circle r="8" fill="#ff9cc0"/></g>',
   '<path d="M112 48l-7-38 23 16 22-26 22 26 23-16-7 38q-38-12-76 0z" fill="#ffd23f" stroke="#d99a00" stroke-width="2.5" stroke-linejoin="round"/><circle cx="150" cy="30" r="6" fill="#ff3d73"/><circle cx="127" cy="35" r="4" fill="#47b9ff"/><circle cx="173" cy="35" r="4" fill="#47b9ff"/>',
 ];
-export function cat(mood = 'want', coat = 0, level = 0) {
+// "Mening mushugim" kiyimlari: boshdagilari bosh bilan birga chayqaladi.
+const flower = (x, y, c, r = 1) => `<g transform="translate(${x} ${y}) scale(${r})">${[0, 72, 144, 216, 288].map((a) => `<circle cx="0" cy="-8" r="7" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r="5.500" fill="#ffd23f"/></g>`;
+export const WEAR = {
+  bant: DRESS[2], toj: DRESS[3], marjon: `${[...Array(11)].map((_, i) => `<circle cx="${103 + i * 9.4}" cy="${184 + Math.sin((i / 10) * Math.PI) * 17}" r="6" fill="#fff" stroke="#e3cfe0" stroke-width="1.500"/>`).join('')}<path d="M150 224c-15-9-12-20-6-20q4 0 6 5 2-5 6-5c6 0 9 11-6 20z" fill="#ff3d73"/>`,
+  sharf: '<path d="M100 178q50 24 100 0l4 20q-54 26-108 0z" fill="#ff5c5c"/><path d="M168 200l26-5 8 48-24 5z" fill="#e23f45"/><path d="M118 186l3 20M138 191l1 20M160 191l-1 20M182 186l-3 20" stroke="#fff" stroke-width="6" opacity=".85"/><path d="M174 222l25-5" stroke="#fff" stroke-width="6" opacity=".85"/>',
+  koz: '<path d="M89 112q23-9 46 0 2 27-22 28-25-1-24-28zM165 112q23-9 46 0 1 27-24 28-24-1-22-28z" fill="#2b2140" opacity=".88"/><path d="M135 116q15-6 30 0M89 116l-24-7M211 116l24-7" fill="none" stroke="#2b2140" stroke-width="6"/><path d="M97 118l12-4M173 118l12-4" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>',
+  qor: '<path d="M92 62C96 14 150-6 200 22c14 8 22 26 18 40-14-8-24-6-30 2z" fill="#f0344c"/><path d="M88 52q62-22 118 4 8 10 2 20-60-24-120 0-9-12 0-24z" fill="#fff"/><circle cx="220" cy="66" r="13" fill="#fff"/>',
+  gul: `<path d="M84 72q66-44 132 0" fill="none" stroke="#5fae4f" stroke-width="8" stroke-linecap="round"/>${flower(88, 68, '#ff8fc0')}${flower(112, 53, '#fff')}${flower(150, 45, '#ff6f9d', 1.35)}${flower(188, 53, '#b79bff')}${flower(212, 68, '#ff8fc0')}`,
+  shlyapa: '<ellipse cx="150" cy="58" rx="92" ry="17" fill="#f3d39a"/><path d="M102 54C104 8 196 8 198 54q-48 16-96 0z" fill="#fbe3b4"/><path d="M101 44q49 16 98 0l1 12q-50 16-100 0z" fill="#ff6f9d"/><circle cx="188" cy="50" r="9" fill="#fff"/><circle cx="188" cy="50" r="4" fill="#ffd23f"/>',
+};
+// wear: { head, eyes, neck } - WEAR kalitlari.
+export function cat(mood = 'want', coat = 0, level = 0, wear = {}) {
   const [c, d, w] = COATS[coat % COATS.length];
   const id = `m${++uid}`;
   const eyes = EYES[{ eat: 'happy', bath: 'want' }[mood] || mood];
@@ -37,5 +48,5 @@ export function cat(mood = 'want', coat = 0, level = 0) {
     <path d="M136 50l5 26M150 48v32M164 50l-5 26M62 108l24 5M60 126l24 1M238 108l-24 5M240 126l-24 1" stroke="${d}" stroke-width="7" stroke-linecap="round" opacity=".75"/>
     <path d="M150 138c-24-2-40 10-40 26 0 18 20 26 40 26s40-8 40-26c0-16-16-28-40-26z" fill="${w}"/>
     ${both(`${eyes}<ellipse cx="88" cy="148" rx="13" ry="8" fill="#ff7f9f" opacity=".55"/><path d="M106 156l-38-6M106 164l-38 4" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".9"/>`)}
-    <path d="M141 136q9-4 18 0-2 9-9 11-7-2-9-11z" fill="#ff6f91"/>${mouth}${DRESS.slice(2, level + 1).join('')}</g>${level ? DRESS[1] : ''}</svg>`;
+    <path d="M141 136q9-4 18 0-2 9-9 11-7-2-9-11z" fill="#ff6f91"/>${mouth}${DRESS.slice(2, level + 1).join('')}${WEAR[wear.eyes] || ''}${WEAR[wear.head] || ''}</g>${level ? DRESS[1] : ''}${WEAR[wear.neck] || ''}</svg>`;
 }

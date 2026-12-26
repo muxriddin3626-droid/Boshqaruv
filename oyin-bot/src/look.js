@@ -8,12 +8,12 @@ const folded = (text) => `<blockquote expandable>${text}</blockquote>`;
 const RED = /^(❌ Rad|⛔️|🏳|🗑)/u;
 const GREEN = /^(✅|▶️|➕|⚔️)/u;
 const BLUE = /^(🔁|📤|📡 Yangi|❤️ Tanishish|💬 Obuna)/u;
-// Pastki menyu: doska o'yinlari ko'k, davra o'yinlari va jumboq yashil, tanishuv qizil.
+// Pastki menyu: doska o'yinlari ko'k, davra o'yinlari va jumboq yashil, bir kishilik va tanishuv qizil.
 const KEYS = [
   [/^(🃏 Durak,|🎲 Ludo|🟦|🏒|💣|🎯|🏰|🏁|🏃|🐍|⚽|💞|🕵|🛋|🔤|👗|🍬|🎂|🎀|🕶|🌈|🧠|🎱|🎨)/u, 'success'],
   [/^(♟ Shaxmat|⚫|🔴|🎲|🃏|🧩|🚢|❌ Besh)/u, 'primary'],
   [/^(🎉|♟ Kunlik|💘)/u, 'success'],
-  [/^(💬|📡)/u, 'danger'],
+  [/^(💬|📡|🌸)/u, 'danger'],
 ];
 const inline = (b) => (RED.test(b.text) ? 'danger' : GREEN.test(b.text) ? 'success' : b.web_app || BLUE.test(b.text) ? 'primary' : undefined);
 const key = (text) => KEYS.find(([re]) => re.test(text))?.[1];
@@ -34,7 +34,7 @@ function patch(proto = Telegram.prototype) {
   };
 }
 
-const VERSION = 6; // rasm almashtirilsa oshiriladi, aks holda Telegram eskisini ko'rsataveradi
+const VERSION = 7; // rasm almashtirilsa oshiriladi, aks holda Telegram eskisini ko'rsataveradi
 const MAX_CAPTION = 1000;
 const WIN = '5046509860389126442'; // 🎉 mushak effekti
 
