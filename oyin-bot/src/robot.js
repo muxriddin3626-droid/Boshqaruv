@@ -18,6 +18,14 @@ if (!isMainThread) {
     // Faqat ko'p kishilik stollarda joy to'ldiradi.
     davra: [{ id: -7, name: 'Kamola 🤖', figure: 'f' }, { id: -8, name: 'Otabek 🤖', figure: 'm' }, { id: -9, name: 'Sevara 🤖', figure: 'f' }, { id: -10, name: 'Jamshid 🤖', figure: 'm' }],
   };
+  // Odam ko'payguncha yordam beradi: raqib topilmaganda va davra stollarida o'ynaydi.
+  // Admin bo'limidan o'chiriladi. Kuchi o'zgaruvchan (qarang: fairLevel).
+  const EXTRA = [
+    { id: -11, name: 'Dilnoza 🤖', figure: 'f' }, { id: -12, name: 'Aziza 🤖', figure: 'f' }, { id: -13, name: 'Shahzoda 🤖', figure: 'f' },
+    { id: -14, name: 'Bobur 🤖', figure: 'm' }, { id: -15, name: 'Doston 🤖', figure: 'm' }, { id: -16, name: 'Sherzod 🤖', figure: 'm' },
+  ];
+  const SETTING = 'extra_robots';
+  let extra = true;
   const levelOf = (id) => Object.keys(ROBOTS).find((k) => ROBOTS[k].some((r) => r.id === id));
   const pick = (level) => ROBOTS[level][Math.floor(Math.random() * ROBOTS[level].length)].id;
   const DELAY_MS = 700;
@@ -52,13 +60,27 @@ if (!isMainThread) {
     });
   }
 
+  // Odam robotni yutgan bo'lsa keyingisi kuchli, yutqazgan bo'lsa oson: navbat bilan yutib-yutqazadi.
+  async function fairLevel(g) {
+    const me = Object.values(g.players).find((id) => !games.isRobot(id));
+    const last = await db.one(
+      `SELECT white, winner FROM oyin_games WHERE kind = ? AND status = 'done' AND id != ?
+         AND ((white = ? AND black < 0) OR (black = ? AND white < 0)) ORDER BY created_at DESC LIMIT 1`,
+      g.kind, g.id, me, me
+    );
+    if (!last) return 'easy';
+    if (!last.winner) return 'medium';
+    return last.winner === (last.white === me ? 'w' : 'b') ? 'hard' : 'easy';
+  }
+
   async function play(g) {
     const color = g.engine.turn;
     const id = g.players[color];
     if (g.status !== 'active' || !games.isRobot(id) || g.thinking) return;
     g.thinking = true;
     await new Promise((r) => setTimeout(r, DELAY_MS));
-    let move = g.status === 'active' && (await ask(g, levelOf(id)));
+    g.level ||= levelOf(id) || (await fairLevel(g).catch(() => 'medium'));
+    let move = g.status === 'active' && (await ask(g, g.level));
     // Worker qulab tushsa ham o'yin to'xtamasin.
     if (move === null) move = g.engine.moves()[0].id;
     g.thinking = false;
@@ -66,15 +88,26 @@ if (!isMainThread) {
   }
 
   async function init() {
-    for (const { id, name, figure } of Object.values(ROBOTS).flat()) {
+    for (const { id, name, figure } of [...Object.values(ROBOTS).flat(), ...EXTRA]) {
       await db.touchUser({ id, first_name: name });
       await db.setUser(id, { figure });
     }
+    extra = (await db.one('SELECT value FROM oyin_settings WHERE key = ?', SETTING))?.value !== '0';
     games.events.on('update', (g) => play(g).catch((e) => console.error('Robot yurmadi:', e)));
   }
 
   // Kutib qolgan o'yinchiga reytingiga mos robot.
   const forRating = (rating) => pick(rating < 1150 ? 'easy' : rating < 1350 ? 'medium' : 'hard');
 
-  module.exports = { init, pick, forRating };
+  // Raqib topilmaganda: qo'shimcha robotlar yoqilgan bo'lsa, o'shalardan biri.
+  const forQueue = (rating) => (extra ? EXTRA[Math.floor(Math.random() * EXTRA.length)].id : forRating(rating));
+  // Davra stollarida bo'sh joyga o'tiradiganlar.
+  const seats = () => [...Object.values(ROBOTS).flat(), ...(extra ? EXTRA : [])].map((r) => r.id);
+
+  async function setExtra(on) {
+    await db.run('INSERT OR REPLACE INTO oyin_settings (key, value) VALUES (?, ?)', SETTING, on ? '1' : '0');
+    extra = on;
+  }
+
+  module.exports = { init, pick, forRating, forQueue, seats, fairLevel, setExtra, extraOn: () => extra, EXTRA: EXTRA.map((r) => r.id) };
 }

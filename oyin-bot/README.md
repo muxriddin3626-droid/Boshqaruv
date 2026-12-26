@@ -16,7 +16,9 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
   ismsiz, bir odamga 30 daqiqada koʻpi bilan bitta (`oyin_users.call_quiet`).
   Bir daqiqagacha odam topilmasa, robot qo'shiladi (yoki darhol robot tanlanadi:
   oson, o'rta, kuchli). Robotlarning ismi bor (Malika, Jasur...), yonida doim 🤖
-  belgisi turadi, tanishuvda qatnashmaydi va reytingga ta'sir qilmaydi. Shashka - rus shashkasi,
+  belgisi turadi, tanishuvda qatnashmaydi va reytingga ta'sir qilmaydi.
+  Odam kam paytda yana 6 ta robot yordam beradi: odam yutsa keyingisi kuchli, yutqazsa oson bo'ladi.
+  Ular 🛠 Admin → 🤖 Qoʻshimcha robotlar tugmasi bilan o'chiriladi. Shashka - rus shashkasi,
   nardi - uzun nardi qoidasi bo'yicha. Durak, domino va dengiz jangida raqibning qo'li
   telefonga umuman yuborilmaydi (robot ham ko'rmaydi).
 - **🎉 Davra o'yinlari** - bitta stolda bir necha kishi, ochiq stol yoki do'stlar havolasi:

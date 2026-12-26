@@ -74,7 +74,7 @@ const addRobots = locked(async () => {
   for (const { user_id: id, kind } of rows) {
     if (games.activeOf(id)) continue;
     const user = await db.getUser(id);
-    await games.create(kind, id, robot.forRating(user[kind]), { auto: true });
+    await games.create(kind, id, robot.forQueue(user[kind]), { auto: true });
   }
 });
 

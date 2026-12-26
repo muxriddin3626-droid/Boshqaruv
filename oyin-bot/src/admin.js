@@ -3,6 +3,7 @@ const db = require('./db');
 const subs = require('./subs');
 const match = require('./match');
 const stream = require('./stream');
+const robot = require('./robot');
 
 const LABEL = '🛠 Admin';
 const count = async (sql, ...args) => (await db.one(`SELECT COUNT(*) AS n FROM ${sql}`, ...args)).n;
@@ -28,6 +29,7 @@ function setup(bot, { Markup, btn, esc, html, day, isAdmin, onMenu, adminLink, s
         [btn(`🧾 Cheklar${n(receipts.length)}`, 'adm:pay'), btn(`🚨 Shikoyatlar${n(reports)}`, 'adm:rep')],
         [btn(`🪪 Selfilar${n(checks.length)}`, 'adm:chk'), btn('👥 Odamlar', 'adm:new')],
         [btn('💳 Karta', 'adm:card'), btn('⛔️ Bloklanganlar', 'adm:ban')],
+        [btn(`🤖 Qoʻshimcha robotlar: ${robot.extraOn() ? 'yoniq ✅' : 'oʻchiq ❌'}`, `adm:bots:${robot.extraOn() ? 0 : 1}`)],
         [btn('📡 Efir holati', 'adm:live'), btn('🔄 Yangilash', 'adm:home')],
       ])),
     ];
@@ -37,6 +39,11 @@ function setup(bot, { Markup, btn, esc, html, day, isAdmin, onMenu, adminLink, s
   bot.hears('/admin', open);
   // Hech narsa o'zgarmagan bo'lsa Telegram tahrirlashga xato beradi - bu xato emas.
   bot.action('adm:home', only(async (ctx) => ctx.editMessageText(...(await panel())).catch(() => {})));
+
+  bot.action(/^adm:bots:([01])$/, only(async (ctx) => {
+    await robot.setExtra(ctx.match[1] === '1');
+    await ctx.editMessageText(...(await panel())).catch(() => {});
+  }));
 
   bot.action('adm:pay', only(showReceipts));
   bot.action('adm:chk', only(showChecks));

@@ -6,6 +6,7 @@ const db = require('./db');
 const { cut } = require('./text');
 const games = require('./games');
 const lobby = require('./lobby');
+const robot = require('./robot');
 const avatar = require('./avatar');
 const taps = require('./taps');
 const rewards = require('./rewards');
@@ -18,7 +19,6 @@ const FILL_MS = Number(process.env.PARTY_FILL_MS) || 40 * 1000; // ochiq stolda 
 const OPEN_MS = 30 * 60 * 1000; // do'stlar stoli
 const KEEP_MS = 10 * 60 * 1000;
 const ROBOT_MS = 1000;
-const ROBOTS = [-1, -2, -3, -4, -5, -6, -7, -8, -9, -10];
 const PAY = {
   first: { coins: 25, xp: 25, points: 3 }, safe: { coins: 12, xp: 12, points: 1 }, loser: { coins: 3, xp: 5, points: 0 },
 };
@@ -178,7 +178,7 @@ const again = enter(async (userId, old) => {
 
 const fill = lobby.locked(async (t) => {
   if (t.status !== 'open' || !t.seats.length) return;
-  const free = shuffle(`${t.id}:robot`, ROBOTS);
+  const free = shuffle(`${t.id}:robot`, robot.seats());
   while (t.seats.length < t.size) t.seats.push(free.pop());
   await begin(t);
 });
