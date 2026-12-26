@@ -75,6 +75,34 @@ test('yigit qizga yozsa qiz ruxsat beradi, qizga cheklov yoʻq', async () => {
   await g.saving;
 });
 
+test('yigit qizga stikerni faqat obuna bilan yuboradi', async () => {
+  let [g, boy, girl] = await open('checkers', 1, 2);
+  assert.equal(await games.react(g, boy, '😂'), 'limit');
+  const { left } = games.view(g, boy);
+  assert.deepEqual([left['😂'], left['Salom! 👋']], [0, 5], 'iboralar 5 tadan qoladi');
+  assert.equal(await games.react(g, girl, '😂'), 'ok');
+  await subs.extend(1, 30);
+  assert.equal(await games.react(g, boy, '😂'), 'ok');
+  await subs.extend(1, 0);
+  games.resign(g, boy);
+  await g.saving;
+  // Qiz figurali robotga stiker pullik emas.
+  [g, boy] = await open('checkers', 1, -1);
+  assert.equal(games.view(g, boy).left['😂'], 5);
+  assert.equal(await games.react(g, boy, '😂'), 'ok');
+  games.resign(g, boy);
+  await g.saving;
+  // Davra stoli: qiz chiqib ketsa, cheklov ham ketadi.
+  const { table: t } = await party.create(3, 'ludo', 3);
+  await party.join(2, t.id);
+  await party.fill(t);
+  const i = party.seatOf(t, 3);
+  assert.equal(await party.react(t, i, '👏'), 'limit');
+  await party.leave(2);
+  assert.equal(await party.react(t, i, '👏'), 'ok');
+  await party.leave(3);
+});
+
 test('davra stolida ham 5 martadan, obuna darrov ochadi', async () => {
   const { table: t } = await party.create(4, 'penalti', 2);
   await party.fill(t);

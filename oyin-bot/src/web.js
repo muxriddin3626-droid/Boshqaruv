@@ -181,7 +181,7 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
     if (res === 'ok') return send(ws, { t: 'taps', left: taps.left(t, seat, list) });
     if (res !== 'limit') return null;
     const u = t.users[seat];
-    if (u.age && !db.isAdult(u)) return send(ws, { t: 'notice', text: 'Bu oʻyinda 5 tasi tugadi. Yangi oʻyinda yana 5 tadan beriladi 🙂' });
+    if (u.age && !db.isAdult(u)) return send(ws, { t: 'notice', text: taps.withGirl(t, seat) ? 'Bu hozircha siz uchun yopiq 🙂' : 'Bu oʻyinda 5 tasi tugadi. Yangi oʻyinda yana 5 tadan beriladi 🙂' });
     return send(ws, { t: 'pay' });
   };
 

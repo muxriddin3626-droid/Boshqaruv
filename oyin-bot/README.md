@@ -94,6 +94,7 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
 - **💬 Obuna** - 3 ta ❤️ va 5 ta xabar bepul (bir martalik, `FREE_LIKES`, `FREE_MSGS`), keyin obuna (30 kun).
   Qizlarga xabar yozish doim bepul (`subs.girl`). Jinsini yigitdan qizga almashtirgan odam avval ✓ tekshiruvidan o'tadi (`was_m`).
 - **😂 Stiker va iboralar** (`src/taps.js`) - har biri bir oʻyinda 5 martadan, yangi oʻyinda yana 5 tadan; koʻprogʻi obuna bilan, qizlarga cheksiz.
+  Yigit qiz bolaga stikerni faqat obuna bilan yuboradi (robotlar bilan 5 tadan bepul).
   Yigit qizga yozsa, birinchi xabari qiz ruxsat berguncha kutadi (`games.permit`).
 - **🎁 Sovg'alar** - matchga pullik rasm-sovg'a; ro'yxat va narxlar `src/gifts.js` da.
   To'lov ikkalasida bir xil.

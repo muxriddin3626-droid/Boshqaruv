@@ -156,7 +156,7 @@ function createApi({ auth, social, push, online }) {
 
   async function orderOf(me, { gift, id }) {
     if (!db.isAdult(me)) fail('Obuna 18+ uchun. Avval yoshingizni kiriting.', 403);
-    if (!gift) return { title: `💎 Obuna: ${subs.DAYS} kun`, price: subs.PRICE, note: subs.girl(me) ? 'Cheksiz ❤️. Xabar, stiker va iboralar sizga obunasiz ham bepul.' : `Cheksiz ❤️, xabar, stiker va iboralar.${me.gender ? '' : ` ${GIRLS}`}` };
+    if (!gift) return { title: `💎 Obuna: ${subs.DAYS} kun`, price: subs.PRICE, note: subs.girl(me) ? 'Cheksiz ❤️. Xabar, stiker va iboralar sizga obunasiz ham bepul.' : `Cheksiz ❤️, xabar, stiker va iboralar. Qizlarga stiker yuborish ham ochiladi.${me.gender ? '' : ` ${GIRLS}`}` };
     if (!Object.hasOwn(GIFTS, gift)) fail("Sovg'ani tanlang.");
     const u = await needMatch(me, { id });
     return {

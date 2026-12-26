@@ -103,7 +103,7 @@ export async function openPay(what = {}) {
       try {
         const { ok } = await call('age', JSON.stringify({ age: Number(years.value) }));
         if (ok) return await openPay(what);
-        box.replaceChildren(tag('div', '🙂', 'big'), tag('h2', 'Obuna siz uchun hali ochilmagan'), tag('p', "Yangi o'yinda yana 5 tadan bepul beriladi.", 'dim'), close);
+        box.replaceChildren(tag('div', '🙂', 'big'), tag('h2', 'Obuna siz uchun hali ochilmagan'), tag('p', "Bepul stiker va iboralar har yangi o'yinda qaytadan beriladi.", 'dim'), close);
       } catch (e) {
         note.textContent = e.message;
         next.disabled = false;
