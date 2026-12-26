@@ -94,6 +94,17 @@ const ICONS = {
   live: '<circle cx="12" cy="12" r="2"/><path d="M8 16a5.5 5.5 0 0 1 0-8M16 8a5.5 5.5 0 0 1 0 8M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14"/>',
   play: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-width="2.6"/>',
   profile: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20c0-4 3.5-6 7.5-6s7.5 2 7.5 6"/>',
+  back: '<path d="m14.5 5-7 7 7 7"/>',
+  more: '<path d="M12 5.5h.01M12 12h.01M12 18.5h.01" stroke-width="3"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  gift: '<rect x="4" y="11" width="16" height="9" rx="2"/><path d="M3 7.5h18V11H3zM12 7.5V20M12 7.5C9 7.5 7 6.3 7.5 4.500S11 3.5 12 7.500c1-4 4-4.8 4.5-3S15 7.5 12 7.500z"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.500a6.5 6.5 0 0 0 13 0M12 18v3"/>',
+  send: '<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" stroke-width="2.4"/>',
+  down: '<path d="m6 9.5 6 6 6-6"/>',
+  reply: '<path d="M9.5 6 4 11.5 9.5 17M4 11.500h9a7 7 0 0 1 7 7"/>',
+  copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 5.500a2 2 0 0 0-2-2h-7a3 3 0 0 0-3 3v7a2 2 0 0 0 2 2"/>',
+  trash: '<path d="M4.5 7h15M9.5 7V4.500h5V7M6.5 7l1 13h9l1-13M10.5 11v5M13.5 11v5"/>',
+  close: '<path d="M6.5 6.500l11 11M17.5 6.500l-11 11"/>',
   filter: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
 };
 const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
@@ -440,7 +451,7 @@ function drawChats() {
     const found = lists.matches.filter((p) => `${p.name} ${p.last?.text || ''}`.toLowerCase().includes(q));
     rows.replaceChildren(...found.map((p) =>
       el('button', { className: 'row', type: 'button', onclick: () => openChat(p.id) }, avatar(p),
-        el('div', { className: 'mid' }, el('b', {}, p.name, p.verified && el('span', { className: 'ok' }, '✓')), el('span', { className: 'hint' }, p.typing > Date.now() ? 'yozmoqda...' : p.gone && !p.online ? 'Botdan chiqib ketgan' : p.last ? `${p.last.mine ? 'Siz: ' : ''}${p.last.text}` : 'Salom deb yozing 👋')),
+        el('div', { className: 'mid' }, el('b', {}, p.name, p.verified && el('span', { className: 'ok' }, '✓')), el('span', { className: `hint${p.typing > Date.now() ? ' busy' : p.unread > 0 ? ' fresh' : ''}` }, p.typing > Date.now() ? 'yozmoqda...' : p.gone && !p.online ? 'Botdan chiqib ketgan' : p.last ? `${p.last.mine ? 'Siz: ' : ''}${p.last.text}` : 'Salom deb yozing 👋')),
         el('div', { className: 'side' }, p.last && el('span', { className: 'hint' }, when(p.last.at)), p.unread > 0 && el('span', { className: 'badge' }, String(p.unread))))));
     if (!found.length) rows.replaceChildren(el('p', { className: 'hint center', style: 'padding:24px' }, 'Hech narsa topilmadi.'));
   };
@@ -449,7 +460,10 @@ function drawChats() {
     return;
   }
   fill();
+  // Tepada: hozir onlaynlar va hali yozilmagan yangi matchlar.
+  const top = lists.matches.filter((p) => p.online || !p.last).sort((a, b) => Boolean(b.online) - Boolean(a.online)).slice(0, 20);
   view.replaceChildren(head('Suhbatlar'),
+    top.length > 0 && el('div', { className: 'rings' }, top.map((p) => el('button', { type: 'button', className: p.last ? '' : 'new', onclick: () => openChat(p.id) }, avatar(p), el('span', {}, p.last ? p.name : `${p.name} 👋`)))),
     el('input', { className: 'search', type: 'search', placeholder: "Ism yoki xabar bo'yicha qidirish...", ariaLabel: 'Qidirish', value: searchText, oninput: (e) => { searchText = e.target.value; fill(); } }), rows);
 }
 
@@ -618,11 +632,37 @@ async function openVerify() {
 
 // ---------- Suhbat ----------
 
+const THEMES = { pink: 'Pushti', blue: 'Koʻk', green: 'Yashil', sunset: 'Shafaq', dark: 'Qora' };
+const themeOf = () => {
+  try {
+    const t = localStorage.getItem('oyin-fon');
+    return Object.hasOwn(THEMES, t || '') ? t : 'pink';
+  } catch {
+    return 'pink';
+  }
+};
+const drafts = new Map(); // yozib tugatilmagan matnlar (ilova yopilguncha)
+const buzz = () => tg?.HapticFeedback?.impactOccurred?.('light');
+
+function lastSeen(peer) {
+  if (peer.online) return 'onlayn';
+  if (peer.gone) return 'botdan chiqib ketgan';
+  if (!peer.seen) return peer.city || '';
+  const min = Math.floor((Date.now() - peer.seen) / 60000);
+  if (min < 5) return 'hozirgina kirgan';
+  if (min < 60) return `${min} daqiqa oldin kirgan`;
+  const day = dayName(peer.seen).toLowerCase();
+  return day === 'bugun' || day === 'kecha' ? `${day} ${hour(peer.seen)} da kirgan` : `${day} kuni kirgan`;
+}
+
 async function openChat(id) {
   const log = el('div', { className: 'log' }, spinner());
-  chat = { id, lastId: 0, log, read: 0, nodes: new Map() };
+  const unread = lists.matches.find((p) => p.id === id)?.unread || 0;
+  chat = { id, lastId: 0, log, read: 0, nodes: new Map(), wait: [], line: Promise.resolve(), missed: 0 };
   const mine = chat;
-  openLayer('', el('div', { className: 'chat' }, log));
+  const box = el('div', { className: 'chat' }, log);
+  box.dataset.fon = themeOf();
+  openLayer('', box);
   try {
     const { peer, messages, read } = await api('messages', { id });
     if (chat !== mine) return;
@@ -630,23 +670,67 @@ async function openChat(id) {
     chat.read = read;
     chat.peer = peer;
     if (!messages.length) log.append(openers());
-    const calm = peer.online ? 'onlayn' : peer.gone ? 'botdan chiqib ketgan' : peer.city || '';
-    const state = el('span', { className: 'hint', id: 'state' }, calm);
-    chat.calm = calm;
-    layer.firstChild.replaceChildren(
+    chat.calm = lastSeen(peer);
+    chat.dots = el('div', { className: 'msg typing', ariaLabel: 'yozmoqda' }, el('i'), el('i'), el('i'));
+    chat.down = el('button', { className: 'down', type: 'button', ariaLabel: 'Oxirgi xabarga', hidden: true, html: icon('down'), onclick: () => log.scrollTo({ top: 1e7, behavior: 'smooth' }) });
+    log.onscroll = () => {
+      if (atEnd()) mine.missed = 0;
+      drawDown(mine);
+    };
+    box.replaceChildren(
       el('div', { className: 'top' },
-        el('button', { className: 'icon', type: 'button', ariaLabel: 'Orqaga', onclick: () => { closeLayer(); show(tab); } }, '‹'),
-        avatar(peer), el('div', { className: 'mid' }, el('div', { className: 'name' }, el('b', {}, peer.name), title(peer)[1]), state),
-        el('button', { className: 'icon', type: 'button', ariaLabel: "Sovg'a yuborish", onclick: () => pickGift(peer) }, '🎁'),
-        el('button', { className: 'icon', type: 'button', ariaLabel: "O'yinga chaqirish", onclick: () => pickGame(peer) }, '🎲'),
-        el('button', { className: 'icon', type: 'button', ariaLabel: 'Boshqa', onclick: () => chatMenu(peer) }, '⋯')),
-      log, writer(id));
-    append(messages);
+        el('button', { className: 'icon', type: 'button', ariaLabel: 'Orqaga', html: icon('back'), onclick: () => { closeLayer(); show(tab); } }),
+        avatar(peer), el('div', { className: 'mid' }, el('div', { className: 'name' }, el('b', {}, peer.name), title(peer)[1]), el('span', { className: `hint${peer.online ? ' on' : ''}`, id: 'state' }, chat.calm)),
+        el('button', { className: 'icon', type: 'button', ariaLabel: "O'yinga chaqirish", html: icon('play'), onclick: () => pickGame(peer) }),
+        el('button', { className: 'icon', type: 'button', ariaLabel: 'Boshqa', html: icon('more'), onclick: () => chatMenu(peer) })),
+      el('div', { className: 'room' }, log, chat.down), writer(id));
+    append(messages, unread);
+    // Klaviatura yoki javob oynasi ochilsa, oxirgi xabar koʻrinib tursin.
+    let tall = log.clientHeight;
+    new ResizeObserver(() => {
+      const less = tall - log.clientHeight;
+      tall = log.clientHeight;
+      if (less > 0) log.scrollTop += less;
+      drawDown(mine);
+    }).observe(log);
   } catch (e) {
     toast(e.message);
     if (chat === mine) closeLayer();
   }
 }
+const atEnd = () => chat.log.scrollHeight - chat.log.scrollTop - chat.log.clientHeight < 120;
+function drawDown(c) {
+  if (chat !== c || !c.down) return;
+  c.down.hidden = atEnd();
+  c.down.querySelector('.badge')?.remove();
+  if (c.missed) c.down.append(el('span', { className: 'badge' }, String(c.missed)));
+}
+// "yozmoqda" - tepada yozuv, pastda sakrayotgan uch nuqta.
+function typing(c, on) {
+  clearTimeout(c.calmer);
+  if (chat !== c || !c.dots) return;
+  $('#state').textContent = on ? 'yozmoqda...' : c.calm;
+  if (!on) return c.dots.remove();
+  const end = atEnd();
+  c.log.append(c.dots);
+  if (end) c.log.scrollTop = 1e7;
+  c.calmer = setTimeout(() => typing(c, false), 4000);
+}
+
+// Qaysi xabarga javob yozilayotgani yozish joyi tepasida turadi.
+function setReply(m) {
+  const form = layer.querySelector('.write');
+  if (m && !form?.querySelector('.field')) return toast(form?.classList.contains('rec') ? 'Avval ovozni yuboring.' : 'Yozish uchun obuna kerak.');
+  layer.querySelector('.replying')?.remove();
+  chat.reply = m;
+  if (!m) return undefined;
+  form.before(el('div', { className: 'replying' }, el('span', { className: 'mark', html: icon('reply') }),
+    el('div', { className: 'mid' }, el('b', {}, m.mine ? 'Oʻzingizga javob' : chat.peer.name), el('span', {}, brief(m))),
+    el('button', { type: 'button', className: 'icon', ariaLabel: 'Bekor qilish', html: icon('close'), onclick: () => setReply(null) })));
+  return form.querySelector('.field').focus();
+}
+const brief = (m) => ({ voice: '🎤 Ovozli xabar', pic: '📷 Rasm', gift: '🎁 Sovgʻa', game: '🎲 Oʻyinga taklif' })[m.kind] || m.text;
+const replyHead = () => (chat?.reply ? { 'X-Reply': String(chat.reply.id) } : {});
 
 // Bo'sh suhbat: tayyor savolni bossa, yozish joyiga tushadi.
 function openers() {
@@ -655,7 +739,7 @@ function openers() {
   const draw = () => {
     list.push(...list.splice(0, 3));
     box.replaceChildren(...list.slice(0, 3).map((text) => el('button', { type: 'button', className: 'btn', onclick: () => {
-      const input = layer.querySelector('.write input');
+      const input = layer.querySelector('.write .field');
       if (!input) return toast('Yozish uchun obuna kerak.');
       input.value = text;
       input.dispatchEvent(new Event('input'));
@@ -663,7 +747,7 @@ function openers() {
     } }, text)), el('button', { type: 'button', className: 'btn plain', onclick: draw }, '🔄 Boshqa savollar'));
   };
   draw();
-  return el('div', { id: 'nomsg', className: 'center' }, el('p', { className: 'hint' }, 'Hali xabar yoʻq. Shu savollardan biri bilan boshlang yoki 🎲 oʻyinga chaqiring:'), box);
+  return el('div', { id: 'nomsg', className: 'center' }, el('p', { className: 'hint' }, 'Hali xabar yoʻq. Shu savollardan biri bilan boshlang yoki oʻyinga chaqiring:'), box);
 }
 
 const writesFree = () => me.sub || me.free.write; // obuna yoki qizlar imtiyozi
@@ -672,49 +756,110 @@ function writer(id) {
   if (!writesFree() && !me.free.msgs) {
     return el('div', { className: 'write' }, el('button', { className: 'btn main wide', type: 'button', onclick: act(buy) }, `🔒 Xabar yozish - obuna ${me.price}`));
   }
-  const input = el('input', { className: 'field', maxLength: 1000, placeholder: writesFree() ? 'Xabar...' : `Xabar... (${me.free.msgs} ta bepul)`, ariaLabel: 'Xabar', autocomplete: 'off' });
-  const send = el('button', { className: 'btn main', ariaLabel: 'Ovoz yozish' }, '🎤');
+  const input = el('textarea', { className: 'field', rows: 1, maxLength: 1000, placeholder: writesFree() ? 'Xabar...' : `Xabar... (${me.free.msgs} ta bepul)`, ariaLabel: 'Xabar', autocomplete: 'off', enterKeyHint: 'send', value: drafts.get(id) || '' });
+  // Bosilganda klaviatura yopilib ketmasin.
+  const send = el('button', { className: 'go', onpointerdown: (e) => e.preventDefault(), onmousedown: (e) => e.preventDefault() });
   let typedAt = 0;
-  input.addEventListener('input', () => {
+  const fit = () => {
     const has = Boolean(input.value.trim());
-    send.textContent = has ? '➤' : '🎤';
+    send.innerHTML = icon(has ? 'send' : 'mic');
     send.ariaLabel = has ? 'Yuborish' : 'Ovoz yozish';
-    if (has && Date.now() - typedAt > 3000) {
+    send.classList.toggle('has', has);
+    input.style.height = 'auto';
+    if (input.value) input.style.height = `${Math.min(input.scrollHeight + 2, 132)}px`;
+    return has;
+  };
+  input.addEventListener('input', () => {
+    drafts.set(id, input.value);
+    if (fit() && Date.now() - typedAt > 3000) {
       typedAt = Date.now();
       api('typing', { id }).catch(() => {});
     }
   });
+  input.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+    e.preventDefault();
+    if (input.value.trim()) form.requestSubmit();
+  });
+  requestAnimationFrame(fit);
+  fit();
   const file = el('input', { type: 'file', accept: 'image/*', hidden: true, onchange: () => {
     const f = file.files[0];
     file.value = '';
     if (f) act(() => sendPic(id, f, form))();
   } });
-  const cam = el('button', { className: 'icon', type: 'button', ariaLabel: 'Rasm yuborish', onclick: () => file.click() }, '📷');
-  const form = el('form', { className: 'write', onsubmit: async (e) => {
+  const plus = el('button', { className: 'icon', type: 'button', ariaLabel: 'Qoʻshish', html: icon('plus'), onclick: () => attach(file) });
+  const gift = el('button', { className: 'gifting', type: 'button', ariaLabel: "Sovg'a yuborish", html: icon('gift'), onclick: () => pickGift(chat.peer) });
+  const form = el('form', { className: 'write', onsubmit: (e) => {
     e.preventDefault();
     const text = input.value.trim();
-    if (!text) return startVoice(id, e.target);
+    if (!text) return startVoice(id, form);
+    const mine = chat;
+    const reply = mine.reply;
     input.value = '';
     input.dispatchEvent(new Event('input'));
-    try {
-      await api('say', { id, text });
-      await refreshChat();
-      if (!writesFree()) {
-        me = await api('me');
-        // Bepul xabar qolgan bo'lsa maydon joyida turadi, klaviatura yopilmasin.
-        if (me.free.msgs) input.placeholder = `Xabar... (${me.free.msgs} ta bepul)`;
-        else e.target.replaceWith(writer(id));
-      }
-    } catch (err) {
-      input.value = text;
-      input.dispatchEvent(new Event('input'));
-      if (err.status === 402) {
-        me = await api('me');
-        e.target.replaceWith(writer(id));
-      } else toast(err.message);
-    }
-  } }, cam, file, input, send);
+    setReply(null);
+    // Xabar darrov koʻrinadi, server javobi kelguncha soat belgisi turadi.
+    const wait = { text, node: bubble({ kind: 'text', text, mine: true, at: Date.now(), react: [], reply: reply && { id: reply.id, mine: reply.mine, text: brief(reply) } }) };
+    wait.node.classList.add('tail', 'pending');
+    wait.node.querySelector('.tick').textContent = '🕓';
+    mine.wait.push(wait);
+    $('#nomsg')?.remove();
+    mine.log.append(wait.node);
+    mine.log.scrollTop = 1e7;
+    // Tez-tez yozilganda tartib buzilmasin: navbat bilan ketadi.
+    mine.line = mine.line.then(() => deliver(mine, wait, reply));
+    return undefined;
+  } }, plus, file, el('div', { className: 'pill' }, input, gift), send);
   return form;
+}
+
+async function deliver(c, wait, reply) {
+  const { id } = c;
+  try {
+    await api('say', { id, text: wait.text, reply: reply?.id });
+    if (chat === c) await refreshChat().catch(() => {});
+  } catch (err) {
+    // Ketmagan matn yozish joyiga qaytadi.
+    drafts.set(id, [wait.text, drafts.get(id)].filter(Boolean).join('\n'));
+    const input = chat === c && layer.querySelector('.write .field');
+    if (input) {
+      input.value = drafts.get(id);
+      input.dispatchEvent(new Event('input'));
+      if (reply && !c.reply) setReply(reply);
+    }
+    if (err.status !== 402) return toast(err.message);
+  } finally {
+    wait.node.remove();
+    c.wait = c.wait.filter((w) => w !== wait);
+  }
+  if (writesFree()) return undefined;
+  me = await api('me').catch(() => me);
+  const form = chat === c && layer.querySelector('.write');
+  const input = form && form.querySelector('.field');
+  if (!input) return undefined;
+  // Bepul xabar qolgan bo'lsa maydon joyida turadi, klaviatura yopilmasin.
+  if (me.free.msgs) input.placeholder = `Xabar... (${me.free.msgs} ta bepul)`;
+  else {
+    setReply(null);
+    form.replaceWith(writer(id));
+  }
+  return undefined;
+}
+
+// "+" tugmasi: rasm, oʻyin, sovgʻa, tayyor savol.
+function attach(file) {
+  const { peer } = chat;
+  const item = (cls, emoji, text, fn) => (close) => el('button', { type: 'button', className: cls, onclick: () => { close(); fn(); } }, el('span', {}, emoji), text);
+  sheetOver((close) => el('div', { className: 'adds' }, [
+    item('a1', '📷', 'Rasm', () => file.click()), item('a2', '🎲', 'Oʻyin', () => pickGame(peer)),
+    item('a3', '🎁', 'Sovgʻa', () => pickGift(peer)), item('a4', '💡', 'Savol', () => {
+      const input = layer.querySelector('.write .field');
+      const list = me.options.openers.filter((t) => t !== input.value);
+      input.value = list[Math.floor(Math.random() * list.length)];
+      input.dispatchEvent(new Event('input'));
+      input.focus();
+    })].map((f) => f(close))));
 }
 
 // Yuborishdan oldin rasm ko'rsatiladi: adashib boshqasi ketib qolmasin.
@@ -728,7 +873,8 @@ async function sendPic(id, file, form) {
       go.disabled = true;
       go.textContent = 'Yuborilmoqda...';
       try {
-        await api('pic', blob, { 'X-Peer': id });
+        await api('pic', blob, { 'X-Peer': id, ...replyHead() });
+        if (chat?.id === id) setReply(null);
         close();
         await refreshChat();
       } catch (e) {
@@ -804,7 +950,8 @@ async function startVoice(id, form) {
   }
   if (chat?.id !== id) return rec.cancel(); // ruxsat berguncha suhbat yopildi
   const at = Date.now();
-  const time = el('span', { className: 'mid' }, '🔴 0:00');
+  const time = el('span', { className: 'mid' }, '0:00');
+  const setTime = (text) => time.replaceChildren(el('i', { className: 'rec-dot' }), text);
   const back = () => {
     clearInterval(timer);
     if (box.isConnected) box.replaceWith(writer(id));
@@ -816,7 +963,8 @@ async function startVoice(id, form) {
     try {
       const { blob, sec } = await rec.stop();
       if (sec < 1) throw new Error('Juda qisqa, biroz uzunroq gapiring.');
-      await api('voice', blob, { 'X-Peer': id });
+      await api('voice', blob, { 'X-Peer': id, ...replyHead() });
+      if (chat?.id === id) setReply(null);
       if (!writesFree()) me = await api('me');
       await refreshChat();
     } catch (e) {
@@ -826,8 +974,8 @@ async function startVoice(id, form) {
       back();
     }
   });
-  const stop = el('button', { className: 'icon', type: 'button', ariaLabel: 'Bekor qilish', onclick: () => { rec.cancel(); back(); } }, '✕');
-  const send = el('button', { className: 'btn main', type: 'button', ariaLabel: 'Ovozni yuborish', onclick: finish }, '➤');
+  const stop = el('button', { className: 'icon', type: 'button', ariaLabel: 'Bekor qilish', html: icon('trash'), onclick: () => { rec.cancel(); back(); } });
+  const send = el('button', { className: 'go has', type: 'button', ariaLabel: 'Ovozni yuborish', html: icon('send'), onclick: finish });
   const box = el('div', { className: 'write rec' }, stop, time, send);
   const timer = setInterval(() => {
     if (!box.isConnected) { // suhbatdan chiqib ketdi
@@ -835,26 +983,150 @@ async function startVoice(id, form) {
       return rec.cancel();
     }
     const s = (Date.now() - at) / 1000;
-    time.textContent = `🔴 ${clock(s)} / ${clock(me.options.voiceMax)}`;
+    setTime(`${clock(s)} / ${clock(me.options.voiceMax)}`);
     return s >= me.options.voiceMax && finish();
   }, 250);
   form.replaceWith(box);
 }
 
-function append(messages) {
+function append(messages, unread = 0) {
   const fresh = messages.filter((m) => m.id > chat.lastId);
   if (!fresh.length) return;
+  const first = !chat.lastId;
+  const stay = first || atEnd() || fresh.some((m) => m.mine);
   $('#nomsg')?.remove();
+  chat.dots.remove();
   chat.lastId = fresh.at(-1).id;
-  chat.log.append(...fresh.map((m) => {
+  for (const m of fresh) {
     const node = bubble(m);
+    if (!first) node.classList.add('in');
     chat.nodes.set(m.id, { m, node });
     drawReacts(m, node);
-    if (m.kind !== 'game') node.addEventListener('click', (e) => !e.target.closest('button') && pickReact(m, node));
-    return node;
-  }));
+    if (m.kind !== 'game') touch(m, node);
+    // Oʻzim hozir yuborgan boʻlsam, vaqtinchalik koʻrinishi oʻrniga oʻtadi.
+    const at = m.mine ? chat.wait.findIndex((w) => w.text === m.text) : -1;
+    if (at >= 0) chat.wait.splice(at, 1)[0].node.remove();
+    if (chat.wait.length) chat.wait[0].node.before(node);
+    else chat.log.append(node);
+  }
+  arrange();
   ticks();
-  chat.log.scrollTop = 1e7;
+  const theirs = unread ? fresh.filter((m) => !m.mine).slice(-unread)[0] : null;
+  if (theirs) {
+    const line = el('div', { className: 'news' }, 'Yangi xabarlar');
+    chat.nodes.get(theirs.id).node.before(line);
+    chat.log.scrollTop = line.offsetTop - 60;
+  } else if (stay) chat.log.scrollTop = 1e7;
+  else chat.missed += fresh.length;
+  drawDown(chat);
+}
+
+const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+const hour = (ms) => new Date(ms).toTimeString().slice(0, 5);
+function dayName(ms) {
+  const d = new Date(ms);
+  const now = new Date();
+  if (d.toDateString() === now.toDateString()) return 'Bugun';
+  if (d.toDateString() === new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).toDateString()) return 'Kecha';
+  return `${d.getDate()}-${MONTHS[d.getMonth()]}${d.getFullYear() === now.getFullYear() ? '' : ` ${d.getFullYear()}`}`;
+}
+// Kun yozuvlari va bir odamning ketma-ket xabarlarini guruhlash.
+function arrange() {
+  chat.log.querySelectorAll('.day').forEach((d) => d.remove());
+  let prev = null;
+  for (const it of chat.nodes.values()) {
+    const day = dayName(it.m.at);
+    const same = prev && day === prev.day;
+    if (!same) it.node.before(el('div', { className: 'day' }, day));
+    const joined = same && prev.m.mine === it.m.mine && it.m.at - prev.m.at < 5 * 60000;
+    it.node.classList.toggle('join', Boolean(joined));
+    if (joined) prev.node.classList.remove('tail');
+    it.node.classList.add('tail');
+    prev = { ...it, day };
+  }
+}
+function drop(id) {
+  const it = chat.nodes.get(id);
+  if (!it) return;
+  it.node.remove();
+  chat.nodes.delete(id);
+  if (chat.reply?.id === id) setReply(null);
+  for (const { m, node } of chat.nodes.values()) {
+    if (m.reply?.id !== id) continue;
+    m.reply.id = 0;
+    node.querySelector('.quote').lastChild.textContent = 'Oʻchirilgan xabar';
+  }
+  arrange();
+  drawDown(chat);
+}
+
+// Bosish - amallar, ikki marta bosish - ❤️, chapga surish - javob berish.
+function touch(m, node) {
+  let from = null;
+  let dx = 0;
+  let slid = false;
+  let tap = null;
+  let hold = null;
+  const end = () => {
+    clearTimeout(hold);
+    if (!from) return;
+    from = null;
+    node.classList.remove('slide');
+    node.style.transform = '';
+    if (dx <= -52) {
+      buzz();
+      setReply(m);
+    }
+    dx = 0;
+  };
+  node.addEventListener('pointerdown', (e) => {
+    slid = false;
+    if (e.button) return;
+    hold = setTimeout(() => { // bosib turish: rasm va ovozda ham amallar ochiladi
+      slid = true;
+      from = null;
+      buzz();
+      actions(m, node);
+    }, 480);
+    if (e.target.closest('.line')) return;
+    from = { x: e.clientX, y: e.clientY };
+  });
+  node.addEventListener('pointermove', (e) => {
+    if (from && Math.hypot(e.clientX - from.x, e.clientY - from.y) > 10) clearTimeout(hold);
+    if (!from) return;
+    const x = e.clientX - from.x;
+    if (!slid && (Math.abs(x) < 12 || Math.abs(x) < Math.abs(e.clientY - from.y) * 1.5)) return;
+    clearTimeout(hold);
+    if (!slid) node.setPointerCapture?.(e.pointerId);
+    slid = true;
+    dx = Math.max(-76, Math.min(0, x));
+    node.classList.add('slide');
+    node.style.transform = `translateX(${dx}px)`;
+  });
+  node.addEventListener('pointerup', end);
+  node.addEventListener('pointercancel', () => {
+    dx = 0;
+    end();
+  });
+  node.addEventListener('contextmenu', (e) => e.preventDefault());
+  node.addEventListener('click', (e) => {
+    if (slid) {
+      e.stopPropagation();
+      e.preventDefault();
+      return;
+    }
+    if (e.target.closest('button')) return;
+    if (tap) {
+      clearTimeout(tap);
+      tap = null;
+      react(m, node, m.my === '❤️' ? null : '❤️').catch((err) => toast(err.message));
+      return;
+    }
+    tap = setTimeout(() => {
+      tap = null;
+      if (node.isConnected) actions(m, node);
+    }, 230);
+  }, true);
 }
 
 // Bitta belgi - yuborildi, ikkita - o'qildi.
@@ -869,35 +1141,62 @@ function ticks() {
 }
 function drawReacts(m, node) {
   node.querySelector('.got')?.remove();
-  if (m.react.length) node.append(el('span', { className: 'got' }, m.react.join('')));
+  node.classList.toggle('liked', m.react.length > 0);
+  if (m.react.length) node.append(el('span', { className: 'got' }, [...new Set(m.react)].join(''), m.react.length > 1 && m.react[0] === m.react[1] && el('small', {}, '2')));
 }
-function pickReact(m, node) {
-  const open = chat.log.querySelector('.reacts');
-  const again = node.contains(open);
-  open?.remove();
-  if (again && open) return;
-  node.append(el('div', { className: 'reacts' }, me.options.reacts.map((emoji) => el('button', { type: 'button', className: m.my === emoji ? 'on' : '', ariaLabel: `Reaksiya ${emoji}`, onclick: act(async () => {
-    const next = m.my === emoji ? null : emoji;
-    m.react = (await api('react', { id: chat.id, msg: m.id, emoji: next })).react;
-    m.my = next;
-    node.querySelector('.reacts')?.remove();
-    drawReacts(m, node);
-  }) }, emoji))));
-  if (node === chat.log.lastChild) chat.log.scrollTop = 1e7;
+async function react(m, node, emoji) {
+  buzz();
+  m.react = (await api('react', { id: chat.id, msg: m.id, emoji })).react;
+  m.my = emoji;
+  drawReacts(m, node);
+}
+function actions(m, node) {
+  const line = (name, text, fn, cls = '') => (close) => el('button', { type: 'button', className: `line-btn ${cls}`, onclick: act(async () => { close(); await fn(); }) }, el('span', { html: icon(name) }), text);
+  sheetOver(
+    (close) => el('div', { className: 'reacts' }, me.options.reacts.map((emoji) => el('button', { type: 'button', className: m.my === emoji ? 'on' : '', ariaLabel: `Reaksiya ${emoji}`, onclick: act(async () => {
+      close();
+      await react(m, node, m.my === emoji ? null : emoji);
+    }) }, emoji))),
+    line('reply', 'Javob berish', () => setReply(m)),
+    m.kind === 'text' && line('copy', 'Nusxa olish', async () => {
+      await navigator.clipboard.writeText(m.text).catch(() => { throw new Error('Nusxa olib boʻlmadi.'); });
+      toast('Nusxa olindi');
+    }),
+    m.mine && m.kind !== 'gift' && line('trash', 'Ikkalamizdan ham oʻchirish', async () => {
+      const c = chat;
+      await api('erase', { id: c.id, msg: m.id });
+      if (chat === c) drop(m.id);
+    }, 'red'));
 }
 
+// Faqat 1-3 ta emojidan iborat xabar katta, pufakchasiz chiqadi.
+function jumbo(text) {
+  if (text.length > 24 || !/^[\p{Extended_Pictographic}\p{Emoji_Component}\s]+$/u.test(text) || /[\d#*]/.test(text)) return false;
+  return (window.Intl?.Segmenter ? [...new Intl.Segmenter().segment(text.replace(/\s/g, ''))].length : text.length / 2) <= 3;
+}
+function quote(m) {
+  return el('button', { type: 'button', className: 'quote', onclick: () => {
+    const it = chat.nodes.get(m.reply.id);
+    if (!it) return;
+    it.node.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    it.node.classList.remove('flash');
+    void it.node.offsetWidth;
+    it.node.classList.add('flash');
+  } }, m.reply.id > 0 && el('b', {}, m.reply.mine ? 'Siz' : chat.peer.name), el('span', {}, m.reply.text));
+}
 function bubble(m) {
-  const time = el('time', {}, when(m.at), m.mine && el('span', { className: 'tick' }));
+  const time = el('time', {}, hour(m.at), m.mine && el('span', { className: 'tick' }));
+  const box = (cls, ...kids) => el('div', { className: `msg${cls}${m.mine ? ' mine' : ''}` }, m.reply && quote(m), ...kids, time);
   if (m.kind === 'gift') {
     const g = me.options.gifts[m.text];
-    return el('div', { className: `msg gift${m.mine ? ' mine' : ''}` }, el('span', {}, g.emoji), g.name, time);
+    return box(' gift', el('span', {}, g.emoji), g.name);
   }
-  if (m.kind === 'voice') return el('div', { className: `msg${m.mine ? ' mine' : ''}` }, player(m.url, m.sec, (tag, text = '') => el(tag, {}, text)), time);
-  if (m.kind === 'pic') return el('div', { className: `msg photo${m.mine ? ' mine' : ''}` }, chatPic(m), time);
-  if (m.kind !== 'game') return el('div', { className: `msg${m.mine ? ' mine' : ''}` }, m.text, time);
+  if (m.kind === 'voice') return box('', player(m.url, m.sec, (tag, text = '') => el(tag, {}, text)));
+  if (m.kind === 'pic') return box(' photo', chatPic(m));
+  if (m.kind !== 'game') return box(!m.reply && jumbo(m.text) ? ' jumbo' : '', el('span', { className: 'words' }, m.text));
   const [kind, code] = m.text.split(':');
-  return el('div', { className: `msg${m.mine ? ' mine' : ''}` }, `${GAMES[kind][0]} ${GAMES[kind][1]} o'ynaymizmi?`,
-    !m.mine && el('button', { className: 'btn main wide', type: 'button', onclick: act(async () => board((await api('accept', { code })).game)) }, 'Qabul qilish'), time);
+  return box(' invite', el('div', { className: 'play' }, el('span', {}, GAMES[kind][0]), el('div', {}, el('b', {}, GAMES[kind][1]), m.mine ? 'Taklif yuborildi' : 'Oʻynaymizmi?')),
+    !m.mine && el('button', { className: 'btn main wide', type: 'button', onclick: act(async () => board((await api('accept', { code })).game)) }, 'Qabul qilish'));
 }
 
 async function refreshChat() {
@@ -943,7 +1242,16 @@ function chatMenu(peer) {
     closeLayer();
     await show('chats');
   };
+  const box = layer.querySelector('.chat');
   sheetOver(
+    el('b', {}, '🎨 Suhbat foni'),
+    el('div', { className: 'fons' }, Object.entries(THEMES).map(([k, name]) => el('button', { type: 'button', className: k === box.dataset.fon ? 'on' : '', onclick: (e) => {
+      box.dataset.fon = k;
+      try {
+        localStorage.setItem('oyin-fon', k);
+      } catch { /* xotira yopiq: shu safar uchun yetadi */ }
+      e.currentTarget.parentNode.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === e.currentTarget));
+    } }, el('i', { className: `fon-${k}` }), name))),
     el('button', { className: 'btn', type: 'button', onclick: act(async () => {
       if (!(await ask(`${peer.name} bilan suhbatni o'chirasizmi?`))) return;
       await api('unmatch', { id: peer.id });
@@ -1038,6 +1346,11 @@ function connect() {
         chat.read = Math.max(chat.read, msg.id);
         ticks();
       }
+      if (msg.t === 'mdel') {
+        if (chat?.id === msg.from) drop(msg.id);
+        await loadLists();
+        if (tab === 'chats' && !chat && document.activeElement?.type !== 'search') drawChats();
+      }
       if (msg.t === 'mreact' && chat?.id === msg.from && chat.nodes.has(msg.id)) {
         const { m, node } = chat.nodes.get(msg.id);
         m.react = msg.react;
@@ -1047,10 +1360,7 @@ function connect() {
         const p = lists.matches.find((x) => x.id === msg.from);
         if (p) p.typing = Date.now() + 4000;
         if (chat?.id === msg.from) {
-          const mine = chat;
-          $('#state').textContent = 'yozmoqda...';
-          clearTimeout(mine.calmer);
-          mine.calmer = setTimeout(() => chat === mine && ($('#state').textContent = mine.calm), 4000);
+          typing(chat, true);
         } else if (tab === 'chats' && !chat && document.activeElement?.type !== 'search') {
           drawChats();
           setTimeout(() => tab === 'chats' && !chat && document.activeElement?.type !== 'search' && drawChats(), 4100);
@@ -1059,8 +1369,7 @@ function connect() {
       if (msg.t === 'dm') {
         if (chat?.id === msg.from) {
           await refreshChat();
-          clearTimeout(chat?.calmer);
-          if (chat) $('#state').textContent = chat.calm;
+          if (chat) typing(chat, false);
         }
         await loadLists();
         if (tab === 'chats' && !chat && document.activeElement?.type !== 'search') drawChats();

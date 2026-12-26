@@ -109,6 +109,7 @@ const FILES = {
   '/app/cast.js': ['cast.js', 'text/javascript; charset=utf-8'],
   '/app/voice.js': ['voice.js', 'text/javascript; charset=utf-8'],
   '/app/love.css': ['love.css', 'text/css; charset=utf-8'],
+  '/app/chat.css': ['chat.css', 'text/css; charset=utf-8'],
   '/app/style.css': ['style.css', 'text/css; charset=utf-8'],
   '/app/font.css': ['font.css', 'text/css; charset=utf-8'],
 };

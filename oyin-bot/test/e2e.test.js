@@ -740,6 +740,20 @@ test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya
   assert.deepEqual(gifts.map((x) => [x.kind, x.text]), [['gift', 'bear']], 'bir marta yetkaziladi');
   assert.deepEqual((await call(302, 'me')).gifts, [{ gift: 'bear', n: 1 }]);
 
+  // javob berish va oʻchirish: birovning xabarini oʻchirib boʻlmaydi
+  const own = (await call(302, 'say', { id: p301, text: 'xato yozdim', reply: messages[1].id })).id;
+  const sees = async () => (await call(301, 'messages', { id: p302 })).messages;
+  assert.equal((await sees()).at(-1).reply.id, messages[1].id);
+  assert.equal((await call(301, 'erase', { id: p302, msg: own })).status, 404, 'birovniki oʻchmaydi');
+  assert.equal((await call(302, 'erase', { id: p301, msg: own })).status, 200);
+  assert.ok(!(await sees()).some((x) => x.id === own), 'ikkalasida ham yoʻqoladi');
+  assert.equal((await call(302, 'erase', { id: p301, msg: own })).status, 404);
+  assert.notEqual((await call(301, 'matches')).matches[0].last.text, 'xato yozdim');
+  assert.equal((await call(302, 'say', { id: p301, text: 'begona', reply: 999999 })).status, 200);
+  const alien = (await sees()).at(-1);
+  assert.equal(alien.reply, undefined, 'yoʻq xabarga javob oddiy xabar boʻladi');
+  await call(302, 'erase', { id: p301, msg: alien.id });
+
   await call(302, 'say', { id: p301, text: 'rahmat' });
   await press(ADMIN, giftNo);
   await saw(301, /Ayiqcha sovgʻasi bekor qilindi/);

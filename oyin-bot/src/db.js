@@ -133,6 +133,8 @@ const ADDED = [
   ['oyin_users', 'verified', 'INTEGER NOT NULL DEFAULT 0'],
   ['oyin_messages', 'react_a', 'TEXT'], // a va b ning shu xabarga reaksiyasi
   ['oyin_messages', 'react_b', 'TEXT'],
+  ['oyin_messages', 'reply', 'INTEGER'], // qaysi xabarga javob
+  ['oyin_messages', 'gone', 'INTEGER NOT NULL DEFAULT 0'], // egasi oʻchirgan: suhbatda koʻrinmaydi, shikoyat uchun qoladi
   ['oyin_parties', 'chat', 'TEXT'], // guruhda ochilgan stol: "guruh:xabar"
   ['oyin_users', 'created_at', 'INTEGER NOT NULL DEFAULT 0'],
   ['oyin_users', 'ref_by', 'INTEGER'],
