@@ -540,6 +540,8 @@ function render() {
   }
   drawLeft();
   // Qiz bola uchun: raqib yozmoqchi, ruxsat berasizmi?
+  if (g.visit && $('#visit').hidden) buzz('turn');
+  $('#visit').hidden = !g.visit || g.status !== 'active';
   $('#permit').hidden = !g.asks;
   $('#permit p').textContent = `✍️ ${g.players[rival].name} sizga yozmoqchi. Ruxsat berasizmi?`;
   tick();
@@ -601,6 +603,12 @@ function ask(text, yes) {
 }
 $('#resign').onclick = () =>
   ask(g?.status === 'waiting' ? "O'yindan chiqasizmi?" : 'Taslim bo‘lasizmi?', () => send({ t: 'resign' }));
+$('#visit').onclick = (e) => {
+  const yes = e.target.dataset.yes;
+  if (!yes) return;
+  send({ t: 'visit', yes: yes === '1' });
+  $('#visit').hidden = true;
+};
 $('#permit').onclick = (e) => {
   const yes = e.target.dataset.yes;
   if (yes) send({ t: 'permit', yes: yes === '1' });

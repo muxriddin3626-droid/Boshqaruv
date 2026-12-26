@@ -355,6 +355,50 @@ test("do'st havolasi va shashkada durang", async () => {
   await saw(11, /Durang/);
 });
 
+test('robot bilan oʻynayotganga jonli raqib taklif qilinadi: yoʻq desa qoladi, ha desa 0 dan', async () => {
+  await msg(475, '⚫ Shashka');
+  await press(475, button(last(475), /Kuchli/).callback_data);
+  const h = await board(475, gameIdOf(await saw(475, /🤖.*kompyuter raqib/)));
+  await until(() => h.state.status === 'active', 'boshlanish');
+  assert.equal(h.state.visit, false);
+  await msg(476, '♟ Shaxmat'); // boshqa oʻyin: bezovta qilinmaydi
+  await new Promise((r) => setTimeout(r, 150));
+  assert.equal(h.state.visit, false);
+  await press(476, 'stop');
+  await msg(476, '⚫ Shashka');
+  await until(() => h.state.visit, 'jonli raqib');
+  await press(476, 'stop');
+  await until(() => !h.state.visit, 'ketdi');
+  await msg(476, '⚫ Shashka');
+  await until(() => h.state.visit, 'qayta keldi');
+  await until(() => h.state.moves.length, 'navbat');
+  await move(h, h.state.moves[0].id);
+  const n = sent.length;
+  h.send({ t: 'visit', yes: true });
+  await until(() => h.next, 'yangi doska');
+  const [x, y] = [await board(475, h.next.game), await board(476, h.next.game)];
+  assert.deepEqual([x.state.robot, x.state.last ?? null, x.state.visit], [false, null, false]);
+  assert.match((await until(() => sent.slice(n).find((m) => m.chat_id === 476 && /Raqib topildi/.test(m.text)), 'xabar')).text, /U&lt;475&gt;/);
+  assert.ok(!sent.slice(n).some((m) => m.chat_id === 475 && /bekor|yutqazdingiz/.test(m.text)), 'robot oʻyini jim yopiladi');
+  x.send({ t: 'resign' });
+  await until(() => y.state.status === 'cancelled', 'bekor');
+
+  // "Robot bilan qolaman": shu oʻyinda boshqa soʻralmaydi
+  await press(475, 'bot:checkers:easy');
+  const k = await board(475, gameIdOf(await until(() => sent.slice(n).find((m) => m.chat_id === 475 && /kompyuter raqib,/.test(m.text)), 'robot')));
+  await msg(476, '⚫ Shashka');
+  await until(() => k.state.visit, 'taklif');
+  k.send({ t: 'visit', yes: false });
+  await until(() => !k.state.visit, 'yoʻq');
+  await press(476, 'stop');
+  await msg(476, '⚫ Shashka');
+  await new Promise((r) => setTimeout(r, 200));
+  assert.equal(k.state.visit, false);
+  assert.equal(k.state.status, 'active');
+  await press(476, 'stop');
+  k.send({ t: 'resign' });
+  await until(() => ['cancelled', 'done'].includes(k.state.status), 'tugadi');
+});
 test('robot: darhol tanlash, restartdan keyin davom etish va odam topilmaganda qo‘shilish', async () => {
   await msg(41, '⚫ Shashka');
   await press(41, button(last(41), /Kuchli/).callback_data);

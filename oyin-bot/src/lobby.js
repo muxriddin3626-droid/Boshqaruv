@@ -65,6 +65,16 @@ const meet = locked(async (userId, hostId, kind) => {
   return 'started';
 });
 
+// Robot bilan o'ynayotgan odam kelgan jonli raqibga rozi bo'ldi: robot o'yini yopiladi, yangisi 0 dan.
+const swap = locked(async (g, guestId) => {
+  const host = Object.values(g.players).find((id) => !games.isRobot(id));
+  const waits = await db.one('SELECT 1 FROM oyin_queue WHERE user_id = ? AND kind = ?', guestId, g.kind);
+  if (!waits || games.activeOf(guestId) || (await db.blocked(host, guestId)) || g.status !== 'active' || games.activeOf(host) !== g) return false;
+  await games.drop(g);
+  await begin(g.kind, guestId, host);
+  return true;
+});
+
 // Yarim daqiqacha odam topilmaganlarga robot qo'shadi.
 const addRobots = locked(async () => {
   const rows = await db.all(
@@ -138,4 +148,4 @@ const rematch = locked(async (userId, gameId) => {
   return { state: 'offered', rival: repeat ? null : rival.id };
 });
 
-module.exports = { events, hold, meet, locked, begin, search, cancel, addRobots, withRobot, invite, accept, rematch, duel, rivalIn };
+module.exports = { events, hold, meet, swap, locked, begin, search, cancel, addRobots, withRobot, invite, accept, rematch, duel, rivalIn };

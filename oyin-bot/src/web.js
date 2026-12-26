@@ -7,6 +7,7 @@ const { WebSocketServer } = require('ws');
 const db = require('./db');
 const games = require('./games');
 const lobby = require('./lobby');
+const swap = require('./swap');
 const local = require('./local');
 const avatar = require('./avatar');
 const love = require('./love');
@@ -484,6 +485,15 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
       if (msg.t === 'age' && !g.robot && Date.now() - (ws.ageAt || 0) > 700) {
         ws.ageAt = Date.now();
         setAge(g, color, msg.age).then((reply) => reply && send(ws, reply)).catch((e) => console.error('Yosh saqlanmadi:', e.message));
+      }
+      if (msg.t === 'visit') {
+        const id = g.players[color];
+        if (msg.yes === true) ws.again = id; // yangi doskaga shu sahifaning o'zi o'tadi
+        swap.answer(g, color, msg.yes === true).then((res) => {
+          if (res === 'started' || ws.again !== id) return;
+          ws.again = null;
+          if (res === 'late') send(ws, { t: 'notice', text: 'Raqib boshqa oʻyinga kirib ketdi. Oʻyiningiz davom etadi.' });
+        }).catch((e) => console.error('Raqib almashmadi:', e.message));
       }
       if (msg.t === 'permit') games.permit(g, color, msg.yes === true).catch((e) => console.error('Ruxsat xatosi:', e.message));
       if (msg.t === 'chat' && Date.now() - (ws.chatAt || 0) > 700) {

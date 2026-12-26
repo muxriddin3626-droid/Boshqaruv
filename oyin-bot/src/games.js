@@ -199,6 +199,15 @@ function flag(g) {
   return finish(g, g.engine.canWin(winner) ? winner : null, 'vaqt');
 }
 
+// Robot o'yini jonli raqib uchun yopiladi: natija ham, xabar ham yo'q.
+function drop(g) {
+  g.status = 'cancelled';
+  g.reason = 'almashdi';
+  for (const id of Object.values(g.players)) if (byUser.get(id) === g) byUser.delete(id);
+  setTimeout(() => games.delete(g.id), KEEP_MS).unref();
+  return save(g);
+}
+
 function resign(g, color) {
   return finish(g, rules.other(color), 'taslim');
 }
@@ -311,7 +320,7 @@ function view(g, color) {
     robot: g.robot, tour: Boolean(g.tour), chat: g.chat, freeChat: g.freeChat, canWrite: g.freeChat && subs.canWrite(g.users[color]), subscribed: subs.canWrite(g.users[color]),
     freeMsgs: subs.writesFree(g.users[color]) ? null : subs.msgsLeft(g.users[color]), price: subs.PRICE, phrases: PHRASES, reactions: reactions(g),
     left: taps.left(g, color, [...reactions(g), ...PHRASES]),
-    asks: g.allow[rules.other(color)] === 'asked', held: g.held[color] || null, refused: g.allow[color] === false,
+    visit: Boolean(g.visitor), asks: g.allow[rules.other(color)] === 'asked', held: g.held[color] || null, refused: g.allow[color] === false,
     ...(g.status === 'done' && !g.tour && { next: next.after(g.kind), bonus: g.quests?.[g.players[color]]?.find((q) => q.say)?.say || null }),
   };
 }
@@ -328,7 +337,8 @@ function sweep() {
 let watching = () => false;
 
 module.exports = {
-  PHRASES, events, create, restore, join, move, resign, offerDraw, say, permit, react, reactions, askAge, look, view, sweep, colorOf, finish, isRobot, refresh,
+  PHRASES, events, create, restore, join, move, resign, drop, offerDraw, say, permit, react, reactions, askAge, look, view, sweep, colorOf, finish, isRobot, refresh,
+  running: () => [...games.values()].filter((g) => g.status === 'active'),
   get: (id) => games.get(id), watching: (...args) => watching(...args), setWatching: (fn) => (watching = fn),
   // Shu turnirning tugamagan o'yini bormi?
   tourBusy: (day) => [...games.values()].some((g) => g.tour === day && (g.status === 'waiting' || g.status === 'active')),
