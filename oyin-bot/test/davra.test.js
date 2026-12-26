@@ -669,6 +669,148 @@ test('penalti: tanlov yashirin, erta yakun va qoʻshimcha zarba', () => {
   assert.equal(rules.decided({ log: [Array(6), Array(5)], score: [4, 3], k: 11 }), false, 'ikkinchisi ham tepsin');
 });
 
+// Har kim o'z ekranida o'ynaydigan o'yinlar: vaqt bilan, kompyuterlar o'ynab beradi.
+function timed(rules, id, n, check = () => {}) {
+  const s = rules.start(id, n);
+  const log = [];
+  const act = (i, m) => {
+    rules.apply(s, i, m);
+    log.push([i, m]);
+    check(s, i, m);
+  };
+  while (!s.over) {
+    if (!rules.waiting(s).length) {
+      act(-1, 'davom');
+      continue;
+    }
+    const step = rules.step(s);
+    const limit = rules.limit ? rules.limit(s) : rules.ms;
+    const at = Array.from({ length: n }, () => rules.delay(s));
+    while (!s.over && rules.step(s) === step) {
+      const wait = rules.waiting(s);
+      const i = wait.reduce((a, b) => (at[b] < at[a] ? b : a));
+      const m = at[i] >= limit ? '-' : rules.policy(s, i);
+      act(i, rules.stamp ? rules.stamp(s, m, at[i]) : m);
+      at[i] += rules.delay(s);
+    }
+  }
+  assert.equal(rules.result(s).length, n);
+  for (let i = 0; i < n; i++) assert.ok(rules.say(s, i));
+  return { s, log };
+}
+
+test('meva qoʻshish: idish ichida qoladi, telefon ham shu hisobni topadi, tezlik cheklangan', () => {
+  const rules = KINDS.meva;
+  const sim = require('../public/meva-sim');
+  for (let k = 0; k < 4; k++) {
+    const n = rules.sizes[k % 3];
+    const res = timed(rules, `mv${k}`, n, (s, i) => {
+      for (const b of s.play[i].sim.balls) assert.ok(b.x >= 0 && b.x <= sim.W && b.y <= sim.H && Number.isFinite(b.y), 'meva idishda');
+    });
+    if (!k) same(rules, `mv${k}`, n, res);
+    for (const p of res.s.play) {
+      const mine = sim.replay(rules.view(res.s, 0).seed, p.drops);
+      sim.run(mine, sim.END);
+      assert.deepEqual(mine, p.sim);
+      assert.ok(p.sim.big >= 5);
+    }
+  }
+  const s = rules.start('mv', 2);
+  assert.equal(rules.clean(s, '5:10@999999'), '5:10', 'vaqtni telefon yozolmaydi');
+  for (const bad of ['', '5', 'a:500', '7200:5', '5:1001', '-1:5']) assert.equal(rules.ok(s, 0, bad), false, bad);
+  rules.apply(s, 0, '500:500@3100');
+  assert.equal(s.play[0].drops.length, 0, 'vaqtidan oldin tashlab boʻlmaydi');
+  rules.apply(s, 0, `100:500@${3000 + 1700}`);
+  assert.equal(rules.ok(s, 0, '110:500'), false, 'juda tez');
+  assert.equal(rules.ok(s, 0, '133:500'), true);
+  // Ikkita gilos tegsa, qulupnay bo'ladi.
+  const two = sim.make(1);
+  sim.drop(two, 50);
+  sim.run(two, 100);
+  sim.drop(two, 50);
+  sim.run(two, 260);
+  assert.deepEqual([two.balls.length, two.balls[0].k, two.score], [1, 1, 3]);
+});
+
+test('pufakchalar: yorilish, osilib qolgani tushishi, raqibga qator', () => {
+  const rules = KINDS.pufak;
+  const sim = require('../public/pufak-sim');
+  for (let k = 0; k < 9; k++) {
+    const n = rules.sizes[k % 3];
+    const res = timed(rules, `pf${k}`, n, (s) => {
+      for (const p of s.play) {
+        assert.ok(p.rows.length <= sim.ROWS && p.rows.every((r, y) => r.length === sim.long(p.odd, y)), 'qatorlar toʻgʻri');
+        assert.ok(p.hand.every((c) => c >= 0 && c < rules.COLORS));
+      }
+    });
+    if (k < 3) same(rules, `pf${k}`, n, res);
+  }
+  const rows = [[0, 0, 1, -1, -1, -1, -1, -1, -1], [-1, 2, -1, -1, -1, -1, -1, -1]];
+  assert.deepEqual(sim.land(rows, false, [1, 0], 0), { pop: [[1, 0, 0], [0, 0, 0], [0, 1, 0]], fall: [] }, 'tepaga ulangani qoladi');
+  assert.equal(rows[1][1], 2);
+  const hang = [[0, 0, -1, -1, -1, -1, -1, -1, -1], [-1, 2, -1, -1, -1, -1, -1, -1]];
+  assert.deepEqual(sim.land(hang, false, [1, 0], 0).fall, [[1, 1, 2]]);
+  const s = rules.start('pf', 2);
+  assert.deepEqual(s.play[0].rows, s.play[1].rows, 'boshida hammaga bir xil');
+  for (const bad of ['', '1:0,1000', '0:0,100', '0:1001,500', '0:5']) assert.equal(rules.ok(s, 0, bad), false, bad);
+  s.play[0].rows = [Array(9).fill(3)];
+  s.play[0].odd = false;
+  s.play[0].hand = [3, 3];
+  rules.apply(s, 0, '0:0,1000');
+  assert.deepEqual([s.play[0].last.clean, s.play[0].last.send, s.play[1].due], [true, 1, 1]);
+  assert.equal(s.score[0], 10 * 10 + 100);
+  const before = s.play[1].made;
+  rules.apply(s, 1, '0:0,1000');
+  assert.ok(s.play[1].made > before && s.play[1].due === 0);
+});
+
+test('harflardan soʻz: lugʻat toza, soʻzlar yashirin, takror hisoblanmaydi', () => {
+  const rules = KINDS.harf;
+  const { PUZZLES, WORDS, inside } = require('../src/davra/lugat');
+  assert.ok(PUZZLES.length > 60 && WORDS.length > 1500);
+  for (const p of PUZZLES) assert.ok(p.letters.length >= 6 && p.letters.length <= 7 && p.words.length >= 10 && p.words.every((w) => inside(w, p.letters)));
+  for (let k = 0; k < 20; k++) {
+    const n = rules.sizes[k % 3];
+    const res = timed(rules, `hf${k}`, n, (s) => s.phase === 'play' && assert.equal(rules.view(s, 0).all, null));
+    if (k < 5) same(rules, `hf${k}`, n, res);
+  }
+  const s = rules.start('hf', 2);
+  const [w] = s.list[0].words;
+  assert.equal(rules.ok(s, 0, w), true);
+  for (const bad of ['', 'a', 'zzzz', `${w}${w}${w}`, '<b>']) assert.equal(rules.ok(s, 0, bad), false, bad);
+  rules.apply(s, 0, w);
+  rules.apply(s, 0, w);
+  assert.deepEqual([s.score[0], s.last[0].how, rules.seat(s, 0, false).found], [rules.WORTH[w.length], 'again', 1]);
+  assert.equal(JSON.stringify(rules.seat(s, 0, false)).includes(w), false);
+});
+
+test('kafe: mijoz, kuyish, ketib qolish va telefon hisobi', () => {
+  const rules = KINDS.kafe;
+  const sim = require('../public/kafe-sim');
+  for (let k = 0; k < 12; k++) {
+    const n = rules.sizes[k % 3];
+    const res = timed(rules, `kf${k}`, n);
+    if (k < 4) same(rules, `kf${k}`, n, res);
+    assert.ok(res.s.play.every((p) => p.sim.served > 8), 'robot ishlaydi');
+  }
+  const s = rules.start('kf', 2);
+  for (const bad of ['', 'r', '5:6', '9:1,5:1', '120000:1', '1:1,']) assert.equal(rules.ok(s, 0, bad), false, bad);
+  const [want] = sim.guest(s.seed, 0).need;
+  const mine = sim.make(s.seed);
+  const taps = [[100, want], [100 + sim.FOOD[want][0] + 50, want]];
+  for (const [t, a] of taps) sim.tap(mine, t, a);
+  rules.apply(s, 0, `${taps.map((x) => x.join(':')).join()}@9000`);
+  assert.deepEqual(s.play[0].sim, mine);
+  assert.deepEqual([mine.served, mine.score > 15], [1, true]);
+  rules.apply(s, 1, '90000:1@9000');
+  assert.equal(s.play[1].sim.taps, 0, 'kelmagan vaqtda pishirib boʻlmaydi');
+  sim.run(mine, 60000);
+  assert.ok(mine.lost > 2 && mine.score === 0);
+  const hot = sim.make(1);
+  sim.tap(hot, 0, 2);
+  assert.deepEqual([1000, 3500, 9000].map((t) => sim.stage(hot, 2, t)), ['cook', 'ready', 'burnt']);
+});
+
 test('mashina poygasi: marra, buyumlar, yoʻl telefonda ham bir xil', () => {
   const rules = KINDS.avto;
   const sim = require('../public/avto-sim');

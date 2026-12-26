@@ -230,6 +230,30 @@ export const GUIDE = {
     [big('🎯', '💨'), 'Shoshilmang: turtishni <b>qiya yoʻlda</b> yoki qoziqqa tiqilganda ishlating. Raqibni ham urib yuborsa boʻladi!'],
     [row(cap('<b>🏁</b>', '3 ta poyga'), cap('<b>+10</b>', 'har raqibga')), 'Ortda qolgan <b>har bir raqib uchun 10 ochko</b>. Yoʻl har poygada yangi.'],
   ]],
+  meva: ['Meva qoʻshish', 'Mevalarni qoʻshib, tarvuzgacha yeting.', [
+    [big('👆', '🍓', '⬇️'), 'Barmoqni idish ustida <b>suring</b>, qoʻyib yuborsangiz meva tushadi.'],
+    [big('🍒', '➕', '🍒', '➡️', '🍓'), 'Ikkita <b>bir xil meva</b> tegsa, kattarogʻiga aylanadi. Qancha katta boʻlsa, shuncha koʻp ochko.'],
+    [big('🍓', '🍊', '🍎', '🍍', '🍉'), 'Tartibi pastda turadi. Eng kattasi <b>tarvuz</b>!'],
+    [big('⚠️', '🫙', '😱'), 'Mevalar qizil chiziqdan oshib qolsa, idish tozalanadi va <b>50 ochko</b> ketadi.'],
+  ]],
+  pufak: ['Pufakchalar jangi', '2 daqiqada raqibdan koʻp ochko yigʻing.', [
+    [big('👆', '🎯', '🔴'), 'Barmoqni bosib <b>nishonga oling</b>, qoʻyib yuborsangiz pufakcha uchadi. Devordan qaytarish ham mumkin.'],
+    [big('🔴', '🔴', '🔴', '💥'), '<b>3 ta bir xil rang</b> yonma-yon kelsa yoriladi. Ostida osilib qolganlari ham tushib ketadi.'],
+    [big('💥', '➡️', '😈'), 'Bir otishda <b>7 ta yoki koʻproq</b> yorsangiz, raqibga yangi qator tushadi.'],
+    [row(cap('<b>⚪️⚪️⚪️</b>', 'xato soni')), 'Yorolmasangiz nuqtalar kamayadi, tugasa sizga <b>yangi qator</b> tushadi. Pastki chiziqqa yetkazmang!'],
+  ]],
+  harf: ['Harflardan soʻz', 'Harflardan raqibdan koʻp soʻz tuzing.', [
+    [big('🅰️', '〰️', '🅾️'), 'Harflarni <b>barmoq bilan ulang</b> va qoʻyib yuboring. Kamida 3 ta harf kerak.'],
+    [row(cap('<b>+10</b>', '3 harf'), cap('<b>+35</b>', '5 harf'), cap('<b>+80</b>', '7 harf')), '<b>Uzun soʻz</b> koʻproq ochko beradi. Adashsangiz ochko ketmaydi.'],
+    [row(cap('<b>Sh</b>', 'bitta'), cap('<b>Oʻ</b>', 'bitta'), cap('<b>🔄</b>', 'aralashtirish')), 'Sh, Ch, Oʻ, Gʻ <b>bitta harf</b> hisoblanadi. Oʻrtadagi tugma harflarni aralashtiradi.'],
+    [big('1️⃣', '2️⃣', '🏆'), '<b>Ikki raund</b>, hammaga bir xil harflar. Oxirida topilmagan soʻzlarni ham koʻrasiz.'],
+  ]],
+  kafe: ['Kafe bekasi', 'Mijozlarni xursand qilib, choychaqa yigʻing.', [
+    [big('👩', '💭', '☕️'), 'Mijoz tepasida <b>nima xohlashi</b> turadi. Pastdan oʻsha taomni bosing, tayyorlana boshlaydi.'],
+    [big('☕️', '✅', '👉', '😍'), 'Yashil boʻlsa tayyor: <b>yana bir marta bosing</b>, taom mijozga oʻzi boradi.'],
+    [big('⏱', '😠', '💸'), 'Tez bersangiz <b>choychaqa koʻproq</b>. Chizigʻi tugagan mijoz ketib qoladi, 10 ochko yoʻqoladi.'],
+    [big('🥟', '🍩', '🔥'), '<b>Somsa va ponchik</b> uzoq tursa kuyib ketadi. Bir vaqtda bir nechtasini pishiravering!'],
+  ]],
   avto: ['Mashina poygasi', 'Marraga birinchi boʻlib yeting.', [
     [row(cap('<b>👈</b>', 'chapga'), cap('<b>🏎</b>', 'sizniki'), cap('<b>👉</b>', 'oʻngga')), 'Gaz oʻzi bosiladi. Barmoqni yoʻl ustida <b>chapga va oʻngga suring</b>, mashina ketidan yuradi.'],
     [row(cap('<b>⚡️</b>', 'nitro'), cap('<b>🔥</b>', 'tugma')), 'Yoʻldagi koʻk ballonlarni yigʻing va <b>🔥 Nitro</b> tugmasini bosing: mashina bir zum juda tez uchadi. Koʻpi bilan 3 ta yigʻiladi.'],

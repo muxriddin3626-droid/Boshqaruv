@@ -3,6 +3,10 @@
 //   apply(s, i, id), policy(s, i) - kompyuter, view(s, men), seat(s, i, tugadi, men), result(s) - first/safe/loser.
 //   live: true - jonli o'yin: maydon limit(s) oralig'ida o'zi yuradi, odam steer(s, i, id) bilan boshqaradi, s.bots - robotlar joyi.
 module.exports = {
+  meva: require('./meva'),
+  pufak: require('./pufak'),
+  harf: require('./harf'),
+  kafe: require('./kafe'),
   avto: require('./avto'),
   boks: require('./boks'),
   basket: require('./basket'),

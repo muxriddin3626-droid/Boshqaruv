@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const OUT = path.join(__dirname, '../public/img');
 // nom: [sarlavha, tagidagi yozuv, emojilar, och rang, to'q rang]
 const PICS = {
-  salom: ['Oʻynaymizmi?', '35 xil oʻyin bitta botda', ['♟️', '🎲', '🃏', '🎱', '🚢'], '#8a5cff', '#2a1377'],
+  salom: ['Oʻynaymizmi?', '39 xil oʻyin bitta botda', ['♟️', '🎲', '🃏', '🎱', '🚢'], '#8a5cff', '#2a1377'],
   davra: ['Davra oʻyinlari', 'Bitta stolda bir necha kishi', ['💣', '🏒', '🎉', '🏰', '🏁'], '#ff7a45', '#8a1f4d'],
   turnir: ['Kechki turnir', 'Kim bugun kun chempioni?', ['⚔️', '🥈', '👑', '🥉', '🔥'], '#f0b429', '#7a3b05'],
   sovga: ['Kunlik sovgʻa', 'Har kuni kiring, koʻproq tanga oling', ['🪙', '✨', '🎁', '✨', '🪙'], '#2fc48d', '#0a5148'],
