@@ -5,6 +5,7 @@ const call = require('./call');
 const friends = require('./friends');
 const live = require('./live');
 const party = require('./party');
+const rewards = require('./rewards');
 
 const START = /^\d\d:\d\d$/.test(process.env.GATHER_START || '') ? process.env.GATHER_START : '20:00';
 const LATE_MS = 10 * 60 * 1000; // bot shu paytda oʻchib yongan boʻlsa ham ulguradi
@@ -29,10 +30,27 @@ party.setWait((t) => {
   return today && t.kind === today[0] && t.size === today[1] ? WAIT_MS : 0;
 });
 
-const list = () =>
-  db.all('SELECT id FROM oyin_users WHERE id > 0 AND banned = 0 AND gone = 0 AND call_off = 0 AND step IS NULL AND gather_miss < ?', MISSES);
+// Uzoq kirmagan odamga chaqiruv oʻrniga bitta "sizsiz zerikdik" boradi, umrida bir marta.
+const AWAY_MS = 3 * DAY_MS;
+const BACK = 50;
+const away = (u, at) => u.last_seen > 0 && at - u.last_seen >= AWAY_MS && u.back_at === 0;
+const list = async (at) =>
+  (await db.all('SELECT * FROM oyin_users WHERE id > 0 AND banned = 0 AND gone = 0 AND call_off = 0 AND step IS NULL'))
+    .filter((u) => u.gather_miss < MISSES || away(u, at));
+// Bu ustundan oldingi odamlar bugun kirgan deb olinadi, hammaga birdan xabar ketmasin.
+const init = () => db.run('UPDATE oyin_users SET last_seen = ? WHERE last_seen = 0', Date.now());
 
-// say(id, kind, size) - xabarni bot yuboradi. Natija: nechta odamga yuborildi yoki null (hali vaqti emas).
+// Qaytgan odamning sovgʻasi. Natija: tanga yoki null (olingan).
+const welcome = async (id) =>
+  (await db.all('UPDATE oyin_users SET coins = coins + ?, back_at = -1 WHERE id = ? AND back_at > 0 RETURNING id', BACK, id)).length ? BACK : null;
+
+// Olinmagan kunlik sovgʻa: { days - uzilmagan kunlar, coins }.
+function gift(u, at) {
+  const n = rewards.nextStreak(u, at);
+  return n ? { days: n - 1, coins: rewards.giftFor(n) } : null;
+}
+
+// say(id, kind, size, { gift, back }) - xabarni bot yuboradi. Natija: nechta odamga yuborildi yoki null (hali vaqti emas).
 async function tick(say, at = Date.now(), pause = 60) {
   const day = dayOf(at);
   if (at < startOf(day) || at >= startOf(day) + LATE_MS) return null;
@@ -40,14 +58,16 @@ async function tick(say, at = Date.now(), pause = 60) {
   await db.run('INSERT OR REPLACE INTO oyin_settings (key, value) VALUES (?, ?)', SETTING, day);
   const [kind, size] = gameOf(day);
   let n = 0;
-  for (const { id } of await list()) {
+  for (const u of await list(at)) {
+    const { id } = u;
+    const back = away(u, at);
     if (friends.playing(id) || live.partnerOf(id)) continue;
     call.rest(id); // shu soatda yana alohida "oʻynaysizmi?" bormasin
-    await db.run('UPDATE oyin_users SET gather_miss = gather_miss + 1 WHERE id = ?', id);
-    if (await say(id, kind, size)) n++;
+    await db.run('UPDATE oyin_users SET gather_miss = gather_miss + 1, back_at = CASE WHEN ? THEN ? ELSE back_at END WHERE id = ?', back ? 1 : 0, at, id);
+    if (await say(id, kind, size, { gift: gift(u, at), back })) n++;
     await new Promise((r) => setTimeout(r, pause)); // Telegram cheklovi: soniyasiga 30 xabar
   }
   return n;
 }
 
-module.exports = { START, tick, now, gameOf };
+module.exports = { START, BACK, init, welcome, tick, now, gameOf };

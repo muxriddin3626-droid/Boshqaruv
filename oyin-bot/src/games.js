@@ -10,6 +10,7 @@ const subs = require('./subs');
 const taps = require('./taps');
 const { isGirl } = require('./gender');
 const rewards = require('./rewards');
+const next = require('./next');
 
 const CLOCK_MS = {
   chess: 10 * 60 * 1000, checkers: 10 * 60 * 1000, four: 3 * 60 * 1000, nardi: 10 * 60 * 1000,
@@ -311,6 +312,7 @@ function view(g, color) {
     freeMsgs: subs.writesFree(g.users[color]) ? null : subs.msgsLeft(g.users[color]), price: subs.PRICE, phrases: PHRASES, reactions: reactions(g),
     left: taps.left(g, color, [...reactions(g), ...PHRASES]),
     asks: g.allow[rules.other(color)] === 'asked', held: g.held[color] || null, refused: g.allow[color] === false,
+    ...(g.status === 'done' && !g.tour && { next: next.after(g.kind), bonus: g.quests?.[g.players[color]]?.find((q) => q.say)?.say || null }),
   };
 }
 

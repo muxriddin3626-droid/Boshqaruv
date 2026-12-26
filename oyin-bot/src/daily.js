@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const db = require('./db');
 const friends = require('./friends');
 const party = require('./party');
+const starter = require('./starter');
 const { shuffle } = require('./dice');
 const { dayOf, DAY_MS } = require('./rewards');
 
@@ -88,12 +89,14 @@ async function played(kind, people, isParty = false) {
     let mate = false;
     for (const r of rivals) mate ||= await friends.are(id, r.id);
     res[id] = await note(id, ['play', `k:${kind}`, win && 'win', rivals.length && 'human', isParty && 'party', mate && 'friend'].filter(Boolean));
+    const gift = await starter.played(id);
+    if (gift) res[id].push({ say: gift });
     await friends.settle(id);
   }
   return res;
 }
 
-const text = (list) => (list?.length ? `\n${list.map((q) => `🎯 Topshiriq bajarildi: ${q.title}`).join('\n')}` : '');
+const text = (list) => (list?.length ? `\n${list.map((q) => q.say || `🎯 Topshiriq bajarildi: ${q.title}`).join('\n')}` : '');
 
 const clean = (now = Date.now()) =>
   db.batch(['oyin_daily', 'oyin_quests'].map((t) => ({ sql: `DELETE FROM ${t} WHERE day < ?`, args: [dayOf(now - 7 * DAY_MS)] })));

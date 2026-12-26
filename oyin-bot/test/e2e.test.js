@@ -818,7 +818,7 @@ test('3 kishilik durak: havola, restart, yakun va robotli stol', async () => {
   assert.match(button(last(461), /Hozir oʻynash/).web_app.url, /app\/party\?new=1$/);
   const fast = new WebSocket(`ws://localhost:${port}/ws`);
   let opened = null;
-  fast.on('message', (raw) => (opened = JSON.parse(raw)));
+  fast.on('message', (raw) => { const m = JSON.parse(raw); if (m.t !== 'frame') opened = m; }); // jonli kadrlar kerakli xabarni bosib ketmasin
   await new Promise((r) => fast.on('open', r));
   await msg(460, '/start');
   fast.send(JSON.stringify({ t: 'quick', initData: initData(460) }));
@@ -827,7 +827,23 @@ test('3 kishilik durak: havola, restart, yakun va robotli stol', async () => {
   fast.send(JSON.stringify({ t: 'party', initData: initData(460), id: opened.party }));
   await until(() => opened.t === 'party', 'stol');
   assert.deepEqual([opened.g.kind, opened.g.status, opened.g.seats.some((s) => /🤖/.test(s.name))], ['xokkey', 'active', true]);
+  fast.send(JSON.stringify({ t: 'quick', kind: 'bomba' }));
+  await new Promise((r) => setTimeout(r, 300));
+  assert.notEqual(opened.t, 'next', 'oʻyin tugamasdan keyingisi ochilmaydi');
   fast.close();
+  await press(460, 'ptleave');
+  // "Keyingi oʻyin" tugmasi: yangi odamga kutmasdan ochiladi.
+  const more = new WebSocket(`ws://localhost:${port}/ws`);
+  let after = null;
+  more.on('message', (raw) => { const m = JSON.parse(raw); if (m.t !== 'frame') after = m; }); // jonli kadrlar kerakli xabarni bosib ketmasin
+  await new Promise((r) => more.on('open', r));
+  more.send(JSON.stringify({ t: 'quick', kind: 'bomba', initData: initData(460) }));
+  await until(() => after, 'keyingi oʻyin');
+  assert.equal(after.t, 'next', after.text);
+  more.send(JSON.stringify({ t: 'party', initData: initData(460), id: after.party }));
+  await until(() => after.t === 'party', 'keyingi stol');
+  assert.deepEqual([after.g.kind, after.g.status], ['bomba', 'active']);
+  more.close();
   await press(460, 'ptleave');
   await msg(460, '/start');
   assert.ok(last(460).reply_markup.keyboard, 'oʻynagan odamga menyu');
@@ -980,7 +996,10 @@ test("tanga, kunlik sovg'a, do'kon va reaksiya", async () => {
   assert.equal(g.w.reacts.length, 1);
   assert.equal(g.w.state.reward.coins, 20);
   const c = await club('club');
-  assert.equal(c.coins, 20 + (g.wId === 451 ? 20 : 5));
+  assert.equal(c.coins, 20 + 100 + (g.wId === 451 ? 20 : 5), 'sovgʻa, birinchi oʻyin va natija');
+  const over = await saw(g.wId, /Birinchi oʻyin uchun \+100 🪙![^]*ertaga ham oʻynaysizmi\?/);
+  assert.match(button(over, /Keyingi oʻyin: 🏒/).web_app.url, /party\?new=1&kind=xokkey$/);
+  assert.deepEqual([g.w.state.next.kind, /\+100/.test(g.w.state.bonus)], ['xokkey', true]);
   await msg(451, '🏆 Reyting');
   await saw(451, /Haftalik liga<\/b>\n<blockquote>🥇 [^]*U&lt;45[12]&gt; - <b>3<\/b>/);
   await msg(451, '👤 Profil');
@@ -1326,7 +1345,7 @@ test("do'stlar: havola, so'rov, o'yinga chaqirish, topshiriq va taklif sovg'asi"
     await until(() => g[c].state.moves.length, 'navbat');
     g[c].send({ t: 'move', id: String(col) });
   }
-  await press(704, button(await saw(704, /yutdingiz|yutqazdingiz/), /Doʻstlikka/).callback_data);
+  await press(704, button(await saw(704, /yutdingiz|yutqazdingiz/), /doʻst boʻlamiz/).callback_data);
   const ask = await saw(705, /doʻstlikka qoʻshmoqchi/);
   assert.equal((await callApi(705, 'friends')).asks.length, 1);
   await press(705, button(ask, /Qoʻshish/).callback_data);

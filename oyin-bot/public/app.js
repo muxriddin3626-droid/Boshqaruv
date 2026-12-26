@@ -79,8 +79,8 @@ const send = (data) => ws?.readyState === 1 && ws.send(JSON.stringify(data));
 const openLocal = () => send({ t: 'local', initData: tg?.initData || '', kind: localKind, moves: history, seed });
 
 // Tugagan o'yindan keyin aloqa uzilgan bo'lishi mumkin - unda avval qayta ulanadi.
-function playAgain(t) {
-  const data = { t, initData: tg?.initData || '', game: g.id };
+function playAgain(t, more) {
+  const data = { t, initData: tg?.initData || '', game: g.id, ...more };
   if (ws.readyState === 1) return send(data);
   connect();
   ws.onopen = () => send(data);
@@ -92,9 +92,11 @@ function connect() {
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
     if (msg.t === 'next') {
-      if (!msg.game) return;
+      const from = query.get('from') ? `&from=${query.get('from')}` : '';
+      if (!msg.game && !msg.party) return;
       fatal = true;
-      location.replace(`?game=${msg.game}${query.get('from') ? `&from=${query.get('from')}` : ''}`);
+      if (msg.party) return location.replace(`party?id=${msg.party}${from}`);
+      location.replace(`?game=${msg.game}${from}`);
       return;
     }
     if (['again', 'wait', 'refused'].includes(msg.t)) {
@@ -479,6 +481,9 @@ function render() {
   $('#status').textContent = statusText();
   if (g.reward) $('#status').textContent += ` · +${g.reward.coins} 🪙${g.reward.up ? ` · 🎉 ${g.reward.up}` : ''}`;
   $('#brag').hidden = !(g.status === 'done' && g.winner === g.me);
+  if (g.bonus) $('#status').textContent += ` · ${g.bonus}`;
+  $('#next').hidden = !g.next;
+  if (g.next) $('#next').textContent = `▶️ Keyingi oʻyin: ${g.next.icon} ${g.next.name}`;
   $('#rematch').hidden = !ended() || g.tour;
   $('#same').textContent = { asked: '✅ Roziman, yana!', again: '⏳ Kutilmoqda...', search: '🔎 Raqib qidirilmoqda...' }[again] || '🔄 Qayta oʻynash';
   $('#same').className = `act${again === 'asked' ? ' asked' : ''}`;
@@ -566,6 +571,7 @@ $('#brag').onclick = () => {
   openShare({ kind: g.kind, icon, name: name.join(' '), title: 'YUTDIM!', line: g.robot ? 'Kompyuterni yengdim 🤖' : 'Jonli raqibni yengdim 🏆', dare: 'Meni yenga olasanmi?' });
 };
 $('#same').onclick = () => playAgain('again');
+$('#next').onclick = () => playAgain('quick', { kind: g.next.kind });
 $('#newRival').onclick = () => playAgain('search');
 $('#draw').onclick = () => send({ t: 'draw' });
 

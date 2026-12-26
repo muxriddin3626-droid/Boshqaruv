@@ -41,3 +41,21 @@ test('3 marta javobsiz qolganga bormaydi, oʻyin har kuni boshqa', async () => {
   assert.equal(gather.now(at('2030-01-04', '20:40')), null);
   assert.deepEqual(gather.now(at('2030-01-04', '20:20')), gather.gameOf('2030-01-04'));
 });
+
+test('3 kun kirmaganga bir marta "sizsiz zerikdik", sovgʻasi ham bir marta', async () => {
+  const seen = [];
+  const tell = async (id, kind, size, more) => (seen.push([id, more]), { message_id: 1 });
+  await db.setUser(1, { last_seen: at('2030-02-01', '12:00'), gather_miss: 3 });
+  await db.setUser(5, { last_seen: at('2030-02-03', '12:00'), gather_miss: 0, streak: 3, gift_day: '2030-02-03' });
+  await gather.tick(tell, at('2030-02-04', '20:00'), 0);
+  assert.deepEqual(seen.map(([id, m]) => [id, m.back]), [[1, true], [5, false]]);
+  assert.deepEqual(seen[1][1].gift, { days: 3, coins: 50 });
+  seen.length = 0;
+  await gather.tick(tell, at('2030-02-05', '20:00'), 0);
+  assert.deepEqual(seen.map(([id]) => id), [5], 'ikkinchi marta yozilmaydi');
+  const { coins } = await db.getUser(1);
+  assert.equal(await gather.welcome(1), 50);
+  assert.equal(await gather.welcome(1), null);
+  assert.equal(await gather.welcome(5), null, 'xabar bormaganga berilmaydi');
+  assert.equal((await db.getUser(1)).coins, coins + 50);
+});

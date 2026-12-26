@@ -15,6 +15,8 @@ const friends = require('./friends');
 const stream = require('./stream');
 const share = require('./share');
 const taps = require('./taps');
+const next = require('./next');
+const starter = require('./starter');
 
 const DIR = path.join(__dirname, '..', 'public');
 const FILES = {
@@ -264,15 +266,22 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
   }
 
   // "Hozir oʻynash": yangi odamga stol darrov ochiladi va oʻyin boshlanadi.
+  // "Keyingi oʻyin": yangi odam kutmaydi, qolganlarga avval jonli raqib qidiriladi.
   const QUICK = 'xokkey';
   async function quick(ws, msg) {
-    const id = verifyInitData(msg.initData, token);
+    if (['waiting', 'active'].includes(ws.game?.status) || ['open', 'active'].includes(ws.party?.status)) return undefined;
+    const id = ws.seat || ws.game?.players[ws.color] || verifyInitData(msg.initData, token);
     if (!id) return send(ws, { t: 'error', text: 'Oʻyinni bot ichidagi tugma orqali qayta oching.' });
-    const { state, table: t } = await party.quick(id, QUICK, party.KINDS[QUICK].sizes[0]);
-    if (state === 'playing') return send(ws, { t: 'error', text: 'Avval boshlangan oʻyiningizni tugating.' });
-    if (!t) return send(ws, { t: 'error', text: 'Oʻyin ochilmadi. Botga /start yozing.' });
-    t.online ||= (seat) => t.seats[seat] === id || online(t, seat);
-    if (state === 'ok' && t.status === 'open') await party.fill(t);
+    ws.again = id;
+    const kind = next.LIST.includes(msg.kind) ? msg.kind : QUICK;
+    const { sizes, usual } = party.KINDS[kind];
+    const u = await db.getUser(id);
+    const now = !msg.kind || !u || starter.isNew(u);
+    const { state, table: t } = await (now ? party.quick : party.find)(id, kind, usual ?? sizes[0]);
+    if (state === 'playing') return refuse(ws, 'Avval boshlangan oʻyiningizni tugating.');
+    if (!t) return refuse(ws, 'Oʻyin ochilmadi. Botga /start yozing.');
+    t.online ||= (seat) => online(t, seat) || waiters(t.seats[seat]).length > 0;
+    if (now && state === 'ok' && t.status === 'open') await party.fill(t);
     return send(ws, { t: 'next', party: t.id });
   }
 
@@ -389,14 +398,15 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
         again(ws, msg).catch((e) => console.error('Qayta oʻynash xatosi:', e.message));
         return;
       }
+      if (msg.t === 'quick') {
+        if (Date.now() - (ws.againAt || 0) < 700) return;
+        ws.againAt = Date.now();
+        quick(ws, msg).catch((e) => console.error('Tezkor oʻyin ochilmadi:', e.message));
+        return;
+      }
       if (ws.party) return partyMessage(ws, msg);
       if (!ws.game) {
         if (msg.t === 'party') return joinParty(ws, msg);
-        if (msg.t === 'quick') {
-          if (Date.now() - (ws.againAt || 0) < 700) return;
-          ws.againAt = Date.now();
-          return void quick(ws, msg).catch((e) => console.error('Tezkor oʻyin ochilmadi:', e.message));
-        }
         if (msg.t === 'app') ws.userId ||= verifyInitData(msg.initData, token);
         else if (msg.t === 'cast' && ws.userId) stream.handle(ws, msg);
         else if (msg.t === 'local') openLocal(ws, msg);

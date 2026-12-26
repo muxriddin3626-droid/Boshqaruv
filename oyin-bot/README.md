@@ -32,6 +32,9 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
   Mafiyada erkin yozish faqat stoldagi hamma 18+ bo'lsa ochiladi, aks holda tayyor iboralar bilan.
 - **▶️ Hozir oʻynash** - hali oʻynamagan odam /start bossa, menyu oʻrniga bitta tugma: Aeroxokkey darrov ochiladi, menyu birinchi oʻyindan keyin keladi.
 - **🎉 Birga oʻynaymiz** (`src/gather.js`) - har kuni 20:00 da (`GATHER_START`) hammaga bitta oʻyinga chaqiruv, 3 kun javobsiz qolganga bormaydi.
+- **🎁 Birinchi 3 oʻyin** (`src/starter.js`) - yangi odamga 1-oʻyin uchun +100, 3-sida sandiq +200 tanga (bir marta).
+- **▶️ Keyingi oʻyin** (`src/next.js`) - tugagan har oʻyindan keyin bitta tugma; yangi odam kutmaydi, qolganlarga avval jonli raqib qidiriladi.
+- **👋 Qaytarish** - 20:00 dagi xabarda olinmagan kunlik sovgʻa ham aytiladi; 3 kun kirmaganga bir marta "Sizsiz zerikdik" (+50 tanga).
 - **🎁 Tanga, daraja, liga** - `src/rewards.js`, narxlar `src/items.js`, ilova `public/club.*`. Kunlik sovg'a,
   o'yin uchun tanga (kuniga 20 o'yin, bitta raqib bilan 5 o'yingacha), bezaklar do'koni, dushanbada tugaydigan
   liga (300/200/100 tanga), nishonlar. Tanga pulga sotilmaydi va almashmaydi.

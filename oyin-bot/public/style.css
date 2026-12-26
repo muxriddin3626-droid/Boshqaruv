@@ -504,3 +504,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 #permit[hidden] { display: none; } #permit p { margin: 0 0 10px; font-weight: 700; } #permit div { display: flex; gap: 8px; }
 #permit button { flex: 1; min-height: 44px; border: 0; border-radius: 12px; background: var(--panel); color: var(--text); font-weight: 700; } #permit [data-yes='1'] { background: var(--accent); color: var(--accent-text); }
 #log .wait { opacity: .75; }
+
+/* Tugagan oʻyindan keyin: keyingisi */
+.actions .next, #next { flex: 1 1 100%; background: linear-gradient(#7be495, #2fae5c); color: #06270f; font-weight: 800; }
+#next { width: 100%; max-width: none; margin-bottom: 10px; font-size: 16px; }
+#next[hidden] { display: none; }

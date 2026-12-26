@@ -134,8 +134,9 @@ test('yakun: mukofot, chiqib ketganga berilmaydi', async () => {
   const ended = new Promise((r) => party.events.once('end', r));
   while (t.status === 'active') party.move(t, t.engine.turn, ring.legal(t.engine)[0]) || assert.fail('yurish oʻtmadi');
   await ended;
+  // +100 - yangi odamning birinchi oʻyini uchun (src/starter.js)
   const coins = Object.fromEntries(await Promise.all([1, 2].map(async (id) => [id, (await db.getUser(id)).coins])));
-  for (const id of [1, 2]) assert.ok([25, 12, 3].includes(coins[id]), `${id}: ${coins[id]}`);
+  for (const id of [1, 2]) assert.ok([25, 12, 3].includes(coins[id] - 100), `${id}: ${coins[id]}`);
   assert.equal(party.activeOf(1), null);
   assert.ok(party.view(t, 0).seats.every((x) => Array.isArray(x.hand)), 'oxirida hammasi ochiladi');
   assert.equal((await db.one('SELECT status FROM oyin_parties WHERE id = ?', t.id)).status, 'done');

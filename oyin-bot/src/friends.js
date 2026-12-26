@@ -20,7 +20,14 @@ const events = new EventEmitter(); // 'call' (id), 'ref' (mehmon, mezbon, mezbon
 const seen = new Map();
 const calls = new Map();
 
-const touch = (id) => seen.set(id, Date.now());
+const saved = new Map(); // bazaga soatiga bir marta yoziladi
+function touch(id) {
+  const now = Date.now();
+  seen.set(id, now);
+  if (now - (saved.get(id) || 0) < 60 * 60 * 1000) return;
+  saved.set(id, now);
+  db.run('UPDATE oyin_users SET last_seen = ?, gather_miss = 0 WHERE id = ?', now, id).catch((e) => console.error('Kirgan vaqti yozilmadi:', e.message));
+}
 const forget = (id) => seen.delete(id);
 const online = (id) => Date.now() - (seen.get(id) || 0) < ONLINE_MS;
 const recent = (ms) => [...seen].filter(([, at]) => Date.now() - at < ms).map(([id]) => id);

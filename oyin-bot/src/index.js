@@ -43,6 +43,7 @@ async function main() {
   await db.ready;
   const { adminCommands, bot, closeStale, gatherSay, tourSay, leagueSay, writeHelp, setAge, social } = createBot({ token, publicUrl, adminIds, apiRoot: process.env.TELEGRAM_API_ROOT });
   await call.init();
+  await gather.init();
   await robot.init();
   await games.restore();
   await party.restore();

@@ -8,6 +8,7 @@ const CHECKED = 'gone_checked';
 
 // Ketishdan oldin bot yuborgan oxirgi xabar turi (matni saqlanmaydi) - "nega ketishdi" hisobi uchun.
 const TOPICS = [
+  ['chaqiruv', /Birga oʻynaymiz!|Sizsiz zerikdik/],
   ['taklif', /Oʻynaysizmi\?|Bu taklif tugadi|Kech qoldingiz/], ['obuna', /obuna|toʻlov|karta|Bepul xabar tugadi/i], ['turnir', /turnir/i],
   ['tanishuv', /anketa|tanishuv|❤️|yoqtir|suhbat|efir/i], ['oyin', /oʻyin|raqib|stol|doska|yutq|gʻalaba|magʻlub|durang/i], ['menyu', /menyu|xush kelibsiz|assalom|salom/i],
 ];

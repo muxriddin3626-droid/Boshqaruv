@@ -38,8 +38,8 @@ function stopWith(text) {
   $('#actions').hidden = $('#reactions').hidden = true;
 }
 
-function playAgain() {
-  const data = { t: 'again', initData: tg?.initData || '', party: g.id, kind: g.kind, size: g.size };
+const playNext = () => playAgain({ t: 'quick', initData: tg?.initData || '', kind: g.next.kind });
+function playAgain(data = { t: 'again', initData: tg?.initData || '', party: g.id, kind: g.kind, size: g.size }) {
   busy = true;
   render();
   if (ws.readyState === 1) return send(data);
@@ -51,7 +51,7 @@ function connect() {
   ws = new WebSocket(`${location.origin.replace('http', 'ws')}/ws`);
   ws.onopen = () => {
     if (g) fresh = true;
-    send({ t: query.has('new') ? 'quick' : 'party', initData: tg?.initData || '', id: query.get('id') });
+    send({ t: query.has('new') ? 'quick' : 'party', initData: tg?.initData || '', id: query.get('id'), kind: query.get('kind') || undefined });
   };
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
@@ -69,6 +69,7 @@ function connect() {
       buzz('turn');
       return render();
     }
+    if (msg.t === 'refused' && !g) return stopWith(msg.text);
     if (msg.t === 'refused') {
       busy = false;
       render();
@@ -137,6 +138,8 @@ function effects(was) {
       buzz(how);
       if (how === 'win') burst('🎉🏆✨🪙', 24);
       if (how === 'loss') burst(game.lost || '😅', 10);
+      // Baland maydonda "Keyingi oʻyin" ekran pastida qolib ketmasin.
+      setTimeout(() => $('#actions').getBoundingClientRect().bottom > innerHeight && $('#actions').scrollIntoView({ behavior: 'smooth', block: 'end' }), 1200);
     }, game.wait?.(g) || 0);
     return;
   }
@@ -248,6 +251,7 @@ function render() {
   $('#mine .rating').textContent = `${me.level}${me.auto ? ' kompyuter yurmoqda' : ''}`;
   $('#status').textContent = game.quiet && g.status === 'active' ? '' : hint();
   if (asked) $('#status').textContent = `🔄 ${asked} yana oʻynamoqchi!`;
+  if (g.bonus) $('#status').textContent = `${g.bonus} ${asked ? `🔄 ${asked} yana oʻynamoqchi!` : ''}`;
   $('#status').hidden = !$('#status').textContent;
   $('#reactions').hidden = g.status === 'open';
   if ($('#reactions').children.length !== g.reactions.length) {
@@ -257,11 +261,11 @@ function render() {
   counts($('#reactions').children, g.left);
   $('#actions').hidden = false;
   if (g.status === 'done') $('#reactions').before($('#actions')); // "Qayta oʻynash" pastda koʻrinmay qolmasin
-  const more = button('again', busy ? '⏳ Stol ochilmoqda...' : asked ? '✅ Yana oʻynaymiz' : '🔄 Qayta oʻynash', busy ? null : playAgain);
+  const more = button('again', busy ? '⏳ Stol ochilmoqda...' : asked ? '✅ Yana oʻynaymiz' : '🔄 Qayta oʻynash', busy ? null : () => playAgain());
   if (asked && !busy) more.ariaLabel = `${asked} yana oʻynamoqchi. Qoʻshilish`;
   const won = g.status === 'done' && game.how(g) === 'win';
   const brag = () => openShare({ kind: g.kind, icon: g.icon, name: g.name, title: 'YUTDIM!', line: `${g.size} kishilik stolda gʻolib 🏆`, dare: 'Kel, birga oʻynaymiz!' });
-  $('#actions').replaceChildren(...(g.status === 'done' ? [more] : []), ...(won ? [button('', '📤 Ulashish', brag)] : []), button('', g.status === 'done' ? '✖️ Yopish' : '🚪 Stoldan chiqish', () => {
+  $('#actions').replaceChildren(...(g.status === 'done' ? [button('next', `▶️ Keyingi oʻyin: ${g.next.icon} ${g.next.name}`, busy ? null : playNext), more] : []), ...(won ? [button('', '📤 Ulashish', brag)] : []), button('', g.status === 'done' ? '✖️ Yopish' : '🚪 Stoldan chiqish', () => {
     if (g.status === 'done') return goBack();
     const ask = 'Stoldan chiqasizmi?' + (g.status === 'active' ? ' Oʻrningizga kompyuter yuradi, tanga berilmaydi.' : '');
     const yes = (ok) => ok && send({ t: 'leave' });

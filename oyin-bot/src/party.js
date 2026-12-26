@@ -11,6 +11,7 @@ const avatar = require('./avatar');
 const taps = require('./taps');
 const rewards = require('./rewards');
 const KINDS = require('./davra');
+const next = require('./next');
 const { shuffle } = require('./dice');
 
 const SPEED = (Number(process.env.PARTY_TURN_MS) || 40000) / 40000; // testlar uchun
@@ -426,6 +427,7 @@ function view(t, me) {
     link: t.status === 'open' ? linkOf(t.id) : null, fillIn: t.status === 'open' && t.open ? Math.max(0, fillMs(t) - (Date.now() - t.since)) : null,
     seats: t.seats.map((id, i) => ({ name: t.users[i].name, ...games.look(t.users[i], id), ...avatar.view(t, i), ...seat(t, i, me) })),
     felt: rewards.wearing(t.users[me], 'felt'), reactions: games.reactions(t), left: taps.left(t, me, games.reactions(t)), reward: t.rewards[me] || null,
+    ...(t.status === 'done' && { next: next.after(t.kind), bonus: t.quests?.[t.seats[me]]?.find((q) => q.say)?.say || null }),
     chat: Boolean(t.rules.chat && t.freeChat),
     ...(s && moving(t, me)),
   };

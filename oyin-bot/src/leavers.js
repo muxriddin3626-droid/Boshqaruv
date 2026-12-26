@@ -40,7 +40,7 @@ async function stats() {
   return s;
 }
 
-const WHY = { taklif: '«Oʻynaysizmi?» taklifi', obuna: 'obuna yoki toʻlov', turnir: 'turnir eslatmasi', tanishuv: 'tanishuv xabari', oyin: 'oʻyin xabari', menyu: 'menyu', boshqa: 'boshqa' };
+const WHY = { chaqiruv: '20:00 dagi chaqiruv', taklif: '«Oʻynaysizmi?» taklifi', obuna: 'obuna yoki toʻlov', turnir: 'turnir eslatmasi', tanishuv: 'tanishuv xabari', oyin: 'oʻyin xabari', menyu: 'menyu', boshqa: 'boshqa' };
 const pct = (part, all) => (all ? Math.round((part / all) * 100) : 0);
 
 function text(s) {
