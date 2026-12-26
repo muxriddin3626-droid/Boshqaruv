@@ -103,6 +103,20 @@ test('yigit qizga stikerni faqat obuna bilan yuboradi', async () => {
   await party.leave(3);
 });
 
+test('anketasiz qiz ismi yoki figurasidan taniladi', async () => {
+  for (const [id, first_name, figure] of [[7, 'Malika'], [8, 'Yulduzcha', 'f']]) {
+    await db.touchUser({ id, first_name });
+    if (figure) await db.setUser(id, { figure });
+    const [g, boy, girl] = await open('checkers', 1, id);
+    assert.equal(await games.react(g, boy, '😂'), 'limit', first_name);
+    for (let k = 0; k < 7; k++) assert.equal(await games.react(g, girl, '😂'), 'ok');
+    assert.equal(games.view(g, girl).left, null);
+    assert.equal(subs.girl(await db.getUser(id)), false, 'erkin xabar uchun anketa kerak');
+    games.resign(g, boy);
+    await g.saving;
+  }
+});
+
 test('davra stolida ham 5 martadan, obuna darrov ochadi', async () => {
   const { table: t } = await party.create(4, 'penalti', 2);
   await party.fill(t);

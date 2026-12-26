@@ -7,6 +7,7 @@ const lobby = require('./lobby');
 const party = require('./party');
 const rewards = require('./rewards');
 const { KINDS } = require('./rules');
+const { figure } = require('./gender');
 const { seal, unseal } = require('./secret');
 
 const MAX = 200;
@@ -106,7 +107,7 @@ async function settle(id) {
 // ---------- Ilova uchun API ----------
 
 function methods(fail, social) {
-  const person = (u) => ({ id: seal(u.id), name: u.name, icon: rewards.level(u.xp).icon, figure: u.figure || (u.gender === 'f' ? 'f' : 'm'), frame: rewards.wearing(u, 'frame') });
+  const person = (u) => ({ id: seal(u.id), name: u.name, icon: rewards.level(u.xp).icon, figure: figure(u), frame: rewards.wearing(u, 'frame') });
   const state = (id) => (playing(id) ? 'play' : online(id) ? 'on' : 'off');
   async function all(me) {
     const [mine, asks] = [await list(me.id), await requests(me.id)];

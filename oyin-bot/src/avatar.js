@@ -1,5 +1,6 @@
 // Doskadagi rasm: o'yinchi qo'ygan rasm yoki odamcha / qizcha.
 const db = require('./db');
+const gender = require('./gender');
 const { hmac } = require('./secret');
 
 // Rasm faqat ikkala o'yinchi ham 18+ bo'lsa ko'rinadi (erkin chat bilan bir xil qoida).
@@ -12,7 +13,7 @@ function photoOf(g, color) {
 const sign = (gameId, color) => hmac(`rasm:${gameId}:${color}`).toString('hex').slice(0, 32);
 
 const view = (g, color) => ({
-  figure: (g.users[color].figure || g.users[color].gender) === 'f' ? 'f' : 'm',
+  figure: gender.figure(g.users[color]),
   photo: photoOf(g, color) ? `photo/${g.id}/${color}/${sign(g.id, color)}` : null,
 });
 

@@ -8,6 +8,7 @@ const { cut } = require('./text');
 const avatar = require('./avatar');
 const subs = require('./subs');
 const taps = require('./taps');
+const { isGirl } = require('./gender');
 const rewards = require('./rewards');
 
 const CLOCK_MS = {
@@ -232,7 +233,6 @@ async function react(g, color, emoji) {
 }
 
 // Yigit qizga yozsa, birinchi xabar qiz ruxsat berguncha kutadi. g.allow[yozuvchi]: undefined | 'asked' | true | false
-const isGirl = (u) => (u.gender || u.figure) === 'f';
 const needsLeave = (g, color) => !g.robot && isGirl(g.users[rules.other(color)]) && !isGirl(g.users[color]) && g.allow[color] !== true;
 
 async function say(g, color, text) {
