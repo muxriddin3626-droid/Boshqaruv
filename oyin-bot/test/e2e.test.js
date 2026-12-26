@@ -1505,6 +1505,20 @@ test('tanishuv 2: rasm, moslik, juftlik, super like, qaytarish, ovoz, reaksiya v
   assert.equal((await call(802, 'photo', jpeg)).verified, false, 'yangi rasm - qayta tasdiqlash');
   // so'rov kutayotganda rasm almashtirilsa, eski tugma ishlamaydi
   await call(803, 'photo', jpeg);
+
+  // suhbatdagi rasm: qizga bepul, yigitda bepul xabar tugagan
+  assert.equal((await call(802, 'pic', Buffer.alloc(300), to(p801))).status, 400, 'rasm emas');
+  assert.equal((await call(804, 'pic', jpeg, to(p803))).status, 404, 'matchsiz rasm ketmaydi');
+  assert.equal((await call(801, 'pic', jpeg, to(p802))).status, 402, 'rasm ham xabar');
+  for (let i = 0; i < 2; i++) assert.equal((await call(802, 'pic', jpeg, to(p801))).status, 200);
+  const pic = (await call(801, 'messages', { id: p802 })).messages.at(-1);
+  assert.deepEqual([pic.kind, pic.text, pic.mine], ['pic', '', false]);
+  assert.ok(!JSON.stringify(pic).includes('yuklangan'), 'file_id chiqmaydi');
+  const seen = await get(pic.url);
+  assert.deepEqual([seen.status, seen.headers.get('content-type')], [200, 'image/jpeg']);
+  assert.equal((await get(pic.url.replace(/.$/, (c) => (c === '0' ? '1' : '0')))).status, 404);
+  assert.equal((await get(pic.url.replace('pic/', 'voice/'))).status, 404);
+  assert.equal((await call(801, 'matches')).matches.find((p) => p.id === p802).last.text, '📷 Rasm');
   await call(803, 'verify');
   await call(803, 'selfie', jpeg);
   const old = await until(() => sent.filter((m) => m.chat_id === ADMIN && /Tasdiqlash №/.test(m.caption || '')).at(1), 'ikkinchi soʻrov');
@@ -1515,6 +1529,8 @@ test('tanishuv 2: rasm, moslik, juftlik, super like, qaytarish, ovoz, reaksiya v
   const files = () => sent.filter((m) => m.chat_id === ADMIN && /Shikoyatdagi ovozli/.test(m.caption || '')).length;
   await call(802, 'report', { id: p801 });
   await until(() => files() === 1, 'ovoz adminga boradi');
+  await call(801, 'report', { id: p802 });
+  await until(() => sent.filter((m) => m.chat_id === ADMIN && /Shikoyatdagi rasm/.test(m.caption || '')).length === 2, 'rasmlar adminga boradi');
   ws.close();
   for (const id of [801, 802, 803, 804]) await press(id, 'wipeyes');
   const gone = await call(802, 'me');

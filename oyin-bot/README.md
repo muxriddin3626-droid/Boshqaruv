@@ -80,7 +80,7 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
 - **💬 Tanishish** - anketa (yosh, jins, shahar, rasm). Suhbat faqat ikkala tomon
   ham ❤️ bosganda ochiladi. O'yindan keyin raqibga ham taklif yuborish mumkin.
   Ilovada: bitta rasm (xohlagani), 7 savollik moslik foizi, kun juftligi, super like (kuniga 1, obuna bilan 3), oxirgi kartani
-  qaytarish, ovozli xabar (60 soniyagacha), "yozmoqda", o'qildi belgisi, reaksiyalar. Qoidalar `src/match.js`.
+  qaytarish, ovozli xabar (60 soniyagacha), rasm (oluvchi bosguncha xira turadi), "yozmoqda", o'qildi belgisi, reaksiyalar. Qoidalar `src/match.js`.
 - **✓ Haqiqiy odam** - odam tasodifiy holatda selfi yuboradi, admin anketa rasmi bilan solishtirib tasdiqlaydi.
   Yangi rasm qo'yilsa belgi olinadi. Selfini faqat admin ko'radi, bazada havolasi qolmaydi.
 - **🔴 Video efir** - `src/stream.js`, `public/cast.js`. Efir qilish, efirlarni birma-bir ko'rish (suriladi), ❤️, tayyor

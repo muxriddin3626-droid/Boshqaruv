@@ -22,7 +22,7 @@ const INTERESTS = ['Sport', 'Musiqa', 'Kino', 'Kitob', 'Sayohat', 'Oshpazlik', '
 const NOTIFY_MS = 5 * 60 * 1000;
 const VOICE = { rate: 16000, max: 60 }; // 16 kHz mono WAV, soniya
 const REACTS = ['❤️', '😂', '👍', '😮', '😢', '🔥'];
-const FILES = { card: share.SIZE, reportdraw: 400 * 1024, snap: 1024 * 1024, photo: 3 * 1024 * 1024, selfie: 3 * 1024 * 1024, voice: 2 * 1024 * 1024, receipt: 5 * 1024 * 1024 }; // fayl qabul qiladigan so'rovlar
+const FILES = { card: share.SIZE, reportdraw: 400 * 1024, snap: 1024 * 1024, photo: 3 * 1024 * 1024, selfie: 3 * 1024 * 1024, pic: 3 * 1024 * 1024, voice: 2 * 1024 * 1024, receipt: 5 * 1024 * 1024 }; // fayl qabul qiladigan so'rovlar
 
 const events = new EventEmitter(); // 'gift' (kimdan, kimga), 'pay' (kim, tasdiqlandimi)
 
@@ -45,11 +45,16 @@ async function facePhoto(sealed, sig) {
   return u?.photo && !u.banned && sig === faceSign(u) ? u.photo : null;
 }
 
-// Ovozli xabar bazada "soniya:file_id" bo'lib turadi, ilovaga faqat imzoli havola beriladi.
+// Ovozli xabar bazada "soniya:file_id", rasm "file_id" bo'lib turadi, ilovaga faqat imzoli havola beriladi.
 const voiceSign = (m) => hmac(`ovoz:${m.id}:${m.text}`).toString('hex').slice(0, 32);
 async function voiceFile(id, sig) {
   const m = await db.one("SELECT id, text FROM oyin_messages WHERE id = ? AND kind = 'voice'", id);
   return m && sig === voiceSign(m) ? m.text.slice(m.text.indexOf(':') + 1) : null;
+}
+const picSign = (m) => hmac(`rasm:${m.id}:${m.text}`).toString('hex').slice(0, 32);
+async function picFile(id, sig) {
+  const m = await db.one("SELECT id, text FROM oyin_messages WHERE id = ? AND kind = 'pic'", id);
+  return m && sig === picSign(m) ? m.text : null;
 }
 
 const listOf = (text) => (text ? text.split('|') : []);
@@ -84,7 +89,7 @@ const matches = (id) =>
   );
 
 const lastText = (u) =>
-  ({ game: "🎲 O'yinga taklif", voice: '🎤 Ovozli xabar', gift: `🎁 ${GIFTS[u.last_text]?.title}` })[u.last_kind] || u.last_text;
+  ({ game: "🎲 O'yinga taklif", voice: '🎤 Ovozli xabar', pic: '📷 Rasm', gift: `🎁 ${GIFTS[u.last_text]?.title}` })[u.last_kind] || u.last_text;
 
 const likers = (id) =>
   db.all(
@@ -133,6 +138,21 @@ function createApi({ auth, social, push, online }) {
       social.notifyMessage(me, id, seal(me.id), kind);
     }
     return m.id;
+  }
+
+  // Ovoz yoki rasm ham bitta xabar. Telegramga saqlanmasa, bepul xabar qaytariladi.
+  async function sendFile(me, u, kind, save) {
+    if (!(await subs.useMsg(me.id))) fail('obuna', 402);
+    let text;
+    try {
+      text = await save();
+    } catch (e) {
+      if (!subs.writesFree(me)) await subs.refundMsg(me.id);
+      throw e;
+    }
+    const id = await addMessage(me, u.id, kind, text);
+    if (!subs.writesFree(me)) await games.refresh(me.id);
+    return { id };
   }
 
   const target = (body) => unseal(body.id) || fail("Bu odam topilmadi.", 404);
@@ -344,7 +364,8 @@ function createApi({ auth, social, push, online }) {
         read: (await db.one('SELECT last_id FROM oyin_reads WHERE user_id = ? AND peer_id = ?', u.id, me.id))?.last_id || 0,
         messages: rows.map((m) => ({
           id: m.id, mine: m.from_id === me.id, kind: m.kind, at: m.created_at,
-          ...(m.kind === 'voice' ? { text: '', sec: parseInt(m.text, 10), url: `voice/${m.id}/${voiceSign(m)}` } : { text: m.text }),
+          ...(m.kind === 'voice' ? { text: '', sec: parseInt(m.text, 10), url: `voice/${m.id}/${voiceSign(m)}` }
+            : m.kind === 'pic' ? { text: '', url: `pic/${m.id}/${picSign(m)}` } : { text: m.text }),
           react: [m.react_a, m.react_b].filter(Boolean), my: (m.a === me.id ? m.react_a : m.react_b) || null,
         })),
       };
@@ -373,17 +394,14 @@ function createApi({ auth, social, push, online }) {
         && buffer.readUInt16LE(20) === 1 && buffer.readUInt16LE(22) === 1 && buffer.readUInt32LE(24) === VOICE.rate && buffer.readUInt16LE(34) === 16;
       const sec = ok ? Math.round((buffer.length - 44) / (VOICE.rate * 2)) : 0;
       if (!ok || sec < 1 || sec > VOICE.max + 1) fail("Ovozni o'qib bo'lmadi, qayta yozib ko'ring.");
-      if (!(await subs.useMsg(me.id))) fail('obuna', 402);
-      let file;
-      try {
-        file = await social.saveVoice(me.id, buffer);
-      } catch (e) {
-        if (!subs.writesFree(me)) await subs.refundMsg(me.id);
-        throw e;
-      }
-      const id = await addMessage(me, u.id, 'voice', `${sec}:${file}`);
-      if (!subs.writesFree(me)) await games.refresh(me.id);
-      return { id };
+      return sendFile(me, u, 'voice', async () => `${sec}:${await social.saveVoice(me.id, buffer)}`);
+    },
+    // Suhbatdagi rasm: oluvchida xira turadi, bosib ruxsat bersa ochiladi (public/love-app.js).
+    async pic(me, buffer, headers) {
+      const u = await needMatch(me, { id: headers['x-peer'] });
+      if (!db.isAdult(me)) fail("Rasm yuborib bo'lmaydi.", 403);
+      needJpeg(buffer);
+      return sendFile(me, u, 'pic', () => social.savePhoto(me.id, buffer));
     },
 
     async say(me, body) {
@@ -463,10 +481,12 @@ function createApi({ auth, social, push, online }) {
       const id = target(body);
       if (!(await db.getUser(id))) fail('Bu odam topilmadi.', 404);
       const [a, b] = pair(me.id, id);
-      const rows = await db.all("SELECT * FROM oyin_messages WHERE a = ? AND b = ? AND kind IN ('text', 'voice') ORDER BY id DESC LIMIT 15", a, b);
-      await social.report(me, id, `Ilova\n${rows.reverse().map((m) => `${m.from_id}: ${m.kind === 'voice' ? '🎤 ovozli xabar' : m.text}`).join('\n').slice(-600)}`);
+      const rows = await db.all("SELECT * FROM oyin_messages WHERE a = ? AND b = ? AND kind IN ('text', 'voice', 'pic') ORDER BY id DESC LIMIT 15", a, b);
+      await social.report(me, id, `Ilova\n${rows.reverse().map((m) => `${m.from_id}: ${{ voice: '🎤 ovozli xabar', pic: '📷 rasm' }[m.kind] || m.text}`).join('\n').slice(-600)}`);
       const voices = rows.filter((m) => m.kind === 'voice' && m.from_id === id).slice(-3);
       if (voices.length) await social.showVoices(voices.map((m) => m.text.slice(m.text.indexOf(':') + 1)));
+      const pics = rows.filter((m) => m.kind === 'pic' && m.from_id === id).slice(-3);
+      if (pics.length) await social.showPics(pics.map((m) => m.text));
       return {};
     },
 
@@ -552,4 +572,4 @@ function createApi({ auth, social, push, online }) {
 
 const matchIds = async (id) => (await matches(id)).slice(0, 30).map((u) => u.id);
 
-module.exports = { createApi, person, matchIds, facePhoto, voiceFile, matched, events };
+module.exports = { createApi, person, matchIds, facePhoto, voiceFile, picFile, matched, events };

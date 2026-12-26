@@ -145,6 +145,7 @@ function photoServer(loadPhoto, type = 'image/jpeg', max = 100) {
 
 function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) {
   const servePhoto = photoServer(loadPhoto);
+  const servePic = photoServer(loadPhoto, 'image/jpeg', 40); // suhbatdagi rasmlar
   const serveVoice = photoServer(loadPhoto, 'audio/wav', 8);
   const gamePhoto = (gameId, color, sig) => {
     const g = games.get(gameId) || party.get(gameId);
@@ -175,6 +176,8 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
     if (face) return servePhoto(res, () => love.facePhoto(face[1], face[2]));
     const voice = url.match(/^\/app\/voice\/(\d+)\/(\w+)$/);
     if (voice) return serveVoice(res, () => love.voiceFile(Number(voice[1]), voice[2]));
+    const pic = url.match(/^\/app\/pic\/(\d+)\/(\w+)$/);
+    if (pic) return servePic(res, () => love.picFile(Number(pic[1]), pic[2]));
     const file = FILES[url];
     if (file) {
       res.writeHead(200, { 'Content-Type': file[1], 'Cache-Control': file[2] || 'no-cache' });

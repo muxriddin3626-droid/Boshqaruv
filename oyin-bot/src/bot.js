@@ -1502,7 +1502,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     report: (me, id, note) => report(asCtx(me), id, note),
     goLive: (me) => goLive(asCtx(me)),
     notifyMessage: (me, id, sealed, kind) =>
-      send(id, kind === 'game' ? `🎲 <b>${esc(me.name)}</b> sizni oʻyinga chaqiryapti!` : kind === 'voice' ? `🎤 <b>${esc(me.name)}</b> sizga ovozli xabar yubordi.` : `💬 <b>${esc(me.name)}</b> sizga yozdi.`,
+      send(id, kind === 'game' ? `🎲 <b>${esc(me.name)}</b> sizni oʻyinga chaqiryapti!` : kind === 'voice' ? `🎤 <b>${esc(me.name)}</b> sizga ovozli xabar yubordi.` : kind === 'pic' ? `📷 <b>${esc(me.name)}</b> sizga rasm yubordi.` : `💬 <b>${esc(me.name)}</b> sizga yozdi.`,
         Markup.inlineKeyboard([loveButton('Ochish', `?chat=${sealed}`)])),
     // Ilovadan kelgan chek: Telegramga yuklab file_id olinadi va adminlarga ko'rsatiladi.
     submitReceipt: async (me, buffer, { pdf, uniqueId, gift, peerId }) => {
@@ -1545,6 +1545,9 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     },
     showVoices: async (files) => {
       for (const id of adminIds) for (const f of files) await bot.telegram.sendDocument(id, f, { caption: '🚨 Shikoyatdagi ovozli xabar' }).catch((e) => console.error('Ovoz ketmadi:', e.message));
+    },
+    showPics: async (files) => {
+      for (const id of adminIds) for (const f of files) await bot.telegram.sendPhoto(id, f, { caption: '🚨 Shikoyatdagi rasm' }).catch((e) => console.error('Rasm ketmadi:', e.message));
     },
     // Rasm Telegramda saqlanadi: o'zining suhbatiga yuborib, file_id olinadi va xabar o'chiriladi.
     savePhoto: async (id, buffer) => {

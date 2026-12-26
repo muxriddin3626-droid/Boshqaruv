@@ -628,6 +628,7 @@ async function openChat(id) {
     if (chat !== mine) return;
     log.replaceChildren();
     chat.read = read;
+    chat.peer = peer;
     if (!messages.length) log.append(openers());
     const calm = peer.online ? 'onlayn' : peer.gone ? 'botdan chiqib ketgan' : peer.city || '';
     const state = el('span', { className: 'hint', id: 'state' }, calm);
@@ -683,7 +684,13 @@ function writer(id) {
       api('typing', { id }).catch(() => {});
     }
   });
-  return el('form', { className: 'write', onsubmit: async (e) => {
+  const file = el('input', { type: 'file', accept: 'image/*', hidden: true, onchange: () => {
+    const f = file.files[0];
+    file.value = '';
+    if (f) act(() => sendPic(id, f, form))();
+  } });
+  const cam = el('button', { className: 'icon', type: 'button', ariaLabel: 'Rasm yuborish', onclick: () => file.click() }, '📷');
+  const form = el('form', { className: 'write', onsubmit: async (e) => {
     e.preventDefault();
     const text = input.value.trim();
     if (!text) return startVoice(id, e.target);
@@ -706,7 +713,82 @@ function writer(id) {
         e.target.replaceWith(writer(id));
       } else toast(err.message);
     }
-  } }, input, send);
+  } }, cam, file, input, send);
+  return form;
+}
+
+// Yuborishdan oldin rasm ko'rsatiladi: adashib boshqasi ketib qolmasin.
+async function sendPic(id, file, form) {
+  const blob = await shrink(file);
+  if (chat?.id !== id) return;
+  const src = URL.createObjectURL(blob);
+  const img = el('img', { className: 'preview', src, alt: 'Yuboriladigan rasm', onload: () => URL.revokeObjectURL(src) });
+  sheetOver(img, (close) => {
+    const go = el('button', { className: 'btn main wide', type: 'button', onclick: act(async () => {
+      go.disabled = true;
+      go.textContent = 'Yuborilmoqda...';
+      try {
+        await api('pic', blob, { 'X-Peer': id });
+        close();
+        await refreshChat();
+      } catch (e) {
+        go.disabled = false;
+        go.textContent = '📷 Yuborish';
+        if (e.status !== 402) throw e;
+        close();
+      }
+      if (writesFree()) return;
+      me = await api('me');
+      const input = form.querySelector('.field');
+      if (me.free.msgs) input.placeholder = `Xabar... (${me.free.msgs} ta bepul)`;
+      else form.replaceWith(writer(id));
+    }) }, '📷 Yuborish');
+    return go;
+  }, (close) => el('button', { className: 'btn', type: 'button', onclick: close }, 'Bekor qilish'));
+}
+
+// Kelgan rasm bosilguncha xira turadi. Ochilganlari shu telefonda eslab qolinadi.
+const SEEN = 'oyin-pics';
+const seenPics = (() => {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(SEEN)) || []);
+  } catch {
+    return new Set();
+  }
+})();
+function markSeen(id) {
+  seenPics.add(id);
+  try {
+    localStorage.setItem(SEEN, JSON.stringify([...seenPics].slice(-300)));
+  } catch { /* xotira yopiq: shu safar uchun yetadi */ }
+}
+function chatPic(m) {
+  const img = el('img', { src: m.url, alt: m.mine ? 'Siz yuborgan rasm' : 'Rasm', draggable: false });
+  const hint = el('span', {}, '📷 Koʻrish uchun bosing');
+  const box = el('button', { type: 'button', className: 'chatpic', onclick: () => {
+    if (!box.classList.contains('veil')) return bigPic(m);
+    markSeen(m.id);
+    box.classList.remove('veil');
+    return hint.remove();
+  } }, img);
+  img.onerror = () => box.replaceChildren(el('span', {}, 'Rasm ochilmadi'));
+  if (!m.mine && !seenPics.has(m.id)) {
+    box.classList.add('veil');
+    box.append(hint);
+  }
+  return box;
+}
+function bigPic(m) {
+  const { peer } = chat;
+  const shade = el('div', { className: 'bigpic', onclick: (e) => !e.target.closest('button') && shade.remove() },
+    el('img', { src: m.url, alt: 'Rasm' }),
+    el('div', { className: 'row' },
+      el('button', { className: 'btn', type: 'button', onclick: () => shade.remove() }, 'Yopish'),
+      !m.mine && el('button', { className: 'btn', type: 'button', onclick: act(() => report(peer, async () => {
+        closeLayer();
+        await show('chats');
+      })) }, '🚫 Shikoyat')));
+  layer.append(shade);
 }
 
 async function startVoice(id, form) {
@@ -811,6 +893,7 @@ function bubble(m) {
     return el('div', { className: `msg gift${m.mine ? ' mine' : ''}` }, el('span', {}, g.emoji), g.name, time);
   }
   if (m.kind === 'voice') return el('div', { className: `msg${m.mine ? ' mine' : ''}` }, player(m.url, m.sec, (tag, text = '') => el(tag, {}, text)), time);
+  if (m.kind === 'pic') return el('div', { className: `msg photo${m.mine ? ' mine' : ''}` }, chatPic(m), time);
   if (m.kind !== 'game') return el('div', { className: `msg${m.mine ? ' mine' : ''}` }, m.text, time);
   const [kind, code] = m.text.split(':');
   return el('div', { className: `msg${m.mine ? ' mine' : ''}` }, `${GAMES[kind][0]} ${GAMES[kind][1]} o'ynaymizmi?`,
