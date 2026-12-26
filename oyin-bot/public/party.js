@@ -62,6 +62,9 @@ function connect() {
     }
     if (msg.t === 'next') {
       fatal = true;
+      try {
+        if (msg.came) sessionStorage.setItem('came', msg.came);
+      } catch { /* xotira yopiq: xabarsiz ham boʻladi */ }
       return location.replace(`party?id=${msg.party}${query.get('from') ? `&from=${query.get('from')}` : ''}`);
     }
     if (msg.t === 'again') {
@@ -121,12 +124,20 @@ function rename() {
     el.querySelector('.face')?.replaceWith(face(s));
   }
 }
-function came(name) {
+function came(name, tail = '') {
   document.querySelector('.came')?.remove();
-  const box = text('div', 'came', `🎉 ${name} keldi! Endi jonli odam bilan oʻynayapsiz`);
+  const box = text('div', 'came', `🎉 ${name} keldi! Endi jonli odam bilan oʻynayapsiz${tail}`);
   box.setAttribute('role', 'status');
   document.body.append(box);
   setTimeout(() => box.remove(), 3500);
+}
+// Sahifa odam kelgani uchun qayta ochilgan boʻlsa.
+function greet() {
+  try {
+    const name = sessionStorage.getItem('came');
+    sessionStorage.removeItem('came');
+    if (name && g.status === 'active') came(name, ', oʻyin 0 dan');
+  } catch { /* xotira yopiq */ }
 }
 const notice = (text) => (tg?.initData && tg.isVersionAtLeast?.('6.2') ? tg.showAlert(text) : alert(text));
 
@@ -145,6 +156,7 @@ async function take(next, at) {
   howButton($('#how'), g.kind);
   if (fresh) game.rejoined?.(g, ui);
   if (renamed) rename();
+  if (!was) greet();
   fresh = false;
   if (was) effects(was);
   else if (g.status !== 'done') firstTime(g.kind);

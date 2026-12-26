@@ -229,7 +229,8 @@ test('kech kelgan odam robotning joyiga oʻtiradi: ochguncha kompyuter yuradi, b
   await party.fill(t);
   party.back(t, party.seatOf(t, 601));
   const joined = [];
-  party.events.on('joined', (x, i) => joined.push([x, i]));
+  party.events.on('joined', (x, i, reset) => joined.push([x, i, reset]));
+  t.engine.score = [6, 1];
   await db.block(603, 601);
   assert.equal((await party.replace(603, t.id)).state, 'gone', 'bloklaganlar uchrashmaydi');
   const r = await party.replace(602, t.id);
@@ -241,7 +242,8 @@ test('kech kelgan odam robotning joyiga oʻtiradi: ochguncha kompyuter yuradi, b
   assert.ok(t.engine.bots.includes(i), 'ochguncha kompyuter yuradi');
   assert.equal(joined.length, 0);
   party.back(t, i);
-  assert.deepEqual(joined, [[t, i]]);
+  assert.deepEqual(joined, [[t, i, true]]);
+  assert.deepEqual([t.engine.score, t.moves], [[0, 0], ['@1']], 'odam bilan 0 dan');
   await new Promise((done) => setTimeout(done, 30));
   assert.ok(!t.engine.bots.includes(i), 'endi oʻzi yuradi');
   party.back(t, i);
@@ -254,4 +256,28 @@ test('kech kelgan odam robotning joyiga oʻtiradi: ochguncha kompyuter yuradi, b
   await party.fill(shut);
   assert.equal((await party.replace(602, shut.id)).state, 'gone');
   await party.leave(601);
+});
+
+test('robotdan odamga: kartalar qayta tarqatiladi, restartdan keyin ham saqlanadi; ikki odam oʻynayotgan stol buzilmaydi', async () => {
+  for (const id of [611, 612, 613]) await db.touchUser({ id, first_name: `Q${id}` });
+  const { table: t } = await party.find(611, 'durak', 4);
+  await party.fill(t);
+  const hands = JSON.stringify(t.engine.hands);
+  party.back(t, party.seatOf(t, 611));
+  assert.equal((await party.replace(612, t.id)).state, 'ok');
+  party.back(t, party.seatOf(t, 612));
+  assert.equal(t.round, 1);
+  assert.notEqual(JSON.stringify(t.engine.hands), hands, 'raqib kartasi oldindan maʼlum boʻlmasin');
+  await new Promise((done) => setTimeout(done, 5));
+  await t.saving;
+  const state = JSON.stringify(t.engine);
+  const { moves } = await db.one('SELECT moves FROM oyin_parties WHERE id = ?', t.id);
+  assert.equal(moves, t.moves.join(' '));
+  await party.restore();
+  assert.equal(JSON.stringify(party.get(t.id).engine), state, 'restartdan keyin oʻsha holat');
+  const now = party.get(t.id);
+  assert.equal((await party.replace(613, t.id)).state, 'ok');
+  party.back(now, party.seatOf(now, 613));
+  assert.equal(now.round, 1, 'ikki odam oʻynayotgan edi: davom etadi');
+  for (const id of [611, 612, 613]) await party.leave(id);
 });

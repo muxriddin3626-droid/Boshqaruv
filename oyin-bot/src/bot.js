@@ -943,7 +943,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       if (result.state !== 'gone') return sayTable(ctx, result);
       // Oʻyin robot bilan boshlanib ketgan: robotning joyi shu odamga.
       const { state, table } = await party.replace(ctx.from.id, c.table.id);
-      if (state === 'ok') return ctx.reply(`🎮 <b>${callName(c)}: joyingiz tayyor!</b>\n${quote('Oʻyin boshlangan, hozir oʻrningizga kompyuter yurib turibdi. Kirsangiz, oʻzingiz davom ettirasiz.')}`, html(Markup.inlineKeyboard([partyButton(table, '▶️ Oʻyinga kirish')])));
+      if (state === 'ok') return ctx.reply(`🎮 <b>${callName(c)}: joyingiz tayyor!</b>\n${quote(party.present(table).length < 2 ? 'Raqibingiz kutyapti. Kirishingiz bilan oʻyin 0 dan boshlanadi.' : 'Oʻyin boshlangan, hozir oʻrningizga kompyuter yurib turibdi. Kirsangiz, oʻzingiz davom ettirasiz.')}`, html(Markup.inlineKeyboard([partyButton(table, '▶️ Oʻyinga kirish')])));
       if (state !== 'gone') return sayTable(ctx, { state, table });
     } else if (c) {
       const state = await lobby.meet(ctx.from.id, c.host, c.kind);

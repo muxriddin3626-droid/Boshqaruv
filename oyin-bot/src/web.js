@@ -345,11 +345,11 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
   party.events.on('say', (t, from, text) => {
     for (const ws of wss.clients) if (ws.party === t) send(ws, { t: 'say', seat: from, text });
   });
-  // Robot oʻrniga jonli odam oʻtirdi. Holat ham birga ketadi: ilovasi eski nusxada ochiqlar adashmasin.
-  party.events.on('joined', (t, from) => {
+  // Robot oʻrniga jonli odam oʻtirdi. Oʻyin 0 dan boshlansa, sahifa qayta ochiladi: eski hisob va shar joyi qolib ketmasin. Holat ham birga ketadi: ilovasi eski nusxada ochiqlar adashmasin.
+  party.events.on('joined', (t, from, reset) => {
     for (const ws of wss.clients) {
       const i = ws.party === t ? party.seatOf(t, ws.seat) : -1;
-      if (i >= 0 && i !== from && !t.left?.has(ws.seat)) send(ws, { t: 'joined', name: t.users[from].name, g: party.view(t, i) });
+      if (i >= 0 && i !== from && !t.left?.has(ws.seat)) send(ws, reset ? { t: 'next', party: t.id, came: t.users[from].name } : { t: 'joined', name: t.users[from].name, g: party.view(t, i) });
     }
   });
   party.events.on('react', (t, from, emoji) => {

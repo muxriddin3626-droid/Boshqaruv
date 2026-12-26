@@ -55,11 +55,15 @@ async function build(row) {
   if (t.status === 'active') {
     deal(t);
     for (const id of row.moves.split(' ').filter(Boolean)) {
+      if (id.startsWith('@')) {
+        t.round = Number(id.slice(1));
+        deal(t);
+        continue;
+      }
       const [i, move] = id.includes(':') ? id.split(':') : [t.rules.waiting(t.engine)[0], id];
       // Qoida o'zgargan bo'lsa, eski yurishlar to'g'ri kelmasligi mumkin: o'yin boshidan boshlanadi.
       if (t.engine.over || (t.rules.ok && Number(i) >= 0 && !(t.rules.waiting(t.engine).includes(Number(i)) && t.rules.ok(t.engine, Number(i), move)))) {
         deal(t);
-        t.moves = [];
         break;
       }
       t.rules.apply(t.engine, Number(i), move);
@@ -77,7 +81,11 @@ async function people(t) {
   t.freeChat = t.users.every((u) => u.id < 0 || db.isAdult(u));
 }
 
-const deal = (t) => (t.engine = t.rules.start(t.id, t.size));
+// t.round - o'yin necha marta 0 dan boshlangani (robot o'rniga odam kelganda). Har safar kartalar boshqacha tarqatiladi.
+function deal(t) {
+  t.engine = t.rules.start(t.round ? `${t.id}:${t.round}` : t.id, t.size);
+  t.moves = t.round ? [`@${t.round}`] : [];
+}
 
 async function restore() {
   for (const row of await db.all("SELECT * FROM oyin_parties WHERE status IN ('open', 'active')")) {
@@ -244,6 +252,8 @@ function close(t) {
 // ---------- O'yin ----------
 
 const isRobot = (t, i) => !human(t.seats[i]) || Boolean(t.left?.has(t.seats[i]) || t.coming?.has(t.seats[i]));
+// Hozir o'zi o'ynayotgan odamlar.
+const present = (t) => t.seats.filter((id) => human(id) && !t.left?.has(id) && !t.coming?.has(id));
 const limitOf = (t) => (t.rules.limit?.(t.engine) ?? t.rules.ms) * SPEED;
 
 function halt(t) {
@@ -389,8 +399,19 @@ function back(t, i) {
   t.here.add(i);
   awake(t, i);
   if (t.coming?.delete(t.seats[i]) && t.status === 'active') {
+    // Shu paytgacha bitta odam robotlar bilan o'ynayotgan bo'lsa, odam bilan o'yin 0 dan boshlanadi.
+    // Stolda ikki va undan ko'p odam o'ynayotgan bo'lsa, ularning o'yini buzilmaydi.
+    const reset = present(t).length <= 2;
+    if (reset) {
+      halt(t);
+      t.round = (t.round || 0) + 1;
+      deal(t);
+      t.step = undefined;
+      t.missed = {};
+      save(t);
+    }
     kick(t); // endi navbati kelsa, kompyuter emas, o'zi yuradi
-    events.emit('joined', t, i);
+    events.emit('joined', t, i, reset);
   }
 }
 
@@ -481,6 +502,6 @@ async function sweep(now = Date.now()) {
 }
 
 module.exports = {
-  KINDS, events, hold, restore, find, create, host, setMessage, inChat, join, replace, fill, leave, move, back, react, say, draw, view, frame, sweep, seatOf, human,
+  KINDS, events, hold, present, restore, find, create, host, setMessage, inChat, join, replace, fill, leave, move, back, react, say, draw, view, frame, sweep, seatOf, human,
   again, quick, setWait: (fn) => (extraWait = fn), get: (id) => tables.get(id), activeOf: (id) => byUser.get(id) || null, setLink: (fn) => (linkOf = fn),
 };
