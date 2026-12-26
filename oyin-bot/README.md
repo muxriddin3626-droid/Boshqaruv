@@ -110,7 +110,7 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
   O'qish, tayyor iboralar, ❤️ va o'yindagi savolga bitta javob bepul. Narx: `SUB_PRICE`.
 
 Admin bo'lish: botga `/id` yozib, chiqqan raqamni `ADMIN_IDS` ga qo'ying.
-Admin bo'limi: menyudagi `🛠 Admin` yoki `/admin` (faqat adminga ko'rinadi, `src/admin.js`): hisob, cheklar, shikoyatlar,
+Admin bo'limi: menyudagi `🛠 Admin` yoki `/admin` (faqat adminga ko'rinadi, `src/admin.js`): hozir botda kim borligi (`/online`), hisob, cheklar, shikoyatlar,
 selfilar, odamlar (`/odam ism`), karta, bloklanganlar.
 Buyruqlar ham ishlaydi: `/ban ID`, `/unban ID`, `/karta 0000000000000000 Ism` (to'lov kartasini qo'shish, 4 tagacha; o'chirish: Admin → Karta),
 `/cheklar` (tekshiriladigan cheklar), `/tasdiqlar` (kutayotgan selfilar), `/efir` (Cloudflare TURN ulanganini tekshirish), `/obuna ID KUN` (qo'lda berish, 0 - bekor qilish).

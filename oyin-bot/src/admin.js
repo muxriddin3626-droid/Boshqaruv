@@ -5,10 +5,31 @@ const match = require('./match');
 const stream = require('./stream');
 const robot = require('./robot');
 const leavers = require('./leavers');
+const daily = require('./daily');
+const friends = require('./friends');
+const games = require('./games');
+const live = require('./live');
+const party = require('./party');
+const { dayOf } = require('./rewards');
 
 const LABEL = '🛠 Admin';
 const count = async (sql, ...args) => (await db.one(`SELECT COUNT(*) AS n FROM ${sql}`, ...args)).n;
 const OPEN = 'oyin_reports r JOIN oyin_users u ON u.id = r.to_id WHERE r.seen = 0 AND u.banned = 0';
+
+// Hozir botda turganlar (oxirgi 5 daqiqada bosgan yoki oʻyin oynasi ochiq). Robotlar sanalmaydi.
+function online() {
+  const s = { ids: friends.recent(friends.ONLINE_MS).filter((id) => id > 0), hour: friends.recent(60 * 60 * 1000).length, playing: 0, waiting: 0, talking: 0, kinds: {} };
+  for (const id of s.ids) {
+    const g = games.activeOf(id) || party.activeOf(id);
+    if (g?.status === 'open') s.waiting++;
+    else if (g) {
+      s.playing++;
+      s.kinds[g.kind] = (s.kinds[g.kind] || 0) + 1;
+    } else if (live.partnerOf(id)) s.talking++;
+  }
+  return s;
+}
+const playedToday = () => count('(SELECT DISTINCT user_id FROM oyin_daily WHERE day = ?)', dayOf());
 
 function setup(bot, { Markup, btn, esc, html, day, isAdmin, onMenu, adminLink, setBan, giveSub, showReceipts, showChecks, adminIds }) {
   const only = (fn) => async (ctx) => {
@@ -23,10 +44,12 @@ function setup(bot, { Markup, btn, esc, html, day, isAdmin, onMenu, adminLink, s
       count('oyin_users WHERE banned = 1'), count('oyin_users WHERE gone > 0'), subs.pending(), match.pendingChecks(), count(`(SELECT DISTINCT r.to_id FROM ${OPEN})`), subs.cards(),
     ]);
     const n = (x) => (x ? ` (${x})` : '');
+    const now = online();
     return [
-      `🛠 <b>Admin boʻlimi</b>\n\n👥 Odamlar: <b>${all}</b>, bugun +${today}\n💬 Anketalar: ${forms}\n⭐ Obunachilar: ${paid}\n🔴 Hozir jonli efirda: ${stream.count()}\n` +
+      `🛠 <b>Admin boʻlimi</b>\n\n🟢 Hozir botda: <b>${now.ids.length}</b>, oʻynayapti: ${now.playing}\n👥 Odamlar: <b>${all}</b>, bugun +${today}\n💬 Anketalar: ${forms}\n⭐ Obunachilar: ${paid}\n🔴 Hozir jonli efirda: ${stream.count()}\n` +
         `⛔️ Bloklangan: ${banned}\n🚪 Botni oʻzi bloklab ketgan: ${left}\n💳 Karta: ${cards.length ? cards.map((c) => `${c.brand} •••• ${c.number.slice(-4)}`).join(', ') : '<b>kiritilmagan, toʻlov ishlamaydi</b>'}`,
       html(Markup.inlineKeyboard([
+        [btn(`🟢 Hozir kim bor? (${now.ids.length})`, 'adm:on')],
         [btn(`🧾 Cheklar${n(receipts.length)}`, 'adm:pay'), btn(`🚨 Shikoyatlar${n(reports)}`, 'adm:rep')],
         [btn(`🪪 Selfilar${n(checks.length)}`, 'adm:chk'), btn('👥 Odamlar', 'adm:new')],
         [btn('💳 Karta', 'adm:card'), btn('⛔️ Bloklanganlar', 'adm:ban')],
@@ -60,6 +83,19 @@ function setup(bot, { Markup, btn, esc, html, day, isAdmin, onMenu, adminLink, s
     const rows = await db.all('SELECT * FROM oyin_users WHERE id > 0 ORDER BY created_at DESC, id DESC LIMIT 15');
     await list(ctx, '👥 Oxirgi qoʻshilganlar. Ismini bosing.\n\nBoshqa odamni topish: /odam va ismi yoki ID raqami, masalan:\n/odam Ali', rows);
   }));
+  const showOnline = only(async (ctx) => {
+    const s = online();
+    const kinds = Object.entries(s.kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${(daily.GAMES[k] || [k]).join(' ')}: ${n}`);
+    const rows = [];
+    for (const id of s.ids.slice(-15).reverse()) rows.push(await db.getUser(id));
+    const text = `🟢 <b>Hozir botda: ${s.ids.length} kishi</b>\n\n🎮 Oʻynayapti: ${s.playing}\n⏳ Raqib kutyapti: ${s.waiting + (await count('oyin_queue'))}\n🔴 Jonli suhbatda: ${s.talking}\n` +
+      `🕐 Oxirgi 1 soatda kirgan: ${s.hour}\n📅 Bugun oʻyin oʻynagan: ${await playedToday()}${kinds.length ? `\n\n<b>Nima oʻynashyapti</b>\n${kinds.join('\n')}` : ''}` +
+      '\n\n<i>Oxirgi 5 daqiqada botda boʻlganlar sanaladi, siz ham kirasiz. Robotlar sanalmaydi.</i>';
+    const keys = rows.filter(Boolean).map((u) => [btn(`${u.name}${u.age ? `, ${u.age}` : ''}`, `adm:u:${u.id}`)]);
+    await ctx.reply(text, html(Markup.inlineKeyboard([...keys, [btn('🔄 Yangilash', 'adm:on')]])));
+  });
+  bot.action('adm:on', showOnline);
+  bot.hears('/online', showOnline);
   bot.action('adm:ban', only(async (ctx) => {
     const rows = await db.all('SELECT * FROM oyin_users WHERE banned = 1 ORDER BY id DESC LIMIT 30');
     await (rows.length ? list(ctx, '⛔️ Bloklanganlar. Ochish uchun ismini bosing.', rows) : ctx.reply('Bloklangan odam yoʻq.'));

@@ -114,4 +114,4 @@ function methods(fail) {
 
 friends.events.on('call', (id) => note(id, ['call']).catch((e) => console.error('Topshiriq yozilmadi:', e.message)));
 
-module.exports = { quests, note, played, claim, text, clean, methods, POOL };
+module.exports = { GAMES, quests, note, played, claim, text, clean, methods, POOL };

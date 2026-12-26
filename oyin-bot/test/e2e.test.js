@@ -1641,14 +1641,17 @@ test('admin boʻlimi: tugmalar, odamlar, shikoyat, karta; begonaga yopiq', async
   await msg(961, '🛠 Admin');
   await msg(961, '/admin');
   await msg(961, '/odam 962');
-  for (const data of ['adm:home', 'adm:bots:0', 'adm:gone', 'adm:pay', 'adm:card', 'adm:new', 'adm:u:962', 'unban:962', 'ban:962', 'adm:s:961:30', 'adm:rep']) await press(961, data);
-  assert.ok(!sent.slice(n).some((m) => /Admin boʻlimi|962|obuna|Karta/i.test(m.text || '')), 'begona hech narsa koʻrmaydi');
+  await msg(961, '/online');
+  for (const data of ['adm:home', 'adm:on', 'adm:bots:0', 'adm:gone', 'adm:pay', 'adm:card', 'adm:new', 'adm:u:962', 'unban:962', 'ban:962', 'adm:s:961:30', 'adm:rep']) await press(961, data);
+  assert.ok(!sent.slice(n).some((m) => /Admin boʻlimi|Hozir botda|962|obuna|Karta/i.test(m.text || '')), 'begona hech narsa koʻrmaydi');
   assert.ok(!JSON.stringify(last(961).reply_markup || {}).includes('🛠'));
 
   await msg(ADMIN, '/start');
   assert.match(JSON.stringify(last(ADMIN).reply_markup), /🛠 Admin/);
   await msg(ADMIN, '🛠 Admin');
-  assert.match(lastText(ADMIN), /Odamlar: <b>\d+/);
+  assert.match(lastText(ADMIN), /Hozir botda: <b>[1-9]\d*<[^]*Odamlar: <b>\d+/);
+  await press(ADMIN, 'adm:on');
+  assert.match(lastText(ADMIN), /Hozir botda: [1-9]\d* kishi[^]*Oʻynayapti: \d+[^]*Bugun oʻyin oʻynagan: \d+/);
   await msg(ADMIN, '/odam U<962');
   await press(ADMIN, button(last(ADMIN), /962/).callback_data);
   assert.match(lastText(ADMIN), /Obuna: yoʻq/);

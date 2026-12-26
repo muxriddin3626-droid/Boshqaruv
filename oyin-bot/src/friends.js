@@ -169,4 +169,4 @@ function methods(fail, social) {
   };
 }
 
-module.exports = { events, REF, touch, forget, online, recent, playing, list, requests, are, add, accept, drop, invited, settle, methods };
+module.exports = { ONLINE_MS, events, REF, touch, forget, online, recent, playing, list, requests, are, add, accept, drop, invited, settle, methods };
