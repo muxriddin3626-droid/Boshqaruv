@@ -49,3 +49,23 @@ test('eski bloklaganlar bir marta tekshiriladi', async () => {
   assert.equal(await gone.check(telegram, 1), null);
   assert.equal(asked.length, 2);
 });
+
+test('ketganlar hisobi: vaqt, oʻyin, oxirgi xabar; ism va ID chiqmaydi', async () => {
+  const leavers = require('../src/leavers');
+  const before = await leavers.stats();
+  for (const id of [21, 22]) await db.touchUser({ id, first_name: `Yashirin${id}` });
+  await db.run("INSERT INTO oyin_tastes (user_id, kind, n) VALUES (22, 'chess', 4)");
+  const proto = { async callApi() { return 'ok'; } };
+  gone.patch(proto);
+  await proto.callApi('sendMessage', { chat_id: 21, text: '🎮 Shaxmat\n\nRaqib tayyor. Oʻynaysizmi?' });
+  await gone.mark(21);
+  const s = await leavers.stats();
+  assert.deepEqual([s.jami - before.jami, s.ketgan - before.ketgan, s.oxirgi.taklif], [2, 1, 1]);
+  assert.deepEqual(s.oyin['3+ ta'], [1, 0]);
+  assert.ok(s.vaqt['10 daqiqa ichida'] >= 1);
+  const text = leavers.text(s);
+  assert.match(text, /«Oʻynaysizmi\?» taklifi: 1/);
+  assert.ok(!/Yashirin|undefined|NaN/.test(text + JSON.stringify(s)));
+  await gone.clear(21);
+  assert.equal((await db.getUser(21)).gone_why, null);
+});

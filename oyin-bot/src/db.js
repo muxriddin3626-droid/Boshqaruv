@@ -118,6 +118,7 @@ const SCHEMA = [
 // Eski bazalarga keyin qo'shilgan ustunlar.
 const ADDED = [
   ['oyin_users', 'gone', 'INTEGER NOT NULL DEFAULT 0'], // botni bloklagan payti (src/gone.js)
+  ['oyin_users', 'gone_why', 'TEXT'], // ketishdan oldin bot yuborgan oxirgi xabar turi
   ['oyin_users', 'call_off', 'INTEGER NOT NULL DEFAULT 0'], // "o'ynaysizmi?" takliflari kelmasin
   ['oyin_users', 'menu_v', 'INTEGER NOT NULL DEFAULT 0'], // qaysi menyu yuborilgan
   ['oyin_reports', 'seen', 'INTEGER NOT NULL DEFAULT 0'], // admin ko'rib chiqqan

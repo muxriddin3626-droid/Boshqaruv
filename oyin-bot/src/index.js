@@ -12,6 +12,7 @@ const stream = require('./stream');
 const call = require('./call');
 const gone = require('./gone');
 const awake = require('./awake');
+const leavers = require('./leavers');
 const { patient } = require('./net');
 const { createBot } = require('./bot');
 const { createServer } = require('./web');
@@ -87,6 +88,9 @@ async function main() {
 
   awake.start(publicUrl);
   gone.check(bot.telegram).then((n) => n !== null && console.log(`Botni bloklab ketganlar tekshirildi: ${n} kishi yashirildi`)).catch((e) => console.error('Bloklaganlar tekshirilmadi:', e.message));
+
+  // Faqat jami sonlar: ism ham, ID ham yozilmaydi.
+  leavers.stats().then((s) => console.log('Ketganlar hisobi:', JSON.stringify(s))).catch((e) => console.error('Ketganlar hisoblanmadi:', e.message));
 
   // Sozlamalar ahvoli log'da ko'rinib tursin (maxfiy qiymatlar yozilmaydi).
   console.log('Video efir:', await stream.check());

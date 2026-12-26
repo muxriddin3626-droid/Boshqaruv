@@ -1603,7 +1603,7 @@ test('admin boʻlimi: tugmalar, odamlar, shikoyat, karta; begonaga yopiq', async
   await msg(961, '🛠 Admin');
   await msg(961, '/admin');
   await msg(961, '/odam 962');
-  for (const data of ['adm:home', 'adm:bots:0', 'adm:pay', 'adm:card', 'adm:new', 'adm:u:962', 'unban:962', 'ban:962', 'adm:s:961:30', 'adm:rep']) await press(961, data);
+  for (const data of ['adm:home', 'adm:bots:0', 'adm:gone', 'adm:pay', 'adm:card', 'adm:new', 'adm:u:962', 'unban:962', 'ban:962', 'adm:s:961:30', 'adm:rep']) await press(961, data);
   assert.ok(!sent.slice(n).some((m) => /Admin boʻlimi|962|obuna|Karta/i.test(m.text || '')), 'begona hech narsa koʻrmaydi');
   assert.ok(!JSON.stringify(last(961).reply_markup || {}).includes('🛠'));
 
@@ -1712,6 +1712,8 @@ test('botni bloklagan odam tanishuvda koʻrinmaydi, qaytsa yana chiqadi', async 
   assert.match(lastText(ADMIN), /Botni bloklab ketgan/);
   await press(ADMIN, 'adm:home');
   assert.match(edits.at(-1).text, /bloklab ketgan: 1/);
+  await press(ADMIN, 'adm:gone');
+  assert.match(lastText(ADMIN), /Nega ketishyapti[^]*bloklagan 1 /);
   assert.deepEqual((await ask(972, 'matches')).likers.map((p) => p.name), ['U<971>']);
   left.delete(972);
   await msg(972, '/start');
