@@ -14,7 +14,7 @@ const WAIT_MS = 60 * 1000; // shu vaqtda bugungi oʻyin stoli odamlarni uzoqroq 
 const MISSES = 3;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SETTING = 'gather_day';
-const GAMES = [['bomba', 4], ['shar', 8], ['tank', 4], ['ilon', 4], ['kubik', 4], ['poyga', 4]];
+const GAMES = [['bomba', 4], ['shar', 8], ['tank', 4], ['ilon', 4], ['kubik', 4], ['poyga', 4], ['avto', 4]];
 
 const dayOf = (ms) => new Date(ms + 5 * 60 * 60 * 1000).toISOString().slice(0, 10);
 const startOf = (day) => Date.parse(`${day}T${START}:00+05:00`);

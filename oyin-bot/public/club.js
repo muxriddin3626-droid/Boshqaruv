@@ -203,7 +203,7 @@ function friends() {
     draw();
     if (done) toast(done);
   };
-  const share = `https://t.me/share/url?url=${encodeURIComponent(pals.link)}&text=${encodeURIComponent('Kel, birga oʻynaymiz! 32 xil oʻyin bor 🎮')}`;
+  const share = `https://t.me/share/url?url=${encodeURIComponent(pals.link)}&text=${encodeURIComponent('Kel, birga oʻynaymiz! 35 xil oʻyin bor 🎮')}`;
   return [
     pals.asks.length > 0 && el('h2', '', `📩 Soʻrovlar (${pals.asks.length})`),
     pals.asks.map((u) => el('div', 'row', pal(u), el('div', 'who', el('b', '', `${u.icon} ${u.name}`)),

@@ -25,7 +25,7 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
   🃏 durak (3-4), 🕶 mafiya (6-10), 🌈 rang-barang (2-4), 🎲 ludo (2-4), 🧠 bilimdon (2-4), 🎱 billiard (2), 👗 moda bellashuvi (3-6), 🍬 shirinliklar jangi (2-4), 🎂 tort ustasi (2-4), 🎀 juftini top (2-4),
   💞 meni bilasanmi? (2), 🕵️ kim aybdor? (2-4), 🛋️ uy dizayni (2-4), 🔤 soʻz topish (2-4),
   🟦 kubiklar jangi, 🏃 yugurish poygasi, 🐍 ilonlar jangi (2-4), 🏁 sharlar poygasi (2, 4, 6, 8), ⚽️ penalti (2),
-  🏒 aeroxokkey (2), 💣 bombachi, 🎯 tanklar jangi, 🏰 savdogar (2-4).
+  🏎 mashina poygasi (2-4), 🥊 boks (2), 🏀 basketbol (2), 🏒 aeroxokkey (2), 💣 bombachi, 🎯 tanklar jangi, 🏰 savdogar (2-4).
   Qoidalar `src/davra/`, stollar `src/party.js`, ko'rinishi `public/party.*` va `public/p-*.js`.
   Ochiq stol 12-20 soniyada to'lmasa, bo'sh joylarga 🤖 o'tiradi (`PARTY_FILL_MS`). Ikki marta kechikkan yoki
   chiqib ketgan odam o'rniga kompyuter yuradi. Viktorina savollari `src/davra/savollar.js` da.
@@ -50,6 +50,8 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
 - **🍬 Shirinliklar jangi** (`src/davra/shirinlik.js`) - 3 tasini yonma-yon qilish, hammaga bir xil maydon, 20 yurish. Hisobni server qiladi.
 - **🎂 Tort ustasi** (`src/davra/tort.js`), **🎀 Juftini top** (`src/davra/juft.js`). Yashirin narsa (buyurtma, yopiq karta) telefonga yuborilmaydi. Rasmlar: `public/sweets.js`.
 - **🐍 Ilonlar jangi** (`src/davra/ilon.js`) - jonli oʻyin (`live: true`): maydonni server yuritadi, har qadam bazaga yozilmaydi, restartda oʻyin boshidan boshlanadi.
+- **🏎 Mashina poygasi** (`src/davra/avto.js`) va **🥊 Boks** (`src/davra/boks.js`) - jonli oʻyinlar. Poyga fizikasi `public/avto-sim.js` da: server yuritadi, telefon oldindan chizadi. Boks vaqtlari `public/p-boks.js` bilan bir xil boʻlishi kerak (test tekshiradi).
+- **🏀 Basketbol** (`src/davra/basket.js`) - navbat bilan otish, toʻp yoʻli `public/basket-sim.js` da, ikkala tomonda bir xil hisoblanadi.
 - **🏁 Sharlar poygasi** (`src/davra/shar.js`) - jonli oʻyin, 3 ta poyga. Yoʻl va fizika `public/shar-sim.js` da: poygani server yurgizadi, telefon sharlar joyini olib chizadi. Shardagi yozuv faqat tayyor roʻyxatdan.
 - **🏃 Yugurish poygasi** (`src/davra/poyga.js`) - yoʻl telefonda chiziladi, urilish va ochkoni server hisoblaydi. Tezlik formulasi `public/p-poyga.js` bilan bir xil boʻlishi kerak (test tekshiradi).
 - **🟦 Kubiklar jangi** (`src/davra/kubik.js`), **⚽️ Penalti** (`src/davra/penalti.js`). Harakatli maydon uchun umumiy kod: `public/canvas.js`.

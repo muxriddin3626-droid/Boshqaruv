@@ -27,12 +27,12 @@ if (!token || !publicUrl.startsWith('https://')) {
 const adminIds = (process.env.ADMIN_IDS || '').split(',').map(Number).filter(Boolean);
 
 // Bot sahifasidagi tavsif. Egasi BotFather'da oʻzi yozgan boʻlsa, tegilmaydi; oʻzimiz yozgani oʻyin qoʻshilsa yangilanadi.
-const GAMES = 32;
+const GAMES = 35;
 const stale = (text) => !text || (/^🎮 \d+ xil oʻyin/.test(text) && !text.startsWith(`🎮 ${GAMES} `));
 async function describe(bot) {
   const api = (method, data) => bot.telegram.callApi(method, data);
   if (stale((await api('getMyDescription', {})).description)) {
-    await api('setMyDescription', { description: `🎮 ${GAMES} xil oʻyin bitta botda!\n\n♟ Shaxmat, shashka, nardi, durak, domino\n🎉 Mafiya, ludo, krokodil, billiard\n🏒 Aeroxokkey, 💣 bombachi, 🎯 tanklar, 🏰 savdogar\n🏁 Sharlar poygasi, 🟦 kubiklar, 🏃 yugurish, 🐍 ilonlar, ⚽️ penalti\n👗 Moda, 🛋️ uy dizayni, 🕵️ detektiv\n🏆 Reyting, haftalik liga va kechki turnir\n🎁 Har kuni sovgʻa va jumboq\n\nBoshlash uchun START ni bosing 👇` });
+    await api('setMyDescription', { description: `🎮 ${GAMES} xil oʻyin bitta botda!\n\n♟ Shaxmat, shashka, nardi, durak, domino\n🎉 Mafiya, ludo, krokodil, billiard\n🏎 Mashina poygasi, 🥊 boks, 🏀 basketbol\n🏒 Aeroxokkey, 💣 bombachi, 🎯 tanklar, 🏰 savdogar\n🏁 Sharlar poygasi, 🟦 kubiklar, 🏃 yugurish, 🐍 ilonlar, ⚽️ penalti\n👗 Moda, 🛋️ uy dizayni, 🕵️ detektiv\n🏆 Reyting, haftalik liga va kechki turnir\n🎁 Har kuni sovgʻa va jumboq\n\nBoshlash uchun START ni bosing 👇` });
   }
   if (stale((await api('getMyShortDescription', {})).short_description)) {
     await api('setMyShortDescription', { short_description: `🎮 ${GAMES} xil oʻyin: shaxmat, nardi, durak, mafiya, ludo. Jonli raqib yoki doʻst bilan oʻynang!` });

@@ -1,0 +1,485 @@
+// "Mashina poygasi" ekrani. Poygani server yuritadi, telefon esa kechikish sezilmasligi uchun
+// server hali ko'rmagan harakatlarini shu yerning o'zida oldindan hisoblab chizadi.
+import { make } from './table.js';
+import { sound, buzz } from './fx.js';
+import { stage, still } from './canvas.js';
+import './avto-sim.js';
+
+const sim = globalThis.avtoSim;
+const { LONG, TICK } = sim;
+export const quiet = true;
+const PAINT = [['#ff4d5e', '#a81c33'], ['#2fa8ff', '#1257a0'], ['#ffc531', '#b57a00'], ['#3ad17d', '#14794a']];
+const [NEAR, HERE] = [11, 4.6]; // kamera va mashinam orasi
+let my = null;
+
+export const how = (g) => ({ first: 'win', loser: 'loss', safe: 'draw' })[g.how];
+export function hint(g, ui) {
+  if (g.status === 'done') return { first: '🏆 Siz yutdingiz!', loser: `${ui.short(g.best)} yutdi`, safe: g.size === 2 ? '🤝 Durang' : '👍 Yaxshi oʻyin!' }[g.how];
+  return '';
+}
+export function effects(was, g) {
+  if (was.phase === 'ready' && g.phase === 'run') sound('win');
+}
+
+const running = (g) => g.phase === 'run' && g.status === 'active';
+function lead() {
+  return Math.max(my.car.z, ...my.g.cars.map((c, i) => (i === my.g.me ? 0 : c[0])));
+}
+function roll(car, to, uses, ms) {
+  sim.step(car, my.road, to, uses, ms, sim.chase(car.z, lead()));
+}
+// Server holatidan boshlab, u hali ko'rmagan harakatlarimni qayta yurgizadi.
+function sync(g) {
+  my.car = { ...g.car };
+  my.wait = my.wait.filter((p) => p.n > g.ack).slice(-14);
+  if (running(g)) for (const p of my.wait) roll(my.car, p.to, p.uses, TICK);
+}
+function feel() {
+  const c = my.car;
+  if (c.k < my.felt.k - 2) my.felt = { ...c }; // server orqaga qaytardi
+  if (c.hits > my.felt.hits) {
+    sound('hit');
+    buzz('hit');
+    my.hurt = performance.now();
+  }
+  if (c.tank > my.felt.tank) sound('coin');
+  if (c.k > my.felt.k || c.tank !== my.felt.tank) my.felt = { ...c };
+}
+function advance(now) {
+  const { g } = my;
+  if (g.status !== 'active') return;
+  if (now - my.last > 500) my.last = now - TICK; // ilova orqa fonda turgan
+  while (now - my.last >= TICK) {
+    my.last += TICK;
+    if (my.push) my.aim = Math.max(-1.3, Math.min(1.3, my.aim + my.push * 0.09));
+    const to = Math.round(my.aim * 100) / 100;
+    my.wait.push({ n: ++my.n, to, uses: my.uses });
+    if (my.wait.length > 40) my.wait.shift();
+    my.ui.send(`${my.n},${Math.round(to * 100)},${my.uses}`);
+    if (g.phase === 'run') roll(my.car, to, my.uses, TICK);
+    feel();
+  }
+}
+
+// Orqadan ko'ringan mashina. x, y - g'ildirak osti markazi, s - eni.
+function auto(ctx, x, y, s, [light, dark], lean, fire, now) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s / 100, s / 100);
+  const box = (a, b, w, h, r, color) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(a, b, w, h, r);
+    ctx.fill();
+  };
+  ctx.fillStyle = 'rgba(0, 0, 0, .32)';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 58, 8, 0, 0, 7);
+  ctx.fill();
+  if (fire) {
+    for (const k of [-24, 24]) {
+      const long = 20 + (still ? 0 : Math.sin(now / 28 + k) * 7);
+      for (const [r, color] of [[11, '#ff7a1f'], [6, '#fff2a8']]) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.ellipse(k, -6 + long * 0.35, r, long * (r / 11), 0, 0, 7);
+        ctx.fill();
+      }
+    }
+  }
+  ctx.rotate(lean * 0.09);
+  box(-48, -26, 20, 27, 6, '#1b1b26');
+  box(28, -26, 20, 27, 6, '#1b1b26');
+  box(-46, -41, 92, 31, 12, dark);
+  box(-46, -45, 92, 26, 12, light);
+  ctx.fillStyle = light;
+  ctx.beginPath();
+  ctx.moveTo(-36, -42);
+  ctx.quadraticCurveTo(-28 + lean * 5, -72, -18 + lean * 6, -72);
+  ctx.lineTo(18 + lean * 6, -72);
+  ctx.quadraticCurveTo(28 + lean * 5, -72, 36, -42);
+  ctx.fill();
+  ctx.fillStyle = '#17304f';
+  ctx.beginPath();
+  ctx.moveTo(-27, -45);
+  ctx.lineTo(-17 + lean * 5, -66);
+  ctx.lineTo(17 + lean * 5, -66);
+  ctx.lineTo(27, -45);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff30';
+  ctx.beginPath();
+  ctx.moveTo(-20, -48);
+  ctx.lineTo(-13 + lean * 5, -64);
+  ctx.lineTo(-4 + lean * 5, -64);
+  ctx.lineTo(-10, -48);
+  ctx.fill();
+  box(-50, -55, 100, 7, 3, dark);
+  for (const k of [-34, 29]) box(k, -50, 5, 10, 1, dark);
+  for (const k of [-41, 23]) box(k, -37, 18, 9, 4, fire ? '#ff9a3d' : '#ff2438');
+  box(-15, -34, 30, 11, 2, '#fff');
+  box(-24, -17, 48, 7, 3, '#2a2a38');
+  ctx.restore();
+}
+function thing(ctx, kind, x, y, u, now) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(u, u);
+  if (kind === 'p') {
+    ctx.fillStyle = '#1b2440cc';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 0.3, 0.075, 0, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = '#7fb6ffaa';
+    ctx.beginPath();
+    ctx.ellipse(-0.07, -0.015, 0.13, 0.025, 0, 0, 7);
+    ctx.fill();
+  } else if (kind === 'k') {
+    for (const k of [-0.17, 0.17]) {
+      ctx.fillStyle = '#c84a08';
+      ctx.fillRect(k - 0.13, -0.045, 0.26, 0.05);
+      ctx.fillStyle = '#ff7a1f';
+      ctx.beginPath();
+      ctx.moveTo(k - 0.095, -0.04);
+      ctx.lineTo(k - 0.02, -0.38);
+      ctx.lineTo(k + 0.02, -0.38);
+      ctx.lineTo(k + 0.095, -0.04);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.moveTo(k - 0.068, -0.16);
+      ctx.lineTo(k - 0.046, -0.26);
+      ctx.lineTo(k + 0.046, -0.26);
+      ctx.lineTo(k + 0.068, -0.16);
+      ctx.fill();
+    }
+  } else {
+    const up = -0.24 + (still ? 0 : Math.sin(now / 190) * 0.03);
+    ctx.fillStyle = '#48f0ff55';
+    ctx.beginPath();
+    ctx.arc(0, up, 0.25, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = '#0c7fd6';
+    ctx.beginPath();
+    ctx.roundRect(-0.1, up - 0.16, 0.2, 0.34, 0.07);
+    ctx.fill();
+    ctx.fillStyle = '#d9f6ff';
+    ctx.fillRect(-0.05, up - 0.22, 0.1, 0.07);
+    ctx.fillStyle = '#ffe14d';
+    ctx.beginPath();
+    ctx.moveTo(0.035, up - 0.11);
+    ctx.lineTo(-0.07, up + 0.03);
+    ctx.lineTo(-0.005, up + 0.03);
+    ctx.lineTo(-0.035, up + 0.13);
+    ctx.lineTo(0.07, up - 0.02);
+    ctx.lineTo(0.005, up - 0.02);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+// Yo'l chetidagi terak va gumbazli uylar.
+function side(ctx, k, x, y, u) {
+  if (k % 5 === 2) {
+    ctx.fillStyle = '#e9d3a6';
+    ctx.fillRect(x - u * 0.55, y - u * 0.9, u * 1.1, u * 0.9);
+    ctx.fillStyle = '#c9ad78';
+    ctx.fillRect(x - u * 0.17, y - u * 0.55, u * 0.34, u * 0.55);
+    ctx.fillStyle = '#22a7bd';
+    ctx.beginPath();
+    ctx.arc(x, y - u * 0.9, u * 0.42, Math.PI, 0);
+    ctx.fill();
+    return;
+  }
+  ctx.fillStyle = '#7a5230';
+  ctx.fillRect(x - u * 0.05, y - u * 0.4, u * 0.1, u * 0.4);
+  ctx.fillStyle = k % 2 ? '#2f8f4e' : '#3aa65b';
+  ctx.beginPath();
+  ctx.ellipse(x, y - u * 1.05, u * 0.26, u * 0.8, 0, 0, 7);
+  ctx.fill();
+}
+
+const FAR = 190;
+function draw(ctx, w, h, now) {
+  const { g } = my;
+  advance(now);
+  const dt = Math.min(0.1, (now - my.drawn) / 1000 || 0);
+  my.drawn = now;
+  const live = { ...my.car };
+  if (running(g)) roll(live, my.aim, my.uses, Math.min(TICK, Math.max(1, now - my.last)));
+  // Server tuzatishi sakrab ko'rinmasin: farq asta yo'qoladi.
+  if (my.fix) {
+    const [dz, dx] = [my.seen[0] - live.z, my.seen[1] - live.x];
+    my.err = Math.abs(dz) > 60 ? [0, 0] : [dz, dx];
+    my.fix = false;
+  }
+  my.err = my.err.map((v) => v * Math.exp(-dt * 9));
+  const [z0, x0] = [live.z + my.err[0], live.x + my.err[1]];
+  my.lean += ((x0 - (my.seen?.[1] ?? x0)) / Math.max(dt, 0.008) - my.lean) * Math.min(1, dt * 9);
+  my.seen = [z0, x0];
+
+  const top = h * 0.37;
+  const low = h * 1.02;
+  const wide = w * 0.56;
+  const bend = sim.turn(my.road, z0 + 12);
+  my.sky = (my.sky || 0) + bend * live.v * dt * 0.5;
+  const sky = ctx.createLinearGradient(0, 0, 0, top);
+  sky.addColorStop(0, '#3b4fc4');
+  sky.addColorStop(0.55, '#ff8f7a');
+  sky.addColorStop(1, '#ffdc9a');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, top + 2);
+  ctx.fillStyle = '#fff1b8';
+  ctx.beginPath();
+  ctx.arc(w * 0.68 - my.sky * 0.3, top * 0.72, w * 0.085, 0, 7);
+  ctx.fill();
+  for (const [color, tall, move, size] of [['#a06a9e', 0.42, 0.5, 0.34], ['#6d4c8c', 0.27, 1, 0.23]]) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(-9, top + 2);
+    const gap = w * size;
+    const from = -((((my.sky * move) % gap) + gap) % gap) - gap;
+    for (let x = from, k = 0; x < w + gap * 2; x += gap / 2, k++) ctx.lineTo(x, top - (k % 2 ? top * tall : top * tall * 0.25));
+    ctx.lineTo(w + 9, top + 2);
+    ctx.fill();
+  }
+
+  // Yo'l bo'laklari: yaqindan uzoqqa markazi hisoblanadi, uzoqdan yaqinga chiziladi.
+  const see = (d) => NEAR / (NEAR + d);
+  const eye = z0 - HERE;
+  const cam = x0 * 0.72;
+  const mid = [];
+  let [off, bent] = [0, 0];
+  const STEP = 3;
+  const base = eye - (((eye % STEP) + STEP) % STEP);
+  for (let d = base - eye; d < FAR; d += STEP) {
+    mid.push([d, off]);
+    bent += sim.turn(my.road, eye + d) * 0.021;
+    off += bent * STEP * 0.11;
+  }
+  const center = (d) => {
+    const k = Math.max(0, Math.min(mid.length - 2, Math.floor((d - mid[0][0]) / STEP)));
+    const part = (d - mid[k][0]) / STEP;
+    return mid[k][1] + (mid[k + 1][1] - mid[k][1]) * part;
+  };
+  const Y = (d) => top + (low - top) * see(d);
+  const X = (d, x) => w / 2 + (center(d) + x - cam) * wide * see(d);
+  ctx.fillStyle = '#6cbf62';
+  ctx.fillRect(0, top, w, h - top);
+  for (let k = mid.length - 2; k >= 0; k--) {
+    const [a, b] = [Math.max(-HERE * 0.6, mid[k][0]), mid[k + 1][0]];
+    if (b <= a) continue;
+    const [ya, yb] = [Y(a), Y(b)];
+    const even = Math.floor((eye + mid[k][0] + 0.01) / 9) % 2 === 0;
+    const band = (l, r, color) => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(X(a, l), ya + 0.6);
+      ctx.lineTo(X(a, r), ya + 0.6);
+      ctx.lineTo(X(b, r), yb);
+      ctx.lineTo(X(b, l), yb);
+      ctx.fill();
+    };
+    if (even) {
+      ctx.fillStyle = '#5fb257';
+      ctx.fillRect(0, yb, w, ya - yb + 0.6);
+    }
+    band(-1.13, 1.13, even ? '#fff' : '#e5383b');
+    band(-1.02, 1.02, even ? '#565b70' : '#5d6278');
+    if (even) for (const x of [-0.32, 0.32]) band(x - 0.018, x + 0.018, '#ffffffcc');
+    const at = eye + mid[k][0];
+    if (at < LONG && at + STEP >= LONG) for (let x = 0; x < 10; x++) band(-1 + x * 0.2, -0.8 + x * 0.2, x % 2 ? '#111' : '#fff');
+  }
+
+  // Narsalar uzoqdan yaqinga.
+  const list = [];
+  for (let k = Math.floor((eye + FAR) / 17); k * 17 > eye; k--) for (const q of [-1, 1]) list.push([k * 17 - eye, () => side(ctx, k + (q > 0 ? 3 : 0), X(k * 17 - eye, q * 1.75), Y(k * 17 - eye), wide * 0.62 * see(k * 17 - eye))]);
+  my.road.items.forEach((a, k) => {
+    const d = a.z - eye;
+    if (d < 1 || d > FAR || (k < live.k && Math.abs(a.x - x0) < 0.45)) return;
+    list.push([d, () => thing(ctx, a.t, X(d, a.x), Y(d), wide * see(d), now)]);
+  });
+  g.cars.forEach((c, i) => {
+    if (i === g.me) return;
+    const age = running(g) ? Math.min(0.3, (now - my.at) / 1000) : 0;
+    const goal = [c[0] + c[2] * age, c[1]];
+    const was = (my.foes[i] ||= goal);
+    const k = Math.min(1, dt * 12);
+    my.foes[i] = [Math.abs(goal[0] - was[0]) > 80 ? goal[0] : was[0] + c[2] * dt * (age ? 1 : 0) + (goal[0] - was[0] - c[2] * dt * (age ? 1 : 0)) * k, was[1] + (goal[1] - was[1]) * k];
+    const d = my.foes[i][0] - eye;
+    if (d < 0.5 || d > FAR) return;
+    list.push([d, () => {
+      auto(ctx, X(d, my.foes[i][1]), Y(d), wide * 0.46 * see(d), PAINT[i], 0, c[3], now);
+      if (d > 90) return;
+      ctx.font = `800 ${Math.max(11, w * 0.05 * see(d) + 6)}px Nunito, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = '#1d1547';
+      ctx.lineWidth = 3;
+      const at = [X(d, my.foes[i][1]), Y(d) - wide * 0.4 * see(d)];
+      ctx.strokeText(my.ui.short(i), ...at);
+      ctx.fillText(my.ui.short(i), ...at);
+    }]);
+  });
+  const gate = LONG - eye;
+  if (gate > 1 && gate < FAR) list.push([gate, () => {
+    const u = wide * see(gate);
+    const [l, r, y] = [X(gate, -1.2), X(gate, 1.2), Y(gate)];
+    ctx.fillStyle = '#5b2370';
+    for (const x of [l, r]) ctx.fillRect(x - u * 0.04, y - u * 1.1, u * 0.08, u * 1.1);
+    ctx.fillStyle = '#ffd54f';
+    ctx.fillRect(l, y - u * 1.3, r - l, u * 0.32);
+    ctx.fillStyle = '#5b2370';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `900 ${u * 0.25}px Nunito, sans-serif`;
+    ctx.fillText('MARRA', (l + r) / 2, y - u * 1.13);
+  }]);
+  const shake = !still && now - my.hurt < 260 ? Math.sin(now / 16) * w * 0.012 : 0;
+  list.push([HERE, () => auto(ctx, X(HERE, x0) + shake, Y(HERE), wide * 0.46 * see(HERE), PAINT[g.me], Math.max(-1.6, Math.min(1.6, my.lean * 0.8)) + (live.slip ? Math.sin(now / 70) * 1.5 : 0), live.boost > 0, now)]);
+  for (const [, paint] of list.sort((a, b) => b[0] - a[0])) paint();
+
+  if (live.boost > 0 && !still) {
+    ctx.strokeStyle = 'rgba(255, 255, 255, .5)';
+    ctx.lineWidth = 2;
+    for (let k = 0; k < 14; k++) {
+      const a = k * 2.4 + Math.floor(now / 60);
+      const [cx, cy] = [Math.cos(a), Math.sin(a)];
+      ctx.beginPath();
+      ctx.moveTo(w / 2 + cx * w * 0.5, h * 0.45 + cy * h * 0.42);
+      ctx.lineTo(w / 2 + cx * w * 0.7, h * 0.45 + cy * h * 0.6);
+      ctx.stroke();
+    }
+  }
+  hud(ctx, w, h, now, live);
+}
+
+function hud(ctx, w, h, now, live) {
+  const { g } = my;
+  ctx.fillStyle = 'rgba(20, 18, 43, .6)';
+  ctx.beginPath();
+  ctx.roundRect(8, 8, w - 16, 50, 16);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff40';
+  ctx.beginPath();
+  ctx.roundRect(22, 44, w - 44, 5, 3);
+  ctx.fill();
+  const all = g.cars.map((c, i) => [i, i === g.me ? live.z : my.foes[i]?.[0] ?? c[0]]);
+  for (const [i, z] of [...all].sort((a) => (a[0] === g.me ? 1 : -1))) {
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(22 + (w - 44) * Math.min(1, z / LONG), 46.5, i === g.me ? 8 : 6, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = PAINT[i][0];
+    ctx.beginPath();
+    ctx.arc(22 + (w - 44) * Math.min(1, z / LONG), 46.5, i === g.me ? 6 : 4.5, 0, 7);
+    ctx.fill();
+  }
+  const mine = g.seats[g.me];
+  const place = mine.time ? mine.at : all.filter(([, z]) => z > live.z).length + 1;
+  ctx.fillStyle = '#fff';
+  ctx.textBaseline = 'middle';
+  ctx.font = '900 18px Nunito, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`${place}-oʻrin`, 20, 26);
+  ctx.textAlign = 'right';
+  ctx.fillText(`${Math.round(live.v * 3.2)} km/soat`, w - 20, 26);
+  const say = (text, size, y) => {
+    ctx.textAlign = 'center';
+    ctx.font = `900 ${size}px Nunito, sans-serif`;
+    ctx.lineWidth = size * 0.17;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#1d1547';
+    ctx.strokeText(text, w / 2, y);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(text, w / 2, y);
+  };
+  if (g.status !== 'active') return;
+  if (g.phase === 'ready') {
+    say(String(Math.max(1, Math.ceil((g.wait - (now - my.at)) / 1000))), w * 0.28, h * 0.33);
+    say('👈 Barmoqni suring 👉', w * 0.062, h * 0.5);
+  } else if (g.t < 900) say('KETDIK! 🏁', w * 0.13, h * 0.33);
+  else if (mine.time) {
+    say(['', '1-oʻrin! 🏆', '2-oʻrin 🥈', '3-oʻrin 🥉', '4-oʻrin'][mine.at], w * 0.13, h * 0.3);
+    if (g.seats.some((s) => !s.time)) say(`Raqib kelyapti... ${Math.ceil(g.left / 1000)}`, w * 0.06, h * 0.4);
+  } else if (g.left) say(`Tezroq! ${Math.ceil(g.left / 1000)}`, w * 0.09, h * 0.27);
+}
+
+function nitro() {
+  if (my.car.tank < 1 || my.g.phase !== 'run' || my.car.used < my.uses || my.car.z >= LONG) return;
+  my.uses++;
+  sound('card');
+  buzz('pop');
+}
+function touch(el) {
+  const move = (e) => {
+    const box = el.getBoundingClientRect();
+    my.aim = Math.max(-1.3, Math.min(1.3, ((e.clientX - box.left) / box.width - 0.5) * 3));
+  };
+  el.addEventListener('pointerdown', (e) => {
+    el.setPointerCapture?.(e.pointerId);
+    move(e);
+  });
+  el.addEventListener('pointermove', (e) => (e.pointerType === 'mouse' || e.pressure > 0 || e.buttons) && move(e));
+  const key = (down) => (e) => {
+    if (!el.isConnected) return;
+    const dir = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (dir) my.push = down ? dir : my.push === dir ? 0 : my.push;
+    else if ((e.key === 'ArrowUp' || e.key === ' ') && down && !e.repeat) nitro();
+    else return;
+    e.preventDefault();
+  };
+  addEventListener('keydown', key(true));
+  addEventListener('keyup', key(false));
+}
+
+const time = (ms) => `${Math.floor(ms / 60000)}:${((ms / 1000) % 60).toFixed(1).padStart(4, '0')}`;
+function seats(g, ui) {
+  const done = g.status === 'done';
+  const list = done ? g.seats.map((_, i) => i).sort((a, b) => g.seats[a].place - g.seats[b].place) : [g.me, ...ui.others()];
+  my.top.className = `seats n${g.size} quiz-seats`;
+  my.top.replaceChildren(...list.map((i) => {
+    const s = g.seats[i];
+    const body = make('span', 'score', `<b><i class="snake-dot" style="background:${PAINT[i][0]}"></i>${s.time ? '' : done ? ' –' : ''}</b>${s.time ? `<small>${time(s.time)}</small>` : ''}`);
+    return ui.seat(i, { role: done ? ['', '🥇', '🥈', '🥉'][s.place] || '' : s.time ? '🏁' : '', body, on: false });
+  }));
+}
+export function frame(g, ui) {
+  const fresh = my.g !== g;
+  my.g = g;
+  my.ui = ui;
+  if (fresh) {
+    my.at = performance.now() - ui.age();
+    my.n = Math.max(my.n, g.ack);
+    sync(g);
+    feel();
+    my.fix = Boolean(my.seen);
+  }
+  const key = g.status + g.seats.map((s) => s.time).join();
+  if (my.key !== key) {
+    my.key = key;
+    seats(g, ui);
+  }
+  const bottle = `🔥 Nitro${my.car.tank ? ` × ${my.car.tank}` : ''}`;
+  if (my.fire.textContent !== bottle) my.fire.textContent = bottle;
+  my.fire.classList.toggle('off', !my.car.tank);
+  my.fire.hidden = g.status !== 'active';
+  my.el.run();
+}
+export const rejoined = () => {
+  my.wait = [];
+  my.uses = my.g.car.used;
+};
+export function render(root, g, ui) {
+  if (my?.id !== g.id) {
+    my = {
+      id: g.id, g, ui, road: sim.track(g.seed), car: { ...g.car }, felt: { ...g.car }, top: make('div'), fire: make('button', 'act nitro'), n: g.ack, wait: [], uses: g.car.used,
+      aim: g.car.x, push: 0, last: performance.now(), drawn: 0, err: [0, 0], foes: [], lean: 0, hurt: -9999,
+    };
+    my.fire.type = 'button';
+    my.fire.addEventListener('pointerdown', nitro);
+    my.el = stage('field-car', 'Poyga yoʻli. Mashinani barmoq bilan chapga va oʻngga suring', 0.78, draw);
+    touch(my.el);
+  }
+  if (my.top.parentNode !== root) root.replaceChildren(my.top, my.el, my.fire);
+  frame(g, ui);
+}

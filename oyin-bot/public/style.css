@@ -466,6 +466,17 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .k-penalti > .quiz-time { margin-top: -2px; } .how-bricks .brick { width: 21px; } .how-bricks { display: grid; grid-template-columns: repeat(var(--w), 21px); }
 @media (prefers-reduced-motion: reduce) { .brick.boom, .goal.shake .net, .verdict.on { animation: none; } .ball, .keeper { transition-duration: .01s; } }
 
+/* Mashina poygasi, Boks, Basketbol */
+#board.k-avto { background: radial-gradient(circle at 50% 0, #ff9a76, #a8456f 50%, #35205c); border-color: #7d3560; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); touch-action: none; }
+#board.k-boks { background: radial-gradient(circle at 50% 0, #ff6b7d, #8f2450 50%, #2c1440); border-color: #7a2148; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); touch-action: none; }
+#board.k-basket { background: radial-gradient(circle at 50% 0, #ffb163, #b8552f 50%, #4a2140); border-color: #93442a; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); touch-action: none; }
+.arena.field-car { height: min(54vh, 580px); } .arena.field-box { width: 100%; height: auto; max-width: 480px; } .arena.field-hoop { height: min(52vh, 540px); }
+#board .nitro { width: 100%; max-width: none; min-height: 58px; font-size: 21px; font-weight: 900; background: linear-gradient(#ffb52e, #ff5a2b); color: #fff; box-shadow: 0 5px 0 #a8330f; touch-action: none; user-select: none; -webkit-user-select: none; } #board .nitro:active { transform: translateY(3px); } #board .nitro.off { filter: grayscale(.8); opacity: .65; }
+#board.k-basket .pick-ask { min-height: 1.45em; } .box-pad { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; } .box-pad[hidden], #board .nitro[hidden] { display: none; }
+#board .box-pad .act { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 72px; padding: 6px; color: #fff; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } .box-pad b { font-size: 27px; line-height: 1; } .box-pad small { font-size: 14px; font-weight: 800; }
+#board .box-pad .guard { background: linear-gradient(#4aa8ff, #1f62c4); box-shadow: 0 5px 0 #14407f; } #board .box-pad .jab { background: linear-gradient(#ffb52e, #f07a12); box-shadow: 0 5px 0 #9c4a05; } #board .box-pad .dodge { background: linear-gradient(#35c98a, #16835a); box-shadow: 0 5px 0 #0c553a; } #board .box-pad .hook { background: linear-gradient(#ff6b7d, #c9243f); box-shadow: 0 5px 0 #7d1226; }
+#board .box-pad .act.down { transform: translateY(4px); box-shadow: 0 1px 0 #0008; } #board .box-pad .act.off { filter: grayscale(.7); opacity: .6; }
+
 /* Aeroxokkey, Bombachi, Tanklar jangi, Savdogar */
 #board.k-xokkey { background: radial-gradient(circle at 50% 0, #54c6f5, #2273b5 50%, #123a6b); border-color: #1b5c96; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); touch-action: none; }
 #board.k-bomba { background: radial-gradient(circle at 50% 0, #8e7bf0, #4c3a9c 50%, #221a52); border-color: #40318a; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); touch-action: none; }

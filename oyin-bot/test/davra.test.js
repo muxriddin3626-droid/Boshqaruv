@@ -669,6 +669,137 @@ test('penalti: tanlov yashirin, erta yakun va qoʻshimcha zarba', () => {
   assert.equal(rules.decided({ log: [Array(6), Array(5)], score: [4, 3], k: 11 }), false, 'ikkinchisi ham tepsin');
 });
 
+test('mashina poygasi: marra, buyumlar, yoʻl telefonda ham bir xil', () => {
+  const rules = KINDS.avto;
+  const sim = require('../public/avto-sim');
+  for (let k = 0; k < 12; k++) {
+    const n = rules.sizes[k % 3];
+    const s = rules.start(`av${k}`, n);
+    s.bots = [...Array(n).keys()];
+    while (!s.over) {
+      assert.ok(s.step < 2400, 'poyga 2 daqiqaga yetmaydi');
+      rules.apply(s);
+      for (const c of s.cars) assert.ok(Number.isFinite(c.z + c.v) && Math.abs(c.x) <= 1.35 && c.tank >= 0 && c.tank <= sim.TANK);
+    }
+    assert.ok(s.time.every((t) => t > 50000), 'hamma marraga yetadi');
+    assert.deepEqual(rules.order(s), [...s.time.keys()].sort((a, b) => s.time[a] - s.time[b]), 'kim oldin yetsa, oʻsha birinchi');
+    assert.deepEqual(sim.track(rules.view(s, 0).seed), s.road);
+  }
+  // Har qatorda o'tsa bo'ladigan joy bor.
+  for (let seed = 0; seed < 200; seed++) {
+    const { items } = sim.track(seed);
+    for (const { z } of items) assert.ok(items.filter((a) => a.z === z && a.t !== 'n').length < 3);
+  }
+  const s = rules.start('av', 2);
+  for (const bad of ['', '1,2', '1,x,0', '1,2,3,4', '1,1000,0', '1,2,-1']) assert.equal(rules.ok(s, 0, bad), false, bad);
+  rules.steer(s, 0, '5,40,9');
+  while (s.phase === 'ready') rules.apply(s);
+  assert.deepEqual([s.cars[0].z, s.uses[0], rules.view(s, 0).ack], [0, 0, 5], 'startdan oldin yurilmaydi');
+  // Telefon shu harakatlardan aynan shu joyni topadi.
+  const mine = { ...s.cars[0] };
+  for (let k = 0; k < 400; k++) {
+    const [x, uses] = [Math.round(Math.sin(k / 20) * 90), Math.floor(k / 60)];
+    rules.steer(s, 0, `${6 + k},${x},${uses}`);
+    sim.step(mine, s.road, x / 100, uses, sim.TICK, sim.chase(mine.z, Math.max(mine.z, s.cars[1].z)));
+    rules.apply(s);
+  }
+  assert.deepEqual(mine, s.cars[0]);
+  const car = { ...sim.car(0), v: 60, tank: 0 };
+  sim.step(car, { bends: [], items: [{ z: 1, x: 0, t: 'k' }, { z: 2, x: 0, t: 'n' }] }, 0, 0, 200);
+  assert.deepEqual([car.hits, car.tank, car.v < 45], [1, 1, true]);
+});
+
+test('basketbol: toza va tegib tushish, oxirgi raund, erta yakun', () => {
+  const rules = KINDS.basket;
+  const sim = require('../public/basket-sim');
+  const all = { 0: 0, 2: 0, 3: 0 };
+  for (let k = 0; k < 150; k++) {
+    const res = play(rules, `bk${k}`, 2);
+    if (k < 15) same(rules, `bk${k}`, 2, res);
+    assert.ok(res.s.log.every((x) => x.length <= 10));
+    res.s.log.forEach((x) => x.slice(0, 4).forEach((v) => all[v]++));
+    const { hoop } = res.s;
+    const [vx, vy] = sim.aim(hoop, 20);
+    assert.deepEqual([sim.fly(hoop, vx, vy).gain, sim.fly(hoop, vx, vy).clean], [3, true], 'har savatga toza tushirsa boʻladi');
+    assert.ok(Math.hypot(vx, vy) < sim.MOST);
+  }
+  const hits = (all[2] + all[3]) / (all[0] + all[2] + all[3]);
+  assert.ok(hits > 0.5 && hits < 0.85, `robot aniqligi ${hits}`);
+  const s = rules.start('bk', 2);
+  const [who] = rules.waiting(s);
+  for (const bad of ['', '1', '300,300', '1,2,3', 'a,b', '1.5,2']) assert.equal(rules.ok(s, who, bad), false, bad);
+  assert.equal(rules.ok(s, 1 - who, '100,-150'), false, 'navbat bilan');
+  assert.equal(rules.decided({ log: [[3, 3, 3, 3], [0, 0, 0, 0]], score: [12, 0] }), true);
+  assert.equal(rules.decided({ log: [[3, 3, 3, 0], [3, 0, 0, 0]], score: [9, 3] }), false, 'oxirgi raundda 6 ochko olsa boʻladi');
+  assert.equal(rules.decided({ log: [Array(6), Array(5)], score: [14, 11] }), false, 'ikkinchisi ham otsin');
+});
+
+test('boks: himoya, chap berish, charchash va raundlar', () => {
+  const rules = KINDS.boks;
+  for (let k = 0; k < 30; k++) {
+    const s = rules.start(`bx${k}`, 2);
+    s.bots = [0, 1];
+    while (!s.over) {
+      assert.ok(s.step < 2900);
+      rules.apply(s);
+      for (const m of s.men) assert.ok(m.hp >= 0 && m.hp <= 100 && m.st >= 0 && m.st <= 100);
+    }
+    assert.ok(Math.max(...s.score) <= 2 && s.score[0] + s.score[1] <= 3);
+  }
+  const ring = () => {
+    const s = rules.start('bx', 2);
+    rules.steer(s, 0, 'h');
+    assert.equal(s.men[0].act, '', 'gong urilmasdan urib boʻlmaydi');
+    while (s.phase !== 'run') rules.apply(s);
+    return s;
+  };
+  const run = (s, n) => {
+    for (let k = 0; k < n; k++) rules.apply(s);
+  };
+  let s = ring();
+  rules.steer(s, 0, 'j');
+  run(s, 6);
+  assert.deepEqual([s.men[1].hp, s.fx.at(-1).slice(1)], [95, [0, 'jab', 5]]);
+  s = ring();
+  rules.steer(s, 1, 'b1');
+  rules.steer(s, 0, 'j');
+  run(s, 6);
+  assert.deepEqual([s.men[1].hp, s.fx.at(-1)[2]], [99, 'block']);
+  s = ring();
+  rules.steer(s, 0, 'h');
+  run(s, 6);
+  rules.steer(s, 1, 'd');
+  run(s, 7);
+  assert.deepEqual([s.men[1].hp, s.men[0].act], [100, 'open'], 'chap berilgan ochilib qoladi');
+  rules.steer(s, 1, 'j');
+  run(s, 10);
+  assert.deepEqual([s.men[0].hp, s.fx.at(-1)[2]], [92, 'hook'], 'ochiq raqibga zarar koʻproq');
+  s = ring();
+  rules.steer(s, 0, 'h');
+  run(s, 1);
+  rules.steer(s, 1, 'j');
+  run(s, 6);
+  assert.deepEqual([s.men[0].act, s.men[1].hp], ['hurt', 100], 'tez zarba kuchlisini buzadi');
+  s = ring();
+  for (let k = 0; k < 120; k++) {
+    rules.steer(s, 0, 'j');
+    rules.apply(s);
+    s.men[1].hp = 100;
+  }
+  assert.ok(s.men[0].st < 20, 'tinmay bossa charchaydi');
+  for (const bad of ['', 'x', 'b', 'b2', 'jj']) assert.equal(rules.ok(s, 0, bad), false, bad);
+  s = ring();
+  s.score = [1, 0];
+  s.men[1].hp = 3;
+  rules.steer(s, 0, 'j');
+  while (!s.over) rules.apply(s);
+  assert.deepEqual([s.score, rules.result(s), rules.view(s, 0).ko], [[2, 0], ['first', 'loser'], true]);
+  // Ekrandagi vaqtlar server bilan bir xil.
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../public/p-boks.js'), 'utf8');
+  for (const k of ['j', 'h']) assert.ok(src.includes(`${k}: [${rules.ACT[k].hit}, ${rules.ACT[k].all}]`), k);
+  assert.ok(src.includes(`COST = { j: ${rules.ACT.j.cost}, h: ${rules.ACT.h.cost}, d: ${rules.ACT.d.cost} }`));
+});
+
 test('aeroxokkey: gol, chegara, robotlar va telefon yuborgan moʻljal', () => {
   const rules = KINDS.xokkey;
   const sim = require('../public/xokkey-sim');

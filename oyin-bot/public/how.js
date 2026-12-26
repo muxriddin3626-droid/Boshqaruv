@@ -230,6 +230,24 @@ export const GUIDE = {
     [big('🎯', '💨'), 'Shoshilmang: turtishni <b>qiya yoʻlda</b> yoki qoziqqa tiqilganda ishlating. Raqibni ham urib yuborsa boʻladi!'],
     [row(cap('<b>🏁</b>', '3 ta poyga'), cap('<b>+10</b>', 'har raqibga')), 'Ortda qolgan <b>har bir raqib uchun 10 ochko</b>. Yoʻl har poygada yangi.'],
   ]],
+  avto: ['Mashina poygasi', 'Marraga birinchi boʻlib yeting.', [
+    [row(cap('<b>👈</b>', 'chapga'), cap('<b>🏎</b>', 'sizniki'), cap('<b>👉</b>', 'oʻngga')), 'Gaz oʻzi bosiladi. Barmoqni yoʻl ustida <b>chapga va oʻngga suring</b>, mashina ketidan yuradi.'],
+    [row(cap('<b>⚡️</b>', 'nitro'), cap('<b>🔥</b>', 'tugma')), 'Yoʻldagi koʻk ballonlarni yigʻing va <b>🔥 Nitro</b> tugmasini bosing: mashina bir zum juda tez uchadi. Koʻpi bilan 3 ta yigʻiladi.'],
+    [big('🚧', '💧', '🌱'), '<b>Konusga</b> urilsangiz sekinlaysiz, koʻlmakda mashina sirpanadi, oʻt ustida sekin yuradi.'],
+    [big('↪️', '🔥', '😬'), 'Nitroni <b>toʻgʻri yoʻlda</b> yoqing: keskin burilishda mashina yoʻldan chiqib ketadi.'],
+  ]],
+  boks: ['Boks', 'Ikki raundda gʻolib boʻling.', [
+    [row(cap('<b>👊</b>', 'tez zarba'), cap('<b>💥</b>', 'kuchli zarba')), 'Koʻk bokschi sizniki. <b>Tez zarba</b> oz zarar qiladi, <b>kuchli zarba</b> sekin, lekin uch barobar ogʻir.'],
+    [row(cap('<b>🛡</b>', 'himoya'), cap('<b>💨</b>', 'chap berish')), '<b>Himoyani ushlab turing</b>: tez zarbalar deyarli oʻtmaydi. Kuchli zarba kelsa, <b>chap bering</b>!'],
+    [big('💨', '😵', '💥'), 'Zarbasi havoga ketgan raqib <b>ochilib qoladi</b>. Shu payt kuchli uring, zarar koʻproq boʻladi.'],
+    [row(cap('<b>🟩</b>', 'jon'), cap('<b>🟦</b>', 'kuch')), 'Har harakat <b>kuch</b> oladi. Tinmay bossangiz charchab qolasiz, biroz kutsangiz toʻladi.'],
+  ]],
+  basket: ['Basketbol', '5 raundda raqibdan koʻp ochko yigʻing.', [
+    [big('👇', '🏀', '↗️'), 'Navbatingizda toʻpni <b>orqaga torting</b> va qoʻyib yuboring. Qancha koʻp tortsangiz, shuncha uzoq uchadi.'],
+    [row(cap('<b>+3</b>', 'toza'), cap('<b>+2</b>', 'tegib')), 'Halqa va shitga <b>tegmay tushsa 3 ochko</b>, tegib tushsa 2 ochko.'],
+    [big('🏀', '📍', '🤔'), 'Savat <b>har raundda boshqa joyda</b>, ikkalangizga bir xil. Raqib qanday otganiga qarab oling.'],
+    [big('🔥', '✖️2️⃣', '🔥'), '<b>Oxirgi raundda</b> ochko ikki barobar. Durang boʻlsa, qoʻshimcha raund oʻynaladi.'],
+  ]],
   xokkey: ['Aeroxokkey', 'Birinchi boʻlib 7 ta gol uring.', [
     [row(cap('<b>🔵</b>', 'sizniki'), cap('<b>🔴</b>', 'raqib')), 'Pastdagi <b>koʻk bita</b> sizniki. Uni barmoq bilan suring, qoʻlingiz ketidan yuradi.'],
     [big('🏒', '🥅'), 'Shaybani urib <b>tepadagi darvozaga</b> kiriting. Bita faqat oʻz yarmingizda yuradi.'],

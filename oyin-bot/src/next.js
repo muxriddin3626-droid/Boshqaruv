@@ -2,7 +2,7 @@
 // Faqat tez oʻrganiladigan oʻyinlar, navbat bilan.
 const KINDS = require('./davra');
 
-const LIST = ['xokkey', 'bomba', 'penalti', 'tank', 'kubik', 'poyga', 'ilon', 'shar'];
+const LIST = ['xokkey', 'avto', 'boks', 'bomba', 'basket', 'penalti', 'tank', 'kubik', 'poyga', 'ilon', 'shar'];
 
 function after(kind) {
   const next = LIST[(LIST.indexOf(kind) + 1) % LIST.length];
