@@ -6,6 +6,7 @@ const db = require('./db');
 const games = require('./games');
 const lobby = require('./lobby');
 const party = require('./party');
+const away = require('./away');
 
 const ANSWER_MS = 45 * 1000; // javob kutish
 const REST_MS = 60 * 1000; // javob bermagan odamdan shuncha vaqt soʻralmaydi, ikki marta javob bermasa boshqa soʻralmaydi
@@ -20,7 +21,7 @@ const hostOf = (r) => (isTable(r) ? party.present(r)[0] : r.players[colorOf(r)])
 const online = (r) => Boolean(r.online?.(isTable(r) ? party.seatOf(r, hostOf(r)) : colorOf(r)));
 const rooms = () => [...games.open(), ...party.active()].filter(live);
 const age = (r) => r.moves.length;
-const free = (r, now = Date.now()) => live(r) && !r.alone && !r.visitor && !r.mate && !(r.restUntil > now) && (online(r) || !r.told);
+const free = (r, now = Date.now()) => live(r) && !r.alone && !r.visitor && !r.mate && !(r.restUntil > now) && (online(r) || (!r.told && !away.isAway(r, hostOf(r)))); // oynani yopib chiqayotgan odamga taklif bormaydi
 const show = (r) => (isTable(r) ? party : games).events.emit('update', r);
 
 function ask(r, who) {

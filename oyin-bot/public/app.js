@@ -17,7 +17,7 @@ const REASONS = {
   mat: 'mat', pat: 'pat', takror: 'takroriy holat', durang: 'durang holati', yutuq: 'yurish qolmadi', tort: "to'rtta qator", toldi: "doska to'ldi",
   chiqdi: "toshlar chiqarildi", mars: 'mars!', durak: 'kartalar tugadi', toshsiz: 'toshlar tugadi', baliq: "baliq, ochko kam bo'lgan yutadi",
   flot: "flot cho'ktirildi", besh: 'besh qator',
-  vaqt: 'vaqt tugadi', taslim: 'taslim', kelishuv: 'kelishuv', kelmadi: 'raqib kirmadi',
+  vaqt: 'vaqt tugadi', taslim: 'taslim', kelishuv: 'kelishuv', kelmadi: 'raqib kirmadi', ketdi: 'oʻyindan chiqib ketdi',
 };
 const query = new URLSearchParams(location.search);
 
@@ -104,6 +104,13 @@ function connect() {
       if (msg.t === 'again') buzz('turn');
       if (msg.text) notice(msg.text);
       return g && render();
+    }
+    if (msg.t === 'left') { // robot bilan oʻyindan chiqdi
+      fatal = true;
+      if (query.get('from') === 'app') location.href = 'love?tab=play';
+      else tg?.close?.();
+      $('#status').textContent = 'Oʻyindan chiqdingiz.';
+      return;
     }
     if (msg.t === 'error') {
       fatal = true;
@@ -508,7 +515,7 @@ function render() {
   $('#draw').disabled = g.status !== 'active' || g.drawFrom === g.me;
   $('#draw').textContent = g.drawFrom === rival ? '✅ Durangga rozi' : '🤝 Durang';
   $('#resign').disabled = ended();
-  $('#resign').textContent = g.status === 'waiting' ? '✖️ Chiqish' : '🏳 Taslim';
+  $('#resign').textContent = g.robot && !g.tour ? '🚪 Oʻyindan chiqish' : g.status === 'waiting' ? '✖️ Chiqish' : '🏳 Taslim';
 
   $('#log').replaceChildren(
     ...g.chat.map((m) => {
@@ -604,7 +611,7 @@ function ask(text, yes) {
   else done(confirm(text));
 }
 $('#resign').onclick = () =>
-  ask(g?.status === 'waiting' ? "O'yindan chiqasizmi?" : 'Taslim bo‘lasizmi?', () => send({ t: 'resign' }));
+  g?.robot && !g.tour ? ask('Oʻyindan chiqasizmi? Oʻyin yopiladi.', () => send({ t: 'quit' })) : ask(g?.status === 'waiting' ? "O'yindan chiqasizmi?" : 'Taslim bo‘lasizmi?', () => send({ t: 'resign' }));
 $('#visit').onclick = (e) => {
   const yes = e.target.dataset.yes;
   if (!yes) return;

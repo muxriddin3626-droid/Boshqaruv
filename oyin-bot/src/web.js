@@ -8,6 +8,7 @@ const db = require('./db');
 const games = require('./games');
 const lobby = require('./lobby');
 const swap = require('./swap');
+const away = require('./away');
 const local = require('./local');
 const avatar = require('./avatar');
 const love = require('./love');
@@ -494,7 +495,12 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
       if (id) friends.touch(id); // oyna ochiq ekan, do'stlariga "onlayn" ko'rinadi
     });
     ws.on('error', () => {});
-    ws.on('close', () => ws.userId && stream.closed(ws));
+    ws.on('close', () => {
+      if (ws.userId) stream.closed(ws);
+      if (ws.quits) return;
+      if (ws.game) away.left(ws.game, ws.game.players[ws.color]);
+      if (ws.party && !ws.party.left?.has(ws.seat)) away.left(ws.party, ws.seat);
+    });
     ws.on('message', (raw) => {
       if (!paced(ws)) return;
       // Buzilgan xabar faqat o'zi bekor bo'ladi, serverni yiqitmaydi.
@@ -546,6 +552,10 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
     const { game: g, color } = ws;
     if (msg.t === 'move' && !games.move(g, color, msg.id)) send(ws, { t: 'state', g: games.view(g, color) });
     if (msg.t === 'resign') games.resign(g, color);
+    if (msg.t === 'quit' && away.solo(g)) {
+      ws.quits = true;
+      away.quit(g, g.players[color]).then(() => send(ws, { t: 'left' })).catch((e) => console.error('Oʻyindan chiqmadi:', e.message));
+    }
     if (msg.t === 'draw') games.offerDraw(g, color);
     if (msg.t === 'friend' && !g.robot && !ws.asked) {
       ws.asked = true;

@@ -3,6 +3,7 @@ const db = require('./db');
 const games = require('./games');
 const lobby = require('./lobby');
 const swap = require('./swap');
+const away = require('./away');
 const live = require('./live');
 const tour = require('./tour');
 const subs = require('./subs');
@@ -72,7 +73,7 @@ const REASONS = {
   chiqdi: 'hamma toshlar chiqarildi', mars: 'mars! Yutqazgan tomon bironta tosh chiqara olmadi',
   durak: 'kartalar tugadi', toshsiz: 'toshlar tugadi', baliq: 'baliq: qoʻlida ochkosi kam boʻlgan yutadi',
   flot: 'butun flot choʻktirildi', besh: 'besh qator yigʻildi',
-  yutuq: 'raqibda yurish qolmadi', vaqt: 'vaqt tugadi', taslim: 'taslim boʻlish',
+  yutuq: 'raqibda yurish qolmadi', vaqt: 'vaqt tugadi', taslim: 'taslim boʻlish', ketdi: 'oʻyindan chiqib ketish',
   kelishuv: 'kelishuv', kelmadi: 'raqib vaqtida kirmadi',
 };
 const LEVELS = { easy: '🤖 Oson', medium: '🤖 Oʻrta', hard: '🤖 Kuchli' };
@@ -1067,10 +1068,37 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await ctx.editMessageText('Qidiruv bekor qilindi.').catch(() => {});
   });
 
-  // ---------- Robot bilan oʻynayotganga jonli raqib ----------
+  // ---------- Oʻyin oynasini yopib ketganlar ----------
 
   const roomName = (r) => (r.seats ? `${r.rules.icon} ${r.rules.name}` : GAME[r.kind]);
   const roomButton = (r) => (r.seats ? Markup.inlineKeyboard([partyButton(r, '▶️ Davom ettirish')]) : boardButton(r));
+  const replay = (r) => Markup.inlineKeyboard([[btn('🔁 Yana oʻynash', r.seats ? `pt:${r.kind}:${r.size}:1` : `find:${r.kind}`)], [btn('🎮 Boshqa oʻyin', 'menu')]]);
+  const leftText = (r, how) => ({
+    closed: `🚪 <b>${roomName(r)}</b>\nOʻyindan chiqdingiz, oʻyin yopildi.`,
+    left: `🚪 <b>${roomName(r)}</b>\nStoldan chiqdingiz, oʻrningizga kompyuter oʻynaydi.`,
+  }[how]);
+  away.setSay({
+    warn: (id, r, sec) =>
+      send(id, `🚪 <b>Oʻyindan chiqdingizmi?</b>\n\n${roomName(r)}: ${sec} soniyada qaytmasangiz, ${away.solo(r) ? 'oʻyin yopiladi' : r.seats ? 'stoldan chiqasiz' : 'yutqazgan boʻlasiz'}.`,
+        Markup.inlineKeyboard([[roomButton(r).reply_markup.inline_keyboard[0][0]], [btn('🚪 Ha, chiqdim', `out:${r.id}`)]])),
+    over: (id, r, how, message) => {
+      if (how === 'closed' && !r.seats) askLater(id, r.kind);
+      const text = leftText(r, how);
+      if (!text) return message && bot.telegram.editMessageReplyMarkup(id, message, undefined, undefined).catch(() => {}); // natijasi alohida keladi
+      return message ? bot.telegram.editMessageText(id, message, undefined, text, html(replay(r))).catch(() => {}) : send(id, text, replay(r));
+    },
+  });
+  bot.action(/^out:(\w+)$/, async (ctx) => {
+    await dropButtons(ctx);
+    const room = games.get(ctx.match[1]) || party.get(ctx.match[1]);
+    const how = room && (await away.quit(room, ctx.from.id));
+    if (!how) return ctx.reply('Bu oʻyin allaqachon tugagan 👇', menuOf(ctx.from.id));
+    if (how === 'closed' && !room.seats) askLater(ctx.from.id, room.kind);
+    if (how !== 'lost') await ctx.reply(leftText(room, how), html(replay(room)));
+  });
+
+  // ---------- Robot bilan oʻynayotganga jonli raqib ----------
+
   swap.setSay({
     ask: (id, r) =>
       send(id, `🎉 <b>Jonli raqib bor!</b>\n\n${roomName(r)}: robot oʻrniga u bilan 0 dan oʻynaysizmi?`,

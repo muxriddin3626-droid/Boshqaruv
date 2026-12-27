@@ -208,6 +208,9 @@ function drop(g) {
   return save(g);
 }
 
+// Oynani yopib ketdi va qaytmadi.
+const quit = (g, color) => finish(g, rules.other(color), 'ketdi');
+
 function resign(g, color) {
   return finish(g, rules.other(color), 'taslim');
 }
@@ -338,6 +341,7 @@ let watching = () => false;
 
 module.exports = {
   PHRASES, events, create, restore, join, move, resign, drop, offerDraw, say, permit, react, reactions, askAge, look, view, sweep, colorOf, finish, isRobot, refresh,
+  quit,
   open: () => [...games.values()].filter((g) => ['waiting', 'active'].includes(g.status)),
   running: () => [...games.values()].filter((g) => g.status === 'active'),
   get: (id) => games.get(id), watching: (...args) => watching(...args), setWatching: (fn) => (watching = fn),

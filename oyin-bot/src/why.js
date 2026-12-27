@@ -2,7 +2,7 @@
 const db = require('./db');
 
 const ANSWERS = { qiyin: '😵 Qiyin', tushunmadim: '🤷 Tushunmadim', odam: '👤 Odam yoʻq', zerikarli: '😴 Zerikarli' };
-const LEFT = ['taslim', 'vaqt', 'kelmadi'];
+const LEFT = ['taslim', 'vaqt', 'kelmadi', 'ketdi'];
 
 // Doskali oʻyinni tashlagan odam (boʻlmasa null). Turnirda soʻralmaydi.
 function quitter(g) {
