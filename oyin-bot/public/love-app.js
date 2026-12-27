@@ -7,8 +7,8 @@ const tg = window.Telegram?.WebApp;
 tg?.ready();
 tg?.expand();
 tg?.disableVerticalSwipes?.();
-tg?.setHeaderColor?.('#0a0a1c');
-tg?.setBackgroundColor?.('#0a0a1c');
+tg?.setHeaderColor?.('#130a18');
+tg?.setBackgroundColor?.('#130a18');
 
 const $ = (sel) => document.querySelector(sel);
 const view = $('#view');
@@ -105,13 +105,29 @@ const ICONS = {
   copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 5.500a2 2 0 0 0-2-2h-7a3 3 0 0 0-3 3v7a2 2 0 0 0 2 2"/>',
   trash: '<path d="M4.5 7h15M9.5 7V4.500h5V7M6.5 7l1 13h9l1-13M10.5 11v5M13.5 11v5"/>',
   close: '<path d="M6.5 6.500l11 11M17.5 6.500l-11 11"/>',
+  heart: '<path class="full" d="M12 20.500S3 15 3 8.800A4.900 4.900 0 0 1 12 6a4.900 4.900 0 0 1 9 2.800c0 6.200-9 11.700-9 11.700z"/>',
+  star: '<path class="full" d="m12 3 2.700 5.700 6.300.800-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.800z"/>',
+  undo: '<path d="M8.500 5 4 9.500 8.500 14M4 9.500h9.500a5.500 5.500 0 0 1 0 11H9"/>',
+  flag: '<path d="M6 21V4M6 5c4-2.500 7 2 12 0v9c-5 2-8-2.500-12 0"/>',
+  pin: '<path d="M12 21s-6.500-5.700-6.500-11a6.500 6.500 0 0 1 13 0c0 5.300-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/>',
+  next: '<path d="m9.500 5.500 6.500 6.500-6.500 6.500"/>',
+  camera: '<path d="M4 8h3.500L9 5.500h6L16.500 8H20a1 1 0 0 1 1 1v9.500a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.500" r="3.500"/>',
+  badge: '<circle cx="12" cy="12" r="8.500"/><path d="m8.300 12.300 2.600 2.600 5-5.300"/>',
+  spark: '<path d="M12 3.500c.8 4.800 3.200 7.500 8.500 8.500-5.300 1-7.700 3.700-8.500 8.500-.8-4.800-3.200-7.500-8.500-8.500 5.300-1 7.700-3.700 8.500-8.500z"/>',
+  gem: '<path d="M7 4.500h10l4 5.500-9 10L3 10zM3 10h18M9 10l3 10 3-10-3-5.500z"/>',
+  friends: '<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 19.500c0-3.500 3-5 6.500-5s6.500 1.500 6.500 5M16 5.300a3.500 3.500 0 0 1 0 6.400M18 14.800c2.200.6 3.500 2 3.500 4.700"/>',
+  eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>',
   filter: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
 };
 const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+const sv = (name, cls = '') => el('span', { className: `sv${cls && ` ${cls}`}`, html: icon(name) });
+// Belgi, yozuv va › dan iborat satr.
+const item = (name, text, onclick, note) => el('button', { className: 'item', type: 'button', onclick }, sv(name), el('span', { className: 'mid' }, text, note && el('small', {}, note)), sv('next'));
+const count = (text, n) => el('h2', {}, text, el('span', { className: 'n' }, String(n)));
 
 function picture(p) {
   const drawn = () => {
-    const box = el('div', { className: 'pic', html: figure(p.gender === 'f' ? 'f' : 'm') });
+    const box = el('div', { className: `pic drawn${p.gender === 'f' ? ' f' : ''}`, html: figure(p.gender === 'f' ? 'f' : 'm') });
     box.querySelector('svg').setAttribute('preserveAspectRatio', 'xMidYMid slice');
     return box;
   };
@@ -157,9 +173,9 @@ function details(p) {
   return [
     p.sup && el('span', { className: 'fit sup' }, '⭐ Sizga super like bosgan'), fitChip(p),
     el('b', {}, title(p)),
-    el('p', {}, `📍 ${p.city}`),
+    el('p', { className: 'where' }, sv('pin'), p.city),
     p.level.n > 1 && el('p', {}, `${p.level.icon} ${p.level.name}`),
-    p.about && el('p', {}, p.about),
+    p.about && el('p', { className: 'about' }, p.about),
     el('div', { className: 'chips' }, p.goal && el('span', { className: 'chip' }, `🎯 ${p.goal}`), p.interests.map((x) => el('span', { className: `chip${me.interests.includes(x) ? ' same' : ''}` }, x))),
   ];
 }
@@ -172,11 +188,11 @@ async function report(p, after) {
 }
 
 function makeCard(p, back) {
-  const yes = el('div', { className: 'stamp yes' }, 'YOQDI');
-  const no = el('div', { className: 'stamp no' }, "YO'Q");
+  const yes = el('div', { className: 'stamp yes sv', html: icon('heart') });
+  const no = el('div', { className: 'stamp no sv', html: icon('close') });
   const card = el('div', { className: `card${back ? ' back' : ''}` },
     el('div', { className: 'pic' }, picture(p)), el('div', { className: 'info' }, details(p)), yes, no,
-    el('button', { className: 'icon flag', type: 'button', ariaLabel: 'Shikoyat', onclick: act(() => report(p, () => { deck.shift(); drawDeck(); })) }, '🚫'));
+    el('button', { className: 'icon flag', type: 'button', ariaLabel: 'Shikoyat', html: icon('flag'), onclick: act(() => report(p, () => { deck.shift(); drawDeck(); })) }));
   if (back) return card;
 
   let from = null;
@@ -258,19 +274,22 @@ function superLike() {
   return toast(me.sub ? 'Bugungi super like tugadi, ertaga yangilanadi.' : 'Bugungi super like ishlatilgan. Obuna bilan kuniga 3 ta.');
 }
 
+// Anketaning 9 qismidan nechtasi toʻldirilgan (yosh, jins, kim, shahar doim bor).
+const filled = () => [me.photo, me.about, me.interests.length, me.goal, me.quiz].filter(Boolean).length + 4;
+
 function drawDeck() {
   if (tab !== 'cards') return;
-  const done = [me.photo, me.about, me.interests.length, me.goal, me.quiz].filter(Boolean).length + 4;
+  const done = filled();
   const top = [
-    head('💘 Tanishuv', !me.sub && el('span', { className: 'chip' }, `❤️ ${me.free.likes} ta bepul`), el('button', { className: 'icon', type: 'button', ariaLabel: 'Filtr', html: icon('filter'), onclick: openFilters })),
+    head('Tanishuv', !me.sub && el('span', { className: 'free', ariaLabel: `${me.free.likes} ta bepul like` }, sv('heart'), `${me.free.likes} ta bepul`), el('button', { className: 'icon', type: 'button', ariaLabel: 'Filtr', html: icon('filter'), onclick: openFilters })),
     // Bitta satr: joy kartaga qolsin.
     !me.quiz
-      ? el('button', { className: 'fill', type: 'button', onclick: openQuiz }, el('span', {}, '💞 7 savolga javob bering, kim qancha mosligini koʻrasiz ›'))
+      ? el('button', { className: 'fill', type: 'button', onclick: openQuiz }, sv('spark'), el('span', { className: 'mid' }, '7 savolga javob bering, kim qancha mosligini koʻrasiz'), sv('next'))
       : pair
         ? el('button', { className: 'fill pair', type: 'button', onclick: () => openPerson(pair) }, el('div', { className: 'ava' }, picture(pair)),
-        el('span', {}, el('b', {}, '💫 Bugungi juftingiz'), el('span', { className: 'hint' }, `${pair.name}, ${pair.age}${pair.fit === null ? '' : ` · ${pair.fit}% mos`}`)), el('span', {}, '›'))
+        el('span', { className: 'mid' }, el('b', {}, 'Bugungi juftingiz'), el('span', { className: 'hint' }, `${pair.name}, ${pair.age}${pair.fit === null ? '' : ` · ${pair.fit}% mos`}`)), sv('next'))
         : done < 9 && el('button', { className: 'fill', type: 'button', onclick: () => show('profile') },
-          el('span', {}, `✨ Anketangiz ${done}/9 to'ldirilgan`), el('span', { className: 'bar' }, el('i', { style: `width:${(done / 9) * 100}%` }))),
+          sv('profile'), el('span', { className: 'mid' }, `Anketangiz ${done}/9 to'ldirilgan`, el('span', { className: 'bar' }, el('i', { style: `width:${(done / 9) * 100}%` }))), sv('next')),
   ];
   if (!deck.length) {
     view.replaceChildren(...top.filter(Boolean), empty('🔎', "Hozircha yangi anketalar yo'q.",
@@ -281,10 +300,10 @@ function drawDeck() {
   view.replaceChildren(...top.filter(Boolean),
     el('div', { className: 'deck' }, deck[1] && makeCard(deck[1], true), makeCard(deck[0], false)),
     el('div', { className: 'acts' },
-      el('button', { type: 'button', className: 'small', ariaLabel: 'Oxirgisini qaytarish', disabled: !skipped, onclick: undo }, '↩️'),
-      el('button', { type: 'button', ariaLabel: "O'tkazish", onclick: () => swipe(false) }, '✖️'),
-      el('button', { type: 'button', className: 'heart', ariaLabel: 'Yoqdi', onclick: () => swipe(true) }, '❤️'),
-      el('button', { type: 'button', className: `small star${me.supers ? '' : ' spent'}`, ariaLabel: `Super like, bugun ${me.supers} ta`, onclick: superLike }, '⭐')));
+      el('button', { type: 'button', className: 'small', ariaLabel: 'Oxirgisini qaytarish', html: icon('undo'), disabled: !skipped, onclick: undo }),
+      el('button', { type: 'button', ariaLabel: "O'tkazish", html: icon('close'), onclick: () => swipe(false) }),
+      el('button', { type: 'button', className: 'heart', ariaLabel: 'Yoqdi', html: icon('heart'), onclick: () => swipe(true) }),
+      el('button', { type: 'button', className: `small star${me.supers ? '' : ' spent'}`, ariaLabel: `Super like, bugun ${me.supers} ta`, html: icon('star'), onclick: superLike })));
 }
 
 function likeLimit() {
@@ -292,18 +311,18 @@ function likeLimit() {
   openLayer('shade', el('div', { className: 'sheet stack' },
     el('h1', {}, `${me.free.maxLikes} ta bepul ❤️ tugadi`),
     el('p', { className: 'hint' }, `Obuna bilan ❤️ ${me.free.write ? '' : 'va xabarlar '}cheksiz: ${me.plans.map((p) => `${p.days} kun ${p.price}`).join(', ')}.`),
-    el('button', { className: 'btn main', type: 'button', onclick: act(async () => { closeLayer(); await buy(); }) }, '💎 Obuna olish'),
+    el('button', { className: 'btn main', type: 'button', onclick: act(async () => { closeLayer(); await buy(); }) }, sv('gem'), 'Obuna olish'),
     el('button', { className: 'btn', type: 'button', onclick: closeLayer }, 'Keyinroq')));
 }
 
 function showMatch(p) {
   tg?.HapticFeedback?.notificationOccurred('success');
   openLayer('over', el('div', { className: 'match' },
-    el('h1', {}, "Bir-biringizga yoqdingiz! 🎉"),
-    el('div', { className: 'pairs' }, el('div', { className: 'face pic' }, picture(me)), el('div', { className: 'face pic' }, picture(p))),
+    el('h1', {}, 'Bir-biringizga yoqdingiz!'),
+    el('div', { className: 'pairs' }, el('div', { className: 'face pic' }, picture(me)), el('div', { className: 'face pic' }, picture(p)), sv('heart')),
     el('p', {}, `${p.name} bilan suhbat ochildi.`),
     el('div', { className: 'stack' },
-      el('button', { className: 'btn main', type: 'button', onclick: () => openChat(p.id) }, '💬 Suhbatni ochish'),
+      el('button', { className: 'btn main', type: 'button', onclick: () => openChat(p.id) }, sv('chats'), 'Suhbatni ochish'),
       el('button', { className: 'btn', type: 'button', onclick: closeLayer }, 'Davom etish'))));
 }
 
@@ -338,7 +357,7 @@ function openFilters() {
   const max = num(me.filters.max, 'gacha');
   const city = el('input', { type: 'checkbox', checked: me.filters.city });
   openLayer('shade', el('div', { className: 'sheet' },
-    head('Filtr', el('button', { className: 'icon', type: 'button', ariaLabel: 'Yopish', onclick: closeLayer }, '✕')),
+    head('Filtr', el('button', { className: 'icon', type: 'button', ariaLabel: 'Yopish', html: icon('close'), onclick: closeLayer })),
     el('label', {}, "Kimni ko'rsatay?"), want,
     el('label', {}, 'Yoshi'), el('div', { className: 'two' }, min, max),
     el('label', { className: 'switch' }, `Faqat mening shahrim (${me.city})`, city),
@@ -404,14 +423,14 @@ async function loadLists() {
 }
 
 function drawMatches() {
-  const tile = (p, onclick) => el('button', { className: `tile${p.sup ? ' sup' : ''}`, type: 'button', onclick },
-    el('div', { className: 'pic' }, picture(p)), p.sup && el('span', { className: 'mark' }, '⭐'), el('div', { className: 'info' }, el('b', {}, title(p)), el('p', { className: 'hint' }, p.fit === null ? p.city : `💞 ${p.fit}% · ${p.city}`)));
+  const tile = (p, onclick, mark) => el('button', { className: `tile${p.sup ? ' sup' : ''}`, type: 'button', onclick },
+    el('div', { className: 'pic' }, picture(p)), sv(p.sup ? 'star' : mark, `mark${p.sup ? ' sup' : mark === 'heart' ? ' like' : ''}`), el('div', { className: 'info' }, el('b', {}, title(p)), el('p', { className: 'hint' }, p.fit === null ? p.city : `💞 ${p.fit}% · ${p.city}`)));
   view.replaceChildren(...[
     head('Matchlar'),
-    lists.likers.length > 0 && el('h2', {}, `💌 Sizni yoqtirganlar (${lists.likers.length})`),
-    lists.likers.length > 0 && el('div', { className: 'grid' }, lists.likers.map((p) => tile(p, () => openPerson(p)))),
-    lists.matches.length > 0 && el('h2', {}, `💞 O'zaro yoqqanlar (${lists.matches.length})`),
-    lists.matches.length > 0 && el('div', { className: 'grid' }, lists.matches.map((p) => tile(p, () => openChat(p.id)))),
+    lists.likers.length > 0 && count('Sizni yoqtirganlar', lists.likers.length),
+    lists.likers.length > 0 && el('div', { className: 'likers' }, lists.likers.map((p) => tile(p, () => openPerson(p), 'heart'))),
+    lists.matches.length > 0 && count("O'zaro yoqqanlar", lists.matches.length),
+    lists.matches.length > 0 && el('div', { className: 'grid' }, lists.matches.map((p) => tile(p, () => openChat(p.id), 'chats'))),
     !lists.likers.length && !lists.matches.length && empty('💞', "Hali match yo'q. Kartalarni suring va ❤️ bosing!", el('button', { className: 'btn main', type: 'button', onclick: () => show('cards') }, 'Boshlash')),
   ].filter(Boolean));
 }
@@ -435,12 +454,12 @@ function openPerson(p) {
     }
   });
   openLayer('', el('div', { id: 'view' },
-    head(p.name, el('button', { className: 'icon', type: 'button', ariaLabel: 'Yopish', onclick: closeLayer }, '✕')),
+    head(p.name, el('button', { className: 'icon', type: 'button', ariaLabel: 'Yopish', html: icon('close'), onclick: closeLayer })),
     el('div', { className: 'deck' }, el('div', { className: 'card' }, el('div', { className: 'pic' }, picture(p)), el('div', { className: 'info' }, details(p)))),
     el('div', { className: 'acts' },
-      el('button', { type: 'button', ariaLabel: "Yo'q", onclick: choose(false) }, '✖️'),
-      el('button', { type: 'button', className: 'heart', ariaLabel: 'Yoqdi', onclick: choose(true) }, '❤️'),
-      el('button', { type: 'button', className: `small star${me.supers ? '' : ' spent'}`, ariaLabel: 'Super like', onclick: choose(true, true) }, '⭐'))));
+      el('button', { type: 'button', ariaLabel: "Yo'q", html: icon('close'), onclick: choose(false) }),
+      el('button', { type: 'button', className: 'heart', ariaLabel: 'Yoqdi', html: icon('heart'), onclick: choose(true) }),
+      el('button', { type: 'button', className: `small star${me.supers ? '' : ' spent'}`, ariaLabel: 'Super like', html: icon('star'), onclick: choose(true, true) }))));
 }
 
 let searchText = '';
@@ -490,16 +509,19 @@ async function drawLive() {
   if (!me.visible) return view.replaceChildren(head('Efir'), empty('🙈', 'Efir uchun anketangiz koʻrinadigan boʻlsin.', el('button', { className: 'btn main', type: 'button', onclick: () => show('profile') }, 'Profilni ochish')));
   const { n } = await api('streams');
   if (tab !== 'live') return undefined;
-  return view.replaceChildren(head('Efir'), empty('🔴', n ? `Hozir ${n} kishi jonli efirda` : 'Hozir efirda hech kim yoʻq, birinchi boʻling!',
-    el('div', { className: 'stack', style: 'width:min(320px,82vw)' },
-      el('button', { className: 'btn main', type: 'button', onclick: act(async () => cast.watch()) }, '👀 Efirlarni koʻrish'),
-      el('button', { className: 'btn', type: 'button', onclick: act(() => cast.host()) }, '🔴 Oʻzim efir qilaman'),
-      el('p', { className: 'hint' }, 'Yoqmasa, «Keyingisi» ni bosing yoki ekranni suring.'),
-      el('button', { className: 'btn plain', type: 'button', onclick: act(async () => {
+  return view.replaceChildren(head('Efir'), el('div', { className: 'air' },
+    el('div', { className: 'waves', ariaHidden: 'true' }, el('i'), el('i'), el('i'), sv('live')),
+    el('h1', {}, n ? `Hozir ${n} kishi jonli efirda` : 'Hozir efirda hech kim yoʻq'),
+    !n && el('p', { className: 'hint' }, 'Birinchi boʻling, onlayn odamlar sizni koʻradi.'),
+    el('div', { className: 'stack' },
+      el('button', { className: `btn${n ? ' main' : ''}`, type: 'button', style: n ? '' : 'order:1', onclick: act(async () => cast.watch()) }, sv('eye'), 'Efirlarni koʻrish'),
+      el('button', { className: `btn${n ? '' : ' main'}`, type: 'button', onclick: act(() => cast.host()) }, sv('live'), 'Oʻzim efir qilaman'),
+      el('p', { className: 'hint', style: 'order:2' }, 'Yoqmasa, «Keyingisi» ni bosing yoki ekranni suring.'),
+      el('button', { className: 'btn plain', type: 'button', style: 'order:3', onclick: act(async () => {
         await api('live');
         if (tg?.initData) tg.close();
         else toast('Botga qayting.');
-      }) }, '💬 Videosiz, botda yozishib tanishish'))));
+      }) }, 'Videosiz, botda yozishib tanishish'))));
 }
 
 const board = (id) => (location.href = `./?game=${id}&from=app`);
@@ -513,6 +535,7 @@ function drawPlay() {
   }
   view.replaceChildren(...[head("O'yin"),
     me.game && el('button', { className: 'btn main wide', type: 'button', style: 'margin-bottom:14px', onclick: () => board(me.game) }, "▶️ Boshlangan o'yinni davom ettirish"),
+    el('h2', {}, 'Ikki kishilik'),
     el('div', { className: 'games' }, Object.entries(GAMES).map(([kind, [emoji, name]]) =>
       el('button', { type: 'button', onclick: act(async () => {
         const res = await api('play', { kind });
@@ -520,7 +543,7 @@ function drawPlay() {
         seeking = kind;
         drawPlay();
       }) }, el('span', {}, emoji), name))),
-    el('h2', { style: 'margin:20px 0 10px' }, '🎉 Davra oʻyinlari'),
+    el('h2', {}, 'Davra oʻyinlari'),
     me.party
       ? el('button', { className: 'btn main wide', type: 'button', onclick: () => (location.href = `party?id=${me.party}&from=app`) }, '▶️ Stolga qaytish')
       : el('div', { className: 'games' }, me.tables.map(({ kind, name, icon, size }) =>
@@ -528,8 +551,9 @@ function drawPlay() {
           const { id } = await api('party', { kind, size });
           location.href = `party?id=${id}&from=app`;
         }) }, el('span', {}, icon), name))),
-    el('button', { className: 'btn wide', type: 'button', style: 'margin-top:14px', onclick: () => (location.href = 'club?tab=friends&from=app') }, '🤝 Doʻstlarim'),
-    el('button', { className: 'btn wide', type: 'button', style: 'margin-top:10px', onclick: () => (location.href = 'club?from=app') }, "🎁 Sovg'a, topshiriqlar va do'kon"),
+    el('div', { className: 'list', style: 'margin-top:20px' },
+      item('friends', 'Doʻstlarim', () => (location.href = 'club?tab=friends&from=app')),
+      item('gift', "Sovg'a, topshiriqlar va do'kon", () => (location.href = 'club?from=app'))),
     el('p', { className: 'hint center', style: 'margin-top:16px' }, "Match bilan o'ynash uchun suhbatdagi 🎲 tugmasini bosing.")].filter(Boolean));
 }
 
@@ -543,7 +567,7 @@ function drawProfile() {
     toast("✅ Rasm qo'yildi");
     drawProfile();
   }) });
-  const CHECK = { ok: '✅ Haqiqiy odam: tasdiqlangan', pending: '⏳ Selfingiz tekshirilmoqda' };
+  const CHECK = { ok: 'Haqiqiy odam: tasdiqlangan', pending: 'Selfingiz tekshirilmoqda' };
   const shown = el('input', { type: 'checkbox', checked: me.visible, onchange: async (e) => {
     try {
       me = await api('save', { visible: e.target.checked });
@@ -554,25 +578,29 @@ function drawProfile() {
       toast(err.message);
     }
   } });
+  const done = filled();
   view.replaceChildren(...[head('Profil'),
-    el('div', { className: 'face pic' }, picture(me)),
-    el('div', { className: 'center' }, el('b', {}, title(me)), el('p', {}, `${me.level.icon} ${me.level.name}`), el('p', { className: 'hint' }, Object.keys(GAMES).map((k) => `${GAMES[k][0]} ${me.ratings[k]}`).join(' · '))),
-    el('div', { className: 'stack', style: 'margin-top:14px' },
-      el('button', { className: 'btn', type: 'button', onclick: () => file.click() }, me.photo ? '📷 Rasmni almashtirish' : '📷 Rasm qoʻyish'), file,
-      me.photo && el('button', { className: 'btn', type: 'button', onclick: act(async () => {
+    el('div', { className: 'me' },
+      el('button', { className: 'ring', type: 'button', style: `--p:${(done / 9) * 100}%`, ariaLabel: me.photo ? 'Rasmni almashtirish' : 'Rasm qoʻyish', onclick: () => file.click() }, el('div', { className: 'face pic' }, picture(me)), sv('camera', 'cam')), file,
+      el('h1', {}, title(me)),
+      el('p', { className: 'hint' }, `${me.level.icon} ${me.level.name} · anketa ${done}/9`)),
+    el('div', { className: 'rates' }, Object.keys(GAMES).map((k) => el('span', { ariaLabel: `${GAMES[k][1]}: ${me.ratings[k]}` }, `${GAMES[k][0]} ${me.ratings[k]}`))),
+    me.sub
+      ? el('div', { className: 'gem has' }, sv('gem'), el('span', { className: 'mid' }, el('b', {}, 'Obuna yoqilgan'), el('small', {}, `${new Date(me.sub).toLocaleDateString('ru-RU')} gacha`)))
+      : el('button', { className: 'gem', type: 'button', onclick: act(buy) }, sv('gem'), el('span', { className: 'mid' }, el('b', {}, 'Obuna olish'), el('small', {}, `Cheksiz like${me.free.write ? '' : ' va xabarlar'}, ${me.price.replaceAll(' ', '\u00a0')}`)), sv('next')),
+    el('div', { className: 'list' },
+      item('camera', me.photo ? 'Rasmni almashtirish' : 'Rasm qoʻyish', () => file.click(), !me.photo && 'Rasmli anketalar koʻproq yoqadi'),
+      me.photo && item('trash', 'Rasmni oʻchirish', act(async () => {
         if (!(await ask('Rasm oʻchirilsinmi?'))) return;
         me = await api('photodel');
         drawProfile();
-      }) }, '🗑 Rasmni oʻchirish'),
-      CHECK[me.check] ? el('p', { className: 'panel center' }, CHECK[me.check]) : el('button', { className: 'btn', type: 'button', onclick: act(openVerify) }, me.check === 'rejected' ? '🪪 Tasdiqlanmadi, qayta urinish' : '🪪 «Haqiqiy odam» ✓ belgisini olish'),
-      el('button', { className: 'btn', type: 'button', onclick: openQuiz }, me.quiz ? '💞 Moslik javoblarimni oʻzgartirish' : '💞 Moslik savollari (7 ta)'),
-      me.sub
-        ? el('p', { className: 'hint center' }, `💬 Obuna: ${new Date(me.sub).toLocaleDateString('ru-RU')} gacha`)
-        : el('button', { className: 'btn main', type: 'button', onclick: act(buy) }, `💎 Obuna: ${me.price}`)),
-    el('label', { className: 'switch' }, "Anketam boshqalarga ko'rinsin", shown),
-    me.gifts.length > 0 && el('h2', {}, "🎁 Sizga kelgan sovg'alar"),
+      })),
+      CHECK[me.check] ? el('div', { className: 'item' }, sv('badge'), el('span', { className: 'mid' }, CHECK[me.check])) : item('badge', me.check === 'rejected' ? 'Tasdiqlanmadi, qayta urinish' : '«Haqiqiy odam» ✓ belgisini olish', act(openVerify)),
+      item('spark', me.quiz ? 'Moslik javoblarim' : 'Moslik savollari', openQuiz, me.quiz ? 'Oʻzgartirish mumkin' : '7 ta savol, kim mosligini koʻrasiz'),
+      el('label', { className: 'switch' }, "Anketam boshqalarga ko'rinsin", shown)),
+    me.gifts.length > 0 && el('h2', {}, "Sizga kelgan sovg'alar"),
     me.gifts.length > 0 && el('div', { className: 'chips' }, me.gifts.map((g) => el('span', { className: 'chip' }, `${me.options.gifts[g.gift].title} × ${g.n}`))),
-    form(false)].filter(Boolean));
+    el('div', { className: 'box' }, el('h2', {}, 'Anketam'), form(false))].filter(Boolean));
 }
 
 const buy = () => openPay();
@@ -595,7 +623,7 @@ function openQuiz() {
       return tab === 'profile' ? drawProfile() : drawDeck();
     });
     openLayer('', el('div', { id: 'view' },
-      head(`${i + 1} / ${quiz.length}`, el('button', { className: 'icon', type: 'button', ariaLabel: 'Yopish', onclick: closeLayer }, '✕')),
+      head(`${i + 1} / ${quiz.length}`, el('button', { className: 'icon', type: 'button', ariaLabel: 'Yopish', html: icon('close'), onclick: closeLayer })),
       el('span', { className: 'bar' }, el('i', { style: `width:${((i + 1) / quiz.length) * 100}%` })),
       el('div', { className: 'quiz' }, el('h1', {}, text), options.map((o, n) => el('button', { className: `btn${answers[i] === n ? ' main' : ''}`, type: 'button', onclick: pick(n) }, o)),
         i > 0 && el('button', { className: 'btn plain', type: 'button', onclick: () => step(i - 1) }, '‹ Oldingi savol'))));
@@ -622,11 +650,11 @@ async function openVerify() {
   }) });
   file.setAttribute('capture', 'user');
   return openLayer('shade', el('div', { className: 'sheet stack' },
-    el('h1', {}, '🪪 Haqiqiy odam belgisi'),
+    el('h1', {}, 'Haqiqiy odam belgisi'),
     el('p', {}, 'Hozir shu holatda selfi oling:'),
     el('p', { className: 'panel pose' }, pose),
     el('p', { className: 'hint' }, 'Yuzingiz aniq koʻrinsin. Selfini faqat admin koʻradi va anketangizdagi rasm bilan solishtiradi, boshqalarga chiqmaydi.'),
-    el('button', { className: 'btn main', type: 'button', onclick: () => file.click() }, '🤳 Selfi olish'), file,
+    el('button', { className: 'btn main', type: 'button', onclick: () => file.click() }, sv('camera'), 'Selfi olish'), file,
     el('button', { className: 'btn', type: 'button', onclick: closeLayer }, 'Keyinroq')));
 }
 
@@ -1282,11 +1310,11 @@ async function show(name) {
   try {
     if (name === 'cards') {
       if (!me.visible) {
-        view.replaceChildren(head('💘 Tanishuv'), empty('🙈', 'Anketangiz yashirilgan. Boshqalarni koʻrish uchun uni yoqing.', el('button', { className: 'btn main', type: 'button', onclick: act(async () => { me = await api('save', { visible: true }); await show('cards'); }) }, 'Yoqish')));
+        view.replaceChildren(head('Tanishuv'), empty('🙈', 'Anketangiz yashirilgan. Boshqalarni koʻrish uchun uni yoqing.', el('button', { className: 'btn main', type: 'button', onclick: act(async () => { me = await api('save', { visible: true }); await show('cards'); }) }, 'Yoqish')));
         return;
       }
       if (!deck.length) {
-        view.replaceChildren(head('💘 Tanishuv'), spinner());
+        view.replaceChildren(head('Tanishuv'), spinner());
         await loadDeck();
       }
       if (tab === name) drawDeck();
