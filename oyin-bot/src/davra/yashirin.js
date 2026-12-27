@@ -52,10 +52,10 @@ function apply(s, i, id) {
     s.step++;
   }
 }
-function policy(s) {
+function policy(s, i, easy) {
   const { find, items } = sceneOf(s);
   const left = find.filter((k) => !(k in s.taken));
-  const list = Math.random() < 0.88 ? left : items.map((_, k) => k).filter((k) => !find.includes(k));
+  const list = Math.random() < (easy ? 0.7 : 0.88) ? left : items.map((_, k) => k).filter((k) => !find.includes(k));
   return String(list[Math.floor(Math.random() * list.length)]);
 }
 

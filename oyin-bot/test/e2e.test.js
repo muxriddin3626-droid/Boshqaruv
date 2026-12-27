@@ -98,7 +98,7 @@ const dbPath = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'oyin-')), 't.db'
 async function boot(extra = {}) {
   child = spawn('node', [path.join(__dirname, '../src/index.js')], {
     env: {
-      ...process.env, BOT_TOKEN: TOKEN, BOT_RATE: '100000', PUBLIC_URL: 'https://bot.test', ADMIN_IDS: String(ADMIN), FREE_MSGS: '1', PORT: String(port),
+      ...process.env, BOT_TOKEN: TOKEN, BOT_RATE: '100000', PUBLIC_URL: 'https://bot.test', ADMIN_IDS: String(ADMIN), FREE_MSGS: '1', ROBOT_PACE: '0.3', PORT: String(port),
       DB_PATH: dbPath, TURSO_DATABASE_URL: '', TELEGRAM_API_ROOT: `http://localhost:${api.address().port}`, ...extra,
     },
     stdio: ['ignore', 'pipe', 'inherit'],
@@ -398,6 +398,59 @@ test('robot bilan oʻynayotganga jonli raqib taklif qilinadi: yoʻq desa qoladi,
   await press(476, 'stop');
   k.send({ t: 'resign' });
   await until(() => ['cancelled', 'done'].includes(k.state.status), 'tugadi');
+});
+test('stolda robot bilan oʻynayotganga ham jonli raqib taklif qilinadi: yoʻq desa qoladi, ha desa 0 dan', async () => {
+  const open = async (user, id) => {
+    const ws = new WebSocket(`ws://localhost:${port}/ws`);
+    const c = { ws, g: null, next: null, send: (m) => ws.send(JSON.stringify(m)) };
+    ws.on('message', (raw) => {
+      const m = JSON.parse(raw);
+      if (m.t === 'party') c.g = m.g;
+      if (m.t === 'next') c.next = m;
+    });
+    await new Promise((r) => ws.on('open', r));
+    c.send({ t: 'party', id, initData: initData(user) });
+    await until(() => c.g, 'stol');
+    return c;
+  };
+  const idOf = (m) => m.reply_markup.inline_keyboard.flat().map((b) => b.web_app?.url).filter(Boolean).map((u) => new URL(u).searchParams.get('id'))[0];
+  const seat = async (user, data) => {
+    const n = sent.length;
+    await press(user, data);
+    return open(user, idOf(await until(() => sent.slice(n).find((m) => m.chat_id === user && m.reply_markup?.inline_keyboard && idOf(m)), 'stol xabari')));
+  };
+  const alone = async (kind) => {
+    const c = await seat(475, `pt:${kind}:2:1`);
+    c.send({ t: 'fill' });
+    await until(() => c.g.status === 'active', 'robot bilan');
+    assert.equal(c.g.visit, false);
+    return c;
+  };
+  const h = await alone('kubik');
+  const v = await seat(476, 'pt:kubik:2:1');
+  await until(() => h.g.visit, 'taklif');
+  h.send({ t: 'visit', yes: false });
+  await until(() => !h.g.visit, 'yoʻq');
+  assert.deepEqual([h.g.status, v.g.status], ['active', 'open']);
+  await press(476, 'ptleave');
+  await press(475, 'ptleave');
+
+  const k = await alone('kubik');
+  const w = await seat(476, 'pt:kubik:2:1');
+  await until(() => k.g.visit, 'taklif');
+  await press(476, 'ptleave');
+  await until(() => !k.g.visit, 'ketdi');
+  const x = await seat(476, 'pt:kubik:2:1');
+  await until(() => k.g.visit, 'yana keldi');
+  const n = sent.length;
+  k.send({ t: 'visit', yes: true });
+  await until(() => k.next && x.g.status === 'active', 'ulandi');
+  assert.match(k.next.came, /U<476>/);
+  const y = await open(475, k.next.party);
+  assert.deepEqual([y.g.seats.some((s) => /🤖/.test(s.name)), y.g.seats.map((s) => s.score), y.g.visit], [false, [0, 0], false]);
+  assert.ok(!sent.slice(n).some((m) => m.chat_id === 475), 'ortiqcha xabar yoʻq');
+  for (const c of [h, v, k, w, x, y]) c.ws.close();
+  for (const u of [475, 476]) await press(u, 'ptleave');
 });
 test('robot: darhol tanlash, restartdan keyin davom etish va odam topilmaganda qo‘shilish', async () => {
   await msg(41, '⚫ Shashka');

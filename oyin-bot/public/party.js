@@ -142,11 +142,24 @@ function greet() {
 }
 const notice = (text) => (tg?.initData && tg.isVersionAtLeast?.('6.2') ? tg.showAlert(text) : alert(text));
 
+$('#visit').onclick = (e) => {
+  const { yes } = e.target.dataset;
+  if (!yes) return;
+  send({ t: 'visit', yes: yes === '1' });
+  $('#visit').hidden = true;
+};
+function visit() {
+  const on = Boolean(g.visit) && g.status === 'active';
+  if (on && $('#visit').hidden) buzz('turn');
+  $('#visit').hidden = !on;
+}
+
 async function take(next, at) {
   game ||= await import(`./p-${next.kind}.js`);
   const was = g;
   g = next;
   gotAt = at;
+  visit();
   // Tez-tez yangilanadigan o'yinlar tugmalarni qayta chizmaydi, aks holda bosish yo'qoladi.
   if (game.frame && !fresh && was?.status === 'active' && g.status === 'active') {
     game.frame(g, ui);

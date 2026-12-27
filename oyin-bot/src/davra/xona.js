@@ -80,13 +80,14 @@ function apply(s, i, id) {
 }
 
 const any = (n) => Math.floor(Math.random() * n);
-function policy(s) {
+function policy(s, i, easy) {
+  const sure = easy ? 0.6 : 0.85;
   const want = s.wants[s.q];
-  const color = () => (Math.random() < 0.85 ? (want.warm ? 0 : 3) + any(3) : any(COLORS));
+  const color = () => (Math.random() < sure ? (want.warm ? 0 : 3) + any(3) : any(COLORS));
   const list = PRICES.map((prices, k) => {
-    if (k === want.slot && Math.random() < 0.85) return want.item;
+    if (k === want.slot && Math.random() < sure) return want.item;
     const [a, b] = [want.style * 2, want.style * 2 + 1];
-    return Math.random() < 0.66 ? (prices[a] <= prices[b] ? a : b) : any(8);
+    return Math.random() < (easy ? 0.4 : 0.66) ? (prices[a] <= prices[b] ? a : b) : any(8);
   });
   const text = () => [first, second, ...list].join('.');
   const [first, second] = [color(), color()];

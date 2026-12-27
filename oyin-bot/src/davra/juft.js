@@ -44,7 +44,7 @@ function apply(s, i, id) {
 function policy(s, i, easy) {
   const free = closed(s);
   const any = (list) => String(list[Math.floor(Math.random() * list.length)]);
-  const known = free.filter((k) => k in s.seen && Math.random() < Math.max(0.25, 0.85 - (s.step - s.seen[k]) * 0.03) * (easy ? 0.4 : 1));
+  const known = free.filter((k) => k in s.seen && Math.random() < Math.max(0.25, 0.85 - (s.step - s.seen[k]) * 0.03) * (easy ? 0.3 : 1));
   if (s.open.length === 1) {
     const pair = known.find((k) => s.deck[k] === s.deck[s.open[0]]);
     const fresh = free.filter((k) => !(k in s.seen));

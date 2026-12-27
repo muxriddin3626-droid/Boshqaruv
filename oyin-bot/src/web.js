@@ -397,6 +397,22 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
       ws.chatAt = Date.now();
       party.say(t, i, msg.text);
     }
+    if (msg.t === 'visit') {
+      const id = ws.seat;
+      const other = t.visitor;
+      if (other && msg.yes === true) {
+        ws.again = id; // yangi stolga shu sahifaning oʻzi oʻtadi: botdan ortiqcha xabar bormasin
+        other.online = (seat) => online(other, seat) || waiters(other.seats[seat]).length > 0;
+      }
+      swap.answerTable(t, i, msg.yes === true).then((res) => {
+        if (!res || res === 'late') ws.again = null;
+        if (res === 'late') return send(ws, { t: 'notice', text: 'Raqib boshqa oʻyinga kirib ketdi. Oʻyiningiz davom etadi.' });
+        if (!res) return undefined;
+        const mate = res.users.find((u) => party.human(u.id) && u.id !== id);
+        for (const x of wss.clients) if (x.party === t && x.seat === id) send(x, { t: 'next', party: res.id, came: mate?.name });
+        return undefined;
+      }).catch((e) => console.error('Stol almashmadi:', e.message));
+    }
     if (msg.t === 'react' && Date.now() - (ws.reactAt || 0) > 700) {
       ws.reactAt = Date.now();
       party.react(t, i, msg.emoji).then((res) => tapped(ws, res, t, i, games.reactions(t))).catch((e) => console.error('Reaksiya xatosi:', e.message));

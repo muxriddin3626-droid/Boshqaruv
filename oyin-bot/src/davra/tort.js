@@ -71,8 +71,8 @@ function apply(s, i, id) {
     s.step++;
   }
 }
-function policy(s) {
-  const slip = 0.05 + s.q * 0.035;
+function policy(s, i, easy) {
+  const slip = (0.05 + s.q * 0.035) * (easy ? 3 : 1);
   const { layers, cream, top, candles } = parts(s.orders[s.q]);
   const off = (x, n) => String(Math.random() < slip ? Math.floor(Math.random() * n) : x);
   return `${[...layers].map((x) => off(x, FLAVORS)).join('')}.${cream === '0' ? 0 : off(cream, CREAMS)}.${off(top, TOPS)}.${candles === '0' ? 0 : off(candles, 6)}`;

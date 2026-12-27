@@ -57,9 +57,9 @@ function apply(s, i, id) {
   s.shot = { who: i, vx, vy, gain, clean: res.clean };
   s.phase = 'show';
 }
-function policy(s) {
+function policy(s, i, easy) {
   const [vx, vy] = sim.aim(s.hoop, 14 + Math.random() * 16);
-  const miss = () => 1 + (Math.random() + Math.random() + Math.random() - 1.5) * 0.17;
+  const miss = () => 1 + (Math.random() + Math.random() + Math.random() - 1.5) * (easy ? 0.27 : 0.17);
   return `${Math.round(vx * miss())},${Math.round(vy * miss())}`;
 }
 

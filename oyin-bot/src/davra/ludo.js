@@ -83,6 +83,7 @@ function policy(s, i) {
 }
 
 module.exports = {
+  blunder: true,
   name: 'Ludo', icon: '🎲', sizes: [2, 3, 4], ms: 20000, HOME, SAFE, cell,
   about: 'Zar tashlang, toshlaringizni aylantirib uyga olib kiring, raqibnikini urib qaytaring. Ikkita toshini birinchi kiritgan yutadi.',
   start, step: (s) => s.plies, waiting: (s) => [s.turn], legal, apply, policy,

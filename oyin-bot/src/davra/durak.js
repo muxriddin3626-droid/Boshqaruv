@@ -4,6 +4,7 @@ const { ALL } = require('../durak');
 const { shuffle } = require('../dice');
 
 module.exports = {
+  blunder: true,
   name: 'Durak', icon: '🃏', sizes: [3, 4], ms: 40000,
   about: 'Kartani yoping yoki oling. Oxirida qoʻlida karta qolgan odam - durak.',
   start: (id, n) => ring.start(shuffle(id, ALL), n),

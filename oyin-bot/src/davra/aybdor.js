@@ -70,9 +70,14 @@ function left(s, i) {
   const { asked, wrong } = s.notes[i];
   return faces.map((_, k) => k).filter((k) => !wrong.includes(k) && asked.every((q) => answer(faces[k], q) === answer(faces[guilty], q)));
 }
-function policy(s, i) {
+function policy(s, i, easy) {
   const list = left(s, i);
   const any = (x) => x[Math.floor(Math.random() * x.length)];
+  if (easy && list.length > 1) {
+    if (list.length <= 4 && Math.random() < 0.3) return `a${any(list)}`;
+    const rest = QUESTIONS.map((_, q) => q).filter((q) => !s.notes[i].asked.includes(q));
+    if (rest.length) return `q${any(rest)}`;
+  }
   if (list.length === 1 || (list.length <= 3 && Math.random() < 0.4)) return `a${any(list)}`;
   const { faces } = s.cases[s.q];
   const split = (q) => Math.abs(list.length / 2 - list.filter((k) => answer(faces[k], q)).length);

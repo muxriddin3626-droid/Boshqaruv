@@ -53,7 +53,7 @@ function lands(balls, r, x) {
   }
   return best;
 }
-function policy(s, i) {
+function policy(s, i, easy) {
   const p = s.play[i].sim;
   const k = sim.fruit(s.seed, p.drops);
   const r = SIZES[k];
@@ -61,7 +61,7 @@ function policy(s, i) {
   for (let x = r; x <= W - r; x += 3) {
     const { y, b } = lands(p.balls, r, x);
     // O'ziga o'xshashiga tegsa yaxshi, yaqin kattasi yonida ham yomon emas, baland joy xavfli.
-    const mark = (b?.k === k ? 60 : b ? -Math.abs(b.k - k) * 4 : 4) + y * 0.4 + Math.random() * 26;
+    const mark = (b?.k === k ? 60 : b ? -Math.abs(b.k - k) * 4 : 4) + y * 0.4 + Math.random() * (easy ? 85 : 26);
     if (!best || mark > best.mark) best = { mark, x };
   }
   return `a:${Math.round(Math.max(0, Math.min(W, best.x + (Math.random() - 0.5) * 5)) * 10)}`;

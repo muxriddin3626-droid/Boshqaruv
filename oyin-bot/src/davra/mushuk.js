@@ -26,12 +26,12 @@ function ok(s, i, id) {
 }
 
 // Robot: istakni ko'rib biroz o'ylaydi, ba'zan adashadi, keyin ishni qadamma-qadam qiladi.
-function robot(s, i, now) {
+function robot(s, i, now, slow = 1) {
   const p = s.play[i];
   const luck = () => sim.dice(s.seed + 91 * (i + 1), p.hand++);
   const end = Math.min(now, sim.TIME);
   for (let t = Math.max(p.next || 0, p.sim.t); ;) {
-    t = Math.round(p.sim.on ? t + 230 + luck() * 260 : Math.max(t, p.sim.at) + 750 + luck() * 1300);
+    t = Math.round(p.sim.on ? t + (230 + luck() * 260) * slow : Math.max(t, p.sim.at) + (750 + luck() * 1300) * slow);
     if (t >= end) {
       p.next = t - 300;
       break;
@@ -49,8 +49,8 @@ function apply(s, i, id) {
   if (move === '-') {
     sim.run(p.sim, sim.TIME);
     p.done = true;
-  } else if (move === 'r') {
-    if (now > 0) robot(s, i, now);
+  } else if (move === 'r' || move === 'z') {
+    if (now > 0) robot(s, i, now, move === 'z' ? 2 : 1); // 'z' - sekin robot
     p.n++;
   } else {
     for (const [t, a] of list(move)) if (t <= now + 700) sim.tap(p.sim, t, a); // kelmagan vaqtda bosib bo'lmaydi
@@ -63,7 +63,7 @@ function apply(s, i, id) {
 module.exports = {
   name: 'Mushukcha tarbiyasi', icon: '🐱', sizes: [2, 3, 4], usual: 2, ms: LIMIT, READY,
   about: 'Mushukchangiz nima xohlashini topib, tez bajaring: ovqat, hammom, oʻyin, silash. Kimniki baxtliroq boʻlsa, yutadi.',
-  start, step: (s) => s.step, waiting, legal: () => [], ok, apply, policy: () => 'r', result, order,
+  start, step: (s) => s.step, waiting, legal: () => [], ok, apply, policy: (s, i, easy) => (easy ? 'z' : 'r'), steady: true, result, order,
   clean: (s, id) => id.split('@')[0],
   stamp: (s, id, ms) => `${id}@${Math.round(ms)}`,
   late: () => '-',

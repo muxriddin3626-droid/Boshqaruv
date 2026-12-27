@@ -88,6 +88,7 @@ function policy(s, i) {
 }
 
 module.exports = {
+  blunder: true,
   name: 'Rang-barang', icon: '🌈', sizes: [2, 3, 4], ms: 30000, ALL,
   about: 'Rangi yoki raqami mos kartani tashlang. +2, +4, teskari va oʻtkazish kartalari bor. Kartasi birinchi tugagan yutadi.',
   start, step: (s) => s.plies, waiting: (s) => [s.turn], legal, apply, policy,

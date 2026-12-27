@@ -19,8 +19,8 @@ test('kimga yengil: yangi yoki "qiyin" degan odam, oÊ»zi kuchlini tanlamagan boÊ
   for (const id of [1, 2]) await db.touchUser({ id, first_name: `U${id}` });
   await db.setUser(2, { starts: 3 });
   const g = (me, bot) => ({ id: 'x', kind: 'chess', players: { w: me, b: bot } });
-  assert.deepEqual([await robot.levelFor(g(1, -1), -1), await robot.levelFor(g(1, -11), -11), await robot.levelFor(g(1, -5), -5)], ['gentle', 'gentle', 'hard']);
-  assert.equal(await robot.levelFor(g(2, -1), -1), 'easy');
+  assert.deepEqual([await robot.levelFor(g(1, -1), -1), await robot.levelFor(g(1, -11), -11), await robot.levelFor(g(1, -5), -5)], ['gentle', 'gentle', 'medium']);
+  assert.deepEqual([await robot.levelFor(g(2, -1), -1), await robot.levelFor(g(2, -3), -3)], ['gentle', 'easy']);
   assert.deepEqual([await why.claim(2, 'chess'), await why.claim(2, 'chess'), await why.claim(-1, 'chess')], [true, false, false]);
   assert.equal(await why.answer(2, 'qiyin'), 'chess');
   assert.equal(await robot.levelFor(g(2, -1), -1), 'gentle');

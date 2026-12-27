@@ -26,11 +26,11 @@ function ok(s, i, id) {
 }
 
 // Robot: mijozlarga qarab pishiradi, odamdek har bosishga vaqt ketadi va ba'zan adashadi.
-function robot(s, i, now) {
+function robot(s, i, now, slow = 1) {
   const p = s.play[i];
   const luck = () => sim.dice(s.seed + 77 * (i + 1), p.hand++);
   for (let t = Math.max(p.sim.t, 400); ;) {
-    t = Math.round(t + 620 + luck() * 620);
+    t = Math.round(t + (620 + luck() * 620) * slow);
     if (t >= Math.min(now, sim.TIME)) break;
     sim.run(p.sim, t);
     if (luck() < 0.12) continue;
@@ -47,8 +47,8 @@ function apply(s, i, id) {
   if (move === '-') {
     sim.run(p.sim, sim.TIME);
     p.done = true;
-  } else if (move === 'r') {
-    if (now > 0) robot(s, i, now);
+  } else if (move === 'r' || move === 'z') {
+    if (now > 0) robot(s, i, now, move === 'z' ? 2 : 1); // 'z' - sekin robot
     p.n++;
   } else {
     for (const [t, a] of list(move)) if (t <= now + 700) sim.tap(p.sim, t, a); // kelmagan vaqtda pishirib bo'lmaydi
@@ -61,7 +61,7 @@ function apply(s, i, id) {
 module.exports = {
   name: 'Kafe bekasi', icon: '☕️', sizes: [2, 3, 4], usual: 2, ms: LIMIT, READY,
   about: 'Mijozlarga kofe, somsa va shirinlik tayyorlang. Tez bersangiz choychaqa koʻproq, kech qolsangiz ketib qoladi.',
-  start, step: (s) => s.step, waiting, legal: () => [], ok, apply, policy: () => 'r', result, order,
+  start, step: (s) => s.step, waiting, legal: () => [], ok, apply, policy: (s, i, easy) => (easy ? 'z' : 'r'), steady: true, result, order,
   clean: (s, id) => id.split('@')[0],
   stamp: (s, id, ms) => `${id}@${Math.round(ms)}`,
   late: () => '-',

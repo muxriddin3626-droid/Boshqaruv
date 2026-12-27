@@ -57,7 +57,7 @@ module.exports = {
   limit: (s) => (s.phase === 'ask' ? ASK_MS : SHOW_MS),
   stamp: (s, id, ms) => `${id}@${Math.round(ms)}`,
   late: () => '-',
-  policy: (s) => String(Math.random() < 0.55 ? s.correct : Math.floor(Math.random() * 4)),
+  policy: (s, i, easy) => String(Math.random() < (easy ? 0.25 : 0.55) ? s.correct : Math.floor(Math.random() * 4)),
   delay: () => 3000 + Math.random() * 7000,
   seat: (s, i, done) => ({
     score: s.score[i], answered: i in s.answers, right: s.right[i],

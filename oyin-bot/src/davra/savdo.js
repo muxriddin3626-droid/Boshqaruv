@@ -203,6 +203,7 @@ function policy(s, i) {
 }
 
 module.exports = {
+  blunder: true,
   name: 'Savdogar', icon: '🏰', sizes: [2, 3, 4], usual: 2, ms: 20000, CELLS, wealth, rent,
   about: 'Zar tashlang, Oʻzbekiston shaharlarini sotib oling, uy quring va ijara yigʻing. Oxirida eng boyi yutadi.',
   start, step: (s) => s.step, waiting, legal, ok: (s, i, id) => legal(s, i).includes(id), apply, policy, result, order,

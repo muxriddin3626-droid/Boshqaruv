@@ -7,7 +7,6 @@ const { cut } = require('./text');
 const games = require('./games');
 const lobby = require('./lobby');
 const robot = require('./robot');
-const starter = require('./starter');
 const avatar = require('./avatar');
 const taps = require('./taps');
 const rewards = require('./rewards');
@@ -20,12 +19,12 @@ const AUTO = 0.3; // o'zi yurmayotgan o'yinchi ortiqcha kuttirmasin
 const FILL_MS = Number(process.env.PARTY_FILL_MS) || 12 * 1000; // ochiq stolda odam kutish
 const OPEN_MS = 30 * 60 * 1000; // do'stlar stoli
 const KEEP_MS = 10 * 60 * 1000;
-const ROBOT_MS = 1000;
+const ROBOT_MS = 1800;
 const PAY = {
   first: { coins: 25, xp: 25, points: 3 }, safe: { coins: 12, xp: 12, points: 1 }, loser: { coins: 3, xp: 5, points: 0 },
 };
 
-const events = new EventEmitter(); // 'wait' (stol, kim), 'start', 'update', 'frame' (jonli o'yin qadami), 'turn', 'react', 'say', 'ink', 'end'
+const events = new EventEmitter(); // 'wait' (stol, kim), 'here' (ochiq stol sahifasi ochildi), 'start', 'update', 'frame' (jonli o'yin qadami), 'turn', 'react', 'say', 'ink', 'end'
 let extraWait = () => 0; // birga o'ynash vaqtida stol uzoqroq kutadi (src/gather.js)
 const fillMs = (t) => FILL_MS + extraWait(t);
 const tables = new Map();
@@ -157,9 +156,9 @@ function wait(t, userId) {
   return t;
 }
 // Onlayn odamlarga taklif ketdi: javob berishga ulgursin.
-function hold(t) {
+function hold(t, more = FILL_MS * 0.4) {
   if (t.status !== 'open') return false;
-  t.since += FILL_MS * 0.4;
+  t.since += more;
   events.emit('update', t);
   return true;
 }
@@ -203,6 +202,23 @@ const replace = enter(async (userId, id) => {
   save(t);
   return t;
 });
+
+// Robotlar bilan yolg'iz o'ynayotgan odam jonli raqibga rozi bo'ldi (src/swap.js): stoli jim yopiladi, o'zi kutayotgan stolga o'tiradi.
+const alone = (t) => t.status === 'active' && !t.chat && !t.rules.team && !t.coming?.size && present(t).length === 1;
+const joinHost = lobby.locked(async (t, other) => {
+  if (!alone(t) || other.status !== 'open' || !other.seats.length || other.seats.length >= other.size) return false;
+  const [id] = present(t);
+  if (other.seats.includes(id) || (await clash(other, id))) return false;
+  close(t);
+  await save(t);
+  await sit(other, id);
+  return true;
+});
+async function merge(t, other) {
+  if (!(await joinHost(t, other))) return false;
+  await fill(other); // 3-4 kishilik stolda qolgan joylarga robotlar: ikkalasi kutib qolmasin
+  return true;
+}
 
 // Tugagan stoldan keyin yana o'ynash: birinchi bosgan yangi stol ochadi, qolganlar o'shanga o'tiradi.
 const again = enter(async (userId, old) => {
@@ -258,11 +274,20 @@ const isRobot = (t, i) => !human(t.seats[i]) || Boolean(t.left?.has(t.seats[i]) 
 const present = (t) => t.seats.filter((id) => human(id) && !t.left?.has(id) && !t.coming?.has(id));
 const limitOf = (t) => (t.rules.limit?.(t.engine) ?? t.rules.ms) * SPEED;
 
-// Yolgʻiz yangi odam robotlar bilan oʻynayapti: robotlar yengilroq oʻynaydi.
-const easy = (t) => {
-  const real = t.users.filter((_, i) => !isRobot(t, i));
-  return real.length === 1 && starter.soft(real[0]);
-};
+// Robotlar ataylab sekin va kuchsiz oʻynaydi: policy(engine, i, true) va engine.easy.
+// Vaqt boʻyicha oʻzi yuradigan oʻyinlarda (rules.steady) va jamoa oʻyinlarida kechikish oʻzgarmaydi.
+const DUMB = 0.4; // yurishlari sanoqli oʻyinlarda shuncha ulushi tasodifiy
+function pace(t) {
+  const { rules, engine } = t;
+  const ms = rules.delay?.(engine) ?? ROBOT_MS;
+  if (rules.steady || rules.team) return ms * SPEED;
+  return Math.min((ms + Math.min(5000, 400 + ms * 0.5)) * SPEED, limitOf(t) * 0.8);
+}
+function choose(t, i) {
+  const { rules, engine } = t;
+  const list = rules.blunder && Math.random() < DUMB ? rules.legal(engine, i) : [];
+  return list.length ? list[Math.floor(Math.random() * list.length)] : rules.policy(engine, i, true);
+}
 
 function halt(t) {
   clearTimeout(t.timer);
@@ -296,7 +321,7 @@ function kick(t) {
   }
   for (const i of waiting) {
     if (t.robots.has(i)) continue;
-    if (isRobot(t, i)) later(t, i, (rules.delay?.(engine) ?? ROBOT_MS) * SPEED, () => act(t, i, rules.policy(engine, i, easy(t))));
+    if (isRobot(t, i)) later(t, i, pace(t), () => act(t, i, choose(t, i)));
     else if (t.auto.has(i) && !rules.soft?.(engine)) later(t, i, limitOf(t) * AUTO, () => act(t, i, rules.policy(engine, i)));
   }
 }
@@ -323,7 +348,7 @@ function act(t, i, id) {
   const { live } = t.rules;
   if (live) {
     t.engine.bots = t.seats.map((_, k) => k).filter((k) => isRobot(t, k));
-    t.engine.easy = easy(t);
+    t.engine.easy = true;
   }
   // Javob tezligi yurish bilan birga saqlanadi: restartdan keyin ham ochko o'zgarmaydi.
   const note = t.rules.stamp && i >= 0 && id !== '-' ? t.rules.stamp(t.engine, id, (Date.now() - t.turnAt) / SPEED) : id;
@@ -408,6 +433,7 @@ function awake(t, i) {
 // Odam qaytdi: endi o'zi yuradi.
 function back(t, i) {
   t.here.add(i);
+  if (t.status === 'open') events.emit('here', t);
   awake(t, i);
   if (t.coming?.delete(t.seats[i]) && t.status === 'active') {
     // Shu paytgacha bitta odam robotlar bilan o'ynayotgan bo'lsa, odam bilan o'yin 0 dan boshlanadi.
@@ -478,7 +504,7 @@ function view(t, me) {
   return {
     id: t.id, kind: t.kind, name: t.rules.name, icon: t.rules.icon, about: t.rules.about,
     size: t.size, status: t.status, open: t.open, me, host: me === 0,
-    link: t.status === 'open' ? linkOf(t.id) : null, fillIn: t.status === 'open' && t.open ? Math.max(0, fillMs(t) - (Date.now() - t.since)) : null,
+    visit: Boolean(t.visitor), link: t.status === 'open' ? linkOf(t.id) : null, fillIn: t.status === 'open' && t.open ? Math.max(0, fillMs(t) - (Date.now() - t.since)) : null,
     seats: t.seats.map((id, i) => ({ name: t.users[i].name, ...games.look(t.users[i], id), ...avatar.view(t, i), ...seat(t, i, me) })),
     felt: rewards.wearing(t.users[me], 'felt'), reactions: games.reactions(t), left: taps.left(t, me, games.reactions(t)), reward: t.rewards[me] || null,
     ...(t.status === 'done' && { next: next.after(t.kind), bonus: t.quests?.[t.seats[me]]?.find((q) => q.say)?.say || null }),
@@ -513,6 +539,6 @@ async function sweep(now = Date.now()) {
 }
 
 module.exports = {
-  KINDS, events, hold, present, restore, find, create, host, setMessage, inChat, join, replace, fill, leave, move, back, react, say, draw, view, frame, sweep, seatOf, human,
+  KINDS, events, hold, alone, merge, clash, active: () => [...tables.values()], present, restore, find, create, host, setMessage, inChat, join, replace, fill, leave, move, back, react, say, draw, view, frame, sweep, seatOf, human,
   again, quick, setWait: (fn) => (extraWait = fn), get: (id) => tables.get(id), activeOf: (id) => byUser.get(id) || null, setLink: (fn) => (linkOf = fn),
 };

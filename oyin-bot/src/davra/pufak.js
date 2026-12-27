@@ -88,7 +88,7 @@ function apply(s, i, id) {
   p.last = { cell, color, pop, fall, gain, rows, clean, full, send: to === undefined ? 0 : send, combo: p.combo };
 }
 
-function policy(s, i) {
+function policy(s, i, easy) {
   const p = s.play[i];
   let best = null;
   for (let a = -11; a <= 11; a++) {
@@ -96,7 +96,7 @@ function policy(s, i) {
     const dy = 1000 - Math.abs(a) * 62;
     const { cell } = sim.fly(p.rows, p.odd, dx, dy);
     const { pop, fall } = sim.land(p.rows.map((x) => x.slice()), p.odd, cell, p.hand[0]);
-    const mark = pop.length * 3 + fall.length * 4 - cell[0] + Math.random() * 9;
+    const mark = pop.length * 3 + fall.length * 4 - cell[0] + Math.random() * (easy ? 26 : 9);
     if (!best || mark > best.mark) best = { mark, id: `${p.shots}:${dx},${dy}` };
   }
   return best.id;

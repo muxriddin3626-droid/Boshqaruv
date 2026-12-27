@@ -21,7 +21,7 @@ if (!isMainThread) {
     davra: [{ id: -7, name: 'Kamola 🤖', figure: 'f' }, { id: -8, name: 'Otabek 🤖', figure: 'm' }, { id: -9, name: 'Sevara 🤖', figure: 'f' }, { id: -10, name: 'Jamshid 🤖', figure: 'm' }],
   };
   // Odam ko'payguncha yordam beradi: raqib topilmaganda va davra stollarida o'ynaydi.
-  // Admin bo'limidan o'chiriladi. Kuchi o'zgaruvchan (qarang: fairLevel).
+  // Admin bo'limidan o'chiriladi. Kuchi o'zgaruvchan (qarang: levelFor).
   const EXTRA = [
     { id: -11, name: 'Dilnoza 🤖', figure: 'f' }, { id: -12, name: 'Aziza 🤖', figure: 'f' }, { id: -13, name: 'Shahzoda 🤖', figure: 'f' },
     { id: -14, name: 'Bobur 🤖', figure: 'm' }, { id: -15, name: 'Doston 🤖', figure: 'm' }, { id: -16, name: 'Sherzod 🤖', figure: 'm' },
@@ -30,7 +30,9 @@ if (!isMainThread) {
   let extra = true;
   const levelOf = (id) => Object.keys(ROBOTS).find((k) => ROBOTS[k].some((r) => r.id === id));
   const pick = (level) => ROBOTS[level][Math.floor(Math.random() * ROBOTS[level].length)].id;
-  const DELAY_MS = 700;
+  // Odamdek oʻylab yuradi. Nardida bitta navbatda bir necha tosh suriladi, shuning uchun u tezroq.
+  const SPEED = Number(process.env.ROBOT_PACE) || 1; // testlar uchun
+  const delayOf = (kind) => (kind === 'nardi' ? 1000 + Math.random() * 900 : 1900 + Math.random() * 2300) * SPEED;
 
   let worker = null;
   let counter = 0;
@@ -62,26 +64,26 @@ if (!isMainThread) {
     });
   }
 
-  // Odam robotni yutgan bo'lsa keyingisi kuchli, yutqazgan bo'lsa oson: navbat bilan yutib-yutqazadi.
+  // Robotlar ataylab kuchsiz: odam zerikib yoki xafa boʻlib ketmasin. "Oʻrta" va "Kuchli"ni odam oʻzi tanlaydi.
+  const OWN = { medium: 'easy', hard: 'medium' };
+  const STREAK = 3;
+
+  // Ketma-ket shuncha marta robotni yutgan odamga keyingisi sal qiyinroq, qolganlarga eng yengili.
   async function fairLevel(g) {
     const me = Object.values(g.players).find((id) => !games.isRobot(id));
-    const last = await db.one(
+    const last = await db.all(
       `SELECT white, winner FROM oyin_games WHERE kind = ? AND status = 'done' AND id != ?
-         AND ((white = ? AND black < 0) OR (black = ? AND white < 0)) ORDER BY created_at DESC LIMIT 1`,
-      g.kind, g.id, me, me
+         AND ((white = ? AND black < 0) OR (black = ? AND white < 0)) ORDER BY created_at DESC LIMIT ?`,
+      g.kind, g.id, me, me, STREAK
     );
-    if (!last) return 'easy';
-    if (!last.winner) return 'medium';
-    return last.winner === (last.white === me ? 'w' : 'b') ? 'hard' : 'easy';
+    return last.length === STREAK && last.every((x) => x.winner === (x.white === me ? 'w' : 'b')) ? 'easy' : 'gentle';
   }
 
-  // Yangi odamga yengil robot. Oʻzi oʻrta yoki kuchlini tanlagan boʻlsa, tanlagani qoladi.
   async function levelFor(g, id) {
-    const own = levelOf(id);
-    if (own && own !== 'easy') return own;
+    const own = OWN[levelOf(id)];
+    if (own) return own;
     const me = Object.values(g.players).find((x) => !games.isRobot(x));
-    if (me && starter.soft(await db.getUser(me))) return 'gentle';
-    return own || fairLevel(g);
+    return me && starter.soft(await db.getUser(me)) ? 'gentle' : fairLevel(g);
   }
 
   async function play(g) {
@@ -89,8 +91,8 @@ if (!isMainThread) {
     const id = g.players[color];
     if (g.status !== 'active' || !games.isRobot(id) || g.thinking) return;
     g.thinking = true;
-    await new Promise((r) => setTimeout(r, DELAY_MS));
-    g.level ||= await levelFor(g, id).catch(() => 'easy');
+    await new Promise((r) => setTimeout(r, delayOf(g.kind)));
+    g.level ||= await levelFor(g, id).catch(() => 'gentle');
     if (g.status === 'active' && g.level === 'gentle' && g.kind === 'chess' && hopeless(g.engine.state())) {
       g.thinking = false;
       return games.resign(g, color);

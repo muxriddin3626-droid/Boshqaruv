@@ -62,7 +62,7 @@ function result(s) {
 }
 
 // Robot bir necha yo'lni sinab ko'radi, keyin qo'li biroz qaltiraydi.
-function policy(s, i) {
+function policy(s, i, easy) {
   const foes = s.tanks.flatMap((t, k) => (k !== i && t.hp > 0 ? [t] : []));
   const goal = foes.sort((a, b) => a.hp - b.hp || Math.random() - 0.5)[Math.random() < 0.4 ? 0 : Math.floor(Math.random() * foes.length)];
   let best = { miss: 1e9, angle: 60, power: 60 };
@@ -75,7 +75,7 @@ function policy(s, i) {
       if (miss < best.miss) best = { miss, angle, power: p };
     }
   }
-  const shake = Math.max(2, 8 - Math.floor(s.step / s.n) * 0.8);
+  const shake = easy ? 13 : Math.max(2, 8 - Math.floor(s.step / s.n) * 0.8);
   const near = (v, w, a, b) => Math.round(Math.max(a, Math.min(b, v + (Math.random() + Math.random() - 1) * 2 * w)));
   const guns = Object.keys(sim.GUNS).filter((g) => g === 'oddiy' || (s.tanks[i].bag[g] > 0 && s.step >= s.n * 2));
   return `${guns[Math.floor(Math.random() * guns.length)]},${near(best.angle, shake, 0, 180)},${near(best.power, shake, 10, 100)}`;

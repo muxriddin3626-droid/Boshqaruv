@@ -176,12 +176,12 @@ function apply(s, i, id) {
     s.step++;
   }
 }
-function policy(s, i) {
+function policy(s, i, easy) {
   const list = legal(s, i);
   const any = () => list[Math.floor(Math.random() * list.length)];
   const p = s.play[i];
   const gain = (id) => run(s, p, ...id.split('-').map(Number)).gain;
-  return Array.from({ length: 3 }, any).map((id) => [gain(id), id]).sort((a, b) => b[0] - a[0])[Math.random() < 0.6 ? 0 : 1][1];
+  return Array.from({ length: easy ? 1 : 3 }, any).map((id) => [gain(id), id]).sort((a, b) => b[0] - a[0])[easy || Math.random() < 0.6 ? 0 : 1][1];
 }
 
 module.exports = {

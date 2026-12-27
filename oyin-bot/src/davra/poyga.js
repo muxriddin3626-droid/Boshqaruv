@@ -70,15 +70,16 @@ function apply(s, i, id) {
   if (!waiting(s).length) s.over = {};
 }
 
-function policy(s, i) {
+function policy(s, i, easy) {
+  const slip = easy ? 0.24 : 0.1;
   const r = s.run[i];
   let { lane } = r;
   let list = '';
   for (let k = r.row; k < Math.min(ROWS, r.row + 16); k++) {
     const here = s.track[k];
     const first = k && here !== s.track[k - 1];
-    if (here[lane] === 'X' && !(first && Math.random() < 0.1)) lane = [0, 1, 2].filter((x) => here[x] !== 'X').sort((a, b) => Math.abs(a - lane) - Math.abs(b - lane))[0];
-    list += here[lane] === 'h' && Math.random() > 0.1 ? lane + 3 : lane;
+    if (here[lane] === 'X' && !(first && Math.random() < slip)) lane = [0, 1, 2].filter((x) => here[x] !== 'X').sort((a, b) => Math.abs(a - lane) - Math.abs(b - lane))[0];
+    list += here[lane] === 'h' && Math.random() > slip ? lane + 3 : lane;
   }
   return `${r.row}:${list}`;
 }
@@ -90,7 +91,7 @@ module.exports = {
   clean: (s, id) => id.split('@')[0],
   stamp: (s, id, ms) => `${id}@${Math.round(ms)}`,
   late: () => '-',
-  delay: () => 900,
+  steady: true, delay: () => 900,
   seat: (s, i, done) => {
     const { row, lane, lives, coins } = s.run[i];
     return { score: s.score[i], row, lane, lives, coins, out: s.run[i].done, place: place(s, i, done) };

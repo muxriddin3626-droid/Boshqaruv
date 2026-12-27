@@ -1,4 +1,4 @@
-// Qo'shimcha robotlar: raqib topilmaganda qo'shiladi, kuchi oxirgi natijaga qarab o'zgaradi, admin o'chira oladi.
+// Qo'shimcha robotlar: raqib topilmaganda qo'shiladi, kuchsiz o'ynaydi, admin o'chira oladi.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
@@ -7,6 +7,7 @@ const path = require('path');
 
 process.env.DB_PATH = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'oyin-')), 't.db');
 process.env.TURSO_DATABASE_URL = '';
+process.env.ROBOT_PACE = '0.1';
 const db = require('../src/db');
 const games = require('../src/games');
 const lobby = require('../src/lobby');
@@ -39,14 +40,14 @@ test('navbatdagi odamga qoʻshimcha robot keladi, 🤖 belgisi bilan', async () 
   await games.resign(g, games.colorOf(g, 1));
 });
 
-test('yutsa keyingisi kuchli, yutqazsa oson, durangda oʻrta', async () => {
+test('robot kuchsiz, faqat ketma-ket 3 marta yutgan odamga sal qiyinroq', async () => {
   const g = { id: 'yangi', kind: 'checkers', players: { w: 1, b: -11 } };
-  assert.equal(await robot.fairLevel(g), 'easy');
-  for (const [id, winner, level] of [['a', 'w', 'hard'], ['b', 'b', 'easy'], ['c', null, 'medium']]) {
+  assert.equal(await robot.fairLevel(g), 'gentle');
+  for (const [id, winner, level] of [['a', 'w', 'gentle'], ['b', 'w', 'gentle'], ['c', 'w', 'easy'], ['d', null, 'gentle'], ['e', 'b', 'gentle']]) {
     await past(id, winner);
     assert.equal(await robot.fairLevel(g), level);
   }
-  assert.equal(await robot.fairLevel({ ...g, kind: 'chess' }), 'easy', 'har oʻyin alohida');
+  assert.equal(await robot.fairLevel({ ...g, kind: 'chess' }), 'gentle', 'har oʻyin alohida');
 });
 
 test('qoʻshimcha robot haqiqatan yuradi', async () => {
@@ -56,7 +57,7 @@ test('qoʻshimcha robot haqiqatan yuradi', async () => {
   for (let k = 0; k < 100 && g.engine.turn !== me; k++) await new Promise((r) => setTimeout(r, 50));
   assert.ok(g.moves.length >= 1);
   assert.equal(g.engine.turn, me, 'robot yurdi, navbat odamda');
-  assert.equal(g.level, 'easy');
+  assert.equal(g.level, 'gentle');
   games.resign(g, me);
 });
 

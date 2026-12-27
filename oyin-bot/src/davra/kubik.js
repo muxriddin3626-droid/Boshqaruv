@@ -70,7 +70,7 @@ function apply(s, i, id) {
   p.last = { gain, lines, gone, combo: p.combo, stuck };
 }
 
-function policy(s, i) {
+function policy(s, i, easy) {
   const { cells, hand } = s.play[i];
   let best = null;
   hand.forEach((piece, k) => {
@@ -84,7 +84,7 @@ function policy(s, i) {
         if (n % SIZE < SIZE - 1 && (x === '.') !== (next[n + 1] === '.')) rough++;
         if (n + SIZE < next.length && (x === '.') !== (next[n + SIZE] === '.')) rough++;
       });
-      const mark = lines * 9 - rough + Math.random() * 9;
+      const mark = lines * 9 - rough + Math.random() * (easy ? 26 : 9);
       if (!best || mark > best.mark) best = { mark, id: `${k}-${at}` };
     }
   });
