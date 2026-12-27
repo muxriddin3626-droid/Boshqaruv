@@ -348,6 +348,11 @@ function chips(options, value, { many = 0 } = {}) {
   box.get = () => (many ? [...chosen] : [...chosen][0]);
   return box;
 }
+const regions = (value, none) => {
+  const box = el('select', { className: 'field', ariaLabel: 'Viloyat' }, el('option', { value: '' }, none), me.options.regions.map((x) => el('option', { value: x }, x)));
+  box.value = value || '';
+  return box;
+};
 const WHO = { f: 'Qizlar', m: 'Yigitlar', any: "Farqi yo'q" };
 
 function openFilters() {
@@ -355,14 +360,14 @@ function openFilters() {
   const num = (v, label) => el('input', { className: 'field', type: 'number', inputMode: 'numeric', min: 18, max: 99, value: v ?? '', placeholder: label, ariaLabel: `Yosh ${label}` });
   const min = num(me.filters.min, 'dan');
   const max = num(me.filters.max, 'gacha');
-  const city = el('input', { type: 'checkbox', checked: me.filters.city });
+  const place = regions(me.filters.region, 'Hammasi (avval oʻz viloyatim)');
   openLayer('shade', el('div', { className: 'sheet' },
     head('Filtr', el('button', { className: 'icon', type: 'button', ariaLabel: 'Yopish', html: icon('close'), onclick: closeLayer })),
     el('label', {}, "Kimni ko'rsatay?"), want,
     el('label', {}, 'Yoshi'), el('div', { className: 'two' }, min, max),
-    el('label', { className: 'switch' }, `Faqat mening shahrim (${me.city})`, city),
+    el('label', {}, 'Viloyat'), place,
     el('button', { className: 'btn main wide', type: 'button', onclick: act(async () => {
-      me = await api('save', { want: want.get(), filters: { min: Number(min.value) || null, max: Number(max.value) || null, city: city.checked } });
+      me = await api('save', { want: want.get(), filters: { min: Number(min.value) || null, max: Number(max.value) || null, region: place.value || null } });
       closeLayer();
       await loadDeck();
       drawDeck();
@@ -384,7 +389,8 @@ function form(first) {
   const age = el('input', { className: 'field', type: 'number', inputMode: 'numeric', min: 18, max: 99, value: me.age ?? '', id: 'f-age' });
   const gender = chips({ m: 'Yigit', f: 'Qiz' }, me.gender);
   const want = chips(WHO, me.want);
-  const city = el('input', { className: 'field', maxLength: 40, value: me.city || '', placeholder: 'Masalan: Buxoro', id: 'f-city' });
+  const place = regions(me.region, 'Tanlang');
+  place.id = 'f-region';
   const about = el('textarea', { className: 'field', rows: 3, maxLength: 300, value: me.about, placeholder: "O'zingiz haqingizda qisqacha...", id: 'f-about' });
   const goal = chips(me.options.goals, me.goal);
   const interests = chips(Object.fromEntries(me.options.interests.map((x) => [x, x])), me.interests, { many: 6 });
@@ -392,13 +398,13 @@ function form(first) {
     el('label', { htmlFor: 'f-age' }, 'Yoshingiz'), age,
     el('label', {}, 'Jinsingiz'), gender,
     el('label', {}, 'Kimni qidiryapsiz?'), want,
-    el('label', { htmlFor: 'f-city' }, 'Shahringiz'), city,
+    el('label', { htmlFor: 'f-region' }, 'Viloyatingiz'), place,
     el('label', { htmlFor: 'f-about' }, "O'zingiz haqingizda (ixtiyoriy)"), about,
     el('label', {}, 'Maqsadingiz (ixtiyoriy)'), goal,
     el('label', {}, 'Qiziqishlaringiz (6 tagacha)'), interests,
     el('button', { className: 'btn main wide', type: 'button', style: 'margin-top:20px', onclick: act(async () => {
       try {
-        me = await api('save', { age: Number(age.value), gender: gender.get() ?? '', want: want.get() ?? '', city: city.value, about: about.value, goal: goal.get() ?? '', interests: interests.get() });
+        me = await api('save', { age: Number(age.value), gender: gender.get() ?? '', want: want.get() ?? '', region: place.value, about: about.value, goal: goal.get() ?? '', interests: interests.get() });
       } catch (e) {
         if (e.status === 403) await boot();
         throw e;

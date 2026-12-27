@@ -10,6 +10,7 @@ const friends = require('./friends');
 const games = require('./games');
 const live = require('./live');
 const party = require('./party');
+const drafts = require('./drafts');
 const { dayOf } = require('./rewards');
 
 const LABEL = '🛠 Admin';
@@ -31,7 +32,7 @@ function online() {
 }
 const playedToday = () => count('(SELECT DISTINCT user_id FROM oyin_daily WHERE day = ?)', dayOf());
 
-function setup(bot, { Markup, btn, esc, html, day, isAdmin, onMenu, adminLink, setBan, giveSub, showReceipts, showChecks, adminIds }) {
+function setup(bot, { Markup, btn, esc, html, day, isAdmin, onMenu, adminLink, setBan, giveSub, showReceipts, showChecks, adminIds, link, sendCard, openDraft }) {
   const only = (fn) => async (ctx) => {
     if (isAdmin(ctx.from.id)) await fn(ctx);
   };
@@ -52,6 +53,7 @@ function setup(bot, { Markup, btn, esc, html, day, isAdmin, onMenu, adminLink, s
         [btn(`🟢 Hozir kim bor? (${now.ids.length})`, 'adm:on')],
         [btn(`🧾 Cheklar${n(receipts.length)}`, 'adm:pay'), btn(`🚨 Shikoyatlar${n(reports)}`, 'adm:rep')],
         [btn(`🪪 Selfilar${n(checks.length)}`, 'adm:chk'), btn('👥 Odamlar', 'adm:new')],
+        [btn('➕ Anketa qoʻshish', 'adm:form')],
         [btn('💳 Karta', 'adm:card'), btn('⛔️ Bloklanganlar', 'adm:ban')],
         [btn(`🤖 Qoʻshimcha robotlar: ${robot.extraOn() ? 'yoniq ✅' : 'oʻchiq ❌'}`, `adm:bots:${robot.extraOn() ? 0 : 1}`)],
         [btn('🚪 Nega ketishyapti?', 'adm:gone')],
@@ -183,6 +185,43 @@ function setup(bot, { Markup, btn, esc, html, day, isAdmin, onMenu, adminLink, s
     return ctx.reply(`✅ Karta saqlandi. Toʻlovda ${cards.length > 1 ? `${cards.length} ta karta koʻrinadi, odam oʻziga qulayini tanlaydi` : 'shu karta koʻrinadi'}:\n${cards.map((c) => `${c.brand} •••• ${c.number.slice(-4)}`).join('\n')}`);
   }
 
+  // ---------- Tanishi uchun anketa ----------
+
+  const FORM = '➕ <b>Anketa qoʻshish</b>\n\nOdamning rasmini yuboring, tagiga (izohiga) shunday yozing:\n\n<code>Malika, 22, qiz, Samarqand, Kitob va sayohatni yaxshi koʻraman</code>\n\n' +
+    'Rasmsiz boʻlsa, faqat shu yozuvni yuboring. Keyin sizga havola beraman: uni oʻsha odamga yuborasiz. U ochib rozi boʻlsa, sizga ✅ tugmasi keladi. <b>Siz ruxsat bersangiz, tanishuvda chiqadi</b>, xabarlar oʻsha odamga boradi.';
+  const cancel = Markup.inlineKeyboard([btn('✖️ Bekor qilish', 'adm:noform')]);
+  bot.action('adm:form', only(async (ctx) => {
+    await db.setUser(ctx.from.id, { step: 'adm_form' });
+    for (const d of await drafts.waiting()) await draftCard(ctx.from.id, d);
+    await ctx.reply(FORM, html(cancel));
+  }));
+  bot.action('adm:noform', only(async (ctx) => {
+    if (ctx.user.step === 'adm_form') await db.setUser(ctx.from.id, { step: null });
+    await ctx.editMessageText('Bekor qilindi.').catch(() => {});
+  }));
+  const draftCard = async (id, d) => {
+    const u = await db.getUser(d.owner);
+    return u && sendCard(id, d, `➕ <b>Anketa ruxsat kutyapti</b>\nEgasi rozi boʻldi: ${adminLink(u)}\n\n${d.age} yosh, ${d.gender === 'f' ? 'qiz' : 'yigit'}, 📍 ${esc(d.city)}${d.about ? `\n${esc(d.about)}` : ''}`,
+      Markup.inlineKeyboard([btn('✅ Ruxsat berish', `adm:fok:${d.code}`), btn('✖️ Rad etish', `adm:fno:${d.code}`)]));
+  };
+  bot.action(/^adm:f(ok|no):(\w+)$/, only(async (ctx) => {
+    await ctx.editMessageReplyMarkup(undefined).catch(() => {});
+    const d = await drafts.settle(ctx.match[2]);
+    if (!d) return ctx.reply('Bu anketa allaqachon hal qilingan.');
+    if (ctx.match[1] === 'ok') return ctx.reply((await openDraft(d)) ? `✅ ${d.name}: anketa ochildi, tanishuvda koʻrinadi.` : 'Ochilmadi: bu odamda anketa bor yoki u bloklangan.');
+    await bot.telegram.sendMessage(d.owner, 'Tayyorlangan anketa qabul qilinmadi. Xohlasangiz, 💘 Tanishuv boʻlimida oʻzingiz ochasiz.').catch(() => {});
+    return ctx.reply('✖️ Rad etildi.');
+  }));
+  async function saveForm(ctx, text, photo = null) {
+    const d = drafts.parse(text || '');
+    if (d.error) return ctx.reply(`${esc(d.error)} Shunday yozing:\n\n<code>Malika, 22, qiz, Samarqand, Kitob va sayohatni yaxshi koʻraman</code>`, html(cancel));
+    const url = link(`a_${await drafts.add(d, photo)}`);
+    await db.setUser(ctx.from.id, { step: null });
+    const share = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(`${d.name}, sizga anketa tayyorladim. Ochib tasdiqlang 👇`)}`;
+    return ctx.reply(`✅ <b>${esc(d.name)}</b>, ${d.age} yosh, ${esc(d.region)}${photo ? ', rasmi bor' : ', rasmsiz'}\n\nShu havolani oʻsha odamga yuboring. 7 kun ishlaydi, bitta odamga:\n${url}`,
+      { ...html(Markup.inlineKeyboard([[Markup.button.url('📤 Unga yuborish', share)], [btn('➕ Yana qoʻshish', 'adm:form')]])), link_preview_options: { is_disabled: true } });
+  }
+
   // Admin "/" yozganda /admin ro'yxatda tursin.
   const commands = async (base) => {
     for (const id of adminIds) {
@@ -190,7 +229,7 @@ function setup(bot, { Markup, btn, esc, html, day, isAdmin, onMenu, adminLink, s
         .catch((e) => console.error('Admin buyrugʻi qoʻyilmadi:', e.message)); // admin hali /start bosmagan
     }
   };
-  return { saveCard, commands };
+  return { saveCard, saveForm, draftCard, commands };
 }
 
 module.exports = { LABEL, setup };

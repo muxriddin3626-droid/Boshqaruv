@@ -1854,3 +1854,31 @@ test('botni bloklagan odam tanishuvda koʻrinmaydi, qaytsa yana chiqadi', async 
   assert.deepEqual((await ask(972, 'matches')).likers, []);
   await member(971, 'member');
 });
+
+test('admin anketa tayyorlaydi: egasi rozi boʻladi, admin ruxsat beradi, sovgʻa keladi', async () => {
+  await msg(3001, '/start');
+  await press(3001, 'adm:form');
+  await press(ADMIN, 'adm:form');
+  await saw(ADMIN, /Anketa qoʻshish/);
+  await msg(ADMIN, 'Malika');
+  await saw(ADMIN, /Hammasi yozilmagan/);
+  await msg(ADMIN, undefined, { caption: 'Malika, 22, qiz, Samarqand, <b>Kitob', photo: [{ file_id: 'ph', width: 300, height: 300 }] });
+  const made = await saw(ADMIN, /Shu havolani oʻsha odamga yuboring/);
+  const code = made.text.match(/start=a_(\w+)/)[1];
+  await press(ADMIN, `dr:${code}`);
+  await press(ADMIN, `adm:fok:${code}`);
+  await saw(ADMIN, /allaqachon hal qilingan/);
+  await msg(3002, `/start a_${code}`);
+  const offer = await saw(3002, /Siz uchun anketa tayyorlandi/);
+  assert.ok(button(offer, /Toʻgʻri/));
+  await press(3002, `dr:${code}`);
+  await saw(3002, /Admin koʻrib chiqadi/);
+  assert.ok(!sent.some((m) => m.chat_id === 3002 && /Anketangiz tayyor/.test(m.text || '')));
+  assert.ok(button(await saw(ADMIN, /Anketa ruxsat kutyapti/), /Ruxsat/));
+  await press(3002, `adm:fok:${code}`);
+  await press(ADMIN, `adm:fok:${code}`);
+  await saw(3002, /Anketangiz tayyor/);
+  await saw(3002, /Anketangiz uchun sovgʻa/);
+  assert.equal(sent.filter((m) => m.chat_id === 3001 && /ruxsat kutyapti|Anketa qoʻshish/.test(m.text || '')).length, 0);
+  assert.deepEqual(broken, []);
+});

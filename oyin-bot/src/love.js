@@ -9,6 +9,7 @@ const rewards = require('./rewards');
 const party = require('./party');
 const friends = require('./friends');
 const daily = require('./daily');
+const region = require('./region');
 const match = require('./match');
 const stream = require('./stream');
 const puzzle = require('./puzzle');
@@ -205,9 +206,10 @@ function createApi({ auth, social, push, online }) {
       return {
         ...person(me), age: me.age, want: me.want, goal: me.goal, visible: Boolean(me.visible),
         minor: Boolean(me.age && me.adult_from > Date.now()), complete: db.isAdult(me) && complete(me),
-        filters: { min: me.f_min, max: me.f_max, city: Boolean(me.f_city) },
+        filters: { min: me.f_min, max: me.f_max, city: Boolean(me.f_city), region: me.f_region || (me.f_city ? me.region : null) },
+        region: me.region,
         sub: subs.active(me) ? me.sub_until : null, free: { likes: subs.likesLeft(me), msgs: subs.msgsLeft(me), maxLikes: subs.FREE_LIKES, write: subs.girl(me) }, price: subs.FROM, plans: subs.PLANS,
-        options: { goals: GOALS, interests: INTERESTS, gifts: GIFTS, quiz: match.QUIZ, openers: match.OPENERS, reacts: REACTS, voiceMax: VOICE.max },
+        options: { regions: region.LIST, goals: GOALS, interests: INTERESTS, gifts: GIFTS, quiz: match.QUIZ, openers: match.OPENERS, reacts: REACTS, voiceMax: VOICE.max },
         quiz: me.quiz ? [...me.quiz].map(Number) : null, check: await match.checkState(me), supers: await match.supersLeft(me), gifts: await subs.received(me.id),
         game: games.activeOf(me.id)?.id || null, party: party.activeOf(me.id)?.id || null,
         tables: Object.entries(party.KINDS).map(([kind, { name, icon, sizes, usual }]) => ({ kind, name, icon, sizes, size: usual ?? sizes.at(-1) })),
@@ -233,6 +235,10 @@ function createApi({ auth, social, push, online }) {
       if (has('gender')) set.gender = ['m', 'f'].includes(body.gender) ? body.gender : fail('Jinsingizni tanlang.');
       if (has('want')) set.want = ['m', 'f', 'any'].includes(body.want) ? body.want : fail('Kimni qidirayotganingizni tanlang.');
       if (has('city')) set.city = String(body.city).trim().slice(0, 40) || fail('Shahringizni yozing.');
+      if (has('region')) {
+        set.region = region.LIST.includes(body.region) ? body.region : fail('Viloyatingizni tanlang.');
+        if (set.region !== me.region || !me.city) set.city = set.region; // oʻzi yozgan tuman nomi viloyat oʻzgarmasa qoladi
+      }
       if (has('about')) set.about = String(body.about).trim().slice(0, 300);
       if (has('goal')) set.goal = Object.hasOwn(GOALS, body.goal) ? body.goal : null;
       if (has('interests')) {
@@ -243,6 +249,7 @@ function createApi({ auth, social, push, online }) {
         set.f_min = age(body.filters?.min);
         set.f_max = age(body.filters?.max);
         set.f_city = body.filters?.city ? 1 : 0;
+        set.f_region = region.LIST.includes(body.filters?.region) ? body.filters.region : null;
         if (set.f_min && set.f_max && set.f_min > set.f_max) [set.f_min, set.f_max] = [set.f_max, set.f_min];
       }
       const next = { ...me, ...set };

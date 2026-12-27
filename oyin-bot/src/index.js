@@ -14,6 +14,7 @@ const gone = require('./gone');
 const awake = require('./awake');
 const leavers = require('./leavers');
 const gather = require('./gather');
+const girls = require('./girls');
 const { patient } = require('./net');
 const { createBot } = require('./bot');
 const { createServer } = require('./web');
@@ -41,7 +42,7 @@ async function describe(bot) {
 
 async function main() {
   await db.ready;
-  const { adminCommands, bot, closeStale, gatherSay, tourSay, leagueSay, writeHelp, setAge, social } = createBot({ token, publicUrl, adminIds, apiRoot: process.env.TELEGRAM_API_ROOT });
+  const { adminCommands, bot, closeStale, gatherSay, tourSay, leagueSay, girlsSay, writeHelp, setAge, social } = createBot({ token, publicUrl, adminIds, apiRoot: process.env.TELEGRAM_API_ROOT });
   await call.init();
   await gather.init();
   await robot.init();
@@ -81,6 +82,17 @@ async function main() {
   fillQueue();
   // Koʻp odamga yozadi, shuning uchun navbatlarni toʻxtatmasdan alohida yuradi.
   setInterval(() => gather.tick(gatherSay).then((n) => n !== null && console.log(`Birga oʻynash: ${n} kishiga yozildi`)).catch((e) => console.error('Birga oʻynash xatosi:', e.message)), 30000);
+
+  // Qizlarga bir martalik xabar: kunduzi yuboriladi, tugagach boshqa ishlamaydi.
+  let telling = false;
+  const tellGirls = async () => {
+    if (telling) return;
+    telling = true;
+    await girls.tell(girlsSay).then((n) => n !== null && console.log(`Qizlarga xabar: ${n} kishiga yetdi`)).catch((e) => console.error('Qizlarga xabar xatosi:', e.message));
+    telling = false;
+  };
+  tellGirls();
+  setInterval(tellGirls, 10 * 60 * 1000);
 
   const loadPhoto = async (fileId) => {
     const res = await fetch(await bot.telegram.getFileLink(fileId), { signal: AbortSignal.timeout(10000) });

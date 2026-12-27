@@ -1,4 +1,5 @@
 const path = require('path');
+const region = require('./region');
 const { createClient } = require('@libsql/client');
 const { whole, cut } = require('./text');
 
@@ -93,6 +94,7 @@ const SCHEMA = [
   // Bir kishilik o'yinlar: level - yutilgan bosqichlar, best - rekord, data - mushukcha yoki bo'yalgan rasmlar.
   'CREATE TABLE IF NOT EXISTS oyin_solo (user_id INTEGER NOT NULL, kind TEXT NOT NULL, level INTEGER NOT NULL DEFAULT 0, best INTEGER NOT NULL DEFAULT 0, data TEXT, updated INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, kind))',
   'CREATE TABLE IF NOT EXISTS oyin_weeks (week TEXT PRIMARY KEY, winner INTEGER)',
+  'CREATE TABLE IF NOT EXISTS oyin_drafts (code TEXT PRIMARY KEY, name TEXT NOT NULL, age INTEGER NOT NULL, gender TEXT NOT NULL, city TEXT NOT NULL, region TEXT NOT NULL, about TEXT NOT NULL, photo TEXT, owner INTEGER, created_at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS oyin_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
   `CREATE TABLE IF NOT EXISTS oyin_receipts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -174,6 +176,10 @@ const ADDED = [
   ['oyin_users', 'skin_felt', 'TEXT'],
   ['oyin_users', 'skin_frame', 'TEXT'],
   ['oyin_users', 'call_quiet', 'INTEGER NOT NULL DEFAULT 0'], // shu paytgacha o'yin taklifi bormaydi
+  ['oyin_users', 'region', 'TEXT'], // viloyat (region.js), city - odam yozgani
+  ['oyin_users', 'f_region', 'TEXT'], // filtr: faqat shu viloyat
+  ['oyin_users', 'girl_gift', 'INTEGER NOT NULL DEFAULT 0'], // anketa sovg'asi berilgan payt
+  ['oyin_users', 'girl_said', 'INTEGER NOT NULL DEFAULT 0'],
   ['oyin_users', 'was_m', 'INTEGER NOT NULL DEFAULT 0'], // anketada "yigit" bo'lganmi (qizlarga yozish bepul)
 ];
 
@@ -186,6 +192,9 @@ const ready = (async () => {
   await client.execute('CREATE INDEX IF NOT EXISTS oyin_games_tour ON oyin_games (tour)');
   await client.execute('CREATE INDEX IF NOT EXISTS oyin_users_ref ON oyin_users (ref_by)');
   await client.execute("UPDATE oyin_users SET was_m = 1 WHERE gender = 'm' AND was_m = 0");
+  const { rows: places } = await client.execute('SELECT DISTINCT city FROM oyin_users WHERE region IS NULL AND city IS NOT NULL');
+  const known = places.map((r) => [region.find(r.city), r.city]).filter(([where]) => where);
+  if (known.length) await client.batch(known.map((args) => ({ sql: 'UPDATE oyin_users SET region = ? WHERE city = ? AND region IS NULL', args })), 'write');
 })();
 
 const clean = (args) => args.map((v) => (typeof v === 'string' ? whole(v) : v));
@@ -215,6 +224,7 @@ async function touchUser(from) {
 // fields kalitlari faqat kod ichida beriladi (foydalanuvchidan kelmaydi).
 function setUser(id, fields) {
   if (fields.gender === 'm') fields = { ...fields, was_m: 1 };
+  if ('city' in fields && !('region' in fields)) fields = { ...fields, region: region.find(fields.city) };
   const keys = Object.keys(fields);
   return run(
     `UPDATE oyin_users SET ${keys.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`,
@@ -243,24 +253,27 @@ function ageFields(age) {
   return { age, adult_from: from.getTime() };
 }
 
+const placeOf = (u) => u.region || u.city;
+
 // only - faqat shu odam hali mos keladimi (kun juftligi uchun).
 function profiles(me, limit, only = 0) {
+  const where = me.f_region || (me.f_city ? placeOf(me) : null);
   return all(
     `SELECT u.*, EXISTS (SELECT 1 FROM oyin_supers s WHERE s.from_id = u.id AND s.to_id = ?) AS sup FROM oyin_users u
      WHERE u.id != ? AND u.visible = 1 AND u.banned = 0 AND u.gone = 0
        AND (? = 'any' OR u.gender = ?)
        AND (u.want = 'any' OR u.want = ?)
        AND u.age >= ? AND u.age <= ?
-       AND (? = 0 OR u.city = ? COLLATE NOCASE)
+       AND (? IS NULL OR COALESCE(u.region, u.city) = ? COLLATE NOCASE)
        AND NOT EXISTS (SELECT 1 FROM oyin_likes l WHERE l.from_id = ? AND l.to_id = u.id)
        AND NOT EXISTS (SELECT 1 FROM oyin_blocks b
          WHERE (b.from_id = ? AND b.to_id = u.id) OR (b.from_id = u.id AND b.to_id = ?))
        AND (? = 0 OR u.id = ?)
-     ORDER BY sup DESC, (u.city = ? COLLATE NOCASE) DESC, random() LIMIT ?`,
-    me.id, me.id, me.want, me.want, me.gender, me.f_min || 18, me.f_max || 99, me.f_city, me.city, me.id, me.id, me.id, only, only, me.city, limit
+     ORDER BY sup DESC, (COALESCE(u.region, u.city) = ? COLLATE NOCASE) DESC, random() LIMIT ?`,
+    me.id, me.id, me.want, me.want, me.gender, me.f_min || 18, me.f_max || 99, where, where, me.id, me.id, me.id, only, only, placeOf(me), limit
   );
 }
 
 const nextProfile = async (me) => (await profiles(me, 1))[0] || null;
 
-module.exports = { ready, batch, run, all, one, getUser, touchUser, setUser, isAdult, blocked, block, ageFields, profiles, nextProfile };
+module.exports = { ready, batch, run, all, one, getUser, touchUser, setUser, isAdult, blocked, block, ageFields, placeOf, profiles, nextProfile };

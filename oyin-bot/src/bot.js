@@ -9,6 +9,9 @@ const love = require('./love');
 const rewards = require('./rewards');
 const party = require('./party');
 const call = require('./call');
+const region = require('./region');
+const girls = require('./girls');
+const drafts = require('./drafts');
 const friends = require('./friends');
 const daily = require('./daily');
 const match = require('./match');
@@ -296,6 +299,50 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await send(guest, `🎉 Birinchi oʻyin uchun +${friends.REF.guest} 🪙! Endi oʻzingiz ham doʻst chaqiring: har biri uchun +${friends.REF.host} 🪙.`, Markup.inlineKeyboard([clubButton('🤝 Doʻst chaqirish', 'friends')]));
     if (coins) await send(host, `🎁 Taklif qilgan doʻstingiz <b>${esc(u.name)}</b> birinchi oʻyinini oʻynadi: +${coins} 🪙!`);
   });
+
+  // ---------- Qizlarga sovgʻa va xabar ----------
+
+  const dugona = (id) => Markup.button.url('👭 Dugonamni chaqirish', `https://t.me/share/url?url=${encodeURIComponent(botLink(`r_${seal(id)}`))}&text=${encodeURIComponent('Kel, birga oʻynaymiz! 50 xil oʻyin bor 🌸')}`);
+  const DUGONA = `👭 Dugonangiz havolangiz orqali kelib, anketa va rasm qoʻysa, sizga yana <b>+${girls.GIFT.friend} 🪙</b>.`;
+  games.events.on('user', async (u) => {
+    const got = await girls.reward(u).catch((e) => console.error('Anketa sovgʻasi berilmadi:', e.message));
+    if (!got) return;
+    await send(u.id, `🎁 <b>Anketangiz uchun sovgʻa!</b>\n+${girls.GIFT.coins} 🪙 va 🌹 Atirgul ramkasi sizniki.\n\n${DUGONA}`, Markup.inlineKeyboard([[dugona(u.id)], [clubButton('🛍 Doʻkonni koʻrish', 'shop')]]));
+    if (got.host) await send(got.host.id, `👭 Dugonangiz <b>${esc(u.name)}</b> anketa ochdi: sizga +${girls.GIFT.friend} 🪙!`);
+  });
+  async function girlsSay(u) {
+    // Anketasi tayyor qizga sovgʻasi hozir beriladi, xabar oʻsha yerdan ketadi.
+    if (hasForm(u) && u.photo && u.visible) {
+      games.events.emit('user', u);
+      return true;
+    }
+    const todo = !hasForm(u) ? 'Anketangizni toʻldirib, rasm qoʻying' : u.photo ? 'Anketangizni yoqib qoʻying' : 'Anketangizga rasm qoʻying';
+    return send(u.id, `🌸 <b>Qizlarga yozish bepul!</b>\nTanishuvda istagancha xabar yozasiz, pul toʻlamaysiz.\n\n🎁 ${todo}: <b>+${girls.GIFT.coins} 🪙</b> va 🌹 Atirgul ramkasi sizniki.\n${DUGONA}\n\n${quote('Tanishuv 18 yoshdan ochiq.')}`,
+      Markup.inlineKeyboard([[loveButton('💘 Anketani ochish', '?tab=profile')], [dugona(u.id)]]));
+  }
+
+  // ---------- Admin tayyorlagan anketa ----------
+
+  const DRAFT_GONE = 'Bu havola ishlatilgan yoki muddati tugagan.';
+  async function showDraft(ctx, code) {
+    const d = await drafts.get(code);
+    if (!d) return ctx.reply(DRAFT_GONE);
+    if (isAdmin(ctx.from.id)) return ctx.reply('Bu havolani anketa egasi ochishi kerak. Unga yuboring.');
+    if (minor(ctx.user)) return tooYoung(ctx);
+    if (hasForm(ctx.user)) return ctx.reply('Sizda anketa bor. Uni Profil boʻlimida oʻzgartirasiz.', menuOf(ctx.from.id));
+    const text = `💘 <b>Siz uchun anketa tayyorlandi</b>\n\n<b>${esc(ctx.user.name)}</b>, ${d.age} yosh\n${GENDERS[d.gender]} · 📍 ${esc(d.city)}${d.about ? `\n\n${quote(esc(d.about))}` : ''}\n\nMaʼlumot${d.photo ? ' va rasm' : ''} sizniki va toʻgʻrimi? Tasdiqlasangiz, tanishuvda boshqalarga koʻrinadi. Istalgan payt oʻzgartirasiz yoki oʻchirasiz.`;
+    return sendCard(ctx.from.id, d, text, Markup.inlineKeyboard([[btn('✅ Toʻgʻri, koʻrinsin', `dr:${code}`)], [btn('✏️ Oʻzim toʻldiraman', 'edit')], [btn('✖️ Kerak emas', `drno:${code}`)]]));
+  }
+  // Egasi ham, admin ham rozi: anketa endi oʻsha odamniki.
+  async function openDraft(d) {
+    const u = await db.getUser(d.owner);
+    if (!u || u.banned || minor(u) || hasForm(u)) return false;
+    await db.setUser(u.id, { ...db.ageFields(d.age), gender: d.gender, want: d.gender === 'f' ? 'm' : 'f', city: d.city, region: d.region, about: d.about, photo: d.photo, visible: 1, step: null });
+    await match.dropCheck(u.id);
+    await send(u.id, '✅ <b>Anketangiz tayyor!</b>\nEndi tanishuvda koʻrinadi. Istalgan payt oʻzgartirasiz.', Markup.inlineKeyboard([loveButton('💘 Tanishuvni ochish')]));
+    await games.refresh(u.id);
+    return true;
+  }
 
   async function showFriends(ctx) {
     const list = await friends.list(ctx.from.id);
@@ -588,6 +635,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       menuOf(ctx.from.id)
     );
     const [tag, code] = [ctx.payload?.slice(0, 2), ctx.payload?.slice(2)];
+    if (tag === 'a_') return showDraft(ctx, code);
     if (tag === 'r_') return cameBy(ctx, unseal(code));
     if (tag === 'c_') return challenged(ctx, code);
     if (tag === 'p_') {
@@ -1178,7 +1226,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     age: (ctx) => ctx.reply(`🎂 <b>Yoshingiz nechada?</b>\nRaqam bilan yozing, masalan: 21\n\n${quote('Tanishuv boʻlimi faqat 18 yoshdan kattalar uchun.')}`, html()),
     gender: (ctx) => ctx.reply('👤 <b>Jinsingiz?</b>', html(choices('gender', GENDERS))),
     want: (ctx) => ctx.reply('💘 <b>Kimlar bilan tanishmoqchisiz?</b>', html(choices('want', WANTS))),
-    city: (ctx) => ctx.reply('📍 <b>Qaysi shahardansiz?</b>', html()),
+    city: (ctx) => ctx.reply('📍 <b>Qaysi viloyatdansiz?</b>', html(Markup.inlineKeyboard(region.LIST.map((x, i) => btn(x, `reg:${i}`)), { columns: 2 }))),
     about: (ctx) => ctx.reply('✍️ <b>Oʻzingiz haqingizda qisqacha yozing</b>\n300 belgigacha.', html()),
     sub_age: (ctx) => ctx.reply(AGE_TEXT, html()),
     age_only: (ctx) => ctx.reply(AGE_TEXT, html()),
@@ -1219,6 +1267,28 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (ctx.user.step !== 'want') return;
     await dropButtons(ctx);
     await ask(ctx, 'city', { want: ctx.match[1] });
+  });
+
+  bot.action(/^reg:(\d+)$/, async (ctx) => {
+    const where = region.LIST[ctx.match[1]];
+    if (ctx.user.step !== 'city' || !where) return;
+    await dropButtons(ctx);
+    await ask(ctx, 'about', { city: where, region: where });
+  });
+
+  // Admin tayyorlagan anketaga egasining javobi.
+  bot.action(/^dr:(\w+)$/, async (ctx) => {
+    await dropButtons(ctx);
+    if (isAdmin(ctx.from.id) || minor(ctx.user) || hasForm(ctx.user)) return undefined;
+    const d = await drafts.agree(ctx.match[1], ctx.from.id);
+    if (!d) return ctx.reply(DRAFT_GONE);
+    for (const id of adminIds) await adminTools.draftCard(id, d);
+    return ctx.reply('✅ Rahmat! Admin koʻrib chiqadi, tayyor boʻlsa sizga yozamiz.');
+  });
+  bot.action(/^drno:(\w+)$/, async (ctx) => {
+    await dropButtons(ctx);
+    await drafts.drop(ctx.match[1]);
+    await ctx.reply('Anketa oʻchirildi.', menuOf(ctx.from.id));
   });
 
   bot.action('nophoto', async (ctx) => {
@@ -1635,7 +1705,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   bot.action(/^ban:(\d+)$/, (ctx) => setBan(ctx, Number(ctx.match[1]), true));
   bot.hears(/^\/(ban|unban) (\d+)$/, (ctx) => setBan(ctx, Number(ctx.match[2]), ctx.match[1] === 'ban'));
 
-  const adminTools = admin.setup(bot, { Markup, btn, esc, html, day, isAdmin, onMenu, adminLink, setBan, giveSub, showReceipts, showChecks, adminIds });
+  const adminTools = admin.setup(bot, { Markup, btn, esc, html, day, isAdmin, onMenu, adminLink, setBan, giveSub, showReceipts, showChecks, adminIds, link: botLink, sendCard, openDraft });
 
   // ---------- Doskadagi rasm ----------
 
@@ -1768,6 +1838,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
 
   bot.on('photo', async (ctx) => {
     if (waitsReceipt(ctx.user)) return takeReceipt(ctx, ctx.message.photo.at(-1), 'photo');
+    if (ctx.user.step === 'adm_form' && isAdmin(ctx.from.id)) return adminTools.saveForm(ctx, ctx.message.caption, ctx.message.photo.at(-1).file_id);
     if (ctx.user.step === 'avatar') {
       // Doskada kichik chiqadi - katta nusxasi shart emas.
       const size = ctx.message.photo.find((p) => p.width >= 200) || ctx.message.photo.at(-1);
@@ -1787,6 +1858,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   bot.on('text', async (ctx) => {
     const text = ctx.message.text.trim();
     const step = ctx.user.step;
+    if (step === 'adm_form' && isAdmin(ctx.from.id) && !text.startsWith('/')) return adminTools.saveForm(ctx, text);
     if (step === 'adm_card' && isAdmin(ctx.from.id) && !text.startsWith('/')) return adminTools.saveCard(ctx, text);
     if (step && text.startsWith('/')) return ctx.reply('Savolga javob yozing yoki menyudan tanlang.', menuOf(ctx.from.id));
     if (['age', 'avatar_age', 'sub_age', 'age_only'].includes(step)) {
@@ -1807,13 +1879,13 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       if (step === 'sub_age') return offerSub(ctx.from.id);
       return ask(ctx, step === 'age' ? 'gender' : 'avatar');
     }
-    if (step === 'city') return ask(ctx, 'about', { city: text.slice(0, 40) });
+    if (step === 'city') return region.find(text) ? ask(ctx, 'about', { city: text.slice(0, 40) }) : QUESTIONS.city(ctx);
     if (step === 'about') return ask(ctx, 'photo', { about: text.slice(0, 300) });
     if (step) return QUESTIONS[step.split(':')[0]](ctx);
     return ctx.reply('Menyudan tanlang 👇', menuOf(ctx.from.id));
   });
 
-  return { adminCommands: adminTools.commands, bot, closeStale, gatherSay, tourSay, leagueSay, writeHelp, setAge, social };
+  return { adminCommands: adminTools.commands, bot, closeStale, gatherSay, tourSay, leagueSay, girlsSay, writeHelp, setAge, social };
 }
 
 module.exports = { createBot };
