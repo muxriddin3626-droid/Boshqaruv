@@ -1,11 +1,56 @@
 // "Penalti" ekrani: darvoza, tepish va sakrash.
 import { make, button } from './table.js';
 import { sound, buzz } from './fx.js';
+import { three, world } from './hajm.js';
+import { pitch } from './sahna.js';
 
 export const quiet = true;
 export const clock = true;
 const WHERE = ['chap tepa', 'oʻrta tepa', 'oʻng tepa', 'chap past', 'oʻrta past', 'oʻng past'];
 let my = { at: '' };
+// Hajmli maydon bir marta quriladi, har zarbada yangi sahnaga koʻchadi.
+const field = { gl: null, w3: null, last: null };
+function deep() {
+  if (field.gl) return;
+  field.gl = make('canvas', 'deep');
+  three().then((T) => {
+    if (!T) return;
+    try {
+      const w3 = world(T, field.gl, () => {
+        field.w3 = null;
+        my.goal.classList.remove('d3');
+        my.zones.removeAttribute('style');
+      }, { fov: 34, area: 9 });
+      pitch(w3);
+      w3.placed = () => {
+        const [x, y] = [my.goal.clientWidth, my.goal.clientHeight];
+        const m = w3.mouth(x, y);
+        Object.assign(my.zones.style, { left: `${m.left + 4}px`, top: `${m.top + 4}px`, right: `${x - m.right + 4}px`, height: `${m.bottom - m.top - 4}px` });
+      };
+      field.w3 = w3;
+      attach();
+      const loop = (now) => {
+        if (field.w3 !== w3) return;
+        requestAnimationFrame(loop);
+        if (!field.gl.isConnected) return;
+        w3.pace(now);
+        w3.resize(my.goal.clientWidth, my.goal.clientHeight);
+        w3.live(now);
+        w3.render(my.goal.clientWidth, my.goal.clientHeight);
+      };
+      requestAnimationFrame(loop);
+    } catch (e) {
+      console.warn('3D ochilmadi', e);
+    }
+  });
+}
+function attach() {
+  if (!field.w3) return;
+  my.goal.prepend(field.gl);
+  my.goal.classList.add('d3');
+  field.w3.placed();
+  field.w3.show(my.kick, my.coats, my.shot);
+}
 
 export const how = (g) => ({ first: 'win', loser: 'loss', safe: 'draw' })[g.how];
 export function hint(g, ui) {
@@ -53,8 +98,12 @@ export function render(root, g, ui) {
     const man = make('span', 'keeper', keeper(kick ? '#ff6b7d' : '#35b37e'));
     const ball = make('span', 'ball', BALL);
     goal.append(make('span', 'net'), man, zones, ball);
-    my = { at, goal, zones, man, ball, word: ui.text('b', 'verdict', '') };
+    const shot = g.shot && !done ? g.shot : null;
+    const mine = shot ? shot.who === g.me : kick; // men tepaman
+    my = { at, goal, zones, man, ball, word: ui.text('b', 'verdict', ''), shot, kick: mine, coats: mine ? ['#ff6b7d', '#2fa8ff'] : ['#35b37e', '#ff6b7d'] };
     goal.append(my.word);
+    deep();
+    attach();
     if (g.shot && !done) {
       const { to, dive, how: end, who } = g.shot;
       man.innerHTML = keeper(who === g.me ? '#ff6b7d' : '#35b37e');

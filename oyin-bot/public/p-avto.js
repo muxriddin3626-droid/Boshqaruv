@@ -2,7 +2,9 @@
 // server hali ko'rmagan harakatlarini shu yerning o'zida oldindan hisoblab chizadi.
 import { make } from './table.js';
 import { sound, buzz } from './fx.js';
-import { stage, still } from './canvas.js';
+import { still } from './canvas.js';
+import { stage3 } from './hajm.js';
+import { race } from './sahna.js';
 import './avto-sim.js';
 
 const sim = globalThis.avtoSim;
@@ -198,7 +200,7 @@ function side(ctx, k, x, y, u) {
 }
 
 const FAR = 190;
-function draw(ctx, w, h, now) {
+function draw(ctx, w, h, now, w3) {
   const { g } = my;
   advance(now);
   const dt = Math.min(0.1, (now - my.drawn) / 1000 || 0);
@@ -216,6 +218,7 @@ function draw(ctx, w, h, now) {
   my.lean += ((x0 - (my.seen?.[1] ?? x0)) / Math.max(dt, 0.008) - my.lean) * Math.min(1, dt * 9);
   my.seen = [z0, x0];
 
+  if (w3) return deep(ctx, w, h, now, w3, live, z0, x0, dt);
   const top = h * 0.37;
   const low = h * 1.02;
   const wide = w * 0.56;
@@ -353,6 +356,42 @@ function draw(ctx, w, h, now) {
   hud(ctx, w, h, now, live);
 }
 
+// Raqib mashinasi server xabarlari orasida ham silliq yuradi.
+function follow(i, now, dt) {
+  const c = my.g.cars[i];
+  const age = running(my.g) ? Math.min(0.3, (now - my.at) / 1000) : 0;
+  const go = c[2] * dt * (age ? 1 : 0);
+  const goal = [c[0] + c[2] * age, c[1]];
+  const was = (my.foes[i] ||= goal);
+  const k = Math.min(1, dt * 12);
+  my.foes[i] = [Math.abs(goal[0] - was[0]) > 80 ? goal[0] : was[0] + go + (goal[0] - was[0] - go) * k, was[1] + (goal[1] - was[1]) * k];
+  return [...my.foes[i], c[3]];
+}
+// Hajmli koʻrinish: tagida 3D yoʻl, bu yerda faqat ismlar va hisob.
+function deep(ctx, w, h, now, w3, live, z0, x0, dt) {
+  const { g } = my;
+  my.sky = (my.sky || 0) + sim.turn(my.road, z0 + 12) * live.v * dt * 0.5;
+  const foes = g.cars.map((_, i) => (i === g.me ? null : follow(i, now, dt)));
+  const lean = Math.max(-1.6, Math.min(1.6, my.lean * 0.8)) + (live.slip ? Math.sin(now / 70) * 1.5 : 0);
+  const bump = !still && now - my.hurt < 260 ? Math.sin(now / 16) : 0;
+  w3.show({ z0, x0, road: my.road, passed: live.k, foes, me: g.me, fire: live.boost > 0, v: live.v, lean, sky: my.sky, bump, now });
+  w3.render(w, h);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#fff';
+  ctx.strokeStyle = '#1d1547';
+  ctx.lineWidth = 3;
+  foes.forEach((f, i) => {
+    const far = f && f[0] - z0;
+    const at = f && far > -6 && far < 90 && w3.tag(i, w, h);
+    if (!at) return;
+    ctx.font = `800 ${Math.max(11, 18 - far * 0.12)}px Nunito, sans-serif`;
+    ctx.strokeText(my.ui.short(i), ...at);
+    ctx.fillText(my.ui.short(i), ...at);
+  });
+  hud(ctx, w, h, now, live);
+}
+
 function hud(ctx, w, h, now, live) {
   const { g } = my;
   ctx.fillStyle = 'rgba(20, 18, 43, .6)';
@@ -477,9 +516,9 @@ export function render(root, g, ui) {
     };
     my.fire.type = 'button';
     my.fire.addEventListener('pointerdown', nitro);
-    my.el = stage('field-car', 'Poyga yoʻli. Mashinani barmoq bilan chapga va oʻngga suring', 0.78, draw);
+    my.el = stage3('field-car', 'Poyga yoʻli. Mashinani barmoq bilan chapga va oʻngga suring', 0.78, draw, (w3) => race(w3, sim, PAINT), { fov: 56, area: 22 });
     touch(my.el);
   }
-  if (my.top.parentNode !== root) root.replaceChildren(my.top, my.el, my.fire);
+  if (my.top.parentNode !== root) root.replaceChildren(my.top, my.el.box, my.fire);
   frame(g, ui);
 }

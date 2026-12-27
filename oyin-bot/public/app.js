@@ -3,6 +3,8 @@ import { figure, svg } from './pieces.js';
 import { TABLES } from './table.js';
 import { openShare } from './share.js';
 import { howButton, howTurn, firstTime } from './how.js';
+import { board3d, KINDS as DEEP } from './doska3d.js';
+import { wanted, prefer, works } from './hajm.js';
 import { sound, buzz, react, burst, soundButton, counts } from './fx.js';
 
 const tg = window.Telegram?.WebApp;
@@ -212,7 +214,7 @@ function glide(el, from, stops, ms) {
   el.animate([from, ...stops].map((r) => ({ transform: put(r), easing: 'cubic-bezier(.3, .1, .25, 1)' })), { duration: ms }).finished.then(end, end);
 }
 function slide(was) {
-  if (calm.matches || !was || was.kind !== g.kind || !g.last || String(was.last) === String(g.last) || g.status === 'cancelled') return;
+  if (deep || calm.matches || !was || was.kind !== g.kind || !g.last || String(was.last) === String(g.last) || g.status === 'cancelled') return;
   if (g.kind === 'nardi') {
     // last - shu navbatdagi hamma yurishlar: [qayerdan, qayerga, ...]
     const [a, b] = g.last.slice(-2);
@@ -332,6 +334,49 @@ $('#promo').addEventListener('close', () => {
 });
 
 let cells = [];
+// ---------- Hajmli koʻrinish ----------
+let deep = null; // ochilgan 3D doska
+let asked = false;
+let loading = false;
+async function goDeep() {
+  if (asked || !DEEP.includes(g.kind)) return;
+  asked = loading = true;
+  deep = await board3d($('#board'), g.kind, tap, () => {
+    deep = null; // videokarta uzildi yoki telefon ulgurmadi: tekis doska qoladi
+    deepButton();
+  }).catch(() => null);
+  loading = false;
+  deepButton();
+  showDeep();
+}
+function showDeep() {
+  if (!deep) return;
+  const sel = path;
+  deep.show({
+    board: g.board, last: g.last, check: g.check, sel, flip: flipped(), won: won(g.last?.[0]) && !['chess', 'checkers'].includes(g.kind),
+    targets: new Set(g.kind === 'four' ? g.moves.map((m) => m.path[0] % 7) : sel.length ? matching(sel).map((m) => m.path[sel.length]) : []),
+    movable: new Set(g.kind === 'checkers' && !sel.length ? g.moves.map((m) => m.path[0]) : []),
+    mine: (sq) => g.board[sq]?.[0] === g.turn,
+  });
+}
+function deepButton() {
+  const b = $('#deep');
+  b.hidden = !DEEP.includes(g.kind) || !works();
+  b.disabled = loading;
+  b.textContent = deep || (loading && wanted()) ? '2D' : '3D';
+  b.ariaLabel = deep ? 'Tekis doskaga oʻtish' : 'Hajmli doskaga oʻtish';
+}
+$('#deep').onclick = () => {
+  prefer(!deep);
+  if (deep) {
+    deep.end();
+    deep = null;
+  } else {
+    asked = false;
+    goDeep().then(render);
+  }
+  render();
+};
 const flipped = () => ['chess', 'checkers'].includes(g?.kind) && side() === 'b';
 
 const buildNardi = () => {
@@ -542,6 +587,9 @@ function render() {
       el.innerHTML = piece ? svg(piece) : '';
     }
   });
+  goDeep();
+  showDeep();
+  deepButton();
 
   if (g.local) return renderLocal();
 

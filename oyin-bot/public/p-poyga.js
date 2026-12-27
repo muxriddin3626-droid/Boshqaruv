@@ -1,10 +1,13 @@
 // "Yugurish poygasi" ekrani: yo'l telefonda silliq chiziladi, o'tilgan qatorlar serverga yuborib boriladi.
 import { make } from './table.js';
 import { sound, buzz } from './fx.js';
-import { stage, swipes, still } from './canvas.js';
+import { swipes, still } from './canvas.js';
+import { stage3 } from './hajm.js';
+import { runway } from './sahna.js';
 
 export const quiet = true;
 const [READY, SAFE, JUMP] = [3500, 6, 620];
+const COATS = ['#57b7ff', '#35d07f', '#ff6b7d', '#b388ff'];
 let my = null;
 
 export const how = (g) => ({ first: 'win', loser: 'loss', safe: 'draw' })[g.how];
@@ -94,12 +97,13 @@ function runner(ctx, x, y, s, girl, phase, coat, air) {
   ctx.restore();
 }
 
-function draw(ctx, w, h, now) {
+function draw(ctx, w, h, now, w3) {
   const { g } = my;
   if (g.status === 'active') step();
   const t = clock();
   const run = my.out && my.lives === 0 ? Math.min(road(t), my.row) : Math.min(my.rows, road(t));
   // Yutqazgan odam yo'lda to'xtab qoladi, tugatgan marrada turadi.
+  if (w3) return deep(ctx, w, h, now, w3, t, run);
   const top = h * 0.3;
   const near = 3.4;
   const see = (z) => near / (near + z);
@@ -246,6 +250,27 @@ function draw(ctx, w, h, now) {
     ctx.font = `900 ${u * 0.34}px Nunito, sans-serif`;
     ctx.fillText('MARRA', w / 2, y(zEnd) - u * 1.68);
   }
+  score(ctx, w, h, now, t);
+}
+// Hajmli koʻrinish: tagida 3D yoʻl, bu yerda faqat hisob va yozuvlar.
+function deep(ctx, w, h, now, w3, t, run) {
+  const { g } = my;
+  my.x += (my.lane - my.x) * (still ? 1 : Math.min(1, (now - (my.drawn || now)) / 70));
+  const fell = my.out && !my.lives;
+  w3.show({
+    run: fell ? run - 1.1 : run, fell, now, x: my.x, jump: Math.max(0, Math.min(1, (my.jump - now) / JUMP)), phase: now / 95, go: t >= READY && !my.out,
+    hide: now - my.hurt < 1100 && Math.floor(now / 90) % 2 === 1, taken: (row) => my.taken.has(row) || row < my.row,
+    foes: g.seats.map((s, i) => {
+      if (i === g.me || s.out) return null;
+      my.ghost[i] = (my.ghost[i] ?? s.lane) + (s.lane - (my.ghost[i] ?? s.lane)) * 0.12;
+      return [my.ghost[i], now / 95 + i];
+    }),
+  });
+  w3.render(w, h);
+  score(ctx, w, h, now, t);
+}
+function score(ctx, w, h, now, t) {
+  const { g } = my;
   if (now - my.hurt < 260 && !still) {
     ctx.fillStyle = 'rgba(255, 40, 60, .3)';
     ctx.fillRect(0, 0, w, h);
@@ -290,7 +315,7 @@ function others(ctx, w, run, x, y, wave) {
     my.ghost[i] = (my.ghost[i] ?? s.lane) + (s.lane - (my.ghost[i] ?? s.lane)) * 0.12;
     const z = 1.1;
     ctx.globalAlpha = 0.5;
-    runner(ctx, x(my.ghost[i], z) + w * (i % 2 ? 0.065 : -0.065), y(z), (w / 330) * 0.74, s.figure === 'f', wave + i, ['#57b7ff', '#35d07f', '#ff6b7d', '#b388ff'][i], false);
+    runner(ctx, x(my.ghost[i], z) + w * (i % 2 ? 0.065 : -0.065), y(z), (w / 330) * 0.74, s.figure === 'f', wave + i, COATS[i], false);
     ctx.globalAlpha = 1;
   });
 }
@@ -329,7 +354,7 @@ export function render(root, g, ui) {
   if (my?.id !== g.id) {
     my = { id: g.id, g, track: g.track, rows: g.rows, top: make('div'), taken: new Set(), ghost: [], jump: 0, hurt: -9999 };
     resume(g, ui);
-    my.el = stage('field-run', 'Yugurish yoʻli. Chapga, oʻngga yoki tepaga suring', 0.74, draw);
+    my.el = stage3('field-run', 'Yugurish yoʻli. Chapga, oʻngga yoki tepaga suring', 0.74, draw, (w3) => runway(w3, { track: g.track, rows: g.rows, seats: g.seats, me: g.me, coats: COATS }), { fov: 54, area: 16 });
     const move = (dir) => {
       if (my.out || clock() < READY - 400) return;
       if (dir === 0) {
@@ -341,6 +366,6 @@ export function render(root, g, ui) {
     };
     swipes(my.el, move);
   }
-  if (my.top.parentNode !== root) root.replaceChildren(my.top, my.el);
+  if (my.top.parentNode !== root) root.replaceChildren(my.top, my.el.box);
   frame(g, ui);
 }

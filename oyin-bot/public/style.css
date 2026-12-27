@@ -599,3 +599,12 @@ canvas.joined { width: min(100%, 300px); border-radius: 18px; } canvas.joined.fr
 .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .gallery figure { display: grid; justify-items: center; margin: 0; padding: 8px; border-radius: 18px; background: #fff; color: #6b2a6c; text-align: center; } .gallery canvas.joined { min-width: 0; width: 100%; margin: 0 0 4px; } .end-title { margin: 6px 0 10px; text-align: center; font-size: 21px; }
 @media (prefers-reduced-motion: reduce) { .hearts-row i.on, canvas.joined.fresh { animation: none; } }
 #board.k-koprik .drop, #board.k-ikkirasm > .act { width: 100%; max-width: none; } #board.k-ikkirasm .quiz-card { min-height: 0; } .k-ikkirasm .quiz-card h2 { margin: 2px 0 8px; }
+/* ---------- Hajmli (3D) koʻrinish ---------- */
+#deep { flex: none; min-width: 40px; height: 40px; margin: -3px 0 -3px auto; padding: 0 9px; border: 0; border-radius: 20px; background: var(--panel); color: inherit; font-size: 14px; font-weight: 900; } .clock:not([hidden]) ~ #deep { margin-left: 0; } #deep:not([hidden]) ~ #how { margin-left: 0; }
+#board > .deep { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; touch-action: manipulation; }
+#board.d3 { position: relative; } #board.d3 > button { opacity: 0; pointer-events: none; }
+#board.chess.d3, #board.checkers.d3, #board.four.d3, #board.gomoku.d3 { aspect-ratio: 1; padding: 0; margin-bottom: 0; border: 0; border-radius: 22px; background: radial-gradient(circle at 50% 38%, #54488f, #251f4d 62%, #17132f); box-shadow: 0 10px 24px rgba(0, 0, 0, .35); }
+#board.d3:has(> button:focus-visible) { outline: 3px solid #ffd54f; }
+.arena-box { position: relative; display: grid; justify-content: center; } .arena-box .deep { position: absolute; inset: 0; margin: auto; display: none; border-radius: 14px; } .arena-box.d3 .deep { display: block; height: 100%; } .arena-box > .arena { grid-area: 1 / 1; position: relative; }
+.arena-box > .pool { grid-area: 1 / 1; position: relative; } .arena-box.d3 > .pool { aspect-ratio: .6; } .arena-box.d3 > .field-puck { box-shadow: none; aspect-ratio: .68 !important; }
+.goal > .deep { position: absolute; inset: 0; width: 100%; height: 100%; display: none; } .goal.d3 { height: min(48vh, 400px); } .goal.d3 > .deep { display: block; } .goal.d3 > .net, .goal.d3 > .keeper, .goal.d3 > .ball { display: none; }

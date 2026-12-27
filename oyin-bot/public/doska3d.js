@@ -1,0 +1,403 @@
+// Hajmli doska: shaxmat, shashka, to'rtta qator va besh qator. Mantiq app.js da, bu yer faqat chizadi va bosilgan katakni aytadi.
+import { three, world, paint, mesh, weld, ease, still, picture } from './hajm.js';
+
+export const KINDS = ['chess', 'checkers', 'four', 'gomoku'];
+const COLORS = {
+  chess: { w: '#d9b983', b: '#38313f' },
+  checkers: { w: '#dfc391', b: '#332d3a' },
+  four: { w: '#f0323c', b: '#ffc821' },
+  gomoku: { w: '#f03e4d', b: '#2f86f0' },
+};
+
+// ---------- Toshlar ----------
+function shapes(T, kind) {
+  const lathe = (list, seg = 30) => new T.LatheGeometry(list.map(([x, y]) => new T.Vector2(x, y)), seg);
+  if (kind === 'checkers') {
+    const disc = [[0, 0], [0.36, 0], [0.4, 0.03], [0.4, 0.15], [0.37, 0.19], [0.31, 0.19], [0.29, 0.16], [0.23, 0.16], [0.21, 0.19], [0.13, 0.19], [0.11, 0.165], [0, 0.165]];
+    const up = disc.map(([x, y]) => [x, y + 0.19]);
+    const tips = Array.from({ length: 6 }, (_, k) => [new T.ConeGeometry(0.06, 0.17, 8), [Math.sin(k * 1.047) * 0.16, 0.5, Math.cos(k * 1.047) * 0.16]]);
+    return { m: lathe(disc, 40), d: weld(T, [[lathe(disc, 40)], [lathe(up, 40)]]), crown: weld(T, [[new T.CylinderGeometry(0.2, 0.18, 0.1, 24), [0, 0.42, 0]], ...tips]) };
+  }
+  if (kind === 'four') return { x: new T.CylinderGeometry(0.44, 0.44, 0.2, 36).rotateX(Math.PI / 2), o: null };
+  if (kind === 'gomoku') {
+    const bar = new T.CapsuleGeometry(0.085, 0.62, 6, 12).rotateX(Math.PI / 2);
+    return { x: weld(T, [[bar, [0, 0.09, 0], [0, 0.785, 0]], [bar, [0, 0.09, 0], [0, -0.785, 0]]]), o: new T.TorusGeometry(0.29, 0.085, 14, 34).rotateX(Math.PI / 2).translate(0, 0.09, 0) };
+  }
+  const foot = (r, y = 0) => [[0, 0], [r, 0], [r + 0.015, 0.04], [r, 0.085], [r * 0.86, 0.11], [r * 0.84, 0.14 + y], [r * 0.6, 0.2 + y]];
+  const ball = (r, y, sy = 1) => [new T.SphereGeometry(r, 22, 16).scale(1, sy, 1), [0, y, 0]];
+  const ring = (n, r, y, shape) => Array.from({ length: n }, (_, k) => [shape, [Math.sin((k * 6.2832) / n) * r, y, Math.cos((k * 6.2832) / n) * r], [0, (k * 6.2832) / n, 0]]);
+  // Ot boshi yon tomondan: ko'zga darrov tashlanadi.
+  const horse = new T.Shape();
+  horse.moveTo(-0.2, 0);
+  horse.bezierCurveTo(-0.24, 0.22, -0.02, 0.27, -0.05, 0.4);
+  horse.bezierCurveTo(-0.12, 0.4, -0.2, 0.31, -0.27, 0.33);
+  horse.bezierCurveTo(-0.34, 0.35, -0.34, 0.43, -0.29, 0.48);
+  horse.bezierCurveTo(-0.22, 0.56, -0.17, 0.68, -0.04, 0.72);
+  horse.lineTo(-0.01, 0.82);
+  horse.lineTo(0.06, 0.72);
+  horse.bezierCurveTo(0.24, 0.64, 0.3, 0.36, 0.22, 0);
+  const head = new T.ExtrudeGeometry(horse, { depth: 0.13, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.035, bevelSegments: 4, curveSegments: 14 }).translate(0, 0.16, -0.065);
+  return {
+    p: weld(T, [[lathe([...foot(0.29), [0.12, 0.32], [0.1, 0.42], [0.19, 0.45], [0.19, 0.48], [0.09, 0.51], [0, 0.52]])], ball(0.155, 0.61)]),
+    r: weld(T, [[lathe([...foot(0.33), [0.19, 0.3], [0.17, 0.56], [0.25, 0.62], [0.26, 0.76], [0.18, 0.76], [0.17, 0.7], [0, 0.7]])], ...ring(6, 0.215, 0.79, new T.BoxGeometry(0.12, 0.1, 0.085))]),
+    n: weld(T, [[lathe([...foot(0.33), [0, 0.2]])], [head]]),
+    b: weld(T, [[lathe([...foot(0.32), [0.14, 0.38], [0.105, 0.6], [0.2, 0.64], [0.2, 0.67], [0.1, 0.7], [0, 0.71]])], ball(0.155, 0.82, 1.25), ball(0.05, 1.04)]),
+    q: weld(T, [[lathe([...foot(0.35, 0.02), [0.17, 0.42], [0.125, 0.76], [0.21, 0.8], [0.21, 0.83], [0.13, 0.86], [0.23, 1.06], [0.16, 1.05], [0, 1.0]])], ...ring(8, 0.205, 1.08, new T.SphereGeometry(0.043, 10, 8)), ball(0.075, 1.1)]),
+    k: weld(T, [[lathe([...foot(0.36, 0.02), [0.18, 0.42], [0.135, 0.8], [0.225, 0.84], [0.225, 0.87], [0.14, 0.9], [0.21, 1.1], [0.15, 1.15], [0, 1.18]])], [new T.BoxGeometry(0.07, 0.25, 0.07), [0, 1.28, 0]], [new T.BoxGeometry(0.2, 0.07, 0.07), [0, 1.3, 0]]]),
+  };
+}
+
+const grain = (T, base, dark) => picture(T, 256, 256, (c, w, h) => {
+  c.fillStyle = base;
+  c.fillRect(0, 0, w, h);
+  c.strokeStyle = dark;
+  for (let k = 0; k < 46; k++) {
+    c.globalAlpha = 0.05 + ((k * 37) % 10) / 60;
+    c.lineWidth = 1 + ((k * 13) % 4);
+    c.beginPath();
+    const y = (k * 61) % 256;
+    c.moveTo(0, y);
+    c.bezierCurveTo(80, y + ((k * 17) % 14) - 7, 170, y - ((k * 23) % 14) + 7, 256, y);
+    c.stroke();
+  }
+});
+
+// root - #board, tap(sq) - bosilgan katak. Natija: { show(state), end() } yoki null.
+export async function board3d(root, kind, tap, lost) {
+  const T = await three();
+  if (!T || !root.isConnected) return null;
+  const gl = document.createElement('canvas');
+  gl.className = 'deep';
+  gl.setAttribute('aria-hidden', 'true');
+  root.append(gl);
+  const four = kind === 'four';
+  const n = { four: 7, gomoku: 11 }[kind] || 8;
+  const rows = four ? 6 : n;
+  const end = () => {
+    gl.remove();
+    root.classList.remove('d3');
+    watch.disconnect();
+    w.end();
+  };
+  const w = world(T, gl, () => {
+    end();
+    lost();
+  }, { fov: 30, area: n * 0.95, soft: 2048 });
+  const { scene, camera } = w;
+  const place = (sq) => {
+    const [x, y] = [sq % n, Math.floor(sq / n)];
+    return four ? new T.Vector3(x - 3, 5.5 - y, 0) : new T.Vector3(x - (n - 1) / 2, 0, y - (n - 1) / 2);
+  };
+
+  // ---------- Doska ----------
+  const half = n / 2;
+  if (four) {
+    const wall = new T.Shape();
+    const [a, b] = [3.72, 6.2];
+    wall.moveTo(-a, -0.12).lineTo(a, -0.12).lineTo(a, b).lineTo(-a, b).lineTo(-a, -0.12);
+    for (let sq = 0; sq < 42; sq++) {
+      const p = place(sq);
+      wall.holes.push(new T.Path().absarc(p.x, p.y, 0.385, 0, 7, true));
+    }
+    const side = new T.ExtrudeGeometry(wall, { depth: 0.12, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2, curveSegments: 14 });
+    const blue = paint(T, '#1f62dd', 0.32);
+    scene.add(mesh(T, side, blue, [0, 0, 0.12]), mesh(T, side, blue, [0, 0, -0.24]));
+    for (const x of [-3.85, 3.85]) scene.add(mesh(T, new T.RoundedBoxGeometry(0.32, 6.9, 1.5, 3, 0.1), paint(T, '#174bb0', 0.35), [x, 3.0, 0]));
+    scene.add(mesh(T, new T.RoundedBoxGeometry(8.4, 0.35, 2.2, 3, 0.12), paint(T, '#12397f', 0.45), [0, -0.4, 0]));
+    w.sun.position.set(-5, 11, 12);
+    w.sun.target.position.set(0, 3, 0);
+  } else if (kind === 'gomoku') {
+    const paper = picture(T, 1024, 1024, (c) => {
+      c.fillStyle = '#fbfaf3';
+      c.fillRect(0, 0, 1024, 1024);
+      c.strokeStyle = '#8fb1dd';
+      c.lineWidth = 4;
+      for (let k = 0; k <= 11; k++) {
+        const at = 12 + (k * 1000) / 11;
+        c.beginPath();
+        c.moveTo(at, 12);
+        c.lineTo(at, 1012);
+        c.moveTo(12, at);
+        c.lineTo(1012, at);
+        c.stroke();
+      }
+    });
+    scene.add(mesh(T, new T.PlaneGeometry(n * 1.024, n * 1.024).rotateX(-Math.PI / 2), paint(T, '#fff', 0.9, { map: paper }), [0, 0.001, 0], false));
+    scene.add(mesh(T, new T.RoundedBoxGeometry(n + 0.9, 0.5, n + 0.9, 4, 0.16), paint(T, '#3f74c4', 0.5), [0, -0.255, 0]));
+  } else {
+    const wood = [grain(T, '#f2ddb3', '#b98d55'), grain(T, '#a2673b', '#4b2711')];
+    const tile = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+    for (const k of [0, 1]) {
+      const list = Array.from({ length: 64 }, (_, sq) => sq).filter((sq) => ((sq >> 3) + (sq & 7)) % 2 === k);
+      scene.add(mesh(T, weld(T, list.map((sq) => [tile, place(sq).toArray()])), paint(T, '#fff', 0.42, { map: wood[k] }), [0, 0, 0], false));
+    }
+    const rim = paint(T, '#6d3d1d', 0.4, { map: grain(T, '#8f5a32', '#3a1c0a') });
+    for (const k of [-1, 1]) {
+      scene.add(mesh(T, new T.RoundedBoxGeometry(n + 1, 0.5, 0.5, 3, 0.1), rim, [0, -0.13, k * (half + 0.25)]), mesh(T, new T.RoundedBoxGeometry(0.5, 0.5, n + 1, 3, 0.1), rim, [k * (half + 0.25), -0.13, 0]));
+      const gold = paint(T, '#dba94e', 0.25, { metalness: 0.8 });
+      scene.add(mesh(T, new T.BoxGeometry(n + 0.06, 0.03, 0.035), gold, [0, 0.005, k * (half + 0.015)], false), mesh(T, new T.BoxGeometry(0.035, 0.03, n + 0.06), gold, [k * (half + 0.015), 0.005, 0], false));
+    }
+    scene.add(mesh(T, new T.BoxGeometry(n + 0.4, 0.3, n + 0.4), rim, [0, -0.17, 0], false));
+  }
+  if (!four) {
+    const floor = mesh(T, new T.CircleGeometry(n * 1.4, 40).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0 }), [0, -0.5, 0], false);
+    scene.add(floor);
+  }
+
+  // ---------- Kamera ----------
+  let turn = 0; // 0 - oqlar pastda, 1 - qoralar pastda
+  let goal = 0;
+  let intro = still ? 1 : 0;
+  const look = () => {
+    if (four) {
+      w.fit([[-4.05, -0.5, 1], [4.05, -0.5, 1], [-4, 7.3, 0], [4, 7.3, 0]], [0.1 + (1 - ease(intro)) * 0.7, 0.13, 1], 0.95);
+      return;
+    }
+    const a = Math.PI * ease(turn) + (1 - ease(intro)) * 0.5;
+    const high = kind === 'chess' ? 1.95 : 2.5;
+    // Moslash doim bir burchakda hisoblanadi, keyin kamera o'q atrofida aylantiriladi: doska sakramaydi.
+    const [e, top] = [half + 0.42, kind === 'chess' ? 0.7 : 0.1];
+    w.fit([[-e, 0, e], [e, 0, e], [-e, top, -e], [e, top, -e]], [0, high, 1], 0.985);
+    camera.position.applyAxisAngle(new T.Vector3(0, 1, 0), a);
+    camera.quaternion.premultiply(new T.Object3D().quaternion.setFromAxisAngle(new T.Vector3(0, 1, 0), a));
+    camera.updateMatrixWorld();
+    w.sun.position.set(-n * 0.7, n * 1.35, n * 0.35).applyAxisAngle(new T.Vector3(0, 1, 0), Math.PI * ease(turn));
+  };
+  w.sized = look;
+
+  // ---------- Belgilar ----------
+  const marks = new T.Group();
+  scene.add(marks);
+  const glow = (color, opacity) => new T.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, toneMapped: false });
+  const MARK = {
+    last: [new T.PlaneGeometry(0.98, 0.98).rotateX(-Math.PI / 2), glow('#ffd83a', 0.5), 0.008],
+    sel: [new T.PlaneGeometry(0.98, 0.98).rotateX(-Math.PI / 2), glow('#3ddc7a', 0.7), 0.01],
+    check: [new T.PlaneGeometry(0.98, 0.98).rotateX(-Math.PI / 2), glow('#ff3040', 0.75), 0.012],
+    dot: [new T.CylinderGeometry(0.17, 0.17, 0.05, 24), glow('#1fae58', 0.95), 0.03],
+    ring: [new T.TorusGeometry(0.44, 0.045, 8, 40).rotateX(Math.PI / 2), glow('#25d96c', 0.95), 0.05],
+    can: [new T.TorusGeometry(0.43, 0.04, 8, 40).rotateX(Math.PI / 2), glow('#46f08b', 1), 0.05],
+  };
+  const mark = (name, sq) => {
+    const [shape, look, y] = MARK[name];
+    const m = new T.Mesh(shape, look);
+    m.position.copy(place(sq));
+    m.position.y += y;
+    m.userData.can = name === 'can';
+    marks.add(m);
+  };
+  let hint = null;
+  if (four) {
+    hint = mesh(T, new T.ConeGeometry(0.2, 0.34, 4), glow('#fff', 0.85), [0, 6.75, 0], false);
+    hint.rotation.x = Math.PI;
+  }
+
+  // ---------- Toshlar ----------
+  const forms = shapes(T, kind);
+  const looks = Object.fromEntries(['w', 'b'].map((c) => [c, paint(T, COLORS[kind][c], kind === 'gomoku' ? 0.35 : 0.3, c === 'b' && kind !== 'gomoku' && !four ? { envMapIntensity: 1.7 } : {})]));
+  const gold = paint(T, '#ffcf4a', 0.22, { metalness: 0.75 });
+  const men = new Map(); // katak -> tosh
+  const moves = []; // ketayotgan harakatlar: { from, ms, step(k) }
+  let state = null;
+  const build = (code) => {
+    const [c, k] = code;
+    const m = mesh(T, forms[kind === 'gomoku' || four ? (c === 'b' && forms.o ? 'o' : 'x') : k], looks[c]);
+    m.userData.code = code;
+    if (k === 'd' && forms.crown) m.add(mesh(T, forms.crown, gold));
+    if (k === 'n' && c === 'b') m.rotation.y = Math.PI;
+    return m;
+  };
+  const act = (ms, step, wait = 0) => {
+    if (still) return step(1);
+    moves.push({ from: performance.now() + wait, ms, step });
+    step(0);
+  };
+  const hop = (m, stops, ms) => {
+    const legs = stops.length - 1;
+    act(ms, (k) => {
+      const at = Math.min(legs - 1, Math.floor(k * legs));
+      const p = ease(Math.min(1, k * legs - at));
+      m.position.lerpVectors(stops[at], stops[at + 1], p);
+      m.position.y += Math.sin(p * Math.PI) * (legs > 1 || kind === 'checkers' ? 0.55 : 0.7);
+      m.rotation.z = Math.sin(k * Math.PI * 2) * 0.09;
+    });
+  };
+  const away = (m, wait) => {
+    const from = m.position.clone();
+    const side = from.x < 0 ? -1 : 1;
+    act(430, (k) => {
+      m.position.set(from.x + side * k * 0.9, from.y + Math.sin(k * 2.6) * 0.9, from.z);
+      m.rotation.set(0, 0, -side * k * 2.4);
+      m.scale.setScalar(Math.max(0.01, 1 - k * k));
+      if (k === 1) scene.remove(m);
+    }, wait);
+  };
+
+  function sync(s) {
+    const first = !state;
+    const gone = [...men].filter(([sq, m]) => s.board[sq] !== m.userData.code).map(([sq]) => sq);
+    const fresh = s.board.flatMap((code, sq) => (code && men.get(sq)?.userData.code !== code ? [sq] : []));
+    const snap = first || gone.length + fresh.length > 9;
+    const lost2 = new Map(gone.map((sq) => [sq, men.get(sq)]));
+    gone.forEach((sq) => men.delete(sq));
+    let ms = 0;
+    for (const sq of fresh) {
+      const code = s.board[sq];
+      let m = null;
+      const trail = s.last?.length > 1 && s.last.at(-1) === sq && lost2.get(s.last[0])?.userData.code[0] === code[0] ? s.last : null;
+      const from = snap || four || kind === 'gomoku' ? undefined : trail ? trail[0] : [...lost2].find(([, x]) => x.userData.code === code)?.[0];
+      if (from !== undefined) {
+        m = lost2.get(from);
+        lost2.delete(from);
+        const was = m.userData.code;
+        const time = 260 + 170 * ((trail?.length || 2) - 2);
+        ms = Math.max(ms, time);
+        hop(m, (trail || [from, sq]).map(place), time);
+        if (was !== code) {
+          // Piyoda farzinga, tosh damkaga aylandi: yetib borgach almashadi.
+          const next = build(code);
+          next.position.copy(place(sq));
+          next.visible = false;
+          scene.add(next);
+          const old = m;
+          act(260, (k) => {
+            next.visible = k > 0;
+            old.visible = k <= 0;
+            next.scale.setScalar(0.4 + 0.6 * ease(k));
+            if (k === 1) scene.remove(old);
+          }, time);
+          m = next;
+        }
+      } else {
+        m = build(code);
+        const to = place(sq);
+        m.position.copy(to);
+        scene.add(m);
+        if (!snap && four) {
+          const high = 7 - to.y;
+          act(150 + high * 75, (k) => {
+            // Tushadi va bir marta sakraydi.
+            const a = k < 0.75 ? (k / 0.75) ** 2 : 1 - Math.sin(((k - 0.75) / 0.25) * Math.PI) * 0.07;
+            m.position.y = to.y + (1 - a) * high;
+          });
+        } else if (!snap) act(240, (k) => {
+          m.scale.setScalar(0.3 + 0.7 * ease(k));
+          m.position.y = to.y + (1 - ease(k)) * 1.6;
+        });
+      }
+      men.set(sq, m);
+    }
+    for (const m of lost2.values()) snap ? scene.remove(m) : away(m, ms * 0.6);
+  }
+
+  let up = null; // tanlangan tosh
+  let until = 0;
+  let going = false;
+  let tick = 0;
+  const loop = (now) => {
+    if (!gl.isConnected) {
+      going = false;
+      return;
+    }
+    const dt = Math.min(0.05, (now - tick) / 1000);
+    tick = now;
+    const box = [root.clientWidth, root.clientHeight];
+    if (intro < 1 || turn !== goal) {
+      intro = Math.min(1, intro + dt * 1.3);
+      turn += Math.sign(goal - turn) * Math.min(Math.abs(goal - turn), still ? 1 : dt * 1.5);
+      look();
+      until = now + 60;
+    }
+    for (const m of [...moves]) {
+      const k = Math.max(0, Math.min(1, (now - m.from) / m.ms));
+      if (now >= m.from) m.step(k);
+      if (k === 1) moves.splice(moves.indexOf(m), 1);
+    }
+    for (const m of men.values()) if (m !== up && !moves.length && m.userData.up) {
+      m.position.y = 0;
+      m.userData.up = false;
+    }
+    if (up && !moves.length) {
+      up.position.y = still ? 0.15 : 0.2 + Math.sin(now / 190) * 0.06;
+      up.userData.up = true;
+    }
+    const wave = still ? 1 : 1 + Math.sin(now / 200) * 0.06;
+    for (const m of marks.children) if (m.userData.can) m.scale.set(wave, 1, wave);
+    if (state?.won) for (const sq of state.last) if (men.get(sq)) {
+      if (four) men.get(sq).rotation.y = Math.sin(now / 260) * 0.5;
+      else men.get(sq).position.y = Math.abs(Math.sin(now / 260 + sq)) * 0.25;
+    }
+    w.pace(now);
+    w.render(...box);
+    // Hech narsa qimirlamasa chizilmaydi: batareya tejaladi.
+    if (moves.length || now < until || (!still && (up || state?.won || state?.movable.size))) requestAnimationFrame(loop);
+    else going = false;
+  };
+  const wake = () => {
+    until = performance.now() + 120;
+    if (going) return;
+    going = true;
+    tick = performance.now();
+    requestAnimationFrame(loop);
+  };
+  const watch = new ResizeObserver(wake);
+  watch.observe(root);
+
+  gl.addEventListener('click', (e) => {
+    const box = gl.getBoundingClientRect();
+    const [x, y] = [(e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height];
+    if (four) {
+      const p = w.hit(x, y, [shield])?.point;
+      return p && tap(Math.max(0, Math.min(6, Math.round(p.x + 3))));
+    }
+    const cell = (p) => {
+      const [a, b] = [Math.floor(p.x + half), Math.floor(p.z + half)];
+      return a >= 0 && b >= 0 && a < n && b < rows ? b * n + a : -1;
+    };
+    const ground = w.ground(x, y);
+    const sq = ground ? cell(ground) : -1;
+    // Baland tosh orqadagi katakni to'sadi: tanlangan toshga yo'l bo'lsa katak, aks holda ko'rinib turgan tosh.
+    if (kind === 'chess' && !state?.targets.has(sq)) {
+      const m = w.hit(x, y, [...men.values()])?.object;
+      const on = m && [...men].find(([, q]) => q === m)?.[0];
+      if (on !== undefined && on !== null && on !== sq && (state.targets.has(on) || !state.board[sq] || !state.mine(sq))) return tap(on);
+    }
+    if (sq >= 0) tap(sq);
+  });
+  let shield = null;
+  if (four) {
+    shield = new T.Mesh(new T.PlaneGeometry(9, 9), new T.MeshBasicMaterial({ visible: false }));
+    shield.position.set(0, 3, 0.2);
+    scene.add(shield);
+  }
+
+  root.classList.add('d3');
+  return {
+    end,
+    // s: { board, last, check, sel: [], targets: Set, movable: Set, flip, won, mine(sq), turn }
+    show(s) {
+      sync(s);
+      state = s;
+      if (goal !== (s.flip ? 1 : 0)) {
+        if (intro === 0) turn = s.flip ? 1 : 0; // birinchi ochilishda aylanmaydi
+        goal = s.flip ? 1 : 0;
+      }
+      marks.clear();
+      if (!four) {
+        if (!s.won) for (const sq of s.last || []) mark('last', sq);
+        if (s.check >= 0) mark('check', s.check);
+        for (const sq of s.sel) mark('sel', sq);
+        for (const sq of s.targets) mark(s.board[sq] ? 'ring' : 'dot', sq);
+        for (const sq of s.movable) mark('can', sq);
+      } else if (s.targets.size) {
+        for (const c of s.targets) {
+          const m = hint.clone();
+          m.position.x = c - 3;
+          m.material = MARK.can[1];
+          marks.add(m);
+        }
+      }
+      up = !four && kind !== 'gomoku' && s.sel.length ? men.get(s.sel[0]) || null : null;
+      wake();
+    },
+  };
+}

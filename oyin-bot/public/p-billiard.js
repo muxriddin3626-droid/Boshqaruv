@@ -1,6 +1,8 @@
 // Billiard ekrani. Zarbani server hisoblaydi, telefon aynan o'sha fizikani jonli ko'rsatadi.
 import { make, button } from './table.js';
 import { sound } from './fx.js';
+import { three, world } from './hajm.js';
+import { table } from './sahna.js';
 import './pool-sim.js';
 
 const sim = globalThis.PoolSim;
@@ -10,6 +12,8 @@ const EDGE = 24;
 const FOUL = { oq: 'Oq shar tushib ketdi', tegmadi: 'Hech qaysi sharga tegmadi' };
 
 let canvas = null;
+let box3 = null; // canvas va uning tagidagi 3D stol
+let w3 = null;
 let c2 = null;
 let scale = 1;
 let state = null;
@@ -71,6 +75,7 @@ function cueBall() {
 
 function draw() {
   if (!canvas) return;
+  if (w3) return deep();
   const c = c2;
   c.setTransform(scale, 0, 0, scale, EDGE * scale, EDGE * scale);
   const wood = c.createLinearGradient(-EDGE, 0, H + EDGE, 0);
@@ -152,6 +157,42 @@ function draw() {
   }
 }
 
+// Hajmli stol: tagida 3D, ustida moʻljal chiziqlari.
+function deep() {
+  const [w, h] = [canvas.clientWidth, canvas.clientHeight];
+  if (!w) return;
+  const k = Math.min(3, devicePixelRatio || 1);
+  if (canvas.width !== Math.round(w * k) || canvas.height !== Math.round(h * k)) [canvas.width, canvas.height] = [Math.round(w * k), Math.round(h * k)];
+  const c = c2;
+  c.setTransform(k, 0, 0, k, 0, 0);
+  c.clearRect(0, 0, w, h);
+  w3.resize(w, h);
+  const cb = !busy() && state?.status === 'active' ? cueBall() : null;
+  const mine = cb && myShot();
+  const white = busy() ? balls.find((b) => b.n === 0) : cb || balls.find((b) => b.n === 0);
+  const len = Math.hypot(dir.x, dir.y) || 1;
+  w3.show([...balls.filter((b) => b.n), ...(white ? [white] : [])], mine && { x: cb.x, y: cb.y, dx: dir.x / len, dy: dir.y / len, gap: R + 6 + power * 0.7 * (1 - strike) });
+  w3.render(w, h);
+  const line = (list, color, wide, dash = []) => {
+    c.strokeStyle = color;
+    c.lineWidth = wide;
+    c.setLineDash(dash);
+    c.beginPath();
+    for (const [x, y] of list) c.lineTo(...w3.dot(x, y, w, h));
+    c.stroke();
+    c.setLineDash([]);
+  };
+  const ring = (x, y, r) => Array.from({ length: 25 }, (_, q) => [x + Math.cos(q * 0.2618) * r, y + Math.sin(q * 0.2618) * r]);
+  if (state?.opening && !busy()) line([[250, 0], [250, H]], 'rgba(255,255,255,.35)', 1.5);
+  if (!mine) return;
+  const hit = sim.aim(balls.filter((b) => b.n), cb.x, cb.y, dir.x, dir.y);
+  const far = Math.hypot(hit.x - cb.x, hit.y - cb.y);
+  if (far > R) line([[cb.x + (dir.x / len) * R, cb.y + (dir.y / len) * R], [hit.x, hit.y]], 'rgba(255,255,255,.9)', 2, [7, 5]);
+  line(ring(hit.x, hit.y, R), 'rgba(255,255,255,.9)', 2);
+  if (hit.hit) line([[hit.hit.x, hit.hit.y], [hit.hit.x + (hit.hit.x - hit.x) * 2.6, hit.hit.y + (hit.hit.y - hit.y) * 2.6]], '#ffe04d', 2.5);
+  if (state.inHand) line(ring(cb.x, cb.y, R + 9), '#ffe04d', 2.5);
+}
+
 function replay(last, after) {
   const game = sim.run(last.before, last.shot);
   playing = game;
@@ -192,6 +233,7 @@ function settle() {
 
 function touch(e) {
   const box = canvas.getBoundingClientRect();
+  if (w3) return w3.touch((e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height) || [0, 0];
   const k = (H + 2 * EDGE) / box.width;
   return toTable((e.clientX - box.left) * k - EDGE, (e.clientY - box.top) * k - EDGE);
 }
@@ -199,8 +241,28 @@ function build() {
   canvas = make('canvas', 'pool');
   c2 = canvas.getContext('2d');
   scale = 1.7; // 3x ekranda ham tiniq
-  canvas.width = (H + 2 * EDGE) * scale;
-  canvas.height = (W + 2 * EDGE) * scale;
+  const size = () => ([canvas.width, canvas.height] = [(H + 2 * EDGE) * scale, (W + 2 * EDGE) * scale]);
+  size();
+  box3 = make('div', 'arena-box');
+  const gl = make('canvas', 'deep');
+  box3.append(gl, canvas);
+  three().then((T) => {
+    if (!T) return;
+    try {
+      const made = world(T, gl, () => {
+        w3 = null;
+        box3.classList.remove('d3');
+        size();
+        draw();
+      }, { fov: 26, area: 13, soft: 2048 });
+      table(made, sim, RED);
+      w3 = made;
+      box3.classList.add('d3');
+      new ResizeObserver(draw).observe(canvas);
+    } catch (e) {
+      console.warn('3D ochilmadi', e);
+    }
+  });
   const move = (e) => {
     if (!drag || !myShot()) return;
     const [x, y] = touch(e);
@@ -284,7 +346,7 @@ export function render(root, g, ui) {
   };
   tools.append(button('nudge', '◀', on && (() => turnBy(-0.4)), 'Moʻljalni chapga'), button('nudge', '▶', on && (() => turnBy(0.4)), 'Moʻljalni oʻngga'), range, num, button('act', 'Zarba', on && shoot));
   foot.append(tools);
-  if (canvas.parentNode !== root) root.replaceChildren(top, canvas, foot);
+  if (box3.parentNode !== root) root.replaceChildren(top, box3, foot);
   else {
     root.firstChild.replaceWith(top);
     // Kuch surgichi bosib turilganda almashtirilmasin.

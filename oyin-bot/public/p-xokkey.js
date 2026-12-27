@@ -2,7 +2,9 @@
 // server hali ko'rmagan harakatlarini shu yerning o'zida oldindan hisoblab chizadi.
 import { make } from './table.js';
 import { sound, buzz } from './fx.js';
-import { stage, still } from './canvas.js';
+import { still } from './canvas.js';
+import { stage3 } from './hajm.js';
+import { rink } from './sahna.js';
 import './xokkey-sim.js';
 
 const sim = globalThis.xokkeySim;
@@ -73,7 +75,7 @@ function disc(ctx, x, y, r, [light, dark], c) {
   }
 }
 
-function draw(ctx, w, h, now) {
+function draw(ctx, w, h, now, w3) {
   const { g } = my;
   const c = w / W;
   advance(now);
@@ -91,6 +93,14 @@ function draw(ctx, w, h, now) {
   my.seen = [shown.puck.x + my.err[0], shown.puck.y + my.err[1]];
   const foe = shown.pads[1 - g.me];
   my.foe = my.foe ? [my.foe[0] + (foe.x - my.foe[0]) * Math.min(1, dt * 22), my.foe[1] + (foe.y - my.foe[1]) * Math.min(1, dt * 22)] : [foe.x, foe.y];
+  if (w3) {
+    // Hajmli stol: tagida 3D, bu yerda faqat yozuvlar.
+    const turn = (x, y) => (g.me ? [W - x, H - y] : [x, y]);
+    const { x, y } = shown.pads[g.me];
+    w3.show({ own: turn(x, y), foe: turn(...my.foe), at: turn(...my.seen), live: g.phase === 'run', shown: g.phase !== 'goal', bump: 0 });
+    w3.render(w, h);
+    return words(ctx, w, h, now);
+  }
   const at = (x, y) => (g.me ? [(W - x) * c, (H - y) * c] : [x * c, y * c]);
 
   ctx.fillStyle = '#eef9ff';
@@ -142,6 +152,10 @@ function draw(ctx, w, h, now) {
     ctx.fill();
   }
 
+  words(ctx, w, h, now);
+}
+function words(ctx, w, h, now) {
+  const { g } = my;
   const say = (big, small) => {
     ctx.fillStyle = 'rgba(20, 18, 43, .72)';
     ctx.fillRect(0, h * 0.385, w, h * 0.23);
@@ -162,7 +176,10 @@ function touch(el) {
   const move = (e) => {
     const box = el.getBoundingClientRect();
     // Bita barmoq ostida qolib ketmasin, biroz yuqorida turadi.
-    const [x, y] = [((e.clientX - box.left) / box.width) * W, ((e.clientY - box.top) / box.height) * H - (e.pointerType === 'mouse' ? 0 : 8)];
+    const [a, b] = [(e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height];
+    const over = e.pointerType === 'mouse' ? 0 : 8;
+    const [p, q] = (el.w3 && el.w3.touch(a, b)) || [a * W, b * H];
+    const [x, y] = [p, q - over];
     my.aim = sim.home(my.g.me, ...(my.g.me ? [W - x, H - y] : [x, y]));
   };
   el.addEventListener('pointerdown', (e) => {
@@ -207,9 +224,9 @@ export const rejoined = () => {
 export function render(root, g, ui) {
   if (my?.id !== g.id) {
     my = { id: g.id, top: make('div', 'seats n2 quiz-seats'), foot: ui.text('p', 'quiz-foot', ''), n: g.ack, wait: [], hits: g.hits, last: performance.now(), drawn: 0, err: [0, 0], tail: [] };
-    my.el = stage('field-puck', 'Aeroxokkey stoli. Bitani barmoq bilan suring', W / H, draw);
+    my.el = stage3('field-puck', 'Aeroxokkey stoli. Bitani barmoq bilan suring', W / H, draw, (w3) => rink(w3, sim, MINE, FOE), { fov: 30, area: 11 });
     touch(my.el);
   }
-  if (my.top.parentNode !== root) root.replaceChildren(my.top, my.el, my.foot);
+  if (my.top.parentNode !== root) root.replaceChildren(my.top, my.el.box, my.foot);
   frame(g, ui);
 }
