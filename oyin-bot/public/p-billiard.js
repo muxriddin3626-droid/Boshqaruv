@@ -198,7 +198,7 @@ function touch(e) {
 function build() {
   canvas = make('canvas', 'pool');
   c2 = canvas.getContext('2d');
-  scale = 1.2;
+  scale = 1.7; // 3x ekranda ham tiniq
   canvas.width = (H + 2 * EDGE) * scale;
   canvas.height = (W + 2 * EDGE) * scale;
   const move = (e) => {

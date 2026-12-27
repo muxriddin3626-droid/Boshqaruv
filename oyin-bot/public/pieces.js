@@ -1,4 +1,4 @@
-// Shaxmat donalari (45x45). Rang CSS orqali beriladi: --fill va --line.
+// Shaxmat va shashka toshlari (45x45). Hajm beradigan ranglar (gradient) sahifaga bir marta qoʻyiladi.
 const BASE = '<path d="M10 39h25v-4c-3-2-4-4-5-6H15c-1 2-2 4-5 6z"/>';
 const SHAPES = {
   p: '<path d="M12 39h21c0-6-4-8-7-13h2v-3h-2a7 7 0 1 0-7 0h-2v3h2c-3 5-7 7-7 13z"/>',
@@ -7,8 +7,6 @@ const SHAPES = {
   b: '<circle cx="22.5" cy="7.5" r="2.5"/><path d="M16 30c1-3 1-4-1-7-2-6 4-10 7.5-13 3.5 3 9.5 7 7.5 13-2 3-2 4-1 7z"/><path d="M22.5 15v8M19 19h7"/>' + BASE,
   q: '<path d="M14 30 8 13l8 7 1-12 5.5 11L28 8l1 12 8-7-6 17z"/><circle cx="8" cy="12" r="2.2"/><circle cx="17" cy="7.5" r="2.2"/><circle cx="28" cy="7.5" r="2.2"/><circle cx="37" cy="12" r="2.2"/>' + BASE,
   k: '<path d="M22.5 4v9M18.5 7.5h8"/><path d="M15 30C8 26 7 17 14 15c4-1 7 1 8.5 4 1.5-3 4.5-5 8.5-4 7 2 6 11-1 15z"/><path d="M22.5 19v-3c-3-4 3-4 0 0"/>' + BASE,
-  m: '<circle cx="22.5" cy="22.5" r="17"/><circle cx="22.5" cy="22.5" r="11" class="ring"/>',
-  d: '<circle cx="22.5" cy="22.5" r="17"/><path d="m13 29-2-13 6 5 5.5-8 5.5 8 6-5-2 13z" class="crown"/>',
 };
 
 // Rasm qo'ymaganlar uchun: odamcha (m) va qizcha (f).
@@ -19,5 +17,22 @@ const FIGURES = {
 const FACE = '<circle cx="20.5" cy="21" r="1.3" fill="#333"/><circle cx="27.5" cy="21" r="1.3" fill="#333"/><path d="M21 25c2 2 4 2 6 0" fill="none" stroke="#a5483a" stroke-width="1.3" stroke-linecap="round"/>';
 export const figure = (kind) => `<svg viewBox="0 0 48 48" aria-hidden="true">${FIGURES[kind]}${FACE}</svg>`;
 
-export const svg = (piece) =>
-  `<svg viewBox="0 0 45 45" class="pc ${piece[0] === 'w' ? 'pw' : 'pb'}" aria-hidden="true">${SHAPES[piece[1]]}</svg>`;
+const stops = (id, ...colors) => `id="${id}">${colors.map((c, i) => `<stop offset="${i / (colors.length - 1)}" stop-color="${c}"/>`).join('')}`;
+const PAINT = [['pcw', '#fffef9', '#f4e8cd', '#c9ad7c'], ['pcb', '#6d6678', '#35303d', '#121016'], ['pcg', '#fff0a8', '#f7bd2f', '#b87408']]
+  .map((x) => `<linearGradient x1=".2" y1="0" x2=".75" y2="1" ${stops(...x)}</linearGradient>`).join('')
+  // Tosh ichidagi chuqurcha: yorugʻlik teskari tomondan tushadi.
+  + [['pcwi', '#cfb588', '#f7eedb'], ['pcbi', '#0d0b11', '#4f4959']].map((x) => `<linearGradient x1=".2" y1="0" x2=".7" y2="1" ${stops(...x)}</linearGradient>`).join('');
+globalThis.document?.body?.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${PAINT}</defs></svg>`);
+
+// Shashka toshi: chetida tishlari, oʻrtasida chuqurchasi bor.
+const disc = (c, king) => {
+  const [rim, line] = c === 'w' ? ['#8f7443', '#a88d5b'] : ['#08070a', '#8b8496'];
+  return `<circle cx="22.5" cy="24" r="18.4" fill="${rim}"/><circle cx="22.5" cy="22" r="18.2" fill="url(#pc${c})" stroke="${rim}" stroke-width=".9"/>`
+    + `<circle cx="22.5" cy="22" r="16" fill="none" stroke="${line}" stroke-width="1.7" stroke-dasharray="1.6 2.6" opacity=".75"/>`
+    + `<circle cx="22.5" cy="22" r="12.6" fill="url(#pc${c}i)" stroke="${line}" stroke-width=".7"/>`
+    + (king ? '<path d="m12.8 28.6-1.7-12.2 6 4.7 5.4-8.3 5.4 8.3 6-4.7-1.7 12.2q-9.7 2.6-19.4 0z" fill="url(#pcg)" stroke="#6b4204" stroke-width="1.1" stroke-linejoin="round"/><circle cx="22.5" cy="24.3" r="1.7" fill="#e5344a"/>'
+      : `<circle cx="22.5" cy="22" r="7.4" fill="url(#pc${c})" stroke="${line}" stroke-width=".5"/>`);
+};
+
+export const svg = ([c, kind]) =>
+  `<svg viewBox="0 0 45 45" class="pc ${c === 'w' ? 'pw' : 'pb'}" aria-hidden="true">${kind === 'm' || kind === 'd' ? disc(c, kind === 'd') : `<g class="rim">${SHAPES[kind]}</g>${SHAPES[kind]}`}</svg>`;

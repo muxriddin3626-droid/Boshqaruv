@@ -64,6 +64,7 @@ async function main() {
   });
   const commands = [
     { command: 'start', description: '🏠 Bosh menyu' },
+    { command: 'oyinlar', description: '🎮 Hamma oʻyinlar, rasmli menyu' },
     { command: 'yakka', description: '🌸 Bir kishilik oʻyinlar' },
     { command: 'uy', description: '🏡 Bizning uyimiz (juftlar uchun)' },
     { command: 'dostlar', description: '🤝 Doʻstlarim' },

@@ -10,10 +10,11 @@ const GREEN = /^(✅|▶️|➕|⚔️)/u;
 const BLUE = /^(🔁|📤|📡 Yangi|❤️ Tanishish|💬 Obuna)/u;
 // Pastki menyu: doska o'yinlari ko'k, davra o'yinlari va jumboq yashil, bir kishilik va tanishuv qizil.
 const KEYS = [
+  [/👇$/u, undefined], // tur sarlavhasi rangsiz
   [/^(🃏 Durak,|🎲 Ludo|🟦|🏒|💣|🎯|🏰|🏁|🏃|🐍|⚽|💞|🕵|🛋|🔤|👗|🍬|🎂|🎀|🕶|🌈|🧠|🎱|🎨|🌉|💭|🖌)/u, 'success'],
   [/^(♟ Shaxmat|⚫|🔴|🎲|🃏|🧩|🚢|❌ Besh)/u, 'primary'],
   [/^(🎉|♟ Kunlik|💘)/u, 'success'],
-  [/^(💬|📡|🌸|🏡)/u, 'danger'],
+  [/^(💬|📡|🌸|🏡|🎮)/u, 'danger'],
 ];
 const inline = (b) => (RED.test(b.text) ? 'danger' : GREEN.test(b.text) ? 'success' : b.web_app || BLUE.test(b.text) ? 'primary' : undefined);
 const key = (text) => KEYS.find(([re]) => re.test(text))?.[1];

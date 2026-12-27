@@ -929,7 +929,9 @@ test('3 kishilik durak: havola, restart, yakun va robotli stol', async () => {
   await msg(461, '/start');
   // Yangi odamga menyu emas, toʻrtta oʻyin: oʻzi tanlaydi, darrov ochiladi.
   assert.equal(last(461).reply_markup.keyboard, undefined);
-  const picks = last(461).reply_markup.inline_keyboard.flat().filter((b) => b.web_app).map((b) => b.web_app.url.split('kind=')[1]);
+  const urls = last(461).reply_markup.inline_keyboard.flat().filter((b) => b.web_app).map((b) => b.web_app.url);
+  assert.match(urls.pop(), /\/app\/oyinlar$/, 'qolganlari rasmli menyuda');
+  const picks = urls.map((u) => u.split('kind=')[1]);
   assert.deepEqual(picks, ['checkers', 'chess', 'mafiya', 'xokkey']);
   // Doskali oʻyin ham bir bosishda, yengil robot bilan boshlanadi. Tashlab ketsa, bir marta sababi soʻraladi.
   await msg(459, '/start');
@@ -988,9 +990,16 @@ test('3 kishilik durak: havola, restart, yakun va robotli stol', async () => {
   const keys = sent.findLast((m) => m.chat_id === 461 && m.reply_markup?.keyboard).reply_markup.keyboard.flat().map((b) => b.text);
   for (const { icon, name } of Object.values(require('../src/davra'))) assert.ok(keys.some((k) => k.startsWith(`${icon} ${name}`)), name);
   assert.equal(new Set(keys).size, keys.length, 'bir xil yozuvli tugma yoʻq');
-  assert.deepEqual(keys.slice(1, 4).map((k) => k.split(' ')[1]), ['Bizning', 'Koʻprik', 'Bir']);
-  // Bir kishilik o'yinlar: har bir tugma o'z sahifasini ochadi, sahifa fayllari bor.
+  assert.deepEqual(keys.slice(0, 5).map((k) => k.split(' ')[1]), ['Rasmli', 'Bir', 'Bizning', 'DOSKA', 'Shaxmat']);
+  // Rasmli menyu va tur sarlavhalari: rasm, izoh va sahifa tugmasi.
   await msg(461, keys[0]);
+  assert.match(last(461).reply_markup.inline_keyboard[0][0].web_app.url, /\/app\/oyinlar$/);
+  for (const head of keys.filter((k) => k.endsWith('👇'))) {
+    await msg(461, head);
+    assert.match(last(461).reply_markup.inline_keyboard[0][0].web_app.url, /\/app\/oyinlar\?tur=[a-z]+$/, head);
+  }
+  // Bir kishilik o'yinlar: har bir tugma o'z sahifasini ochadi, sahifa fayllari bor.
+  await msg(461, keys[1]);
   const solo = last(461).reply_markup.inline_keyboard.flat();
   assert.equal(solo.length, 8);
   const pageOf = async (name) => (await fetch(`http://localhost:${port}/app/${name}`)).status;

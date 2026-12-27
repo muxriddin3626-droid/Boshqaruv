@@ -10,6 +10,7 @@ tg?.disableVerticalSwipes?.();
 tg?.setHeaderColor?.('#fff1f7');
 tg?.setBackgroundColor?.('#fff1f7');
 const $ = (s) => document.querySelector(s);
+const fromMenu = new URLSearchParams(location.search).get('from') === 'menu'; // rasmli menyudan
 
 // Tartib - ro'yxatdagi tartib. how - birinchi ochilganda ko'rsatiladigan yo'riqnoma.
 const GAMES = {
@@ -122,7 +123,7 @@ function home() {
   now?.stop?.();
   now = null;
   document.body.className = '';
-  tg?.BackButton?.hide();
+  if (!fromMenu) tg?.BackButton?.hide();
   $('#tools').replaceChildren();
   const snd = button('ico', '');
   soundButton(snd);
@@ -276,7 +277,8 @@ async function play(kind) {
 
 tg?.BackButton?.onClick(() => {
   shut();
-  if (now) home();
+  if (fromMenu) location.href = 'oyinlar?tur=yakka';
+  else if (now) home();
 });
 api('yakka').then((data) => {
   state = data;

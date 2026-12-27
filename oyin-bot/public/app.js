@@ -37,10 +37,11 @@ function askAge(asked) {
   $('#years').focus({ preventScroll: true });
 }
 
-// Tanishuv ilovasidan kelingan bo'lsa, orqaga qaytish tugmasi.
-if (query.get('from') === 'app' && tg?.BackButton) {
+// Tanishuv ilovasidan yoki rasmli menyudan kelingan bo'lsa, orqaga qaytish tugmasi.
+const back = { app: 'love?tab=play', menu: 'oyinlar' }[query.get('from')];
+if (back && tg?.BackButton) {
   tg.BackButton.show();
-  tg.BackButton.onClick(() => (location.href = 'love?tab=play'));
+  tg.BackButton.onClick(() => (location.href = back));
 }
 const gameId = query.get('game');
 
@@ -107,7 +108,7 @@ function connect() {
     }
     if (msg.t === 'left') { // robot bilan oʻyindan chiqdi
       fatal = true;
-      if (query.get('from') === 'app') location.href = 'love?tab=play';
+      if (back) location.href = back;
       else tg?.close?.();
       $('#status').textContent = 'Oʻyindan chiqdingiz.';
       return;
@@ -155,6 +156,7 @@ function connect() {
     if (!myTurn && g.moves.length) buzz('turn');
     if (was) effects(was);
     render();
+    slide(was);
     if (TABLES[g.kind] && !was) $('#sound').before($('#how')); // pastki qator ekranga sigʻmasligi mumkin
     howButton($('#how'), g.kind);
     if (!was && !ended()) firstTime(g.kind);
@@ -188,7 +190,60 @@ function effects(was) {
     const hit = shot.how !== 'otmadi';
     sound(hit ? 'hit' : 'miss');
     if (hit) buzz('hit');
-  } else sound(g.check >= 0 ? 'check' : TABLES[g.kind] ? 'card' : 'move');
+  } else sound(g.check >= 0 ? 'check' : TABLES[g.kind] ? 'card' : taken(was).length ? 'take' : 'move');
+}
+
+// ---------- Jonli yurish ----------
+// Tosh eski joyidan yangisiga sirpanib boradi, urilgani kichrayib yoʻqoladi.
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const men = (board, c) => board.filter((p) => p[0] === c).length;
+// Shu yurishda urilgan toshlarning kataklari.
+function taken(was) {
+  if (g.kind !== 'chess' && g.kind !== 'checkers') return [];
+  const c = ['w', 'b'].find((x) => men(g.board, x) < men(was.board, x));
+  return c ? was.board.flatMap((p, sq) => (p[0] === c && g.board[sq][0] !== c ? [sq] : [])) : [];
+}
+function glide(el, from, stops, ms) {
+  const at = el.getBoundingClientRect();
+  const put = (r) => `translate(${r.left + r.width / 2 - at.left - at.width / 2}px, ${r.top + r.height / 2 - at.top - at.height / 2}px)`;
+  const cell = el.parentNode;
+  cell.classList.add('fly');
+  const end = () => cell.classList.remove('fly');
+  el.animate([from, ...stops].map((r) => ({ transform: put(r), easing: 'cubic-bezier(.3, .1, .25, 1)' })), { duration: ms }).finished.then(end, end);
+}
+function slide(was) {
+  if (calm.matches || !was || was.kind !== g.kind || !g.last || String(was.last) === String(g.last) || g.status === 'cancelled') return;
+  if (g.kind === 'nardi') {
+    // last - shu navbatdagi hamma yurishlar: [qayerdan, qayerga, ...]
+    const [a, b] = g.last.slice(-2);
+    const chip = cells[nardiPoint(b)]?.lastElementChild;
+    const old = cells[nardiPoint(a)];
+    if (!chip || !old || b > 23) return;
+    const pile = old.lastElementChild?.getBoundingClientRect();
+    const r = old.getBoundingClientRect();
+    const top = nardiPoint(a) < 12;
+    glide(chip, pile || { left: r.left, width: r.width, top: top ? r.top : r.bottom - r.width, height: r.width }, [chip.getBoundingClientRect()], 320);
+    return;
+  }
+  if (g.kind !== 'chess' && g.kind !== 'checkers') return;
+  const cell = (sq) => cells[flipped() ? 63 - sq : sq];
+  const rect = (sq) => cell(sq).getBoundingClientRect();
+  const color = was.board[g.last[0]][0];
+  if (!color || g.board[g.last.at(-1)][0] !== color) return; // orada yurishlar oʻtib ketgan
+  const ms = 190 + 110 * (g.last.length - 1);
+  const run = (path) => {
+    const el = cell(path.at(-1)).querySelector('.pc');
+    if (el) glide(el, rect(path[0]), path.slice(1).map(rect), ms);
+  };
+  run(g.last);
+  // Rokirovka: ruh ham birga yuradi.
+  if (g.kind === 'chess' && was.board[g.last[0]][1] === 'k' && Math.abs(g.last[1] - g.last[0]) === 2) run(g.last[1] > g.last[0] ? [g.last[1] + 1, g.last[1] - 1] : [g.last[1] - 2, g.last[1] + 1]);
+  for (const sq of taken(was)) {
+    const ghost = Object.assign(document.createElement('span'), { className: 'eaten', innerHTML: svg(was.board[sq]) });
+    cell(sq).append(ghost);
+    ghost.animate([{ opacity: 1, transform: 'none' }, { opacity: 1, transform: 'none', offset: 0.55 }, { opacity: 0, transform: 'scale(.2) rotate(25deg)' }], { duration: ms + 170, fill: 'forwards' })
+      .finished.then(() => ghost.remove(), () => ghost.remove());
+  }
 }
 
 const ended = () => g && (g.status === 'done' || g.status === 'cancelled');
@@ -251,6 +306,7 @@ function whatNow() {
 
 function play(move) {
   send({ t: 'move', id: move.id });
+  buzz('move');
   g.moves = [];
 }
 
@@ -319,10 +375,13 @@ const XO = {
   bo: '<path pathLength="1" d="M17 5.5C9 4.5 5 10 5.5 16s5.5 9.5 11 8.5 8.5-6 8-11S20 6 14.5 6.5"/>',
 };
 
+// Gʻalaba qatori: last da shu toshlarning hammasi turadi.
+const won = (sq) => g.status === 'done' && g.winner && g.last?.length > 3 && g.last.includes(sq);
+
 function renderXo() {
   cells.forEach((el, sq) => {
     const piece = g.board[sq];
-    el.className = ['xo', piece, g.last?.includes(sq) && 'last'].filter(Boolean).join(' ');
+    el.className = ['xo', piece, g.last?.includes(sq) && 'last', won(sq) && 'win'].filter(Boolean).join(' ');
     if (el.dataset.piece !== piece) {
       const first = el.dataset.piece === undefined;
       el.dataset.piece = piece;
@@ -338,7 +397,7 @@ function renderFour() {
   cells.forEach((el, sq) => {
     const piece = g.board[sq];
     const fresh = piece && el.dataset.piece === '';
-    el.className = ['hole', piece, g.last?.includes(sq) && 'last', targets.has(sq) && 'next', fresh && 'fall'].filter(Boolean).join(' ');
+    el.className = ['hole', piece, g.last?.includes(sq) && 'last', won(sq) && 'win', targets.has(sq) && 'next', fresh && 'fall'].filter(Boolean).join(' ');
     el.style.setProperty('--row', Math.floor(sq / 7) + 1);
     el.dataset.piece = piece;
     el.dataset.sq = `${sq % 7}-${Math.floor(sq / 7)}`;
@@ -348,8 +407,12 @@ function renderFour() {
 
 // Ekrandagi i-joy (qarab turgan tomonning yo'li bo'yicha) -> server raqami. 24 - tashqariga.
 const nardiPoint = (i) => (i < 24 && side() === 'b' ? (i + 12) % 24 : i);
-const FACES = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+// Zar yuzi chizilgan: shrift belgisidan tiniqroq.
+const PIPS = [[], [4], [2, 6], [2, 4, 6], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
+const die = (n) => `<svg viewBox="0 0 32 32" role="img" aria-label="${n}"><rect x="1" y="1" width="30" height="30" rx="7"/>${PIPS[n].map((k) => `<circle cx="${8 + (k % 3) * 8}" cy="${8 + Math.floor(k / 3) * 8}" r="2.9"/>`).join('')}</svg>`;
+const put = (el, html) => el.dataset.html !== html && Object.assign(el, { innerHTML: el.dataset.html = html });
 
+let rolled = null;
 function renderNardi(targets) {
   const sources = new Set(path.length ? [] : g.moves.map((m) => m.path[0]));
   cells.forEach((el, i) => {
@@ -374,12 +437,16 @@ function renderNardi(targets) {
   const rest = [...left];
   const all = dice[0] === dice[1] ? [...dice, ...dice] : dice;
   // O'ynalgan zarlar xira ko'rinadi.
-  $('.now').innerHTML = g.status === 'done' ? '' : all.map((d) => {
+  put($('.now'), g.status === 'done' ? '' : all.map((d) => {
     const k = rest.indexOf(d);
     if (k >= 0) rest.splice(k, 1);
-    return `<b class="d${g.turn}${k < 0 ? ' used' : ''}">${FACES[d]}</b>`;
-  }).join('');
-  $('.prev').innerHTML = prev ? prev.dice.map((d) => `<b class="d${prev.color}">${FACES[d]}</b>`).join('') : '';
+    return `<b class="d${g.turn}${k < 0 ? ' used' : ''}">${die(d)}</b>`;
+  }).join(''));
+  // Yangi tashlangan zar dumalab tushadi.
+  const roll = JSON.stringify([g.turn, dice, prev]);
+  $('.now').classList.toggle('roll', rolled !== null && rolled !== roll);
+  rolled = roll;
+  put($('.prev'), prev ? prev.dice.map((d) => `<b class="d${prev.color}">${die(d)}</b>`).join('') : '');
 }
 
 function renderFace(el, person) {
@@ -567,6 +634,7 @@ function tick() {
     const el = $(`${id} .clock`);
     el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
     el.className = `clock${on ? ' on' : ''}${on && s <= 30 ? ' low' : ''}`;
+    $(id).className = `player${on ? ' moves' : ''}${on && g.robot && c !== g.me ? ' thinks' : ''}`;
   }
 }
 setInterval(tick, 250);

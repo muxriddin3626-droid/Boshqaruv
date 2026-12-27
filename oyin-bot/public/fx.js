@@ -54,6 +54,7 @@ const tune = (notes, step, opts) => notes.forEach((n, i) => tone(n, i * step, st
 
 const SOUNDS = {
   move: () => { tone(240, 0, 0.07, { type: 'triangle', to: 120, vol: 0.35 }); noise(0, 0.04, 1800, 0.18); },
+  take: () => { noise(0, 0.05, 2600, 0.3); tone(330, 0.02, 0.1, { type: 'triangle', to: 90, vol: 0.4 }); noise(0.09, 0.05, 1200, 0.2); },
   card: () => noise(0, 0.11, 5000, 0.28, 900),
   check: () => tune([660, 880], 0.1, { type: 'square', vol: 0.07 }),
   miss: () => noise(0, 0.35, 900, 0.3, 200),

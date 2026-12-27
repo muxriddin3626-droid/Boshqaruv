@@ -20,6 +20,7 @@ const juftlik = require('./juftlik');
 const share = require('./share');
 const GIFTS = require('./gifts');
 const { KINDS } = require('./rules');
+const katalog = require('./katalog');
 const { hmac, seal, unseal } = require('./secret');
 const { limiter } = require('./guard');
 
@@ -205,6 +206,7 @@ function createApi({ auth, social, push, online }) {
     ...friends.methods(fail, social),
     ...puzzle.methods(fail),
     ...yakka.methods(fail),
+    ...katalog.methods(fail),
     ...juftlik.methods(fail, social, { matches, matched }),
     ...share.methods(fail, social),
     async me(me) {

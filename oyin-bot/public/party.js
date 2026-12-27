@@ -14,8 +14,9 @@ tg?.setBackgroundColor?.('#14122b');
 tg?.disableVerticalSwipes?.();
 const $ = (s) => document.querySelector(s);
 const query = new URLSearchParams(location.search);
-const goBack = () => (query.get('from') === 'app' ? (location.href = 'love?tab=play') : tg?.close?.());
-if (query.get('from') === 'app' && tg?.BackButton) {
+const back = { app: 'love?tab=play', menu: 'oyinlar' }[query.get('from')];
+const goBack = () => (back ? (location.href = back) : tg?.close?.());
+if (back && tg?.BackButton) {
   tg.BackButton.show();
   tg.BackButton.onClick(goBack);
 }
@@ -181,7 +182,7 @@ async function take(next, at) {
 
 function effects(was) {
   if (g.status === 'open') return;
-  game.effects?.(was, g, ui);
+  if (was.status !== 'open') game.effects?.(was, g, ui); // kutish xonasida hali oʻyin holati yoʻq
   if (g.status === 'done') {
     if (was.status === 'done') return;
     const how = game.how(g);

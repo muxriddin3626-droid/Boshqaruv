@@ -11,6 +11,10 @@ export function stage(cls, label, ratio, draw) {
   el.ariaLabel = label;
   const ctx = el.getContext('2d');
   let running = false;
+  // Ekran 3x boʻlsa rasm ham 3x chiziladi. Telefon ulgurmasa (kadrlar siyraklashsa) 2x ga tushadi.
+  let sharp = 3;
+  let slow = 0;
+  let last = 0;
   const loop = (now) => {
     if (!el.isConnected) {
       running = false;
@@ -18,7 +22,10 @@ export function stage(cls, label, ratio, draw) {
     }
     const w = el.clientWidth;
     const h = el.clientHeight;
-    const k = Math.min(2, devicePixelRatio || 1);
+    if (sharp > 2 && last) slow = Math.max(0, slow + (now - last > 24 ? 1 : -0.34));
+    last = now;
+    if (slow > 24) sharp = 2;
+    const k = Math.min(sharp, devicePixelRatio || 1);
     if (el.width !== Math.round(w * k) || el.height !== Math.round(h * k)) [el.width, el.height] = [Math.round(w * k), Math.round(h * k)];
     ctx.setTransform(k, 0, 0, k, 0, 0);
     draw(ctx, w, h, now);
@@ -27,6 +34,7 @@ export function stage(cls, label, ratio, draw) {
   el.run = () => {
     if (running) return;
     running = true;
+    last = 0;
     requestAnimationFrame(loop);
   };
   return el;
