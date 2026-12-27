@@ -150,8 +150,10 @@ $('#visit').onclick = (e) => {
 };
 function visit() {
   const on = Boolean(g.visit) && g.status === 'active';
-  if (on && $('#visit').hidden) buzz('turn');
+  if (on && g.visit === true && $('#visit').hidden) buzz('turn');
   $('#visit').hidden = !on;
+  $('#visit p').textContent = g.visit === 'wait' ? '⏳ Raqib javobini kutyapmiz...' : '🎉 Jonli raqib bor! U bilan 0 dan oʻynaysizmi?';
+  $('#visit div').hidden = g.visit === 'wait';
 }
 
 async function take(next, at) {

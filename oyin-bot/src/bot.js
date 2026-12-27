@@ -2,6 +2,7 @@ const { Telegraf, Markup } = require('telegraf');
 const db = require('./db');
 const games = require('./games');
 const lobby = require('./lobby');
+const swap = require('./swap');
 const live = require('./live');
 const tour = require('./tour');
 const subs = require('./subs');
@@ -1064,6 +1065,26 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   bot.action('stop', async (ctx) => {
     await lobby.cancel(ctx.from.id);
     await ctx.editMessageText('Qidiruv bekor qilindi.').catch(() => {});
+  });
+
+  // ---------- Robot bilan oʻynayotganga jonli raqib ----------
+
+  const roomName = (r) => (r.seats ? `${r.rules.icon} ${r.rules.name}` : GAME[r.kind]);
+  const roomButton = (r) => (r.seats ? Markup.inlineKeyboard([partyButton(r, '▶️ Davom ettirish')]) : boardButton(r));
+  swap.setSay({
+    ask: (id, r) =>
+      send(id, `🎉 <b>Jonli raqib bor!</b>\n\n${roomName(r)}: robot oʻrniga u bilan 0 dan oʻynaysizmi?`,
+        Markup.inlineKeyboard([[btn('✅ Ha, oʻynayman', `vs:${r.id}:1`)], [btn('🤖 Robot bilan qolaman', `vs:${r.id}:0`)]])),
+    over: (id, r) => send(id, '😔 Raqib javob bermadi. Oʻyiningiz robot bilan davom etadi, yana kimdir kelsa aytaman.', roomButton(r)),
+  });
+  bot.action(/^vs:(\w+):([01])$/, async (ctx) => {
+    await dropButtons(ctx);
+    const room = games.get(ctx.match[1]) || party.get(ctx.match[1]);
+    const yes = ctx.match[2] === '1';
+    const res = room ? await swap.answer(room, ctx.from.id, yes) : 'late';
+    if (res === 'wait') return ctx.reply('⏳ Zoʻr! Raqib ham rozi boʻlsa, darrov ulayman.');
+    if (res === 'late' || (yes && !res)) return ctx.reply('Raqib boshqa oʻyinga kirib ketdi.', menuOf(ctx.from.id));
+    if (!yes) return ctx.reply('👌 Yaxshi, robot bilan davom etasiz.', room && (await roomButton(room)));
   });
 
   // ---------- Onlayn odamlarga taklif ----------

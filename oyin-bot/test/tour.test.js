@@ -6,6 +6,7 @@ const os = require('os');
 const path = require('path');
 
 process.env.DB_PATH = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'tour-')), 't.db');
+process.env.ROBOT_PACE = '0.03';
 delete process.env.TURSO_DATABASE_URL;
 delete process.env.TOUR_START;
 delete process.env.TOUR_MINUTES;

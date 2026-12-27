@@ -24,7 +24,7 @@ const PAY = {
   first: { coins: 25, xp: 25, points: 3 }, safe: { coins: 12, xp: 12, points: 1 }, loser: { coins: 3, xp: 5, points: 0 },
 };
 
-const events = new EventEmitter(); // 'wait' (stol, kim), 'here' (ochiq stol sahifasi ochildi), 'start', 'update', 'frame' (jonli o'yin qadami), 'turn', 'react', 'say', 'ink', 'end'
+const events = new EventEmitter(); // 'wait' (stol, kim), 'here' (ochiq stol sahifasi ochildi), 'made' (ikki robot stolidan yangi stol), 'start', 'update', 'frame' (jonli o'yin qadami), 'turn', 'react', 'say', 'ink', 'end'
 let extraWait = () => 0; // birga o'ynash vaqtida stol uzoqroq kutadi (src/gather.js)
 const fillMs = (t) => FILL_MS + extraWait(t);
 const tables = new Map();
@@ -204,7 +204,8 @@ const replace = enter(async (userId, id) => {
 });
 
 // Robotlar bilan yolg'iz o'ynayotgan odam jonli raqibga rozi bo'ldi (src/swap.js): stoli jim yopiladi, o'zi kutayotgan stolga o'tiradi.
-const alone = (t) => t.status === 'active' && !t.chat && !t.rules.team && !t.coming?.size && present(t).length === 1;
+const alone = (t) => t.status === 'active' && !t.chat && !t.rules.team && !t.coming?.size && present(t).length === 1
+  && (!t.rules.adult || db.isAdult(t.users[seatOf(t, present(t)[0])])); // 18+ oʻyinda begona bilan faqat kattalar
 const joinHost = lobby.locked(async (t, other) => {
   if (!alone(t) || other.status !== 'open' || !other.seats.length || other.seats.length >= other.size) return false;
   const [id] = present(t);
@@ -218,6 +219,25 @@ async function merge(t, other) {
   if (!(await joinHost(t, other))) return false;
   await fill(other); // 3-4 kishilik stolda qolgan joylarga robotlar: ikkalasi kutib qolmasin
   return true;
+}
+
+// Ikkalasi ham robotlar bilan o'ynayotgan edi va ikkalasi rozi bo'ldi: yangi stolga o'tishadi.
+const joinBoth = lobby.locked(async (a, b) => {
+  if (!alone(a) || !alone(b)) return null;
+  const [x, y] = [present(a)[0], present(b)[0]];
+  if (await db.blocked(x, y)) return null;
+  for (const t of [a, b]) {
+    close(t);
+    await save(t);
+  }
+  const t = await make(x, a.kind, Math.min(a.size, b.size), false);
+  events.emit('made', t);
+  return sit(t, y);
+});
+async function unite(a, b) {
+  const t = await joinBoth(a, b);
+  if (t) await fill(t);
+  return t;
 }
 
 // Tugagan stoldan keyin yana o'ynash: birinchi bosgan yangi stol ochadi, qolganlar o'shanga o'tiradi.
@@ -504,7 +524,7 @@ function view(t, me) {
   return {
     id: t.id, kind: t.kind, name: t.rules.name, icon: t.rules.icon, about: t.rules.about,
     size: t.size, status: t.status, open: t.open, me, host: me === 0,
-    visit: Boolean(t.visitor), link: t.status === 'open' ? linkOf(t.id) : null, fillIn: t.status === 'open' && t.open ? Math.max(0, fillMs(t) - (Date.now() - t.since)) : null,
+    visit: t.visitor || t.mate ? (t.yes ? 'wait' : true) : false, link: t.status === 'open' ? linkOf(t.id) : null, fillIn: t.status === 'open' && t.open ? Math.max(0, fillMs(t) - (Date.now() - t.since)) : null,
     seats: t.seats.map((id, i) => ({ name: t.users[i].name, ...games.look(t.users[i], id), ...avatar.view(t, i), ...seat(t, i, me) })),
     felt: rewards.wearing(t.users[me], 'felt'), reactions: games.reactions(t), left: taps.left(t, me, games.reactions(t)), reward: t.rewards[me] || null,
     ...(t.status === 'done' && { next: next.after(t.kind), bonus: t.quests?.[t.seats[me]]?.find((q) => q.say)?.say || null }),
@@ -539,6 +559,6 @@ async function sweep(now = Date.now()) {
 }
 
 module.exports = {
-  KINDS, events, hold, alone, merge, clash, active: () => [...tables.values()], present, restore, find, create, host, setMessage, inChat, join, replace, fill, leave, move, back, react, say, draw, view, frame, sweep, seatOf, human,
+  KINDS, events, hold, alone, merge, unite, clash, active: () => [...tables.values()], present, restore, find, create, host, setMessage, inChat, join, replace, fill, leave, move, back, react, say, draw, view, frame, sweep, seatOf, human,
   again, quick, setWait: (fn) => (extraWait = fn), get: (id) => tables.get(id), activeOf: (id) => byUser.get(id) || null, setLink: (fn) => (linkOf = fn),
 };

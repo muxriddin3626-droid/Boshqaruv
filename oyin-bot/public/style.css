@@ -563,7 +563,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 [data-left]::after { content: attr(data-left); position: absolute; top: -6px; right: -3px; min-width: 18px; padding: 0 4px; box-sizing: border-box; text-align: center; border-radius: 10px; background: var(--accent); color: var(--accent-text); font-size: 11px; font-weight: 800; line-height: 18px; }
 [data-left='🔒'] { opacity: .6; }
 .pop { position: sticky; bottom: 8px; z-index: 21; margin-top: 8px; padding: 12px; border: 1px solid var(--accent); border-radius: 14px; background: #1c1938; box-shadow: 0 -8px 30px rgba(0, 0, 0, .6); }
-.pop[hidden] { display: none; } .pop p { margin: 0 0 10px; font-weight: 700; } .pop div { display: flex; gap: 8px; }
+.pop[hidden] { display: none; } .pop p { margin: 0 0 10px; font-weight: 700; } .pop div { display: flex; gap: 8px; } .pop div[hidden] { display: none; }
 .pop button { flex: 1; min-height: 44px; border: 0; border-radius: 12px; background: var(--panel); color: var(--text); font-weight: 700; } .pop [data-yes='1'] { background: var(--accent); color: var(--accent-text); }
 #log .wait { opacity: .75; }
 

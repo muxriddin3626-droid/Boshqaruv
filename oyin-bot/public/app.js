@@ -540,8 +540,10 @@ function render() {
   }
   drawLeft();
   // Qiz bola uchun: raqib yozmoqchi, ruxsat berasizmi?
-  if (g.visit && $('#visit').hidden) buzz('turn');
-  $('#visit').hidden = !g.visit || g.status !== 'active';
+  if (g.visit === true && $('#visit').hidden) buzz('turn');
+  $('#visit').hidden = !g.visit || !['waiting', 'active'].includes(g.status);
+  $('#visit p').textContent = g.visit === 'wait' ? '⏳ Raqib javobini kutyapmiz...' : '🎉 Jonli raqib bor! U bilan 0 dan oʻynaysizmi?';
+  $('#visit div').hidden = g.visit === 'wait';
   $('#permit').hidden = !g.asks;
   $('#permit p').textContent = `✍️ ${g.players[rival].name} sizga yozmoqchi. Ruxsat berasizmi?`;
   tick();

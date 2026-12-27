@@ -30,9 +30,10 @@ if (!isMainThread) {
   let extra = true;
   const levelOf = (id) => Object.keys(ROBOTS).find((k) => ROBOTS[k].some((r) => r.id === id));
   const pick = (level) => ROBOTS[level][Math.floor(Math.random() * ROBOTS[level].length)].id;
-  // Odamdek oʻylab yuradi. Nardida bitta navbatda bir necha tosh suriladi, shuning uchun u tezroq.
+  // Har yurishga 10 soniyacha. Nardida bitta navbatda bir necha tosh suriladi, shuning uchun u tezroq.
+  // Soati kamaysa tezlashadi: robot vaqtdan yutqazib qoʻymasin.
   const SPEED = Number(process.env.ROBOT_PACE) || 1; // testlar uchun
-  const delayOf = (kind) => (kind === 'nardi' ? 1000 + Math.random() * 900 : 1900 + Math.random() * 2300) * SPEED;
+  const delayOf = (g, color) => Math.min(g.kind === 'nardi' ? 4000 + Math.random() * 1000 : 9000 + Math.random() * 1000, g.clock[color] / 12) * SPEED;
 
   let worker = null;
   let counter = 0;
@@ -91,7 +92,7 @@ if (!isMainThread) {
     const id = g.players[color];
     if (g.status !== 'active' || !games.isRobot(id) || g.thinking) return;
     g.thinking = true;
-    await new Promise((r) => setTimeout(r, delayOf(g.kind)));
+    await new Promise((r) => setTimeout(r, delayOf(g, color)));
     g.level ||= await levelFor(g, id).catch(() => 'gentle');
     if (g.status === 'active' && g.level === 'gentle' && g.kind === 'chess' && hopeless(g.engine.state())) {
       g.thinking = false;

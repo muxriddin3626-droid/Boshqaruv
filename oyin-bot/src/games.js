@@ -320,7 +320,7 @@ function view(g, color) {
     robot: g.robot, tour: Boolean(g.tour), chat: g.chat, freeChat: g.freeChat, canWrite: g.freeChat && subs.canWrite(g.users[color]), subscribed: subs.canWrite(g.users[color]),
     freeMsgs: subs.writesFree(g.users[color]) ? null : subs.msgsLeft(g.users[color]), price: subs.FROM, phrases: PHRASES, reactions: reactions(g),
     left: taps.left(g, color, [...reactions(g), ...PHRASES]),
-    visit: Boolean(g.visitor), asks: g.allow[rules.other(color)] === 'asked', held: g.held[color] || null, refused: g.allow[color] === false,
+    visit: g.visitor || g.mate ? (g.yes ? 'wait' : true) : false, asks: g.allow[rules.other(color)] === 'asked', held: g.held[color] || null, refused: g.allow[color] === false,
     ...(g.status === 'done' && !g.tour && { next: next.after(g.kind), bonus: g.quests?.[g.players[color]]?.find((q) => q.say)?.say || null }),
   };
 }
@@ -338,6 +338,7 @@ let watching = () => false;
 
 module.exports = {
   PHRASES, events, create, restore, join, move, resign, drop, offerDraw, say, permit, react, reactions, askAge, look, view, sweep, colorOf, finish, isRobot, refresh,
+  open: () => [...games.values()].filter((g) => ['waiting', 'active'].includes(g.status)),
   running: () => [...games.values()].filter((g) => g.status === 'active'),
   get: (id) => games.get(id), watching: (...args) => watching(...args), setWatching: (fn) => (watching = fn),
   // Shu turnirning tugamagan o'yini bormi?

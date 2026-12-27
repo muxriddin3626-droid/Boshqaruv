@@ -2,6 +2,7 @@ require('dotenv').config();
 const db = require('./db');
 const games = require('./games');
 const lobby = require('./lobby');
+const swap = require('./swap');
 const tour = require('./tour');
 const live = require('./live');
 const robot = require('./robot');
@@ -86,6 +87,8 @@ async function main() {
     setTimeout(fillQueue, 5000);
   };
   fillQueue();
+  const swapMs = Number(process.env.SWAP_MS ?? 3000); // testlarda 0: oʻchiq
+  if (swapMs) setInterval(swap.tick, swapMs);
   // Koʻp odamga yozadi, shuning uchun navbatlarni toʻxtatmasdan alohida yuradi.
   setInterval(() => gather.tick(gatherSay).then((n) => n !== null && console.log(`Birga oʻynash: ${n} kishiga yozildi`)).catch((e) => console.error('Birga oʻynash xatosi:', e.message)), 30000);
 

@@ -380,6 +380,23 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
   });
   const fullInk = (ws) => ws.party.ink?.length && send(ws, { t: 'ink', all: ws.party.ink });
 
+  // ws.again tufayli yangi oʻyinga shu sahifaning oʻzi oʻtadi, botdan ortiqcha xabar bormaydi.
+  const watched = (t) => (t.online = (seat) => online(t, seat) || waiters(t.seats[seat]).length > 0);
+  party.events.on('made', watched);
+  swap.events.on('moved', (id, old, t) => {
+    const mate = t.users.find((u) => party.human(u.id) && u.id !== id);
+    for (const ws of wss.clients) if (ws.party === old && ws.seat === id) send(ws, { t: 'next', party: t.id, came: mate?.name });
+  });
+  function visit(ws, room, id, yes) {
+    if (yes) ws.again = id;
+    if (yes && room.visitor?.seats) watched(room.visitor);
+    swap.answer(room, id, yes).then((res) => {
+      if (res === 'started' || res === 'wait') return;
+      if (ws.again === id) ws.again = null;
+      if (res === 'late') send(ws, { t: 'notice', text: 'Raqib boshqa oʻyinga kirib ketdi. Oʻyiningiz davom etadi.' });
+    }).catch((e) => console.error('Raqib almashmadi:', e.message));
+  }
+
   function partyMessage(ws, msg) {
     const t = ws.party;
     const i = party.seatOf(t, ws.seat);
@@ -397,22 +414,7 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
       ws.chatAt = Date.now();
       party.say(t, i, msg.text);
     }
-    if (msg.t === 'visit') {
-      const id = ws.seat;
-      const other = t.visitor;
-      if (other && msg.yes === true) {
-        ws.again = id; // yangi stolga shu sahifaning oʻzi oʻtadi: botdan ortiqcha xabar bormasin
-        other.online = (seat) => online(other, seat) || waiters(other.seats[seat]).length > 0;
-      }
-      swap.answerTable(t, i, msg.yes === true).then((res) => {
-        if (!res || res === 'late') ws.again = null;
-        if (res === 'late') return send(ws, { t: 'notice', text: 'Raqib boshqa oʻyinga kirib ketdi. Oʻyiningiz davom etadi.' });
-        if (!res) return undefined;
-        const mate = res.users.find((u) => party.human(u.id) && u.id !== id);
-        for (const x of wss.clients) if (x.party === t && x.seat === id) send(x, { t: 'next', party: res.id, came: mate?.name });
-        return undefined;
-      }).catch((e) => console.error('Stol almashmadi:', e.message));
-    }
+    if (msg.t === 'visit') visit(ws, t, ws.seat, msg.yes === true);
     if (msg.t === 'react' && Date.now() - (ws.reactAt || 0) > 700) {
       ws.reactAt = Date.now();
       party.react(t, i, msg.emoji).then((res) => tapped(ws, res, t, i, games.reactions(t))).catch((e) => console.error('Reaksiya xatosi:', e.message));
@@ -565,15 +567,7 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
       ws.ageAt = Date.now();
       setAge(g, color, msg.age).then((reply) => reply && send(ws, reply)).catch((e) => console.error('Yosh saqlanmadi:', e.message));
     }
-    if (msg.t === 'visit') {
-      const id = g.players[color];
-      if (msg.yes === true) ws.again = id; // yangi doskaga shu sahifaning o'zi o'tadi
-      swap.answer(g, color, msg.yes === true).then((res) => {
-        if (res === 'started' || ws.again !== id) return;
-        ws.again = null;
-        if (res === 'late') send(ws, { t: 'notice', text: 'Raqib boshqa oʻyinga kirib ketdi. Oʻyiningiz davom etadi.' });
-      }).catch((e) => console.error('Raqib almashmadi:', e.message));
-    }
+    if (msg.t === 'visit') visit(ws, g, g.players[color], msg.yes === true);
     if (msg.t === 'permit') games.permit(g, color, msg.yes === true).catch((e) => console.error('Ruxsat xatosi:', e.message));
     if (msg.t === 'chat' && Date.now() - (ws.chatAt || 0) > 700) {
       ws.chatAt = Date.now();

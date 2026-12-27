@@ -98,7 +98,7 @@ const dbPath = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'oyin-')), 't.db'
 async function boot(extra = {}) {
   child = spawn('node', [path.join(__dirname, '../src/index.js')], {
     env: {
-      ...process.env, BOT_TOKEN: TOKEN, BOT_RATE: '100000', PUBLIC_URL: 'https://bot.test', ADMIN_IDS: String(ADMIN), FREE_MSGS: '1', ROBOT_PACE: '0.3', PORT: String(port),
+      ...process.env, BOT_TOKEN: TOKEN, BOT_RATE: '100000', PUBLIC_URL: 'https://bot.test', ADMIN_IDS: String(ADMIN), FREE_MSGS: '1', ROBOT_PACE: '0.05', SWAP_MS: '0', PORT: String(port),
       DB_PATH: dbPath, TURSO_DATABASE_URL: '', TELEGRAM_API_ROOT: `http://localhost:${api.address().port}`, ...extra,
     },
     stdio: ['ignore', 'pipe', 'inherit'],

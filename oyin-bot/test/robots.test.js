@@ -7,7 +7,7 @@ const path = require('path');
 
 process.env.DB_PATH = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'oyin-')), 't.db');
 process.env.TURSO_DATABASE_URL = '';
-process.env.ROBOT_PACE = '0.1';
+process.env.ROBOT_PACE = '0.03';
 const db = require('../src/db');
 const games = require('../src/games');
 const lobby = require('../src/lobby');

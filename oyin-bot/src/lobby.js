@@ -73,9 +73,19 @@ const meet = locked(async (userId, hostId, kind) => {
 const swap = locked(async (g, guestId) => {
   const host = Object.values(g.players).find((id) => !games.isRobot(id));
   const waits = await db.one('SELECT 1 FROM oyin_queue WHERE user_id = ? AND kind = ?', guestId, g.kind);
-  if (!waits || games.activeOf(guestId) || (await db.blocked(host, guestId)) || g.status !== 'active' || games.activeOf(host) !== g) return false;
+  if (!waits || games.activeOf(guestId) || (await db.blocked(host, guestId)) || !['waiting', 'active'].includes(g.status) || games.activeOf(host) !== g) return false;
   await games.drop(g);
   await begin(g.kind, guestId, host);
+  return true;
+});
+
+// Ikkalasi ham robot bilan o'ynayotgan edi va ikkalasi rozi bo'ldi.
+const unite = locked(async (a, b) => {
+  const [x, y] = [a, b].map((g) => Object.values(g.players).find((id) => !games.isRobot(id)));
+  if ([[a, x], [b, y]].some(([g, id]) => !['waiting', 'active'].includes(g.status) || games.activeOf(id) !== g) || (await db.blocked(x, y))) return false;
+  await games.drop(a);
+  await games.drop(b);
+  await begin(a.kind, x, y);
   return true;
 });
 
@@ -162,4 +172,4 @@ const rematch = locked(async (userId, gameId) => {
   return { state: 'offered', rival: repeat ? null : rival.id };
 });
 
-module.exports = { events, hold, meet, swap, locked, begin, search, cancel, addRobots, withRobot, quick, invite, accept, rematch, duel, rivalIn };
+module.exports = { events, hold, meet, swap, unite, locked, begin, search, cancel, addRobots, withRobot, quick, invite, accept, rematch, duel, rivalIn };
