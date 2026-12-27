@@ -7,6 +7,7 @@ const { cut } = require('./text');
 const games = require('./games');
 const lobby = require('./lobby');
 const robot = require('./robot');
+const starter = require('./starter');
 const avatar = require('./avatar');
 const taps = require('./taps');
 const rewards = require('./rewards');
@@ -234,6 +235,7 @@ const leave = lobby.locked(async (userId) => {
     t.left ||= new Set();
     t.left.add(userId);
     t.auto.add(seatOf(t, userId));
+    events.emit('quit', t, userId);
     if (!t.seats.some((id) => human(id) && !t.left.has(id))) {
       close(t);
       await save(t);
@@ -255,6 +257,12 @@ const isRobot = (t, i) => !human(t.seats[i]) || Boolean(t.left?.has(t.seats[i]) 
 // Hozir o'zi o'ynayotgan odamlar.
 const present = (t) => t.seats.filter((id) => human(id) && !t.left?.has(id) && !t.coming?.has(id));
 const limitOf = (t) => (t.rules.limit?.(t.engine) ?? t.rules.ms) * SPEED;
+
+// Yolgʻiz yangi odam robotlar bilan oʻynayapti: robotlar yengilroq oʻynaydi.
+const easy = (t) => {
+  const real = t.users.filter((_, i) => !isRobot(t, i));
+  return real.length === 1 && starter.soft(real[0]);
+};
 
 function halt(t) {
   clearTimeout(t.timer);
@@ -288,7 +296,7 @@ function kick(t) {
   }
   for (const i of waiting) {
     if (t.robots.has(i)) continue;
-    if (isRobot(t, i)) later(t, i, (rules.delay?.(engine) ?? ROBOT_MS) * SPEED, () => act(t, i, rules.policy(engine, i)));
+    if (isRobot(t, i)) later(t, i, (rules.delay?.(engine) ?? ROBOT_MS) * SPEED, () => act(t, i, rules.policy(engine, i, easy(t))));
     else if (t.auto.has(i) && !rules.soft?.(engine)) later(t, i, limitOf(t) * AUTO, () => act(t, i, rules.policy(engine, i)));
   }
 }
@@ -313,7 +321,10 @@ function expire(t) {
 function act(t, i, id) {
   if (t.status !== 'active') return;
   const { live } = t.rules;
-  if (live) t.engine.bots = t.seats.map((_, k) => k).filter((k) => isRobot(t, k));
+  if (live) {
+    t.engine.bots = t.seats.map((_, k) => k).filter((k) => isRobot(t, k));
+    t.engine.easy = easy(t);
+  }
   // Javob tezligi yurish bilan birga saqlanadi: restartdan keyin ham ochko o'zgarmaydi.
   const note = t.rules.stamp && i >= 0 && id !== '-' ? t.rules.stamp(t.engine, id, (Date.now() - t.turnAt) / SPEED) : id;
   t.rules.apply(t.engine, i, note);

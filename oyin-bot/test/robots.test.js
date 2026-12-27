@@ -17,6 +17,7 @@ test.before(async () => {
   await db.ready;
   await robot.init();
   for (const id of [1, 2]) await db.touchUser({ id, first_name: `U${id}` });
+  await db.run('UPDATE oyin_users SET starts = 3 WHERE id IN (1, 2)'); // yangi odamga yengil robot: test/yengil.test.js
 });
 
 const auto = async (kind = 'checkers') => {

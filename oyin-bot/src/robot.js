@@ -7,6 +7,8 @@ if (!isMainThread) {
 } else {
   const db = require('./db');
   const games = require('./games');
+  const starter = require('./starter');
+  const { hopeless } = require('./brain');
 
   // Manfiy ID - Telegram foydalanuvchisi emas (qarang: games.isRobot).
   // Ismi bor, lekin 🤖 belgisi doim ko'rinadi: odamlar jonli odam bilan
@@ -73,13 +75,26 @@ if (!isMainThread) {
     return last.winner === (last.white === me ? 'w' : 'b') ? 'hard' : 'easy';
   }
 
+  // Yangi odamga yengil robot. Oʻzi oʻrta yoki kuchlini tanlagan boʻlsa, tanlagani qoladi.
+  async function levelFor(g, id) {
+    const own = levelOf(id);
+    if (own && own !== 'easy') return own;
+    const me = Object.values(g.players).find((x) => !games.isRobot(x));
+    if (me && starter.soft(await db.getUser(me))) return 'gentle';
+    return own || fairLevel(g);
+  }
+
   async function play(g) {
     const color = g.engine.turn;
     const id = g.players[color];
     if (g.status !== 'active' || !games.isRobot(id) || g.thinking) return;
     g.thinking = true;
     await new Promise((r) => setTimeout(r, DELAY_MS));
-    g.level ||= levelOf(id) || (await fairLevel(g).catch(() => 'medium'));
+    g.level ||= await levelFor(g, id).catch(() => 'easy');
+    if (g.status === 'active' && g.level === 'gentle' && g.kind === 'chess' && hopeless(g.engine.state())) {
+      g.thinking = false;
+      return games.resign(g, color);
+    }
     let move = g.status === 'active' && (await ask(g, g.level));
     // Worker qulab tushsa ham o'yin to'xtamasin.
     if (move === null) move = g.engine.moves()[0].id;
@@ -109,5 +124,5 @@ if (!isMainThread) {
     extra = on;
   }
 
-  module.exports = { init, pick, forRating, forQueue, seats, fairLevel, setExtra, extraOn: () => extra, EXTRA: EXTRA.map((r) => r.id) };
+  module.exports = { init, pick, forRating, forQueue, seats, fairLevel, levelFor, setExtra, extraOn: () => extra, EXTRA: EXTRA.map((r) => r.id) };
 }

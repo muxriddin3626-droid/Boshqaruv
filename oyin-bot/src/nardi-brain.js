@@ -58,7 +58,7 @@ function best(list, score) {
   return top;
 }
 
-const LEVELS = { easy: { random: 0.5, ms: 0 }, medium: { random: 0, ms: 0 }, hard: { random: 0, ms: 1000 } };
+const LEVELS = { gentle: { random: 0.8, ms: 0 }, easy: { random: 0.5, ms: 0 }, medium: { random: 0, ms: 0 }, hard: { random: 0, ms: 1000 } };
 
 function think(s, level) {
   const cfg = LEVELS[level];

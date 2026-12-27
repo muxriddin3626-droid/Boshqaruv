@@ -69,7 +69,7 @@ function think(s, i) {
   const [m, foe] = [s.men[i], s.men[1 - i]];
   const mind = m.mind;
   if (--mind.wait > 0) return;
-  mind.wait = 3 + Math.floor(Math.random() * 10);
+  mind.wait = (3 + Math.floor(Math.random() * 10)) * (s.easy ? 2.5 : 1);
   m.block = false;
   if (m.act) return;
   const luck = Math.random();

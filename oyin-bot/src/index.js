@@ -13,6 +13,7 @@ const call = require('./call');
 const gone = require('./gone');
 const awake = require('./awake');
 const leavers = require('./leavers');
+const why = require('./why');
 const gather = require('./gather');
 const girls = require('./girls');
 const { patient } = require('./net');
@@ -113,6 +114,7 @@ async function main() {
   // Faqat jami sonlar: ism ham, ID ham yozilmaydi.
   leavers.stats().then((s) => console.log('Ketganlar hisobi:', JSON.stringify(s))).catch((e) => console.error('Ketganlar hisoblanmadi:', e.message));
 
+  why.stats().then((s) => console.log('Nima yoqmadi:', JSON.stringify(s))).catch((e) => console.error('Javoblar hisoblanmadi:', e.message));
   leavers.deep().then((s) => console.log('Ketish oldidan:', JSON.stringify(s))).catch((e) => console.error('Ketish oldidan hisoblanmadi:', e.message));
 
   // Sozlamalar ahvoli log'da ko'rinib tursin (maxfiy qiymatlar yozilmaydi).

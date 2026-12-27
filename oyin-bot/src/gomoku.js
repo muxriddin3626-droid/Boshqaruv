@@ -87,7 +87,7 @@ function think({ cells, turn }, level) {
   const list = candidates(board, turn, 10).map(([v, sq]) => [v * (1 + Math.random() * 0.01), sq]).sort((a, b) => b[0] - a[0]);
   // O'rta daraja ba'zan adashadi, lekin tayyor yutuq va xavfni ko'radi.
   const calm = list[0][0] < WIN / 100;
-  if ((level === 'easy' && Math.random() < 0.45) || (level === 'medium' && calm && Math.random() < 0.2)) return String(list[Math.floor(Math.random() * list.length)][1]);
+  if ((level === 'gentle' && Math.random() < 0.7) || (level === 'easy' && Math.random() < 0.45) || (level === 'medium' && calm && Math.random() < 0.2)) return String(list[Math.floor(Math.random() * list.length)][1]);
   if (level !== 'hard' || list[0][0] >= WIN) return String(list[0][1]);
   const deadline = Date.now() + 700;
   const rival = turn === 'w' ? 'b' : 'w';

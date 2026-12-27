@@ -26,18 +26,22 @@ async function begin(kind, a, b, options) {
   return games.create(kind, a, b, options);
 }
 
-// Natija: 'playing' | 'waiting' | 'started'
-const search = locked(async (userId, kind) => {
-  if (games.activeOf(userId)) return 'playing';
-  const me = await db.getUser(userId);
-  const rivals = await db.all(
+// Shu oʻyinni kutayotganlar, reytingi yaqini oldinda.
+const rivalsOf = (me, kind) =>
+  db.all(
     `SELECT u.id FROM oyin_queue q JOIN oyin_users u ON u.id = q.user_id
      WHERE q.kind = ? AND u.id != ? AND u.banned = 0
        AND NOT EXISTS (SELECT 1 FROM oyin_blocks b
          WHERE (b.from_id = ? AND b.to_id = u.id) OR (b.from_id = u.id AND b.to_id = ?))
      ORDER BY abs(u.${kind} - ?), q.since LIMIT 1`,
-    kind, userId, userId, userId, me[kind]
+    kind, me.id, me.id, me.id, me[kind]
   );
+
+// Natija: 'playing' | 'waiting' | 'started'
+const search = locked(async (userId, kind) => {
+  if (games.activeOf(userId)) return 'playing';
+  const me = await db.getUser(userId);
+  const rivals = await rivalsOf(me, kind);
   if (rivals.length) {
     await begin(kind, userId, rivals[0].id);
     return 'started';
@@ -95,6 +99,16 @@ const withRobot = locked(async (userId, kind, level) => {
   return 'started';
 });
 
+// Yangi odam: raqib kutayotgan boʻlsa oʻsha bilan, boʻlmasa kutmasdan robot bilan. Natija: doskasi yoki null
+const quick = locked(async (userId, kind) => {
+  const now = games.activeOf(userId);
+  const me = await db.getUser(userId);
+  if (now || !me || me.banned) return now || null;
+  const [rival] = await rivalsOf(me, kind);
+  await begin(kind, userId, rival?.id ?? robot.pick('easy'));
+  return games.activeOf(userId);
+});
+
 async function invite(userId, kind) {
   const code = crypto.randomBytes(8).toString('hex');
   await db.run('INSERT INTO oyin_invites VALUES (?, ?, ?, ?)', code, userId, kind, Date.now());
@@ -148,4 +162,4 @@ const rematch = locked(async (userId, gameId) => {
   return { state: 'offered', rival: repeat ? null : rival.id };
 });
 
-module.exports = { events, hold, meet, swap, locked, begin, search, cancel, addRobots, withRobot, invite, accept, rematch, duel, rivalIn };
+module.exports = { events, hold, meet, swap, locked, begin, search, cancel, addRobots, withRobot, quick, invite, accept, rematch, duel, rivalIn };

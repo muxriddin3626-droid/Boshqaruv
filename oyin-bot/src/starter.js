@@ -8,6 +8,9 @@ const NEW_MS = 7 * 24 * 60 * 60 * 1000;
 
 const isNew = (u, now = Date.now()) => u.starts < NEED && u.created_at > now - NEW_MS;
 
+// Robot yengil oʻynaydigan odam: dastlabki 3 oʻyini yoki "qiyin" deb javob bergan.
+const soft = (u) => Boolean(u) && (isNew(u) || u.why === 'qiyin');
+
 // Tugagan oʻyin sanaladi. Natija: aytiladigan gap yoki null (yangi odam emas).
 async function played(id, now = Date.now()) {
   const u = await db.getUser(id);
@@ -27,4 +30,4 @@ async function played(id, now = Date.now()) {
   return `🎁 Sandiq ochildi: +${CHEST} 🪙!`;
 }
 
-module.exports = { NEED, FIRST, CHEST, isNew, played };
+module.exports = { NEED, FIRST, CHEST, isNew, soft, played };

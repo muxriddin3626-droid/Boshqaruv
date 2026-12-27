@@ -87,7 +87,7 @@ function ideas(s, cue) {
   return res;
 }
 
-function policy(s) {
+function policy(s, i, easy) {
   const spots = [];
   if (s.opening) return `230,${240 + Math.floor(Math.random() * 20)},${1e4},${Math.floor(Math.random() * 160 - 80)},96`;
   if (!s.hand) spots.push(s.balls.find((b) => b.n === 0));
@@ -107,7 +107,7 @@ function policy(s) {
     return r.potted.length * 10;
   };
   const best = spots.flatMap((c) => ideas(s, c)).sort((a, b) => b.ease - a.ease).slice(0, 5);
-  for (const c of best) if (test(c) >= 10) return id(c, 0.016); // odam kabi goh-goh adashadi
+  for (const c of best) if (test(c) >= 10) return id(c, easy ? 0.09 : 0.016); // odam kabi goh-goh adashadi
   // Tushirib bo'lmasa, hech bo'lmasa biror sharga tegsin.
   let safe = null;
   for (let k = 0; k < 24 && !safe; k++) {

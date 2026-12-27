@@ -5,6 +5,7 @@ const match = require('./match');
 const stream = require('./stream');
 const robot = require('./robot');
 const leavers = require('./leavers');
+const why = require('./why');
 const daily = require('./daily');
 const friends = require('./friends');
 const games = require('./games');
@@ -72,7 +73,7 @@ function setup(bot, { Markup, btn, esc, html, day, isAdmin, onMenu, adminLink, s
     await ctx.editMessageText(...(await panel())).catch(() => {});
   }));
 
-  bot.action('adm:gone', only(async (ctx) => ctx.reply(leavers.text(await leavers.stats()), html())));
+  bot.action('adm:gone', only(async (ctx) => ctx.reply(leavers.text(await leavers.stats()) + why.text(await why.stats()), html())));
   bot.action('adm:pay', only(showReceipts));
   bot.action('adm:chk', only(showChecks));
   bot.action('adm:live', only(async (ctx) => ctx.reply(await stream.check())));

@@ -874,9 +874,31 @@ test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya
 test('3 kishilik durak: havola, restart, yakun va robotli stol', async () => {
   const ids = [461, 462, 463];
   await msg(461, '/start');
-  // Yangi odamga menyu emas, bitta tugma: oʻyin darrov ochiladi.
+  // Yangi odamga menyu emas, toʻrtta oʻyin: oʻzi tanlaydi, darrov ochiladi.
   assert.equal(last(461).reply_markup.keyboard, undefined);
-  assert.match(button(last(461), /Hozir oʻynash/).web_app.url, /app\/party\?new=1$/);
+  const picks = last(461).reply_markup.inline_keyboard.flat().filter((b) => b.web_app).map((b) => b.web_app.url.split('kind=')[1]);
+  assert.deepEqual(picks, ['checkers', 'chess', 'mafiya', 'xokkey']);
+  // Doskali oʻyin ham bir bosishda, yengil robot bilan boshlanadi. Tashlab ketsa, bir marta sababi soʻraladi.
+  await msg(459, '/start');
+  const tap = new WebSocket(`ws://localhost:${port}/ws`);
+  let first459 = null;
+  tap.on('message', (raw) => (first459 = JSON.parse(raw)));
+  await new Promise((r) => tap.on('open', r));
+  tap.send(JSON.stringify({ t: 'quick', kind: 'checkers', initData: initData(459) }));
+  await until(() => first459, 'doska');
+  assert.deepEqual([first459.t, Boolean(first459.game)], ['next', true]);
+  tap.close();
+  await press(459, `quit:${first459.game}`);
+  const asked = await saw(459, /Oʻyin yoqmadimi/);
+  assert.equal(asked.reply_markup.inline_keyboard.flat().length, 4);
+  await press(459, 'why:qiyin');
+  await saw(459, /yengilroq/);
+  const total = sent.length;
+  await press(459, 'why:odam');
+  await press(459, 'why:constructor');
+  assert.ok(!sent.slice(total).some((m) => m.chat_id === 459 && /Rahmat/.test(m.text)), 'bitta javob');
+  await press(ADMIN, 'adm:gone');
+  assert.match(lastText(ADMIN), /😵 Qiyin: 1/);
   const fast = new WebSocket(`ws://localhost:${port}/ws`);
   let opened = null;
   fast.on('message', (raw) => { const m = JSON.parse(raw); if (m.t !== 'frame') opened = m; }); // jonli kadrlar kerakli xabarni bosib ketmasin

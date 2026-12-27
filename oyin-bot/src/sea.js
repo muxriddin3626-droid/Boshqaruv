@@ -60,7 +60,7 @@ function think(k, level) {
   if (k.stage === 'place') return randomLayout();
   const free = k.marks.flatMap((m, i) => (m ? [] : [i]));
   const any = () => free[Math.floor(Math.random() * free.length)];
-  if (level === 'easy' && Math.random() < 0.85) return String(any());
+  if (level === 'gentle' || (level === 'easy' && Math.random() < 0.85)) return String(any());
   const wounded = k.marks.includes('x');
   if (level !== 'hard' && !wounded) return String(any());
   // Har bir katakda qolgan kema turishi mumkin bo'lgan holatlar soni.

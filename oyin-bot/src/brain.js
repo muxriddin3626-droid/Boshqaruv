@@ -10,6 +10,7 @@ const gomoku = require('./gomoku');
 const nardiBrain = require('./nardi-brain');
 
 const LEVELS = {
+  gentle: { chess: 1, checkers: 1, four: 1, ms: 200, random: 0.6 }, // yangi odam uchun: uni yutsa boʻladi
   easy: { chess: 1, checkers: 1, four: 1, ms: 200, random: 0.3 },
   medium: { chess: 2, checkers: 4, four: 4, ms: 500, random: 0 },
   hard: { chess: 6, checkers: 12, four: 20, ms: 1200, random: 0 },
@@ -256,6 +257,8 @@ function think(kind, state, level) {
   let roots = ROOTS[kind](state);
   // Teng yurishlar orasidan har safar har xil tanlansin.
   roots = roots.map((r) => [Math.random(), r]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  // Yengil robot tayyor yutuqni olmaydi.
+  if (level === 'gentle' && roots.some((r) => r.fixed !== WIN)) roots = roots.filter((r) => r.fixed !== WIN);
   if (roots.length === 1 || Math.random() < cfg.random) return roots[0].id;
 
   const deadline = Date.now() + cfg.ms;
@@ -287,4 +290,15 @@ function think(kind, state, level) {
   return best.id;
 }
 
-module.exports = { think, LEVELS };
+// Yengil robot shaxmatda katta farq bilan yutqazayotgan boʻlsa taslim boʻladi: yangi odam mot qilolmay qiynalmasin.
+function hopeless(fen) {
+  const [board, turn] = fen.split(' ');
+  let gap = 0;
+  for (const ch of board) {
+    const v = VALUE[ch.toLowerCase()];
+    if (v) gap += (ch === ch.toLowerCase()) === (turn === 'b') ? v : -v;
+  }
+  return gap <= -900;
+}
+
+module.exports = { think, hopeless, LEVELS };

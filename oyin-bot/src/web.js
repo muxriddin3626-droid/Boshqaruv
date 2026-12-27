@@ -317,7 +317,13 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
     const id = ws.seat || ws.game?.players[ws.color] || verifyInitData(msg.initData, token);
     if (!id) return send(ws, { t: 'error', text: 'Oʻyinni bot ichidagi tugma orqali qayta oching.' });
     ws.again = id;
-    const kind = next.LIST.includes(msg.kind) ? msg.kind : QUICK;
+    if (Object.hasOwn(next.FIRST, msg.kind) && !party.KINDS[msg.kind]) {
+      const table = party.activeOf(id);
+      if (table) return send(ws, { t: 'next', party: table.id });
+      const g = await lobby.quick(id, msg.kind);
+      return g ? send(ws, { t: 'next', game: g.id }) : refuse(ws, 'Oʻyin ochilmadi. Botga /start yozing.');
+    }
+    const kind = next.LIST.includes(msg.kind) || Object.hasOwn(next.FIRST, msg.kind) ? msg.kind : QUICK;
     const { sizes, usual } = party.KINDS[kind];
     const u = await db.getUser(id);
     const now = !msg.kind || !u || starter.isNew(u);

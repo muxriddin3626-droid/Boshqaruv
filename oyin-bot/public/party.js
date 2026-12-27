@@ -65,6 +65,7 @@ function connect() {
       try {
         if (msg.came) sessionStorage.setItem('came', msg.came);
       } catch { /* xotira yopiq: xabarsiz ham boʻladi */ }
+      if (msg.game) return location.replace(`./?game=${msg.game}`);
       return location.replace(`party?id=${msg.party}${query.get('from') ? `&from=${query.get('from')}` : ''}`);
     }
     if (msg.t === 'again') {

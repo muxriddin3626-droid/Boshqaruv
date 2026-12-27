@@ -12,6 +12,7 @@ const call = require('./call');
 const region = require('./region');
 const girls = require('./girls');
 const drafts = require('./drafts');
+const why = require('./why');
 const { limiter } = require('./guard');
 const friends = require('./friends');
 const daily = require('./daily');
@@ -614,7 +615,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       html(Markup.inlineKeyboard([[btn('🤖 Kompyuter bilan', `bot:${kind}:easy`), btn('🔎 Odam qidirish', `find:${kind}`)]])));
   }
 
-  // Hali hech narsa oʻynamagan odamga 30 dan ortiq tugma oʻrniga bitta: bosishi bilan oʻyin ochiladi.
+  // Hali hech narsa oʻynamagan odamga 50 ta tugma oʻrniga toʻrtta: bosishi bilan oʻyin ochiladi.
   const sendMenu = async (id, text) => {
     await db.setUser(id, { menu_v: MENU_VERSION });
     await send(id, text, menuOf(id));
@@ -626,13 +627,54 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     }
   });
 
+  games.events.on('end', async (g) => {
+    for (const id of Object.values(g.players)) {
+      if (id > 0 && g.status === 'done' && !g.tour && (await db.getUser(id))?.menu_v === 0) await sendMenu(id, '🎮 <b>Botda 50 xil oʻyin bor!</b>\nPastdagi tugmalardan tanlang 👇');
+    }
+  });
+
+  // ---------- "Nima yoqmadi?" ----------
+
+  async function askWhy(id, kind) {
+    if (!(await why.claim(id, kind))) return;
+    await send(id, '🙏 <b>Oʻyin yoqmadimi?</b>\nSababini bitta tugma bilan ayting, shunga qarab tuzatamiz 👇',
+      { ...Markup.inlineKeyboard(pairs(Object.entries(why.ANSWERS).map(([k, text]) => btn(text, `why:${k}`)))), disable_notification: true });
+  }
+  const askLater = (id, kind) => askWhy(id, kind).catch((e) => console.error('Sabab soʻralmadi:', e.message));
+  games.events.on('end', (g) => {
+    const id = why.quitter(g);
+    if (id) askLater(id, g.kind);
+  });
+  party.events.on('quit', (t, id) => askLater(id, `p:${t.kind}`));
+  // Chiqish tugmasini bosmay, oynani yopib ketganlar.
+  party.events.on('end', (t) => {
+    for (const [i, id] of t.seats.entries()) {
+      if (party.human(id) && !t.left?.has(id) && !t.coming?.has(id) && t.online && !t.online(i)) askLater(id, `p:${t.kind}`);
+    }
+  });
+  bot.action(/^why:(\w+)$/, async (ctx) => {
+    const what = ctx.match[1];
+    const kind = await why.answer(ctx.from.id, what);
+    await dropButtons(ctx);
+    if (!kind) return;
+    const board = Object.hasOwn(GAME, kind);
+    const again = board ? [btn(`▶️ Yana: ${GAME[kind]}`, `bot:${kind}:easy`)] : [nextButton(kind.slice(2))];
+    const [text, rows] = {
+      qiyin: ['Tushunarli. Endi kompyuter raqib 🤖 sizga <b>yengilroq</b> oʻynaydi, bemalol yutasiz.', [again]],
+      tushunmadim: ['Har bir oʻyin ichida <b>❓</b> tugmasi bor: qoidasini rasm bilan koʻrsatadi. Mana bunisi esa juda oson 👇', [[nextButton('')]]],
+      odam: [`Jonli odamlar kechqurun koʻp boʻladi: har kuni soat <b>${gather.START}</b> da birga oʻynaymiz. Hozir ham qidirib koʻrishingiz mumkin 👇`, [[btn('🔎 Odam qidirish', `find:${board ? kind : 'checkers'}`)]]],
+      zerikarli: ['Unda boshqasini sinab koʻring, botda 50 xil oʻyin bor 👇', [[nextButton(board ? kind : kind.slice(2))], [btn('🎮 Hamma oʻyinlar', 'menu')]]],
+    }[what];
+    await ctx.reply(`Rahmat! 🙏 ${text}`, html(Markup.inlineKeyboard(rows)));
+  });
+
   bot.start(async (ctx) => {
     await db.setUser(ctx.from.id, { step: null });
     const fresh = !ctx.payload && ctx.user.menu_v === 0 && !isAdmin(ctx.from.id) && !(await db.one('SELECT 1 FROM oyin_tastes WHERE user_id = ?', ctx.from.id));
     if (fresh) {
       return picture(ctx.from.id, 'salom',
-        `👋 Assalomu alaykum, <b>${esc(ctx.user.name)}</b>!\n\n🏒 <b>Aeroxokkey</b>: shaybani raqib darvozasiga uring.\n${quote('Tugmani bosing, oʻyin darrov boshlanadi. Jonli odam boʻlmasa, raqibingiz kompyuter 🤖 boʻladi.')}`,
-        Markup.inlineKeyboard([[Markup.button.webApp('▶️ Hozir oʻynash', `${publicUrl}/app/party?new=1`)], [btn('🎮 Hamma oʻyinlar (50 ta)', 'menu')]]));
+        `👋 Assalomu alaykum, <b>${esc(ctx.user.name)}</b>!\n\n<b>Qaysi birini oʻynaymiz?</b>\n${quote('Tugmani bosing, oʻyin darrov boshlanadi. Jonli odam boʻlmasa, raqibingiz kompyuter 🤖 boʻladi, boshida yengil oʻynaydi.')}`,
+        Markup.inlineKeyboard([...pairs(Object.entries(next.FIRST).map(([kind, name]) => Markup.button.webApp(name, `${publicUrl}/app/party?new=1&kind=${kind}`))), [btn('🎮 Hamma oʻyinlar (50 ta)', 'menu')]]));
     }
     await db.setUser(ctx.from.id, { menu_v: MENU_VERSION });
     await picture(ctx.from.id, 'salom',
