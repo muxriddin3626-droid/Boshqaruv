@@ -10,6 +10,7 @@ const db = require('../src/db');
 const region = require('../src/region');
 const girls = require('../src/girls');
 const { properName } = require('../src/text');
+const match = require('../src/match');
 const drafts = require('../src/drafts');
 
 const NOON = Date.parse(`${new Date(Date.now() + 29 * 3600e3).toISOString().slice(0, 10)}T12:00:00+05:00`); // ertaga
@@ -37,11 +38,14 @@ test('viloyat: qoʻlda yozilgan shahar viloyatiga oʻtadi', async () => {
   assert.equal((await add(1, { gender: 'm', want: 'f', city: 'Chirchiq', about: '', visible: 1, ...db.ageFields(22) })).region, 'Toshkent viloyati');
 });
 
-test('oʻz viloyati oldinda, filtr faqat tanlangan viloyatni beradi', async () => {
+test('viloyat tartibga taʼsir qilmaydi, filtr faqat tanlangan viloyatni beradi', async () => {
   await add(2, { ...girl, city: 'Nukus' });
   await add(3, { ...girl, city: 'Angren' });
   const me = await db.getUser(1);
-  assert.deepEqual((await db.profiles(me, 9)).map((u) => u.id), [3, 2]);
+  assert.deepEqual((await db.profiles(me, 9)).map((u) => u.id).sort(), [2, 3]);
+  const first = new Set();
+  for (let i = 0; i < 60; i++) first.add((await match.deck(me))[0].id);
+  assert.equal(first.size, 2, 'boshqa viloyatdagi ham birinchi chiqadi');
   assert.deepEqual((await db.profiles({ ...me, f_region: region.find('Nukus') }, 9)).map((u) => u.id), [2]);
   assert.deepEqual((await db.profiles({ ...me, f_city: 1 }, 9)).map((u) => u.id), [3]);
 });

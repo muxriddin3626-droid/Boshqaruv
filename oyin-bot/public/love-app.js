@@ -360,7 +360,7 @@ function openFilters() {
   const num = (v, label) => el('input', { className: 'field', type: 'number', inputMode: 'numeric', min: 18, max: 99, value: v ?? '', placeholder: label, ariaLabel: `Yosh ${label}` });
   const min = num(me.filters.min, 'dan');
   const max = num(me.filters.max, 'gacha');
-  const place = regions(me.filters.region, 'Hammasi (avval oʻz viloyatim)');
+  const place = regions(me.filters.region, 'Hammasi');
   openLayer('shade', el('div', { className: 'sheet' },
     head('Filtr', el('button', { className: 'icon', type: 'button', ariaLabel: 'Yopish', html: icon('close'), onclick: closeLayer })),
     el('label', {}, "Kimni ko'rsatay?"), want,

@@ -257,27 +257,25 @@ function ageFields(age) {
   return { age, adult_from: from.getTime() };
 }
 
-const placeOf = (u) => u.region || u.city;
-
 // only - faqat shu odam hali mos keladimi (kun juftligi uchun).
 function profiles(me, limit, only = 0) {
-  const where = me.f_region || (me.f_city ? placeOf(me) : null);
+  const where = me.f_region || (me.f_city ? me.region : null);
   return all(
     `SELECT u.*, EXISTS (SELECT 1 FROM oyin_supers s WHERE s.from_id = u.id AND s.to_id = ?) AS sup FROM oyin_users u
      WHERE u.id != ? AND u.visible = 1 AND u.banned = 0 AND u.gone = 0
        AND (? = 'any' OR u.gender = ?)
        AND (u.want = 'any' OR u.want = ?)
        AND u.age >= ? AND u.age <= ?
-       AND (? IS NULL OR COALESCE(u.region, u.city) = ? COLLATE NOCASE)
+       AND (? IS NULL OR u.region = ?)
        AND NOT EXISTS (SELECT 1 FROM oyin_likes l WHERE l.from_id = ? AND l.to_id = u.id)
        AND NOT EXISTS (SELECT 1 FROM oyin_blocks b
          WHERE (b.from_id = ? AND b.to_id = u.id) OR (b.from_id = u.id AND b.to_id = ?))
        AND (? = 0 OR u.id = ?)
-     ORDER BY sup DESC, (COALESCE(u.region, u.city) = ? COLLATE NOCASE) DESC, random() LIMIT ?`,
-    me.id, me.id, me.want, me.want, me.gender, me.f_min || 18, me.f_max || 99, where, where, me.id, me.id, me.id, only, only, placeOf(me), limit
+     ORDER BY sup DESC, random() LIMIT ?`,
+    me.id, me.id, me.want, me.want, me.gender, me.f_min || 18, me.f_max || 99, where, where, me.id, me.id, me.id, only, only, limit
   );
 }
 
 const nextProfile = async (me) => (await profiles(me, 1))[0] || null;
 
-module.exports = { ready, batch, run, all, one, getUser, touchUser, setUser, isAdult, blocked, block, ageFields, placeOf, profiles, nextProfile };
+module.exports = { ready, batch, run, all, one, getUser, touchUser, setUser, isAdult, blocked, block, ageFields, profiles, nextProfile };

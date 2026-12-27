@@ -30,8 +30,8 @@ function score(a, b) {
   return Math.round((100 * parts.reduce((s, [w, v]) => s + w * v, 0)) / parts.reduce((s, [w]) => s + w, 0));
 }
 
-// Super like bosganlar oldinda, keyin o'z viloyatidagilar, ular ichida moslik bo'yicha.
-const rank = (me, u) => (u.sup ? 1000 : 0) + (score(me, u) ?? 45) + (db.placeOf(u).toLowerCase() === db.placeOf(me).toLowerCase() ? 200 : 0);
+// Super like bosganlar oldinda, keyin moslik bo'yicha. Viloyat ta'sir qilmaydi (faqat filtrda).
+const rank = (me, u) => (u.sup ? 1000 : 0) + (score(me, u) ?? 45);
 const sorted = (me, list) => list.map((u) => [rank(me, u), u]).sort((a, b) => b[0] - a[0]).map(([, u]) => u);
 const deck = async (me) => sorted(me, await db.profiles(me, 40)).slice(0, 10);
 
