@@ -10,7 +10,7 @@ const plain = (text) =>
     .replace(/x/g, 'h').replace(/q/g, 'k').replace(/(\p{L})\1+/gu, '$1');
 
 const GIRLS = new Set(plain(`
-  Adiba Adolat Afsona Alina Alisa Amina Anastasiya Angelina Anna Anora Asal Asila Asma Aziza Barchinoy Barno Bahora Charos Diana Dilafruz Dilbar Dildora Dilfuza
+  Adiba Adolat Afsona Alina Alisa Amina Anastasiya Angelina Anna Anora Asal Asila Asma Aziza Bahor Barchinoy Barno Bahora Charos Diana Dilafruz Dilbar Dildora Dilfuza
   Dilnavoz Dilnora Dilnoza Dilobar Dilorom Dilrabo Dilshoda Dilzoda Durdona Ekaterina Elena Elvira Elmira Ezoza Farangiz Farida Farzona Fotima Feruza Firuza
   Gavhar Guli Gulasal Gulbahor Gulchehra Gulchiroy Gulhayo Gulhumor Guljahon Gullola Gulnora Gulnoza Gulruh Gulrux Gulsanam Gulshan Gulshoda Gulsum Gulzoda Gulandom
   Hadicha Hilola Hulkar Hurshida Iroda Irina Jamila Jasmina Kamila Kamola Karima Karina Komila Kristina Lobar Laylo Layli Leyla Lola Lobar Madina Mahliyo Mahbuba
@@ -19,6 +19,7 @@ const GIRLS = new Set(plain(`
   Nodira Nozima Nozanin Noila Oisha Oksana Olga Omina Oydina Oygul Oysha Oyshaxon Ozoda Parizod Parvina Ra'no Rano Rayhona Raykhona Robiya Roziya Ruhshona Ruxsora
   Sabina Sabrina Sabohat Sadoqat Safiya Saida Sanobar Saodat Sarvinoz Setora Sevara Sevinch Shahnoza Shahrizoda Shahlo Shahzoda Shaxina Shahribonu Shodiya Shoira
   Shohida Shohsanam Sitora Soliha Sojida Sumayya Surayyo Svetlana Tabassum Tahmina Tatyana Tursunoy Umida Ug'iloy Vazira Viktoriya Visola Xadicha Xonzoda Yulduz
+  Dilnoz Fatima Gulnoz Kumush Marvarid Nargis Nozli Sadaf Shabnam Shahnoz Yasmin Yasmina Zuhro
   Yulduzxon Yuliya Zamira Zarifa Zarina Zebo Zebiniso Ziyoda Zilola Zuhra Zulayho Zulfiya Zulxumor Zumrad
 `).split(/\s+/).filter(Boolean));
 const ENDS = /(.gul|niso|nisa|bonu|honim|poshsha|begoyim|(ov|ev)a|ovna|evna|kizi)$/;
@@ -33,7 +34,9 @@ function byName(name = '') {
 
 const of = (u) => u.gender || u.figure || byName(u.name);
 const isGirl = (u) => Boolean(u) && of(u) === 'f';
-// Doskada chiqadigan odamcha: o'zi tanlagani birinchi.
-const figure = (u) => ((u.figure || of(u)) === 'f' ? 'f' : 'm');
+// Rasm o'rnidagi odamcha: o'zi yozgan ismi qizlarniki bo'lsa qizcha, bo'lmasa anketadagi jinsi. To'lov va qidiruvga ta'sir qilmaydi.
+const drawn = (u) => (((u.named && byName(u.name)) || of(u)) === 'f' ? 'f' : 'm');
+// Doskada chiqadigan odamcha: o'zi 👧/👦 tanlagan bo'lsa, o'shanisi birinchi.
+const figure = (u) => u.figure || drawn(u);
 
-module.exports = { byName, isGirl, figure };
+module.exports = { byName, isGirl, drawn, figure };

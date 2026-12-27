@@ -10,6 +10,7 @@ const party = require('./party');
 const friends = require('./friends');
 const daily = require('./daily');
 const region = require('./region');
+const { drawn } = require('./gender');
 const { properName } = require('./text');
 const match = require('./match');
 const stream = require('./stream');
@@ -62,7 +63,7 @@ async function picFile(id, sig) {
 
 const listOf = (text) => (text ? text.split('|') : []);
 const person = (u, me) => ({
-  id: seal(u.id), name: u.name, age: u.age, gender: u.gender, city: u.city, about: u.about || '',
+  id: seal(u.id), name: u.name, age: u.age, gender: u.gender, figure: drawn(u), city: u.city, about: u.about || '',
   goal: GOALS[u.goal] || null, interests: listOf(u.interests), photo: faceUrl(u),
   verified: Boolean(u.verified), gone: u.gone > 0, sup: Boolean(u.sup), fit: me ? match.score(me, u) : null,
   level: rewards.level(u.xp), frame: rewards.wearing(u, 'frame'),
@@ -235,6 +236,7 @@ function createApi({ auth, social, push, online }) {
       if (has('name') && String(body.name).trim() !== me.name) {
         set.name = properName(body.name) || fail('Ismni harflar bilan yozing (2-24 ta harf).');
         set.named = 1;
+        set.figure = null; // odamcha yangi ismga qaraydi
       }
       if (has('quiz')) set.quiz = match.validQuiz(body.quiz) ? body.quiz.join('') : fail('Hamma savolga javob bering.');
       if (has('gender')) set.gender = ['m', 'f'].includes(body.gender) ? body.gender : fail('Jinsingizni tanlang.');

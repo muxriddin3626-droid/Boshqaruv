@@ -127,7 +127,7 @@ const count = (text, n) => el('h2', {}, text, el('span', { className: 'n' }, Str
 
 function picture(p) {
   const drawn = () => {
-    const box = el('div', { className: `pic drawn${p.gender === 'f' ? ' f' : ''}`, html: figure(p.gender === 'f' ? 'f' : 'm') });
+    const box = el('div', { className: `pic drawn${p.figure === 'f' ? ' f' : ''}`, html: figure(p.figure) });
     box.querySelector('svg').setAttribute('preserveAspectRatio', 'xMidYMid slice');
     return box;
   };
@@ -173,7 +173,7 @@ function details(p) {
   return [
     p.sup && el('span', { className: 'fit sup' }, '⭐ Sizga super like bosgan'), fitChip(p),
     el('b', {}, title(p)),
-    el('p', { className: 'where' }, sv('pin'), p.city),
+    el('p', { className: 'where' }, sv('pin'), p.gender && p.figure !== p.gender ? `${p.gender === 'f' ? 'Qiz' : 'Yigit'} · ${p.city}` : p.city),
     p.level.n > 1 && el('p', {}, `${p.level.icon} ${p.level.name}`),
     p.about && el('p', { className: 'about' }, p.about),
     el('div', { className: 'chips' }, p.goal && el('span', { className: 'chip' }, `🎯 ${p.goal}`), p.interests.map((x) => el('span', { className: `chip${me.interests.includes(x) ? ' same' : ''}` }, x))),

@@ -193,6 +193,9 @@ const ready = (async () => {
   await client.execute('CREATE INDEX IF NOT EXISTS oyin_games_tour ON oyin_games (tour)');
   await client.execute('CREATE INDEX IF NOT EXISTS oyin_users_ref ON oyin_users (ref_by)');
   await client.execute("UPDATE oyin_users SET was_m = 1 WHERE gender = 'm' AND was_m = 0");
+  // Ismini oʻzi yozganlarning eski 👧/👦 tanlovi bir marta tozalanadi: odamcha endi ismiga qaraydi.
+  const once = await client.execute("INSERT OR IGNORE INTO oyin_settings (key, value) VALUES ('figure_by_name', '1')");
+  if (once.rowsAffected) await client.execute('UPDATE oyin_users SET figure = NULL WHERE named = 1');
   const { rows: places } = await client.execute('SELECT DISTINCT city FROM oyin_users WHERE region IS NULL AND city IS NOT NULL');
   const known = places.map((r) => [region.find(r.city), r.city]).filter(([where]) => where);
   if (known.length) await client.batch(known.map((args) => ({ sql: 'UPDATE oyin_users SET region = ? WHERE city = ? AND region IS NULL', args })), 'write');
