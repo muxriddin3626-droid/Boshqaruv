@@ -176,6 +176,7 @@ const ADDED = [
   ['oyin_users', 'skin_felt', 'TEXT'],
   ['oyin_users', 'skin_frame', 'TEXT'],
   ['oyin_users', 'call_quiet', 'INTEGER NOT NULL DEFAULT 0'], // shu paytgacha o'yin taklifi bormaydi
+  ['oyin_users', 'named', 'INTEGER NOT NULL DEFAULT 0'], // 1 - ismini oʻzi tanlagan, Telegramdagisi yozilmaydi
   ['oyin_users', 'region', 'TEXT'], // viloyat (region.js), city - odam yozgani
   ['oyin_users', 'f_region', 'TEXT'], // filtr: faqat shu viloyat
   ['oyin_users', 'girl_gift', 'INTEGER NOT NULL DEFAULT 0'], // anketa sovg'asi berilgan payt
@@ -211,7 +212,7 @@ async function touchUser(from) {
   return (
     await all(
       `INSERT INTO oyin_users (id, name, username, created_at) VALUES (?, ?, ?, ?)
-       ON CONFLICT(id) DO UPDATE SET name = excluded.name, username = excluded.username
+       ON CONFLICT(id) DO UPDATE SET name = CASE WHEN named = 1 THEN name ELSE excluded.name END, username = excluded.username
        RETURNING *`,
       from.id,
       name,

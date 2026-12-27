@@ -1478,6 +1478,11 @@ test('tanishuv 2: rasm, moslik, juftlik, super like, qaytarish, ovoz, reaksiya v
   const zero = [0, 0, 0, 0, 0, 0, 0];
   for (const bad of [[0], [0, 0, 0, 0, 0, 0, 3], 'x', { length: 7 }]) assert.equal((await call(801, 'save', { quiz: bad })).status, 400);
   assert.deepEqual((await call(801, 'save', { quiz: zero })).quiz, zero);
+  assert.equal((await call(801, 'save', { name: 'Ali 90 123' })).status, 400);
+  assert.equal((await call(801, 'save', { name: 'U<801>' })).name, 'U<801>', 'oʻzgarmagan ism oʻtadi');
+  assert.equal((await call(801, 'save', { name: 'Jasur' })).name, 'Jasur');
+  await msg(801, '/start');
+  assert.equal((await call(801, 'me')).name, 'Jasur');
   await reg(802, 'f', 'm', { quiz: zero });
   await reg(803, 'f', 'm', { quiz: [2, 2, 2, 2, 2, 2, 2] });
   await reg(804, 'f', 'm');

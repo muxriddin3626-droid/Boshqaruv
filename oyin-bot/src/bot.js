@@ -25,7 +25,7 @@ look.patch();
 const gone = require('./gone');
 const gather = require('./gather');
 const next = require('./next');
-const { cut } = require('./text');
+const { cut, properName } = require('./text');
 gone.patch();
 const { quote, folded } = look;
 const group = require('./group');
@@ -330,14 +330,15 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (isAdmin(ctx.from.id)) return ctx.reply('Bu havolani anketa egasi ochishi kerak. Unga yuboring.');
     if (minor(ctx.user)) return tooYoung(ctx);
     if (hasForm(ctx.user)) return ctx.reply('Sizda anketa bor. Uni Profil boʻlimida oʻzgartirasiz.', menuOf(ctx.from.id));
-    const text = `💘 <b>Siz uchun anketa tayyorlandi</b>\n\n<b>${esc(ctx.user.name)}</b>, ${d.age} yosh\n${GENDERS[d.gender]} · 📍 ${esc(d.city)}${d.about ? `\n\n${quote(esc(d.about))}` : ''}\n\nMaʼlumot${d.photo ? ' va rasm' : ''} sizniki va toʻgʻrimi? Tasdiqlasangiz, tanishuvda boshqalarga koʻrinadi. Istalgan payt oʻzgartirasiz yoki oʻchirasiz.`;
+    const text = `💘 <b>Siz uchun anketa tayyorlandi</b>\n\n<b>${esc(properName(d.name) || ctx.user.name)}</b>, ${d.age} yosh\n${GENDERS[d.gender]} · 📍 ${esc(d.city)}${d.about ? `\n\n${quote(esc(d.about))}` : ''}\n\nMaʼlumot${d.photo ? ' va rasm' : ''} sizniki va toʻgʻrimi? Tasdiqlasangiz, tanishuvda boshqalarga koʻrinadi. Istalgan payt oʻzgartirasiz yoki oʻchirasiz.`;
     return sendCard(ctx.from.id, d, text, Markup.inlineKeyboard([[btn('✅ Toʻgʻri, koʻrinsin', `dr:${code}`)], [btn('✏️ Oʻzim toʻldiraman', 'edit')], [btn('✖️ Kerak emas', `drno:${code}`)]]));
   }
   // Egasi ham, admin ham rozi: anketa endi oʻsha odamniki.
   async function openDraft(d) {
     const u = await db.getUser(d.owner);
     if (!u || u.banned || minor(u) || hasForm(u)) return false;
-    await db.setUser(u.id, { ...db.ageFields(d.age), gender: d.gender, want: d.gender === 'f' ? 'm' : 'f', city: d.city, region: d.region, about: d.about, photo: d.photo, visible: 1, step: null });
+    const name = properName(d.name);
+    await db.setUser(u.id, { ...(name && { name, named: 1 }), ...db.ageFields(d.age), gender: d.gender, want: d.gender === 'f' ? 'm' : 'f', city: d.city, region: d.region, about: d.about, photo: d.photo, visible: 1, step: null });
     await match.dropCheck(u.id);
     await send(u.id, '✅ <b>Anketangiz tayyor!</b>\nEndi tanishuvda koʻrinadi. Istalgan payt oʻzgartirasiz.', Markup.inlineKeyboard([loveButton('💘 Tanishuvni ochish')]));
     await games.refresh(u.id);
@@ -1799,7 +1800,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await quitLive(id);
     // Voyaga yetmaganlik belgisi saqlanadi, aks holda cheklovni chetlab o'tish mumkin bo'lardi.
     const keep = minor(ctx.user) ? {} : { age: null, adult_from: null };
-    await db.setUser(id, { ...keep, gender: null, want: null, city: null, about: null, goal: null, interests: null, quiz: null, verified: 0, photo: null, avatar: null, visible: 0, step: null });
+    await db.setUser(id, { ...keep, gender: null, want: null, city: null, about: null, goal: null, interests: null, quiz: null, verified: 0, photo: null, avatar: null, visible: 0, step: null, named: 0 });
     await db.run('DELETE FROM oyin_likes WHERE from_id = ? OR to_id = ?', id, id);
     await db.run('DELETE FROM oyin_messages WHERE a = ? OR b = ?', id, id);
     await match.wipe(id);

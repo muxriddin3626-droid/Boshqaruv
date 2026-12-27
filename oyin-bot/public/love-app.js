@@ -386,6 +386,7 @@ async function shrink(file) {
 }
 
 function form(first) {
+  const name = el('input', { className: 'field', maxLength: 24, value: me.name, id: 'f-name', autocomplete: 'off' });
   const age = el('input', { className: 'field', type: 'number', inputMode: 'numeric', min: 18, max: 99, value: me.age ?? '', id: 'f-age' });
   const gender = chips({ m: 'Yigit', f: 'Qiz' }, me.gender);
   const want = chips(WHO, me.want);
@@ -395,6 +396,7 @@ function form(first) {
   const goal = chips(me.options.goals, me.goal);
   const interests = chips(Object.fromEntries(me.options.interests.map((x) => [x, x])), me.interests, { many: 6 });
   return el('div', {},
+    el('label', { htmlFor: 'f-name' }, 'Ismingiz'), name,
     el('label', { htmlFor: 'f-age' }, 'Yoshingiz'), age,
     el('label', {}, 'Jinsingiz'), gender,
     el('label', {}, 'Kimni qidiryapsiz?'), want,
@@ -404,7 +406,7 @@ function form(first) {
     el('label', {}, 'Qiziqishlaringiz (6 tagacha)'), interests,
     el('button', { className: 'btn main wide', type: 'button', style: 'margin-top:20px', onclick: act(async () => {
       try {
-        me = await api('save', { age: Number(age.value), gender: gender.get() ?? '', want: want.get() ?? '', region: place.value, about: about.value, goal: goal.get() ?? '', interests: interests.get() });
+        me = await api('save', { name: name.value, age: Number(age.value), gender: gender.get() ?? '', want: want.get() ?? '', region: place.value, about: about.value, goal: goal.get() ?? '', interests: interests.get() });
       } catch (e) {
         if (e.status === 403) await boot();
         throw e;

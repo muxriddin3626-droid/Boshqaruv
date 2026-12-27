@@ -10,6 +10,7 @@ const party = require('./party');
 const friends = require('./friends');
 const daily = require('./daily');
 const region = require('./region');
+const { properName } = require('./text');
 const match = require('./match');
 const stream = require('./stream');
 const puzzle = require('./puzzle');
@@ -230,6 +231,10 @@ function createApi({ auth, social, push, online }) {
           await games.refresh(me.id);
           fail("Tanishuv bo'limi 18 yoshdan ochiladi.", 403);
         }
+      }
+      if (has('name') && String(body.name).trim() !== me.name) {
+        set.name = properName(body.name) || fail('Ismni harflar bilan yozing (2-24 ta harf).');
+        set.named = 1;
       }
       if (has('quiz')) set.quiz = match.validQuiz(body.quiz) ? body.quiz.join('') : fail('Hamma savolga javob bering.');
       if (has('gender')) set.gender = ['m', 'f'].includes(body.gender) ? body.gender : fail('Jinsingizni tanlang.');

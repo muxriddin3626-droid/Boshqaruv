@@ -9,6 +9,7 @@ process.env.TURSO_DATABASE_URL = '';
 const db = require('../src/db');
 const region = require('../src/region');
 const girls = require('../src/girls');
+const { properName } = require('../src/text');
 const drafts = require('../src/drafts');
 
 const NOON = Date.parse(`${new Date(Date.now() + 29 * 3600e3).toISOString().slice(0, 10)}T12:00:00+05:00`); // ertaga
@@ -19,6 +20,15 @@ const add = async (id, fields) => {
   return db.getUser(id);
 };
 test.before(() => db.ready);
+
+test('oʻzi tanlagan ism Telegramdagisi bilan almashmaydi', async () => {
+  for (const bad of ['A', 'Ali 998901234567', '@ali', 'Ali ✅', 'Admin', 'a'.repeat(25), '', null]) assert.equal(properName(bad), null, bad);
+  assert.equal(properName("  Gʻulom   Ali "), 'Gʻulom Ali');
+  await add(90, { name: 'Oydin', named: 1 });
+  assert.equal((await db.touchUser({ id: 90, first_name: 'Telegram' })).name, 'Oydin');
+  await db.setUser(90, { named: 0 });
+  assert.equal((await db.touchUser({ id: 90, first_name: 'Telegram' })).name, 'Telegram');
+});
 
 test('viloyat: qoʻlda yozilgan shahar viloyatiga oʻtadi', async () => {
   const want = { Toshkent: 'Toshkent shahri', 'Toshkent viloyati': 'Toshkent viloyati', 'г. Чирчик': 'Toshkent viloyati', "Qo'qon": 'Fargʻona', 'Andijon viloyati, Asaka': 'Andijon', Бухара: 'Buxoro', Qarshi: 'Qashqadaryo', Hogwarts: null, '': null };
