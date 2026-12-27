@@ -12,6 +12,7 @@ const call = require('./call');
 const region = require('./region');
 const girls = require('./girls');
 const drafts = require('./drafts');
+const { limiter } = require('./guard');
 const friends = require('./friends');
 const daily = require('./daily');
 const match = require('./match');
@@ -280,7 +281,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const state = await friends.add(me.id, id);
     if (state === 'friends') await friendsNow(me, id);
     if (state === 'sent') {
-      await send(id, `🤝 <b>${esc(me.name)}</b> sizni doʻstlikka qoʻshmoqchi.`, Markup.inlineKeyboard([btn('✅ Qoʻshish', `fy:${me.id}`), btn('✖️ Yoʻq', `fn:${me.id}`)]));
+      await send(id, `🤝 <b>${esc(me.name)}</b> sizni doʻstlikka qoʻshmoqchi.`, Markup.inlineKeyboard([btn('✅ Qoʻshish', `fy:${seal(me.id)}`), btn('✖️ Yoʻq', `fn:${seal(me.id)}`)]));
     }
     return FRIEND_TEXT[state];
   }
@@ -543,8 +544,10 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await quitLive(id);
   });
 
+  // Tugma yoki xabar yogʻdirgan odam 10 soniya kutadi, boshqalarga taʼsir qilmaydi.
+  const often = limiter(Number(process.env.BOT_RATE) || 30, 10 * 1000);
   bot.use(async (ctx, next) => {
-    if (ctx.chat?.type !== 'private' || !ctx.from) return;
+    if (ctx.chat?.type !== 'private' || !ctx.from || !often(ctx.from.id)) return;
     ctx.user = await db.touchUser(ctx.from);
     if (ctx.user.gone) await gone.clear(ctx.from.id);
     if (ctx.user.gather_miss) await db.setUser(ctx.from.id, { gather_miss: 0 });
@@ -555,6 +558,8 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (ctx.callbackQuery) await ctx.answerCbQuery().catch(() => {});
   });
 
+  // Tugmada Telegram ID turmaydi (yopiq ID). Raqam faqat oldin yuborilgan eski tugmalarda.
+  const idFrom = (text) => unseal(text) || (/^\d{1,15}$/.test(text) ? Number(text) : 0);
   const dropButtons = (ctx) => ctx.editMessageReplyMarkup(undefined).catch(() => {});
 
   async function sayPlaying(ctx) {
@@ -1097,9 +1102,9 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const id = seats[Number(ctx.match[2])];
     if (seats.includes(ctx.from.id) && id > 0) await ctx.reply(await befriend(ctx.user, id));
   });
-  bot.action(/^f([yn]):(\d+)$/, async (ctx) => {
+  bot.action(/^f([yn]):(\w+)$/, async (ctx) => {
     await dropButtons(ctx);
-    const from = Number(ctx.match[2]);
+    const from = idFrom(ctx.match[2]);
     if (ctx.match[1] === 'n') {
       await friends.drop(ctx.from.id, from);
       return ctx.reply('Soʻrov rad etildi.');
@@ -1318,8 +1323,8 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
 
   const likeButtons = (id) =>
     Markup.inlineKeyboard([
-      [btn('❤️ Tanishish', `like:${id}`), btn('➡️ Keyingisi', `skip:${id}`)],
-      [btn('🚫 Shikoyat', `rep:${id}`)],
+      [btn('❤️ Tanishish', `like:${seal(id)}`), btn('➡️ Keyingisi', `skip:${seal(id)}`)],
+      [btn('🚫 Shikoyat', `rep:${seal(id)}`)],
     ]);
 
   async function browse(ctx) {
@@ -1373,19 +1378,19 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (await canDate(ctx)) await browse(ctx);
   });
 
-  bot.action(/^like:(\d+)$/, async (ctx) => {
+  bot.action(/^like:(\w+)$/, async (ctx) => {
     if (!(await canDate(ctx))) return;
     await dropButtons(ctx);
-    const result = await like(ctx.user, Number(ctx.match[1]));
+    const result = await like(ctx.user, idFrom(ctx.match[1]));
     await tellLike(ctx, LIKE_TEXT[result]);
     if (result === 'limit') return;
     if (!live.partnerOf(ctx.from.id)) await browse(ctx);
   });
 
-  bot.action(/^skip:(\d+)$/, async (ctx) => {
+  bot.action(/^skip:(\w+)$/, async (ctx) => {
     if (!(await canDate(ctx))) return;
     await dropButtons(ctx);
-    await db.run('INSERT OR IGNORE INTO oyin_likes VALUES (?, ?, -1)', ctx.from.id, Number(ctx.match[1]));
+    await db.run('INSERT OR IGNORE INTO oyin_likes VALUES (?, ?, -1)', ctx.from.id, idFrom(ctx.match[1]));
     if (!live.partnerOf(ctx.from.id)) await browse(ctx);
   });
 
@@ -1561,6 +1566,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   // ---------- Shikoyat ----------
 
   async function report(ctx, id, note) {
+    if (id === ctx.from.id || !(await db.getUser(id))) return;
     if (live.partnerOf(ctx.from.id) === id) await quitLive(ctx.from.id);
     if (await db.one('SELECT 1 FROM oyin_blocks WHERE from_id = ? AND to_id = ?', ctx.from.id, id)) return;
     await db.block(ctx.from.id, id);
@@ -1578,9 +1584,9 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
 
   const REPORTED = "Shikoyat qabul qilindi. Bu odam sizga boshqa ko'rinmaydi va raqib bo'lib tushmaydi.";
 
-  bot.action(/^rep:(\d+)$/, async (ctx) => {
+  bot.action(/^rep:(\w+)$/, async (ctx) => {
     await dropButtons(ctx);
-    await report(ctx, Number(ctx.match[1]), 'Anketa');
+    await report(ctx, idFrom(ctx.match[1]), 'Anketa');
     await ctx.reply(REPORTED, menuOf(ctx.from.id));
   });
 
@@ -1699,7 +1705,9 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       await party.leave(id);
       const g = games.activeOf(id);
       if (g) await games.resign(g, games.colorOf(g, id));
+      stream.stop(id);
     }
+    await games.refresh(id); // ochiq oynalari ham yopiladi
     await ctx.reply(`${id}: ${banned ? 'bloklandi' : 'blokdan chiqarildi'}.`);
   }
 

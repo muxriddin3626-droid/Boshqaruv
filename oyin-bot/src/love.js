@@ -20,6 +20,7 @@ const share = require('./share');
 const GIFTS = require('./gifts');
 const { KINDS } = require('./rules');
 const { hmac, seal, unseal } = require('./secret');
+const { limiter } = require('./guard');
 
 const GOALS = { serious: 'Jiddiy munosabat', friend: "Do'stlik", talk: 'Suhbatlashish', game: "O'yin sherigi" };
 const INTERESTS = ['Sport', 'Musiqa', 'Kino', 'Kitob', 'Sayohat', 'Oshpazlik', 'Texnologiya', "O'yinlar", 'Rasm chizish', 'Tabiat', 'Moda', 'Til oʻrganish', 'Avtomobil', 'Raqs', 'Biznes'];
@@ -118,8 +119,8 @@ async function matched(me, id) {
 // createApi: social - bot bilan bog'liq amallar (qarang: bot.js), push - ochiq ilovalarga signal.
 function createApi({ auth, social, push, online }) {
   const notified = new Map();
-  const hits = new Map();
-  setInterval(() => hits.clear(), 1000).unref();
+  const calls = limiter(15, 1000);
+  const uploads = limiter(20, 60 * 1000);
 
   events.on('pay', (id, ok) => push(id, { t: 'paid', ok }));
   events.on('check', (id) => push(id, { t: 'check' }));
@@ -581,10 +582,9 @@ function createApi({ auth, social, push, online }) {
     };
     try {
       const from = auth(req.headers['x-init-data']) || fail('Ilovani bot ichidagi tugma orqali oching.', 401);
-      const n = (hits.get(from.id) || 0) + 1;
-      hits.set(from.id, n);
-      if (n > 15) fail('Biroz sekinroq.', 429);
+      if (!calls(from.id)) fail('Biroz sekinroq.', 429);
       if (!Object.hasOwn(methods, name)) fail('Topilmadi.', 404);
+      if (FILES[name] && !uploads(from.id)) fail('Juda koʻp fayl yubordingiz. Bir daqiqadan keyin urinib koʻring.', 429);
       const raw = await read(req, FILES[name] || 16384);
       let body = raw;
       if (!FILES[name]) {

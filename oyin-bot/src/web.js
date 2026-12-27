@@ -18,6 +18,7 @@ const share = require('./share');
 const taps = require('./taps');
 const next = require('./next');
 const starter = require('./starter');
+const guard = require('./guard');
 
 const DIR = path.join(__dirname, '..', 'public');
 const FILES = {
@@ -184,6 +185,7 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
   stream.init({ person: love.person, fans: love.matchIds, notify: (me, id, sealed) => social.notifyLive(me, id, sealed) });
 
   const server = http.createServer((req, res) => {
+    guard.headers(req, res);
     const url = req.url.split('?')[0];
     if (req.method === 'POST' && url.startsWith('/api/')) return api(req, res, url.slice(5));
     if (req.method === 'POST') return webhook(req, res);
@@ -209,6 +211,9 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
     res.writeHead(url === '/' ? 200 : 404, { 'Content-Type': 'text/plain' });
     return res.end(url === '/' ? 'ok' : 'not found');
   });
+
+  server.headersTimeout = 20000; // sekin yuborib ulanishni band qilib turish
+  server.requestTimeout = 120000; // sekin internetdan 5 MB chek ham ulgursin
 
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 32768 });
   const send = (ws, data) => ws.readyState === 1 && ws.send(JSON.stringify(data));
@@ -421,8 +426,37 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
     return send(ws, { t: 'state', g: local.view(ws.local) });
   }
 
+  // ---------- Himoya ----------
+
+  const PER_SECOND = 120; // chizish va jonli o'yinlar 40-60 ta yuboradi
+  const PER_USER = 10; // bir odamning ochiq oynalari
+  const idOf = (ws) => ws.userId || ws.seat || ws.game?.players[ws.color] || null;
+  function kick(id) {
+    for (const ws of wss.clients) if (idOf(ws) === id) ws.terminate();
+  }
+  // Admin bloklagan odamning ochiq oynalari darrov yopiladi.
+  games.events.on('user', (u) => u.banned && kick(u.id));
+  // Yangi tanilgan ulanish: bloklangan bo'lsa yopiladi, eng eski ortiqcha oynalar ham.
+  function admitted(ws) {
+    const id = idOf(ws);
+    if (!id || ws.checked === id) return;
+    ws.checked = id;
+    const mine = [...wss.clients].filter((x) => idOf(x) === id);
+    for (const x of mine.slice(0, Math.max(0, mine.length - PER_USER))) x.terminate();
+    db.getUser(id).then((u) => u?.banned && ws.terminate()).catch((e) => console.error('Ulanish tekshirilmadi:', e.message));
+  }
+  // false - shu soniyada juda ko'p yuborgan, xabar tashlanadi; to'xtamasa ulanish uziladi.
+  function paced(ws) {
+    const sec = Math.floor(Date.now() / 1000);
+    ws.sent = ws.sentAt === sec ? ws.sent + 1 : 1;
+    ws.sentAt = sec;
+    if (ws.sent > PER_SECOND * 5) ws.terminate();
+    return ws.sent <= PER_SECOND;
+  }
+
   wss.on('connection', (ws) => {
     ws.alive = true;
+    ws.since = Date.now();
     ws.on('pong', () => {
       ws.alive = true;
       const id = ws.userId || ws.seat || ws.game?.players[ws.color];
@@ -431,82 +465,97 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
     ws.on('error', () => {});
     ws.on('close', () => ws.userId && stream.closed(ws));
     ws.on('message', (raw) => {
-      let msg;
+      if (!paced(ws)) return;
+      // Buzilgan xabar faqat o'zi bekor bo'ladi, serverni yiqitmaydi.
       try {
-        msg = JSON.parse(raw);
-      } catch {
-        return;
-      }
-      if (!msg || typeof msg !== 'object') return;
-      if (msg.t === 'again' || msg.t === 'search') {
-        if (Date.now() - (ws.againAt || 0) < 700) return;
-        ws.againAt = Date.now();
-        again(ws, msg).catch((e) => console.error('Qayta oʻynash xatosi:', e.message));
-        return;
-      }
-      if (msg.t === 'quick') {
-        if (Date.now() - (ws.againAt || 0) < 700) return;
-        ws.againAt = Date.now();
-        quick(ws, msg).catch((e) => console.error('Tezkor oʻyin ochilmadi:', e.message));
-        return;
-      }
-      if (ws.party) return partyMessage(ws, msg);
-      if (!ws.game) {
-        if (msg.t === 'party') return joinParty(ws, msg);
-        if (msg.t === 'app') ws.userId ||= verifyInitData(msg.initData, token);
-        else if (msg.t === 'cast' && ws.userId) stream.handle(ws, msg);
-        else if (msg.t === 'local') openLocal(ws, msg);
-        else if (ws.local && msg.t === 'move') {
-          local.move(ws.local, msg.id);
-          send(ws, { t: 'state', g: local.view(ws.local) });
-        } else if (msg.t === 'join') join(ws, msg);
-        return;
-      }
-      const { game: g, color } = ws;
-      if (msg.t === 'move' && !games.move(g, color, msg.id)) send(ws, { t: 'state', g: games.view(g, color) });
-      if (msg.t === 'resign') games.resign(g, color);
-      if (msg.t === 'draw') games.offerDraw(g, color);
-      if (msg.t === 'friend' && !g.robot && !ws.asked) {
-        ws.asked = true;
-        const rival = g.players[color === 'w' ? 'b' : 'w'];
-        social.befriend(g.users[color], rival).then((text) => send(ws, { t: 'notice', text })).catch((e) => console.error('Doʻstlik soʻrovi ketmadi:', e.message));
-      }
-      if (msg.t === 'react' && Date.now() - (ws.reactAt || 0) > 700) {
-        ws.reactAt = Date.now();
-        games.react(g, color, msg.emoji).then((res) => tapped(ws, res, g, color, [...games.reactions(g), ...games.PHRASES])).catch((e) => console.error('Reaksiya xatosi:', e.message));
-      }
-      if (msg.t === 'pay' && !g.robot && Date.now() - (ws.payAt || 0) > 2000) {
-        ws.payAt = Date.now();
-        // Obuna kerak bo'lsa doskada to'lov oynasi ochiladi, aks holda sababi aytiladi.
-        writeHelp(g, color)
-          .then((reply) => send(ws, reply))
-          .catch((e) => console.error('Yozish yordami ketmadi:', e.message));
-      }
-      if (msg.t === 'age' && !g.robot && Date.now() - (ws.ageAt || 0) > 700) {
-        ws.ageAt = Date.now();
-        setAge(g, color, msg.age).then((reply) => reply && send(ws, reply)).catch((e) => console.error('Yosh saqlanmadi:', e.message));
-      }
-      if (msg.t === 'visit') {
-        const id = g.players[color];
-        if (msg.yes === true) ws.again = id; // yangi doskaga shu sahifaning o'zi o'tadi
-        swap.answer(g, color, msg.yes === true).then((res) => {
-          if (res === 'started' || ws.again !== id) return;
-          ws.again = null;
-          if (res === 'late') send(ws, { t: 'notice', text: 'Raqib boshqa oʻyinga kirib ketdi. Oʻyiningiz davom etadi.' });
-        }).catch((e) => console.error('Raqib almashmadi:', e.message));
-      }
-      if (msg.t === 'permit') games.permit(g, color, msg.yes === true).catch((e) => console.error('Ruxsat xatosi:', e.message));
-      if (msg.t === 'chat' && Date.now() - (ws.chatAt || 0) > 700) {
-        ws.chatAt = Date.now();
-        games.say(g, color, msg.text).then((res) => res === 'limit' && tapped(ws, res, g, color)).catch((e) => console.error('Chat xatosi:', e.message));
+        onMessage(ws, raw);
+        admitted(ws);
+      } catch (e) {
+        console.error('Notoʻgʻri xabar:', e);
       }
     });
   });
 
+  function onMessage(ws, raw) {
+    let msg;
+    try {
+      msg = JSON.parse(raw);
+    } catch {
+      return;
+    }
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.t === 'again' || msg.t === 'search') {
+      if (Date.now() - (ws.againAt || 0) < 700) return;
+      ws.againAt = Date.now();
+      again(ws, msg).catch((e) => console.error('Qayta oʻynash xatosi:', e.message));
+      return;
+    }
+    if (msg.t === 'quick') {
+      if (Date.now() - (ws.againAt || 0) < 700) return;
+      ws.againAt = Date.now();
+      quick(ws, msg).catch((e) => console.error('Tezkor oʻyin ochilmadi:', e.message));
+      return;
+    }
+    if (ws.party) return partyMessage(ws, msg);
+    if (!ws.game) {
+      if (msg.t === 'party') return joinParty(ws, msg);
+      if (msg.t === 'app') ws.userId ||= verifyInitData(msg.initData, token);
+      else if (msg.t === 'cast' && ws.userId) stream.handle(ws, msg);
+      else if (msg.t === 'local') {
+        ws.opened = ws.openedAt === ws.sentAt ? ws.opened + 1 : 1; // butun oʻyin qayta hisoblanadi, shuning uchun soniyasiga 10 ta
+        ws.openedAt = ws.sentAt;
+        if (ws.opened <= 10) openLocal(ws, msg);
+      }
+      else if (ws.local && msg.t === 'move') {
+        local.move(ws.local, msg.id);
+        send(ws, { t: 'state', g: local.view(ws.local) });
+      } else if (msg.t === 'join') join(ws, msg);
+      return;
+    }
+    const { game: g, color } = ws;
+    if (msg.t === 'move' && !games.move(g, color, msg.id)) send(ws, { t: 'state', g: games.view(g, color) });
+    if (msg.t === 'resign') games.resign(g, color);
+    if (msg.t === 'draw') games.offerDraw(g, color);
+    if (msg.t === 'friend' && !g.robot && !ws.asked) {
+      ws.asked = true;
+      const rival = g.players[color === 'w' ? 'b' : 'w'];
+      social.befriend(g.users[color], rival).then((text) => send(ws, { t: 'notice', text })).catch((e) => console.error('Doʻstlik soʻrovi ketmadi:', e.message));
+    }
+    if (msg.t === 'react' && Date.now() - (ws.reactAt || 0) > 700) {
+      ws.reactAt = Date.now();
+      games.react(g, color, msg.emoji).then((res) => tapped(ws, res, g, color, [...games.reactions(g), ...games.PHRASES])).catch((e) => console.error('Reaksiya xatosi:', e.message));
+    }
+    if (msg.t === 'pay' && !g.robot && Date.now() - (ws.payAt || 0) > 2000) {
+      ws.payAt = Date.now();
+      // Obuna kerak bo'lsa doskada to'lov oynasi ochiladi, aks holda sababi aytiladi.
+      writeHelp(g, color)
+        .then((reply) => send(ws, reply))
+        .catch((e) => console.error('Yozish yordami ketmadi:', e.message));
+    }
+    if (msg.t === 'age' && !g.robot && Date.now() - (ws.ageAt || 0) > 700) {
+      ws.ageAt = Date.now();
+      setAge(g, color, msg.age).then((reply) => reply && send(ws, reply)).catch((e) => console.error('Yosh saqlanmadi:', e.message));
+    }
+    if (msg.t === 'visit') {
+      const id = g.players[color];
+      if (msg.yes === true) ws.again = id; // yangi doskaga shu sahifaning o'zi o'tadi
+      swap.answer(g, color, msg.yes === true).then((res) => {
+        if (res === 'started' || ws.again !== id) return;
+        ws.again = null;
+        if (res === 'late') send(ws, { t: 'notice', text: 'Raqib boshqa oʻyinga kirib ketdi. Oʻyiningiz davom etadi.' });
+      }).catch((e) => console.error('Raqib almashmadi:', e.message));
+    }
+    if (msg.t === 'permit') games.permit(g, color, msg.yes === true).catch((e) => console.error('Ruxsat xatosi:', e.message));
+    if (msg.t === 'chat' && Date.now() - (ws.chatAt || 0) > 700) {
+      ws.chatAt = Date.now();
+      games.say(g, color, msg.text).then((res) => res === 'limit' && tapped(ws, res, g, color)).catch((e) => console.error('Chat xatosi:', e.message));
+    }
+  }
+
   // Uzilib qolgan telefonlarni aniqlash.
   setInterval(() => {
     for (const ws of wss.clients) {
-      if (!ws.alive) {
+      if (!ws.alive || (!idOf(ws) && !ws.verified && !ws.again && Date.now() - ws.since > 60000)) { // kimligini aytmagan ulanish band qilib turmaydi
         ws.terminate();
         continue;
       }

@@ -16,6 +16,7 @@ const leavers = require('./leavers');
 const gather = require('./gather');
 const girls = require('./girls');
 const { patient } = require('./net');
+const { hmac } = require('./secret');
 const { createBot } = require('./bot');
 const { createServer } = require('./web');
 
@@ -40,6 +41,9 @@ async function describe(bot) {
   }
 }
 
+// Bitta kutilmagan xato hammaning oʻyinini toʻxtatmasin.
+process.on('unhandledRejection', (e) => console.error('Ushlanmagan xato:', e));
+
 async function main() {
   await db.ready;
   const { adminCommands, bot, closeStale, gatherSay, tourSay, leagueSay, girlsSay, writeHelp, setAge, social } = createBot({ token, publicUrl, adminIds, apiRoot: process.env.TELEGRAM_API_ROOT });
@@ -51,7 +55,7 @@ async function main() {
   await daily.clean();
   await live.restore();
   bot.botInfo = await patient(() => bot.telegram.getMe());
-  const webhook = await bot.createWebhook({ domain: publicUrl });
+  const webhook = await bot.createWebhook({ domain: publicUrl, secret_token: hmac('webhook').toString('hex') });
   await bot.telegram.setChatMenuButton({
     menuButton: { type: 'web_app', text: '💘 Tanishuv', web_app: { url: `${publicUrl}/app/love` } },
   });

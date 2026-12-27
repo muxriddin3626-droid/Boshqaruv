@@ -98,7 +98,7 @@ const dbPath = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'oyin-')), 't.db'
 async function boot(extra = {}) {
   child = spawn('node', [path.join(__dirname, '../src/index.js')], {
     env: {
-      ...process.env, BOT_TOKEN: TOKEN, PUBLIC_URL: 'https://bot.test', ADMIN_IDS: String(ADMIN), FREE_MSGS: '1', PORT: String(port),
+      ...process.env, BOT_TOKEN: TOKEN, BOT_RATE: '100000', PUBLIC_URL: 'https://bot.test', ADMIN_IDS: String(ADMIN), FREE_MSGS: '1', PORT: String(port),
       DB_PATH: dbPath, TURSO_DATABASE_URL: '', TELEGRAM_API_ROOT: `http://localhost:${api.address().port}`, ...extra,
     },
     stdio: ['ignore', 'pipe', 'inherit'],
@@ -1886,4 +1886,64 @@ test('admin anketa tayyorlaydi: egasi rozi boʻladi, admin ruxsat beradi, sovgʻ
   await saw(3002, /Anketangiz uchun sovgʻa/);
   assert.equal(sent.filter((m) => m.chat_id === 3001 && /ruxsat kutyapti|Anketa qoʻshish/.test(m.text || '')).length, 0);
   assert.deepEqual(broken, []);
+});
+
+test('himoya: sarlavhalar, begona webhook, buzilgan xabarlar va bloklangan odam', async () => {
+  const page = await fetch(`http://localhost:${port}/app/love`);
+  const policy = page.headers.get('content-security-policy');
+  assert.match(policy, /script-src 'self' https:\/\/telegram.org;/);
+  assert.match(policy, /frame-ancestors https:\/\/telegram.org/);
+  assert.equal(page.headers.get('x-content-type-options'), 'nosniff');
+  assert.ok(hook.secret?.length >= 32);
+  const forged = await fetch(`http://localhost:${port}${hook.path}`, { method: 'POST', body: '{"update_id":1}' });
+  assert.equal(forged.status, 403);
+  for (const bad of ['%2e%2e/src/index.js', '..%2f.env', 'photo/a/w/b', 'face/x/y', 'constructor']) assert.equal((await fetch(`http://localhost:${port}/app/${bad}`)).status, 404, bad);
+
+  // Har xil buzilgan xabar serverni yiqitmaydi.
+  await msg(3101, '/start');
+  const open = () => new Promise((ok) => { const ws = new WebSocket(`ws://localhost:${port}/ws`); ws.on('open', () => ok(ws)); ws.on('error', () => {}); });
+  const odd = [undefined, null, 0, -1, 1e99, '', '__proto__', 'constructor', [], [[]], {}, { length: 5 }, true];
+  const init = initData(3101);
+  const KEYS = ['id', 'game', 'party', 'kind', 'moves', 'size', 'text', 'emoji', 'op', 'yes', 'age', 'a', 'peer', 'to', 'data', 'seed'];
+  const TYPES = ['app', 'cast', 'local', 'join', 'party', 'move', 'again', 'search', 'quick', 'ink', 'chat', 'react', 'pay', 'visit', 'permit', 'draw', 'friend', 'leave', 'fill', 'constructor', null];
+  for (const first of [{ t: 'app' }, { t: 'local', kind: 'chess', moves: [] }, { t: 'local', kind: 'nardi', moves: [] }]) {
+    for (const x of odd) {
+      const ws = await open();
+      ws.send(JSON.stringify({ ...first, initData: init }));
+      for (const t of TYPES) ws.send(JSON.stringify({ initData: init, ...Object.fromEntries(KEYS.map((k) => [k, x])), t, ...(t === 'cast' && { a: ['start', 'next', 'sig', 'say', 'heart', 'leave'][odd.indexOf(x) % 6] }) }));
+      ws.send('{');
+      ws.send('null');
+      await new Promise((r) => setTimeout(r, 15));
+      ws.close();
+    }
+  }
+  for (const init of ['', 'hash=zz', 'hash=&user=%7B%22id%22%3A900%7D&auth_date=9999999999']) {
+    const res = await fetch(`http://localhost:${port}/api/me`, { method: 'POST', headers: { 'X-Init-Data': init }, body: '{}' });
+    assert.equal(res.status, 401);
+  }
+  assert.equal((await fetch(`http://localhost:${port}/`)).status, 200, 'server tirik');
+  assert.equal(child.exitCode, null);
+
+  // Bloklangan odamning ochiq oynasi yopiladi, yangisi ham ochilmaydi.
+  const closes = (ws) => new Promise((ok, no) => { ws.on('close', ok); setTimeout(() => no(new Error('oyna yopilmadi')), 4000).unref(); });
+  const ws = await open();
+  ws.send(JSON.stringify({ t: 'app', initData: init }));
+  await new Promise((r) => setTimeout(r, 200));
+  assert.equal(ws.readyState, 1);
+  const gone = closes(ws);
+  await press(ADMIN, 'ban:3101');
+  await gone;
+  const later = await open();
+  const again = closes(later);
+  later.send(JSON.stringify({ t: 'app', initData: init }));
+  await again;
+
+  // Xabar yogʻdirgan ulanish uziladi.
+  const flood = await open();
+  const cut = closes(flood);
+  for (let i = 0; i < 3000; i++) flood.send('{"t":"x"}');
+  await cut;
+  // Tugmalarda Telegram ID yoʻq.
+  const shown = sent.flatMap((m) => m.reply_markup?.inline_keyboard?.flat() || []).map((b) => b.callback_data).filter((d) => /^(like|skip|rep|fy|fn):/.test(d));
+  for (const d of shown) assert.match(d, /:[0-9a-f]{32}$/);
 });
