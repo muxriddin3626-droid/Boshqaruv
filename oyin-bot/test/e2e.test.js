@@ -1590,13 +1590,14 @@ test('tanishuv 2: rasm, moslik, juftlik, super like, qaytarish, ovoz, reaksiya v
   assert.deepEqual(both.map((r) => r.status).sort(), [200, 400]);
   const ask = await saw(ADMIN, /Tasdiqlash №/);
   assert.ok(ask.caption.includes(pose));
-  assert.equal((await call(802, 'verify')).state, 'pending');
-  await press(802, button(ask, /Tasdiqlash/).callback_data);
-  assert.equal((await call(802, 'me')).verified, false, 'faqat admin');
-  await press(ADMIN, button(ask, /Tasdiqlash/).callback_data);
-  await saw(802, /Tasdiqlandingiz/);
+  // Belgi darrov beriladi, admin keyin bekor qila oladi.
+  await saw(802, /belgisi qoʻyildi/);
   assert.equal((await call(802, 'me')).verified, true);
-  await press(ADMIN, button(ask, /Rad/).callback_data);
+  await press(802, button(ask, /Belgini olish/).callback_data);
+  assert.equal((await call(802, 'me')).verified, true, 'faqat admin');
+  await press(ADMIN, button(ask, /Toʻgʻri/).callback_data);
+  assert.ok(!sent.some((m) => m.chat_id === 802 && /Tasdiqlandingiz/.test(m.text || '')), 'ikkinchi xabar ketmaydi');
+  await press(ADMIN, button(ask, /Belgini olish/).callback_data);
   assert.equal((await call(802, 'me')).verified, true, 'ikkinchi qaror oʻtmaydi');
   assert.equal((await call(802, 'photo', jpeg)).verified, false, 'yangi rasm - qayta tasdiqlash');
   // so'rov kutayotganda rasm almashtirilsa, eski tugma ishlamaydi
@@ -1619,7 +1620,7 @@ test('tanishuv 2: rasm, moslik, juftlik, super like, qaytarish, ovoz, reaksiya v
   await call(803, 'selfie', jpeg);
   const old = await until(() => sent.filter((m) => m.chat_id === ADMIN && /Tasdiqlash №/.test(m.caption || '')).at(1), 'ikkinchi soʻrov');
   await call(803, 'photo', jpeg);
-  await press(ADMIN, button(old, /Tasdiqlash/).callback_data);
+  await press(ADMIN, button(old, /Toʻgʻri/).callback_data);
   assert.equal((await call(803, 'me')).verified, false);
 
   const files = () => sent.filter((m) => m.chat_id === ADMIN && /Shikoyatdagi ovozli/.test(m.caption || '')).length;

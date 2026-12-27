@@ -1663,7 +1663,10 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     // Selfi adminga anketadagi rasmlar bilan birga boradi, boshqa hech kimga ko'rsatilmaydi.
     submitSelfie: async (me, buffer) => {
       const check = await match.submitCheck(me.id, await social.savePhoto(me.id, buffer));
-      if (check) await showCheck(check, adminIds);
+      if (!check) return;
+      const auto = await match.autoCheck(check, me);
+      if (auto) await send(me.id, '✅ Anketangizga ✓ belgisi qoʻyildi! Admin selfingizni keyin koʻradi: rasmingizga mos kelmasa, belgi olinadi.');
+      await showCheck({ ...check, status: auto ? 'auto' : 'pending' }, adminIds);
     },
     notifyLive: (me, id, sealed) =>
       send(id, `🔴 <b>${esc(me.name)}</b> hozir jonli efirda!`, Markup.inlineKeyboard([loveButton('👀 Efirga kirish', `?tab=live&watch=${sealed}`)])),
@@ -1705,25 +1708,27 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
 
   async function showCheck(c, ids) {
     const u = await db.getUser(c.user_id);
-    const caption = `🪪 <b>Tasdiqlash №${c.id}</b>\n${adminLink(u)} (<code>${u.id}</code>), ${GENDERS[u.gender]}, ${u.age} yosh\nSoʻralgan holat: ${c.pose}\n\nShu selfi yuqoridagi anketa rasmidagi odammi va holat toʻgʻrimi?`;
+    const caption = `🪪 <b>Tasdiqlash №${c.id}</b>\n${adminLink(u)} (<code>${u.id}</code>), ${GENDERS[u.gender]}, ${u.age} yosh\nSoʻralgan holat: ${c.pose}\n\n${c.status === 'auto' ? '✓ belgisi avtomatik berildi. ' : ''}Shu selfi yuqoridagi anketa rasmidagi odammi va holat toʻgʻrimi?`;
     for (const id of ids) {
       const fail = (e) => console.error(`Selfi ketmadi (${id}):`, e.message);
       await bot.telegram.sendPhoto(id, u.photo, { caption: 'Anketadagi rasm' }).catch(fail);
-      await bot.telegram.sendPhoto(id, c.file_id, html({ caption, ...Markup.inlineKeyboard([btn('✅ Tasdiqlash', `vok:${c.id}`), btn('❌ Rad etish', `vno:${c.id}`)]) })).catch(fail);
+      await bot.telegram.sendPhoto(id, c.file_id, html({ caption, ...Markup.inlineKeyboard(c.status === 'auto' ? [btn('👍 Toʻgʻri', `vok:${c.id}`), btn('❌ Belgini olish', `vno:${c.id}`)] : [btn('✅ Tasdiqlash', `vok:${c.id}`), btn('❌ Rad etish', `vno:${c.id}`)]) })).catch(fail);
     }
   }
   bot.action(/^v(ok|no):(\d+)$/, async (ctx) => {
     if (!isAdmin(ctx.from.id)) return;
     await dropButtons(ctx);
     const ok = ctx.match[1] === 'ok';
+    const had = (await db.one('SELECT u.verified FROM oyin_checks c JOIN oyin_users u ON u.id = c.user_id WHERE c.id = ?', Number(ctx.match[2])))?.verified;
     const c = await match.decideCheck(Number(ctx.match[2]), ok);
     if (!c) return ctx.reply('Bu soʻrov koʻrib chiqilgan yoki odam rasmini almashtirgan.');
-    await send(c.user_id, ok
+    // Belgisi allaqachon bor odamga ikkinchi marta yozilmaydi.
+    if (!ok || !had) await send(c.user_id, ok
       ? '✅ Tasdiqlandingiz! Anketangizda endi «haqiqiy odam» belgisi turadi.'
       : '❌ Selfi tasdiqlanmadi. Yuzingiz aniq koʻrinsin, soʻralgan holatda va anketadagi rasm oʻzingizniki boʻlsin. 10 daqiqadan keyin qayta yuborsangiz boʻladi.',
     Markup.inlineKeyboard([loveButton('💘 Profilni ochish', '?tab=profile')]));
     love.events.emit('check', c.user_id);
-    return ctx.reply(`Tasdiqlash №${c.id}: ${ok ? 'belgi berildi' : 'rad etildi'}.`);
+    return ctx.reply(`Tasdiqlash №${c.id}: ${ok ? 'belgi berildi' : 'belgi yoʻq, rad etildi'}.`);
   });
   bot.hears('/id', (ctx) => ctx.reply(`Telegram ID raqamingiz: ${ctx.from.id}`));
   bot.hears('/efir', async (ctx) => {

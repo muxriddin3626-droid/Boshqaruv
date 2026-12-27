@@ -95,23 +95,34 @@ const tooSoon = async (id) =>
 const submitCheck = async (id, fileId) =>
   (await db.all("UPDATE oyin_checks SET status = 'pending', file_id = ?, created_at = ? WHERE id = (SELECT max(id) FROM oyin_checks WHERE user_id = ?) AND status = 'asked' RETURNING *", fileId, Date.now(), id))[0] || null;
 
+// Selfi kelishi bilan belgi beriladi ('auto'), admin keyin ko'rib bekor qila oladi. Adminni kutadiganlar:
+// selfisi avval rad etilgan odam va jinsini qizga o'zgartirgan yigit (belgi unga bepul yozishni ham ochadi).
+async function autoCheck(c, u) {
+  if ((u.gender === 'f' && u.was_m) || (await db.one("SELECT 1 FROM oyin_checks WHERE user_id = ? AND status IN ('rejected', 'bad')", u.id))) return false;
+  if (!(await db.all("UPDATE oyin_checks SET status = 'auto' WHERE id = ? AND status = 'pending' RETURNING id", c.id)).length) return false;
+  await db.setUser(u.id, { verified: 1 });
+  return true;
+}
+
 // Bitta so'rov bir marta hal qilinadi. Selfi havolasi bazada qolmaydi.
 async function decideCheck(id, ok) {
-  const [c] = await db.all("UPDATE oyin_checks SET status = ?, file_id = NULL WHERE id = ? AND status = 'pending' RETURNING *", ok ? 'approved' : 'rejected', id);
-  if (c && ok) await db.setUser(c.user_id, { verified: 1 });
+  const [c] = await db.all("UPDATE oyin_checks SET status = ?, file_id = NULL WHERE id = ? AND status IN ('pending', 'auto') RETURNING *", ok ? 'approved' : 'rejected', id);
+  if (c) await db.setUser(c.user_id, { verified: ok ? 1 : 0 });
   return c || null;
 }
-const pendingChecks = () => db.all("SELECT * FROM oyin_checks WHERE status = 'pending' ORDER BY id LIMIT 10");
+const pendingChecks = () => db.all("SELECT * FROM oyin_checks WHERE status IN ('pending', 'auto') ORDER BY id LIMIT 10");
 // Yangi rasm qo'yilsa belgi olinadi: tasdiqdan keyin boshqaning rasmini qo'yib bo'lmasin.
 const dropCheck = (id) =>
   db.batch([
     { sql: 'UPDATE oyin_users SET verified = 0 WHERE id = ?', args: [id] },
-    { sql: "UPDATE oyin_checks SET status = 'old', file_id = NULL WHERE user_id = ? AND status IN ('pending', 'asked')", args: [id] },
+    { sql: "UPDATE oyin_checks SET status = 'old', file_id = NULL WHERE user_id = ? AND status IN ('pending', 'auto', 'asked')", args: [id] },
   ]);
 
 const wipe = (id) =>
   db.batch([
-    { sql: 'DELETE FROM oyin_checks WHERE user_id = ?', args: [id] },
+    // Rad etilgani eslab qolinadi: anketani o'chirib ochgan odam belgini avtomatik ololmaydi.
+    { sql: "UPDATE oyin_checks SET status = 'bad' WHERE user_id = ? AND status = 'rejected'", args: [id] },
+    { sql: "DELETE FROM oyin_checks WHERE user_id = ? AND status != 'bad'", args: [id] },
     { sql: 'DELETE FROM oyin_supers WHERE to_id = ?', args: [id] },
     { sql: 'DELETE FROM oyin_pairs WHERE user_id = ?1 OR peer_id = ?1', args: [id] },
   ]);
@@ -126,5 +137,5 @@ const OPENERS = [
 
 module.exports = {
   QUIZ, OPENERS, validQuiz, score, deck, pairOf, supersLeft, useSuper, backSuper,
-  checkState, poseFor, tooSoon, submitCheck, decideCheck, pendingChecks, dropCheck, wipe,
+  checkState, poseFor, tooSoon, submitCheck, autoCheck, decideCheck, pendingChecks, dropCheck, wipe,
 };

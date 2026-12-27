@@ -166,7 +166,7 @@ function when(ms) {
 
 // ---------- Kartalar ----------
 
-const title = (p) => [`${p.name}, ${p.age}`, p.verified && el('span', { className: 'ok', title: 'Haqiqiy odam: selfi tekshirilgan', ariaLabel: 'tasdiqlangan' }, '✓')].filter(Boolean);
+const title = (p) => [`${p.name}, ${p.age}`, p.verified && el('span', { className: 'ok', title: 'Selfi yuborgan', ariaLabel: 'tasdiqlangan' }, '✓')].filter(Boolean);
 const fitChip = (p) => typeof p.fit === 'number' && el('span', { className: `fit${p.fit >= 75 ? ' top' : ''}` }, `💞 Sizga ${p.fit}% mos`);
 
 function details(p) {
@@ -653,7 +653,7 @@ async function openVerify() {
     toast('Yuborilmoqda...');
     me = await api('selfie', await shrink(f));
     closeLayer();
-    toast('✅ Yuborildi. Admin tekshirgach xabar keladi.');
+    toast(me.check === 'ok' ? '✅ Anketangizga ✓ belgisi qoʻyildi!' : '✅ Yuborildi. Admin tekshirgach xabar keladi.');
     if (tab === 'profile') drawProfile();
   }) });
   file.setAttribute('capture', 'user');
