@@ -113,6 +113,8 @@ async function main() {
   // Faqat jami sonlar: ism ham, ID ham yozilmaydi.
   leavers.stats().then((s) => console.log('Ketganlar hisobi:', JSON.stringify(s))).catch((e) => console.error('Ketganlar hisoblanmadi:', e.message));
 
+  leavers.deep().then((s) => console.log('Ketish oldidan:', JSON.stringify(s))).catch((e) => console.error('Ketish oldidan hisoblanmadi:', e.message));
+
   // Sozlamalar ahvoli log'da ko'rinib tursin (maxfiy qiymatlar yozilmaydi).
   console.log('Video efir:', await stream.check());
   if (!process.env.TURSO_DATABASE_URL) console.warn('DIQQAT: doimiy baza (Turso) ulanmagan, bot qayta ishga tushsa hamma maʼlumot oʻchadi.');

@@ -69,3 +69,18 @@ test('ketganlar hisobi: vaqt, oʻyin, oxirgi xabar; ism va ID chiqmaydi', async 
   await gone.clear(21);
   assert.equal((await db.getUser(21)).gone_why, null);
 });
+
+test('ketish oldidan: birinchi va oxirgi oʻyin, natija, qancha oʻtib ketgani', async () => {
+  const leavers = require('../src/leavers');
+  const now = Date.now();
+  const old = now - 5 * 60 * 60 * 1000;
+  for (const id of [31, 32]) await db.touchUser({ id, first_name: `Yashirin${id}` });
+  await db.setUser(31, { created_at: old, gone: old + 5 * 60 * 1000 });
+  await db.setUser(32, { created_at: old });
+  await db.run("INSERT INTO oyin_games (id, kind, white, black, status, moves, white_ms, black_ms, winner, created_at) VALUES ('z1', 'nardi', 31, 32, 'done', '0123456789', 1, 1, 'b', ?)", old + 3 * 60 * 1000);
+  await db.run("INSERT INTO oyin_parties (id, size, open, status, seats, moves, created_at, kind) VALUES ('z2', 2, 1, 'done', '[31,-1]', '', ?, 'xokkey')", old + 60 * 1000);
+  const s = await leavers.deep(now);
+  assert.deepEqual([s.birinchi['p:xokkey'], s.birinchi.nardi, s.oxirgi.nardi], [[1, 1], [1, 0], [2, 1]]);
+  assert.deepEqual([s.natija.yutqazgan, s.natija.yutgan, s.oraliq['3 daqiqa']], [[1, 1], [1, 0], 1]);
+  assert.ok(!/Yashirin/.test(JSON.stringify(s)));
+});

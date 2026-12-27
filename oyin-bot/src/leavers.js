@@ -40,6 +40,59 @@ async function stats() {
   return s;
 }
 
+// Kirgan kunidan qat'i nazar solishtirsa bo'ladigan o'lchov: birinchi soatda ketganmi. Hali bir soat bo'lmaganlar sanalmaydi.
+const HOUR = 60 * MIN;
+const dayOf = (ms) => new Date(ms + 5 * HOUR).toISOString().slice(5, 10); // Toshkent kuni
+
+// Ketishdan oldin nima bo'lgan: birinchi va oxirgi o'yin, natijasi, o'yindan keyin qancha o'tib ketgan.
+async function deep(now = Date.now()) {
+  const [users, duels, tables, written] = await Promise.all([
+    db.all('SELECT id, name, gender, figure, visible, created_at, gone FROM oyin_users WHERE id > 0 AND banned = 0'),
+    db.all('SELECT kind, white, black, status, winner, length(moves) AS len, created_at FROM oyin_games WHERE status != \'waiting\''),
+    db.all("SELECT kind, seats, status, length(moves) AS len, created_at FROM oyin_parties WHERE status NOT IN ('open', 'cancelled')"),
+    db.all('SELECT CASE from_id WHEN a THEN b ELSE a END AS id, COUNT(*) AS n FROM oyin_messages WHERE from_id > 0 GROUP BY 1'),
+  ]);
+  const first = new Map();
+  const last = new Map();
+  const put = (id, g) => {
+    if (id <= 0) return;
+    if (!first.has(id) || g.at < first.get(id).at) first.set(id, g);
+    if (!last.has(id) || g.at > last.get(id).at) last.set(id, g);
+  };
+  for (const g of duels) {
+    for (const [id, c] of [[g.white, 'w'], [g.black, 'b']]) {
+      const end = g.status === 'cancelled' ? 'boshida tashlangan' : g.status === 'active' ? 'tugamagan' : g.len < 8 ? 'boshida tashlangan' : g.winner === c ? 'yutgan' : g.winner === 'w' || g.winner === 'b' ? 'yutqazgan' : 'durang';
+      put(id, { kind: g.kind, at: g.created_at, end });
+    }
+  }
+  for (const t of tables) for (const id of JSON.parse(t.seats)) put(id, { kind: `p:${t.kind}`, at: t.created_at, end: null });
+  const inbox = new Map(written.map((r) => [r.id, r.n]));
+  const s = { kun: {}, birinchi: {}, oxirgi: {}, natija: {}, oraliq: {}, jins1soat: {}, qizAnketa: {}, qizXabar: {} };
+  for (const u of users) {
+    const left = u.gone > 0;
+    const quick = left && u.gone - u.created_at < HOUR;
+    const sex = isGirl(u) ? 'qiz' : u.gender || u.figure ? 'yigit' : 'nomaʼlum';
+    const [f, l] = [first.get(u.id), last.get(u.id)];
+    if (u.created_at && now - u.created_at > HOUR) {
+      add(s.kun, dayOf(u.created_at), quick);
+      add(s.jins1soat, sex, quick);
+      if (f) add(s.birinchi, f.kind, quick);
+    }
+    if (l) add(s.oxirgi, l.kind, left);
+    if (l?.end) add(s.natija, l.end, left);
+    if (sex === 'qiz') {
+      add(s.qizAnketa, u.visible ? 'bor' : 'yoʻq', left);
+      add(s.qizXabar, inbox.get(u.id) ? 'xabar olgan' : 'olmagan', left);
+    }
+    if (left) {
+      const gap = l ? u.gone - l.at : null;
+      const key = gap === null ? 'oʻynamagan' : gap < 0 ? 'nomaʼlum' : gap < 3 * MIN ? '3 daqiqa' : gap < 10 * MIN ? '10 daqiqa' : gap < HOUR ? '1 soat' : 'keyinroq';
+      s.oraliq[key] = (s.oraliq[key] || 0) + 1;
+    }
+  }
+  return s;
+}
+
 const WHY = { chaqiruv: '20:00 dagi chaqiruv', taklif: '«Oʻynaysizmi?» taklifi', obuna: 'obuna yoki toʻlov', turnir: 'turnir eslatmasi', tanishuv: 'tanishuv xabari', oyin: 'oʻyin xabari', menyu: 'menyu', boshqa: 'boshqa' };
 const pct = (part, all) => (all ? Math.round((part / all) * 100) : 0);
 
@@ -54,4 +107,4 @@ function text(s) {
     '\n\n<i>Foizi katta qator sababga yaqinroq. Telegram aniq sababni aytmaydi.</i>';
 }
 
-module.exports = { stats, text };
+module.exports = { stats, deep, text };
