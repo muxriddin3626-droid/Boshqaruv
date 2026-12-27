@@ -1191,3 +1191,69 @@ test('savdogar: pul manfiy boʻlmaydi, ijara, uy, qamoq va sinish', () => {
     } else if (s.over) return;
   }
 });
+
+test('koʻprik: birga yutadi, yuraklar umumiy', () => {
+  const rules = KINDS.koprik;
+  let won = 0;
+  for (let k = 0; k < 200; k++) {
+    const res = play(rules, `ko${k}`, 2);
+    if (k < 20) same(rules, `ko${k}`, 2, res);
+    assert.equal(res.hows[0], res.hows[1], 'natija bir xil');
+    if (res.hows[0] === 'first') won++;
+  }
+  assert.ok(won > 100, `yutish ${won}/200`);
+  const s = rules.start('k', 2);
+  for (const bad of ['p', 'p1001', 'p-5', 'p12345', '', 'x']) assert.equal(rules.ok(s, 0, bad), false, bad);
+  for (let k = 0; k < rules.PLANKS; k++) rules.apply(s, 0, 'p500');
+  assert.deepEqual([rules.waiting(s), rules.ok(s, 0, 'p500')], [[1], false], 'tugatgan odam kutadi');
+  rules.apply(s, 1, 'p900');
+  assert.equal(s.hearts, 4);
+  for (let k = 0; k < rules.PLANKS; k++) rules.apply(s, 1, 'p600');
+  assert.deepEqual([s.over, rules.stars(s)], [{ won: true }, 2]);
+});
+
+test('bir xil oʻylaymizmi: javob yashirin, yozuv farqi kechiriladi', () => {
+  const rules = KINDS.oyla;
+  const LIST = require('../src/davra/oylar');
+  assert.equal(new Set(LIST.map(([q]) => q)).size, LIST.length);
+  for (let k = 0; k < 100; k++) {
+    const res = play(rules, `oy${k}`, 2, (s, i) => {
+      if (!s.over && s.phase === 'write' && i in s.said) assert.ok(rules.view(s, 1 - i).theirs === null && rules.seat(s, i).ready);
+    });
+    if (k < 20) same(rules, `oy${k}`, 2, res);
+  }
+  const s = rules.start('oy', 2);
+  const say = (i, text) => {
+    const id = rules.clean(s, `s${encodeURIComponent(text)}`);
+    assert.ok(id.length <= rules.max && !/\s/.test(id) && rules.ok(s, i, id), text);
+    rules.apply(s, i, id);
+  };
+  for (const bad of ['s', 's%', 's%20', 'x', '', 's...']) assert.equal(rules.ok(s, 0, rules.clean(s, bad)), false, bad);
+  for (const [a, b, hit] of [['Atirgul', 'атиргуллар', true], ['OʻRIK', "o'rik", true], ['olma', 'olcha', false], ['😍'.repeat(30) + 'a', '7', false]]) {
+    if (a.startsWith('😍')) {
+      assert.ok(rules.clean(s, `s${encodeURIComponent(a)}`).length <= rules.max);
+      continue;
+    }
+    say(0, a);
+    say(1, b);
+    assert.equal(s.hits.at(-1), hit, `${a} - ${b}`);
+    rules.apply(s, -1, 'davom');
+  }
+  rules.apply(s, 0, '-');
+  rules.apply(s, 1, '-');
+  assert.equal(s.hits.at(-1), false, 'ikkalasi yozmasa hisoblanmaydi');
+});
+
+test('bitta rasm ikki qoʻl: yarmi oxirigacha yashirin, buzuq rasm olinmaydi', () => {
+  const rules = KINDS.ikkirasm;
+  for (let k = 0; k < 60; k++) {
+    const res = play(rules, `ik${k}`, 2, (s) => {
+      if (!s.over) for (const me of [0, 1]) assert.equal(rules.view(s, me).pic === null, s.phase === 'draw');
+    });
+    if (k < 10) same(rules, `ik${k}`, 2, res);
+    assert.deepEqual(res.hows, ['first', 'first']);
+  }
+  const s = rules.start('ik', 2);
+  for (const bad of ['', 'x', 'd9', 'd001', 'd00zzzz', 'd3300', 'd00aaaa..', 'd<b>', `d00${'aaaa'.repeat(4000)}`]) assert.equal(rules.ok(s, 0, bad), false, bad.slice(0, 20));
+  assert.ok(rules.ok(s, 0, 'd') && rules.ok(s, 0, rules.pack([[3, 1, 0, 0, 1000, 700]])));
+});

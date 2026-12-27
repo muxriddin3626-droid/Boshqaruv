@@ -1,0 +1,23 @@
+// Sevgi daraxtining kun savollari. Har kuni bittasi, juftlik boshlangan kundan tartib bilan.
+module.exports = [
+  'Menda sizga eng yoqadigan narsa nima?', 'Birinchi suhbatimizdan nima esingizda qolgan?', 'Bugun sizni nima kuldirdi?',
+  'Birga qayerga borgimiz kelardi?', 'Meni bitta soʻz bilan taʼriflang.', 'Qaysi qoʻshiq sizga meni eslatadi?',
+  'Bugun qachon meni oʻyladingiz?', 'Birga qanaqa taom pishirgan boʻlardik?', 'Sizga qanaqa gap eshitish yoqadi?',
+  'Bolaligingizda kim boʻlmoqchi edingiz?', 'Ideal dam olish kunimiz qanday oʻtadi?', 'Mendan nimani oʻrgandingiz?',
+  'Uyimizda albatta nima boʻlishi kerak?', 'Sizni xafa qilsam, qanday kechirim soʻrashim kerak?', 'Eng chiroyli tushingizni aytib bering.',
+  'Bugun nima uchun minnatdorsiz?', 'Menga qanaqa laqab qoʻygan boʻlardingiz?', 'Qaysi faslda sayr qilishni yoqtirasiz?',
+  'Birga qaysi filmni koʻramiz?', 'Sizni nima tinchlantiradi?', 'Men haqimda bilmoqchi boʻlgan bitta narsa?',
+  'Eng baxtli kuningiz qaysi edi?', 'Qachon oʻzingizni eng kuchli his qilasiz?', 'Birga nimani oʻrgansak boʻladi?',
+  'Mendan bitta iltimosingiz?', 'Sizga eng yaxshi sovgʻa nima boʻlgan?', 'Bir kunga joy almashsak, nima qilardingiz?',
+  'Qaysi odatimni yaxshi koʻrasiz?', 'Nimadan qoʻrqasiz?', '10 yildan keyin qayerda boʻlamiz?',
+  'Bugungi kayfiyatingiz qaysi rangda?', 'Oilangizda qaysi anʼana sizga yoqadi?', 'Mushukmi yoki kuchukcha? Nega?',
+  'Kechqurun birga nima qilamiz?', 'Sizni ishga nima ilhomlantiradi?', 'Menga aytmagan bitta kulgili voqeangiz?',
+  'Sevgi siz uchun nima?', 'Toʻyda qaysi qoʻshiq chalinishi kerak?', 'Qaysi shaharda yashagingiz keladi?',
+  'Mening ovozimni eshitganda nimani his qilasiz?', 'Birinchi maoshingizga nima olgansiz yoki olardingiz?', 'Choymi yoki qahva? Qanaqasi?',
+  'Yomgʻirli kunda nima qilamiz?', 'Bir-birimizga har kuni nima deyishimiz kerak?', 'Mendagi qaysi rasm sizga yoqadi?',
+  'Kimga oʻxshashni xohlaysiz?', 'Birga qanaqa hayvon boqamiz?', 'Bugun sizga qanday yordam bera olaman?',
+  'Eng mazali narsa nima edi shu hafta?', 'Yulduz uchsa, nima tilaysiz?', 'Bizni nima birlashtiradi?',
+  'Uyda qaysi ishni siz qilasiz, qaysisini men?', 'Qaysi kitob yoki film sizni yigʻlatgan?', 'Oʻzingizdagi qaysi fazilat bilan faxrlanasiz?',
+  'Birga suratga tushsak, qayerda tushamiz?', 'Menga yozgan qaysi xabaringiz sizga yoqadi?', 'Dengizmi yoki togʻ? Nega?',
+  'Sizni nima bir zumda xursand qiladi?', 'Shu oy birga nimaga erishamiz?', 'Hozir yonimda boʻlsangiz, nima derdingiz?',
+];

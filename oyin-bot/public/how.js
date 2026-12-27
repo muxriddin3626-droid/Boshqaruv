@@ -153,6 +153,21 @@ export const GUIDE = {
     [big('❓', '👆'), 'Hammaga <b>bir xil savol</b> chiqadi. 4 ta javobdan bittasini bosing. Vaqt - 15 soniya.'],
     [row(cap('<b>⚡</b>', '200 gacha'), cap('<b>🐢</b>', '100')), 'Toʻgʻri javob - kamida 100 ochko. <b>Qancha tez</b> bossangiz, shuncha koʻp. Xato javobga ochko yoʻq.'],
   ]],
+  koprik: ['Koʻprik', 'Birga koʻprik quring va oʻrtada uchrashing.', [
+    [big('🙋‍♂️', '🌉', '🙋‍♀️'), 'Siz va sherigingiz <b>bir jamoasiz</b>. Har biringiz oʻz tomoningizdan 6 ta taxta qoʻyasiz.'],
+    [big('🪵', '👇'), 'Taxta tebranadi. Sariq katak ustiga kelganda <b>bosing</b>.'],
+    [big('❤️', '❤️', '❤️'), 'Beshta yurak umumiy. Beshta taxta suvga tushsa, koʻprik quladi. Vaqt - 90 soniya.'],
+  ]],
+  oyla: ['Bir xil oʻylaymizmi?', 'Sherigingiz bilan bir xil javob yozing.', [
+    [big('💭', '✍️'), 'Ikkalangizga <b>bitta savol</b> chiqadi. Javobni yozing, sherigingiz uni koʻrmaydi.'],
+    [big('🍉', '❤️', '🍉'), 'Javoblar <b>bir xil</b> chiqsa, yurak yonadi. Oʻzingizga emas, ikkalangizga mos javobni oʻylang.'],
+    [big('💞'), '8 savoldan <b>4 tasi</b> bir xil chiqsa, ikkalangiz yutasiz!'],
+  ]],
+  ikkirasm: ['Bitta rasm, ikki qoʻl', 'Bitta qahramonni ikkalangiz chizasiz.', [
+    [big('👆', '🖌', '👇'), 'Biringiz <b>boshini</b>, biringiz <b>tanasini</b> chizasiz. Bir-biringiznikini koʻrmaysiz.'],
+    [row(pic(120, 60, '<rect width="120" height="60" rx="8" fill="#fff"/><path d="M42 44v16M78 44v16" stroke="#ff4d8d" stroke-width="7"/>')), '<b>Pushti belgilar</b> - boʻyin joyi. Shu yerdan boshlasangiz, rasm ulanib chiqadi.'],
+    [big('🎨', '😂', '❤️'), 'Keyin rasm birlashadi va ikkalangiz <b>yurak</b> bilan baholaysiz.'],
+  ]],
   krokodil: ['Krokodil', 'Rasmga qarab soʻzni toping va eng koʻp ochko yigʻing.', [
     [big('✏️', '🎨'), 'Navbat sizga kelsa, 3 ta soʻzdan birini tanlab, uni <b>barmoq bilan chizasiz</b>. Harf yozish mumkin emas.'],
     [row(pic(90, 80, '<path d="M15 40 45 14l30 26v32H15z" fill="#fff" stroke="#1c1c1e" stroke-width="3"/><path d="M38 72V52h14v20" fill="none" stroke="#8b5a2b" stroke-width="3"/>'), '<b>➜</b>', '<span class="act">uy</span>'), 'Boshqa odam chizsa, <b>nima ekanini yozib yuborasiz</b>. Xato boʻlsa, yana yozaverasiz.'],

@@ -340,7 +340,7 @@ function act(t, i, id) {
 
 function move(t, i, id) {
   const { rules, engine } = t;
-  if (t.status !== 'active' || typeof id !== 'string' || id.length > 200 || !(rules.live || rules.waiting(engine).includes(i))) return false;
+  if (t.status !== 'active' || typeof id !== 'string' || id.length > (rules.max || 200) || !(rules.live || rules.waiting(engine).includes(i))) return false;
   if (rules.clean) id = rules.clean(engine, id);
   if (!(rules.ok ? rules.ok(engine, i, id) : rules.legal(engine, i).includes(id))) return false;
   awake(t, i);

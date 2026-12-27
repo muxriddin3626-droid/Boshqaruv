@@ -30,12 +30,12 @@ if (!token || !publicUrl.startsWith('https://')) {
 const adminIds = (process.env.ADMIN_IDS || '').split(',').map(Number).filter(Boolean);
 
 // Bot sahifasidagi tavsif. Egasi BotFather'da oʻzi yozgan boʻlsa, tegilmaydi; oʻzimiz yozgani oʻyin qoʻshilsa yangilanadi.
-const GAMES = 42;
+const GAMES = 53;
 const stale = (text) => !text || (/^🎮 \d+ xil oʻyin/.test(text) && !text.startsWith(`🎮 ${GAMES} `));
 async function describe(bot) {
   const api = (method, data) => bot.telegram.callApi(method, data);
   if (stale((await api('getMyDescription', {})).description)) {
-    await api('setMyDescription', { description: `🎮 ${GAMES} xil oʻyin bitta botda!\n\n♟ Shaxmat, shashka, nardi, durak, domino\n🎉 Mafiya, ludo, krokodil, billiard\n🏎 Mashina poygasi, 🥊 boks, 🏀 basketbol\n🏒 Aeroxokkey, 💣 bombachi, 🎯 tanklar\n🏁 Sharlar poygasi, 🟦 kubiklar, 🏃 yugurish, 🐍 ilonlar, ⚽️ penalti\n🍉 Meva qoʻshish, 🎈 pufakchalar, 🔠 harflardan soʻz, ☕️ kafe\n🐱 Mushukcha, 💄 makiyaj, 🔍 buyumlar\n👗 Moda, 🛋️ uy dizayni, 🕵️ detektiv\n🏆 Reyting, haftalik liga va kechki turnir\n🎁 Har kuni sovgʻa va jumboq\n\nBoshlash uchun START ni bosing 👇` });
+    await api('setMyDescription', { description: `🎮 ${GAMES} xil oʻyin bitta botda!\n\n♟ Shaxmat, shashka, nardi, durak, domino\n🎉 Mafiya, ludo, krokodil, billiard\n🏎 Mashina poygasi, 🥊 boks, 🏀 basketbol\n🏒 Aeroxokkey, 💣 bombachi, 🎯 tanklar\n🏁 Sharlar poygasi, 🟦 kubiklar, 🐍 ilonlar, ⚽️ penalti\n🍉 Meva qoʻshish, 🎈 pufakchalar, 🔠 harflardan soʻz, ☕️ kafe\n🐱 Mushukcha, 💄 makiyaj\n👗 Moda, 🛋️ uy dizayni, 🕵️ detektiv\n💞 Juftlar uchun umumiy uy\n🏆 Reyting, haftalik liga va kechki turnir\n🎁 Har kuni sovgʻa va jumboq\n\nBoshlash uchun START ni bosing 👇` });
   }
   if (stale((await api('getMyShortDescription', {})).short_description)) {
     await api('setMyShortDescription', { short_description: `🎮 ${GAMES} xil oʻyin: shaxmat, nardi, durak, mafiya, ludo. Jonli raqib yoki doʻst bilan oʻynang!` });
@@ -63,6 +63,7 @@ async function main() {
   const commands = [
     { command: 'start', description: '🏠 Bosh menyu' },
     { command: 'yakka', description: '🌸 Bir kishilik oʻyinlar' },
+    { command: 'uy', description: '🏡 Bizning uyimiz (juftlar uchun)' },
     { command: 'dostlar', description: '🤝 Doʻstlarim' },
     { command: 'vazifa', description: '🎯 Kunlik topshiriqlar' },
     { command: 'help', description: '❓ Yordam va qoidalar' },

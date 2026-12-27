@@ -574,3 +574,20 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 
 /* Robot oʻrniga odam kelgani haqida xabar: oʻyinni toʻsmaydi */
 .came { position: fixed; left: 50%; top: calc(10px + env(safe-area-inset-top)); z-index: 30; width: max-content; max-width: calc(100vw - 24px); transform: translateX(-50%); padding: 10px 18px; border-radius: 18px; background: #17803d; color: #fff; font-weight: 700; text-align: center; box-shadow: 0 6px 20px rgba(0, 0, 0, .4); pointer-events: none; }
+
+/* Ko'prik, Bir xil o'ylaymizmi?, Bitta rasm ikki qo'l */
+#board.k-koprik { background: radial-gradient(circle at 50% 0, #ff9db0, #a24a8f 55%, #45235f); border-color: #8a3f7d; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); touch-action: none; }
+#board.k-oyla { background: radial-gradient(circle at 50% 0, #ff86a8, #c33b78 52%, #5e1f5a); border-color: #a23368; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); }
+#board.k-ikkirasm { background: radial-gradient(circle at 50% 0, #ffc07a, #e2607c 55%, #6b2a6c); border-color: #b94c70; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); }
+.team-lives { margin: 2px 0 6px; text-align: center; font-size: 24px; line-height: 30px; letter-spacing: 4px; }
+canvas.bridge { display: block; width: min(100%, calc((100dvh - 330px) * .947)); min-width: 260px; height: auto; margin: 8px auto; border-radius: 18px; touch-action: none; } #board .drop { width: 100%; min-height: 56px; font-size: 19px; }
+.k-koprik .quiz-time { display: block; }
+.hearts-row { display: flex; justify-content: center; gap: 5px; margin: 4px 0 8px; } .hearts-row i { font-style: normal; font-size: 22px; line-height: 28px; } .hearts-row i.on { animation: beat .5s; } @keyframes beat { 40% { transform: scale(1.5); } }
+.answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0; } .said { display: grid; align-content: center; justify-items: center; gap: 2px; min-height: 92px; padding: 10px 8px; border-radius: 18px; background: #fff; color: #5e1f5a; text-align: center; } .said small { font-weight: 700; opacity: .75; } .said b { font-size: 20px; line-height: 1.15; overflow-wrap: anywhere; } .answers.same .said { background: #ffe0ec; box-shadow: 0 0 0 3px #ff4d8d; }
+.big-heart { font-size: 84px; line-height: 1.15; text-align: center; }
+.draw-card { padding-block: 8px; } canvas.half, canvas.joined { display: block; width: min(100%, calc((100dvh - 420px) * 1.43)); min-width: 250px; margin: 0 auto 8px; background: #fff; touch-action: none; } canvas.half.top { border-radius: 18px 18px 0 0; border-bottom: 5px dashed #ff4d8d; } canvas.half.low { border-radius: 0 0 18px 18px; border-top: 5px dashed #ff4d8d; }
+canvas.joined { width: min(100%, 300px); border-radius: 18px; } canvas.joined.fresh { animation: join .7s cubic-bezier(.3, 1.5, .5, 1); } @keyframes join { from { transform: scaleY(.05); } } canvas.veil { filter: blur(24px); }
+.rate { display: flex; justify-content: center; gap: 6px; min-height: 52px; } #board .star { width: 52px; min-width: 0; min-height: 52px; padding: 0; border: 0; border-radius: 16px; background: rgba(255, 255, 255, .92); font-size: 25px; opacity: 1; } #board .star:disabled:not(.on) { opacity: .4; }
+.gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .gallery figure { display: grid; justify-items: center; margin: 0; padding: 8px; border-radius: 18px; background: #fff; color: #6b2a6c; text-align: center; } .gallery canvas.joined { min-width: 0; width: 100%; margin: 0 0 4px; } .end-title { margin: 6px 0 10px; text-align: center; font-size: 21px; }
+@media (prefers-reduced-motion: reduce) { .hearts-row i.on, canvas.joined.fresh { animation: none; } }
+#board.k-koprik .drop, #board.k-ikkirasm > .act { width: 100%; max-width: none; } #board.k-ikkirasm .quiz-card { min-height: 0; } .k-ikkirasm .quiz-card h2 { margin: 2px 0 8px; }

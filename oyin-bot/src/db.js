@@ -95,6 +95,12 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS oyin_solo (user_id INTEGER NOT NULL, kind TEXT NOT NULL, level INTEGER NOT NULL DEFAULT 0, best INTEGER NOT NULL DEFAULT 0, data TEXT, updated INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, kind))',
   'CREATE TABLE IF NOT EXISTS oyin_weeks (week TEXT PRIMARY KEY, winner INTEGER)',
   'CREATE TABLE IF NOT EXISTS oyin_drafts (code TEXT PRIMARY KEY, name TEXT NOT NULL, age INTEGER NOT NULL, gender TEXT NOT NULL, city TEXT NOT NULL, region TEXT NOT NULL, about TEXT NOT NULL, photo TEXT, owner INTEGER, created_at INTEGER NOT NULL)',
+  // Sevishganlar: umumiy uy va daraxt (src/juftlik.js). ended - ajralgan vaqti.
+  'CREATE TABLE IF NOT EXISTS oyin_couples (id INTEGER PRIMARY KEY AUTOINCREMENT, a INTEGER NOT NULL, b INTEGER NOT NULL, created_at INTEGER NOT NULL, ended INTEGER NOT NULL DEFAULT 0)',
+  'CREATE INDEX IF NOT EXISTS oyin_couples_a ON oyin_couples (a, ended)',
+  'CREATE INDEX IF NOT EXISTS oyin_couples_b ON oyin_couples (b, ended)',
+  'CREATE TABLE IF NOT EXISTS oyin_house (couple INTEGER NOT NULL, user_id INTEGER NOT NULL, day TEXT NOT NULL, item TEXT NOT NULL, color INTEGER NOT NULL, PRIMARY KEY (couple, user_id, day), UNIQUE (couple, item))',
+  'CREATE TABLE IF NOT EXISTS oyin_tree (couple INTEGER NOT NULL, user_id INTEGER NOT NULL, day TEXT NOT NULL, text TEXT NOT NULL, PRIMARY KEY (couple, user_id, day))',
   'CREATE TABLE IF NOT EXISTS oyin_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
   `CREATE TABLE IF NOT EXISTS oyin_receipts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

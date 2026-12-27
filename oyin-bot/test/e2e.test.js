@@ -935,7 +935,7 @@ test('3 kishilik durak: havola, restart, yakun va robotli stol', async () => {
   const keys = sent.findLast((m) => m.chat_id === 461 && m.reply_markup?.keyboard).reply_markup.keyboard.flat().map((b) => b.text);
   for (const { icon, name } of Object.values(require('../src/davra'))) assert.ok(keys.some((k) => k.startsWith(`${icon} ${name}`)), name);
   assert.equal(new Set(keys).size, keys.length, 'bir xil yozuvli tugma yoʻq');
-  assert.deepEqual(keys.slice(1, 4).map((k) => k.split(' ')[1]), ['Mushukcha', 'Makiyaj', 'Kafe']);
+  assert.deepEqual(keys.slice(1, 4).map((k) => k.split(' ')[1]), ['Bizning', 'Koʻprik', 'Bir']);
   // Bir kishilik o'yinlar: har bir tugma o'z sahifasini ochadi, sahifa fayllari bor.
   await msg(461, keys[0]);
   const solo = last(461).reply_markup.inline_keyboard.flat();
@@ -1034,7 +1034,17 @@ test('3 kishilik durak: havola, restart, yakun va robotli stol', async () => {
     ['xokkey', 2, 'Aeroxokkey'], ['bomba', 4, 'Bombachi'], ['tank', 3, 'Tanklar jangi'], ['savdo', 4, 'Savdogar'],
     ['avto', 3, 'Mashina poygasi'], ['boks', 2, 'Boks'], ['basket', 2, 'Basketbol'],
     ['meva', 2, 'Meva qoʻshish'], ['pufak', 3, 'Pufakchalar jangi'], ['harf', 4, 'Harflardan soʻz'], ['kafe', 2, 'Kafe bekasi'],
-    ['mushuk', 2, 'Mushukcha tarbiyasi'], ['makiyaj', 3, 'Makiyaj saloni'], ['yashirin', 4, 'Yashirin buyumlar']]) {
+    ['mushuk', 2, 'Mushukcha tarbiyasi'], ['makiyaj', 3, 'Makiyaj saloni'], ['yashirin', 4, 'Yashirin buyumlar'],
+    ['koprik', 2, 'Koʻprik'], ['oyla', 2, 'Bir xil oʻylaymizmi[?]'], ['ikkirasm', 2, 'Bitta rasm, ikki qoʻl']]) {
+    if (['oyla', 'ikkirasm'].includes(kind)) {
+      // erkin yozish va chizish: begonalar bilan faqat 18+
+      await press(user, `pt:${kind}:${size}:1`);
+      await saw(user, /18 yoshdan ochiq/);
+      await press(user, 'agecheck');
+      await saw(user, /Yoshingiz nechada/);
+      await msg(user, '25');
+      await new Promise((r) => setTimeout(r, 150));
+    }
     await press(user, `pk:${kind}`);
     assert.ok(button(last(user), new RegExp(`${size} kishi`)));
     await press(user, `pt:${kind}:${size}:1`);
@@ -1969,4 +1979,32 @@ test('himoya: sarlavhalar, begona webhook, buzilgan xabarlar va bloklangan odam'
   // Tugmalarda Telegram ID yoʻq.
   const shown = sent.flatMap((m) => m.reply_markup?.inline_keyboard?.flat() || []).map((b) => b.callback_data).filter((d) => /^(like|skip|rep|fy|fn):/.test(d));
   for (const d of shown) assert.match(d, /:[0-9a-f]{32}$/);
+});
+
+test('sevishganlar uyi: havola, rozilik, xabarlar va sahifa', async () => {
+  const call = async (id, name, body = {}) => (await fetch(`http://localhost:${port}/api/${name}`, { method: 'POST', headers: { 'X-Init-Data': initData(id) }, body: JSON.stringify(body) })).json();
+  for (const f of ['juftlik', 'juftlik.css', 'juftlik.js', 'juftlik-rasm.js']) assert.equal((await fetch(`http://localhost:${port}/app/${f}`)).status, 200, f);
+  for (const id of [3301, 3302]) {
+    await msg(id, '/uy');
+    await saw(id, /avval yoshingizni/);
+    await press(id, 'agecheck');
+    await saw(id, /Yoshingiz nechada/);
+    await msg(id, '25');
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  await msg(3301, '/uy');
+  const share = button(await saw(3301, /Sevganingizga havolani/), /yuborish/).url;
+  const start = new URL(new URL(share).searchParams.get('url')).searchParams.get('start');
+  assert.match(start, /^j_[0-9a-f]{32}$/);
+  await msg(3302, `/start ${start}`);
+  const asked = await saw(3302, /birga uy qurmoqchi/);
+  assert.equal((await call(3302, 'couple')).pair, null, 'rozilik bermaguncha ochilmaydi');
+  await press(3302, button(asked, /Roziman/).callback_data);
+  await saw(3301, /rozi boʻldi/);
+  assert.ok((await call(3301, 'couple')).pair.mate.name);
+  await call(3301, 'coupleput', { item: 'devor', color: 1 });
+  await saw(3302, /uyingizga <b>Devor<\/b>/);
+  await call(3302, 'coupleanswer', { text: 'Kulishing' });
+  await saw(3301, /savolga javob berdi/);
+  assert.ok(!(sent.filter((m) => m.chat_id === 3301).some((m) => /Kulishing/.test(m.text || ''))), 'javob xabarda aytilmaydi');
 });
