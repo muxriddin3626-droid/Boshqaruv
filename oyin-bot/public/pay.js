@@ -19,6 +19,10 @@ const CSS = `
 .pay .bad { color: #ff9b9b; }
 .pay .big { font-size: 48px; line-height: 1; }
 .pay input[type=number] { min-height: 48px; padding: 8px 14px; border: 1px solid rgba(255, 255, 255, .25); border-radius: 12px; background: rgba(255, 255, 255, .06); color: inherit; font: inherit; }
+.pay .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pay .plans button { display: grid; gap: 2px; padding: 12px 4px; text-align: center; font-size: 14px; }
+.pay .plans b { font-size: 19px; }
+.pay .plans [aria-pressed=true] { border-color: #ff3f86; box-shadow: inset 0 0 0 1px #ff3f86; background: #4a1f45; }
 .pay img { max-height: 130px; max-width: 100%; border-radius: 12px; justify-self: center; }
 `;
 
@@ -154,21 +158,38 @@ export async function openPay(what = {}) {
       down();
     };
     sendB.onclick = async () => {
-      sendB.disabled = pick.disabled = true;
+      const lock = (on) => [sendB, pick, ...plans.children].forEach((b) => (b.disabled = on));
+      lock(true);
       sendB.textContent = 'Yuborilmoqda...';
       note.textContent = '';
       try {
-        const res = await call('receipt', await prepare(file.files[0]), what.gift ? { 'X-Gift': what.gift, 'X-Peer': what.id } : {});
+        const res = await call('receipt', await prepare(file.files[0]), what.gift ? { 'X-Gift': what.gift, 'X-Peer': what.id } : { 'X-Days': days });
         if (res.opened) done();
         else waiting();
       } catch (e) {
         note.textContent = e.message;
         sendB.textContent = '✅ Chekni yuborish';
-        sendB.disabled = pick.disabled = false;
+        lock(false);
       }
     };
-    box.replaceChildren(tag('h2', info.title), tag('div', info.price, 'sum'), tag('p', info.note, 'dim'),
-      tag('p', several ? "1. Shu kartalardan biriga pul o'tkazing:" : "1. Shu kartaga pul o'tkazing:"), ...banks, tag('p', '2. Chek skrinshotini yuboring, darrov ochiladi:'), file, preview, pick, sendB, note, close);
+    // Obuna muddati: tanlangani bo'yicha summa va kun o'zgaradi.
+    let days = null;
+    const step = tag('p');
+    const say = (price) => step.replaceChildren(several ? '1. Shu kartalardan biriga ' : '1. Shu kartaga ', tag('b', price), " o'tkazing:");
+    const plans = tag('div', '', 'plans');
+    const choose = (p) => {
+      days = p.days;
+      say(p.price);
+      [...plans.children].forEach((b) => b.setAttribute('aria-pressed', b.value === String(days)));
+    };
+    for (const p of info.plans || []) {
+      const b = Object.assign(tag('button'), { type: 'button', value: p.days, onclick: () => choose(p) });
+      b.append(tag('b', `${p.days} kun`), tag('span', p.price));
+      plans.append(b);
+    }
+    if (info.plans) choose(info.plans[0]);
+    else say(info.price);
+    box.replaceChildren(tag('h2', info.title), info.plans ? plans : tag('div', info.price, 'sum'), tag('p', info.note, 'dim'), step, ...banks, tag('p', '2. Chek skrinshotini yuboring, darrov ochiladi:'), file, preview, pick, sendB, note, close);
   }
   document.body.append(shade);
 }

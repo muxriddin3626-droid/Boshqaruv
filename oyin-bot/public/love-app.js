@@ -291,7 +291,7 @@ function likeLimit() {
   me.free.likes = 0;
   openLayer('shade', el('div', { className: 'sheet stack' },
     el('h1', {}, `${me.free.maxLikes} ta bepul ❤️ tugadi`),
-    el('p', { className: 'hint' }, `Obuna bilan ❤️ ${me.free.write ? '' : 'va xabarlar '}cheksiz: ${me.price}, ${me.days} kun.`),
+    el('p', { className: 'hint' }, `Obuna bilan ❤️ ${me.free.write ? '' : 'va xabarlar '}cheksiz: ${me.plans.map((p) => `${p.days} kun ${p.price}`).join(', ')}.`),
     el('button', { className: 'btn main', type: 'button', onclick: act(async () => { closeLayer(); await buy(); }) }, '💎 Obuna olish'),
     el('button', { className: 'btn', type: 'button', onclick: closeLayer }, 'Keyinroq')));
 }
@@ -568,7 +568,7 @@ function drawProfile() {
       el('button', { className: 'btn', type: 'button', onclick: openQuiz }, me.quiz ? '💞 Moslik javoblarimni oʻzgartirish' : '💞 Moslik savollari (7 ta)'),
       me.sub
         ? el('p', { className: 'hint center' }, `💬 Obuna: ${new Date(me.sub).toLocaleDateString('ru-RU')} gacha`)
-        : el('button', { className: 'btn main', type: 'button', onclick: act(buy) }, `💎 Obuna: ${me.price}, ${me.days} kun`)),
+        : el('button', { className: 'btn main', type: 'button', onclick: act(buy) }, `💎 Obuna: ${me.price}`)),
     el('label', { className: 'switch' }, "Anketam boshqalarga ko'rinsin", shown),
     me.gifts.length > 0 && el('h2', {}, "🎁 Sizga kelgan sovg'alar"),
     me.gifts.length > 0 && el('div', { className: 'chips' }, me.gifts.map((g) => el('span', { className: 'chip' }, `${me.options.gifts[g.gift].title} × ${g.n}`))),

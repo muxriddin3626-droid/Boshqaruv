@@ -652,47 +652,55 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   // ---------- Obuna ----------
 
   const day = (ms) => new Date(ms + 5 * 3600e3).toISOString().slice(0, 10).split('-').reverse().join('.');
-  const buyButton = Markup.inlineKeyboard([btn(`💬 Obuna olish - ${subs.PRICE}`, 'buy')]);
+  const buyButton = Markup.inlineKeyboard([btn(`💬 Obuna olish - ${subs.FROM}`, 'buy')]);
 
   // Jinsi hali noma'lum bo'lsa, qiz bola bekorga to'lamasin.
   const girlsHint = (u) => (u.gender ? '' : '\n\n👧 Qizlarga yozish bepul: tanishuv anketasini toʻldiring.');
   const paywall = (ctx) =>
     ctx.reply(
-      `🔒 <b>Bepul xabar tugadi</b>\nYozish uchun obuna kerak: ${subs.PRICE}, ${subs.DAYS} kun.\n\n` +
+      `🔒 <b>Bepul xabar tugadi</b>\nYozish uchun obuna kerak:\n${subs.LIST}\n\n` +
         quote('✅ ❤️, xabar, stiker va iboralar cheksiz\n✅ Oʻyinlar va kelgan xabarlarni oʻqish hammaga bepul') + girlsHint(ctx.user),
       html(buyButton)
     );
 
-  // Karta raqamini yuboradi va chekni kutadi. Xabar yetib borsa true.
-  async function offerSub(userId) {
+  // Avval muddat tanlanadi, keyin karta raqami yuboriladi va chek kutiladi. Xabar yetib borsa true.
+  async function offerSub(userId, days) {
     const u = await db.getUser(userId);
     if (minor(u)) return Boolean(await send(userId, 'Erkin yozishish 18 yoshdan ochiladi.'));
     if (!db.isAdult(u)) {
       await db.setUser(userId, { step: 'sub_age' });
       return Boolean(await send(userId, AGE_TEXT));
     }
-    return askPayment(
-      userId, `💬 <b>Obuna: ${subs.DAYS} kun</b>\n${subs.girl(u) ? 'Cheksiz ❤️. Xabar yozish sizga obunasiz ham bepul.' : 'Cheksiz ❤️, xabar, stiker va iboralar'}${girlsHint(u)}`, subs.PRICE,
-      'Doskada erkin chat faqat ikkala oʻyinchi 18+ boʻlsa ochiladi.'
-    );
+    const cards = await readyCards(userId);
+    if (!cards) return true;
+    const p = subs.plan(days);
+    if (!p) {
+      return Boolean(await send(
+        userId,
+        `💎 <b>Obuna</b>\n${subs.girl(u) ? 'Cheksiz ❤️. Xabar yozish sizga obunasiz ham bepul.' : 'Cheksiz ❤️, xabar, stiker va iboralar'}${girlsHint(u)}\n\n<b>Qaysi birini olasiz?</b> 👇`,
+        Markup.inlineKeyboard([...subs.PLANS.map((x) => [btn(`${x.days} kun - ${x.price}`, `buy:${x.days}`)]), [btn('✖️ Bekor qilish', 'paycancel')]])
+      ));
+    }
+    await db.setUser(userId, { step: `receipt:${p.days}` });
+    return Boolean(await send(
+      userId,
+      `💎 <b>Obuna: ${p.days} kun</b>\n\n<b>1-qadam.</b> ${cards.length > 1 ? 'Shu kartalardan biriga' : 'Shu kartaga'} <b>${p.price}</b> oʻtkazing:\n` +
+        `${cards.map((c) => `💳 ${c.brand}: <code>${subs.groups(c.number)}</code>\n👤 ${esc(c.owner)}`).join('\n\n')}\n\n` +
+        '<b>2-qadam.</b> Toʻlov cheki skrinshotini shu yerga yuboring.\n<b>3-qadam.</b> Chek kelishi bilan darrov ochiladi. Admin keyin tekshiradi.\n\n' +
+        quote('Doskada erkin chat faqat ikkala oʻyinchi 18+ boʻlsa ochiladi. Muammo boʻlsa: /tolov'),
+      Markup.inlineKeyboard([btn('↩️ Boshqa muddat', 'buy'), btn('✖️ Bekor qilish', 'paycancel')])
+    ));
   }
 
   // To'lov qabul qilinadigan kartalar. Karta yoki admin yo'q bo'lsa - bo'sh.
   const payCards = async () => (adminIds.length ? subs.cards() : []);
 
-  async function askPayment(userId, title, price, note) {
-    if (await subs.pendingOf(userId)) return Boolean(await send(userId, '⏳ Oldingi chekingiz adminda, tasdiqlanishini kuting.'));
+  // To'lab bo'lmaydigan holatda sababini yozadi va null qaytaradi.
+  async function readyCards(userId) {
+    if (await subs.pendingOf(userId)) return void (await send(userId, '⏳ Oldingi chekingiz adminda, tasdiqlanishini kuting.'));
     const cards = await payCards();
-    if (!cards.length) return Boolean(await send(userId, 'Toʻlov hozircha ulanmagan. Keyinroq urinib koʻring.'));
-    await db.setUser(userId, { step: 'receipt' });
-    return Boolean(await send(
-      userId,
-      `${title}\n\n<b>1-qadam.</b> ${cards.length > 1 ? 'Shu kartalardan biriga' : 'Shu kartaga'} <b>${esc(price)}</b> oʻtkazing:\n` +
-        `${cards.map((c) => `💳 ${c.brand}: <code>${subs.groups(c.number)}</code>\n👤 ${esc(c.owner)}`).join('\n\n')}\n\n` +
-        '<b>2-qadam.</b> Toʻlov cheki skrinshotini shu yerga yuboring.\n<b>3-qadam.</b> Chek kelishi bilan darrov ochiladi. Admin keyin tekshiradi.\n\n' +
-        quote(`${note} Muammo boʻlsa: /tolov`),
-      Markup.inlineKeyboard([btn('✖️ Bekor qilish', 'paycancel')])
-    ));
+    if (!cards.length) return void (await send(userId, 'Toʻlov hozircha ulanmagan. Keyinroq urinib koʻring.'));
+    return cards;
   }
 
   // Doskada yozish yopiq bo'lganda "Xabar yozish" bosilsa - nima qilish kerakligi.
@@ -733,11 +741,12 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     return ask(ctx, 'age_only');
   });
 
-  bot.action('buy', (ctx) => offerSub(ctx.from.id));
+  bot.action(/^buy(?::(\d+))?$/, (ctx) => offerSub(ctx.from.id, ctx.match[1]));
+  const waitsReceipt = (u) => /^receipt/.test(u.step || ''); // "receipt:15" - 15 kunlik obuna cheki kutilyapti
 
   bot.action('paycancel', async (ctx) => {
     await dropButtons(ctx);
-    if (ctx.user.step === 'receipt') await db.setUser(ctx.from.id, { step: null });
+    if (waitsReceipt(ctx.user)) await db.setUser(ctx.from.id, { step: null });
     await ctx.reply('Bekor qilindi.');
   });
 
@@ -745,11 +754,12 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   async function showReceipt(r, ids) {
     const u = await db.getUser(r.user_id);
     const gift = r.gift && GIFTS[r.gift];
-    const what = gift ? `Sovgʻa: ${gift.title} → ${adminLink(await db.getUser(r.peer_id))}` : `Obuna: ${subs.DAYS} kun`;
+    const what = gift ? `Sovgʻa: ${gift.title} → ${adminLink(await db.getUser(r.peer_id))}` : `Obuna: ${subs.planOf(r).days} kun`;
+    const sum = esc(gift ? gift.cost : subs.planOf(r).price);
     const auto = r.status === 'auto';
     const caption =
-      `💰 <b>Chek №${r.id}</b>${auto ? ' · ✅ darrov ochildi' : ' · ⏳ ruxsatingizni kutyapti'}\nKimdan: ${adminLink(u)} (<code>${u.id}</code>)\n${what}\nSumma: <b>${esc(gift ? gift.cost : subs.PRICE)}</b>\n` +
-      `${r.reused ? '\n⚠️ Bu rasm avval ham yuborilgan!\n' : ''}\n${auto ? 'Pul kartaga tushganini tekshiring. Tushmagan boʻlsa, bekor qiling.' : 'Avval pul kartaga tushganini bank ilovasida tekshiring.'}`;
+      `💰 <b>Chek №${r.id}</b>${auto ? ' · ✅ darrov ochildi' : ' · ⏳ ruxsatingizni kutyapti'}\nKimdan: ${adminLink(u)} (<code>${u.id}</code>)\n${what}\nSumma: <b>${sum}</b>\n` +
+      `${r.reused ? '\n⚠️ Bu rasm avval ham yuborilgan!\n' : ''}\n${auto ? `Kartaga ${sum} tushganini tekshiring. Tushmagan yoki kam boʻlsa, bekor qiling.` : `Avval kartaga ${sum} tushganini bank ilovasida tekshiring.`}`;
     const extra = html({ caption, ...Markup.inlineKeyboard([btn(auto ? '✅ Pul tushgan' : '✅ Ruxsat berish', `payok:${r.id}`), btn(auto ? '❌ Bekor qilish' : '❌ Rad etish', `payno:${r.id}`)]) });
     let n = 0;
     for (const id of ids) {
@@ -801,7 +811,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   async function takeReceipt(ctx, file, kind) {
     await db.setUser(ctx.from.id, { step: null });
     if (await subs.pendingOf(ctx.from.id)) return ctx.reply('⏳ Chekingiz adminda, tasdiqlanishini kuting.');
-    const r = await subs.addReceipt(ctx.from.id, { fileId: file.file_id, uniqueId: file.file_unique_id, kind });
+    const r = await subs.addReceipt(ctx.from.id, { fileId: file.file_id, uniqueId: file.file_unique_id, kind, days: Number(ctx.user.step.split(':')[1]) || null });
     if (await openReceipt(r)) return;
     await ctx.reply(`✅ <b>Chek adminga yuborildi</b>\n${quote('Tasdiqlansa, sizga xabar keladi va yozish ochiladi.')}`, html());
   }
@@ -1277,7 +1287,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     liked: '❤️ Yuborildi. Javob ijobiy boʻlsa, suhbat ochiladi.',
     repeat: 'Siz allaqachon taklif yuborgansiz, javobni kuting.',
     gone: 'Bu anketa endi mavjud emas.',
-    limit: `🔒 ${subs.FREE_LIKES} ta bepul ❤️ tugadi. Obuna bilan ❤️ cheksiz: ${subs.PRICE}, ${subs.DAYS} kun.`,
+    limit: `🔒 ${subs.FREE_LIKES} ta bepul ❤️ tugadi. Obuna bilan ❤️ cheksiz:\n${subs.LIST}`,
   };
   const tellLike = (ctx, text) => text && ctx.reply(text, text === LIKE_TEXT.limit ? buyButton : undefined);
 
@@ -1341,8 +1351,8 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
 
   const writeHint = (u) => {
     if (subs.writesFree(u)) return 'Matn, ovozli xabar yoki stiker yuboring';
-    if (subs.msgsLeft(u)) return `${subs.msgsLeft(u)} ta xabar bepul, keyin obuna bilan (${subs.PRICE})`;
-    return `Xabar yozish - obuna bilan (${subs.PRICE})`;
+    if (subs.msgsLeft(u)) return `${subs.msgsLeft(u)} ta xabar bepul, keyin obuna bilan (${subs.FROM})`;
+    return `Xabar yozish - obuna bilan (${subs.FROM})`;
   };
 
   async function goLive(ctx) {
@@ -1522,13 +1532,13 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       send(id, kind === 'game' ? `🎲 <b>${esc(me.name)}</b> sizni oʻyinga chaqiryapti!` : kind === 'voice' ? `🎤 <b>${esc(me.name)}</b> sizga ovozli xabar yubordi.` : kind === 'pic' ? `📷 <b>${esc(me.name)}</b> sizga rasm yubordi.` : `💬 <b>${esc(me.name)}</b> sizga yozdi.`,
         Markup.inlineKeyboard([loveButton('Ochish', `?chat=${sealed}`)])),
     // Ilovadan kelgan chek: Telegramga yuklab file_id olinadi va adminlarga ko'rsatiladi.
-    submitReceipt: async (me, buffer, { pdf, uniqueId, gift, peerId }) => {
+    submitReceipt: async (me, buffer, { pdf, uniqueId, gift, peerId, days }) => {
       const m = pdf
         ? await bot.telegram.sendDocument(me.id, { source: buffer, filename: 'chek.pdf' }, { disable_notification: true, caption: 'Yuborgan chekingiz' })
         : await bot.telegram.sendPhoto(me.id, { source: buffer }, { disable_notification: true, caption: 'Yuborgan chekingiz' });
       const fileId = pdf ? m.document.file_id : m.photo.at(-1).file_id;
-      const r = await subs.addReceipt(me.id, { fileId, uniqueId, kind: pdf ? 'document' : 'photo', gift, peerId });
-      if (me.step === 'receipt') await db.setUser(me.id, { step: null });
+      const r = await subs.addReceipt(me.id, { fileId, uniqueId, kind: pdf ? 'document' : 'photo', gift, peerId, days });
+      if (waitsReceipt(me)) await db.setUser(me.id, { step: null });
       return openReceipt(r);
     },
     // Selfi adminga anketadagi rasmlar bilan birga boradi, boshqa hech kimga ko'rsatilmaydi.
@@ -1665,7 +1675,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const u = ctx.user;
     const crowns = await tour.crowns(u.id);
     const sub = subs.active(u) ? `💬 Obuna: ${day(u.sub_until)} gacha` : `💬 Obuna yoʻq. Bepul qoldi: ❤️ ${subs.likesLeft(u)} ta, xabar ${subs.girl(u) ? 'cheksiz' : `${subs.msgsLeft(u)} ta`}`;
-    const buy = [btn(subs.active(u) ? '💬 Obunani uzaytirish' : `💬 Obuna - ${subs.PRICE}`, 'buy')];
+    const buy = [btn(subs.active(u) ? '💬 Obunani uzaytirish' : `💬 Obuna - ${subs.FROM}`, 'buy')];
     const lvl = rewards.level(u.xp);
     const got = (await rewards.badges(u)).filter((b) => b.got).map((b) => b.icon).join(' ');
     const stats = `${lvl.icon} ${lvl.name} · ${u.coins} 🪙${got ? ` · ${got}` : ''}\n${sub}\n${crowns ? `👑 Kun chempioni: ${crowns} marta\n` : ''}🏆 ${u.wins} gʻalaba · ${u.losses} magʻlubiyat · ${u.draws} durang`;
@@ -1757,7 +1767,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   });
 
   bot.on('photo', async (ctx) => {
-    if (ctx.user.step === 'receipt') return takeReceipt(ctx, ctx.message.photo.at(-1), 'photo');
+    if (waitsReceipt(ctx.user)) return takeReceipt(ctx, ctx.message.photo.at(-1), 'photo');
     if (ctx.user.step === 'avatar') {
       // Doskada kichik chiqadi - katta nusxasi shart emas.
       const size = ctx.message.photo.find((p) => p.width >= 200) || ctx.message.photo.at(-1);
@@ -1768,7 +1778,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   });
 
   bot.on('document', async (ctx) => {
-    if (ctx.user.step !== 'receipt') return;
+    if (!waitsReceipt(ctx.user)) return;
     const doc = ctx.message.document;
     if (!/^image\/|^application\/pdf$/.test(doc.mime_type || '')) return ctx.reply('Chekni rasm yoki PDF qilib yuboring.');
     await takeReceipt(ctx, doc, 'document');
@@ -1799,7 +1809,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     }
     if (step === 'city') return ask(ctx, 'about', { city: text.slice(0, 40) });
     if (step === 'about') return ask(ctx, 'photo', { about: text.slice(0, 300) });
-    if (step) return QUESTIONS[step](ctx);
+    if (step) return QUESTIONS[step.split(':')[0]](ctx);
     return ctx.reply('Menyudan tanlang 👇', menuOf(ctx.from.id));
   });
 

@@ -177,9 +177,9 @@ function createApi({ auth, social, push, online }) {
 
   const sending = new Set(); // cheki yoki selfisi yuklanayotganlar
 
-  async function orderOf(me, { gift, id }) {
+  async function orderOf(me, { gift, id, days }) {
     if (!db.isAdult(me)) fail('Obuna 18+ uchun. Avval yoshingizni kiriting.', 403);
-    if (!gift) return { title: `💎 Obuna: ${subs.DAYS} kun`, price: subs.PRICE, note: subs.girl(me) ? 'Cheksiz ❤️. Xabar, stiker va iboralar sizga obunasiz ham bepul.' : `Cheksiz ❤️, xabar, stiker va iboralar. Qizlarga stiker yuborish ham ochiladi.${me.gender ? '' : ` ${GIRLS}`}` };
+    if (!gift) return { ...(subs.plan(days) || subs.PLANS[0]), title: '💎 Obuna', plans: subs.PLANS, note: subs.girl(me) ? 'Cheksiz ❤️. Xabar, stiker va iboralar sizga obunasiz ham bepul.' : `Cheksiz ❤️, xabar, stiker va iboralar. Qizlarga stiker yuborish ham ochiladi.${me.gender ? '' : ` ${GIRLS}`}` };
     if (!Object.hasOwn(GIFTS, gift)) fail("Sovg'ani tanlang.");
     const u = await needMatch(me, { id });
     return {
@@ -206,7 +206,7 @@ function createApi({ auth, social, push, online }) {
         ...person(me), age: me.age, want: me.want, goal: me.goal, visible: Boolean(me.visible),
         minor: Boolean(me.age && me.adult_from > Date.now()), complete: db.isAdult(me) && complete(me),
         filters: { min: me.f_min, max: me.f_max, city: Boolean(me.f_city) },
-        sub: subs.active(me) ? me.sub_until : null, free: { likes: subs.likesLeft(me), msgs: subs.msgsLeft(me), maxLikes: subs.FREE_LIKES, write: subs.girl(me) }, price: subs.PRICE, days: subs.DAYS,
+        sub: subs.active(me) ? me.sub_until : null, free: { likes: subs.likesLeft(me), msgs: subs.msgsLeft(me), maxLikes: subs.FREE_LIKES, write: subs.girl(me) }, price: subs.FROM, plans: subs.PLANS,
         options: { goals: GOALS, interests: INTERESTS, gifts: GIFTS, quiz: match.QUIZ, openers: match.OPENERS, reacts: REACTS, voiceMax: VOICE.max },
         quiz: me.quiz ? [...me.quiz].map(Number) : null, check: await match.checkState(me), supers: await match.supersLeft(me), gifts: await subs.received(me.id),
         game: games.activeOf(me.id)?.id || null, party: party.activeOf(me.id)?.id || null,
@@ -451,11 +451,11 @@ function createApi({ auth, social, push, online }) {
       const order = await orderOf(me, body);
       if (await subs.pendingOf(me.id)) return { pending: true };
       const cards = await needCards();
-      return { title: order.title, price: order.price, note: order.note, cards, card: cards[0] }; // card - ilovasi eski nusxada ochiq turganlar uchun
+      return { title: order.title, price: order.price, plans: order.plans, note: order.note, cards, card: cards[0] }; // card - ilovasi eski nusxada ochiq turganlar uchun
     },
 
     async receipt(me, buffer, headers) {
-      const order = await orderOf(me, { gift: headers['x-gift'], id: headers['x-peer'] });
+      const order = await orderOf(me, { gift: headers['x-gift'], id: headers['x-peer'], days: headers['x-days'] });
       await needCards();
       const pdf = buffer.subarray(0, 5).toString('latin1') === '%PDF-';
       const image = buffer.length > 100 && [0xffd8ff, 0x89504e].includes(buffer.readUIntBE(0, 3));
@@ -466,7 +466,7 @@ function createApi({ auth, social, push, online }) {
       try {
         if (await subs.pendingOf(me.id)) fail(wait);
         const uniqueId = createHash('sha256').update(buffer).digest('hex');
-        return { opened: await social.submitReceipt(me, buffer, { pdf, uniqueId, gift: order.gift, peerId: order.peerId }) };
+        return { opened: await social.submitReceipt(me, buffer, { pdf, uniqueId, gift: order.gift, peerId: order.peerId, days: order.days }) };
       } finally {
         sending.delete(me.id);
       }

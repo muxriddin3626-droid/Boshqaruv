@@ -119,7 +119,8 @@ function setup(bot, { Markup, btn, esc, html, day, isAdmin, onMenu, adminLink, s
       `${u.about ? `\n\n${esc(u.about)}` : ''}${u.banned ? '\n\n⛔️ <b>Bloklangan</b>' : ''}${u.gone ? '\n\n🚪 Botni bloklab ketgan, tanishuvda koʻrinmaydi' : ''}`;
     const keys = html(Markup.inlineKeyboard([
       [u.banned ? btn('✅ Blokdan chiqarish', `unban:${u.id}`) : btn('⛔️ Bloklash', `ban:${u.id}`)],
-      [btn(`⭐ Obuna +${subs.DAYS} kun`, `adm:s:${u.id}:${subs.DAYS}`), ...(subs.active(u) ? [btn('Obunani bekor qilish', `adm:s:${u.id}:0`)] : [])],
+      subs.PLANS.map((p) => btn(`⭐ +${p.days} kun`, `adm:s:${u.id}:${p.days}`)),
+      ...(subs.active(u) ? [[btn('Obunani bekor qilish', `adm:s:${u.id}:0`)]] : []),
     ]));
     // Eski rasm Telegramda qolmagan bo'lsa ham ma'lumot ko'rinsin.
     if (u.photo && (await ctx.replyWithPhoto(u.photo, { caption: text, ...keys }).catch(() => null))) return undefined;

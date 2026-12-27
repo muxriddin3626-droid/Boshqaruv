@@ -39,7 +39,7 @@ test('qizlarga yozish doim bepul, jinsini almashtirgan yigitga emas', async () =
   assert.equal(await subs.useMsg(4), true);
 });
 
-test('chek darrov ochiladi, bekor qilinsa faqat oʻsha 30 kun olinadi', async () => {
+test('chek darrov ochiladi, bekor qilinsa faqat oʻsha kunlar olinadi', async () => {
   const DAY = 864e5;
   await db.touchUser({ id: 5, first_name: 'U5' });
   const left = async () => Math.round(((await db.getUser(5)).sub_until - Date.now()) / DAY);
@@ -61,6 +61,21 @@ test('chek darrov ochiladi, bekor qilinsa faqat oʻsha 30 kun olinadi', async ()
   assert.equal(await subs.review(c.id, true), true);
   const d = await subs.addReceipt(7, { fileId: 'f', uniqueId: 'd', kind: 'photo' });
   assert.equal(await subs.trusted(d), true, 'toʻlagani tasdiqlangan odamga yana darrov');
+});
+
+test('obuna turlari: tanlangan kun qoʻshiladi va bekor boʻlsa shuncha olinadi', async () => {
+  assert.deepEqual(subs.PLANS.map((p) => [p.days, p.price]), [[7, '15 000 soʻm'], [15, '20 000 soʻm'], [30, '40 000 soʻm']]);
+  for (const [k, { days }] of subs.PLANS.entries()) {
+    const id = 20 + k;
+    await db.touchUser({ id, first_name: `U${id}` });
+    await subs.extend(id, 3);
+    const left = async () => Math.round(((await db.getUser(id)).sub_until - Date.now()) / 864e5);
+    const r = await subs.addReceipt(id, { fileId: 'f', uniqueId: `p${days}`, kind: 'photo', days });
+    await subs.settle(r.id, 'auto');
+    assert.equal(await left(), 3 + days);
+    await subs.review(r.id, false);
+    assert.equal(await left(), 3);
+  }
 });
 
 test('kartalar: eski bitta karta saqlanadi, Visa qoʻshiladi, oxirgisi oʻchmaydi', async () => {

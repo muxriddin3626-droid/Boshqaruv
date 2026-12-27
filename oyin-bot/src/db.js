@@ -104,6 +104,7 @@ const SCHEMA = [
     reused INTEGER NOT NULL DEFAULT 0,
     gift TEXT,
     peer_id INTEGER,
+    days INTEGER,
     created_at INTEGER NOT NULL
   )`,
   'CREATE TABLE IF NOT EXISTS oyin_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, a INTEGER NOT NULL, b INTEGER NOT NULL, from_id INTEGER NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL, created_at INTEGER NOT NULL)',
@@ -154,6 +155,7 @@ const ADDED = [
   ['oyin_users', 'msgs_used', 'INTEGER NOT NULL DEFAULT 0'],
   ['oyin_receipts', 'gift', 'TEXT'],
   ['oyin_receipts', 'peer_id', 'INTEGER'],
+  ['oyin_receipts', 'days', 'INTEGER'],
   ['oyin_users', 'goal', 'TEXT'],
   ['oyin_users', 'interests', 'TEXT'],
   ['oyin_users', 'f_min', 'INTEGER'],

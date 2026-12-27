@@ -102,7 +102,7 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
   Doskada yosh oʻsha ekranning oʻzida bir marta soʻraladi (`setAge`).
   Shikoyat qilingan odam shu foydalanuvchiga boshqa tushmaydi, shikoyat adminlarga boradi.
 
-- **💬 Obuna** - 3 ta ❤️ va 5 ta xabar bepul (bir martalik, `FREE_LIKES`, `FREE_MSGS`), keyin obuna (30 kun).
+- **💬 Obuna** - 3 ta ❤️ va 5 ta xabar bepul (bir martalik, `FREE_LIKES`, `FREE_MSGS`), keyin obuna: 7, 15 yoki 30 kun.
   Qizlarga xabar yozish doim bepul (`subs.girl`). Jinsini yigitdan qizga almashtirgan odam avval ✓ tekshiruvidan o'tadi (`was_m`).
 - **😂 Stiker va iboralar** (`src/taps.js`) - har biri bir oʻyinda 5 martadan, yangi oʻyinda yana 5 tadan; koʻprogʻi obuna bilan, qizlarga cheksiz.
   Jinsi anketadan, boʻlmasa tanlangan figuradan yoki ismdan aniqlanadi (`src/gender.js`).
@@ -113,7 +113,7 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
   To'lov ilovaning ichida: karta raqami, chek yuborish (rasm yoki PDF), chek kelishi bilan darrov ochiladi, admin keyin
   tekshirib ✅ yoki ❌ (bekor qilish) bosadi. Takroriy chek, avval bekor qilingan yoki hali tekshirilmagan cheki bor odam
   oldindan ruxsat kutadi (`subs.trusted`).
-  O'qish, tayyor iboralar, ❤️ va o'yindagi savolga bitta javob bepul. Narx: `SUB_PRICE`.
+  O'qish, tayyor iboralar, ❤️ va o'yindagi savolga bitta javob bepul. Muddat va narxlar: `PLANS` (`src/subs.js`).
 
 Admin bo'lish: botga `/id` yozib, chiqqan raqamni `ADMIN_IDS` ga qo'ying.
 Admin bo'limi: menyudagi `🛠 Admin` yoki `/admin` (faqat adminga ko'rinadi, `src/admin.js`): hozir botda kim borligi (`/online`), hisob, cheklar, shikoyatlar,
