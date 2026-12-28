@@ -11,6 +11,7 @@
   const WEEK = ['Yak', 'Du', 'Se', 'Chor', 'Pay', 'Ju', 'Shan'];
   const slug = location.pathname.split('/')[2];
   const demo = slug === 'namuna';
+  const preview = demo && new URLSearchParams(location.search).has('auto'); // yaratish sahifasidagi jonli ko'rinish
   const pad = (n) => String(n).padStart(2, '0');
 
   function demoData() {
@@ -94,6 +95,9 @@
   function render(d) {
     const th = THEMES[d.theme];
     document.documentElement.dataset.theme = d.theme;
+    if (th.scene) document.documentElement.dataset.scene = '';
+    document.documentElement.style.setProperty('--seal', th.seal ? `url(/img/${th.seal})` : 'none');
+    startFx(th.fx);
     if (th.font) {
       const l = el('link');
       l.rel = 'stylesheet';
@@ -226,7 +230,7 @@
       document.body.classList.remove('locked');
       document.body.classList.add('go');
       $('wrap').inert = $('nav').inert = false;
-      setMusic(true);
+      if (!preview) setMusic(true);
       setTimeout(() => $('cover').remove(), 1600);
       const io = new IntersectionObserver((es) => es.forEach((x) => {
         if (x.isIntersecting) {
@@ -281,6 +285,28 @@
     mark();
   }
 
+  // Muqovani o'zi ochadi va sahifani sekin varaqlaydi; foydalanuvchi tegsa, to'xtaydi
+  function autoplay() {
+    let stop = false;
+    for (const ev of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(ev, () => (stop = true), { passive: true });
+    document.documentElement.style.scrollBehavior = 'auto';
+    setTimeout(() => stop || $('cover').click(), 1500);
+    setTimeout(() => {
+      let y = 0, last = performance.now();
+      const step = (t) => {
+        if (stop) return;
+        y += (t - last) * 0.09;
+        last = t;
+        scrollTo(0, y);
+        if (y < document.documentElement.scrollHeight - innerHeight) requestAnimationFrame(step);
+      };
+      requestAnimationFrame((t) => {
+        last = t;
+        step(t);
+      });
+    }, 5000);
+  }
+
   (async () => {
     try {
       house();
@@ -289,6 +315,7 @@
       $('wrap').inert = $('nav').inert = true;
       wire();
       loadWishes().catch(() => {});
+      if (preview) autoplay();
     } catch (e) {
       $('hint').textContent = e.status === 404 ? 'Taklifnoma topilmadi' : "Ochilmadi. Sahifani yangilab ko'ring";
       $('cover').disabled = true;

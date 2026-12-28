@@ -45,9 +45,15 @@
     l.append(r, Object.assign(new Image(), { src: `/img/thumb-${id}.webp`, alt: '' }), t.name);
     $('themes').append(l);
   }
+  function showLive(id) {
+    $('live').src = `/t/namuna?dizayn=${id}&auto`;
+    $('liveName').textContent = THEMES[id].name;
+    $('liveLink').href = `/t/namuna?dizayn=${id}`;
+  }
   // Dizayn tanlanganda dress-kod ham moslashadi, lekin foydalanuvchi yozgan matnga tegilmaydi
   function setTheme(id) {
     f.elements.theme.value = id;
+    showLive(id);
     const dress = f.elements.dress;
     if (dress.value && !Object.values(THEMES).some((t) => t.dress === dress.value)) return;
     dress.value = THEMES[id].dress;
@@ -121,6 +127,7 @@
   }
   function fill(d) {
     f.elements.theme.value = d.theme;
+    showLive(d.theme);
     for (const n of ['groom', 'bride', 'title', 'welcome', 'date', 'time', 'venue', 'address', 'mapUrl', 'dress', 'rsvpBy', 'prefQ', 'card', 'cardOwner', 'musicUrl']) f.elements[n].value = d[n] || '';
     f.elements.schedule.value = d.schedule.map((r) => `${r.time} ${r.text}`).join('\n');
     f.elements.prefs.value = d.prefs.join('\n');

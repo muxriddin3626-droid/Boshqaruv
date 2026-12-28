@@ -26,3 +26,6 @@ button,.open{font:inherit;font-weight:500;cursor:pointer;border:1px solid #4a142
 #payMsg{color:#a02020;min-height:1.6em}#payForm button{background:#4a1424;color:#fff;width:100%}
 .brand{display:block;font-weight:600;font-size:1.05rem;letter-spacing:.04em;margin:0 auto 18px!important;text-decoration:none;color:#fff!important}header img{display:block;margin:0 auto}
 .themes img{border:1px solid #dcc9c9}
+.live{width:234px;height:416px;margin:16px auto 0;border-radius:22px;overflow:hidden;border:5px solid #2a1a1d;box-sizing:content-box;background:#eee}
+.live iframe{width:390px;height:693px;border:0;transform:scale(.6);transform-origin:0 0}
+.livecap{text-align:center;margin:10px 0 18px}.livecap a{margin-left:8px;color:#4a1424}

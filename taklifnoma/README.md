@@ -32,5 +32,5 @@ Bezak rasmlari `tools/make_images.py` bilan chizilgan (numpy va pillow kerak).
 3. Siz `/admin` da chekni ko'rib, tasdiqlaysiz yoki rad etasiz. Pul tushganini bank ilovasida tekshiring.
 
 Yangi dizayn: `public/themes.js` ga qo'shiladi, ranglari va joylashuvi `public/designs.css` da (`[data-theme]`).
-Naqshlar: `tools/make_images.py`, `tools/make_patterns.py`. Katalog rasmlari: server ishlab turganda
+Naqshlar: `tools/make_images.py`, `tools/make_patterns.py`, `tools/make_scenes.py`. Fon animatsiyasi: `public/fx.js`. Katalog rasmlari: server ishlab turganda
 `node tools/make_thumbs.js` (playwright kerak).

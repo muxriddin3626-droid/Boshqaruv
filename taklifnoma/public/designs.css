@@ -108,3 +108,84 @@
 [data-theme=minimal] form,[data-theme=minimal] #wishes,[data-theme=minimal] .gift{max-width:none}[data-theme=minimal] .btn{margin-left:0;border-radius:0;color:#fff}[data-theme=minimal] .mapbtns a{border-radius:0}[data-theme=minimal] .msg{text-align:left;font-size:.9rem;font-style:normal}
 [data-theme=minimal] .wish b{font-size:1rem}[data-theme=minimal] .gift b{font-size:1.05rem}[data-theme=minimal] .fab{color:#fff}
 @keyframes turn{to{transform:rotate(1turn)}}
+
+/* ---------- Fon animatsiyasi qatlami ---------- */
+#fx{position:fixed;z-index:55;inset:0;margin:0 auto;width:min(100%,460px);height:100%;pointer-events:none;transition:opacity .8s}#fx.dim{opacity:.35}
+
+/* ---------- Manzarali dizaynlar: umumiy ---------- */
+[data-scene]{--shade:transparent;--frame:999px 999px 14px 14px;--ratio:5/7;--pw:min(230px,60vw)}
+[data-scene] #cover{left:0;right:0;margin:0 auto;width:min(100%,460px);transition:transform 1.4s cubic-bezier(.7,0,.2,1),opacity 1.2s ease,filter 1.2s ease}
+[data-scene] .half{width:100%;left:0;background:var(--scene) center bottom/cover;box-shadow:none}[data-scene] .half.r{display:none}
+[data-scene] #cover.open .half.l{transform:none}
+[data-scene] .cv .seal{animation:seal 1.2s cubic-bezier(.2,1.4,.4,1) both,bob 4.5s ease-in-out 1.2s infinite}
+[data-scene] :is(.cv-names,.cv-hint,.hero h1,.hero-txt){color:var(--ct)}[data-scene] :is(.cv-names,.cv-hint,.hero-txt){text-shadow:0 0 14px var(--tsh),0 0 5px var(--tsh)}
+[data-scene] .seal{filter:drop-shadow(0 6px 10px rgba(0,0,0,.16))}
+[data-scene] .hero{height:auto;max-height:none;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:56px 20px 200px;background:var(--scene) center bottom/cover}
+[data-scene] .hero:after{display:none}[data-scene] .hero img{filter:none}
+[data-scene] .hero-txt{position:relative;inset:auto}
+[data-scene] .pic{position:relative;inset:auto;width:var(--pw);aspect-ratio:var(--ratio);border-radius:var(--frame);border:4px solid var(--rim);background:var(--paper);overflow:hidden;box-shadow:0 18px 40px -16px rgba(0,0,0,.5);animation:bob 7s ease-in-out infinite}
+[data-scene] .hero img{border-radius:0}
+[data-scene] .drape{height:56px;margin:0 0 -56px;background:linear-gradient(90deg,transparent,var(--line) 30%,transparent 42%,transparent 58%,var(--line) 70%,transparent) center/80% 1px no-repeat,var(--seal) center/42px no-repeat;animation:none}
+[data-scene] .drape+.silk{padding-top:76px}[data-scene] .btn{background:var(--w);color:#fff}
+@keyframes bob{50%{translate:0 -9px}}
+
+/* Yulduzli tun: osmon ichiga uchib kirish */
+[data-theme=yulduz]{--w:#3b2f7d;--bg1:#231d5a;--w2:#17133f;--dark:#0e0c2c;--page:#080720;--ink2:#5c5585;--txt:#e4e0f5;--muted:#b7aeda;--line:rgba(228,224,245,.3);--gold:#e8cf8a;--gold2:#f0dca2;--ct:#fff;--tsh:rgba(11,13,46,.9);--rim:#f8e7b4;--scene:url(/img/scene-yulduz.svg);--frame:50%;--ratio:1;--pw:min(270px,70vw)}
+[data-theme=yulduz] .btn{background:#e8cf8a;color:#17133f}
+[data-theme=yulduz] #cover.open,[data-theme=qish] #cover.open{transform:scale(2.4);opacity:0}
+[data-theme=yulduz] .cv .seal{filter:drop-shadow(0 0 16px rgba(248,231,180,.7))}
+
+/* Sakura: otkritka kabi chapga ochiladi */
+[data-theme=sakura]{--w:#b04d6c;--bg1:#fffafa;--w2:#fdeef1;--dark:#fbe1e7;--page:#f0c3cf;--head:#a13f5f;--ink2:#7d5a64;--glow:#fff;--txt:#5e424a;--muted:#86606b;--line:rgba(176,77,108,.32);--gold:#c25c7d;--gold2:#a13f5f;--paper:#fff;--script:'Marck Script',cursive;--ct:#a13f5f;--tsh:#fff;--rim:#fff;--scene:url(/img/scene-sakura.svg)}
+[data-theme=sakura] :is(h1,h2,h3,.cv-names){word-spacing:-.2em}
+[data-theme=sakura] #cover,[data-theme=kapalak] #cover{transform-origin:left;transform:perspective(1400px)}
+[data-theme=sakura] #cover.open,[data-theme=kapalak] #cover.open{transform:perspective(1400px) rotateY(-100deg)}
+
+/* Qish ertagi */
+[data-theme=qish]{--w:#2d5a78;--bg1:#f7fbfd;--w2:#e6f1f7;--dark:#d6e7f1;--page:#a9c8dc;--head:#2d5a78;--ink2:#55758a;--glow:#fff;--txt:#36505f;--muted:#4f6f83;--line:rgba(45,90,120,.3);--gold:#3f7698;--gold2:#2d5a78;--paper:#fff;--script:'Playfair Display',Georgia,serif;--ct:#1f4a67;--tsh:rgba(255,255,255,.95);--rim:#fff;--scene:url(/img/scene-qish.svg);--frame:24px;--ratio:4/5}
+[data-theme=qish] :is(h1,h2,h3,.cv-names){font-style:italic;font-weight:500}[data-theme=qish] h1{font-size:2.9rem}[data-theme=qish] h2{font-size:2.4rem}[data-theme=qish] h3{font-size:1.9rem}[data-theme=qish] .cv-names{font-size:2.5rem}
+[data-theme=qish] .seal{filter:none}[data-theme=qish] .cv .seal{animation:seal 1.2s both,turn 24s linear 1.2s infinite}
+
+/* Uchar fonuslar: muqova tepaga uchadi */
+[data-theme=fonus]{--w:#8c3550;--bg1:#4a2250;--w2:#34173f;--dark:#24102e;--page:#180a20;--ink2:#7a5560;--txt:#f7e6dc;--muted:#d9b7b4;--line:rgba(255,220,190,.3);--gold:#ffb347;--gold2:#ffc878;--ct:#fff3dc;--tsh:rgba(50,16,50,.9);--rim:#ffb347;--script:'Lobster',cursive;--scene:url(/img/scene-fonus.svg);--frame:46% 46% 40% 40%/30% 30% 26% 26%}
+[data-theme=fonus] #cover.open{transform:translateY(-104%)}[data-theme=fonus] .btn{background:#ffb347;color:#34173f}
+[data-theme=fonus] h1{font-size:3rem}[data-theme=fonus] h2{font-size:2.7rem}[data-theme=fonus] h3{font-size:2.1rem}[data-theme=fonus] .cv-names{font-size:2.7rem}
+[data-theme=fonus] .cv .seal{filter:drop-shadow(0 0 22px rgba(255,179,71,.85))}
+
+/* Dengiz: muqova to'lqin bo'lib pastga tushadi */
+[data-theme=dengiz]{--w:#1d6c80;--bg1:#f6fbfa;--w2:#e4f3f2;--dark:#d3ebea;--page:#8fc6cb;--head:#155a6c;--ink2:#4b7580;--glow:#fff;--txt:#2f505a;--muted:#467078;--line:rgba(29,108,128,.32);--gold:#2f8b9b;--gold2:#155a6c;--paper:#fff;--script:'Pacifico',cursive;--ct:#155a6c;--tsh:rgba(255,255,255,.95);--rim:#fff;--scene:url(/img/scene-dengiz.svg);--frame:50%;--ratio:1;--pw:min(250px,66vw)}
+[data-theme=dengiz] :is(h1,h2,h3,.cv-names){line-height:1.45}[data-theme=dengiz] h1{font-size:2.5rem}[data-theme=dengiz] h2{font-size:2.1rem}[data-theme=dengiz] h3{font-size:1.7rem}[data-theme=dengiz] .cv-names{font-size:2.3rem}
+[data-theme=dengiz] #cover.open{transform:translateY(104%)}[data-theme=dengiz] .hero{padding-bottom:270px}
+[data-theme=dengiz] .drape{height:60px;margin:-60px 0 0;background:url(/img/wave-dengiz.svg) 0 0/240px 60px repeat-x;animation:sea 7s linear infinite}[data-theme=dengiz] .drape+.silk{padding-top:44px}
+@keyframes sea{to{background-position-x:240px}}
+
+/* Kapalaklar */
+[data-theme=kapalak]{--w:#6d529c;--bg1:#fdfbff;--w2:#f3edfb;--dark:#e8def5;--page:#c9b8e2;--head:#5f4590;--ink2:#6d6085;--glow:#fff;--txt:#4c4260;--muted:#6d6085;--line:rgba(109,82,156,.3);--gold:#a05f94;--gold2:#7a4a86;--paper:#fff;--script:'Bad Script',cursive;--ct:#5f4590;--tsh:#fff;--rim:#c9b3e8;--scene:url(/img/scene-kapalak.svg);--frame:58% 42% 55% 45%/48% 56% 44% 52%;--ratio:9/10;--pw:min(260px,68vw)}
+[data-theme=kapalak] h1{font-size:2.7rem}[data-theme=kapalak] h2{font-size:2.4rem}[data-theme=kapalak] h3{font-size:1.9rem}[data-theme=kapalak] .cv-names{font-size:2.5rem}
+[data-theme=kapalak] .seal{filter:none}[data-theme=kapalak] .cv .seal{animation:flap 1.6s ease-in-out infinite}
+@keyframes flap{50%{transform:scaleX(.45)}}
+
+/* Oltin asr: diagonal bo'yicha ikkiga ajraladi */
+[data-theme=oltin]{--w:#7a5a1e;--bg1:#171512;--w2:#0f0e0c;--dark:#1d1a15;--page:#050505;--head:#f0d488;--ink2:#6b5a38;--glow:rgba(217,179,98,.07);--txt:#eee4cc;--muted:#c2b391;--line:rgba(217,179,98,.45);--gold:#d9b362;--gold2:#f0d488;--paper:#fbf6e8;--script:'Poiret One',sans-serif;--ct:#f0d488;--tsh:rgba(0,0,0,.9);--rim:#d9b362;--scene:url(/img/scene-oltin.svg);--frame:0;--ratio:4/5}
+[data-theme=oltin] :is(h1,h2,h3,.cv-names){text-transform:uppercase;letter-spacing:.06em;-webkit-text-stroke:.5px}[data-theme=oltin] h1{font-size:2.3rem}[data-theme=oltin] h2{font-size:2rem}[data-theme=oltin] h3{font-size:1.6rem}[data-theme=oltin] .cv-names{font-size:2rem}
+[data-theme=oltin] #cover .half{display:block;transition:transform 1.4s cubic-bezier(.7,0,.2,1)}[data-theme=oltin] .half.l{clip-path:polygon(0 0,100% 0,0 100%)}[data-theme=oltin] .half.r{clip-path:polygon(100% 0,100% 100%,0 100%)}
+[data-theme=oltin] #cover.open .half.l{transform:translate(-100%,-60%)}[data-theme=oltin] #cover.open .half.r{transform:translate(100%,60%)}
+[data-theme=oltin] .pic{clip-path:polygon(16% 0,84% 0,100% 12%,100% 88%,84% 100%,16% 100%,0 88%,0 12%);border:0;padding:5px;background:#d9b362}[data-theme=oltin] .pic>*{inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);clip-path:polygon(16% 0,84% 0,100% 12%,100% 88%,84% 100%,16% 100%,0 88%,0 12%);background-color:#101010}[data-theme=oltin] #mono{inset:5px;color:#f0d488}
+[data-theme=oltin] .btn{background:linear-gradient(100deg,#b98a3c,#f3dc9c,#b98a3c);color:#101010;border-radius:0}[data-theme=oltin] .card{border-radius:0}[data-theme=oltin] .cd div{border-radius:0}
+
+/* Oltin kuz: tumandek tarqaladi */
+[data-theme=kuz]{--w:#8a3d1d;--bg1:#fffaf0;--w2:#faeeda;--dark:#f3dfc0;--page:#dcbd90;--head:#8a3d1d;--ink2:#7b5a41;--glow:#fff;--txt:#543a29;--muted:#7b5a41;--line:rgba(138,61,29,.32);--gold:#c8502b;--gold2:#9c3f1f;--paper:#fffdf8;--script:'Philosopher',Georgia,serif;--ct:#8a3d1d;--tsh:#fffaf0;--rim:#fffaf0;--scene:url(/img/scene-kuz.svg);--frame:6px;--ratio:4/5}
+[data-theme=kuz] :is(h1,h2,h3,.cv-names){font-style:italic;font-weight:700}[data-theme=kuz] h1{font-size:2.9rem}[data-theme=kuz] h2{font-size:2.5rem}[data-theme=kuz] h3{font-size:2rem}[data-theme=kuz] .cv-names{font-size:2.6rem}
+[data-theme=kuz] #cover.open{filter:blur(22px);opacity:0;transform:scale(1.15)}[data-theme=kuz] .pic{rotate:-3deg;border-width:10px 10px 34px;border-radius:3px}
+
+/* Registon: quyosh botishi, muqova yuqori va pastga ajraladi */
+[data-theme=registon]{--w:#6b2348;--bg1:#fdf4e6;--w2:#f8e6cc;--dark:#3a1533;--page:#1d0a1d;--head:#6b2348;--ink2:#7a5560;--glow:rgba(255,255,255,.6);--txt:#55343f;--muted:#7a5560;--line:rgba(107,35,72,.32);--gold:#c4553f;--gold2:#a8432f;--paper:#fffaf0;--script:'Forum',Georgia,serif;--ct:#ffedcf;--tsh:rgba(60,18,50,.85);--rim:#ffc46b;--scene:url(/img/scene-registon.svg)}
+[data-theme=registon] h1{font-size:2.9rem}[data-theme=registon] h2{font-size:2.6rem}[data-theme=registon] h3{font-size:2.1rem}[data-theme=registon] .cv-names{font-size:2.7rem}
+[data-theme=registon] #cover .half{display:block}[data-theme=registon] .half.l{clip-path:inset(0 0 50% 0)}[data-theme=registon] .half.r{clip-path:inset(50% 0 0 0)}
+[data-theme=registon] #cover.open .half.l{transform:translateY(-52%)}[data-theme=registon] #cover.open .half.r{transform:translateY(52%)}
+[data-theme=registon] .hero{padding-bottom:230px}[data-theme=registon] :is(.dark,#nav){--head:#ffedcf;--txt:#f7e6dc;--muted:#dcbcb8;--line:rgba(255,220,180,.32);--gold2:#ffc46b}[data-theme=registon] .dark .btn{background:#ffc46b;color:#3a1533}
+
+/* Lolazor: muqova gulzor tomon pastga tushib, kichrayadi */
+[data-theme=lola]{--w:#b8322f;--bg1:#fbfdf6;--w2:#eef6e2;--dark:#e0eece;--page:#b7d29a;--head:#b8322f;--ink2:#5f7053;--glow:#fff;--txt:#3f4d38;--muted:#5a6b4f;--line:rgba(90,138,79,.42);--gold:#d9682f;--gold2:#a93a24;--paper:#fff;--script:'Comfortaa',system-ui,sans-serif;--ct:#a82a2b;--tsh:#fff;--rim:#fff;--scene:url(/img/scene-lola.svg);--frame:34px;--ratio:1;--pw:min(250px,66vw)}
+[data-theme=lola] :is(h1,h2,h3,.cv-names){font-weight:700;letter-spacing:-.03em}[data-theme=lola] h1{font-size:2.3rem}[data-theme=lola] h2{font-size:2rem}[data-theme=lola] h3{font-size:1.6rem}[data-theme=lola] .cv-names{font-size:2.2rem}
+[data-theme=lola] #cover{transform-origin:50% 100%}[data-theme=lola] #cover.open{transform:scale(.1);opacity:0}[data-theme=lola] .seal{filter:none}
