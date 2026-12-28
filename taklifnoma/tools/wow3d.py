@@ -757,7 +757,7 @@ def kitob():
             e.rotation_euler = (0, 0, math.radians(-172) * t)
             b = .55 * math.sin(math.pi * t)
             reshape(o, np.stack([u * W * (1 - .10 * b), b * np.sin(u * math.pi * .55) ** 2, (v - .5) * H], -1))
-        gl.data.energy = 130 * math.sin(math.pi * min(1, p * 1.15))
+        gl.data.energy = 130 * seg(p, .30, .50) * (1 - seg(p, .62, .92))
         wm.data.energy = 520 * seg(p, .5, 1)
         for q, x, y, z, ph in pt:
             s = seg(p, .05 + .3 * ph, .6 + .4 * ph)
