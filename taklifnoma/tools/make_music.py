@@ -1,0 +1,220 @@
+"""8 ta kuyni noldan yozadi (kuy, garmoniya va tovushlar shu faylda). Kerak: numpy, ffmpeg.
+Ishga tushirish: python3 tools/make_music.py [kuy_nomi ...]
+Yozuv: "5:2 3:1" — 5-pog'ona 2 zarb, keyin 3-pog'ona 1 zarb; r — pauza; | — takt; 8 = yuqori 1."""
+import os
+import subprocess
+import sys
+import numpy as np
+
+SR = 44100
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'music')
+MAJOR, MINOR, DORIAN = [0, 2, 4, 5, 7, 9, 11], [0, 2, 3, 5, 7, 8, 10], [0, 2, 3, 5, 7, 9, 10]
+rng = np.random.default_rng(1)
+
+def midi(root, scale, d):
+    return root + 12 * ((d - 1) // 7) + scale[(d - 1) % 7]
+def bars(s):
+    return [[(None if n[0] == 'r' else int(n.split(':')[0]), float(n.split(':')[1])) for n in b.split()] for b in s.split('|')]
+
+# ---------- cholg'ular: (midi, davomiylik, kuch) -> to'lqin
+def partials(m, dur, amps, decay, inh=0.0, attack=.003):
+    f = 440 * 2 ** ((m - 69) / 12)
+    t = np.arange(int(SR * dur)) / SR
+    y = np.zeros_like(t)
+    for k, a in enumerate(amps, 1):
+        fk = f * k * np.sqrt(1 + inh * k * k)
+        if fk < 15000:
+            y += a * np.sin(2 * np.pi * fk * t + k * .7) * np.exp(-t * decay(k))
+    y *= np.minimum(t / attack, 1)
+    n = min(len(y), int(.03 * SR))
+    y[-n:] *= np.linspace(1, 0, n)
+    return y
+def piano(m, dur, v):
+    b = .45 + (m - 48) * .022
+    amps = [np.exp(-(k - 1) * (.62 - v * .22)) * (1 if k % 7 else .3) for k in range(1, 13)]
+    y = partials(m, max(dur + .7, 1.6), amps, lambda k: b * (1 + .42 * k), 3e-4, .004)
+    y += .35 * partials(m + .04, max(dur + .7, 1.6), amps[:5], lambda k: b * .5 * (1 + .3 * k), 3e-4, .006)
+    return y * v * .5
+def pluck(m, dur, v, pos=.4, bright=1.0, d0=.9):
+    amps = [np.sin(np.pi * k * pos) / k ** (1.7 - .45 * bright) for k in range(1, 22)]
+    return partials(m, dur, amps, lambda k: d0 * (1 + (m - 50) * .02) + .10 * k * k ** .6 / bright, 5e-5, .002) * v
+harp = lambda m, d, v: pluck(m, 2.8, v * .7, .42, .8, .9)
+dutor = lambda m, d, v: pluck(m, 1.3, v * .75, .16, 1.5, 2.3)
+def bell(m, dur, v):
+    f = 440 * 2 ** ((m - 69) / 12)
+    t = np.arange(int(SR * 2.6)) / SR
+    y = sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t * d) for r, a, d in ((1, 1, 1.7), (2, .32, 2.6), (3.01, .16, 4), (5.4, .1, 9)) if f * r < 15000)
+    return y * np.minimum(t / .002, 1) * np.minimum((2.6 - t) / .1, 1) * v * .55
+def box(m, dur, v):
+    return partials(m, 1.9, [1, .12, .03, .22, .02, .05], lambda k: 2.1 + .9 * k, 0, .0015) * v * .6
+def pad(m, dur, v):
+    n = int(SR * (dur + 1.2))
+    t = np.arange(n) / SR
+    f = 440 * 2 ** ((m - 69) / 12)
+    y = sum(np.sin(2 * np.pi * f * k * (1 + dt) * t + p) / k ** 1.9 for k in range(1, 7) for dt, p in ((-.0022, 0), (.0004, 2), (.0025, 4)))
+    e = np.minimum(t / .9, 1) * np.minimum((t[-1] - t) / 1.2, 1)
+    return y * np.sin(e * np.pi / 2) ** 2 * v * .13
+def nay(m, dur, v, prev=None):
+    n = int(SR * (dur + .12))
+    t = np.arange(n) / SR
+    slide = (prev - m if prev and abs(prev - m) < 6 else -1) * np.exp(-t / .035)
+    vib = .16 * np.sin(2 * np.pi * 5.1 * t) * np.clip((t - .35) / .5, 0, 1)
+    ph = 2 * np.pi * np.cumsum(440 * 2 ** ((m + slide + vib - 69) / 12)) / SR
+    y = np.sin(ph) + .28 * np.sin(2 * ph) + .13 * np.sin(3 * ph) + .04 * np.sin(4 * ph)
+    breath = np.convolve(rng.normal(0, 1, n), np.hanning(14) / 7, 'same') * .07
+    e = np.minimum(t / .07, 1) * np.minimum((t[-1] - t) / .12, 1) * (1 + .06 * np.sin(2 * np.pi * 5.1 * t))
+    return (y + breath) * e * v * .34
+def doira(kind, v):
+    t = np.arange(int(SR * .5)) / SR
+    if kind == 'd':                                                    # dum: past zarb
+        return np.sin(2 * np.pi * (78 * t + 2.2 * (1 - np.exp(-t * 28)))) * np.exp(-t * 11) * v
+    noise = np.diff(rng.normal(0, 1, len(t) + 1))                       # tak: chetdagi zarb
+    return (.22 * noise * np.exp(-t * 75) + .5 * np.sin(2 * np.pi * 410 * t) * np.exp(-t * 48)) * v
+
+class Track:
+    def __init__(self, bpm, beats):
+        self.b = 60 / bpm
+        self.n = int(SR * (beats * self.b + 3.2))
+        self.dry, self.wet = np.zeros((2, self.n)), np.zeros((2, self.n))
+    def add(self, y, beat, pan=0.0, rev=.3, human=.006):
+        i = max(0, int(SR * (beat * self.b + rng.uniform(0, human))))
+        y = y[:self.n - i]
+        for ch, g in ((0, np.cos((pan + 1) * np.pi / 4)), (1, np.sin((pan + 1) * np.pi / 4))):
+            self.dry[ch, i:i + len(y)] += y * g
+            self.wet[ch, i:i + len(y)] += y * g * rev
+    def melody(self, tune, inst, root, scale, bar, v=.8, pan=0.0, rev=.35, legato=False, octave=0):
+        beat, prev = 0, None
+        for i, b in enumerate(tune):
+            assert abs(sum(d for _, d in b) - bar) < 1e-6, f'takt {i+1}: {b}'
+            for j, (d, l) in enumerate(b):
+                if d is not None:
+                    m = midi(root, scale, d) + octave
+                    vv = v * (1 if j == 0 else .86) * (.92 + .16 * np.sin(np.pi * (i % 8) / 7))
+                    self.add(nay(m, l * self.b, vv, prev) if legato else inst(m, l * self.b, vv), beat, pan, rev)
+                    prev = m
+                beat += l
+    def save(self, name):
+        L = int(SR * 2.4)
+        t = np.arange(L) / SR
+        out = self.dry.copy()
+        N = 1 << int(np.ceil(np.log2(self.n + L)))
+        for ch in (0, 1):                                              # zal aks-sadosi
+            ir = np.random.default_rng(10 + ch).normal(0, 1, L) * np.exp(-t * 2.9) * np.minimum(t / .012, 1)
+            ir = np.convolve(ir, np.ones(5) / 5, 'same')
+            ir /= np.sqrt((ir ** 2).sum())
+            out[ch] += np.fft.irfft(np.fft.rfft(self.wet[ch], N) * np.fft.rfft(ir, N), N)[:self.n]
+        f = int(SR * 2.4)
+        out[:, -f:] *= np.cos(np.linspace(0, np.pi / 2, f)) ** 2
+        out = np.tanh(out / np.abs(out).max() * 1.15) * .8
+        p = subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-af', 'loudnorm=I=-18:TP=-2:LRA=11', '-ar', str(SR), '-b:a', '96k', '-map_metadata', '-1', f'{OUT}/{name}.mp3'], input=out.T.astype(np.float32).tobytes())
+        assert p.returncode == 0
+
+def triad(root, scale, c, low=0):
+    return [midi(root, scale, c + k) + low for k in (0, 2, 4)]
+def pads(tr, chords, root, scale, bar, v=.5):
+    for i, c in enumerate(chords):
+        for k, m in enumerate(triad(root, scale, c)):
+            while m > root + 9: m -= 12
+            tr.add(pad(m, bar * tr.b, v), i * bar, (-.5, 0, .5)[k], .5)
+
+# ---------- kuylar: nom -> (gamma, akkordlar, kuy); test kuchli zarbni akkordga solishtiradi
+SONGS = {
+    'arfa': (MAJOR, [1, 6, 4, 5, 1, 3, 4, 5, 6, 3, 4, 1, 4, 1, 5, 1], '5:2 3:1 5:1|8:3 7:1|6:2 4:1 6:1|5:3 r:1|5:2 8:1 9:1|10:2 7:2|8:2 6:1 4:1|5:4|8:2 10:1 9:1|7:3 5:1|6:2 8:1 6:1|5:3 3:1|4:2 6:1 8:1|5:2 3:2|2:2 4:1 2:1|1:4'),
+    'pianino': (MAJOR, [4, 5, 3, 6, 4, 5, 1, 1, 4, 5, 3, 6, 2, 5, 1, 1], '8:1.5 6:.5 5:1 4:1|7:2 5:1 7:1|10:1.5 9:.5 7:2|8:3 r:1|6:1 8:1 11:2|9:2 7:2|8:2 5:1 3:1|5:4|8:1 6:1 4:2|5:1 7:1 9:2|7:2 10:1 9:1|8:2 6:2|4:1 6:1 9:2|7:2 5:2|8:4|r:4'),
+    'vals': (MAJOR, [1, 1, 5, 5, 5, 5, 1, 1, 1, 1, 4, 4, 2, 5, 1, 1, 6, 6, 3, 3, 4, 4, 1, 1, 2, 2, 5, 5, 4, 5, 1, 1], '5:2 3:1|5:2 8:1|7:2 5:1|9:3|9:2 7:1|9:1 8:1 7:1|8:2 5:1|3:3|5:2 8:1|10:2 8:1|11:2 8:1|6:3|6:1 9:1 8:1|7:2 9:1|8:3|8:2 r:1|10:2 8:1|6:2 8:1|7:2 5:1|3:3|4:1 6:1 8:1|11:2 8:1|10:2 8:1|5:3|6:2 9:1|11:2 9:1|9:2 7:1|5:3|8:2 6:1|7:2 9:1|8:3|8:2 r:1'),
+    'quticha': (MAJOR, [1, 5, 6, 3, 4, 1, 2, 5, 1, 5, 6, 3, 4, 1, 5, 1], '3:.5 5:.5 8:1 5:1 3:1|2:.5 5:.5 7:1 5:2|8:.5 6:.5 10:1 8:1 6:1|7:2 5:2|6:.5 8:.5 11:1 8:1 6:1|5:1 8:1 5:2|4:.5 6:.5 9:1 6:1 4:1|5:3 r:1|10:1 8:.5 5:.5 8:2|9:1 7:.5 5:.5 7:2|8:1 10:1 8:1 6:1|7:1 5:1 3:2|4:.5 6:.5 8:1 6:2|5:.5 8:.5 10:1 8:2|9:1 7:1 5:1 7:1|8:4'),
+    'qish': (MAJOR, [1, 3, 4, 5, 6, 4, 2, 5, 1, 3, 4, 1, 2, 4, 5, 1], '8:1 r:.5 5:.5 8:1 10:1|7:3 5:1|8:1 6:1 11:1 8:1|9:4|10:1 r:.5 8:.5 6:1 8:1|11:3 8:1|9:1 6:1 4:1 6:1|7:3 r:1|5:1 8:1 10:2|10:1 7:1 5:2|6:1 8:1 11:2|10:3 8:1|9:2 11:1 9:1|8:2 6:2|7:1 9:1 7:1 5:1|8:4'),
+    'tun': (MINOR, [1, 6, 3, 7, 1, 4, 6, 7, 6, 3, 4, 1], '5:2 3:1 5:1|8:3 r:1|7:2 5:1 3:1|4:3 r:1|5:1 8:1 10:2|11:2 8:1 6:1|8:2 10:1 8:1|9:3 r:1|10:2 8:1 6:1|7:2 5:2|4:1 6:1 8:2|5:4'),
+}
+def arfa(tr, ch, tune, sc, R=62):
+    for i, c in enumerate(ch):
+        a = triad(R - 12, sc, c)
+        for j, m in enumerate([a[0], a[1], a[2], a[0] + 12, a[1] + 12, a[0] + 12, a[2], a[1]]):
+            tr.add(harp(m, 1, .5 if j else .7), i * 4 + j * .5, -.35 + j * .08, .4)
+    pads(tr, ch, R - 12, sc, 4, .4)
+    tr.melody(tune, harp, R, sc, 4, .95, .15, .45, octave=12)
+def pianino(tr, ch, tune, sc, R=60):
+    for i, c in enumerate(ch):
+        a = triad(R - 12, sc, c)
+        tr.add(piano(a[0] - 12, 3, .6), i * 4, -.25, .3)
+        for j, m in enumerate((a[0], a[2], a[1] + 12, a[2])):
+            tr.add(piano(m, 1, .33), i * 4 + j + (.5 if j == 3 else 0), -.2, .3)
+    tr.melody(tune, piano, R, sc, 4, .85, .15, .4, octave=12)
+def vals(tr, ch, tune, sc, R=65):
+    for i, c in enumerate(ch):
+        a = triad(R - 12, sc, c)
+        tr.add(piano(a[0] - 12, 1, .7), i * 3, -.3, .25)
+        for q in (1, 2):
+            for m in a: tr.add(piano(m, .4, .26), i * 3 + q, -.1, .25)
+    pads(tr, ch, R - 12, sc, 3, .35)
+    tr.melody(tune, piano, R, sc, 3, .85, .2, .35, octave=12 if R < 62 else 0)
+    tr.melody(tune[16:], box, R, sc, 3, 0, 0)                           # taktlar hisobini tekshiradi
+    for i, b in enumerate(tune[16:], 16):                               # ikkinchi yarmida qo'ng'iroqcha qo'shiladi
+        if b[0][0]: tr.add(box(midi(R, sc, b[0][0]) + 12, 1, .4), i * 3, .5, .6)
+def quticha(tr, ch, tune, sc, R=72):
+    for i, c in enumerate(ch):
+        a = triad(R - 12, sc, c)
+        for j, m in enumerate((a[0], a[2], a[1], a[2])): tr.add(box(m, 1, .45), i * 4 + j, -.3, .4)
+    tr.melody(tune, box, R, sc, 4, .9, .2, .5)
+def qish(tr, ch, tune, sc, R=67):
+    pads(tr, ch, R - 12, sc, 4, .6)
+    for i, c in enumerate(ch):
+        a = triad(R - 12, sc, c)
+        for j in range(8): tr.add(box((a + [a[0] + 12])[(0, 2, 3, 2, 1, 2, 3, 2)[j]] + 12, .5, .2), i * 4 + j * .5, .5 if j % 2 else -.5, .6)
+    tr.melody(tune, bell, R, sc, 4, .8, 0, .6)
+def tun(tr, ch, tune, sc, R=57):
+    pads(tr, ch, R - 12, sc, 4, .8)
+    pads(tr, ch, R, sc, 4, .3)
+    for i, c in enumerate(ch):
+        a = triad(R - 12, sc, c)
+        tr.add(piano(a[0], 4, .5), i * 4, -.3, .5)
+        tr.add(piano(a[2], 3, .3), i * 4 + 1.5, -.1, .5)
+        tr.add(piano(a[1] + 12, 2, .3), i * 4 + 2.5, .1, .5)
+    tr.melody(tune, piano, R, sc, 4, .75, .2, .7, octave=12)
+
+DUTOR = '1:1 2:.5 3:.5 4:1 3:1|5:1 4:.5 3:.5 2:2|3:.5 4:.5 5:1 6:.5 5:.5 4:1|5:3 r:1|5:.5 6:.5 7:1 6:.5 5:.5 4:1|5:1 4:.5 3:.5 4:2|3:.5 2:.5 3:1 2:.5 1:.5 0:1|1:3 r:1|8:1 7:.5 6:.5 7:1 5:1|6:.5 7:.5 8:1 9:1 8:1|10:1 9:.5 8:.5 9:.5 8:.5 7:1|8:3 r:1|8:.5 7:.5 6:1 7:.5 6:.5 5:1|6:.5 5:.5 4:1 5:2|4:.5 3:.5 4:1 3:.5 2:.5 0:1|1:3 r:1'
+def dutor_song():
+    tune, R = bars(DUTOR), 57
+    tr = Track(104, 4 * (2 + len(tune) + 8))
+    seq = tune + tune[:7] + [tune[15]]
+    def hits(i, soft):                                                  # usul: dum tak-tak dum tak
+        for q, k, v in ((0, 'd', .8), (1, 't', .5), (1.5, 't', .35), (2, 'd', .6), (3, 't', .55), (3.5, 't', .25)):
+            tr.add(doira(k, v * soft), i * 4 + q, .3, .2, .004)
+    for i in range(2 + len(seq)): hits(i, .55 if i < 2 else .75)
+    for i, b in enumerate(seq, 2):
+        beat = i * 4
+        for d, l in b:
+            steps = max(1, int(round(l / .5))) if l < 3 else 6
+            for s in range(steps):                                      # chertish: kuy tori + ochiq tor
+                if d is not None:
+                    v = .8 if s == 0 else .42
+                    tr.add(dutor(midi(R, DORIAN, d), .5, v), beat + s * .5, -.15, .25)
+                    tr.add(dutor(R - 5 if d in (2, 5, 0, 7) else R - 12, .5, v * .5), beat + s * .5 + .02, -.25, .2)
+            beat += l
+    tr.save('dutor')
+NAY = '5:2 4:.5 3:.5 4:1|5:3 r:1|7:1.5 6:.5 5:1 4:1|5:1 3:1 4:2|3:1 2:.5 3:.5 1:2|r:1 1:1 3:1 4:1|5:1.5 6:.5 8:2|7:.5 8:.5 7:1 5:2|6:1 5:.5 4:.5 5:2|4:1 3:.5 2:.5 3:2|2:1 3:.5 2:.5 0:1 2:1|1:4'
+def nay_song():
+    tune, R = bars(NAY), 62
+    tr = Track(64, 4 * (len(tune) + 1))
+    for i in range(len(tune) + 1):
+        for m, v in ((R - 24, .6), (R - 17, .45), (R - 12, .4)): tr.add(pad(m, 4 * tr.b, v), i * 4, 0, .5)
+        for j, m in enumerate((R - 12, R - 5, R, R - 5)): tr.add(dutor(m, 1, .3), i * 4 + j, -.4, .4)
+        for q, k, v in ((0, 'd', .5), (1.5, 't', .2), (2, 'd', .32), (3, 't', .26)): tr.add(doira(k, v), i * 4 + q, .35, .4)
+    tr.melody([[(None, 4.0)]] + tune, None, R, DORIAN, 4, .8, .1, .6, legato=True, octave=12)
+    tr.save('nay')
+
+TEMPO = {'arfa': (80, 4), 'pianino': (72, 4), 'vals': (138, 3), 'quticha': (100, 4), 'qish': (88, 4), 'tun': (60, 4)}
+if __name__ == '__main__':
+    for name in sys.argv[1:] or [*SONGS, 'dutor', 'nay']:
+        if name in SONGS:
+            sc, ch, s = SONGS[name]
+            tune = bars(s)
+            assert len(tune) == len(ch), name
+            for i, (c, b) in enumerate(zip(ch, tune)):                  # birinchi nota akkordda bo'lsin
+                assert b[0][0] is None or (b[0][0] - c) % 7 in (0, 2, 4), (name, i + 1)
+            bpm, bar = TEMPO[name]
+            tr = Track(bpm, bar * len(ch))
+            globals()[name](tr, ch, tune, sc)
+            tr.save(name)
+        else:
+            globals()[name + '_song']()

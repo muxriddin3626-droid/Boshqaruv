@@ -4,17 +4,20 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const db = require('./db');
+const MP3 = require('../public/mp3.js');
+const THEMES = require('../public/themes.js');
+const { sendAudio, cached, remember } = require('./audio');
 const { str, cleanInvitation, cleanPhoto } = require('./validate');
 
 const PUBLIC = path.join(__dirname, '..', 'public');
 const TRUST_PROXY = Number(process.env.TRUST_PROXY ?? (process.env.RENDER ? 1 : 0)) || 0;
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
 const HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'SAMEORIGIN',
   'Referrer-Policy': 'no-referrer',
   'Content-Security-Policy':
-    "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src https:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'",
+    "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'",
 };
 
 // Savdo rejimi: PRICE berilsa, taklifnoma to'lov tasdiqlangandan keyin faollashadi.
@@ -65,7 +68,7 @@ setInterval(() => {
   for (const [k, h] of hits) if (h.until < now) hits.delete(k);
 }, 600_000).unref();
 
-async function readJson(req, max) {
+async function readBody(req, max) {
   const parts = [];
   let size = 0;
   for await (const c of req) {
@@ -73,9 +76,13 @@ async function readJson(req, max) {
     if (size > max) throw new HttpError(413, "Ma'lumot juda katta");
     parts.push(c);
   }
+  return Buffer.concat(parts);
+}
+async function readJson(req, max) {
+  const body = await readBody(req, max);
   let v;
   try {
-    v = JSON.parse(Buffer.concat(parts).toString('utf8'));
+    v = JSON.parse(body.toString('utf8'));
   } catch {}
   if (!v || typeof v !== 'object') throw new HttpError(400, "Ma'lumot noto'g'ri");
   return v;
@@ -88,11 +95,20 @@ const slugPart = (s) =>
     .normalize('NFD').replace(/[^a-z0-9]+/g, '') || 'toy';
 
 const findInv = async (slug) => {
-  const row = await db.get('SELECT slug, key_hash, data, status, photo IS NOT NULL AS has_photo, updated_at FROM invitations WHERE slug = ?', [slug]);
+  const row = await db.get('SELECT slug, key_hash, data, status, photo IS NOT NULL AS has_photo, updated_at, (SELECT updated_at FROM music m WHERE m.slug = invitations.slug) AS music_at FROM invitations WHERE slug = ?', [slug]);
   if (!row) throw new HttpError(404, 'Taklifnoma topilmadi');
   return row;
 };
-const view = (row) => ({ ...JSON.parse(row.data), slug: row.slug, active: isActive(row), photo: row.has_photo ? `/api/t/${row.slug}/photo?v=${row.updated_at}` : '' });
+const musicUrl = (row, d) => {
+  if (d.music === 'none') return '';
+  if (d.music === 'own' && row.music_at) return `/api/t/${row.slug}/music?v=${row.music_at}`;
+  const tune = d.music === 'own' || d.music === 'auto' ? THEMES[d.theme].music : d.music;
+  return `/music/${tune}.mp3`;
+};
+const view = (row) => {
+  const d = JSON.parse(row.data);
+  return { ...d, slug: row.slug, active: isActive(row), hasMusic: !!row.music_at, musicUrl: musicUrl(row, d), photo: row.has_photo ? `/api/t/${row.slug}/photo?v=${row.updated_at}` : '' };
+};
 const owner = async (req, slug) => {
   const row = await findInv(slug);
   if (same(sha(String(req.headers['x-edit-key'] || '')), row.key_hash)) return row;
@@ -193,6 +209,30 @@ async function api(req, res, parts) {
     await db.run("UPDATE invitations SET status = 'pending', contact = ?, receipt = ?, receipt_type = ? WHERE slug = ? AND status <> 'paid'", [contact, receipt.buf, receipt.type, slug]);
     return send(res, 200, { status: 'pending' });
   }
+  if (sub === 'music' && M === 'PUT') {
+    await owner(req, slug);
+    if (req.headers['x-music-rights'] !== '1') throw new HttpError(400, "Qo'shiqdan foydalanish huquqini tasdiqlang");
+    limit(req, 'music', 30);
+    const buf = await readBody(req, MP3.MAX_BYTES);
+    const list = MP3.frames(buf);
+    if (!list || MP3.length(list) > MP3.MAX_SEC + 1) throw new HttpError(400, "Qo'shiq mp3 bo'lishi va 90 soniyadan oshmasligi kerak");
+    const last = list[list.length - 1];
+    const clean = buf.subarray(list[0].at, last.at + last.size); // faqat ovoz kadrlari saqlanadi
+    const now = Date.now();
+    await db.run('INSERT INTO music (slug, data, rights_at, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT (slug) DO UPDATE SET data = excluded.data, rights_at = excluded.rights_at, updated_at = excluded.updated_at', [slug, clean, now, now]);
+    return send(res, 200, { ok: true });
+  }
+  if (sub === 'music' && (M === 'GET' || M === 'HEAD')) {
+    const k = `${slug}?${new URL(req.url, 'http://x').searchParams.get('v')}`;
+    let buf = cached(k);
+    if (!buf) {
+      const r = await db.get('SELECT data, updated_at FROM music WHERE slug = ?', [slug]);
+      if (!r) throw new HttpError(404, "Musiqa yo'q");
+      buf = Buffer.from(r.data);
+      if (k === `${slug}?${r.updated_at}`) remember(k, buf);
+    }
+    return sendAudio(req, res, buf, { ...HEADERS, 'Cache-Control': 'public, max-age=31536000, immutable' });
+  }
   if (sub === 'photo' && M === 'GET') {
     const r = await db.get('SELECT photo, photo_type FROM invitations WHERE slug = ?', [slug]);
     if (!r || !r.photo) throw new HttpError(404, "Surat yo'q");
@@ -266,6 +306,7 @@ const server = http.createServer(async (req, res) => {
     const file = path.join(PUBLIC, { '/': 'index.html', '/yangi': 'create.html', '/admin': 'admin.html' }[p] || p);
     const type = TYPES[path.extname(file)];
     if (!file.startsWith(PUBLIC + path.sep) || !type || p === '/invite.html' || !fs.existsSync(file)) throw new HttpError(404, 'Sahifa topilmadi');
+    if (type === 'audio/mpeg') return sendAudio(req, res, fs.readFileSync(file), { ...HEADERS, 'Cache-Control': 'public, max-age=604800' });
     send(res, 200, fs.readFileSync(file), { 'Content-Type': type, 'Cache-Control': type === 'image/webp' ? 'public, max-age=86400' : 'no-cache' });
   } catch (e) {
     if (!e.status) console.error(e);

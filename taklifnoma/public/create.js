@@ -45,6 +45,94 @@
     l.append(r, Object.assign(new Image(), { src: `/img/thumb-${id}.webp`, alt: '' }), t.name);
     $('themes').append(l);
   }
+  // ---- Musiqa ----
+  let song = null; // tanlangan mp3: { bytes, list }
+  let hasMusic = false; // serverda avval yuklangani bor
+  const player = new Audio();
+  let playBtn = null;
+  const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  function stopTune() {
+    player.pause();
+    if (playBtn) {
+      playBtn.classList.remove('on');
+      playBtn.textContent = playBtn.dataset.label;
+    }
+    playBtn = null;
+  }
+  function toggle(btn, src) {
+    const same = playBtn === btn;
+    stopTune();
+    if (same) return;
+    playBtn = btn;
+    btn.dataset.label = btn.textContent;
+    btn.textContent = "To'xtatish";
+    btn.classList.add('on');
+    player.src = src;
+    player.play().catch(() => playBtn === btn && stopTune());
+  }
+  player.addEventListener('ended', stopTune);
+  const piece = () => MP3.cut(song.bytes, song.list, +$('ownStart').value, MP3.MAX_SEC, MP3.MAX_BYTES);
+  for (const [id, name] of [['auto', ''], ...Object.entries(TUNES), ['own', "O'z qo'shig'im"], ['none', 'Musiqasiz']]) {
+    const row = document.createElement('div');
+    const l = document.createElement('label');
+    const r = Object.assign(document.createElement('input'), { type: 'radio', name: 'music', value: id, checked: id === 'auto' });
+    r.addEventListener('change', showMusic);
+    const t = document.createElement('span');
+    t.textContent = name;
+    if (id === 'auto') t.id = 'autoTune';
+    l.append(r, t);
+    row.className = 'tune';
+    row.append(l);
+    if (id !== 'own' && id !== 'none') {
+      const b = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Tinglash' });
+      b.setAttribute('aria-label', `${name || 'Dizaynga mos kuy'}: tinglash`);
+      b.onclick = () => toggle(b, `/music/${id === 'auto' ? THEMES[f.elements.theme.value].music : id}.mp3`);
+      row.append(b);
+    }
+    $('tunes').append(row);
+  }
+  function showMusic() {
+    stopTune();
+    $('autoTune').textContent = `Dizaynga mosi: ${TUNES[THEMES[f.elements.theme.value].music]}`;
+    $('own').hidden = f.elements.music.value !== 'own';
+    $('ownNow').hidden = !hasMusic || !!song;
+    $('ownCut').hidden = !song;
+    if (!song) return;
+    const p = piece();
+    $('ownAt').textContent = mmss(+$('ownStart').value);
+    $('ownLen').textContent = `Taklifnomada ${mmss(p.sec)} davomida chalinadi, keyin boshidan takrorlanadi.`;
+  }
+  $('ownFile').addEventListener('change', async () => {
+    const file = $('ownFile').files[0];
+    song = null;
+    say('');
+    if (file) {
+      const bytes = file.size < 40e6 ? new Uint8Array(await file.arrayBuffer()) : null;
+      const list = bytes && MP3.frames(bytes);
+      if (list) {
+        song = { bytes, list };
+        $('ownStart').max = Math.max(0, Math.floor(MP3.length(list) - 15));
+        $('ownStart').value = 0;
+      } else {
+        $('ownFile').value = '';
+        say("Bu fayl mp3 emas yoki juda katta. mp3 qo'shiq tanlang");
+      }
+    }
+    showMusic();
+  });
+  $('ownStart').addEventListener('input', showMusic);
+  $('ownPlay').addEventListener('click', () => toggle($('ownPlay'), URL.createObjectURL(new Blob([piece().bytes], { type: 'audio/mpeg' }))));
+  async function uploadSong() {
+    if (!song || f.elements.music.value !== 'own') return;
+    const r = await fetch(`/api/t/${slug}/music`, { method: 'PUT', headers: { 'X-Edit-Key': key, 'X-Music-Rights': '1', 'Content-Type': 'audio/mpeg' }, body: piece().bytes });
+    if (!r.ok) throw new Error(`Taklifnoma saqlandi, lekin qo'shiq yuklanmadi: ${(await r.json().catch(() => ({}))).error || 'aloqa uzildi'}`);
+    hasMusic = true;
+    song = null;
+    $('ownFile').value = '';
+    $('ownRights').checked = false;
+    showMusic();
+  }
+
   function showLive(id) {
     $('live').src = `/t/namuna?dizayn=${id}&auto`;
     $('liveName').textContent = THEMES[id].name;
@@ -54,6 +142,7 @@
   function setTheme(id) {
     f.elements.theme.value = id;
     showLive(id);
+    showMusic();
     const dress = f.elements.dress;
     if (dress.value && !Object.values(THEMES).some((t) => t.dress === dress.value)) return;
     dress.value = THEMES[id].dress;
@@ -120,6 +209,10 @@
       return m && { time: `${m[1].padStart(2, '0')}:${m[2]}`, text: m[3] };
     });
     if (bad.length) throw new Error(`Kun tartibidagi qator noto'g'ri: "${bad[0]}". Masalan: 18:00 Mehmonlarni kutib olish`);
+    if (d.music === 'own') {
+      if (!song && !hasMusic) throw new Error("Qo'shiq faylini tanlang yoki tayyor kuylardan birini belgilang");
+      if (song && !$('ownRights').checked) throw new Error("Qo'shiqdan foydalanish huquqi borligini belgilang");
+    }
     d.prefs = lines(d.prefs);
     d.colors = [...$('cols').children].map((c) => c.value);
     if (photo !== undefined) d.photo = photo;
@@ -128,7 +221,10 @@
   function fill(d) {
     f.elements.theme.value = d.theme;
     showLive(d.theme);
-    for (const n of ['groom', 'bride', 'title', 'welcome', 'date', 'time', 'venue', 'address', 'mapUrl', 'dress', 'rsvpBy', 'prefQ', 'card', 'cardOwner', 'musicUrl']) f.elements[n].value = d[n] || '';
+    hasMusic = d.hasMusic;
+    f.elements.music.value = d.music === 'own' && !hasMusic ? 'auto' : d.music;
+    showMusic();
+    for (const n of ['groom', 'bride', 'title', 'welcome', 'date', 'time', 'venue', 'address', 'mapUrl', 'dress', 'rsvpBy', 'prefQ', 'card', 'cardOwner']) f.elements[n].value = d[n] || '';
     f.elements.schedule.value = d.schedule.map((r) => `${r.time} ${r.text}`).join('\n');
     f.elements.prefs.value = d.prefs.join('\n');
     d.colors.forEach((c, i) => $('cols').children[i] && ($('cols').children[i].value = c));
@@ -194,15 +290,18 @@
       const d = collect();
       if (key) {
         await api('PUT', `/t/${slug}`, d);
+        photo = undefined;
+        await uploadSong();
         say('Saqlandi', true);
       } else {
         ({ slug, key } = await api('POST', '/t', d));
         history.replaceState(null, '', `#${slug}.${key}`);
         editMode();
+        photo = undefined;
         await Promise.all([answers(), order()]).catch(() => {});
+        await uploadSong();
         scrollTo({ top: 0, behavior: 'smooth' });
       }
-      photo = undefined;
     } catch (err) {
       say(err.message);
     }

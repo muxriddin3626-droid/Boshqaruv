@@ -71,10 +71,22 @@ Qahva
 Sharbat
 Mineral suv</textarea></label>
     </section>
-    <section><h2>Sovg'a va musiqa</h2>
+    <section><h2>Musiqa</h2>
+      <div class="tunes" id="tunes"></div>
+      <div id="own" hidden>
+        <p class="note" id="ownNow" hidden>Qo'shig'ingiz yuklangan. Almashtirish uchun boshqasini tanlang.</p>
+        <label>Qo'shiq (mp3 fayl)<input type="file" id="ownFile" accept=".mp3,audio/mpeg"></label>
+        <div id="ownCut" hidden>
+          <label>Qaysi joyidan boshlansin: <b id="ownAt"></b><input type="range" id="ownStart" min="0" step="1" value="0"></label>
+          <p class="note" id="ownLen"></p>
+          <button type="button" id="ownPlay">Shu joyidan tinglash</button>
+          <label class="ok"><input type="checkbox" id="ownRights"> Bu qo'shiqdan foydalanish huquqi menda bor</label>
+        </div>
+      </div>
+    </section>
+    <section><h2>Sovg'a</h2>
       <label>Karta raqami (bo'sh qolsa, bo'lim ko'rinmaydi)<input name="card" inputmode="numeric" maxlength="24"></label>
       <label>Karta egasi<input name="cardOwner" maxlength="60"></label>
-      <label>Musiqa: mp3 fayl havolasi (bo'sh qolsa, sokin arfa ohangi chalinadi)<input type="url" name="musicUrl" placeholder="https://"></label>
       <label id="pwBox" hidden>Yaratish paroli<input type="password" name="password" autocomplete="off"></label>
     </section>
     <p id="msg" role="alert"></p>
@@ -82,6 +94,8 @@ Mineral suv</textarea></label>
   </form>
 </main>
 <script src="/themes.js"></script>
+<script src="/tunes.js"></script>
+<script src="/mp3.js"></script>
 <script src="/create.js"></script>
 </body>
 </html>

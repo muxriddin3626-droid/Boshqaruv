@@ -14,6 +14,7 @@ const httpsUrl = (v) => {
     return '';
   }
 };
+const TUNES = require('../public/tunes.js');
 const THEMES = require('../public/themes.js');
 const list = (v, max) => (Array.isArray(v) ? v.slice(0, max) : []);
 
@@ -40,7 +41,8 @@ function cleanInvitation(b) {
     prefs: list(b.prefs, 10).map((p) => str(p, 40)).filter(Boolean),
     card: str(b.card, 24).replace(/[^\d ]/g, ''),
     cardOwner: str(b.cardOwner, 60),
-    musicUrl: httpsUrl(b.musicUrl),
+    // 'auto': dizaynga mosi, 'own': yuklangan qo'shiq, 'none': musiqasiz, yoki kuy nomi
+    music: ['own', 'none'].includes(b.music) || (typeof b.music === 'string' && Object.hasOwn(TUNES, b.music)) ? b.music : 'auto',
   };
   if (!d.groom || !d.bride) return { error: 'Kuyov va kelin ismini yozing' };
   if (!isDate(d.date)) return { error: "To'y sanasini tanlang" };

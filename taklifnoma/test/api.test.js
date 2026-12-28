@@ -144,3 +144,39 @@ test('har dizaynning rasmlari va animatsiyasi bor', () => {
     assert.match(fxSrc, new RegExp(`^    ${t.fx.kind}: \\{ n:`, 'm'), id);
   }
 });
+
+test("o'z qo'shig'i: kalit, huquq, tekshiruv, Range", async () => {
+  const MP3 = require('../public/mp3.js');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'public', 'music', 'vals.mp3'));
+  const list = MP3.frames(src);
+  assert.ok(Math.abs(MP3.length(list) - 45) < 1.5);
+  const p = MP3.cut(src, list, 10, 20, MP3.MAX_BYTES);
+  assert.ok(Math.abs(p.sec - 20) < 0.1);
+  assert.ok(Math.abs(MP3.length(MP3.frames(p.bytes)) - 20) < 0.1);
+  assert.ok(MP3.cut(src, list, 0, 90, 50000).bytes.length <= 50000);
+
+  const { json: c } = await call('POST', '/api/t', { ...INV, theme: 'atlas', music: 'own' });
+  const u = `/api/t/${c.slug}`;
+  assert.equal((await call('GET', u)).json.musicUrl, '/music/dutor.mp3'); // hali yuklanmagan
+  const put = (body, h) => fetch(`${base}${u}/music`, { method: 'PUT', headers: h, body });
+  const ok = { 'x-edit-key': c.key, 'x-music-rights': '1' };
+  assert.equal((await put(p.bytes, { 'x-music-rights': '1' })).status, 403);
+  assert.equal((await put(p.bytes, { 'x-edit-key': c.key })).status, 400);
+  assert.equal((await put(Buffer.from('<html>'.repeat(500)), ok)).status, 400);
+  assert.equal((await put(p.bytes, ok)).status, 200);
+  const url = (await call('GET', u)).json.musicUrl;
+  assert.match(url, /\/music\?v=\d+$/);
+  for (const [range, status, len] of [[undefined, 200, p.bytes.length], ['bytes=0-1', 206, 2], ['bytes=100-', 206, p.bytes.length - 100], ['bytes=-10', 206, 10], ['bytes=99999999-', 416, 0]]) {
+    const r = await fetch(base + url, { headers: range ? { range } : {} });
+    assert.deepEqual([r.status, (await r.arrayBuffer()).byteLength], [status, len], range);
+  }
+  assert.equal((await call('PUT', u, { ...INV, music: 'none' }, c.key)).json.musicUrl, '');
+  assert.equal((await call('PUT', u, { ...INV, music: 'nay' }, c.key)).json.musicUrl, '/music/nay.mp3');
+  assert.equal((await call('PUT', u, { ...INV, music: '../x', theme: 'qish' }, c.key)).json.musicUrl, '/music/qish.mp3');
+});
+
+test('har kuyning fayli bor', () => {
+  const tunes = Object.keys(require('../public/tunes.js'));
+  for (const t of tunes) assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'music', `${t}.mp3`)), t);
+  for (const [id, t] of Object.entries(require('../public/themes.js'))) assert.ok(tunes.includes(t.music), id);
+});

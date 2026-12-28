@@ -22,7 +22,7 @@
     return {
       theme, active: true, groom: 'Jasur', bride: 'Malika', date: iso(d), time: '18:00', title: 'Qadrli mehmonlar!',
       welcome: "Hayotimizning eng quvonchli kunini siz bilan birga nishonlashni istaymiz. Tashrifingiz to'yimizga fayz, duoyingiz esa yangi oilamizga baraka olib keladi.",
-      venue: "«Namuna» to'yxonasi", address: "Toshkent sh., Bog'ishamol ko'chasi, 1", mapUrl: '', photo: '', musicUrl: '',
+      venue: "«Namuna» to'yxonasi", address: "Toshkent sh., Bog'ishamol ko'chasi, 1", mapUrl: '', photo: '', musicUrl: `/music/${THEMES[theme].music}.mp3`,
       schedule: [['18:00', 'Mehmonlarni kutib olish'], ['18:30', 'Kelin-kuyovni kutib olish'], ['19:00', "To'y bazmi"], ['21:00', "To'y torti"], ['22:30', 'Tantana yakuni']].map(([time, text]) => ({ time, text })),
       dress: THEMES[theme].dress, colors: THEMES[theme].colors,      rsvpBy: iso(new Date(d - 3 * 864e5)), prefQ: "Ichimliklardan nimani afzal ko'rasiz?", prefs: ["Ko'k choy", 'Qora choy', 'Qahva', 'Sharbat'],
       card: '0000 0000 0000 0000', cardOwner: 'Namuna karta',
@@ -35,53 +35,20 @@
     return j;
   }
 
-  // ---- Musiqa: berilgan havola yoki brauzerda chalinadigan sokin arfa ohangi ----
-  let audio, ctx, timer, playing = false;
-  const CHORDS = [[57, 64, 69, 72, 76], [53, 60, 65, 69, 72], [48, 55, 64, 67, 72], [55, 62, 67, 71, 74]];
-  const LEAD = [[76, 72], [77, 72], [79, 76], [74, 71], [81, 76], [77, 76], [72, 74], [74, 79]];
-  function harp() {
-    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-    ctx.resume();
-    let step = 0;
-    let next = ctx.currentTime + 0.1;
-    const note = (m, t, vol, len) => {
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(vol, t + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + len);
-      g.connect(ctx.destination);
-      [1, 2].forEach((k) => {
-        const o = ctx.createOscillator();
-        const h = ctx.createGain();
-        o.type = 'sine';
-        o.frequency.value = 440 * 2 ** ((m - 69) / 12) * k;
-        h.gain.value = k === 1 ? 1 : 0.25;
-        o.connect(h).connect(g);
-        o.start(t);
-        o.stop(t + len);
-      });
-    };
-    timer = setInterval(() => {
-      if (next < ctx.currentTime) next = ctx.currentTime + 0.05;
-      while (next < ctx.currentTime + 1.5) {
-        const bar = Math.floor(step / 8);
-        const c = CHORDS[bar % 4];
-        note(c[[0, 1, 2, 3, 4, 3, 2, 1][step % 8]], next, 0.07, 2.4);
-        if (step % 4 === 0) note(LEAD[bar % 8][(step % 8) / 4], next, 0.06, 2.8);
-        next += 0.36;
-        step++;
-      }
-    }, 400);
-  }
+  // ---- Musiqa: asta ko'tariladi, varaq yashirilsa to'xtaydi ----
+  let audio, fade, playing = false;
   function setMusic(on) {
+    if (!audio) return;
     playing = on;
     $('music').setAttribute('aria-pressed', on);
-    if (audio) on ? audio.play().catch(() => setMusic(false)) : audio.pause();
-    else if (on) harp();
-    else {
-      clearInterval(timer);
-      if (ctx) ctx.suspend();
-    }
+    clearInterval(fade);
+    if (!on) return audio.pause();
+    audio.volume = 0; // iPhone'da ovoz balandligi o'zgarmaydi, u yerda darhol to'liq chalinadi
+    fade = setInterval(() => {
+      audio.volume = Math.min(1, audio.volume + 0.05);
+      if (audio.volume >= 1) clearInterval(fade);
+    }, 80);
+    audio.play().catch(() => playing && setMusic(false));
   }
 
   function house() {
@@ -190,8 +157,9 @@
     if (d.musicUrl) {
       audio = new Audio(d.musicUrl);
       audio.loop = true;
-      audio.preload = 'none';
+      audio.preload = preview ? 'none' : 'auto';
     }
+    $('music').hidden = !d.musicUrl;
   }
 
   const showWishes = (list) => {

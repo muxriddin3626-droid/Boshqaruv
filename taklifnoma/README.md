@@ -34,3 +34,10 @@ Bezak rasmlari `tools/make_images.py` bilan chizilgan (numpy va pillow kerak).
 Yangi dizayn: `public/themes.js` ga qo'shiladi, ranglari va joylashuvi `public/designs.css` da (`[data-theme]`).
 Naqshlar: `tools/make_images.py`, `tools/make_patterns.py`, `tools/make_scenes.py`. Fon animatsiyasi: `public/fx.js`. Katalog rasmlari: server ishlab turganda
 `node tools/make_thumbs.js` (playwright kerak).
+
+## Musiqa
+
+- 8 ta tayyor kuy `public/music/` da, ularni `tools/make_music.py` noldan yasaydi (numpy va ffmpeg kerak).
+  Ro'yxati `public/tunes.js` da, har dizaynga mosi `public/themes.js` dagi `music` da.
+- Xaridor o'z mp3 qo'shig'ini yuklashi mumkin. Brauzer undan 90 soniyagacha (ko'pi bilan 2,5 MB) bo'lak kesadi va
+  faqat shu bo'lak yuboriladi. Foydalanish huquqi belgilangan vaqt bazada saqlanadi (`music.rights_at`).
