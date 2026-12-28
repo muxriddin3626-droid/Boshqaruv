@@ -611,3 +611,17 @@
 @media(max-height:660px){[data-raqs] .hero-txt{top:62px}.xat{font-size:min(2.6rem,calc((min(100vw,460px) - 56px)/(.56*var(--n,8))));margin:0}.xat b{font-size:1.2rem}.raqqos,[data-cut=sahna][data-raqs] .hero .odam{height:39svh}.yarim[data-raqs] .hero .odam{height:45svh!important}}
 @media(prefers-reduced-motion:reduce){[data-raqs] .hero-txt{opacity:1!important}}
 [data-raqs] #music{background:#a5101c;color:#fff}
+
+/* Nafis: kapalakli atlas muqova yonga suriladi (tuzilishi Oqqushniki) */
+[data-theme=nafis]{--w:#8d5f62;--bg1:#f1d9d8;--w2:#f1d9d8;--dark:#e8cac9;--page:#a87f80;--head:#5b3539;--ink2:#80575a;--txt:#653f43;--muted:#80595c;--line:rgba(141,95,98,.34);--gold:#c08e83;--gold2:#8d5a55;--glow:transparent;--shade:transparent;--tsh:transparent;--cream:#fff6f3;--paper:transparent;--ichi:url(/img/nafis-atlas.webp);
+--gx:max(14px,3.6vw);--qt:52px;--qk:min(150px,34vw);--qp:calc(74px + env(safe-area-inset-bottom));--tep:calc(var(--qt) + var(--qk) + 26px)}
+[data-theme=nafis] .qz{background:#b98e90 url(/img/nafis-atlas.webp) center/cover}
+[data-theme=nafis] .qog{-webkit-mask:none;mask:none;border-radius:7px;background:url(/img/nafis-tor.webp) top/auto 34px repeat-x,linear-gradient(rgba(190,130,128,.3),transparent 40px),radial-gradient(90% 46% at 50% 34%,rgba(255,250,248,.7),transparent),linear-gradient(100deg,rgba(160,96,98,.14),transparent 9% 91%,rgba(160,96,98,.16)),#f1d9d8;box-shadow:inset 0 0 0 1px rgba(255,248,245,.75)}
+[data-theme=nafis] .qog:after{content:"";position:absolute;inset:8px;border:1px solid rgba(192,142,131,.6);border-radius:4px;-webkit-mask:linear-gradient(transparent 34px,#000 76px);mask:linear-gradient(transparent 34px,#000 76px)}
+[data-theme=nafis] .tamga{top:calc(var(--qk)*.2);width:auto;height:calc(var(--qk)*.8);aspect-ratio:1.3;background-image:url(/img/nafis-kapalak.webp);mix-blend-mode:normal;filter:drop-shadow(0 6px 5px rgba(110,60,62,.35));animation:qanot 5s ease-in-out infinite}@keyframes qanot{0%,55%,to{transform:scaleX(1)}62%,76%{transform:scaleX(.8)}69%,83%{transform:scaleX(1)}}
+[data-theme=nafis] .rasm{background-image:url(/img/nafis-muqova.webp)}[data-theme=nafis] .muhr{top:51%;width:min(92px,21vw);aspect-ratio:220/280;margin-right:calc(min(92px,21vw)/-2);background-image:url(/img/nafis-sadaf.webp)}
+[data-theme=nafis] .esh{transition:transform 2.4s cubic-bezier(.62,.02,.3,1)}[data-theme=nafis] .l .bet{box-shadow:inset -1px 0 rgba(120,66,70,.5)}[data-theme=nafis] .r .bet{box-shadow:inset 1px 0 rgba(255,235,232,.45)}
+[data-theme=nafis] #cover.open .muhr{transform:none}[data-theme=nafis] #cover.open .esh.l{transform:translateX(-128%)}[data-theme=nafis] #cover.open .esh.r{transform:translateX(104%)}
+[data-theme=nafis] .sadaf{--b:none}[data-theme=nafis] .sadaf:before,[data-theme=nafis] .sadaf:after{-webkit-mask:url(/img/nafis-taxta.svg) center/100% 100% no-repeat;mask:url(/img/nafis-taxta.svg) center/100% 100% no-repeat}[data-theme=nafis] .sadaf:before{background:linear-gradient(135deg,#fff3ef,#c9958b 28%,#fbe4de 46%,#b98278 70%,#fff1ec)}[data-theme=nafis] .sadaf:after{inset:4px}[data-theme=nafis] .juftlik .sadaf{padding:16px 18px}
+[data-theme=nafis] .ph{box-shadow:0 0 0 5px #fbeeec,0 0 0 6px #c9a09b,0 14px 24px -8px rgba(90,45,48,.5)}[data-theme=nafis] #nav{background:#f6e2e0}[data-theme=nafis] .cv-hint{color:#5b3539}
+@media(max-height:660px){[data-theme=nafis]{--qt:48px;--qk:74px;--tep:calc(var(--qt) + var(--qk) + 10px)}[data-theme=nafis] .tamga{width:auto}}
