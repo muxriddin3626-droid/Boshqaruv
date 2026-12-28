@@ -2,17 +2,20 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls || '', textContent: text || '' });
-  for (const [id, name] of [['bordo', 'Bordo'], ['zumrad', 'Zumrad'], ['tun', 'Tun'], ['shampan', 'Shampan']]) {
-    const c = el('article');
+  const groups = {};
+  for (const [id, t] of Object.entries(THEMES)) {
+    if (!groups[t.group]) {
+      groups[t.group] = el('div', 'cat');
+      $('cat').append(el('h3', 'grp', t.group), groups[t.group]);
+    }
     const demo = `/t/namuna?dizayn=${id}`;
-    const pic = el('a', id === 'shampan' ? 'pic light' : 'pic');
-    pic.href = demo;
-    pic.style.backgroundImage = `url(/img/silk-${id}.webp)`;
-    pic.append(Object.assign(new Image(72, 72), { src: '/img/seal.webp', alt: '' }), 'Jasur va Malika');
+    const pic = Object.assign(el('a', 'pic'), { href: demo });
+    pic.append(Object.assign(new Image(360, 640), { loading: 'lazy', src: `/img/thumb-${id}.webp`, alt: `${t.name} dizayni muqovasi` }));
     const acts = el('div', 'acts');
     acts.append(Object.assign(el('a', 'open', "Ko'rish"), { href: demo }), Object.assign(el('a', 'open main', 'Tanlash'), { href: `/yangi?dizayn=${id}` }));
-    c.append(pic, el('h3', '', name), acts);
-    $('cat').append(c);
+    const c = el('article');
+    c.append(pic, el('h4', '', t.name), acts);
+    groups[t.group].append(c);
   }
   const cfg = await fetch('/api/config').then((r) => r.json()).catch(() => ({}));
   if (cfg.price) {

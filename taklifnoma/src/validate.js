@@ -14,13 +14,13 @@ const httpsUrl = (v) => {
     return '';
   }
 };
-const THEMES = ['bordo', 'zumrad', 'tun', 'shampan'];
+const THEMES = require('../public/themes.js');
 const list = (v, max) => (Array.isArray(v) ? v.slice(0, max) : []);
 
 function cleanInvitation(b) {
   if (!b || typeof b !== 'object') return { error: "Ma'lumot noto'g'ri" };
   const d = {
-    theme: THEMES.includes(b.theme) ? b.theme : THEMES[0],
+    theme: typeof b.theme === 'string' && Object.hasOwn(THEMES, b.theme) ? b.theme : 'bordo',
     groom: str(b.groom, 40),
     bride: str(b.bride, 40),
     date: str(b.date, 10),

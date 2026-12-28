@@ -38,15 +38,21 @@
     URL.revokeObjectURL(url);
     return c.toDataURL('image/jpeg', 0.82);
   }
-  const DRESS = window.DRESS;
-  // Dizayn tanlanganda dress-kod ham moslashadi, lekin foydalanuvchi yozgan matnga tegilmaydi
-  function setTheme(t) {
-    f.elements.theme.value = t;
-    if (f.elements.dress.value && !Object.values(DRESS).some((d) => d[0] === f.elements.dress.value)) return;
-    f.elements.dress.value = DRESS[t][0];
-    DRESS[t].slice(1).forEach((c, i) => ($('cols').children[i].value = c));
+  for (const [id, t] of Object.entries(THEMES)) {
+    const l = document.createElement('label');
+    const r = Object.assign(document.createElement('input'), { type: 'radio', name: 'theme', value: id, checked: id === 'bordo' });
+    r.addEventListener('change', () => setTheme(id));
+    l.append(r, Object.assign(new Image(), { src: `/img/thumb-${id}.webp`, alt: '' }), t.name);
+    $('themes').append(l);
   }
-  document.querySelectorAll('[name=theme]').forEach((r) => r.addEventListener('change', () => setTheme(r.value)));
+  // Dizayn tanlanganda dress-kod ham moslashadi, lekin foydalanuvchi yozgan matnga tegilmaydi
+  function setTheme(id) {
+    f.elements.theme.value = id;
+    const dress = f.elements.dress;
+    if (dress.value && !Object.values(THEMES).some((t) => t.dress === dress.value)) return;
+    dress.value = THEMES[id].dress;
+    THEMES[id].colors.forEach((c, i) => ($('cols').children[i].value = c));
+  }
 
   async function order() {
     const o = await api('GET', `/t/${slug}/order`);
@@ -200,7 +206,7 @@
   (async () => {
     if (!key) {
       const t = new URLSearchParams(location.search).get('dizayn');
-      setTheme(DRESS[t] ? t : 'bordo');
+      setTheme(Object.hasOwn(THEMES, t || '') ? t : 'bordo');
       $('pwBox').hidden = !(await api('GET', '/config').catch(() => ({}))).password;
       return;
     }

@@ -16,14 +16,14 @@
   function demoData() {
     const d = new Date(Date.now() + 45 * 864e5);
     const pick = new URLSearchParams(location.search).get('dizayn');
-    const theme = Object.hasOwn(window.DRESS, pick || '') ? pick : 'bordo';
+    const theme = Object.hasOwn(THEMES, pick || '') ? pick : 'bordo';
     const iso = (x) => x.toISOString().slice(0, 10);
     return {
       theme, active: true, groom: 'Jasur', bride: 'Malika', date: iso(d), time: '18:00', title: 'Qadrli mehmonlar!',
       welcome: "Hayotimizning eng quvonchli kunini siz bilan birga nishonlashni istaymiz. Tashrifingiz to'yimizga fayz, duoyingiz esa yangi oilamizga baraka olib keladi.",
       venue: "«Namuna» to'yxonasi", address: "Toshkent sh., Bog'ishamol ko'chasi, 1", mapUrl: '', photo: '', musicUrl: '',
       schedule: [['18:00', 'Mehmonlarni kutib olish'], ['18:30', 'Kelin-kuyovni kutib olish'], ['19:00', "To'y bazmi"], ['21:00', "To'y torti"], ['22:30', 'Tantana yakuni']].map(([time, text]) => ({ time, text })),
-      dress: window.DRESS[theme][0], colors: window.DRESS[theme].slice(1),      rsvpBy: iso(new Date(d - 3 * 864e5)), prefQ: "Ichimliklardan nimani afzal ko'rasiz?", prefs: ["Ko'k choy", 'Qora choy', 'Qahva', 'Sharbat'],
+      dress: THEMES[theme].dress, colors: THEMES[theme].colors,      rsvpBy: iso(new Date(d - 3 * 864e5)), prefQ: "Ichimliklardan nimani afzal ko'rasiz?", prefs: ["Ko'k choy", 'Qora choy', 'Qahva', 'Sharbat'],
       card: '0000 0000 0000 0000', cardOwner: 'Namuna karta',
     };
   }
@@ -92,7 +92,20 @@
   }
 
   function render(d) {
+    const th = THEMES[d.theme];
     document.documentElement.dataset.theme = d.theme;
+    if (th.font) {
+      const l = el('link');
+      l.rel = 'stylesheet';
+      l.href = `https://fonts.googleapis.com/css2?family=${th.font}&display=swap`;
+      document.head.append(l);
+    }
+    document.querySelectorAll('.seal').forEach((i) => (th.seal ? (i.src = `/img/${th.seal}`) : (i.hidden = true)));
+    if (th.mono && !d.photo) {
+      $('heroImg').hidden = true;
+      $('mono').hidden = false;
+      $('mono').textContent = `${[...d.groom][0]}&${[...d.bride][0]}`.toUpperCase();
+    }
     document.querySelector('[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--w2').trim();
     $('draft').hidden = d.active;
     const names = `${d.groom} va ${d.bride}`;

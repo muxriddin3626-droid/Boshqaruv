@@ -14,14 +14,15 @@ button,.open{font:inherit;font-weight:500;cursor:pointer;border:1px solid #4a142
 .open{display:inline-flex;align-items:center;margin-top:14px;text-decoration:none}
 #save{width:100%;min-height:52px;background:#4a1424;color:#fff;font-weight:600}#save:disabled{opacity:.6}
 #msg{min-height:1.6em;color:#a02020;text-align:center}#msg.ok{color:#2c6a3c}
-#phImg{display:block;max-width:150px;border-radius:8px;filter:grayscale(1);margin:12px 0 8px}
+#phImg{display:block;max-width:150px;border-radius:8px;margin:12px 0 8px}
 .copy{display:flex;gap:8px;margin-top:5px}.copy input{margin:0!important;min-width:0}
 .note{font-size:.84rem;margin-top:12px}
 .row{display:flex;gap:10px;align-items:flex-start;border-top:1px solid #eee0e0;padding:10px 0}.row div{flex:1;min-width:0;overflow-wrap:anywhere}
 .row small{display:block;color:#6d4b52}.row button{min-height:36px;padding:0 12px;font-size:.8rem}
-.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.themes label{position:relative;text-align:center;cursor:pointer}
-.themes img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;margin-bottom:4px}.themes input{position:absolute;opacity:0}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:12px}.themes label{position:relative;text-align:center;cursor:pointer}
+.themes img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:8px;margin-bottom:4px}.themes input{position:absolute;opacity:0}
 .themes :checked+img{outline:3px solid #a5764c;outline-offset:2px}.themes :focus-visible+img{outline:3px solid #2a1a1d;outline-offset:2px}
 .card{background:#f8f4ef;border-radius:8px;padding:14px;margin-top:14px;text-align:center}.card b{display:block;font-size:1.25rem;letter-spacing:.05em;font-weight:600}
 #payMsg{color:#a02020;min-height:1.6em}#payForm button{background:#4a1424;color:#fff;width:100%}
 .brand{display:block;font-weight:600;font-size:1.05rem;letter-spacing:.04em;margin:0 auto 18px!important;text-decoration:none;color:#fff!important}header img{display:block;margin:0 auto}
+.themes img{border:1px solid #dcc9c9}

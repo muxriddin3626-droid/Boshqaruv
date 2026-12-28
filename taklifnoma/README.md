@@ -31,5 +31,6 @@ Bezak rasmlari `tools/make_images.py` bilan chizilgan (numpy va pillow kerak).
 2. Xaridor kartaga pul o'tkazib, chek suratini yuklaydi.
 3. Siz `/admin` da chekni ko'rib, tasdiqlaysiz yoki rad etasiz. Pul tushganini bank ilovasida tekshiring.
 
-Yangi dizayn: `tools/make_images.py` (THEMES), `src/validate.js` (THEMES), `public/invite.css` (`[data-theme]`),
-`public/index.js`, `public/create.html` va `public/dress.js`.
+Yangi dizayn: `public/themes.js` ga qo'shiladi, ranglari va joylashuvi `public/designs.css` da (`[data-theme]`).
+Naqshlar: `tools/make_images.py`, `tools/make_patterns.py`. Katalog rasmlari: server ishlab turganda
+`node tools/make_thumbs.js` (playwright kerak).
