@@ -27,6 +27,7 @@
   </span>
 </button>
 
+<div id="lang" role="group" aria-label="Til" translate="no"></div>
 <button id="music" class="fab" type="button" aria-label="Musiqa" aria-pressed="false">♪</button>
 
 <main class="wrap" id="wrap">
@@ -68,12 +69,14 @@
     <p class="small rv" id="rsvpBy"></p>
     <form id="rsvpForm" class="rv">
       <label class="q" for="rName">Ismingiz va familiyangiz</label>
-      <p class="hint">Agar yolg'iz bo'lmasangiz, hamrohingiz ham anketani to'ldirsin</p>
       <input id="rName" autocomplete="name" maxlength="80" required>
       <input id="rPhone" type="tel" autocomplete="tel" maxlength="25" placeholder="Telefon raqamingiz (ixtiyoriy)" aria-label="Telefon raqamingiz">
       <fieldset><legend class="q">Tashrif buyura olasizmi?</legend>
         <label class="chk"><input type="radio" name="attend" value="ha" checked>Ha, mamnuniyat bilan kelaman!</label>
         <label class="chk"><input type="radio" name="attend" value="yoq">Afsuski, kela olmayman</label>
+      </fieldset>
+      <fieldset id="guestBox"><legend class="q">O'zingiz bilan jami necha kishi kelasiz?</legend>
+        <div class="step"><button type="button" id="gLess" aria-label="Kamaytirish" disabled>−</button><output id="gNum" aria-live="polite">1</output><button type="button" id="gMore" aria-label="Ko'paytirish">+</button></div>
       </fieldset>
       <fieldset id="prefBox"><legend class="q" id="prefQ"></legend><div id="prefs"></div></fieldset>
       <button class="btn">Yuborish</button>
@@ -84,7 +87,7 @@
   <section class="silk" id="sovga" hidden>
     <h2 class="rv">Sovg'a</h2>
     <p class="rv">Eng katta sovg'a — sizning tashrifingiz. Xohlasangiz, quyidagi kartaga o'tkazishingiz mumkin.</p>
-    <div class="gift rv"><b id="cardNum"></b><span id="cardOwner"></span><button type="button" class="btn-o" id="copy">Nusxalash</button></div>
+    <div class="gift rv"><b id="cardNum"></b><span id="cardOwner" translate="no"></span><button type="button" class="btn-o" id="copy">Nusxalash</button></div>
   </section>
 
   <section class="silk" id="tilaklar">
@@ -99,7 +102,7 @@
   </section>
 
   <section class="silk final"><h2 class="rv">Sizni kutamiz!</h2><p class="small"><span data-t="names"></span> · <span id="endDate"></span></p></section>
-  <footer class="dark">Bunday taklifnomani siz ham yaratishingiz mumkin: <a href="/" target="_blank">Taklif uz</a></footer>
+  <footer class="dark">Bunday taklifnomani siz ham yaratishingiz mumkin: <a href="/" target="_blank" translate="no">Taklif uz</a></footer>
 </main>
 
 <nav id="nav" aria-label="Bo'limlar">
@@ -113,6 +116,8 @@
 <script src="/fx.js"></script>
 <script src="/envelope.js"></script>
 <script src="/bloom.js"></script>
+<script src="/kino.js"></script>
+<script src="/i18n.js"></script>
 <script src="/invite.js"></script>
 </body>
 </html>

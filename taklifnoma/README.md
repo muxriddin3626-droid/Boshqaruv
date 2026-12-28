@@ -37,7 +37,9 @@ Naqshlar: `tools/make_images.py`, `tools/make_patterns.py`, `tools/make_scenes.p
 
 ## Musiqa
 
-- 11 ta tayyor kuy `public/music/` da, ularni `tools/make_music.py` noldan yasaydi (numpy va ffmpeg kerak).
+- «Kino» dizayni: `public/kino.js`, manzaralari `tools/make_kino.py` dan.
+- Tillar (o'zbekcha, kirillcha, ruscha, inglizcha): `public/i18n.js`. Egasi o'zi yozgan matn ruscha va inglizchaga o'girilmaydi. Havolaga `?til=ru` qo'shilsa, shu tilda ochiladi.
+- 12 ta tayyor kuy `public/music/` da, ularni `tools/make_music.py` noldan yasaydi (numpy va ffmpeg kerak).
   Ro'yxati `public/tunes.js` da, har dizaynga mosi `public/themes.js` dagi `music` da.
 - Xaridor o'z mp3 qo'shig'ini yuklashi mumkin. Brauzer undan 90 soniyagacha (ko'pi bilan 2,5 MB) bo'lak kesadi va
   faqat shu bo'lak yuboriladi. Foydalanish huquqi belgilangan vaqt bazada saqlanadi (`music.rights_at`).

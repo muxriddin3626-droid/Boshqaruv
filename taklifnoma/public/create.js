@@ -143,6 +143,7 @@
     f.elements.theme.value = id;
     showLive(id);
     showMusic();
+    $('verseBox').hidden = !THEMES[id].kino;
     const dress = f.elements.dress;
     if (dress.value && !Object.values(THEMES).some((t) => t.dress === dress.value)) return;
     dress.value = THEMES[id].dress;
@@ -214,6 +215,7 @@
       if (song && !$('ownRights').checked) throw new Error("Qo'shiqdan foydalanish huquqi borligini belgilang");
     }
     d.prefs = lines(d.prefs);
+    d.verse = f.elements.verse.checked;
     d.colors = [...$('cols').children].map((c) => c.value);
     if (photo !== undefined) d.photo = photo;
     return d;
@@ -221,6 +223,8 @@
   function fill(d) {
     f.elements.theme.value = d.theme;
     showLive(d.theme);
+    $('verseBox').hidden = !THEMES[d.theme].kino;
+    f.elements.verse.checked = d.verse !== false;
     hasMusic = d.hasMusic;
     f.elements.music.value = d.music === 'own' && !hasMusic ? 'auto' : d.music;
     showMusic();
@@ -256,8 +260,14 @@
   async function answers() {
     const [rs, ws] = await Promise.all([api('GET', `/t/${slug}/rsvp`), api('GET', `/t/${slug}/wishes`)]);
     const yes = rs.filter((r) => r.attend).length;
-    $('stat').textContent = rs.length ? `Keladi: ${yes} · Kela olmaydi: ${rs.length - yes}` : "Hozircha javob yo'q";
-    $('rsvps').replaceChildren(...rs.map((r) => row(r.name, [r.attend ? 'Keladi' : 'Kela olmaydi', r.phone, r.prefs.join(', ')].filter(Boolean).join(' · '), `rsvp/${r.id}`)));
+    const total = rs.reduce((n, r) => n + (r.attend ? r.guests : 0), 0);
+    $('stat').replaceChildren(...(rs.length ? [[total, 'Jami mehmon'], [yes, 'Keladi'], [rs.length - yes, 'Kela olmaydi']] : []).map(([n, t]) => {
+      const s = document.createElement('span');
+      s.append(Object.assign(document.createElement('b'), { textContent: n }), t);
+      return s;
+    }));
+    if (!rs.length) $('stat').textContent = "Hozircha javob yo'q";
+    $('rsvps').replaceChildren(...rs.map((r) => row(r.name, [r.attend ? `Keladi, ${r.guests} kishi` : 'Kela olmaydi', r.phone, r.prefs.join(', ')].filter(Boolean).join(' · '), `rsvp/${r.id}`)));
     $('wishes').replaceChildren(...ws.map((w) => row(w.name, w.text, `wishes/${w.id}`)));
     if (!ws.length) $('wishes').textContent = "Hozircha tilak yo'q";
     $('answers').hidden = false;

@@ -39,6 +39,7 @@ function cleanInvitation(b) {
     rsvpBy: str(b.rsvpBy, 10),
     prefQ: str(b.prefQ, 120),
     prefs: list(b.prefs, 10).map((p) => str(p, 40)).filter(Boolean),
+    verse: b.verse !== false, // «Kino» dizaynidagi oyat
     card: str(b.card, 24).replace(/[^\d ]/g, ''),
     cardOwner: str(b.cardOwner, 60),
     // 'auto': dizaynga mosi, 'own': yuklangan qo'shiq, 'none': musiqasiz, yoki kuy nomi

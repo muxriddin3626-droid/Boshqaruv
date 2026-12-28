@@ -91,6 +91,7 @@
     }
     if (th.env) Envelope.build(d);
     if (th.bloom) Bloom.build(d);
+    if (th.kino) Kino.build(d);
     $('title').textContent = d.title || 'Qadrli mehmonlar!';
     $('welcome').textContent = d.welcome;
 
@@ -164,12 +165,15 @@
     }
     $('music').hidden = !d.musicUrl;
     if (th.bloom) Bloom.finish(d);
+    if (th.kino) Kino.finish(d);
+    I18n.start([d.groom, d.bride]);
   }
 
   const showWishes = (list) => {
     $('wishes').replaceChildren(
       ...list.map((w) => {
         const b = el('div', null, 'wish');
+        b.translate = false; // mehmon yozgani o'z holicha qoladi
         b.append(el('b', w.name), el('p', w.text));
         return b;
       })
@@ -226,10 +230,25 @@
     });
 
     let attend = true;
+    let guests = 1;
+    const count = (n) => {
+      guests = Math.max(1, Math.min(5, n));
+      $('gNum').textContent = guests;
+      $('gLess').disabled = guests === 1;
+      $('gMore').disabled = guests === 5;
+    };
+    $('gLess').addEventListener('click', () => count(guests - 1));
+    $('gMore').addEventListener('click', () => count(guests + 1));
+    const showGuests = () => ($('guestBox').hidden = document.querySelector('[name=attend]:checked').value !== 'ha');
+    document.querySelectorAll('[name=attend]').forEach((r) => r.addEventListener('change', showGuests));
+    $('rsvpForm').addEventListener('reset', () => setTimeout(() => {
+      count(1);
+      showGuests();
+    }));
     onSubmit($('rsvpForm'), () => {
       attend = document.querySelector('[name=attend]:checked').value === 'ha';
       const prefs = [...document.querySelectorAll('#prefs :checked')].map((i) => i.value);
-      if (!demo) return api('/rsvp', { name: $('rName').value, phone: $('rPhone').value, attend, prefs });
+      if (!demo) return api('/rsvp', { name: $('rName').value, phone: $('rPhone').value, attend, guests, prefs });
     }, () => (demo ? 'Bu namuna: javob saqlanmadi' : attend ? 'Rahmat! Sizni kutamiz' : 'Javobingiz uchun rahmat!'));
     onSubmit($('wishForm'), async () => {
       const w = { name: $('wName').value.trim(), text: $('wText').value.trim() };

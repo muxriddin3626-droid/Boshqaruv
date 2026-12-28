@@ -4,11 +4,13 @@
 // music: shu dizaynga mos kuy (tunes.js);
 // env: konvert muqova, ravoqli manzara va tirnab ochiladigan sana (envelope.js);
 // bloom: qizil konvert, yirik gulbarglar va ipak bo'limlar (bloom.js);
+// kino: oq-qora kadrlar va surib ochiladigan qulf (kino.js);
 // seal: muqovadagi belgi; mono: surat bo'lmasa, o'rniga ismlarning bosh harflari chiqadi.
 (function (root) {
   const suits = (s) => `${s} liboslar kechamizga juda yarashadi.`;
   const T = {
     nur: { name: 'Oltin nur', group: 'Hashamatli', env: true, seal: 'seal-nur.webp', dress: suits('Sutrang, oltin va och shaftoli'), colors: ['#f7ead9', '#d9a95a', '#efcdb4', '#b98a5e'], music: 'visol', fx: { kind: 'dust', colors: ['#e9b95c', '#f6dc9c', '#d79a3c'] } },
+    kino: { name: 'Kino', group: 'Hashamatli', kino: true, seal: '', font: 'Amiri', dress: suits('Qora, oq va kulrang'), colors: ['#141312', '#8b8781', '#f3f1ec', '#c9a66b'], music: 'umr', fx: { kind: 'dot', colors: ['#d9c08a', '#ffffff'] } },
     qirmizi: { name: 'Qirmizi gul', group: 'Hashamatli', bloom: true, seal: 'seal-qirmizi.svg', font: 'Unbounded:wght@300;400', dress: suits('Bordo, qizil, pushti va sutrang'), colors: ['#5a0a20', '#a3162f', '#d9707f', '#e6d3cb'], music: 'baxmal', fx: { kind: 'petal', colors: ['#7a0f2c', '#a3162f', '#4d0719'] } },
     atlas: { name: 'Atlas', group: 'Milliy', seal: 'seal-atlas.svg', mono: true, font: 'Playfair+Display:wght@500;700', dress: suits('Atlas, adras va yorqin rangli'), colors: ['#c41654', '#f6bc28', '#0e8068', '#20184a'], music: 'dutor', fx: { kind: 'romb', colors: ['#c41654', '#f6bc28', '#0e8068'] } },
     koshin: { name: 'Koshin', group: 'Milliy', seal: 'seal-koshin.svg', mono: true, font: 'Forum', dress: suits("Moviy, feruza va oltinrang"), colors: ['#123f86', '#1aa3a6', '#d9a441', '#f3e6c4'], music: 'nay', fx: { kind: 'dust', colors: ['#ecc87a', '#4cc7c4', '#fff'] } },

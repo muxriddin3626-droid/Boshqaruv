@@ -16,7 +16,8 @@ const ready = client.batch(
     )`,
     `CREATE TABLE IF NOT EXISTS rsvps (
       id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL, name TEXT NOT NULL, phone TEXT NOT NULL,
-      attend INTEGER NOT NULL, prefs TEXT NOT NULL, created_at INTEGER NOT NULL
+      attend INTEGER NOT NULL, prefs TEXT NOT NULL, created_at INTEGER NOT NULL,
+      guests INTEGER NOT NULL DEFAULT 1
     )`,
     `CREATE TABLE IF NOT EXISTS wishes (
       id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL, name TEXT NOT NULL, text TEXT NOT NULL,
@@ -29,7 +30,10 @@ const ready = client.batch(
     'CREATE INDEX IF NOT EXISTS wishes_slug ON wishes (slug)',
   ],
   'write'
-);
+).then(async () => { // avvalroq yaratilgan bazaga yangi ustun
+  const { rows } = await client.execute('PRAGMA table_info(rsvps)');
+  if (!rows.some((r) => r.name === 'guests')) await client.execute('ALTER TABLE rsvps ADD COLUMN guests INTEGER NOT NULL DEFAULT 1');
+});
 
 const run = async (sql, args = []) => {
   await ready;

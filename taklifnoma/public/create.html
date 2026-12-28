@@ -20,6 +20,7 @@
     <label>Mehmonlar uchun<span class="copy"><input id="lPub" readonly><button type="button" data-copy="lPub">Nusxalash</button></span></label>
     <label>Faqat siz uchun: tahrirlash va javoblar<span class="copy"><input id="lEdit" readonly><button type="button" data-copy="lEdit">Nusxalash</button></span></label>
     <p class="note">Ikkinchi havolani saqlab qo'ying va hech kimga bermang. Yo'qolsa, tiklab bo'lmaydi.</p>
+    <p class="note">Mehmon tilni o'zi tanlaydi. Birinchi bo'lib ruscha ochilishini istasangiz, havola oxiriga <b>?til=ru</b> qo'shing (kirillcha: <b>?til=kr</b>, inglizcha: <b>?til=en</b>).</p>
     <a class="open" id="lOpen" target="_blank">Taklifnomani ochish</a>
   </section>
   <section id="pay" hidden>
@@ -46,6 +47,7 @@
       <div id="phBox" hidden><img id="phImg" alt="Tanlangan surat"><button type="button" id="phDel">Suratni olib tashlash</button></div>
       <label>Sarlavha<input name="title" maxlength="60" value="Qadrli mehmonlar!"></label>
       <label>Taklif matni<textarea name="welcome" rows="5" maxlength="800">Hayotimizning eng quvonchli kunini siz bilan birga nishonlashni istaymiz. Tashrifingiz to'yimizga fayz, duoyingiz esa yangi oilamizga baraka olib keladi.</textarea></label>
+      <label class="ok" id="verseBox" hidden><input type="checkbox" name="verse" checked> Rum surasi 21-oyati ham yozilsin</label>
     </section>
     <section><h2>Sana va joy</h2>
       <div class="two"><label>Sana<input type="date" name="date" required></label><label>Vaqt<input type="time" name="time" value="18:00" required></label></div>

@@ -11,6 +11,7 @@ const out = path.join(__dirname, '..', 'public', 'img');
   const one = async (id) => {
     const p = await b.newPage({ viewport: { width: 390, height: 693 } });
     await p.goto(`${base}/t/namuna?dizayn=${id}`);
+    await p.addStyleTag({ content: '#lang,#music{display:none!important}' });
     await p.evaluate(() => document.fonts.ready);
     await p.waitForTimeout(1600);
     const png = await p.screenshot();

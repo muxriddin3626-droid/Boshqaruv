@@ -55,11 +55,11 @@ test('yaratish, tahrirlash va kalit', async () => {
 test('anketa faqat egasiga, tilaklar hammaga ko\'rinadi', async () => {
   const { json: c } = await call('POST', '/api/t', INV);
   const u = `/api/t/${c.slug}`;
-  assert.equal((await call('POST', `${u}/rsvp`, { name: 'Ali', phone: '+99890', attend: true, prefs: ['Choy', 'Soxta'] })).status, 201);
+  assert.equal((await call('POST', `${u}/rsvp`, { name: 'Ali', phone: '+99890', attend: true, guests: 99, prefs: ['Choy', 'Soxta'] })).status, 201);
   assert.equal((await call('POST', `${u}/rsvp`, { name: 'Ali' })).status, 400);
   assert.equal((await call('GET', `${u}/rsvp`)).status, 403);
   const l = await call('GET', `${u}/rsvp`, null, c.key);
-  assert.deepEqual([l.json.length, l.json[0].name, l.json[0].attend, l.json[0].prefs], [1, 'Ali', true, ['Choy']]);
+  assert.deepEqual([l.json.length, l.json[0].name, l.json[0].attend, l.json[0].guests, l.json[0].prefs], [1, 'Ali', true, 5, ['Choy']]);
   assert.equal((await call('POST', `${u}/wishes`, { name: 'Vali', text: 'Baxtli bo\'ling' })).status, 201);
   const w = await call('GET', `${u}/wishes`);
   assert.equal(w.json[0].text, "Baxtli bo'ling");
@@ -137,7 +137,7 @@ test('har dizaynning rasmlari va animatsiyasi bor', () => {
   const T = require('../public/themes.js');
   const img = path.join(__dirname, '..', 'public', 'img');
   const fxSrc = fs.readFileSync(path.join(__dirname, '..', 'public', 'fx.js'), 'utf8');
-  assert.equal(Object.keys(T).length, 21);
+  assert.equal(Object.keys(T).length, 22);
   for (const [id, t] of Object.entries(T)) {
     for (const f of [`thumb-${id}.webp`, t.seal, t.scene && `scene-${id}.svg`].filter(Boolean)) assert.ok(fs.existsSync(path.join(img, f)), f);
     assert.ok(t.colors.length === 4 && t.fx.colors.length, id);

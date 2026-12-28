@@ -248,13 +248,14 @@ async function api(req, res, parts) {
     if (!name) throw new HttpError(400, 'Ismingizni yozing');
     if (typeof b.attend !== 'boolean') throw new HttpError(400, 'Kelish-kelmasligingizni belgilang');
     const prefs = Array.isArray(b.prefs) ? inv.prefs.filter((p) => b.prefs.includes(p)) : [];
-    await db.run('INSERT INTO rsvps (slug, name, phone, attend, prefs, created_at) VALUES (?, ?, ?, ?, ?, ?)', [slug, name, str(b.phone, 25), b.attend ? 1 : 0, JSON.stringify(prefs), Date.now()]);
+    const guests = b.attend ? Math.max(1, Math.min(5, Math.floor(Number(b.guests)) || 1)) : 0;
+    await db.run('INSERT INTO rsvps (slug, name, phone, attend, prefs, created_at, guests) VALUES (?, ?, ?, ?, ?, ?, ?)', [slug, name, str(b.phone, 25), b.attend ? 1 : 0, JSON.stringify(prefs), Date.now(), guests]);
     return send(res, 201, { ok: true });
   }
   if (sub === 'rsvp' && M === 'GET') {
     await owner(req, slug);
-    const rows = await db.all('SELECT id, name, phone, attend, prefs, created_at FROM rsvps WHERE slug = ? ORDER BY id DESC', [slug]);
-    return send(res, 200, rows.map((r) => ({ id: r.id, name: r.name, phone: r.phone, attend: !!r.attend, prefs: JSON.parse(r.prefs), at: r.created_at })));
+    const rows = await db.all('SELECT id, name, phone, attend, prefs, created_at, guests FROM rsvps WHERE slug = ? ORDER BY id DESC', [slug]);
+    return send(res, 200, rows.map((r) => ({ id: r.id, name: r.name, phone: r.phone, attend: !!r.attend, guests: r.guests, prefs: JSON.parse(r.prefs), at: r.created_at })));
   }
   if (sub === 'wishes' && !id && M === 'GET') return send(res, 200, await db.all('SELECT id, name, text FROM wishes WHERE slug = ? ORDER BY id DESC LIMIT 300', [slug]));
   if (sub === 'wishes' && !id && M === 'POST') {

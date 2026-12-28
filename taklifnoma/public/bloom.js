@@ -103,6 +103,9 @@
       $('dastur').hidden = true;
       if (d.dress) document.querySelector('#nav [href="#dastur"]').setAttribute('href', '#dresskod');
     }
+    icons();
+  }
+  function icons() {
     document.querySelectorAll('.tl > div').forEach((row) => {
       const text = row.querySelector('dd').textContent;
       const ic = svg('svg', { viewBox: '0 0 64 64', 'aria-hidden': 'true' });
@@ -112,5 +115,5 @@
       row.prepend(c);
     });
   }
-  window.Bloom = { build, finish };
+  window.Bloom = { build, finish, icons };
 })();

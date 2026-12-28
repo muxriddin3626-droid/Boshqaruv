@@ -1,4 +1,4 @@
-"""11 ta kuyni noldan yozadi (kuy, garmoniya va tovushlar shu faylda). Kerak: numpy, ffmpeg.
+"""12 ta kuyni noldan yozadi (kuy, garmoniya va tovushlar shu faylda). Kerak: numpy, ffmpeg.
 Ishga tushirish: python3 tools/make_music.py [kuy_nomi ...]
 Yozuv: "5:2 3:1" — 5-pog'ona 2 zarb, keyin 3-pog'ona 1 zarb; r — pauza; | — takt; 8 = yuqori 1."""
 import os
@@ -292,6 +292,40 @@ def baxmal_song():
                 prev = m
             beat += l
     tr.save('baxmal')
+UMR = '3:2 5:2|8:3 7:1|5:3 3:1|4:2 2:2|5:2 8:2|6:1 8:1 10:2|8:2 6:1 4:1|5:3 r:1|10:2 9:1 8:1|10:3 8:1|7:1 9:1 12:2|11:1 9:1 7:2|8:2 10:1 12:1|13:2 12:1 10:1|11:1 10:1 8:1 6:1|8:4'
+def umr_song():
+    """Kino dizayni uchun: yakka pianino asta boshlanadi, keyin ovoz, torlar va zarblar bilan kengayadi"""
+    ch, tune, R = [1, 6, 3, 7, 1, 6, 4, 5, 1, 6, 3, 7, 1, 6, 4, 1], bars(UMR), 60
+    for i, (c, b) in enumerate(zip(ch, tune)): assert (b[0][0] - c) % 7 in (0, 2, 4), i + 1
+    seq = [1, 6] + ch
+    tr = Track(63, 4 * len(seq))
+    for i, c in enumerate(seq):
+        a, bt = triad(R - 12, MINOR, c), i * 4
+        if c == 5: a[1] += 1
+        mid, big = i >= 6, i >= 10
+        tr.add(piano(a[0] - 12, 4, .7 if big else .5), bt, -.3, .5)
+        for j, q in enumerate((0, 2, 4, 3, 5, 3, 4, 2) if big else (0, 2, 3, 4)):
+            step = .5 if big else 1
+            tr.add(piano((a + [m + 12 for m in a])[q], 1.4, .36 if j else .46), bt + j * step, -.3 + j * .08, .6)
+        if mid:
+            for m in a: tr.add(pad(m, 4 * tr.b, .85 if big else .5), bt, .1, .6)
+        if big:
+            low = a[0] - 12
+            while low > 43: low -= 12
+            tr.add(sub(low, 3 * tr.b, 1.3), bt, 0, .05, .001)
+            for q, v in ((0, .9), (2.5, .5)): tr.add(doira('d', v), bt + q, 0, .8)
+            tr.add(snap(.6), bt + 2, .2, .9)
+    beat, prev = 8, None
+    for i, b in enumerate(tune):
+        for d, l in b:
+            if d is not None:
+                m = midi(R, MINOR, d)
+                tr.add(piano(m, l * tr.b, .75 if i < 8 else .5), beat, .15, .6)
+                if 4 <= i: tr.add(ooh(m - 12, l * tr.b, .36, prev and prev - 12), beat, -.1, .8)
+                if i >= 8: tr.add(strings(m, l * tr.b, .8, prev), beat, .3, .7); tr.add(strings(m - 12, l * tr.b, .6), beat, -.35, .7)
+                prev = m
+            beat += l
+    tr.save('umr')
 def dutor_song():
     tune, R = bars(DUTOR), 57
     tr = Track(104, 4 * (2 + len(tune) + 8))
@@ -324,7 +358,7 @@ def nay_song():
 
 TEMPO = {'arfa': (80, 4), 'pianino': (72, 4), 'vals': (138, 3), 'quticha': (100, 4), 'qish': (88, 4), 'tun': (60, 4)}
 if __name__ == '__main__':
-    for name in sys.argv[1:] or [*SONGS, 'dutor', 'nay', 'visol', 'ishq', 'baxmal']:
+    for name in sys.argv[1:] or [*SONGS, 'dutor', 'nay', 'visol', 'ishq', 'baxmal', 'umr']:
         if name in SONGS:
             sc, ch, s = SONGS[name]
             tune = bars(s)
