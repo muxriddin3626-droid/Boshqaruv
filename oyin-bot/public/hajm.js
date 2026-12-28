@@ -1,7 +1,7 @@
 // Hajmli (3D) sahna uchun umumiy: kutubxonani yuklash, yorug'lik, soya, kamera va sifatni telefonga moslash.
 // WebGL bo'lmasa, sekin bo'lsa yoki odam xohlamasa, o'yin avvalgi tekis ko'rinishda qoladi.
 import { stage, still } from './canvas.js';
-import { people } from './odam.js';
+import { people, MODELS } from './odam.js';
 
 const KEY = 'oyin-3d';
 const read = () => {
@@ -11,10 +11,11 @@ const read = () => {
     return null;
   }
 };
-export const wanted = () => read() !== '0';
+// Tekis ko'rinish faqat doskalarda tanlanadi (2D tugmasi o'sha yerda), boshqa o'yinlarga ta'sir qilmaydi.
+export const wanted = () => read() !== 'tekis';
 export function prefer(on) {
   try {
-    localStorage.setItem(KEY, on ? '1' : '0');
+    localStorage.setItem(KEY, on ? '1' : 'tekis');
   } catch {
     // saqlash taqiqlangan
   }
@@ -34,22 +35,36 @@ export function works() {
   gl?.getExtension('WEBGL_lose_context')?.loseContext();
   return (able = Boolean(gl));
 }
+const LIB = './three-188-3.js';
 let lib = null;
 export function three() {
-  if (!wanted()) return Promise.resolve(null);
   if (!works()) {
     tell('webgl-yoq');
     return Promise.resolve(null);
   }
-  lib ||= import('./three-188-3.js').catch((e) => {
+  // Internet uzilib qolsa yana bir urinadi (brauzer yiqilgan manzilni eslab qolishi mumkin, shu uchun boshqa manzil).
+  lib ||= import(LIB).catch(() => new Promise((r) => setTimeout(r, 1500)).then(() => import(`${LIB}?2`))).catch((e) => {
     tell(`yuklanmadi ${e.message}`);
     return (lib = null);
   });
   return lib;
 }
+// Katta fayllarni oldindan telefon xotirasiga oladi: o'yin ochilganda 3D darrov chiqadi.
+export async function warm(all = true) {
+  if (navigator.connection?.saveData || !works()) return;
+  for (const file of [LIB, ...(all ? MODELS : [])]) await fetch(file).then((r) => r.arrayBuffer()).catch(() => {});
+}
+// 3D yuklanguncha maydon ustida turadigan yozuv.
+export function loading() {
+  const tag = document.createElement('div');
+  tag.className = 'soon';
+  tag.textContent = '3D yuklanmoqda...';
+  setTimeout(() => tag.isConnected && tell('sekin yuklanyapti'), 8000);
+  return tag;
+}
 
 let live = null; // bir vaqtda bitta sahna: telefon xotirasi tejaladi
-const LEVELS = [2, 1.5, 1.1];
+const LEVELS = [2, 1.5, 1.1, 0.8];
 
 // gl - bo'sh canvas. lost() - videokarta uzilsa yoki telefon ulgurmasa chaqiriladi.
 export function world(T, gl, lost, { fov = 38, area = 12, soft = 1024, keep = false } = {}) {
@@ -111,7 +126,7 @@ export function world(T, gl, lost, { fov = 38, area = 12, soft = 1024, keep = fa
     slow = 0;
     if (level < LEVELS.length - 1) level++;
     else if (sun.castShadow) sun.castShadow = false;
-    else if (gap > 75 && !keep) {
+    else if (gap > 110 && !keep) {
       tell('sekin');
       lost();
     }
@@ -175,7 +190,7 @@ export function world(T, gl, lost, { fov = 38, area = 12, soft = 1024, keep = fa
     out.forceContextLoss();
   };
   live = w;
-  tell('ochildi');
+  tell(`ochildi ${Math.round(performance.now() / 1000)}s`); // sahifa ochilgandan beri necha soniya kutildi
   return w;
 }
 
@@ -195,10 +210,11 @@ export function stage3(cls, label, ratio, flat, build, options) {
   });
   el.box = document.createElement('div');
   el.box.className = 'arena-box';
-  el.box.append(gl, el);
-  three().then(async (T) => {
+  const soon = loading();
+  el.box.append(gl, el, soon);
+  Promise.all([three(), options?.people && people()]).then(([T]) => {
+    soon.remove();
     if (!T) return;
-    if (options?.people) await people();
     try {
       const w3 = world(T, gl, () => {
         el.w3 = null;

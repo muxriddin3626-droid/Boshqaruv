@@ -4,10 +4,12 @@ import { paint, mesh, picture } from './hajm.js';
 
 const SKIN = 0.78; // yuz rasmidagi "o'z rangi" kulrangi: undan och joylar yorug'roq chiqadi
 const BITS = ['futbolka', 'uzun', 'mayka', 'shorti', 'shim', 'getra', 'paypoq'];
+export const MODELS = ['m', 'f'].flatMap((k) => [`odam-${k}-1.bin`, `odam-${k}-1.jpg`]);
 const store = {};
 let ready = null;
 
-async function load(key) {
+const load = (key) => fetchBody(key).catch(() => new Promise((r) => setTimeout(r, 1500)).then(() => fetchBody(key))); // bir marta qayta urinadi
+async function fetchBody(key) {
   const [raw, face] = await Promise.all([
     fetch(`odam-${key}-1.bin`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`odam ${r.status}`)))),
     new Promise((ok, no) => {

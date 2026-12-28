@@ -606,6 +606,7 @@ canvas.joined { width: min(100%, 300px); border-radius: 18px; } canvas.joined.fr
 #board.chess.d3, #board.checkers.d3, #board.four.d3, #board.gomoku.d3 { aspect-ratio: 1; padding: 0; margin-bottom: 0; border: 0; border-radius: 22px; background: radial-gradient(circle at 50% 38%, #54488f, #251f4d 62%, #17132f); box-shadow: 0 10px 24px rgba(0, 0, 0, .35); }
 #board.d3:has(> button:focus-visible) { outline: 3px solid #ffd54f; }
 .arena-box { position: relative; display: grid; justify-content: center; } .arena-box .deep { position: absolute; inset: 0; margin: auto; display: none; border-radius: 14px; } .arena-box.d3 .deep { display: block; height: 100%; } .arena-box > .arena { grid-area: 1 / 1; position: relative; }
+.soon { position: absolute; z-index: 3; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: #1b1638e0; color: #fff; font-size: 14px; font-weight: 800; white-space: nowrap; pointer-events: none; animation: soon .3s .4s backwards; } @keyframes soon { from { opacity: 0; } }
 .arena-box > .pool { grid-area: 1 / 1; position: relative; } .arena-box.d3 > .pool { aspect-ratio: .6; } .arena-box.d3 > .field-puck { box-shadow: none; aspect-ratio: .68 !important; }
 .goal > .deep { position: absolute; inset: 0; width: 100%; height: 100%; display: none; } .goal.d3 { height: min(48vh, 400px); } .goal.d3 > .deep { display: block; } .goal.d3 > .net, .goal.d3 > .keeper, .goal.d3 > .ball { display: none; }
 

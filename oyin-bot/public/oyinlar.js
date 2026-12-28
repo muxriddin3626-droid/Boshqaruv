@@ -1,5 +1,8 @@
 // Rasmli menyu: har bir o'yinning haqiqiy ekrani va bir qatorlik izohi. Bosilsa - tushuntirish va "Oʻynash".
+import { warm } from './hajm.js';
+
 const tg = window.Telegram?.WebApp;
+setTimeout(warm, 2500); // rasmlar yuklanib boʻlgach oʻyinlarning 3D fayllari olinadi
 tg?.ready();
 tg?.expand();
 tg?.disableVerticalSwipes?.();

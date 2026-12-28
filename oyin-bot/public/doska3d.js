@@ -1,5 +1,5 @@
 // Hajmli doska: shaxmat, shashka, to'rtta qator va besh qator. Mantiq app.js da, bu yer faqat chizadi va bosilgan katakni aytadi.
-import { three, world, paint, mesh, weld, ease, still, picture } from './hajm.js';
+import { three, wanted, world, paint, mesh, weld, ease, still, picture } from './hajm.js';
 
 export const KINDS = ['chess', 'checkers', 'four', 'gomoku'];
 const COLORS = {
@@ -64,7 +64,7 @@ const grain = (T, base, dark) => picture(T, 256, 256, (c, w, h) => {
 
 // root - #board, tap(sq) - bosilgan katak. Natija: { show(state), end() } yoki null.
 export async function board3d(root, kind, tap, lost) {
-  const T = await three();
+  const T = wanted() ? await three() : null;
   if (!T || !root.isConnected) return null;
   const gl = document.createElement('canvas');
   gl.className = 'deep';

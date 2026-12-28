@@ -1,7 +1,7 @@
 // Billiard ekrani. Zarbani server hisoblaydi, telefon aynan o'sha fizikani jonli ko'rsatadi.
 import { make, button } from './table.js';
 import { sound } from './fx.js';
-import { three, world, tell } from './hajm.js';
+import { three, world, tell, loading } from './hajm.js';
 import { table } from './sahna.js';
 import './pool-sim.js';
 
@@ -245,8 +245,10 @@ function build() {
   size();
   box3 = make('div', 'arena-box');
   const gl = make('canvas', 'deep');
-  box3.append(gl, canvas);
+  const soon = loading();
+  box3.append(gl, canvas, soon);
   three().then((T) => {
+    soon.remove();
     if (!T) return;
     try {
       const made = world(T, gl, () => {

@@ -5,6 +5,9 @@ import { howButton, howTurn, firstTime } from './how.js';
 import { openPay } from './pay.js';
 import { sound, buzz, react, burst, soundButton, counts } from './fx.js';
 import { openShare } from './share.js';
+import { warm } from './hajm.js';
+
+warm(false); // stol ulanguncha 3D kutubxona yuklana boshlaydi
 
 const tg = window.Telegram?.WebApp;
 tg?.ready();

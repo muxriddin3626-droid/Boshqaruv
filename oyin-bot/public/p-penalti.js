@@ -1,7 +1,7 @@
 // "Penalti" ekrani: darvoza, tepish va sakrash.
 import { make, button } from './table.js';
 import { sound, buzz } from './fx.js';
-import { three, world, tell } from './hajm.js';
+import { three, world, tell, loading } from './hajm.js';
 import { people } from './odam.js';
 import { pitch } from './sahna.js';
 
@@ -10,13 +10,16 @@ export const clock = true;
 const WHERE = ['chap tepa', 'oʻrta tepa', 'oʻng tepa', 'chap past', 'oʻrta past', 'oʻng past'];
 let my = { at: '' };
 // Hajmli maydon bir marta quriladi, har zarbada yangi sahnaga koʻchadi.
-const field = { gl: null, w3: null, last: null };
+const field = { gl: null, w3: null, last: null, soon: null };
 function deep() {
+  if (field.soon) my.goal.append(field.soon); // har zarbada maydon yangidan chiziladi
   if (field.gl) return;
   field.gl = make('canvas', 'deep');
-  three().then(async (T) => {
+  my.goal.append((field.soon = loading()));
+  Promise.all([three(), people()]).then(([T]) => {
+    field.soon.remove();
+    field.soon = null;
     if (!T) return;
-    await people();
     try {
       const w3 = world(T, field.gl, () => {
         field.w3 = null;
