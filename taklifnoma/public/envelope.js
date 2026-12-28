@@ -12,6 +12,7 @@
 
   function build(d) {
     document.documentElement.dataset.env = '';
+    document.documentElement.dataset.hold = 2500; // konvert ochilish vaqti, ms
     const ini = () => {
       const w = el('span', 'wax');
       w.append(el('b', '', [...d.groom][0].toUpperCase()), el('small', '', '&'), el('b', '', [...d.bride][0].toUpperCase()));

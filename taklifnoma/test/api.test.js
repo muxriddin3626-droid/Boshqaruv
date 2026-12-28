@@ -137,7 +137,7 @@ test('har dizaynning rasmlari va animatsiyasi bor', () => {
   const T = require('../public/themes.js');
   const img = path.join(__dirname, '..', 'public', 'img');
   const fxSrc = fs.readFileSync(path.join(__dirname, '..', 'public', 'fx.js'), 'utf8');
-  assert.equal(Object.keys(T).length, 20);
+  assert.equal(Object.keys(T).length, 21);
   for (const [id, t] of Object.entries(T)) {
     for (const f of [`thumb-${id}.webp`, t.seal, t.scene && `scene-${id}.svg`].filter(Boolean)) assert.ok(fs.existsSync(path.join(img, f)), f);
     assert.ok(t.colors.length === 4 && t.fx.colors.length, id);

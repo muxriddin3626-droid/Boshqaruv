@@ -1,4 +1,4 @@
-"""9 ta kuyni noldan yozadi (kuy, garmoniya va tovushlar shu faylda). Kerak: numpy, ffmpeg.
+"""10 ta kuyni noldan yozadi (kuy, garmoniya va tovushlar shu faylda). Kerak: numpy, ffmpeg.
 Ishga tushirish: python3 tools/make_music.py [kuy_nomi ...]
 Yozuv: "5:2 3:1" — 5-pog'ona 2 zarb, keyin 3-pog'ona 1 zarb; r — pauza; | — takt; 8 = yuqori 1."""
 import os
@@ -205,6 +205,30 @@ def visol_song():
             tr.add(piano(m, l * tr.b, .4), beat, .2, .4)
             beat, prev = beat + l, m
     tr.save('visol')
+ISHQ = '5:3 4:.5 3:.5|1:3 3:1|5:2 7:2|7:1.5 6:.5 5:1 4:1|4:2 6:1 8:1|5:3 3:1|4:1 3:1 2:1 4:1|5:3 r:1|8:2 7:.5 8:.5 10:1|10:1.5 9:.5 8:1 6:1|7:2 9:1 10:1|9:2 7:2|8:1 6:1 4:1 6:1|8:1.5 7:.5 5:2|6:1 5:1 4:1 2:1|1:4'
+def ishq_song():
+    """Qirmizi gul dizayni uchun: violonchel yakkaxon, ostida pianino; ikkinchi yarmida skripka qo'shiladi"""
+    ch, tune, R = [1, 6, 3, 7, 4, 1, 7, 5, 1, 6, 3, 7, 4, 1, 4, 1], bars(ISHQ), 62
+    for i, (c, b) in enumerate(zip(ch, tune)): assert (b[0][0] - c) % 7 in (0, 2, 4), i + 1
+    tr = Track(68, 4 * (len(ch) + 2))
+    for i, c in enumerate([1, 1] + ch):
+        a, big = triad(R - 12, MINOR, c), i >= 10
+        if c == 5: a[1] += 1                                            # beshinchi pog'ona katta uchtovushlik
+        tr.add(piano(a[0] - 12, 4, .62), i * 4, -.3, .4)
+        for j, q in enumerate((0, 2, 3, 4, 3, 2, 3, 2)):
+            tr.add(piano((a + [a[0] + 12, a[1] + 12])[q], 1, .36 if j else .45), i * 4 + j * .5, -.35 + j * .08, .5)
+        for m in a: tr.add(pad(m, 4 * tr.b, .8 if big else .45), i * 4, .1, .6)
+        if big: tr.add(doira('d', .5), i * 4, 0, .7)
+    beat, prev = 8, None
+    for i, b in enumerate(tune):
+        for d, l in b:
+            if d is not None:
+                m = midi(R, MINOR, d)
+                tr.add(strings(m - 12, l * tr.b, 1.05, prev and prev - 12), beat, -.1, .6)
+                if i >= 8: tr.add(strings(m, l * tr.b, .75, prev), beat, .35, .7)
+                prev = m
+            beat += l
+    tr.save('ishq')
 def dutor_song():
     tune, R = bars(DUTOR), 57
     tr = Track(104, 4 * (2 + len(tune) + 8))
@@ -237,7 +261,7 @@ def nay_song():
 
 TEMPO = {'arfa': (80, 4), 'pianino': (72, 4), 'vals': (138, 3), 'quticha': (100, 4), 'qish': (88, 4), 'tun': (60, 4)}
 if __name__ == '__main__':
-    for name in sys.argv[1:] or [*SONGS, 'dutor', 'nay', 'visol']:
+    for name in sys.argv[1:] or [*SONGS, 'dutor', 'nay', 'visol', 'ishq']:
         if name in SONGS:
             sc, ch, s = SONGS[name]
             tune = bars(s)

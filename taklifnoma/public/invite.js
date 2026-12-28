@@ -90,6 +90,7 @@
       $('heroImg').alt = names;
     }
     if (th.env) Envelope.build(d);
+    if (th.bloom) Bloom.build(d);
     $('title').textContent = d.title || 'Qadrli mehmonlar!';
     $('welcome').textContent = d.welcome;
 
@@ -162,6 +163,7 @@
       audio.preload = preview ? 'none' : 'auto';
     }
     $('music').hidden = !d.musicUrl;
+    if (th.bloom) Bloom.finish(d);
   }
 
   const showWishes = (list) => {
@@ -198,9 +200,9 @@
     $('cover').addEventListener('click', () => {
       $('cover').classList.add('open');
       if (!preview) setMusic(true);
-      const env = 'env' in document.documentElement.dataset && !matchMedia('(prefers-reduced-motion:reduce)').matches;
-      setTimeout(() => $('cover').remove(), env ? 4000 : 1600);
-      setTimeout(enter, env ? 2500 : 0); // konvert ochilib bo'lguncha sahifa kutadi
+      const hold = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : Number(document.documentElement.dataset.hold || 0);
+      setTimeout(() => $('cover').remove(), hold + 1600);
+      setTimeout(enter, hold); // konvert ochilib bo'lguncha sahifa kutadi
     }, { once: true });
     const enter = () => {
       document.body.classList.remove('locked');
@@ -278,7 +280,7 @@
         last = t;
         step(t);
       });
-    }, 'env' in document.documentElement.dataset ? 7000 : 5000);
+    }, document.documentElement.dataset.hold ? 7000 : 5000);
   }
 
   (async () => {
