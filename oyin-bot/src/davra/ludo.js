@@ -18,7 +18,8 @@ const can = (s, i) => s.tokens[i].flatMap((p, k) => ((p === -1 ? s.die === 6 : p
 const legal = (s, i) => (s.over || i !== s.turn ? [] : s.die === null ? ['zar'] : can(s, i).map((k) => `t${k}`));
 
 function pass(s) {
-  Object.assign(s, { turn: (s.turn + 1) % s.n, die: null, sixes: 0 });
+  do s.turn = (s.turn + 1) % s.n; while (s.gone?.includes(s.turn));
+  Object.assign(s, { die: null, sixes: 0 });
 }
 
 function go(s, i, k) {
@@ -61,7 +62,13 @@ function apply(s, i, id) {
 
 const far = (s, i) => s.tokens[i].slice().sort((a, b) => b - a);
 const score = (s, i) => far(s, i).reduce((a, p, k) => a + (p === HOME ? 1000 : k < NEED ? p : p / 100), 0);
-const order = (s) => s.tokens.map((_, i) => i).sort((a, b) => score(s, b) - score(s, a));
+const order = (s) => s.tokens.map((_, i) => i).sort((a, b) => !!s.gone?.includes(a) - !!s.gone?.includes(b) || score(s, b) - score(s, a));
+function out(s, i) {
+  s.plies++;
+  s.tokens[i] = [-1, -1, -1, -1];
+  if (s.last?.by === i) s.last = null;
+  if (s.turn === i) pass(s);
+}
 
 function policy(s, i) {
   if (s.die === null) return 'zar';
@@ -86,11 +93,11 @@ module.exports = {
   blunder: true,
   name: 'Ludo', icon: '🎲', sizes: [2, 3, 4], ms: 20000, HOME, SAFE, cell,
   about: 'Zar tashlang, toshlaringizni aylantirib uyga olib kiring, raqibnikini urib qaytaring. Ikkita toshini birinchi kiritgan yutadi.',
-  start, step: (s) => s.plies, waiting: (s) => [s.turn], legal, apply, policy,
+  start, out, step: (s) => s.plies, waiting: (s) => [s.turn], legal, apply, policy,
   delay: (s) => (s.last?.k === undefined ? 1000 : 1500), // tosh yurib bo'lsin
   seat: (s, i, done) => ({ color: s.colors[i], home: s.tokens[i].filter((p) => p === HOME).length, place: done ? order(s).indexOf(i) + 1 : 0 }),
   view: (s) => ({ tokens: s.tokens, turn: s.turn, die: s.die, last: s.last, plies: s.plies, need: NEED, winner: s.over?.winner ?? null }),
-  result: (s) => s.tokens.map((_, i) => (i === s.over.winner ? 'first' : i === order(s).at(-1) ? 'loser' : 'safe')),
+  result: (s) => s.tokens.map((_, i) => (i === s.over.winner ? 'first' : i === order(s).at(-1) || s.gone?.includes(i) ? 'loser' : 'safe')),
   order,
   say: (s, i) => (i === s.over.winner ? '🏆 Siz yutdingiz!' : '😔 Bu safar raqib oldin yetib bordi'),
   mark: (s, i) => ` - uyda ${s.tokens[i].filter((p) => p === HOME).length} ta`,

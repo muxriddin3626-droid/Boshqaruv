@@ -373,10 +373,14 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
   const partyState = (ws) => {
     const i = party.seatOf(ws.party, ws.seat);
     if (i < 0 || ws.party.left?.has(ws.seat)) return send(ws, { t: 'left' });
-    if (ws.party.status === 'cancelled') return send(ws, { t: 'error', text: 'Stol yopildi.' });
+    if (ws.party.win?.id === ws.seat) return send(ws, { t: 'won', reward: ws.party.win.reward });
+    if (ws.party.status === 'cancelled') return send(ws, { t: 'error', text: ws.party.rules.team && ws.party.left ? 'Sherigingiz chiqib ketdi, oʻyin tugadi.' : 'Stol yopildi.' });
     return send(ws, { t: 'party', g: party.view(ws.party, i) });
   };
   party.events.on('update', (t) => {
+    for (const ws of wss.clients) if (ws.party === t) partyState(ws);
+  });
+  party.events.on('won', (t) => {
     for (const ws of wss.clients) if (ws.party === t) partyState(ws);
   });
   // Jonli o'yin: sekin internetda eskirgan qadamlar yig'ilib qolmasin.

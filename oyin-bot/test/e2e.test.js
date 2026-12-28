@@ -1549,6 +1549,13 @@ test("guruhda stol: ochish, qo'shilish, restart va natija", async () => {
   assert.ok(!edits.some((m) => /boshlandi/.test(m.text)), 'stolda yoʻq odam boshlay olmaydi');
   await tap(712, `gs:${payload.slice(2)}`);
   await until(() => edits.some((m) => m.chat_id === CHAT && /Ludo boshlandi/.test(m.text)), 'boshlandi');
+  await new Promise((r) => setTimeout(r, 300));
+  assert.ok(!seen().some((m) => /natija/.test(m.text)), 'ochmagan odam oʻrniga robot oʻynamaydi');
+  for (const user of [711, 712]) {
+    const ws = new WebSocket(`ws://localhost:${port}/ws`);
+    ws.on('error', () => {});
+    ws.on('open', () => ws.send(JSON.stringify({ t: 'party', id: payload.slice(2), initData: initData(user) })));
+  }
   await until(() => seen().some((m) => /Ludo: natija[^]*🥇/.test(m.text)), 'natija', 1600);
   assert.equal(seen().length, 3);
   await stop();

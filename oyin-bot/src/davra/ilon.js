@@ -17,8 +17,8 @@ function round(s) {
   s.ring = 0;
   s.apples = [];
   s.gain = Array(s.n).fill(0);
-  s.snakes = HOMES.slice(0, s.n).map(([x, y, dir]) => ({
-    body: [0, 1, 2].map((k) => (y - STEP[dir][1] * k) * W + x), dir, queue: [], grow: 0, apples: 0, alive: true,
+  s.snakes = HOMES.slice(0, s.n).map(([x, y, dir], i) => ({
+    body: [0, 1, 2].map((k) => (y - STEP[dir][1] * k) * W + x), dir, queue: [], grow: 0, apples: 0, alive: !s.gone?.includes(i),
   }));
   feed(s);
   return s;
@@ -127,7 +127,7 @@ const pace = (s) => Math.max(145, 215 - s.t * 0.25);
 module.exports = {
   name: 'Ilonlar jangi', icon: '🐍', sizes: [2, 3, 4], usual: 2, ms: 200, live: true, W, H, steer, think,
   about: 'Barmoq bilan suring, ilon buriladi. Olma yeb uzaying, devor va ilonlarga urilmang. Oxirgi qolgan yutadi.',
-  start, step: (s) => s.step, waiting: () => [], legal: () => [], ok: (s, i, id) => s.phase !== 'show' && !s.over && /^[0-3]$/.test(id) && s.snakes[i].alive,
+  start, out: (s, i) => (s.snakes[i].alive = false), step: (s) => s.step, waiting: () => [], legal: () => [], ok: (s, i, id) => s.phase !== 'show' && !s.over && /^[0-3]$/.test(id) && s.snakes[i].alive,
   apply, policy: () => '0', result, order,
   limit: (s) => (s.phase === 'run' ? pace(s) : LIMIT[s.phase]),
   seat: (s, i, done) => ({ score: s.score[i], gain: s.phase === 'show' ? s.gain[i] : 0, alive: s.snakes[i].alive, long: s.snakes[i].body.length, wins: s.wins[i], place: place(s, i, done) }),

@@ -60,7 +60,7 @@ test('odam bilan oʻyin: 60 soniyada qaytmagan yutqazadi', async () => {
   assert.deepEqual([g.status, g.reason, g.winner === games.colorOf(g, 3)], ['done', 'ketdi', true]);
 });
 
-test('stol: yolgʻiz oʻynagan yopiladi, odamlar bilan boʻlsa oʻyin qolganlarga davom etadi, kutayotgan stol tegilmaydi', async () => {
+test('stol: yolgʻiz oʻynagan yopiladi, ikki odamdan biri ketsa oʻyin yakunlanadi, kutayotgan stol tegilmaydi', async () => {
   const { table: a } = await party.create(4, 'xokkey', 2);
   away.left(a, 4, start);
   await after(500);
@@ -76,7 +76,6 @@ test('stol: yolgʻiz oʻynagan yopiladi, odamlar bilan boʻlsa oʻyin qolganlarg
   await after(31);
   assert.equal(party.activeOf(5), b);
   await after(61);
-  assert.deepEqual([b.status, party.activeOf(5), party.activeOf(6), log.at(-1)[0]], ['active', null, b, 'left']);
+  assert.deepEqual([b.status, party.activeOf(5), party.activeOf(6), log.at(-1)[0]], ['cancelled', null, null, 'left']);
   assert.equal(await away.quit(b, 5), null, 'ikki marta chiqib boʻlmaydi');
-  assert.equal(await away.quit(b, 6), 'closed');
 });

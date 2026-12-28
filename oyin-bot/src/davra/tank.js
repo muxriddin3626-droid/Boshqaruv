@@ -44,6 +44,16 @@ function apply(s, i, id) {
   const dead = s.tanks.flatMap((t, k) => (t.hp <= 0 && !s.out.flat().includes(k) ? [k] : []));
   if (dead.length) s.out.push(dead);
   const live = s.tanks.flatMap((t, k) => (t.hp > 0 ? [k] : []));
+  after(s, live);
+}
+function out(s, i) {
+  s.step++;
+  s.last = null;
+  if (s.tanks[i].hp > 0) s.out.push([i]);
+  s.tanks[i].hp = 0;
+  if (s.turn === i) after(s, s.tanks.flatMap((t, k) => (t.hp > 0 ? [k] : [])));
+}
+function after(s, live) {
   if (live.length < 2 || s.step >= TURNS * s.n) {
     s.over = {};
     return;
@@ -84,7 +94,7 @@ function policy(s, i, easy) {
 module.exports = {
   name: 'Tanklar jangi', icon: '🎯', sizes: [2, 3, 4], usual: 2, ms: TURN_MS,
   about: 'Burchak va kuchni tanlab navbat bilan oting. Shamolga qarang, yer oʻyilib ketadi! Oxirgi qolgan tank yutadi.',
-  start, step: (s) => s.step, waiting, legal: () => [], ok, apply, policy, result, order,
+  start, out, step: (s) => s.step, waiting, legal: () => [], ok, apply, policy, result, order,
   limit: (s) => TURN_MS + (s.last ? s.last.ms + 1200 : 0), // o'q uchayotganda vaqt ketmasin
   delay: (s) => (s.last ? s.last.ms + 1200 : 0) + 1600,
   seat: (s, i, done) => ({ hp: s.tanks[i].hp, place: done ? order(s).indexOf(i) + 1 : 0 }),

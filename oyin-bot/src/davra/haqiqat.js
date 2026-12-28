@@ -27,14 +27,24 @@ function ok(s, i, id) {
 }
 const next = (s, phase) => Object.assign(s, { phase, step: s.step + 1 });
 
+// Navbati kelgan odam chiqib ketgan boʻlsa, uning navbati oʻtkazib yuboriladi.
+function forward(s) {
+  s.step++;
+  let q = s.q + 1;
+  while (q < s.total && s.gone?.includes(q % s.n)) q++;
+  if (q >= s.total) s.over = {};
+  else {
+    s.q = q;
+    turn(s);
+  }
+}
+const out = (s, i) => {
+  if (i === s.actor && s.phase !== 'show' && s.phase !== 'guess') forward(s);
+};
+
 function apply(s, i, id) {
   if (s.phase === 'show') {
-    s.step++;
-    if (s.q + 1 >= s.total) s.over = {};
-    else {
-      s.q++;
-      turn(s);
-    }
+    forward(s);
   } else if (s.phase === 'pick') {
     s.what = id;
     if (id === 'h') [s.text, ...s.options] = HAQIQAT[s.truths[s.q]];
@@ -81,7 +91,7 @@ function result(s) {
 module.exports = {
   name: 'Haqiqat yoki jasorat', icon: '💞', sizes: [2, 3, 4], ms: LIMIT.act,
   about: 'Navbat bilan: savolga rostini ayting yoki vaziyatni 3 ta emoji bilan koʻrsating. Qolganlar topadi.',
-  start, step: (s) => s.step, waiting, legal, ok, apply, policy, result, order,
+  start, out, step: (s) => s.step, waiting, legal, ok, apply, policy, result, order,
   limit: (s) => LIMIT[s.phase],
   late: (s, i) => (s.phase === 'guess' ? '-' : policy(s, i)),
   delay: () => 3000 + Math.random() * 6000,

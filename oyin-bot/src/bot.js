@@ -238,7 +238,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   party.events.on('start', (t) => {
     for (const id of people(t)) {
       if (t.online?.(party.seatOf(t, id))) continue;
-      send(id, `${t.rules.icon} <b>Stol toʻldi, ${t.rules.name} boshlandi!</b>\n\n👥 ${t.users.map((u) => esc(u.name)).join(', ')}\n\n${quote(`${t.rules.about}\n\n⏳ Kechiksangiz, oʻrningizga kompyuter yuradi.`)}`, Markup.inlineKeyboard([partyButton(t)]));
+      send(id, `${t.rules.icon} <b>Stol toʻldi, ${t.rules.name} boshlandi!</b>\n\n👥 ${t.users.map((u) => esc(u.name)).join(', ')}\n\n${quote(`${t.rules.about}\n\n⏳ 1 daqiqa ichida oching, boʻlmasa joyingiz yopiladi.`)}`, Markup.inlineKeyboard([partyButton(t)]));
     }
   });
   party.events.on('turn', (t, i) => {
@@ -258,7 +258,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   };
   const resultText = (t) =>
     t.rules.order(t.engine)
-      .map((i, n) => `${t.rules.medals === false ? '•' : MEDALS[n] || `${n + 1}.`} ${esc(t.users[i].name)}${t.rules.mark(t.engine, i)}`).join('\n');
+      .map((i, n) => `${t.rules.medals === false ? '•' : MEDALS[n] || `${n + 1}.`} ${esc(t.users[i].name)}${t.left?.has(t.seats[i]) ? ' - chiqib ketdi' : t.rules.mark(t.engine, i)}`).join('\n');
   party.events.on('end', async (t) => {
     const { rules, engine, kind, size } = t;
     const list = resultText(t);
@@ -678,6 +678,10 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   games.events.on('end', (g) => {
     const id = why.quitter(g);
     if (id) askLater(id, g.kind);
+  });
+  party.events.on('won', (t, id, reward) => {
+    if (t.online?.(party.seatOf(t, id))) return; // oʻyin sahifasida koʻrdi
+    send(id, `${t.rules.icon} <b>${t.rules.name}</b>\n${t.win ? '🏆 Raqib chiqib ketdi, siz yutdingiz!' : `🚪 ${t.rules.team ? 'Sherigingiz' : 'Raqib'} chiqib ketdi, oʻyin yopildi.`}${rewards.text(reward)}`, Markup.inlineKeyboard([[btn('👥 Odam bilan oʻynash', 'odam')], [btn('🔁 Yana oʻynash', `pt:${t.kind}:${t.size}:1`)]]));
   });
   party.events.on('quit', (t, id) => askLater(id, `p:${t.kind}`));
   // Chiqish tugmasini bosmay, oynani yopib ketganlar.
@@ -1108,7 +1112,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   const replay = (r) => Markup.inlineKeyboard([[btn('🔁 Yana oʻynash', r.seats ? `pt:${r.kind}:${r.size}:1` : `find:${r.kind}`)], [btn('🎮 Boshqa oʻyin', 'menu')]]);
   const leftText = (r, how) => ({
     closed: `🚪 <b>${roomName(r)}</b>\nOʻyindan chiqdingiz, oʻyin yopildi.`,
-    left: `🚪 <b>${roomName(r)}</b>\nStoldan chiqdingiz, oʻrningizga kompyuter oʻynaydi.`,
+    left: `🚪 <b>${roomName(r)}</b>\nStoldan chiqdingiz. Oʻrningizga hech kim oʻynamaydi.`,
   }[how]);
   away.setSay({
     warn: (id, r, sec) =>

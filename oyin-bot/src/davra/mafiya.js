@@ -59,9 +59,9 @@ function dawn(s) {
   let saved = false;
   if (s.day > 0) {
     const picks = living(s).filter((i) => s.roles[i] === 'm').map((i) => s.acts[i]);
-    const target = Number(top(picks) ?? picks[0]);
-    saved = target === s.healed;
-    if (!saved) dead = target;
+    const target = picks.length ? Number(top(picks) ?? picks[0]) : null;
+    saved = target !== null && target === s.healed;
+    if (!saved && s.alive[target]) dead = target;
   }
   s.day++;
   if (dead !== null) s.alive[dead] = false;
@@ -93,6 +93,14 @@ function apply(s, i, id) {
     return;
   }
   s.acts[i] = s.phase === 'day' || id === 'yoq' ? id : Number(id);
+  settle(s);
+}
+function out(s, i) {
+  s.alive[i] = false;
+  delete s.acts[i];
+  if (s.phase !== 'show') settle(s);
+}
+function settle(s) {
   if (waiting(s).length) return;
   if (s.phase === 'night') dawn(s);
   else if (s.phase === 'day') phase(s, 'vote');
@@ -141,7 +149,7 @@ const TEAM = (s) => (s.over.side === 'm' ? '🕶 Mafiya yutdi' : '🏙 Shahar yu
 module.exports = {
   name: 'Mafiya', icon: '🕶', sizes: [6, 8, 10], usual: 6, ms: 30000, ROLES, COUNT,
   about: 'Kechasi mafiya yashirin yuradi, kunduzi hamma gaplashib, kim mafiyaligini ovoz bilan topadi.',
-  start, step: (s) => s.step, waiting, legal, apply, policy,
+  start, out, step: (s) => s.step, waiting, legal, apply, policy,
   limit: (s) => LIMIT[s.phase],
   soft: (s) => s.phase === 'day', // muhokamada jim turish - kechikish emas
   late: (s, i) => (s.phase === 'day' ? 'tayyor' : s.phase === 'vote' ? 'yoq' : policy(s, i)),

@@ -20,11 +20,13 @@ const FILL_MS = Number(process.env.PARTY_FILL_MS) || 10 * 1000; // ochiq stolda 
 const OPEN_MS = 30 * 60 * 1000; // do'stlar stoli
 const KEEP_MS = 10 * 60 * 1000;
 const ROBOT_MS = 1800;
+const WIN_MS = 20 * 1000 * SPEED;
 const PAY = {
   first: { coins: 25, xp: 25, points: 3 }, safe: { coins: 12, xp: 12, points: 1 }, loser: { coins: 3, xp: 5, points: 0 },
 };
 
 const events = new EventEmitter(); // 'wait' (stol, kim), 'here' (ochiq stol sahifasi ochildi), 'made' (ikki robot stolidan yangi stol), 'start', 'update', 'frame' (jonli o'yin qadami), 'turn', 'react', 'say', 'ink', 'end'
+let isAway = () => false; // sahifasini yopgan, hali qaytishi mumkin boʻlgan odam (src/away.js)
 let extraWait = () => 0; // birga o'ynash vaqtida stol uzoqroq kutadi (src/gather.js)
 const fillMs = (t) => FILL_MS + extraWait(t);
 const tables = new Map();
@@ -60,19 +62,44 @@ async function build(row) {
         deal(t);
         continue;
       }
-      const [i, move] = id.includes(':') ? id.split(':') : [t.rules.waiting(t.engine)[0], id];
+      if (id.endsWith(':!')) {
+        putOut(t, Number(id.split(':')[0]));
+        t.moves.push(id);
+        continue;
+      }
+      const [i, move] = id.includes(':') ? [id.slice(0, id.indexOf(':')), id.slice(id.indexOf(':') + 1)] : [t.rules.waiting(t.engine)[0], id];
       // Qoida o'zgargan bo'lsa, eski yurishlar to'g'ri kelmasligi mumkin: o'yin boshidan boshlanadi.
-      if (t.engine.over || (t.rules.ok && Number(i) >= 0 && !(t.rules.waiting(t.engine).includes(Number(i)) && t.rules.ok(t.engine, Number(i), move)))) {
+      if (t.engine.over || (t.rules.ok && Number(i) >= 0 && !(t.rules.waiting(t.engine).includes(Number(i)) && (t.rules.ok(t.engine, Number(i), move) || t.rules.ok(t.engine, Number(i), move.split('@')[0]))))) {
         deal(t);
+        for (const x of row.moves.split(' ').filter((x) => x.endsWith(':!'))) {
+          putOut(t, Number(x.split(':')[0]));
+          t.moves.push(x);
+        }
         break;
       }
-      t.rules.apply(t.engine, Number(i), move);
+      apply(t, Number(i), move);
       t.moves.push(id);
     }
   }
   tables.set(t.id, t);
-  for (const id of t.seats) if (human(id)) byUser.set(id, t);
+  for (const id of t.seats) if (human(id) && !t.left?.has(id)) byUser.set(id, t);
   return t;
+}
+
+// Odam oʻyin oʻrtasida chiqib ketdi: oʻrniga robot oʻtirmaydi, qolganlar usiz davom etadi.
+function putOut(t, i) {
+  (t.left ||= new Set()).add(t.seats[i]);
+  t.auto.add(i);
+  (t.engine.gone ||= []).push(i);
+  t.rules.out?.(t.engine, i);
+  zero(t);
+}
+function zero(t) {
+  for (const i of t.engine.gone || []) if (t.engine.score) t.engine.score[i] = 0;
+}
+function apply(t, i, id) {
+  t.rules.apply(t.engine, i, id);
+  zero(t);
 }
 
 async function people(t) {
@@ -83,6 +110,7 @@ async function people(t) {
 
 // t.round - o'yin necha marta 0 dan boshlangani (robot o'rniga odam kelganda). Har safar kartalar boshqacha tarqatiladi.
 function deal(t) {
+  t.startedAt = Date.now();
   t.engine = t.rules.start(t.round ? `${t.id}:${t.round}` : t.id, t.size);
   t.moves = t.round ? [`@${t.round}`] : [];
 }
@@ -291,18 +319,41 @@ const leave = lobby.locked(async (userId) => {
     if (!t.seats.length && !t.chat) close(t);
     await save(t);
   } else if (t.status === 'active') {
-    // O'rniga kompyuter yuradi, qolganlar davom etadi.
-    t.left ||= new Set();
-    t.left.add(userId);
-    t.auto.add(seatOf(t, userId));
+    const i = seatOf(t, userId);
+    (t.left ||= new Set()).add(userId);
     events.emit('quit', t, userId);
-    if (!t.seats.some((id) => human(id) && !t.left.has(id))) {
+    const rest = t.seats.filter((id) => human(id) && !t.left.has(id));
+    if (!rest.length) {
       close(t);
       await save(t);
-    } else kick(t);
+    } else if (t.coming?.has(userId)) kick(t); // hali ochmagan edi: robotning joyi robotda qoladi
+    else if (rest.length === 1) await forfeit(t, rest[0]);
+    else {
+      putOut(t, i);
+      t.moves.push(`${i}:!`);
+      if (t.engine.over) await finish(t);
+      else {
+        await save(t);
+        kick(t);
+      }
+    }
   }
   events.emit('update', t);
 });
+
+// Raqiblar chiqib ketdi, bitta odam qoldi: robot bilan davom ettirilmaydi, u yutadi. Oʻyini endi boshlangan boʻlsa, tanga yoʻq.
+async function forfeit(t, id) {
+  const i = seatOf(t, id);
+  close(t);
+  await save(t);
+  if (t.rules.team || isAway(t, id)) return void events.emit('won', t, id, null); // jamoa oʻyini yoki u ham ketgan: hech kim yutmadi
+  t.win = { id, reward: null };
+  const rivals = t.seats.filter((x) => human(x) && x !== id);
+  if (Date.now() - t.startedAt > WIN_MS && !t.auto.has(i) && !(await rewards.oftenTogether(id, rivals.at(-1)))) {
+    t.win.reward = await rewards.pay(id, t.size === 2 ? rewards.PAY.win : PAY.first).catch((e) => console.error('Mukofot berilmadi:', e.message));
+  }
+  events.emit('won', t, id, t.win.reward);
+}
 
 function close(t) {
   t.status = 'cancelled';
@@ -313,7 +364,8 @@ function close(t) {
 
 // ---------- O'yin ----------
 
-const isRobot = (t, i) => !human(t.seats[i]) || Boolean(t.left?.has(t.seats[i]) || t.coming?.has(t.seats[i]));
+const isRobot = (t, i) => !human(t.seats[i]) || Boolean(t.coming?.has(t.seats[i]));
+const isOut = (t, i) => Boolean(t.engine?.gone?.includes(i));
 // Hozir o'zi o'ynayotgan odamlar.
 const present = (t) => t.seats.filter((id) => human(id) && !t.left?.has(id) && !t.coming?.has(id));
 const limitOf = (t) => (t.rules.limit?.(t.engine) ?? t.rules.ms) * SPEED;
@@ -357,6 +409,7 @@ function kick(t) {
   if (t.step !== step) {
     halt(t);
     t.step = step;
+    t.paused = false;
     t.turnAt = Date.now();
     t.timer = setTimeout(() => expire(t), limitOf(t));
     t.timer.unref();
@@ -365,17 +418,30 @@ function kick(t) {
   }
   for (const i of waiting) {
     if (t.robots.has(i)) continue;
-    if (isRobot(t, i)) later(t, i, pace(t), () => act(t, i, choose(t, i)));
-    else if (t.auto.has(i) && !rules.soft?.(engine)) later(t, i, limitOf(t) * AUTO, () => act(t, i, rules.policy(engine, i)));
+    if (isOut(t, i)) later(t, i, 300, () => act(t, i, '-'));
+    else if (isRobot(t, i)) later(t, i, pace(t), () => act(t, i, choose(t, i)));
+    else if (t.auto.has(i) && !rules.soft?.(engine) && !isAway(t, t.seats[i])) later(t, i, limitOf(t) * AUTO, () => act(t, i, rules.policy(engine, i)));
   }
 }
 
+const SKIPS = ['-', 'yoq', 'tayyor']; // oʻrniga yurish emas, shunchaki oʻtkazib yuborish
 // Bosqich vaqti tugadi: ulgurmaganlar uchun yuriladi.
 function expire(t) {
   const { rules, engine } = t;
   const step = rules.step(engine);
   const late = rules.waiting(engine);
   if (!late.length) return act(t, -1, 'davom');
+  // Sahifasini yopgan odam uchun yurilmaydi: qaytishi yoki stoldan chiqarilishi kutiladi (koʻpi bilan bir daqiqa).
+  const absent = late.some((i) => isAway(t, t.seats[i]) && !SKIPS.includes(rules.late?.(engine, i)));
+  if (absent || t.paused) {
+    const change = absent !== Boolean(t.paused);
+    t.paused = absent;
+    if (!absent) t.turnAt = Date.now();
+    t.timer = setTimeout(() => expire(t), absent ? 1000 : limitOf(t));
+    t.timer.unref();
+    if (change) events.emit('update', t);
+    return undefined;
+  }
   const soft = rules.soft?.(engine);
   for (const i of late) {
     if (t.status !== 'active' || rules.step(engine) !== step) return;
@@ -396,7 +462,7 @@ function act(t, i, id) {
   }
   // Javob tezligi yurish bilan birga saqlanadi: restartdan keyin ham ochko o'zgarmaydi.
   const note = t.rules.stamp && i >= 0 && id !== '-' ? t.rules.stamp(t.engine, id, (Date.now() - t.turnAt) / SPEED) : id;
-  t.rules.apply(t.engine, i, note);
+  apply(t, i, note);
   if (!live) t.moves.push(`${i}:${note}`);
   if (t.engine.over) {
     finish(t).catch((e) => console.error('Stol yakunlanmadi:', e.message));
@@ -486,7 +552,12 @@ function back(t, i) {
     if (reset) {
       halt(t);
       t.round = (t.round || 0) + 1;
+      const gone = t.engine.gone || [];
       deal(t);
+      for (const k of gone) {
+        putOut(t, k);
+        t.moves.push(`${k}:!`);
+      }
       t.step = undefined;
       t.missed = {};
       save(t);
@@ -556,7 +627,7 @@ function view(t, me) {
     ...(s && moving(t, me)),
   };
 }
-const seat = (t, i, me) => ({ auto: human(t.seats[i]) && t.auto.has(i), ...(t.engine && t.rules.seat(t.engine, i, t.status === 'done', me)) });
+const seat = (t, i, me) => ({ auto: human(t.seats[i]) && t.auto.has(i) && !isOut(t, i), quit: isOut(t, i), away: Boolean(t.paused && isAway(t, t.seats[i])), ...(t.engine && t.rules.seat(t.engine, i, t.status === 'done', me)) });
 function moving(t, me) {
   const s = t.engine;
   const mine = t.status === 'active' && t.rules.waiting(s).includes(me);
@@ -584,5 +655,5 @@ async function sweep(now = Date.now()) {
 
 module.exports = {
   KINDS, events, hold, alone, merge, unite, across, clash, active: () => [...tables.values()], present, restore, find, create, host, setMessage, inChat, join, replace, fill, leave, move, back, react, say, draw, view, frame, sweep, seatOf, human,
-  again, quick, setWait: (fn) => (extraWait = fn), get: (id) => tables.get(id), activeOf: (id) => byUser.get(id) || null, setLink: (fn) => (linkOf = fn),
+  again, quick, setAway: (fn) => (isAway = fn), setWait: (fn) => (extraWait = fn), get: (id) => tables.get(id), activeOf: (id) => byUser.get(id) || null, setLink: (fn) => (linkOf = fn),
 };

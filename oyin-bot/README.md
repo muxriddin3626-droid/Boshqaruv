@@ -27,8 +27,8 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
   🟦 kubiklar jangi, 🏃 yugurish poygasi, 🐍 ilonlar jangi (2-4), 🏁 sharlar poygasi (2, 4, 6, 8), ⚽️ penalti (2),
   🐱 mushukcha tarbiyasi, 🔍 yashirin buyumlar (2-4), 💄 makiyaj saloni (3, 4, 6), 🍉 meva qoʻshish, 🎈 pufakchalar jangi, 🔠 harflardan soʻz, ☕️ kafe bekasi (2-4), 🏎 mashina poygasi (2-4), 🥊 boks (2), 🏀 basketbol (2), 🏒 aeroxokkey (2), 💣 bombachi, 🎯 tanklar jangi, 🏰 savdogar (2-4).
   Qoidalar `src/davra/`, stollar `src/party.js`, ko'rinishi `public/party.*` va `public/p-*.js`.
-  Ochiq stol 10 soniyada to'lmasa, bo'sh joylarga 🤖 o'tiradi (`PARTY_FILL_MS`). Ikki marta kechikkan yoki
-  chiqib ketgan odam o'rniga kompyuter yuradi. Viktorina savollari `src/davra/savollar.js` da.
+  Ochiq stol 10 soniyada to'lmasa, bo'sh joylarga 🤖 o'tiradi (`PARTY_FILL_MS`). Ikki marta kechikkan odam o'rniga
+  kompyuter yuradi. Chiqib ketgan odam o'rniga hech kim yurmaydi: bitta odam qolsa u yutadi, ko'proq bo'lsa usiz davom etadi. Viktorina savollari `src/davra/savollar.js` da.
   Mafiyada erkin yozish faqat stoldagi hamma 18+ bo'lsa ochiladi, aks holda tayyor iboralar bilan.
 - **▶️ Hozir oʻynash** - hali oʻynamagan odam /start bossa, menyu oʻrniga bitta tugma: Aeroxokkey darrov ochiladi, menyu birinchi oʻyindan keyin keladi.
 - **🎉 Birga oʻynaymiz** (`src/gather.js`) - har kuni 20:00 da (`GATHER_START`) hammaga bitta oʻyinga chaqiruv, 3 kun javobsiz qolganga bormaydi.

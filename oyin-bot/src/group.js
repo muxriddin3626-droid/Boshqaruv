@@ -27,7 +27,7 @@ function setup(bot, { esc, pairs, resultText }) {
   function poster(t) {
     const { icon, name, about } = t.rules;
     const names = t.users.map((u) => esc(u.name)).join(', ');
-    if (t.status === 'cancelled') return [`${icon} ${name}: stol yopildi.`, again(t)];
+    if (t.status === 'cancelled') return [`${icon} ${name}: ${t.win ? 'raqiblar chiqib ketdi, oʻyin tugadi.' : 'stol yopildi.'}`, again(t)];
     if (t.status !== 'open') return [`${icon} <b>${name} boshlandi!</b>\n\n👥 ${names}\n\nNatijani shu yerga yozaman.`, {}];
     return [
       `${icon} <b>${name}</b>, ${t.size} kishilik\n${quote(about)}\n\n👥 Stolda (${t.seats.length}/${t.size}): ${names || 'hali hech kim'}\n\n«Qoʻshilish» ni bosing, bot oynasida «Stolni ochish» chiqadi.`,

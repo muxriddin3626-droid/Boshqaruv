@@ -3,6 +3,7 @@
 //   apply(s, i, id), policy(s, i) - kompyuter, view(s, men), seat(s, i, tugadi, men), result(s) - first/safe/loser.
 //   team: true - ikkalasi bir jamoa: birga yutadi yoki birga yutqazadi. max - yurish matnining eng uzuni.
 //   policy(s, i, true) - kuchsiz robot. blunder: true - robot goh-goh legal() dan tasodifiy yuradi. steady: true - robot yurishi vaqt boʻyicha, sekinlatilmaydi.
+//   out(s, i) - odam oʻyin oʻrtasida chiqib ketdi: oʻrniga hech kim yurmaydi, qolganlar davom etadi. s.gone - ketganlar. out yoʻq boʻlsa, ketgan odam uchun '-' yuboriladi.
 //   live: true - jonli o'yin: maydon limit(s) oralig'ida o'zi yuradi, odam steer(s, i, id) bilan boshqaradi, s.bots - robotlar joyi.
 module.exports = {
   koprik: require('./koprik'),

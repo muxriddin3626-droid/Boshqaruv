@@ -308,6 +308,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .how:focus { outline: none; }
 .how::backdrop { background: rgba(0, 0, 0, .65); }
 .how h2 { margin: 0 44px 6px; font-size: 22px; line-height: 1.2; } .how p { margin: 0; }
+.left-win p { margin: 0 0 16px; } .left-win .act { width: 100%; margin: 0 0 10px; } .left-win h2 { margin: 0 0 6px; }
 .how-x { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--hint); font-size: 18px; }
 .how-goal { padding: 9px 12px; border-radius: 14px; background: var(--panel); font-size: 15px; font-weight: 600; line-height: 1.35; }
 .how-pic { display: grid; place-items: center; height: 190px; margin: 12px 0; padding: 10px; border-radius: 18px; background: linear-gradient(#2b7a55, #17523a); color: #fff; overflow: hidden; }

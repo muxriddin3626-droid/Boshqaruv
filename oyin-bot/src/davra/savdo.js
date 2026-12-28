@@ -138,6 +138,15 @@ function next(s) {
   } while (s.men[s.turn].out);
   if (s.round > roundsOf(s.n)) s.over = {};
 }
+function out(s, i) {
+  s.step++;
+  s.last = [];
+  lose(s, i, 1e9);
+  if (s.turn === i) {
+    s.phase = 'zar';
+    next(s);
+  }
+}
 function apply(s, i, id) {
   const m = s.men[i];
   s.step++;
@@ -206,7 +215,7 @@ module.exports = {
   blunder: true,
   name: 'Savdogar', icon: '🏰', sizes: [2, 3, 4], usual: 2, ms: 20000, CELLS, wealth, rent,
   about: 'Zar tashlang, Oʻzbekiston shaharlarini sotib oling, uy quring va ijara yigʻing. Oxirida eng boyi yutadi.',
-  start, step: (s) => s.step, waiting, legal, ok: (s, i, id) => legal(s, i).includes(id), apply, policy, result, order,
+  start, out, step: (s) => s.step, waiting, legal, ok: (s, i, id) => legal(s, i).includes(id), apply, policy, result, order,
   // Oldingi yurish ekranda ko'rsatib bo'linsin.
   delay: (s) => 900 + show(s), limit: (s) => 20000 + show(s),
   seat: (s, i, done) => ({ cash: s.men[i].cash, rich: wealth(s, i), out: Boolean(s.men[i].out), jail: s.men[i].jail > 0, place: done ? order(s).indexOf(i) + 1 : 0 }),

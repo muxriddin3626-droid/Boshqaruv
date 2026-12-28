@@ -26,7 +26,7 @@ function round(s) {
     return !safe.has(k) && Math.random() < 0.72 ? '+' : '.';
   });
   // seen - telefondan kelgan buyruqlar soni, raundlar orasida ham davom etadi.
-  s.men = HOMES.slice(0, s.n).map((at, i) => ({ at, alive: true, bombs: 1, power: 2, pace: 0, shield: 0, safe: 0, go: 0, seen: s.men?.[i].seen || 0, hot: 0, dir: 2 }));
+  s.men = HOMES.slice(0, s.n).map((at, i) => ({ at, alive: !s.gone?.includes(i), bombs: 1, power: 2, pace: 0, shield: 0, safe: 0, go: 0, seen: s.men?.[i].seen || 0, hot: 0, dir: 2 }));
   return s;
 }
 const bombAt = (s, k) => s.bombs.some((b) => b.at === k);
@@ -224,7 +224,7 @@ function apply(s) {
 module.exports = {
   name: 'Bombachi', icon: '💣', sizes: [2, 3, 4], usual: 2, ms: TICK, live: true, W, H, steer, blast, danger,
   about: 'Bomba qoʻying va qoching! Gʻishtlarni portlatib kuch yigʻing, raqibni tuzoqqa tushiring. Oxirgi qolgan yutadi.',
-  start, step: (s) => s.step, waiting: () => [], legal: () => [], ok: (s, i, id) => !s.over && /^(b|m\d{1,3})$/.test(id), apply, policy: () => 'b', result, order, limit: () => TICK,
+  start, out: (s, i) => (s.men[i].alive = false), step: (s) => s.step, waiting: () => [], legal: () => [], ok: (s, i, id) => !s.over && /^(b|m\d{1,3})$/.test(id), apply, policy: () => 'b', result, order, limit: () => TICK,
   seat: (s, i, done) => ({ score: s.score[i], gain: s.phase === 'show' ? s.gain[i] : 0, alive: s.men[i].alive, wins: s.wins[i], place: place(s, i, done) }),
   view: (s, me) => ({
     w: W, h: H, phase: s.phase, wait: s.wait * TICK, q: s.q, total: ROUNDS, ring: s.ring, soon: s.t > SHRINK.from - 40 && s.ring < SHRINK.most, step: s.step,

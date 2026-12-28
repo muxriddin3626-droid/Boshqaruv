@@ -42,6 +42,23 @@ function stopWith(text) {
   $('#actions').hidden = $('#reactions').hidden = true;
 }
 
+function victory(reward) {
+  document.querySelector('.left-win')?.remove();
+  const box = make('dialog', 'how left-win');
+  const go = (label, cls, fn) => button(cls, label, fn);
+  box.append(text('h2', '', '🏆 Siz yutdingiz!'), text('p', '', `Raqib oʻyindan chiqib ketdi.${reward ? ` +${reward.coins} 🪙` : ''}`),
+    go('🔄 Qayta oʻynash', 'act take', () => {
+      fatal = false;
+      box.remove();
+      playAgain();
+    }),
+    go('✖️ Yopish', 'act', goBack));
+  box.oncancel = (e) => e.preventDefault();
+  document.body.append(box);
+  document.querySelector('dialog.how[open]')?.close();
+  box.showModal();
+}
+
 const playNext = () => playAgain({ t: 'quick', initData: tg?.initData || '', kind: g.next.kind });
 function playAgain(data = { t: 'again', initData: tg?.initData || '', party: g.id, kind: g.kind, size: g.size }) {
   busy = true;
@@ -60,6 +77,13 @@ function connect() {
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
     if (msg.t === 'error') return stopWith(msg.text);
+    if (msg.t === 'won') { // raqib chiqib ketdi
+      if (!g) return stopWith('Raqib chiqib ketdi, oʻyin tugadi.');
+      if (fatal) return undefined;
+      fatal = true;
+      buzz('win');
+      return victory(msg.reward);
+    }
     if (msg.t === 'left') {
       stopWith('Siz stoldan chiqdingiz.');
       return setTimeout(goBack, 700);
@@ -243,7 +267,9 @@ function seatBox(i, opts = {}) {
   }
   if (opts.num) el.append(text('b', 'num-cards', String(opts.num)));
   if (opts.body) el.append(opts.body);
-  if (seat.auto && !opts.gone) el.append(text('small', '', 'kompyuter yurmoqda'));
+  if (seat.quit) el.classList.add('gone');
+  if (seat.quit || seat.away) el.append(text('small', '', seat.quit ? 'chiqib ketdi' : 'qaytishi kutilmoqda'));
+  else if (seat.auto && !opts.gone) el.append(text('small', '', 'kompyuter yurmoqda'));
   return el;
 }
 
@@ -326,7 +352,7 @@ function render() {
   const brag = () => openShare({ kind: g.kind, icon: g.icon, name: g.name, title: 'YUTDIM!', line: `${g.size} kishilik stolda gʻolib 🏆`, dare: 'Kel, birga oʻynaymiz!' });
   $('#actions').replaceChildren(...(g.status === 'done' ? [button('next', `▶️ Keyingi oʻyin: ${g.next.icon} ${g.next.name}`, busy ? null : playNext), more] : []), ...(won ? [button('', '📤 Ulashish', brag)] : []), button('', g.status === 'done' ? '✖️ Yopish' : '🚪 Stoldan chiqish', () => {
     if (g.status === 'done') return goBack();
-    const ask = 'Stoldan chiqasizmi?' + (g.status === 'active' ? ' Oʻrningizga kompyuter yuradi, tanga berilmaydi.' : '');
+    const ask = 'Stoldan chiqasizmi?' + (g.status === 'active' ? ' Oʻyin siz uchun tugaydi, tanga berilmaydi.' : '');
     const yes = (ok) => ok && send({ t: 'leave' });
     return tg?.initData && tg.isVersionAtLeast?.('6.2') ? tg.showConfirm(ask, yes) : yes(confirm(ask));
   }));

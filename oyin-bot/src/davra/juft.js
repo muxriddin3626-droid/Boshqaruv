@@ -17,13 +17,18 @@ const waiting = (s) => (s.over || s.phase === 'show' ? [] : [s.turn]);
 const closed = (s) => s.deck.map((_, k) => k).filter((k) => s.owner[k] === null && !s.open.includes(k));
 const legal = (s, i) => (waiting(s).includes(i) ? closed(s).map(String) : []);
 
+function skip(s) {
+  Object.assign(s, { open: [], phase: 'pick', row: 0 });
+  do s.turn = (s.turn + 1) % s.n; while (s.gone?.includes(s.turn));
+}
+function out(s, i) {
+  s.step++;
+  if (s.turn === i) skip(s);
+}
 function apply(s, i, id) {
   s.step++;
   if (s.phase === 'show') {
-    s.open = [];
-    s.phase = 'pick';
-    s.turn = (s.turn + 1) % s.n;
-    s.row = 0;
+    skip(s);
     return;
   }
   const at = Number(id);
@@ -58,7 +63,7 @@ function policy(s, i, easy) {
 module.exports = {
   name: 'Juftini top', icon: '🎀', sizes: [2, 3, 4], usual: 2, ms: LIMIT.pick, PAIRS,
   about: 'Kartalar ostidan bir xil rasmlarni toping. Topsangiz, yana siz ochasiz. Kim koʻp juft topsa yutadi.',
-  start, step: (s) => s.step, waiting, legal, ok: (s, i, id) => legal(s, i).includes(id), apply, policy, result, order,
+  start, out, step: (s) => s.step, waiting, legal, ok: (s, i, id) => legal(s, i).includes(id), apply, policy, result, order,
   limit: (s) => LIMIT[s.phase],
   delay: () => 1100 + Math.random() * 900,
   seat: (s, i, done) => ({ score: s.score[i], place: place(s, i, done) }),

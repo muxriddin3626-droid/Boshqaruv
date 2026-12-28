@@ -15,7 +15,7 @@ function start(deck, n) {
   return s;
 }
 
-const active = (s, i) => !s.places.includes(i);
+const active = (s, i) => !s.places.includes(i) && !s.gone?.includes(i);
 function next(s, i) {
   do i = (i + 1) % s.n; while (!active(s, i));
   return i;
@@ -58,7 +58,7 @@ function endRound(s) {
   if (taking) s.hands[defender] = [...s.hands[defender], ...cards];
   else s.out += cards.length;
   // Kartani avval hujumchi, keyin qolganlar, oxirida himoyachi oladi.
-  const order = [...circle(s, attacker).filter((i) => i !== defender), defender];
+  const order = [...circle(s, attacker).filter((i) => i !== defender), defender].filter((i) => active(s, i));
   for (const i of order) {
     const need = Math.max(0, HAND - s.hands[i].length);
     s.hands[i] = [...s.hands[i], ...s.deck.slice(0, need)];
@@ -72,6 +72,22 @@ function endRound(s) {
     return;
   }
   round(s, !taking && active(s, defender) ? defender : next(s, defender));
+}
+
+// Odam oʻyindan chiqib ketdi: kartalari chiqitga, navbati keyingisiga. Yopayotgan boʻlsa, raund tugaydi.
+function out(s, i) {
+  s.plies++;
+  s.out += s.hands[i].length;
+  s.hands[i] = [];
+  const left = circle(s, 0);
+  if (left.length < 2) s.over = { loser: i };
+  else if (i === s.defender) {
+    s.taking = false;
+    endRound(s);
+  } else if (i === s.turn) {
+    if (s.table.length) pass(s);
+    else round(s, next(s, i));
+  }
 }
 
 // Yurish oldindan legal() bilan tekshirilgan bo'lishi kerak.
@@ -110,4 +126,4 @@ function policy(s) {
   return best && cost(best) < (s.taking ? 5 : s.deck.length ? 8 : 99) ? best : 'bito';
 }
 
-module.exports = { start, legal, apply, policy, circle, RANKS };
+module.exports = { start, out, legal, apply, policy, circle, RANKS };

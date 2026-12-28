@@ -40,14 +40,24 @@ const waiting = (s) => (s.over || s.phase === 'show' ? [] : s.phase === 'pick' ?
 const legal = (s, i) => (s.phase === 'pick' && i === s.drawer ? ['0', '1', '2'] : []);
 const ok = (s, i, id) => waiting(s).includes(i) && (s.phase === 'pick' ? legal(s, i).includes(id) : /^(-|g[a-z]{1,24}(@\d{1,6})?)$/.test(id));
 
+// Navbati kelgan odam chiqib ketgan boʻlsa, uning navbati oʻtkazib yuboriladi.
+function forward(s) {
+  s.step++;
+  let q = s.q + 1;
+  while (q < s.total && s.gone?.includes(q % s.n)) q++;
+  if (q >= s.total) s.over = {};
+  else {
+    s.q = q;
+    turn(s);
+  }
+}
+const out = (s, i) => {
+  if (i === s.drawer && s.phase !== 'show') forward(s);
+};
+
 function apply(s, i, id) {
   if (s.phase === 'show') {
-    s.step++;
-    if (s.q + 1 >= s.total) s.over = {};
-    else {
-      s.q++;
-      turn(s);
-    }
+    forward(s);
     return;
   }
   if (s.phase === 'pick') {
@@ -92,7 +102,7 @@ module.exports = {
   name: 'Krokodil', icon: '🎨', sizes: [3, 4, 6], usual: 4, ms: LIMIT.draw, LIMIT, norm,
   about: 'Bir kishi soʻzni rasm qilib chizadi, qolganlar yozib topadi. Tez topgan koʻp ochko oladi.',
   adult: true, // begonalar bilan (ochiq stolda) faqat 18+: rasmda istalgan narsani chizish mumkin
-  start, step: (s) => s.step, waiting, legal, ok, apply, policy, result, order,
+  start, out, step: (s) => s.step, waiting, legal, ok, apply, policy, result, order,
   clean: (s, id) => (s.phase === 'draw' && id[0] === 'g' ? `g${norm(id.slice(1))}` : id), // birinchi harf - javob belgisi
   limit: (s) => LIMIT[s.phase],
   soft: (s) => s.phase === 'draw', // topa olmaslik - kechikish emas

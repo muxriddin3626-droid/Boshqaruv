@@ -101,7 +101,7 @@ function apply(s) {
   s.step++;
   if (s.phase === 'pick') {
     s.t += TICK.pick;
-    if (s.t >= PICK || s.ready.every((x, i) => x || s.bots.includes(i))) Object.assign(s, { phase: 'ready', t: 0 });
+    if (s.t >= PICK || s.ready.every((x, i) => x || s.bots.includes(i) || s.gone?.includes(i))) Object.assign(s, { phase: 'ready', t: 0 });
   } else if (s.phase === 'ready') s.phase = 'run';
   else if (s.phase === 'run') run(s);
   else if (s.q === ROUNDS - 1) s.over = {};

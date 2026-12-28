@@ -17,7 +17,19 @@ function start(id, n) {
   return { id, n, hands, deck, pile: [], top, color: top[0], dir: 1, turn: 0, drawn: null, plies: 0, mixes: 0, last: null, over: null };
 }
 
-const next = (s, k = 1) => (((s.turn + s.dir * k) % s.n) + s.n) % s.n;
+function next(s, k = 1) {
+  let i = s.turn;
+  for (; k > 0; k--) do i = (i + s.dir + s.n) % s.n; while (s.gone?.includes(i));
+  return i;
+}
+const count = (s) => s.n - (s.gone?.length || 0);
+function out(s, i) {
+  s.plies++;
+  s.pile.push(...s.hands[i]);
+  s.hands[i] = [];
+  s.last = null;
+  if (s.turn === i) Object.assign(s, { drawn: null, turn: next(s) });
+}
 
 // +4 faqat shu rangli karta bo'lmaganda tashlanadi.
 function fits(s, hand, x) {
@@ -65,10 +77,10 @@ function apply(s, i, id) {
     s.pile.push(s.top);
     Object.assign(s, { top: card, color: wild(card) ? id[1] : card[0], drawn: null, last: { by: i, what: 'karta', card } });
     const act = card.at(-1);
-    if (act === 'R' && s.n > 2) s.dir = -s.dir;
+    if (act === 'R' && count(s) > 2) s.dir = -s.dir;
     const hit = next(s);
     if (act === 'D' || act === 'F') Object.assign(s.last, { to: hit, n: draw(s, hit, act === 'D' ? 2 : 4).length });
-    const skip = 'SDF'.includes(act) || (act === 'R' && s.n === 2);
+    const skip = 'SDF'.includes(act) || (act === 'R' && count(s) === 2);
     if (skip) s.last.to = hit;
     if (!s.hands[i].length) s.over = { winner: i };
     s.turn = next(s, skip ? 2 : 1);
@@ -76,7 +88,7 @@ function apply(s, i, id) {
   if (!s.over && s.plies >= MAX_PLIES) s.over = { winner: order(s)[0] };
 }
 
-const order = (s) => s.hands.map((h, i) => [sum(h), h.length, i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]);
+const order = (s) => s.hands.map((h, i) => [s.gone?.includes(i) ? 1e6 : sum(h), h.length, i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]);
 
 function policy(s, i) {
   const ids = legal(s, i);
@@ -91,13 +103,13 @@ module.exports = {
   blunder: true,
   name: 'Rang-barang', icon: '🌈', sizes: [2, 3, 4], ms: 30000, ALL,
   about: 'Rangi yoki raqami mos kartani tashlang. +2, +4, teskari va oʻtkazish kartalari bor. Kartasi birinchi tugagan yutadi.',
-  start, step: (s) => s.plies, waiting: (s) => [s.turn], legal, apply, policy,
+  start, out, step: (s) => s.plies, waiting: (s) => [s.turn], legal, apply, policy,
   seat: (s, i, done) => ({ count: s.hands[i].length, hand: done ? s.hands[i] : null, place: done ? order(s).indexOf(i) + 1 : 0 }),
   view: (s, me) => ({
     hand: s.hands[me], turn: s.turn, top: s.top, color: s.color, dir: s.dir, deck: s.deck.length, plies: s.plies,
     drawn: s.turn === me ? s.drawn : null, last: s.last, winner: s.over?.winner ?? null,
   }),
-  result: (s) => s.hands.map((_, i) => (i === s.over.winner ? 'first' : i === order(s).at(-1) ? 'loser' : 'safe')),
+  result: (s) => s.hands.map((_, i) => (i === s.over.winner ? 'first' : i === order(s).at(-1) || s.gone?.includes(i) ? 'loser' : 'safe')),
   order,
   say: (s, i) => (i === s.over.winner ? '🏆 Siz yutdingiz!' : `😔 Bu safar boʻlmadi, qoʻlingizda ${s.hands[i].length} ta karta qoldi`),
   mark: (s, i) => (s.hands[i].length ? ` - ${s.hands[i].length} ta karta` : ''),
