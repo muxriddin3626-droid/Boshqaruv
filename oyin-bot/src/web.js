@@ -27,9 +27,10 @@ const FILES = {
   '/app/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/app/sahna.js': ['sahna.js', 'text/javascript; charset=utf-8'],
   '/app/sahna2.js': ['sahna2.js', 'text/javascript; charset=utf-8'],
+  '/app/ustki.js': ['ustki.js', 'text/javascript; charset=utf-8'],
   '/app/hajm.js': ['hajm.js', 'text/javascript; charset=utf-8'],
   '/app/doska3d.js': ['doska3d.js', 'text/javascript; charset=utf-8'],
-  '/app/three-188.js': ['three-188.js', 'text/javascript; charset=utf-8', 'public, max-age=2592000'], // three.js r188 (MIT), faqat kerakli qismi
+  '/app/three-188-2.js': ['three-188-2.js', 'text/javascript; charset=utf-8', 'public, max-age=2592000'], // three.js r188 (MIT), faqat kerakli qismi
   '/app/pieces.js': ['pieces.js', 'text/javascript; charset=utf-8'],
   '/app/love': ['love.html', 'text/html; charset=utf-8'],
   '/app/club': ['club.html', 'text/html; charset=utf-8'],

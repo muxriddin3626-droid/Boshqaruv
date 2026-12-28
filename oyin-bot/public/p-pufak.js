@@ -1,7 +1,9 @@
 // "Pufakchalar jangi" ekrani: nishonga olib otish. Natijani server hisoblaydi, to'p uchguncha javob yetib keladi.
 import { make } from './table.js';
 import { sound, buzz } from './fx.js';
-import { stage, still } from './canvas.js';
+import { still } from './canvas.js';
+import { stage3 } from './hajm.js';
+import { bubbles } from './sahna2.js';
 import { how, hint, seats, shout } from './race.js';
 import './pufak-sim.js';
 
@@ -15,6 +17,7 @@ const PAINT = [['#ff7a95', '#d81f4f'], ['#ffd84d', '#e39a00'], ['#6ee07f', '#1f9
 let my = null;
 
 function bubble(ctx, x, y, r, k) {
+  if (my.balls) return my.balls.push([x, y, r, k, ctx.globalAlpha]);
   const [light, dark] = PAINT[k];
   const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
   g.addColorStop(0, '#fff');
@@ -80,10 +83,7 @@ function load(g) {
   Object.assign(my, { rows: parse(s.rows), odd: s.odd, hand: [...g.hand], fly: null });
 }
 
-function draw(ctx, w, h, time) {
-  const { g } = my;
-  settle(time);
-  const c = w / W;
+function back(ctx, w, h) {
   const bg = ctx.createLinearGradient(0, 0, 0, h);
   bg.addColorStop(0, '#2c2170');
   bg.addColorStop(1, '#8c3f9e');
@@ -91,6 +91,13 @@ function draw(ctx, w, h, time) {
   ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = '#ffffff30';
   for (let k = 0; k < 26; k++) ctx.fillRect(((k * 61) % 100) * 0.01 * w, ((k * 37) % 100) * 0.01 * h, 2, 2);
+}
+function draw(ctx, w, h, time, w3) {
+  const { g } = my;
+  settle(time);
+  const c = w / W;
+  my.balls = w3 ? [] : null;
+  if (!w3) back(ctx, w, h);
   const line = (1 + (ROWS - 0.45) * TALL) * c;
   ctx.setLineDash([c * 0.6, c * 0.5]);
   ctx.strokeStyle = my.rows.length >= ROWS - 1 && Math.floor(time / 200) % 2 ? '#ff4d5e' : '#ffffff60';
@@ -168,6 +175,11 @@ function draw(ctx, w, h, time) {
       ctx.globalAlpha = 1;
     }
   }
+  if (w3) {
+    w3.show(my.balls.map(([x, y, r, k, a]) => [x / c, y / c, r / c, k, a]));
+    w3.render(w, h);
+    my.balls = null;
+  }
   if (my.word && time - my.wordAt < 1100) shout(ctx, w, my.word, w * (my.word.length > 14 ? 0.068 : 0.11), h * 0.62 - (time - my.wordAt) * 0.02, '#ffe45c');
   if (!g.n && !my.hold && free) shout(ctx, w, '👆 Nishonga oling, qoʻyib yuboring', w * 0.052, h * 0.72);
 }
@@ -222,9 +234,9 @@ export const rejoined = (g) => load(g);
 export function render(root, g, ui) {
   if (my?.id !== g.id) {
     my = { id: g.id, top: make('div'), bits: [], fly: null, foot: ui.text('p', 'quiz-foot', '3 ta bir xil rang yoriladi. Koʻp yorsangiz, raqibga qator tushadi') };
-    my.el = stage('field-bubble', 'Pufakchalar maydoni. Barmoqni surib nishonga oling va qoʻyib yuboring', W / H, draw);
+    my.el = stage3('field-bubble', 'Pufakchalar maydoni. Barmoqni surib nishonga oling va qoʻyib yuboring', W / H, draw, (w) => bubbles(w, { W, H }, PAINT), { area: 12, soft: 2048 });
     touch(my.el);
   }
-  if (my.top.parentNode !== root) root.replaceChildren(my.top, my.el, my.foot);
+  if (my.top.parentNode !== root) root.replaceChildren(my.top, my.el.box, my.foot);
   frame(g, ui);
 }

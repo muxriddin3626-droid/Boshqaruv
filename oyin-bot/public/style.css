@@ -608,3 +608,12 @@ canvas.joined { width: min(100%, 300px); border-radius: 18px; } canvas.joined.fr
 .arena-box { position: relative; display: grid; justify-content: center; } .arena-box .deep { position: absolute; inset: 0; margin: auto; display: none; border-radius: 14px; } .arena-box.d3 .deep { display: block; height: 100%; } .arena-box > .arena { grid-area: 1 / 1; position: relative; }
 .arena-box > .pool { grid-area: 1 / 1; position: relative; } .arena-box.d3 > .pool { aspect-ratio: .6; } .arena-box.d3 > .field-puck { box-shadow: none; aspect-ratio: .68 !important; }
 .goal > .deep { position: absolute; inset: 0; width: 100%; height: 100%; display: none; } .goal.d3 { height: min(48vh, 400px); } .goal.d3 > .deep { display: block; } .goal.d3 > .net, .goal.d3 > .keeper, .goal.d3 > .ball { display: none; }
+
+/* Tekis taxta ustidagi hajmli narsalar */
+.over { position: absolute; left: 0; bottom: 0; z-index: 6; width: 100%; pointer-events: none; }
+#board.nardi.d3 .chip, #board.nardi.d3 .now b { opacity: 0; } .ludo { position: relative; } .ludo.d3 .tok > :not(.halo):not(.tap) { opacity: 0; }
+.trade.d3 .pawn, .trade.d3 .trade-dice { opacity: 0; } .trade.d3 .plot i { font-size: 0; }
+.sea-grid.d3 .at { opacity: 0; } .sea-grid.d3 .miss::after, .sea-grid.d3 .hit::after, .sea-grid.d3 .sunk::after { display: none; } .sea-grid.d3 { overflow: visible; }
+.brick-field { position: relative; } .brick-field.d3 .brick[class*=' k'] { background: #171b45; box-shadow: none; border: 1px solid #262c66; opacity: 1; animation: none; outline: 0; }
+.field.d3 { overflow: visible; } .field.d3 .candy { opacity: 0; }
+#board.nardi.d3 > button { opacity: 1; pointer-events: auto; }

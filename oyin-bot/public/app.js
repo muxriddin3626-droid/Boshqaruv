@@ -4,6 +4,7 @@ import { TABLES } from './table.js';
 import { openShare } from './share.js';
 import { howButton, howTurn, firstTime } from './how.js';
 import { board3d, KINDS as DEEP } from './doska3d.js';
+import { nardi } from './ustki.js';
 import { wanted, prefer, works, tell } from './hajm.js';
 import { sound, buzz, react, burst, soundButton, counts } from './fx.js';
 
@@ -214,7 +215,7 @@ function glide(el, from, stops, ms) {
   el.animate([from, ...stops].map((r) => ({ transform: put(r), easing: 'cubic-bezier(.3, .1, .25, 1)' })), { duration: ms }).finished.then(end, end);
 }
 function slide(was) {
-  if (deep || calm.matches || !was || was.kind !== g.kind || !g.last || String(was.last) === String(g.last) || g.status === 'cancelled') return;
+  if (deep || $('#board').matches('.nardi.d3') || calm.matches || !was || was.kind !== g.kind || !g.last || String(was.last) === String(g.last) || g.status === 'cancelled') return;
   if (g.kind === 'nardi') {
     // last - shu navbatdagi hamma yurishlar: [qayerdan, qayerga, ...]
     const [a, b] = g.last.slice(-2);
@@ -462,6 +463,7 @@ const die = (n) => `<svg viewBox="0 0 32 32" role="img" aria-label="${n}"><rect 
 const put = (el, html) => el.dataset.html !== html && Object.assign(el, { innerHTML: el.dataset.html = html });
 
 let rolled = null;
+let chips = null; // hajmli toshlar va zarlar
 function renderNardi(targets) {
   const sources = new Set(path.length ? [] : g.moves.map((m) => m.path[0]));
   cells.forEach((el, i) => {
@@ -496,6 +498,8 @@ function renderNardi(targets) {
   $('.now').classList.toggle('roll', rolled !== null && rolled !== roll);
   rolled = roll;
   put($('.prev'), prev ? prev.dice.map((d) => `<b class="d${prev.color}">${die(d)}</b>`).join('') : '');
+  chips ||= nardi($('#board'));
+  chips.show(g);
 }
 
 function renderFace(el, person) {

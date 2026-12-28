@@ -1,6 +1,6 @@
 // Shirinliklar va tort rasmlari (Shirinliklar jangi, Tort ustasi).
-const HUE = [['#ff8fb4', '#e11d5a'], ['#fff07a', '#f0a800'], ['#a6f08a', '#1fa038'], ['#8fdcff', '#1674e0'], ['#d9a8ff', '#8130d8'], ['#ffc08a', '#f0650e']];
-const SHAPE = [
+export const HUE = [['#ff8fb4', '#e11d5a'], ['#fff07a', '#f0a800'], ['#a6f08a', '#1fa038'], ['#8fdcff', '#1674e0'], ['#d9a8ff', '#8130d8'], ['#ffc08a', '#f0650e']];
+export const SHAPE = [
   'M50 87C8 58 10 20 34 18c9 0 14 6 16 11 2-5 7-11 16-11 24 2 26 40-16 69z',
   'M50 9l12 25 28 4-20 20 5 28-25-13-25 13 5-28L10 38l28-4z',
   'M50 12a38 38 0 1 0 .1 0z',

@@ -1,4 +1,5 @@
 // Durak, domino va dengiz jangi ko'rinishi. Bu yerga faqat server ma'lumoti (karta kodlari, raqamlar) keladi.
+import { fleet } from './ustki.js';
 import { cardFace, suitIcon, tileFace, chainSvg, shipSvg } from './cards.js';
 
 const other = (c) => (c === 'w' ? 'b' : 'w');
@@ -170,6 +171,12 @@ let layout = null; // [{ at, dir }] - hali yuborilmagan joylashuv
 let ready = false;
 let picked = null;
 let seaGame = null;
+let ships = null; // katta dengizdagi hajmli kemalar
+function deepSea(box, boats, signs = []) {
+  if (ships) ships.move(box);
+  else ships = fleet(box);
+  ships.show({ boats, signs });
+}
 
 const cellsOf = ({ at, dir }, len) => {
   const fits = dir === 'v' ? Math.floor(at / 10) + len <= 10 : (at % 10) + len <= 10;
@@ -260,6 +267,7 @@ function seaPlace(g, root, play) {
     );
   }
   root.replaceChildren(make('p', 'num', done ? 'Kemalaringiz joyida. Raqib kutilmoqda...' : 'Yoqsa, «Tayyor» ni bosing. Koʻchirish: kemani bosing, keyin yangi joyini. Yana bosilsa - buriladi.'), sea, acts);
+  deepSea(sea, boats);
 }
 
 const fleetText = (left) => [4, 3, 2, 1].map((n) => `${'▪'.repeat(n)}×${left.filter((x) => x === n).length}`).join('  ');
@@ -269,6 +277,8 @@ function sea(g, root, play) {
     seaGame = g.id;
     layout = picked = null;
     ready = false;
+    ships?.end();
+    ships = null;
   }
   const x = g.extra;
   if (x.stage === 'place') {
@@ -293,6 +303,7 @@ function sea(g, root, play) {
     make('p', 'num', `🛡 Sizning dengizingiz<br>Qoldi: ${fleetText(x.mine.left)}`),
     grid('small', cls('mine'), () => null, toBoats(x.mine.ships, x.mine.marks))
   );
+  deepSea(root.querySelector('.sea-grid.big'), toBoats(x.rival.ships || wrecks(x.rival.marks), x.rival.marks), [...x.rival.marks].map((m) => (m === 'o' || m === 'x' || m === 'X' ? m : '')));
 }
 
 function seaHint(g) {

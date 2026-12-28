@@ -1,6 +1,7 @@
 // Bloklar: shaklni 8x8 maydonga olib borish, to'lgan qator va ustun yo'qoladi.
 import { el, pic } from './yakka.js';
 import { sound, buzz } from './fx.js';
+import { bricks } from './ustki.js';
 
 const sim = globalThis.yakkaSim;
 const { N, SHAPES } = sim;
@@ -16,6 +17,7 @@ export function mount(ctx) {
   const grid = el('div', 'grid', Array.from({ length: N * N }, () => el('i')));
   const hand = el('div', 'hand');
   ctx.root.append(top, grid, hand);
+  bricks(grid, N, (x) => getComputedStyle(x).getPropertyValue('--a').trim());
 
   function shape(piece) {
     const cells = SHAPES[piece.s];
@@ -30,7 +32,7 @@ export function mount(ctx) {
     return p;
   }
   function paint() {
-    [...grid.children].forEach((x, i) => (x.className = s.b[i] ? `k${s.b[i]}` : ''));
+    [...grid.children].slice(0, N * N).forEach((x, i) => (x.className = s.b[i] ? `k${s.b[i]}` : ''));
     now.textContent = s.points;
     hand.replaceChildren(...s.hand.map((piece, k) => {
       const box = el('span', 'slot');
@@ -71,7 +73,7 @@ export function mount(ctx) {
     const key = ok ? `${row},${col}` : '';
     if (drag.key === key) return;
     drag.key = key;
-    [...grid.children].forEach((c, i) => (c.className = s.b[i] ? `k${s.b[i]}` : ''));
+    [...grid.children].slice(0, N * N).forEach((c, i) => (c.className = s.b[i] ? `k${s.b[i]}` : ''));
     if (!ok) return;
     const { lines } = sim.blokPut(s.b, piece.s, row, col, piece.c);
     for (const i of lines) grid.children[i].className = `k${piece.c} soon`;

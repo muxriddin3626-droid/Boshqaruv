@@ -1,6 +1,7 @@
 // Ludo ekrani: 15x15 taxta. O'z rangim doim chap pastda turadi.
 import { make, button } from './table.js';
 import { sound, buzz } from './fx.js';
+import { ludo } from './ustki.js';
 
 const COLOR = ['#e5383b', '#2fa84f', '#f4b400', '#2b7de9'];
 const DEEP = ['#9d1217', '#17692d', '#a87600', '#134ea0'];
@@ -24,6 +25,7 @@ let shown = null; // ekrandagi toshlar joyi
 let shownPly = -1;
 let busyUntil = 0;
 let board = null;
+let men = null; // hajmli toshlar
 let run = 0;
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -55,13 +57,16 @@ function layout(g, view) {
     const key = `${at[0].toFixed(1)}:${at[1].toFixed(1)}`;
     cells.set(key, [...(cells.get(key) || []), { i, k, at }]);
   }));
+  const all = [];
   for (const list of cells.values()) {
     list.forEach(({ i, k, at: [r, c] }, n) => {
       const el = board.querySelector(`[data-t="${i}${k}"]`);
       const shift = list.length > 1 ? (n - (list.length - 1) / 2) * Math.min(0.42, 1 / list.length) : 0;
       el.style.transform = `translate(${c + 0.5 + shift}px, ${r + 0.5}px) scale(${list.length > 1 ? 0.78 : 1})`;
+      all.push({ i, k, x: c + 0.5 + shift, y: r + 0.62, s: list.length > 1 ? 0.8 : 1 });
     });
   }
+  men?.show(all);
 }
 
 async function animate(g) {
@@ -132,6 +137,7 @@ export function render(root, g, ui) {
   if (!board) {
     shown = Object.assign(g.tokens.map((l) => l.slice()), { spin: build(g, ui) });
     shownPly = g.plies;
+    men = ludo(board, g.seats.map((s) => COLOR[s.color]));
     layout(g, shown);
   }
   const fresh = shownPly !== g.plies;

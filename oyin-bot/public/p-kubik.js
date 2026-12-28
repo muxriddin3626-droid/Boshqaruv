@@ -1,6 +1,7 @@
 // "Kubiklar jangi" ekrani: shaklni barmoq bilan maydonga olib borib qo'yish.
 import { make } from './table.js';
 import { sound, buzz } from './fx.js';
+import { bricks } from './ustki.js';
 
 export const quiet = true;
 export const clock = true;
@@ -34,7 +35,7 @@ function shout(text, cls = '') {
 
 function paint(cells) {
   my.cells = cells;
-  [...my.field.children].forEach((el, k) => (el.className = cells[k] === '.' ? 'brick' : `brick k${cells[k]}`));
+  [...my.field.children].slice(0, N * N).forEach((el, k) => (el.className = cells[k] === '.' ? 'brick' : `brick k${cells[k]}`));
 }
 function hand(g) {
   if (my.drag) return; // barmoq ostidagi shakl almashsa, telefonda surish uzilib qoladi
@@ -166,6 +167,7 @@ export function render(root, g, ui) {
     my.field.ariaLabel = 'Kubiklar maydoni';
     my.field.append(...Array.from({ length: N * N }, () => make('i', 'brick')));
     my.wrap.append(my.field);
+    bricks(my.field, N, (el) => getComputedStyle(el).getPropertyValue('--c').trim());
   }
   const done = g.status === 'done';
   my.foot.textContent = done ? `Portlatgan qatorlaringiz: ${g.seats[g.me].lines}` : 'Shaklni barmoq bilan maydonga suring';

@@ -1,7 +1,8 @@
 // "Shirinliklar jangi" ekrani: maydon, surish, portlash va tushish harakatlari.
 import { make } from './table.js';
 import { sound, buzz } from './fx.js';
-import { candy, candyName, DEFS } from './sweets.js';
+import { candy, candyName, DEFS, SHAPE, HUE } from './sweets.js';
+import { sweets } from './ustki.js';
 
 export const quiet = true;
 export const clock = true;
@@ -17,10 +18,12 @@ export function hint(g, ui) {
 
 function place(el, at) {
   el.style.transform = `translate(${(at % b.w) * 100}%, ${Math.floor(at / b.w) * 100}%)`;
+  b.deep.place(el, at);
 }
 function paint(el, kind) {
   if (el.dataset.kind === kind) return;
   el.dataset.kind = kind;
+  b.deep.paint(el, kind);
   el.firstChild.innerHTML = candy(kind);
   el.classList.toggle('strong', kind.length > 1 || kind === '*');
 }
@@ -32,7 +35,8 @@ function tile(kind, at) {
   return el;
 }
 function reset(g) {
-  b.field.replaceChildren();
+  b.field.querySelectorAll('.candy').forEach((el) => el.remove());
+  b.deep.clear();
   b.tiles = g.cells.map((kind, at) => tile(kind, at));
   b.left = g.left;
   b.sel = null;
@@ -43,7 +47,10 @@ function reset(g) {
 async function step({ gone, made, cells }, combo) {
   const next = cells.split(',');
   const keep = new Map(made);
-  for (const at of gone) if (!keep.has(at)) b.tiles[at].classList.add('gone');
+  for (const at of gone) if (!keep.has(at)) {
+    b.tiles[at].classList.add('gone');
+    b.deep.gone(b.tiles[at]);
+  }
   for (const [at, kind] of made) paint(b.tiles[at], kind);
   sound(combo > 1 ? 'coin' : 'pop');
   if (gone.length > 6 || made.length) buzz('move');
@@ -131,6 +138,7 @@ function choose(at, ui) {
     if (from === at) return;
     b.sel = at;
     b.tiles[at].classList.add('sel');
+    b.deep.wake();
     sound('card');
     return;
   }
@@ -161,6 +169,7 @@ export function tick(g) {
   if (!b || b.id !== g.id || b.busy || b.sent !== null || g.status !== 'active' || Date.now() - b.idle < 6000 || !g.moves.length) return;
   const [x, y] = g.moves[0].id.split('-');
   for (const at of [x, y]) b.tiles[at]?.classList.add('nudge');
+  b.deep.wake();
 }
 
 export function render(root, g, ui) {
@@ -172,6 +181,7 @@ export function render(root, g, ui) {
     b.field.setAttribute('role', 'application');
     b.field.ariaLabel = 'Shirinliklar maydoni';
     el.append(b.field);
+    b.deep = sweets(b.field, g.w, g.h, SHAPE, HUE);
     reset(g);
     let down = null;
     const cell = (e) => {

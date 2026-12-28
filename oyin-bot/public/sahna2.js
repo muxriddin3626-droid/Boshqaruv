@@ -791,3 +791,29 @@ export function jar(w, { W, H, SIZES }, draw, leaves) {
     }
   };
 }
+
+// ---------- Pufakchalar ----------
+export function bubbles(w, { W, H }, colors) {
+  const { T, scene } = w;
+  w.sized = () => w.glass(W, H, { up: 7, far: 40 });
+  w.sun.position.set(-8, 16, 22);
+  const wall = picture(T, 256, 512, (c) => {
+    const s = c.createLinearGradient(0, 0, 0, 512);
+    s.addColorStop(0, '#2c2170');
+    s.addColorStop(1, '#8c3f9e');
+    c.fillStyle = s;
+    c.fillRect(0, 0, 256, 512);
+    c.fillStyle = 'rgba(255, 255, 255, .28)';
+    for (let k = 0; k < 40; k++) c.fillRect((k * 157) % 256, (k * 211) % 512, 2, 2);
+  });
+  scene.add(mesh(T, new T.PlaneGeometry(W * 1.4, H * 1.3), paint(T, '#fff', 0.9, { map: wall }), [0, 0, -1.6], false));
+  const ball = new T.SphereGeometry(1, 26, 18);
+  const sets = colors.map(([light, dark]) => many(T, scene, ball, paint(T, light, 0.1, { emissive: dark, emissiveIntensity: 0.28 }), 260));
+  const soft = colors.map(([light]) => many(T, scene, ball, new T.MeshStandardMaterial({ color: light, transparent: true, opacity: 0.45, depthWrite: false }), 120, false));
+  // list: [x, y, r, rang, tiniqlik]
+  w.show = (list) => {
+    const at = (test) => colors.map((_, k) => list.filter((b) => b[3] === k && test(b[4])).map(([x, y, r]) => [x - W / 2, H / 2 - y, 0, r]));
+    at((a) => a > 0.98).forEach((l, k) => sets[k].put(l));
+    at((a) => a <= 0.98).forEach((l, k) => soft[k].put(l));
+  };
+}

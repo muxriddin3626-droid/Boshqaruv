@@ -1,6 +1,7 @@
 // "Savdogar" ekrani: 24 katakli taxta. Har yurish voqealari (zar, yurish, ijara) navbat bilan ko'rsatiladi.
 import { make, button } from './table.js';
 import { sound, buzz } from './fx.js';
+import { trade } from './ustki.js';
 
 const COLORS = [['#35d07f', '#157a45'], ['#ff6b7d', '#b52640'], ['#ffc53d', '#b87400'], ['#57b7ff', '#1c62bb']];
 const GROUPS = ['#a9714b', '#5cc8e8', '#e866b0', '#f58a34', '#e5383b', '#e3b505', '#2b6fe0'];
@@ -55,10 +56,16 @@ function tokens() {
     const [r, c] = spot(k);
     list.forEach((i, n) => {
       const [dx, dy] = list.length === 1 ? [0, 0] : [[-1, -1], [1, 1], [1, -1], [-1, 1]][n].map((v) => v * 2.7);
+      my.spots[i] = [dx * 0.07, -dy * 0.07 - 0.12];
       my.men[i].style.left = `${((c + 0.5) / 7) * 100 + dx}%`;
       my.men[i].style.top = `${((r + 0.5) / 7) * 100 + dy + 2.4}%`;
     });
   }
+  deep();
+}
+// Hajmli odamchalar, uylar va zar.
+function deep(roll = false) {
+  my.deep.show({ men: my.at.map((k, i) => ({ k, dx: my.spots[i]?.[0] || 0, dy: my.spots[i]?.[1] || 0, out: my.g.seats[i].out })), up: my.homes, dice: my.dice, faces: my.faces, roll });
 }
 function tell(text) {
   my.log = [...my.log, text].slice(-3);
@@ -77,6 +84,8 @@ async function play(g) {
       my.dice.classList.remove('roll');
       void my.dice.offsetWidth;
       my.dice.classList.add('roll');
+      my.faces = x.d;
+      deep(true);
       sound('card');
       await pause(650);
       continue;
@@ -183,6 +192,7 @@ function build(g, ui) {
   });
   my.board.append(...my.cells, my.mid, ...my.men);
   my.foot = ui.text('p', 'quiz-foot', '');
+  Object.assign(my, { spots: [], homes: {}, faces: g.dice || [6, 6], deep: trade(my.board, COLORS) });
   tokens();
 }
 function paint(g) {
@@ -225,9 +235,11 @@ export function render(root, g, ui) {
       });
     }));
     paint(g);
+    my.homes = g.up;
   }
   my.cells.forEach((el, k) => el.classList.toggle('here', g.status === 'active' && !my.busy && k === g.at[g.turn]));
   middle(g, ui);
   if (!my.busy) my.foot.textContent = done ? `Boyligingiz: ${g.seats[g.me].rich} (pul va mulk)` : `${Math.min(g.round, g.total)} / ${g.total}-aylanma · boyligingiz ${g.seats[g.me].rich}`;
   if (my.top.parentNode !== root) root.replaceChildren(my.top, my.board, my.foot);
+  deep();
 }
