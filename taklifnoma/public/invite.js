@@ -90,7 +90,7 @@
     const date = `${pad(day)}.${pad(m)}.${y}`;
     $('heroDate').textContent = `${date} · ${d.time}`;
     $('endDate').textContent = date;
-    if (d.photo && !th.wow) {
+    if (d.photo && !th.wow && !th.swan) {
       $('heroImg').src = d.photo;
       $('heroImg').alt = names;
     }
@@ -98,6 +98,7 @@
     if (th.bloom) Bloom.build(d);
     if (th.kino) Kino.build(d);
     if (th.wow) Wow.build(d);
+    if (th.swan) Oqqush.build(d);
     if (d.cut) Dala.place(d);
     $('title').textContent = d.title || 'Qadrli mehmonlar!';
     $('welcome').textContent = d.welcome;
@@ -174,6 +175,7 @@
     if (th.bloom) Bloom.finish(d);
     if (th.kino) Kino.finish(d);
     if (th.wow) Wow.finish(d);
+    if (th.swan) Oqqush.finish(d);
     I18n.start([d.groom, d.bride]);
   }
 
