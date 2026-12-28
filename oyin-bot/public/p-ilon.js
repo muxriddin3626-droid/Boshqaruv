@@ -1,7 +1,9 @@
 // "Ilonlar jangi" ekrani: maydonni server yuritadi, bu yerda qadamlar orasi silliq chiziladi.
 import { make } from './table.js';
 import { sound, buzz } from './fx.js';
-import { stage, swipes, still } from './canvas.js';
+import { swipes, still } from './canvas.js';
+import { stage3 } from './hajm.js';
+import { garden } from './sahna2.js';
 
 export const quiet = true;
 const COLORS = [['#35d07f', '#1c9c58'], ['#ff6b7d', '#cf3350'], ['#ffc53d', '#d98a06'], ['#57b7ff', '#2374d6']];
@@ -26,10 +28,40 @@ export function effects(was, g) {
   }
 }
 
-function draw(ctx, w, h, now) {
+// Ilonlarning shu ondagi joyi (kataklarda): bosh yangi katakka, dum eski katagidan sirg'alib keladi.
+function bodies(now, part) {
+  const { g } = my;
+  const at = (k) => [k % g.w, Math.floor(k / g.w)];
+  return g.snakes.map((s, i) => {
+    const old = my.was?.q === g.q ? my.was.snakes[i] : null;
+    if (!s.alive) {
+      if (!old?.alive && !(my.gone[i] > now)) return { on: false };
+      my.gone[i] ||= now + 500;
+    }
+    const pts = s.body.map(at);
+    if (old && s.alive && part < 1 && old.body[0] !== s.body[0]) {
+      const mix = (a, b) => [a[0] + (b[0] - a[0]) * part, a[1] + (b[1] - a[1]) * part];
+      const [head, tail] = [mix(at(old.body[0]), pts[0]), mix(at(old.body.at(-1)), pts.at(-1))];
+      pts[0] = head;
+      if (old.body.at(-1) !== s.body.at(-1)) pts.push(tail);
+    }
+    return { on: true, pts, dir: s.dir, dead: !s.alive };
+  });
+}
+
+function draw(ctx, w, h, now, w3) {
   const { g } = my;
   const c = w / g.w;
   const part = still || g.phase !== 'run' ? 1 : Math.min(1, (now - my.at) / g.limit);
+  const list = bodies(now, part);
+  if (w3) {
+    w3.show({ g, snakes: list, now });
+    w3.render(w, h);
+    const [x, y] = [g.snakes[g.me].body[0] % g.w, Math.floor(g.snakes[g.me].body[0] / g.w)];
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    return words(ctx, w, h, now, c, w3.screen(...w3.at(x, y, 0.5), w, h));
+  }
   ctx.fillStyle = '#17402f';
   ctx.fillRect(0, 0, w, h);
   for (let y = 0; y < g.h; y++) for (let x = y % 2; x < g.w; x += 2) {
@@ -53,21 +85,10 @@ function draw(ctx, w, h, now) {
   ctx.font = `${c * 0.86}px sans-serif`;
   ctx.fillStyle = '#fff';
   for (const k of g.apples) ctx.fillText('🍎', at(k)[0], at(k)[1] + c * 0.06);
-  g.snakes.forEach((s, i) => {
-    const old = my.was?.q === g.q ? my.was.snakes[i] : null;
-    if (!s.alive) {
-      if (!old?.alive && !(my.gone[i] > now)) return;
-      my.gone[i] ||= now + 500;
-    }
-    const dead = !s.alive;
-    // Bosh yangi katakka, dum eski katagidan sirg'alib keladi.
-    const pts = s.body.map(at);
-    if (old && s.alive && part < 1 && old.body[0] !== s.body[0]) {
-      const mix = (a, b) => [a[0] + (b[0] - a[0]) * part, a[1] + (b[1] - a[1]) * part];
-      const [head, tail] = [mix(at(old.body[0]), pts[0]), mix(at(old.body.at(-1)), pts.at(-1))];
-      pts[0] = head;
-      if (old.body.at(-1) !== s.body.at(-1)) pts.push(at(s.body.at(-1)).map((_, n) => tail[n]));
-    }
+  list.forEach((s, i) => {
+    if (!s.on) return;
+    const { dead } = s;
+    const pts = s.pts.map(([x, y]) => [(x + 0.5) * c, (y + 0.5) * c]);
     ctx.globalAlpha = dead ? 0.35 : 1;
     ctx.lineCap = ctx.lineJoin = 'round';
     for (const [color, wide] of [[i === g.me ? '#fff' : COLORS[i][1], c * (i === g.me ? 0.98 : 0.88)], [COLORS[i][0], c * 0.74]]) {
@@ -93,6 +114,10 @@ function draw(ctx, w, h, now) {
     ctx.restore();
     ctx.globalAlpha = 1;
   });
+  words(ctx, w, h, now, c, at(g.snakes[g.me].body[0]));
+}
+function words(ctx, w, h, now, c, spot) {
+  const { g } = my;
   const say = (big, small) => {
     ctx.fillStyle = 'rgba(10, 25, 20, .62)';
     ctx.fillRect(0, h * 0.36, w, h * 0.24);
@@ -105,7 +130,7 @@ function draw(ctx, w, h, now) {
   if (g.phase === 'ready') {
     say(String(Math.max(1, Math.ceil((g.time - (now - my.at)) / 1000))), `${g.q + 1} / ${g.total}-raund. Siz oq hoshiyali ilonsiz`);
     // Birinchi raundda o'zi qaysi ilon ekanini adashtirmasin.
-    const [x, y] = at(g.snakes[g.me].body[0]);
+    const [x, y] = spot;
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -151,13 +176,13 @@ export function frame(g, ui) {
 export function render(root, g, ui) {
   if (my?.id !== g.id) {
     my = { id: g.id, top: make('div'), gone: [] };
-    my.el = stage('field-snake', 'Ilonlar maydoni. Burish uchun suring', g.w / g.h, draw);
+    my.el = stage3('field-snake', 'Ilonlar maydoni. Burish uchun suring', g.w / g.h, draw, (w) => garden(w, my.g, COLORS), { area: Math.max(g.w, g.h) * 0.62 });
     my.foot = ui.text('p', 'quiz-foot', '');
     swipes(my.el, (dir) => {
       if (my.g.phase !== 'show' && my.g.snakes[my.g.me].alive) ui.send(String(dir));
     });
   }
   my.foot.textContent = g.status === 'done' ? `Yutgan raundlaringiz: ${g.seats[g.me].wins} / ${g.total}` : 'Barmoqni maydonda suring 👆👉👇👈';
-  if (my.top.parentNode !== root) root.replaceChildren(my.top, my.el, my.foot);
+  if (my.top.parentNode !== root) root.replaceChildren(my.top, my.el.box, my.foot);
   frame(g, ui);
 }

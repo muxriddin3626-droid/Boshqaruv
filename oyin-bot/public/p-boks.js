@@ -1,7 +1,9 @@
 // "Boks" ekrani: ikki bokschi yon tomondan, pastda to'rtta tugma. Jangni server yuritadi.
 import { make } from './table.js';
 import { sound, buzz } from './fx.js';
-import { stage, still } from './canvas.js';
+import { still } from './canvas.js';
+import { stage3 } from './hajm.js';
+import { boxing } from './sahna2.js';
 
 export const quiet = true;
 const TICK = 50;
@@ -182,6 +184,11 @@ function ring(ctx, w, h, now) {
 
 function bars(ctx, w, now) {
   const { g } = my;
+  const shade = ctx.createLinearGradient(0, 0, 0, 64);
+  shade.addColorStop(0, 'rgba(15, 10, 40, .75)');
+  shade.addColorStop(1, 'rgba(15, 10, 40, 0)');
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, w, 64);
   [g.me, 1 - g.me].forEach((i, side) => {
     const [hp, st] = g.men[i];
     my.hp[side] = mix(my.hp[side] ?? hp, hp, 0.12);
@@ -210,12 +217,13 @@ function bars(ctx, w, now) {
 }
 
 const WORD = { jab: '', hook: 'BUM!', block: 'Himoya', miss: 'Chap berdi!' };
-function draw(ctx, w, h, now) {
+function draw(ctx, w, h, now, w3) {
   const { g } = my;
   const shake = !still && now - my.hit < 170 ? Math.sin(now / 13) * w * 0.012 : 0;
   ctx.save();
   ctx.translate(shake, 0);
-  ring(ctx, w, h, now);
+  if (!w3) ring(ctx, w, h, now);
+  const men = [];
   const size = h / 245;
   const on = g.phase === 'run' && g.status === 'active';
   for (const side of [1, 0]) {
@@ -228,7 +236,19 @@ function draw(ctx, w, h, now) {
       else if (my.early && now - my.early.at < 450) [act, t] = [my.early.act, (now - my.early.at) / TICK];
       if (!act && my.held) guard = 1;
     }
-    boxer(ctx, w * (side ? 0.665 : 0.335), h * 0.855, size, side ? -1 : 1, side ? FOE : MINE, g.seats[i].figure === 'f', act, t, guard && !act, g.phase !== 'ready' && !hp, now, st < 20 && hp > 0);
+    const girl = g.seats[i].figure === 'f';
+    if (w3) {
+      const [hit, all] = ACT[act] || [1, 1];
+      const wind = act === 'h' && t < hit * 0.72 ? Math.max(0.01, t / (hit * 0.72)) : 0;
+      men[side] = { coat: (side ? FOE : MINE)[0], dark: (side ? FOE : MINE)[1], girl, act, p: act ? peak(t, hit, all) : 0, wind, guard: guard && !act, down: g.phase !== 'ready' && !hp, seed: side * 1.6 };
+      continue;
+    }
+    boxer(ctx, w * (side ? 0.665 : 0.335), h * 0.855, size, side ? -1 : 1, side ? FOE : MINE, girl, act, t, guard && !act, g.phase !== 'ready' && !hp, now, st < 20 && hp > 0);
+  }
+  if (w3) {
+    w3.show(men, now, g.phase === 'show' ? 1 : now - my.hit < 700 ? 0.6 : 0);
+    w3.scene.rotation.z = shake ? shake / w : 0;
+    w3.render(w, h);
   }
   my.pops = my.pops.filter((p) => now - p.at < 850);
   for (const p of my.pops) {
@@ -373,8 +393,8 @@ export function render(root, g, ui) {
   if (my?.id !== g.id) {
     my = { id: g.id, ui, top: make('div', 'seats n2 quiz-seats'), seen: g.fx.at(-1)?.[0] || 0, pops: [], hp: [], hit: -9999, held: false };
     my.pad = pad();
-    my.el = stage('field-box', 'Boks ringi', 1.12, draw);
+    my.el = stage3('field-box', 'Boks ringi', 1.12, draw, boxing, { area: 5 });
   }
-  if (my.top.parentNode !== root) root.replaceChildren(my.top, my.el, my.pad);
+  if (my.top.parentNode !== root) root.replaceChildren(my.top, my.el.box, my.pad);
   frame(g, ui);
 }

@@ -1,7 +1,9 @@
 // "Sharlar poygasi" ekrani: shar tanlash va poyga. Sharlar joyi serverdan keladi, orasi silliq chiziladi.
 import { make, button } from './table.js';
 import { sound, buzz } from './fx.js';
-import { stage, swipes } from './canvas.js';
+import { swipes } from './canvas.js';
+import { stage3 } from './hajm.js';
+import { chute } from './sahna2.js';
 import './shar-sim.js';
 
 export const quiet = true;
@@ -87,22 +89,8 @@ function marble(ctx, x, y, r, angle, color) {
   ctx.restore();
 }
 
-function draw(ctx, w, h, now) {
+function scenery(ctx, w, h, u, X, Y, high, shown, time) {
   const { g, track } = my;
-  const b = now3(now);
-  my.drawn = now;
-  const u = w / 10; // bitta birlik
-  const high = h / u;
-  const seen = (i) => b[i * 3 + 1] / 100;
-  // Kamera o'z sharini, u marraga yetgach - hali yurayotganlardan birinchisini kuzatadi.
-  const running = g.rank.filter((i) => seen(i) < track.end);
-  const eye = g.phase === 'show' ? track.end : seen(g.me) < track.end || !running.length ? seen(g.me) : seen(running[0]);
-  const goal = Math.max(-4, Math.min(track.end + 4.4 - high, eye - high * 0.42));
-  my.cam = my.cam === null ? goal : my.cam + (goal - my.cam) * 0.12;
-  const X = (x) => w / 2 + x * u;
-  const Y = (y) => (y - my.cam) * u;
-  const shown = (y, r = 1) => Y(y + r) > 0 && Y(y - r) < h;
-
   ctx.fillStyle = '#1b2468';
   ctx.fillRect(0, 0, w, h);
   track.zone.forEach((y, k) => {
@@ -157,7 +145,6 @@ function draw(ctx, w, h, now) {
     ctx.arc(X(x), Y(y), r * u * 0.55, 0, 7);
     ctx.fill();
   });
-  const time = g.phase === 'run' ? my.play / 1000 : g.t / 1000;
   track.spin.forEach(([x, y, len, speed], k) => {
     if (!shown(y, 2)) return;
     for (const turn of [0, Math.PI / 2]) {
@@ -175,8 +162,36 @@ function draw(ctx, w, h, now) {
   ctx.fillStyle = '#fff';
   for (let k = Math.floor(my.cam / 2) - 1; k < (my.cam + high) / 2; k++) for (const x of [0, X(W)]) ctx.fillRect(x, Y(k * 2), X(-W), u);
   if (g.phase === 'ready' || g.phase === 'pick') bar(-W, 0.12, W, 0.12, 0.24, '#ffd23c');
+}
 
+function draw(ctx, w, h, now, w3) {
+  const { g, track } = my;
+  const b = now3(now);
+  my.drawn = now;
+  const u = w / 10; // bitta birlik
+  const high = h / u;
+  const seen = (i) => b[i * 3 + 1] / 100;
+  // Kamera o'z sharini, u marraga yetgach - hali yurayotganlardan birinchisini kuzatadi.
+  const running = g.rank.filter((i) => seen(i) < track.end);
+  const eye = g.phase === 'show' ? track.end : seen(g.me) < track.end || !running.length ? seen(g.me) : seen(running[0]);
+  const goal = Math.max(-4, Math.min(track.end + 4.4 - high, eye - high * 0.42));
+  my.cam = my.cam === null ? goal : my.cam + (goal - my.cam) * 0.12;
+  const X = (x) => w / 2 + x * u;
+  const Y = (y) => (y - my.cam) * u;
+  const shown = (y, r = 1) => Y(y + r) > 0 && Y(y - r) < h;
   const order = g.seats.map((_, i) => i).sort((a, c) => (a === g.me) - (c === g.me));
+  const time = g.phase === 'run' ? my.play / 1000 : g.t / 1000;
+  if (w3) {
+    if (w3.seed !== my.seed) {
+      w3.seed = my.seed;
+      w3.track(track);
+    }
+    w3.show({ balls: g.seats.map((s, i) => ({ x: b[i * 3] / 100, y: seen(i), a: b[i * 3 + 2] / 50, color: s.color, on: true })), cam: my.cam, time, gate: g.phase === 'ready' || g.phase === 'pick' });
+    w3.render(w, h);
+  }
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  if (!w3) scenery(ctx, w, h, u, X, Y, high, shown, time);
   for (const i of order) if (shown(seen(i))) {
     const [x, y] = [X(b[i * 3] / 100), Y(seen(i))];
     const puff = (my.puff[i] || 0) - now;
@@ -186,7 +201,7 @@ function draw(ctx, w, h, now) {
       ctx.arc(x, y, u * (1.1 - puff / 700), 0, 7);
       ctx.fill();
     }
-    marble(ctx, x, y, R * u, b[i * 3 + 2] / 50, g.seats[i].color);
+    if (!w3) marble(ctx, x, y, R * u, b[i * 3 + 2] / 50, g.seats[i].color);
     if (i === g.me) {
       ctx.strokeStyle = '#fff';
       ctx.lineWidth = 3;
@@ -380,7 +395,7 @@ export function frame(g, ui) {
     const scroll = my.body.querySelector('.marble-names')?.scrollTop || 0;
     if (now) my.body.replaceChildren(pick(g, ui));
     else {
-      if (my.el.parentNode !== my.body) my.body.replaceChildren(my.el, my.foot);
+      if (my.el.box.parentNode !== my.body) my.body.replaceChildren(my.el.box, my.foot);
       if (g.status === 'done') my.foot.replaceChildren(ui.text('p', 'quiz-foot', `Yutgan poygalaringiz: ${g.seats[g.me].wins} / ${g.total}`));
       else pushes(g, ui);
     }
@@ -395,7 +410,7 @@ export function frame(g, ui) {
 export function render(root, g, ui) {
   if (my?.id !== g.id) {
     my = { id: g.id, top: make('div'), body: make('div', 'marble-body'), foot: make('div', 'marble-push'), tab: g.seats[g.me].tag?.[0] || 'i', pushed: 0 };
-    my.el = stage('field-marble', 'Sharlar poygasi. Turtish uchun chapga, oʻngga yoki pastga suring', 0.74, draw);
+    my.el = stage3('field-marble', 'Sharlar poygasi. Turtish uchun chapga, oʻngga yoki pastga suring', 0.74, draw, (w) => chute(w, sim, SKINS, ZONES, TINTS), { area: 9, soft: 2048 });
     swipes(my.el, (dir) => dir && push(dir));
   }
   if (my.top.parentNode !== root) root.replaceChildren(my.top, my.body);

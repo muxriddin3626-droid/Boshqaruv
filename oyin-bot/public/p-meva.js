@@ -1,7 +1,9 @@
 // "Meva qo'shish" ekrani: fizika shu telefonda yuradi, serverga faqat tashlangan payt va joy boradi.
 import { make } from './table.js';
 import { sound, buzz } from './fx.js';
-import { stage, still } from './canvas.js';
+import { still } from './canvas.js';
+import { stage3 } from './hajm.js';
+import { jar } from './sahna2.js';
 import { how, hint, seats, shout } from './race.js';
 import './meva-sim.js';
 
@@ -124,10 +126,20 @@ function drop() {
   sound('card');
 }
 
-function draw(ctx, w, h, time) {
+// 3D shar ustiga yopishtiriladigan yuz.
+function face(ctx, k, mood) {
+  ctx.fillStyle = SKIN[k][1];
+  ctx.fillRect(0, 0, 256, 256);
+  ctx.beginPath();
+  ctx.arc(128, 128, 128, 0, 7);
+  ctx.clip();
+  fruit(ctx, 128, 128, 124, k, 0, mood);
+}
+function draw(ctx, w, h, time, w3) {
   advance();
   const { s, g } = my;
   const c = w / W;
+  if (!w3) {
   const bg = ctx.createLinearGradient(0, 0, 0, h);
   bg.addColorStop(0, '#fff6e5');
   bg.addColorStop(1, '#ffdfe9');
@@ -139,6 +151,7 @@ function draw(ctx, w, h, time) {
     ctx.arc(((k * 37) % 100) * c, (30 + ((k * 53) % 92)) * c, (2 + (k % 3)) * c, 0, 7);
     ctx.fill();
   }
+  }
   const danger = s.high > 20;
   ctx.setLineDash([3 * c, 2.4 * c]);
   ctx.strokeStyle = danger && Math.floor(time / 130) % 2 ? '#ff2438' : '#ff8fa6';
@@ -148,11 +161,21 @@ function draw(ctx, w, h, time) {
   ctx.lineTo(w, LINE * c);
   ctx.stroke();
   ctx.setLineDash([]);
+  const list = [];
   for (const b of s.balls) {
     my.roll[b.id] = (my.roll[b.id] || 0) + (still ? 0 : (b.x - (my.was[b.id] ?? b.x)) / SIZES[b.k]) * 0.7;
     my.was[b.id] = b.x;
     const grow = b.a < 9 && b.y > TOP + 2 && !still ? 0.75 + b.a * 0.03 : 1;
-    fruit(ctx, b.x * c, b.y * c, SIZES[b.k] * c * grow, b.k, my.roll[b.id], b.y - SIZES[b.k] < LINE + 4 && b.a > 60 ? 'wow' : '');
+    const mood = b.y - SIZES[b.k] < LINE + 4 && b.a > 60 ? 'wow' : '';
+    if (w3) list.push({ id: b.id, k: b.k, x: b.x, y: b.y, r: SIZES[b.k] * grow, roll: my.roll[b.id], face: mood });
+    else fruit(ctx, b.x * c, b.y * c, SIZES[b.k] * c * grow, b.k, my.roll[b.id], mood);
+  }
+  const next = sim.fruit(s.seed, s.drops);
+  const held = g.status === 'active' && s.t < END - 1 && (ready() || !s.t);
+  if (w3) {
+    if (held) list.push({ id: 'next', k: next, x: sim.limit(next, my.x), y: TOP, r: SIZES[next], roll: 0, face: '' });
+    w3.show(list);
+    w3.render(w, h);
   }
   my.pops = my.pops.filter((p) => time - p.at < 520);
   for (const p of my.pops) {
@@ -171,14 +194,14 @@ function draw(ctx, w, h, time) {
     shout(ctx, w, 'Barmoqni suring va qoʻyib yuboring', w * 0.05, h * 0.62);
   }
   if (s.t < END - 1) {
-    const k = sim.fruit(s.seed, s.drops);
+    const k = next;
     const x = sim.limit(k, my.x);
-    if (ready() || !s.t) {
+    if (held) {
       if (my.hold) {
         ctx.fillStyle = '#ff5a7333';
         ctx.fillRect((x - 0.5) * c, (TOP + SIZES[k]) * c, c, h);
       }
-      fruit(ctx, x * c, TOP * c, SIZES[k] * c, k);
+      if (!w3) fruit(ctx, x * c, TOP * c, SIZES[k] * c, k);
     }
     const after = sim.fruit(s.seed, s.drops + 1);
     ctx.fillStyle = '#ffffffb0';
@@ -237,10 +260,10 @@ export function render(root, g, ui) {
   if (my?.id !== g.id) {
     my = { id: g.id, g, top: make('div'), x: W / 2, sent: 0 };
     resume(g, ui);
-    my.el = stage('field-fruit', 'Meva idishi. Barmoqni surib, qoʻyib yuborsangiz meva tushadi', W / H, draw);
+    my.el = stage3('field-fruit', 'Meva idishi. Barmoqni surib, qoʻyib yuborsangiz meva tushadi', W / H, draw, (w) => jar(w, sim, face, SKIN.map((x) => x[2])), { area: 9, soft: 2048 });
     touch(my.el);
   }
-  if (my.top.parentNode !== root) root.replaceChildren(my.top, my.el, make('div', 'fruit-row'));
+  if (my.top.parentNode !== root) root.replaceChildren(my.top, my.el.box, make('div', 'fruit-row'));
   const line = root.lastChild;
   if (!line.children.length) {
     // Pastda mevalar tartibi: nima nimaga aylanadi.

@@ -1,7 +1,9 @@
 // "Bombachi" ekrani. O'z odamim barmoqqa darhol bo'ysunadi, server har katakni tekshiradi va kerak bo'lsa joyiga qaytaradi.
 import { make } from './table.js';
 import { sound, buzz } from './fx.js';
-import { stage, swipes, still } from './canvas.js';
+import { swipes, still } from './canvas.js';
+import { stage3 } from './hajm.js';
+import { maze } from './sahna2.js';
 
 export const quiet = true;
 const COLORS = [['#35d07f', '#157a45'], ['#ff6b7d', '#b52640'], ['#ffc53d', '#b87400'], ['#57b7ff', '#1c62bb']];
@@ -101,12 +103,51 @@ function man(ctx, x, y, c, [light, dark], dir, { shield, blink, now, walks }) {
   ctx.globalAlpha = 1;
 }
 
-function draw(ctx, w, h, now) {
+// Hammaning shu ondagi joyi (kataklarda).
+function places(now, dt) {
+  const { g } = my;
+  return g.men.map(([cell, dir, alive, shield, safe, pace], i) => {
+    const k = i === g.me ? my.at : cell;
+    let [x, y] = [k % g.w, Math.floor(k / g.w)];
+    let walks = false;
+    if (i === g.me) {
+      if (my.go && now < my.go.end) {
+        const p = (now - my.go.start) / (my.go.end - my.go.start);
+        const [fx, fy] = [my.go.from % g.w, Math.floor(my.go.from / g.w)];
+        [x, y] = [fx + (x - fx) * p, fy + (y - fy) * p];
+        walks = true;
+      }
+    } else {
+      const was = my.show[i];
+      if (was && Math.hypot(was[0] - x, was[1] - y) < 3) {
+        const far = Math.hypot(x - was[0], y - was[1]);
+        const p = far ? Math.min(1, (dt / pace) * (far > 1.1 ? 1.7 : 1.1) / far) : 1;
+        walks = p < 1;
+        [x, y] = [was[0] + (x - was[0]) * p, was[1] + (y - was[1]) * p];
+      }
+      my.show[i] = [x, y];
+    }
+    return { x, y, dir: i === g.me ? my.face : dir, walks, alive, shield, blink: safe };
+  });
+}
+
+function draw(ctx, w, h, now, w3) {
   const { g } = my;
   walk(now);
   const c = w / (g.w - 2 * CUT);
   const dt = Math.min(100, now - (my.drawn || now));
   my.drawn = now;
+  if (my.laid && (now > my.laid.until || g.bombs.some((b) => b[0] === my.laid.at))) my.laid = null;
+  const men = places(now, dt);
+  if (w3) {
+    w3.show({ g, bombs: [...g.bombs, ...(my.laid ? [[my.laid.at, 25]] : [])], men, me: g.me, now });
+    w3.render(w, h);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `${w * 0.07}px sans-serif`;
+    for (const p of men) if (!p.alive) ctx.fillText('👻', ...w3.screen(...w3.at(p.x, p.y, 0.5), w, h));
+    return words(ctx, w, h, now, c, w3.screen(...w3.at(men[g.me].x, men[g.me].y, 0.6), w, h));
+  }
   ctx.save();
   ctx.translate(-CUT * c, -CUT * c);
   const at = (k) => [((k % g.w) + 0.5) * c, (Math.floor(k / g.w) + 0.5) * c];
@@ -145,7 +186,6 @@ function draw(ctx, w, h, now) {
     ctx.font = `${c * 0.54}px sans-serif`;
     ctx.fillText(PRIZE[kind], x, y + c * 0.04);
   }
-  if (my.laid && (now > my.laid.until || g.bombs.some((b) => b[0] === my.laid.at))) my.laid = null;
   for (const [k, left] of [...g.bombs, ...(my.laid ? [[my.laid.at, 25]] : [])]) {
     const [x, y] = at(k);
     const r = c * (0.34 + (still ? 0 : 0.045 * Math.sin(now / (left < 9 ? 45 : 110))));
@@ -172,27 +212,9 @@ function draw(ctx, w, h, now) {
       ctx.fill();
     }
   }
-  const list = g.men.map((m, i) => ({ m, i })).sort((a, b) => a.m[0] - b.m[0]);
-  for (const { m: [cell, dir, alive, shield, safe, pace], i } of list) {
-    let [x, y] = at(i === g.me ? my.at : cell);
-    let walks = false;
-    if (i === g.me) {
-      if (my.go && now < my.go.end) {
-        const p = (now - my.go.start) / (my.go.end - my.go.start);
-        const [fx, fy] = at(my.go.from);
-        [x, y] = [fx + (x - fx) * p, fy + (y - fy) * p];
-        walks = true;
-      }
-    } else {
-      const was = my.show[i];
-      if (was && Math.hypot(was[0] - x / c, was[1] - y / c) < 3) {
-        const far = Math.hypot(x / c - was[0], y / c - was[1]);
-        const p = far ? Math.min(1, (dt / pace) * (far > 1.1 ? 1.7 : 1.1) / far) : 1;
-        walks = p < 1;
-        [x, y] = [(was[0] + (x / c - was[0]) * p) * c, (was[1] + (y / c - was[1]) * p) * c];
-      }
-      my.show[i] = [x / c, y / c];
-    }
+  for (const { p, i } of men.map((p, i) => ({ p, i })).sort((a, b) => a.p.y - b.p.y)) {
+    const { alive, shield, blink, walks } = p;
+    const [x, y] = [(p.x + 0.5) * c, (p.y + 0.5) * c];
     if (!alive) {
       ctx.font = `${c * 0.7}px sans-serif`;
       ctx.globalAlpha = 0.75;
@@ -207,12 +229,15 @@ function draw(ctx, w, h, now) {
       ctx.ellipse(x, y + c * 0.36, c * 0.44, c * 0.18, 0, 0, 7);
       ctx.stroke();
     }
-    man(ctx, x, y, c, COLORS[i], i === g.me ? my.face : dir, { shield, blink: safe, now, walks });
+    man(ctx, x, y, c, COLORS[i], p.dir, { shield, blink, now, walks });
   }
   ctx.restore();
+  words(ctx, w, h, now, c, at(my.at).map((v) => v - CUT * c));
+}
+function words(ctx, w, h, now, c, spot) {
+  const { g } = my;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-
   const say = (big, small) => {
     ctx.fillStyle = 'rgba(20, 18, 43, .72)';
     ctx.fillRect(0, h * 0.36, w, h * 0.26);
@@ -225,7 +250,7 @@ function draw(ctx, w, h, now) {
   if (g.status === 'done') return;
   if (g.phase === 'ready') {
     say(String(Math.max(1, Math.ceil((g.wait - (now - my.on)) / 1000))), `${g.q + 1} / ${g.total}-raund. Siz oq halqadagisiz`);
-    const [x, y] = at(my.at).map((v) => v - CUT * c);
+    const [x, y] = spot;
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -308,7 +333,7 @@ export const rejoined = (g) => Object.assign(my, { sent: g.seen, at: g.men[g.me]
 export function render(root, g, ui) {
   if (my?.id !== g.id) {
     my = { id: g.id, top: make('div'), foot: make('div', 'bomb-foot'), sent: g.seen, show: [] };
-    my.el = stage('field-bomb', 'Bombachi maydoni. Yurish uchun suring', (g.w - 2 * CUT) / (g.h - 2 * CUT), draw);
+    my.el = stage3('field-bomb', 'Bombachi maydoni. Yurish uchun suring', (g.w - 2 * CUT) / (g.h - 2 * CUT), draw, (w) => maze(w, my.g, COLORS, PRIZE), { area: 8.5 });
     swipes(my.el, (dir) => Object.assign(my, { want: dir, slide: true }));
     my.fire = make('button', 'bomb-fire', '<b>💣</b><small></small>');
     my.fire.type = 'button';
@@ -319,6 +344,6 @@ export function render(root, g, ui) {
     my.info = ui.text('span', 'bomb-kit', '');
     my.foot.append(stick(), my.info, my.fire);
   }
-  if (my.top.parentNode !== root) root.replaceChildren(my.top, my.el, my.foot);
+  if (my.top.parentNode !== root) root.replaceChildren(my.top, my.el.box, my.foot);
   frame(g, ui);
 }

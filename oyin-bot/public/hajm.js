@@ -157,6 +157,16 @@ export function world(T, gl, lost, { fov = 38, area = 12, soft = 1024, keep = fa
     camera.lookAt(to);
     camera.updateMatrixWorld();
   };
+  // Oynadan qaragandek: z = 0 dagi W x H to'rtburchak ekranga aynan mos tushadi, qolgani hajmli ko'rinadi.
+  // Shu sabab tekis canvasdagi yozuv va barmoq hisobi o'zgarmaydi. up, side - ko'z qayerda turgani.
+  w.glass = (W, H, { up = 0, side = 0, far = 20 } = {}) => {
+    camera.position.set(side, up, far);
+    camera.rotation.set(0, 0, 0);
+    const k = 1 / far;
+    camera.projectionMatrix.makePerspective((-W / 2 - side) * k, (W / 2 - side) * k, (H / 2 - up) * k, (-H / 2 - up) * k, 1, 200);
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    camera.updateMatrixWorld();
+  };
   w.end = () => {
     if (live === w) live = null;
     gl.removeEventListener('webglcontextlost', dead);

@@ -1,7 +1,9 @@
 // "Tanklar jangi" ekrani: mo'ljal barmoq yoki surgich bilan olinadi, o'q yo'li server bilan bir xil hisoblanadi.
 import { make, button } from './table.js';
 import { sound, buzz } from './fx.js';
-import { stage, still } from './canvas.js';
+import { still } from './canvas.js';
+import { stage3 } from './hajm.js';
+import { hills } from './sahna2.js';
 import './tank-sim.js';
 
 const sim = globalThis.tankSim;
@@ -54,14 +56,8 @@ function tank(ctx, x, y, c, [light, dark], angle, dead) {
   ctx.restore();
 }
 
-function draw(ctx, w, h, now) {
-  const { g, play } = my;
-  const c = w / W;
-  const X = (x) => x * c;
-  const Y = (y) => h - y * c;
-  const passed = play ? (now - play.at) / 1000 : 0;
-  const land = play ? play.land : g.land;
-  const tanks = play ? play.tanks : g.tanks;
+function scenery(ctx, w, h, c, X, Y, now, land) {
+  const { g } = my;
   const sky = ctx.createLinearGradient(0, 0, 0, h);
   sky.addColorStop(0, '#2b3a8c');
   sky.addColorStop(0.55, '#f08a6c');
@@ -99,12 +95,36 @@ function draw(ctx, w, h, now) {
   ctx.beginPath();
   land.forEach((v, k) => (k ? ctx.lineTo(X(k * STEP), Y(v) + 1.5 * c) : ctx.moveTo(0, Y(v) + 1.5 * c)));
   ctx.stroke();
+}
+// Hajmli sahna: yer, tanklar, o'q va portlash. Yozuvlar ustidan chiziladi.
+function deep(w3, w, h, passed, land, tanks, angleOf) {
+  const { play } = my;
+  const [shells, blasts] = [[], []];
+  if (play && !play.done) for (const { path, hit } of play.shots) {
+    const k = Math.floor(passed * FAST);
+    const p = (passed - path.length / FAST) / 0.55;
+    if (k < path.length) shells.push(path[k]);
+    else if (hit && p < 1) blasts.push({ x: hit[0], y: hit[1], p, r: play.r * (0.35 + 0.75 * Math.sqrt(p)) });
+  }
+  w3.show({ land, tanks: tanks.map((t, i) => ({ x: t.x, angle: angleOf(t, i), dead: t.hp <= 0 })), shells, blasts });
+  w3.render(w, h);
+}
 
+function draw(ctx, w, h, now, w3) {
+  const { g, play } = my;
+  const c = w / W;
+  const X = (x) => x * c;
+  const Y = (y) => h - y * c;
+  const passed = play ? Math.max(0, now - play.at) / 1000 : 0; // kadr vaqti otish paytidan oldinroq bo'lishi mumkin
+  const land = play ? play.land : g.land;
+  const tanks = play ? play.tanks : g.tanks;
+  const angleOf = (t, i) => (play?.last.by === i ? play.last.angle : i === g.me ? my.angle : my.aims[i] ?? (t.x < W / 2 ? 55 : 125));
+  if (w3) deep(w3, w, h, passed, land, tanks, angleOf);
+  else scenery(ctx, w, h, c, X, Y, now, land);
   tanks.forEach((t, i) => {
     const y = sim.level(land, t.x) + 5;
     const mineNow = i === g.me && !play;
-    const angle = play?.last.by === i ? play.last.angle : i === g.me ? my.angle : my.aims[i] ?? (t.x < W / 2 ? 55 : 125);
-    tank(ctx, X(t.x), Y(y), c, COLORS[i], angle, t.hp <= 0);
+    if (!w3) tank(ctx, X(t.x), Y(y), c, COLORS[i], angleOf(t, i), t.hp <= 0);
     if (t.hp <= 0) return;
     const top = Y(y) - 22 * c;
     ctx.fillStyle = 'rgba(20, 18, 43, .55)';
@@ -143,10 +163,12 @@ function draw(ctx, w, h, now) {
         ctx.fill();
       }
       const [x, y] = path[k];
-      ctx.fillStyle = '#1d1b33';
-      ctx.beginPath();
-      ctx.arc(X(x), Y(y), 3.4 * c, 0, 7);
-      ctx.fill();
+      if (!w3) {
+        ctx.fillStyle = '#1d1b33';
+        ctx.beginPath();
+        ctx.arc(X(x), Y(y), 3.4 * c, 0, 7);
+        ctx.fill();
+      }
       // Ekrandan tepaga chiqib ketsa, qayerdaligi ko'rinadi.
       if (y > H) {
         ctx.fillStyle = '#fff';
@@ -163,7 +185,7 @@ function draw(ctx, w, h, now) {
         sound('hit');
         if (play.loss[g.me]) buzz('hit');
       }
-      if (p < 1) {
+      if (p < 1 && !w3) {
         const r = play.r * (0.35 + 0.75 * Math.sqrt(p));
         for (const [size, color] of [[1, fire(1 - p)], [0.65, `rgba(255, 225, 120, ${1 - p})`], [0.3, `rgba(255, 255, 255, ${1 - p})`]]) {
           ctx.fillStyle = color;
@@ -224,7 +246,7 @@ function touch(el) {
 }
 function build(g, ui) {
   my = { id: g.id, top: make('div'), foot: make('div', 'tank-foot'), gun: 'oddiy', aims: [], shown: g.step };
-  my.el = stage('field-tank', 'Tanklar maydoni. Moʻljal uchun tankdan barmoqni torting', W / H, draw);
+  my.el = stage3('field-tank', 'Tanklar maydoni. Moʻljal uchun tankdan barmoqni torting', W / H, draw, (w) => hills(w, sim, COLORS), { area: 10, soft: 2048 });
   touch(my.el);
   my.info = ui.text('div', 'tank-wind', '');
   const line = (name, min, max, on) => {
@@ -285,6 +307,6 @@ export function render(root, g, ui) {
     b.setAttribute('aria-pressed', my.gun === id);
     return b;
   }), button('act take', '🔥 Otish', can && (() => ui.play(`${my.gun},${my.angle},${my.power}`))));
-  if (my.top.parentNode !== root) root.replaceChildren(my.top, my.info, my.el, my.foot);
+  if (my.top.parentNode !== root) root.replaceChildren(my.top, my.info, my.el.box, my.foot);
   my.el.run();
 }

@@ -1,7 +1,9 @@
 // "Basketbol" ekrani: to'pni orqaga tortib mo'ljal olinadi, uchish yo'li server hisobi bilan bir xil.
 import { make } from './table.js';
 import { sound, buzz } from './fx.js';
-import { stage, still } from './canvas.js';
+import { still } from './canvas.js';
+import { stage3 } from './hajm.js';
+import { hoop } from './sahna2.js';
 import './basket-sim.js';
 
 const sim = globalThis.basketSim;
@@ -87,17 +89,16 @@ function hall(ctx, w, h, c) {
 // Otishning shu ondagi holati: yo'l nuqtasi va o'tgan vaqt.
 function flight(now) {
   if (!my.fly) return null;
-  const t = (now - my.fly.at) / 1000;
+  const t = Math.max(0, now - my.fly.at) / 1000;
   const k = Math.max(0, t / sim.STEP);
   const { path } = my.fly;
   const a = path[Math.min(path.length - 1, Math.floor(k))];
   const b = path[Math.min(path.length - 1, Math.floor(k) + 1)];
   return { t, x: a[0] + (b[0] - a[0]) * (k % 1), y: a[1] + (b[1] - a[1]) * (k % 1), end: k >= path.length - 1 };
 }
-function draw(ctx, w, h, now) {
+function draw(ctx, w, h, now, w3) {
   const { g } = my;
   const c = w / W;
-  hall(ctx, w, h, c);
   // Savat yangi joyga silliq suriladi.
   const k = still ? 1 : 0.13;
   my.hoop = my.hoop ? { x: my.hoop.x + (g.hoop.x - my.hoop.x) * k, y: my.hoop.y + (g.hoop.y - my.hoop.y) * k } : { ...g.hoop };
@@ -105,6 +106,67 @@ function draw(ctx, w, h, now) {
   const fly = flight(now);
   const scored = fly && my.fly.gain && fly.t >= my.fly.when;
   const swing = scored ? Math.max(0, 1 - (fly.t - my.fly.when) * 2.2) : 0;
+  const from = [g.hoop.from, START];
+  const spot = fly ? [fly.x, fly.y] : from;
+  if (w3) {
+    const who = fly ? my.fly.who : g.turn;
+    w3.show({ at: spot, hoop: [hx, hy], swing, turn: spot[0] * 0.12, from: from[0], who, coat: who === g.me ? '#2f8dff' : '#ff4d5e', girl: g.seats[who].figure === 'f', throws: fly ? fly.t * 5 : 0, pull: my.pull ? Math.hypot(...my.pull) / MOST : 0, now });
+    w3.render(w, h);
+  } else flat(ctx, w, h, c, now, { hx, hy, swing, scored, spot, from, fly });
+  if (my.pull && !fly) {
+    const [vx, vy] = my.pull;
+    const { path } = sim.fly({ ...g.hoop, x: 999 }, vx, vy);
+    // Yo'lning boshi ko'rinadi, qolganini o'zi chamalaydi.
+    for (let k = 3; k < Math.min(path.length, 38); k += 5) {
+      ctx.fillStyle = `rgba(255, 255, 255, ${0.95 - k * 0.018})`;
+      ctx.beginPath();
+      ctx.arc(path[k][0] * c, path[k][1] * c, (1.7 - k * 0.022) * c, 0, 7);
+      ctx.fill();
+    }
+    ctx.strokeStyle = '#ffd54f';
+    ctx.lineWidth = 1.3 * c;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(from[0] * c, from[1] * c);
+    ctx.lineTo((from[0] - vx * 0.11) * c, (from[1] - vy * 0.11) * c);
+    ctx.stroke();
+  }
+  const waves = !fly && g.mine && !my.pull && !my.sent;
+  if (waves && !still) {
+    ctx.strokeStyle = `rgba(255, 213, 79, ${0.75 - ((now / 900) % 1) * 0.75})`;
+    ctx.lineWidth = c;
+    ctx.beginPath();
+    ctx.arc(from[0] * c, from[1] * c, (R + ((now / 900) % 1) * 9) * c, 0, 7);
+    ctx.stroke();
+  }
+  if (fly) {
+    while (my.fly.bangs.length && fly.t >= my.fly.bangs[0]) {
+      my.fly.bangs.shift();
+      sound('move');
+    }
+    if (!my.fly.told && (scored || fly.t > my.fly.miss)) {
+      my.fly.told = true;
+      sound(scored ? 'coin' : 'miss');
+      buzz(scored === (my.fly.who === g.me) ? 'win' : 'hit');
+    }
+    if (my.fly.told && g.phase === 'show') {
+      const text = my.fly.gain ? `${my.fly.clean ? 'TOZA! ' : ''}+${my.fly.gain}` : 'Oʻtib ketdi 😬';
+      ctx.font = `900 ${w * (my.fly.gain ? 0.13 : 0.085)}px Nunito, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = w * 0.02;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#1d1547';
+      ctx.strokeText(text, w * 0.38, h * 0.16);
+      ctx.fillStyle = my.fly.gain ? '#ffe45c' : '#fff';
+      ctx.fillText(text, w * 0.38, h * 0.16);
+    }
+  }
+}
+
+// Tekis ko'rinish (3D ochilmagan telefonlar uchun).
+function flat(ctx, w, h, c, now, { hx, hy, swing, scored, spot, from, fly }) {
+  hall(ctx, w, h, c);
   const post = (hx + BOARD + 3) * c;
   ctx.fillStyle = '#39406b';
   ctx.fillRect(post, (hy - 8) * c, 3 * c, (FLOOR - hy + 4) * c);
@@ -145,8 +207,6 @@ function draw(ctx, w, h, now) {
   ctx.lineTo((hx + BOARD) * c, hy * c);
   ctx.stroke();
 
-  const from = [g.hoop.from, START];
-  const spot = fly ? [fly.x, fly.y] : from;
   ctx.fillStyle = 'rgba(0, 0, 0, .25)';
   ctx.beginPath();
   ctx.ellipse(spot[0] * c, FLOOR * c, R * c * 0.95, R * c * 0.25, 0, 0, 7);
@@ -158,61 +218,11 @@ function draw(ctx, w, h, now) {
     ctx.roundRect((from[0] - 6) * c, (START + R - 0.6) * c, 12 * c, (FLOOR - START - R + 1) * c, 1.6 * c);
     ctx.fill();
   }
-  if (my.pull && !fly) {
-    const [vx, vy] = my.pull;
-    const { path } = sim.fly({ ...g.hoop, x: 999 }, vx, vy);
-    // Yo'lning boshi ko'rinadi, qolganini o'zi chamalaydi.
-    for (let k = 3; k < Math.min(path.length, 38); k += 5) {
-      ctx.fillStyle = `rgba(255, 255, 255, ${0.95 - k * 0.018})`;
-      ctx.beginPath();
-      ctx.arc(path[k][0] * c, path[k][1] * c, (1.7 - k * 0.022) * c, 0, 7);
-      ctx.fill();
-    }
-    ctx.strokeStyle = '#ffd54f';
-    ctx.lineWidth = 1.3 * c;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(from[0] * c, from[1] * c);
-    ctx.lineTo((from[0] - vx * 0.11) * c, (from[1] - vy * 0.11) * c);
-    ctx.stroke();
-  }
-  const waves = !fly && g.mine && !my.pull && !my.sent;
-  if (waves && !still) {
-    ctx.strokeStyle = `rgba(255, 213, 79, ${0.75 - ((now / 900) % 1) * 0.75})`;
-    ctx.lineWidth = c;
-    ctx.beginPath();
-    ctx.arc(from[0] * c, from[1] * c, (R + ((now / 900) % 1) * 9) * c, 0, 7);
-    ctx.stroke();
-  }
   // Halqa ichidan o'tayotgan to'p oldingi yoy va to'r orqasida ko'rinadi.
   if (scored) ball(ctx, spot[0] * c, spot[1] * c, R * c, spot[0] * 0.12);
   net();
   ring(true);
   if (!scored) ball(ctx, spot[0] * c, spot[1] * c, R * c, spot[0] * 0.12);
-
-  if (fly) {
-    while (my.fly.bangs.length && fly.t >= my.fly.bangs[0]) {
-      my.fly.bangs.shift();
-      sound('move');
-    }
-    if (!my.fly.told && (scored || fly.t > my.fly.miss)) {
-      my.fly.told = true;
-      sound(scored ? 'coin' : 'miss');
-      buzz(scored === (my.fly.who === g.me) ? 'win' : 'hit');
-    }
-    if (my.fly.told && g.phase === 'show') {
-      const text = my.fly.gain ? `${my.fly.clean ? 'TOZA! ' : ''}+${my.fly.gain}` : 'Oʻtib ketdi 😬';
-      ctx.font = `900 ${w * (my.fly.gain ? 0.13 : 0.085)}px Nunito, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.lineWidth = w * 0.02;
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = '#1d1547';
-      ctx.strokeText(text, w * 0.38, h * 0.16);
-      ctx.fillStyle = my.fly.gain ? '#ffe45c' : '#fff';
-      ctx.fillText(text, w * 0.38, h * 0.16);
-    }
-  }
 }
 
 function touch(el) {
@@ -258,7 +268,7 @@ function launch(shot, at) {
 
 export function render(root, g, ui) {
   if (my?.id !== g.id) {
-    my = { id: g.id, el: stage('field-hoop', 'Basketbol maydoni. Toʻpni orqaga tortib qoʻyib yuboring', W / H, draw) };
+    my = { id: g.id, el: stage3('field-hoop', 'Basketbol maydoni. Toʻpni orqaga tortib qoʻyib yuboring', W / H, draw, (w) => hoop(w, sim), { area: 9, soft: 2048 }) };
     touch(my.el);
   }
   Object.assign(my, { g, ui });
@@ -283,7 +293,7 @@ export function render(root, g, ui) {
   my.top = top;
   const extra = g.double ? '🔥 ×2! ' : g.q >= g.each ? '⚡️ ' : '';
   const say = done ? hint(g, ui) : g.phase === 'show' ? extra : extra + (my.sent ? '' : g.mine ? '👇 Toʻpni orqaga torting!' : `${ui.short(g.turn)} otyapti...`);
-  if (my.el.parentNode !== root) root.replaceChildren(top, ui.text('p', 'pick-ask', say), my.el, make('span', 'quiz-time', '<i></i>'), ui.text('p', 'quiz-foot', ''));
+  if (my.el.box.parentNode !== root) root.replaceChildren(top, ui.text('p', 'pick-ask', say), my.el.box, make('span', 'quiz-time', '<i></i>'), ui.text('p', 'quiz-foot', ''));
   else {
     root.firstChild.replaceWith(top);
     root.children[1].textContent = say;
