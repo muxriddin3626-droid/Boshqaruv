@@ -5,10 +5,21 @@
 // env: konvert muqova, ravoqli manzara va tirnab ochiladigan sana (envelope.js);
 // bloom: qizil konvert, yirik gulbarglar va ipak bo'limlar (bloom.js);
 // kino: oq-qora kadrlar va surib ochiladigan qulf (kino.js);
+// wow: 3D ochilish videosi (wow.js, tools/wow3d.py);
 // seal: muqovadagi belgi; mono: surat bo'lmasa, o'rniga ismlarning bosh harflari chiqadi.
 (function (root) {
   const suits = (s) => `${s} liboslar kechamizga juda yarashadi.`;
   const T = {
+    parda: { name: 'Teatr pardasi', group: '3D', wow: true, seal: '', font: 'Playfair+Display:ital,wght@0,500;1,500', dress: suits('Qizil, oltin va qora'), colors: ['#8a0a1c', '#d9a95a', '#141213', '#f6e6d6'], music: 'sahna', fx: { kind: 'dust', colors: ['#f3cf8a', '#ffdca0'] } },
+    darvoza: { name: 'Samarqand darvozasi', group: '3D', wow: true, seal: '', font: 'Forum', dress: suits('Feruza, moviy va oltinrang'), colors: ['#137f97', '#0c2f6e', '#e4b85e', '#f7ecd9'], music: 'samarqand', fx: { kind: 'petal', colors: ['#f3a9a0', '#fff0e4', '#e58a8c'] } },
+    uzuk: { name: 'Olmos uzuk', group: '3D', wow: true, seal: '', font: 'Cormorant:ital,wght@1,500', dress: suits('Zumrad, oltin va oq'), colors: ['#06483a', '#e0b468', '#ffffff', '#8fc7b0'], music: 'olmos', fx: { kind: 'dust', colors: ['#e9fff6', '#f0d79a'] } },
+    marvarid: { name: 'Marvarid', group: '3D', wow: true, seal: '', font: 'Marck+Script', dress: suits('Och pushti, sutrang va kumush'), colors: ['#efc9bd', '#fbf0e6', '#c9c4c4', '#d79c8c'], music: 'tolqin', fx: { kind: 'bubble', colors: ['#e7b9aa', '#cf9a8a'] } },
+    marmar: { name: 'Qora marmar', group: '3D', wow: true, seal: '', font: 'Poiret+One', dress: suits('Qora va oltin'), colors: ['#0d0c0b', '#e0b468', '#4a4540', '#f6e7c4'], music: 'zarb', fx: { kind: 'dust', colors: ['#f3dc9c', '#d9b362'] } },
+    kitob: { name: 'Ertak kitobi', group: '3D', wow: true, seal: '', font: 'Philosopher:ital,wght@0,700;1,700', dress: suits('Binafsha, oltin va sutrang'), colors: ['#432a80', '#d3a14c', '#f8efdf', '#a78bd0'], music: 'ertak', fx: { kind: 'star', colors: ['#d3a14c', '#b99ae0'] } },
+    nilufar: { name: 'Nilufar', group: '3D', wow: true, seal: '', font: 'Marck+Script', dress: suits("To'q ko'k, pushti va kumush"), colors: ['#0b2a3c', '#e58fb5', '#cfd8e2', '#2f7a56'], music: 'oydin', fx: { kind: 'dust', colors: ['#ffe08a', '#ffd0e4'] } },
+    qandil: { name: 'Billur qandil', group: '3D', wow: true, seal: '', font: 'Playfair+Display:ital,wght@0,500;1,500', dress: suits('Oltin, sutrang va jigarrang'), colors: ['#d9a95a', '#f8ecd8', '#7a4a22', '#b98a5e'], music: 'bal', fx: { kind: 'dust', colors: ['#fff0cc', '#ffd890'] } },
+    oy: { name: 'Oy va bulutlar', group: '3D', wow: true, seal: '', font: 'Comfortaa:wght@400;600', dress: suits('Binafsha, och pushti va oltin'), colors: ['#5a4ba0', '#efc9dc', '#f0c77e', '#ffffff'], music: 'alla', fx: { kind: 'star', colors: ['#ffe9b8', '#ffffff'] } },
+    atirgul: { name: 'Atirgul', group: '3D', wow: true, seal: '', font: 'Great+Vibes', dress: suits('Pushti, bordo va sutrang'), colors: ['#e0a09a', '#6b1f30', '#f8e8df', '#4d6b3c'], music: 'bahor', fx: { kind: 'petal', colors: ['#f0b9b2', '#e08f8e', '#ffe4dc'] } },
     nur: { name: 'Oltin nur', group: 'Hashamatli', env: true, seal: 'seal-nur.webp', dress: suits('Sutrang, oltin va och shaftoli'), colors: ['#f7ead9', '#d9a95a', '#efcdb4', '#b98a5e'], music: 'nur-asl', fx: { kind: 'dust', colors: ['#e9b95c', '#f6dc9c', '#d79a3c'] } },
     kino: { name: 'Kino', group: 'Hashamatli', kino: true, seal: '', font: 'Amiri', dress: suits('Qora, oq va kulrang'), colors: ['#141312', '#8b8781', '#f3f1ec', '#c9a66b'], music: 'kino-asl', fx: { kind: 'dot', colors: ['#d9c08a', '#ffffff'] } },
     qirmizi: { name: 'Qirmizi gul', group: 'Hashamatli', bloom: true, seal: 'seal-qirmizi.svg', font: 'Unbounded:wght@300;400', dress: suits('Bordo, qizil, pushti va sutrang'), colors: ['#5a0a20', '#a3162f', '#d9707f', '#e6d3cb'], music: 'qirmizi-asl', fx: { kind: 'petal', colors: ['#7a0f2c', '#a3162f', '#4d0719'] } },

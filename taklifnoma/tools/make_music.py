@@ -1,4 +1,4 @@
-"""12 ta kuyni noldan yozadi (kuy, garmoniya va tovushlar shu faylda). Kerak: numpy, ffmpeg.
+"""22 ta kuyni noldan yozadi (kuy, garmoniya va tovushlar shu faylda). Kerak: numpy, ffmpeg.
 Ishga tushirish: python3 tools/make_music.py [kuy_nomi ...]
 Yozuv: "5:2 3:1" — 5-pog'ona 2 zarb, keyin 3-pog'ona 1 zarb; r — pauza; | — takt; 8 = yuqori 1."""
 import os
@@ -326,6 +326,80 @@ def umr_song():
                 prev = m
             beat += l
     tr.save('umr')
+# 3D dizaynlar kuylari: nom -> bpm, takt, gamma, asosiy tovush, akkordlar, kuy, yetakchi, jo'r, zarb, ikkinchi yarimda qo'shiluvchi
+WOW = {
+    'sahna': (66, 4, MINOR, 57, [1, 6, 3, 7, 1, 4, 6, 5, 1, 6, 3, 7, 4, 6, 5, 1], '5:3 8:1|8:2 7:1 6:1|7:2 5:2|4:1 5:1 7:2|8:3 10:1|11:2 10:1 8:1|10:2 8:1 6:1|7:4|12:3 10:1|10:2 8:2|12:1 10:1 7:2|9:2 11:2|11:2 10:1 8:1|10:3 8:1|9:1 7:1 5:2|8:4', 'strings', 'piano', 'katta', 'strings'),
+    'samarqand': (92, 4, DORIAN, 62, [1, 1, 4, 1, 7, 1, 4, 5, 1, 1, 4, 1, 7, 4, 5, 1], '1:1 3:.5 4:.5 5:2|5:1 6:.5 5:.5 4:1 3:1|4:1 6:.5 7:.5 8:2|5:3 r:1|7:1 6:.5 5:.5 4:1 2:1|3:1 4:.5 5:.5 3:2|4:1 3:.5 2:.5 1:1 4:1|5:3 r:1|8:1.5 9:.5 10:2|10:.5 9:.5 8:.5 7:.5 8:2|11:1 10:.5 9:.5 8:1 6:1|8:3 5:1|7:1 9:1 8:.5 7:.5 5:1|6:1 8:.5 7:.5 6:1 4:1|5:1 4:.5 3:.5 2:2|1:4', 'nay', 'dutor', 'doira', 'strings'),
+    'olmos': (72, 4, MAJOR, 65, [1, 5, 6, 4, 1, 3, 4, 5, 6, 4, 1, 5, 6, 3, 4, 1], '10:2 9:1 8:1|9:2 7:1 5:1|8:3 6:1|6:1 8:1 11:2|10:2 12:1 10:1|7:2 10:2|8:1 11:1 10:1 8:1|9:4|10:1 13:1 12:2|11:2 10:1 8:1|12:2 10:1 8:1|9:3 7:1|8:1 10:1 13:2|12:2 10:1 7:1|11:1 10:1 8:2|8:4', 'harp', 'quti', 'mayin', 'ooh'),
+    'tolqin': (63, 4, MAJOR, 62, [4, 1, 5, 6, 4, 1, 2, 5, 4, 1, 3, 6, 4, 5, 1, 1], '6:2 8:2|5:3 3:1|7:2 9:1 7:1|8:4|11:2 10:1 8:1|8:2 5:2|6:2 9:1 8:1|7:4|13:2 11:1 8:1|10:3 8:1|7:1 10:1 12:2|10:2 8:2|11:1 10:1 8:1 6:1|9:2 7:2|8:4|r:4', 'ooh', 'harp', 'mayin', 'piano'),
+    'zarb': (76, 4, MINOR, 54, [1, 1, 6, 7, 1, 1, 4, 5, 6, 7, 1, 3, 6, 4, 7, 1], '8:1.5 7:.5 5:2|3:1 5:1 8:2|8:1.5 10:.5 8:2|9:2 7:2|10:1.5 9:.5 8:2|5:1 8:1 10:2|11:2 10:1 8:1|9:3 7:1|10:2 13:2|11:2 9:2|12:2 10:1 8:1|10:3 7:1|8:1 10:1 13:2|11:2 8:2|9:1 11:1 9:1 7:1|8:4', 'ooh', 'chertma', 'chuqur', 'strings'),
+    'ertak': (96, 3, MAJOR, 67, [1, 5, 6, 3, 4, 1, 2, 5, 1, 5, 6, 3, 4, 5, 1, 1, 6, 3, 4, 1, 6, 3, 2, 5, 1, 5, 6, 3, 4, 5, 1, 1], '5:1 8:1 10:1|9:2 7:1|8:1 10:1 13:1|12:2 10:1|11:1 10:1 8:1|10:2 8:1|9:1 8:1 6:1|7:3|5:1 8:1 10:1|12:2 9:1|13:1 12:1 10:1|10:2 7:1|8:1 11:1 10:1|9:2 7:1|8:3|8:2 r:1|13:2 12:1|10:2 7:1|11:1 8:1 6:1|8:3|10:1 8:1 6:1|7:2 5:1|6:1 9:1 11:1|9:3|10:1 12:1 15:1|14:2 12:1|13:1 10:1 8:1|12:2 10:1|11:1 13:1 11:1|9:1 7:1 9:1|8:3|8:2 r:1', 'quti', 'harp', 'vals', 'strings'),
+    'oydin': (60, 4, MINOR, 59, [1, 3, 6, 4, 1, 7, 6, 5, 3, 7, 6, 1, 4, 6, 7, 1], '5:4|7:1 5:1 3:2|8:3 6:1|6:1 4:1 8:2|10:3 9:1|9:1 7:1 11:2|10:2 8:2|9:3 r:1|12:2 10:2|11:1 9:1 7:2|8:1 10:1 13:2|12:3 10:1|11:2 8:2|10:1 8:1 6:2|7:2 9:2|8:4', 'nay', 'piano', 'mayin', 'ooh'),
+    'bal': (118, 3, MAJOR, 63, [1, 1, 6, 6, 4, 4, 5, 5, 1, 1, 3, 3, 4, 2, 5, 1, 6, 6, 3, 3, 4, 4, 1, 1, 2, 2, 6, 6, 4, 5, 1, 1], '5:3|8:2 10:1|10:3|8:2 6:1|8:3|11:2 10:1|9:3|9:1 7:1 5:1|10:3|12:2 10:1|12:3|10:2 7:1|11:2 10:1|9:2 8:1|7:1 9:1 7:1|8:3|13:3|12:2 10:1|10:3|7:2 10:1|11:2 13:1|11:1 10:1 8:1|12:3|10:2 8:1|9:2 11:1|13:2 11:1|10:3|8:2 10:1|11:1 10:1 8:1|9:1 11:1 7:1|8:3|8:2 r:1', 'strings', 'piano', 'vals', 'strings'),
+    'alla': (68, 4, MAJOR, 60, [1, 4, 1, 5, 6, 3, 4, 5, 1, 4, 3, 6, 2, 5, 1, 1], '5:1.5 6:.5 5:2|8:2 6:2|5:1 3:1 5:2|2:3 r:1|8:1.5 9:.5 8:2|7:2 5:2|6:1 8:1 6:1 4:1|5:4|10:1.5 9:.5 8:2|11:2 8:2|10:1 7:1 5:2|8:2 6:1 8:1|9:2 6:2|7:1 9:1 7:1 5:1|8:4|r:4', 'quti', 'piano', 'mayin', 'ooh'),
+    'bahor': (74, 4, MAJOR, 64, [1, 3, 4, 1, 6, 3, 2, 5, 1, 3, 4, 1, 4, 5, 6, 1], '3:1 5:1 8:2|7:2 5:2|6:1 8:1 11:1 10:1|8:3 5:1|10:2 8:1 6:1|7:1 10:1 7:2|9:2 8:1 6:1|7:4|12:2 10:1 8:1|10:2 12:2|13:2 11:1 8:1|12:3 10:1|11:1 10:1 8:1 6:1|9:1 11:1 9:1 7:1|8:2 10:2|8:4', 'piano', 'harp', 'mayin', 'strings'),
+}
+def wow_song(name):
+    bpm, bar, sc, R, ch, tune, lead, acc, beat_, second = WOW[name]
+    tune = bars(tune)
+    for i, (c, b) in enumerate(zip(ch, tune)):                          # kuchli zarb akkordga mos bo'lsin
+        assert abs(sum(l for _, l in b) - bar) < 1e-6, (name, i + 1)
+        d = b[0][0]
+        if d is not None and (d - c) % 7 not in (0, 2, 4): b[0] = (next(d + k for k in (1, -1, 2, -2) if (d + k - c) % 7 in (0, 2, 4)), b[0][1])
+    intro = 2 if bar == 4 else 4
+    seq = ch[:intro] + ch
+    tr = Track(bpm, bar * len(seq))
+    half = intro + len(ch) // 2
+    LEAD = dict(piano=piano, harp=harp, quti=lambda m, d, v: box(m + 12, d, v * 1.3))
+    ACC = dict(piano=lambda m, v: piano(m, 1.2, v * .8), harp=lambda m, v: harp(m + 12, 1, v), quti=lambda m, v: box(m + 24, 1, v * .8), chertma=lambda m, v: pluck(m + 12, 1.1, v * .9, .3, .6, 2.), dutor=lambda m, v: dutor(m, 1, v))
+    for i, c in enumerate(seq):
+        a, bt, big = triad(R - 12, sc, c), i * bar, i >= half
+        if sc is MINOR and c == 5: a[1] += 1
+        six = a + [m + 12 for m in a]
+        low = a[0] - 12
+        while low > 47: low -= 12
+        while low < 33: low += 12
+        if bar == 3:
+            tr.add(piano(low + 12, 2, .55), bt, -.3, .3)
+            for q in (1, 2):
+                for m in a: tr.add(ACC[acc](m, .26), bt + q, -.15 + .2 * (q - 1), .35)
+        else:
+            pat = [0, 2, 1, 2, 3, 2, 1, 2] if acc == 'dutor' else [0, 2, 3, 4, 5, 4, 3, 2]
+            for j, q in enumerate(pat): tr.add(ACC[acc](six[q], (.42 if j else .55) * (1 if big or i < intro else .85)), bt + j * .5, -.4 + j * .1, .5)
+            tr.add(piano(low + 12, 3, .5), bt, -.2, .4)
+        if i >= intro or acc != 'dutor':
+            for k, m in enumerate(a): tr.add(pad(m, bar * tr.b, .75 if big else .45), bt, (-.5, 0, .5)[k], .6)
+        if beat_ == 'chuqur' and i >= 1:
+            for q, l, v in ((0, 1.8, 1.9), (2.5, 1.2, 1.4)): tr.add(sub(low, l * tr.b, v), bt + q, 0, .04, .001)
+            if i >= intro:
+                for q in (1, 3): tr.add(snap(1.2), bt + q, .1, .5, .003)
+        if beat_ == 'katta' and i >= intro:
+            tr.add(doira('d', 1.1 if big else .6), bt, 0, .9)
+            if big: tr.add(doira('d', .7), bt + 2.5, 0, .9); tr.add(sub(low, 3 * tr.b, 1.1), bt, 0, .05, .001)
+        if beat_ == 'doira' and i >= 1:
+            for q, k, v in ((0, 'd', .9), (1, 't', .45), (1.5, 't', .3), (2, 'd', .6), (2.5, 't', .35), (3, 't', .5), (3.5, 't', .25)): tr.add(doira(k, v * (1 if big else .75)), bt + q, .15, .35)
+        if beat_ in ('mayin', 'vals') and big:
+            tr.add(sub(low, (bar - .5) * tr.b, .8), bt, 0, .05, .001)
+            if bar == 4: tr.add(doira('d', .4), bt, 0, .7)
+    beat, prev = intro * bar, None
+    LONG = dict(strings=(strings, 1.05), nay=(nay, 1.), ooh=(ooh, .62))
+    for i, b in enumerate(tune):
+        for d, l in b:
+            if d is not None:
+                m, big = midi(R, sc, d), i >= len(tune) // 2
+                if lead in LONG:
+                    f, v = LONG[lead]
+                    mm = m - 12 if lead == 'ooh' and m > 76 else m
+                    tr.add(f(mm, l * tr.b, v, prev), beat, .08, .65)
+                    prev = mm
+                else: tr.add(LEAD[lead](m, l * tr.b, 1.0), beat, .12, .55)
+                if big:
+                    o = m - 12
+                    if second == 'strings': tr.add(strings(o, l * tr.b, .55), beat, -.4, .7)
+                    elif second == 'ooh': tr.add(ooh(o if o < 74 else o - 12, l * tr.b, .34), beat, -.4, .8)
+                    else: tr.add(piano(o, l * tr.b, .5), beat, -.3, .6)
+            beat += l
+    tr.save(name)
 def dutor_song():
     tune, R = bars(DUTOR), 57
     tr = Track(104, 4 * (2 + len(tune) + 8))
@@ -358,7 +432,10 @@ def nay_song():
 
 TEMPO = {'arfa': (80, 4), 'pianino': (72, 4), 'vals': (138, 3), 'quticha': (100, 4), 'qish': (88, 4), 'tun': (60, 4)}
 if __name__ == '__main__':
-    for name in sys.argv[1:] or [*SONGS, 'dutor', 'nay', 'visol', 'ishq', 'baxmal', 'umr']:
+    for name in sys.argv[1:] or [*SONGS, 'dutor', 'nay', 'visol', 'ishq', 'baxmal', 'umr', *WOW]:
+        if name in WOW:
+            wow_song(name)
+            continue
         if name in SONGS:
             sc, ch, s = SONGS[name]
             tune = bars(s)

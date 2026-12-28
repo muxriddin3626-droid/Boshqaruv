@@ -11,7 +11,7 @@ const { str, cleanInvitation, cleanPhoto } = require('./validate');
 
 const PUBLIC = path.join(__dirname, '..', 'public');
 const TRUST_PROXY = Number(process.env.TRUST_PROXY ?? (process.env.RENDER ? 1 : 0)) || 0;
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.webm': 'video/webm' };
 const HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'SAMEORIGIN',
@@ -307,7 +307,7 @@ const server = http.createServer(async (req, res) => {
     const file = path.join(PUBLIC, { '/': 'index.html', '/yangi': 'create.html', '/admin': 'admin.html' }[p] || p);
     const type = TYPES[path.extname(file)];
     if (!file.startsWith(PUBLIC + path.sep) || !type || p === '/invite.html' || !fs.existsSync(file)) throw new HttpError(404, 'Sahifa topilmadi');
-    if (type === 'audio/mpeg') return sendAudio(req, res, fs.readFileSync(file), { ...HEADERS, 'Cache-Control': 'public, max-age=604800' });
+    if (/^(audio|video)/.test(type)) return sendAudio(req, res, fs.readFileSync(file), { ...HEADERS, 'Content-Type': type, 'Cache-Control': 'public, max-age=604800' });
     send(res, 200, fs.readFileSync(file), { 'Content-Type': type, 'Cache-Control': type === 'image/webp' ? 'public, max-age=86400' : 'no-cache' });
   } catch (e) {
     if (!e.status) console.error(e);

@@ -85,13 +85,14 @@
     const date = `${pad(day)}.${pad(m)}.${y}`;
     $('heroDate').textContent = `${date} · ${d.time}`;
     $('endDate').textContent = date;
-    if (d.photo) {
+    if (d.photo && !th.wow) {
       $('heroImg').src = d.photo;
       $('heroImg').alt = names;
     }
     if (th.env) Envelope.build(d);
     if (th.bloom) Bloom.build(d);
     if (th.kino) Kino.build(d);
+    if (th.wow) Wow.build(d);
     $('title').textContent = d.title || 'Qadrli mehmonlar!';
     $('welcome').textContent = d.welcome;
 
@@ -166,6 +167,7 @@
     $('music').hidden = !d.musicUrl;
     if (th.bloom) Bloom.finish(d);
     if (th.kino) Kino.finish(d);
+    if (th.wow) Wow.finish(d);
     I18n.start([d.groom, d.bride]);
   }
 

@@ -1,6 +1,6 @@
 // Ovoz faylini Range bilan beradi: iPhone (Safari) busiz musiqani chalmaydi.
 function sendAudio(req, res, buf, headers) {
-  const base = { ...headers, 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes' };
+  const base = { 'Content-Type': 'audio/mpeg', ...headers, 'Accept-Ranges': 'bytes' };
   const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
   let from = 0, to = buf.length - 1, status = 200;
   if (m && (m[1] || m[2])) {
