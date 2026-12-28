@@ -6,11 +6,12 @@
 // bloom: qizil konvert, yirik gulbarglar va ipak bo'limlar (bloom.js);
 // kino: oq-qora kadrlar va surib ochiladigan qulf (kino.js);
 // wow: 3D ochilish videosi (wow.js, tools/wow3d.py); arch: gulli ravoqli bo'limlar va zal rasmi, slot: oltin tirqishdan chiqadigan polaroid, moon: tog' ortidan ko'tariladigan oy (wow.js);
-// swan: oqqushli eshik va joyida turadigan qog'oz (oqqush.js);
+// palace: nurli konvert va favvorali saroy (favvora.js); swan: oqqushli eshik va joyida turadigan qog'oz (oqqush.js);
 // seal: muqovadagi belgi; mono: surat bo'lmasa, o'rniga ismlarning bosh harflari chiqadi.
 (function (root) {
   const suits = (s) => `${s} liboslar kechamizga juda yarashadi.`;
   const T = {
+    favvora: { name: 'Favvora', group: '3D', palace: true, seal: '', dress: suits('Bordo, oltin va sutrang'), colors: ['#6d0f1f', '#d8a94f', '#f6e6d2', '#e3aeb0'], music: 'favvora', fx: { kind: 'petal', colors: ['#f7dcae', '#e9c07a', '#f6e9dc'] } },
     oqqush: { name: 'Oqqush', group: '3D', swan: true, seal: '', dress: suits('Och pushti, kumush va marvarid'), colors: ['#e9cfca', '#f7efe9', '#c9c4c4', '#a98a82'], music: 'oqqush', fx: { kind: 'dust', colors: ['#fff3ec', '#e9c9bd'] } },
     tolinoy: { name: "To'lin oy", group: '3D', wow: true, moon: true, seal: '', font: 'Oranienbaum', dress: suits('Qora, oltin va sutrang'), colors: ['#1d1716', '#8a6a3c', '#d9a654', '#f1e4d2'], music: 'dala', fx: { kind: 'dust', colors: ['#f6cf8e', '#e8a868'] } },
     bantik: { name: 'Bantik', group: '3D', wow: true, slot: true, seal: '', font: 'Great+Vibes&family=Caveat:wght@500', dress: suits('Moviy, och pushti va oq'), colors: ['#8fa3e4', '#f3c3bd', '#ffffff', '#4a5fae'], music: 'bantik-asl', fx: { kind: 'dust', colors: ['#ffffff', '#fbd3cd'] } },
@@ -53,7 +54,7 @@
   const CUT = {
     dala: 'tolinoy',
     sahna: 'nur kino qirmizi atlas darvoza parda registon sakura lola kapalak dengiz kuz qish yulduz fonus oltin bordo zumrad tun shampan',
-    ramka: 'oqqush gortenziya uzuk marvarid marmar kitob nilufar qandil oy atirgul koshin suzani gulbog minimal',
+    ramka: 'favvora oqqush gortenziya uzuk marvarid marmar kitob nilufar qandil oy atirgul koshin suzani gulbog minimal',
   };
   for (const [kind, ids] of Object.entries(CUT)) for (const id of ids.split(' ')) T[id].cut = kind;
   if (typeof module !== 'undefined') module.exports = T;
