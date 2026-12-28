@@ -89,6 +89,7 @@
       $('heroImg').src = d.photo;
       $('heroImg').alt = names;
     }
+    if (th.env) Envelope.build(d);
     $('title').textContent = d.title || 'Qadrli mehmonlar!';
     $('welcome').textContent = d.welcome;
 
@@ -99,6 +100,7 @@
       if (!off) c.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 92 80" preserveAspectRatio="none"><path d="M60 7C30-1 6 14 6 40s20 35 42 34 40-14 38-38S62 3 34 9"/></svg>');
       $('days').append(c);
     }
+    if (th.env) Envelope.scratch($('days'), [pad(day), MONTHS[m - 1], y], preview);
     const at = Date.parse(`${d.date}T${d.time}:00+05:00`); // Toshkent vaqti
     const cells = $('cd').querySelectorAll('b');
     const tick = () => {
@@ -195,11 +197,15 @@
   function wire() {
     $('cover').addEventListener('click', () => {
       $('cover').classList.add('open');
+      if (!preview) setMusic(true);
+      const env = 'env' in document.documentElement.dataset && !matchMedia('(prefers-reduced-motion:reduce)').matches;
+      setTimeout(() => $('cover').remove(), env ? 4000 : 1600);
+      setTimeout(enter, env ? 2500 : 0); // konvert ochilib bo'lguncha sahifa kutadi
+    }, { once: true });
+    const enter = () => {
       document.body.classList.remove('locked');
       document.body.classList.add('go');
       $('wrap').inert = $('nav').inert = false;
-      if (!preview) setMusic(true);
-      setTimeout(() => $('cover').remove(), 1600);
       const io = new IntersectionObserver((es) => es.forEach((x) => {
         if (x.isIntersecting) {
           x.target.classList.add('in');
@@ -207,7 +213,7 @@
         }
       }), { threshold: 0.12 });
       document.querySelectorAll('.rv').forEach((x) => io.observe(x));
-    }, { once: true });
+    };
     $('music').addEventListener('click', () => setMusic(!playing));
     let resume = false;
     document.addEventListener('visibilitychange', () => {
@@ -272,7 +278,7 @@
         last = t;
         step(t);
       });
-    }, 5000);
+    }, 'env' in document.documentElement.dataset ? 7000 : 5000);
   }
 
   (async () => {

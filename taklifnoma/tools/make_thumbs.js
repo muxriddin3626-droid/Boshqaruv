@@ -1,5 +1,5 @@
 // Katalog rasmlari: har dizayn muqovasini suratga oladi. Avval serverni ishga tushiring.
-// node tools/make_thumbs.js [http://localhost:3000]   (playwright va python3 + pillow kerak)
+// node tools/make_thumbs.js [http://localhost:3000] [dizayn]   (playwright va python3 + pillow kerak)
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
@@ -17,7 +17,7 @@ const out = path.join(__dirname, '..', 'public', 'img');
     execFileSync('python3', ['-c', 'import sys,io;from PIL import Image;Image.open(io.BytesIO(sys.stdin.buffer.read())).convert("RGB").resize((360,640),Image.LANCZOS).save(sys.argv[1],quality=80,method=6)', path.join(out, `thumb-${id}.webp`)], { input: png });
     await p.close();
   };
-  const ids = Object.keys(THEMES);
+  const ids = process.argv[3] ? [process.argv[3]] : Object.keys(THEMES);
   await Promise.all([0, 1, 2, 3, 4].map(async (k) => {
     for (let i = k; i < ids.length; i += 5) await one(ids[i]);
   }));

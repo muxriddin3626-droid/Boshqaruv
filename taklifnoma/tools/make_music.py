@@ -1,4 +1,4 @@
-"""8 ta kuyni noldan yozadi (kuy, garmoniya va tovushlar shu faylda). Kerak: numpy, ffmpeg.
+"""9 ta kuyni noldan yozadi (kuy, garmoniya va tovushlar shu faylda). Kerak: numpy, ffmpeg.
 Ishga tushirish: python3 tools/make_music.py [kuy_nomi ...]
 Yozuv: "5:2 3:1" — 5-pog'ona 2 zarb, keyin 3-pog'ona 1 zarb; r — pauza; | — takt; 8 = yuqori 1."""
 import os
@@ -173,6 +173,38 @@ def tun(tr, ch, tune, sc, R=57):
     tr.melody(tune, piano, R, sc, 4, .75, .2, .7, octave=12)
 
 DUTOR = '1:1 2:.5 3:.5 4:1 3:1|5:1 4:.5 3:.5 2:2|3:.5 4:.5 5:1 6:.5 5:.5 4:1|5:3 r:1|5:.5 6:.5 7:1 6:.5 5:.5 4:1|5:1 4:.5 3:.5 4:2|3:.5 2:.5 3:1 2:.5 1:.5 0:1|1:3 r:1|8:1 7:.5 6:.5 7:1 5:1|6:.5 7:.5 8:1 9:1 8:1|10:1 9:.5 8:.5 9:.5 8:.5 7:1|8:3 r:1|8:.5 7:.5 6:1 7:.5 6:.5 5:1|6:.5 5:.5 4:1 5:2|4:.5 3:.5 4:1 3:.5 2:.5 0:1|1:3 r:1'
+def strings(m, dur, v, prev=None):
+    """Torli cholg'u: asta kirib, tebranib turadi"""
+    n = int(SR * (dur + .25))
+    t = np.arange(n) / SR
+    slide = (prev - m if prev and abs(prev - m) < 5 else 0) * np.exp(-t / .05)
+    vib = .13 * np.sin(2 * np.pi * 5.4 * t) * np.clip((t - .25) / .5, 0, 1)
+    ph = 2 * np.pi * np.cumsum(440 * 2 ** ((m + slide + vib - 69) / 12)) / SR
+    y = sum(np.sin(k * ph + k) / k ** 1.45 * np.exp(-((k * 440 * 2 ** ((m - 69) / 12)) / 4200) ** 2) for k in range(1, 12))
+    return y * np.minimum(t / .16, 1) ** 1.3 * np.minimum((t[-1] - t) / .25, 1) * v * .3
+VISOL = '3:2 5:1 8:1|7:3 5:1|6:1.5 5:.5 3:1 6:1|4:3 r:1|6:1 8:1 9:1 8:1|7:2 3:2|4:1 5:1 6:1 4:1|5:3 r:1|10:2 9:1 8:1|9:3 7:1|8:1.5 7:.5 6:1 10:1|8:3 6:1|11:2 10:1 9:1|10:2 7:1 5:1|5:1 4:1 7:1 9:1|8:4'
+def visol_song():
+    """Oltin nur dizayni uchun: pianino ustida torli cholg'u kuyi, ikkinchi yarmi keng ochiladi"""
+    ch, tune, R = [1, 5, 6, 4, 4, 3, 2, 5, 1, 5, 6, 4, 2, 3, 5, 1], bars(VISOL), 67
+    for i, (c, b) in enumerate(zip(ch, tune)): assert (b[0][0] - c) % 7 in (0, 2, 4), i + 1
+    tr = Track(74, 4 * (len(ch) + 2))
+    for i, c in enumerate([1, 4] + ch):
+        a, big = triad(R - 12, MAJOR, c), i >= 10
+        tr.add(piano(a[0] - 12, 4, .6 if big else .45), i * 4, -.3, .4)
+        for j, q in enumerate((0, 2, 3, 4, 5, 4, 3, 2)):
+            tr.add(piano((a + [a[0] + 12, a[1] + 12, a[2] + 12])[q], 1, .34 if j else .42), i * 4 + j * .5, -.3 + j * .07, .45)
+        for m in a: tr.add(pad(m, 4 * tr.b, .75 if big else .4), i * 4, .1, .6)
+        if big:
+            for j, q in enumerate((0, 1, 2, 3)): tr.add(harp((a + [a[0] + 12])[q] + 12, 1, .4), i * 4 + 2 + j * .5, .5, .6)
+    tr.melody([[(None, 4.0)]] * 2 + tune[:8], piano, R, MAJOR, 4, .8, .1, .5)
+    beat, prev = 40, None
+    for b in tune[8:]:
+        for d, l in b:
+            m = midi(R, MAJOR, d)
+            tr.add(strings(m, l * tr.b, .95, prev), beat, .1, .6); tr.add(strings(m - 12, l * tr.b, .4), beat, -.3, .6)
+            tr.add(piano(m, l * tr.b, .4), beat, .2, .4)
+            beat, prev = beat + l, m
+    tr.save('visol')
 def dutor_song():
     tune, R = bars(DUTOR), 57
     tr = Track(104, 4 * (2 + len(tune) + 8))
@@ -205,7 +237,7 @@ def nay_song():
 
 TEMPO = {'arfa': (80, 4), 'pianino': (72, 4), 'vals': (138, 3), 'quticha': (100, 4), 'qish': (88, 4), 'tun': (60, 4)}
 if __name__ == '__main__':
-    for name in sys.argv[1:] or [*SONGS, 'dutor', 'nay']:
+    for name in sys.argv[1:] or [*SONGS, 'dutor', 'nay', 'visol']:
         if name in SONGS:
             sc, ch, s = SONGS[name]
             tune = bars(s)
