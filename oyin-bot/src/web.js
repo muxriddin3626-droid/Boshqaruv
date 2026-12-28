@@ -410,7 +410,7 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
   party.events.on('made', watched);
   swap.events.on('moved', (id, old, t) => {
     const mate = t.users.find((u) => party.human(u.id) && u.id !== id);
-    for (const ws of wss.clients) if (ws.party === old && ws.seat === id) send(ws, { t: 'next', party: t.id, came: mate?.name });
+    for (const ws of wss.clients) if (old.seats ? ws.party === old && ws.seat === id : ws.game === old && old.players[ws.color] === id) send(ws, { t: 'next', party: t.id, came: mate?.name });
   });
   function visit(ws, room, id, yes) {
     if (yes) ws.again = id;

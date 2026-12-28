@@ -154,9 +154,12 @@ $('#visit').onclick = (e) => {
 };
 function visit() {
   const on = Boolean(g.visit) && g.status === 'active';
-  if (on && g.visit === true && $('#visit').hidden) buzz('turn');
+  if (on && g.visit === true && $('#visit').hidden) {
+    buzz('turn');
+    document.querySelector('dialog.how[open]')?.close(); // tushuntirish oynasi savolni toʻsib qoʻymasin
+  }
   $('#visit').hidden = !on;
-  $('#visit p').textContent = g.visit === 'wait' ? '⏳ Raqib javobini kutyapmiz...' : '🎉 Jonli raqib bor! U bilan 0 dan oʻynaysizmi?';
+  $('#visit p').textContent = g.visit === 'wait' ? '⏳ Raqib javobini kutyapmiz...' : g.visitTo ? `🎉 Jonli raqib bor! U bilan ${g.visitTo} oʻynaysizmi?` : '🎉 Jonli raqib bor! U bilan 0 dan oʻynaysizmi?';
   $('#visit div').hidden = g.visit === 'wait';
 }
 

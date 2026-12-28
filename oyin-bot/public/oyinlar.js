@@ -124,6 +124,15 @@ const card = (g) => {
 function draw({ groups, game, party }) {
   $('#view').replaceChildren(...[
     (game || party) && button('resume', '▶️ Boshlangan oʻyinni davom ettirish', () => (game ? board(game) : table(party))),
+    !game && !party && button('resume live', '👥 Odam bilan oʻynash', once(async () => {
+      const res = await api('odam');
+      if (res.party) table(res.party);
+      else if (res.game) board(res.game);
+      else {
+        seek(groups.flatMap((x) => x.games).find((x) => x.id === res.kind));
+        box.showModal();
+      }
+    })),
     ...groups.map(({ key, title, note, games }) => {
       const s = el('section', '', el('h2', '', title), el('p', '', note), el('div', 'grid', ...games.map(card)));
       s.id = key;

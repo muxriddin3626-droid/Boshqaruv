@@ -101,3 +101,60 @@ test('stollar: xokkey va 4 kishilik karta ulanadi, 18+ oʻyinda yoshi nomaʼlum 
   await swap.tick();
   assert.deepEqual([a.mate, b.mate].map(Boolean), [false, false]);
 });
+
+test('har xil oʻyinda robot bilan oʻynayotganlar ham ulanadi: shaxmat va xokkey', async () => {
+  for (const g of games.open()) await games.resign(g, games.isRobot(g.players.w) ? 'b' : 'w');
+  for (const id of [16, 17]) await party.leave(id);
+  for (const [x, y] of [[18, 19], [19, 18]]) {
+    const [g, t] = [await bot(x, 'chess'), await table(y, 'xokkey', 2)];
+    [g, t].forEach(open);
+    const at = Date.now();
+    await swap.tick(at);
+    assert.equal(visit(g, x), false, 'avval oʻz oʻyinidan qidiriladi');
+    [g, t].forEach((r) => (r.seenAt = at - 9000));
+    await swap.tick();
+    const to = [games.view(g, games.colorOf(g, x)).visitTo, party.view(t, party.seatOf(t, y)).visitTo];
+    assert.equal(to.filter(Boolean).length, 1, 'faqat bittasi oʻyinini almashtiradi');
+    assert.match(to.find(Boolean), /Shaxmat|Aeroxokkey/);
+    assert.equal(await swap.answer(g, x, true), 'wait');
+    assert.equal(await swap.answer(t, y, true), 'started');
+    if (to[1]) {
+      const n = games.activeOf(x);
+      assert.ok(n && n === games.activeOf(y) && !n.robot && n.kind === 'chess');
+      await games.resign(n, 'w');
+    } else {
+      const n = party.activeOf(x);
+      assert.ok(n && n === party.activeOf(y) && n.status === 'active' && n.seats.every(party.human));
+      for (const id of [x, y]) await party.leave(id);
+    }
+  }
+});
+
+test('boshqa oʻyinga "yoʻq" degan odamdan 10 daqiqa soʻralmaydi, ikkalasining oʻyini qoladi', async () => {
+  const [a, b] = [await bot(18, 'chess'), await bot(19, 'nardi')];
+  for (const r of [a, b]) Object.assign(r, { online: () => true, seenAt: 1 });
+  await swap.tick();
+  assert.deepEqual([visit(a, 18), visit(b, 19)], [true, true]);
+  await swap.answer(a, 18, false);
+  assert.deepEqual([visit(b, 19), games.activeOf(18), games.activeOf(19)], [false, a, b]);
+  for (const [g, id] of [[a, 18], [b, 19]]) await games.resign(g, games.colorOf(g, id));
+  const [c, d] = [await bot(18, 'chess'), await bot(19, 'nardi')];
+  for (const r of [c, d]) Object.assign(r, { online: () => true, seenAt: 1 });
+  await swap.tick();
+  assert.deepEqual([visit(c, 18), visit(d, 19)], [false, false]);
+  for (const [g, id] of [[c, 18], [d, 19]]) await games.resign(g, games.colorOf(g, id));
+});
+
+test('"Odam bilan oʻynash": kutayotgan stolga yoki qidirayotgan odamga ulaydi', async () => {
+  const katalog = require('../src/katalog');
+  const me = await db.getUser(20);
+  await db.run('DELETE FROM oyin_queue');
+  assert.deepEqual(await katalog.anyone(me), { kind: 'checkers' });
+  await lobby.search(1, 'domino');
+  assert.deepEqual(await katalog.anyone(me), { kind: 'domino' });
+  await lobby.cancel(1);
+  const { table: t } = await party.find(2, 'penalti', 2);
+  const res = await katalog.anyone(me);
+  assert.deepEqual([res.state, res.table, t.status], ['ok', t, 'active']);
+  for (const id of [2, 20]) await party.leave(id);
+});

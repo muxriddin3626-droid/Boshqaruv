@@ -1,5 +1,6 @@
 // Robot bilan yolgʻiz oʻynayotgan odamga jonli raqib taklif qilinadi. Rozi boʻlsa oʻyin 0 dan boshlanadi, oʻzicha hech qachon almashtirilmaydi.
 // Raqib ikki xil boʻladi: 1) shu oʻyinni qidirayotgan odam (r.visitor), 2) shu oʻyinni oʻzi ham robot bilan oʻynayotgan odam (r.mate): unda ikkalasi ham rozi boʻlishi kerak.
+// Hech kim bir xil oʻyinda boʻlmasa, har xil oʻyindagi ikki kishi ham ulanadi: r.goal - qaysi oʻyinda uchrashishadi, r.visitTo - oʻyini almashadigan odamga aytiladigan nom.
 // r - doska oʻyini (games) yoki davra stoli (party). r.alone - "robot bilan qolaman" dedi, r.yes - rozi, ikkinchisi kutilmoqda.
 const { EventEmitter } = require('events');
 const db = require('./db');
@@ -7,9 +8,14 @@ const games = require('./games');
 const lobby = require('./lobby');
 const party = require('./party');
 const away = require('./away');
+const katalog = require('./katalog');
 
 const ANSWER_MS = 45 * 1000; // javob kutish
 const REST_MS = 60 * 1000; // javob bermagan odamdan shuncha vaqt soʻralmaydi, ikki marta javob bermasa boshqa soʻralmaydi
+
+const CROSS_MS = 8 * 1000; // avval shu oʻyinning oʻzidan raqib qidiriladi
+const QUIET_MS = 10 * 60 * 1000; // boshqa oʻyinga oʻtmagan odamdan shuncha vaqt bu haqda soʻralmaydi
+const quiet = new Map();
 
 const events = new EventEmitter(); // 'moved' (id, eski stol, yangi stol)
 let say = { ask: () => {}, over: () => {} }; // sahifasi ochiq boʻlmagan odamga bot yozadi
@@ -35,7 +41,7 @@ function ask(r, who) {
 function clear(r) {
   if (!r.visitor && !r.mate) return;
   const waited = r.yes;
-  Object.assign(r, { visitor: null, mate: null, yes: false });
+  Object.assign(r, { visitor: null, mate: null, yes: false, goal: null, visitTo: null });
   if (!live(r)) return;
   if (waited && !online(r)) say.over(hostOf(r), r);
   show(r);
@@ -83,6 +89,24 @@ async function pair() {
       ask(b, { mate: a });
     }
   }
+  await cross();
+}
+
+// Oʻyinlar koʻp, odam kam: biri shashkada, biri xokkeyda robot bilan oʻtiradi. Faqat sahifasi ochiq odamlardan soʻraladi.
+async function cross(now = Date.now()) {
+  const ready = (r) => free(r) && online(r) && now - (r.seenAt ||= now) >= CROSS_MS && !(quiet.get(hostOf(r)) > now);
+  const list = choose(rooms().filter(ready));
+  for (const a of list) {
+    for (const b of list) {
+      if (a === b || (isTable(a) === isTable(b) && a.kind === b.kind) || !ready(a) || !ready(b)) continue;
+      const goal = [a, b].find((r) => !r.rules?.adult); // 18+ oʻyinga boshqa oʻyindan chaqirilmaydi
+      if (!goal || (await db.blocked(hostOf(a), hostOf(b))) || !ready(a) || !ready(b)) continue;
+      const other = goal === a ? b : a;
+      const { icon, name } = katalog.info(isTable(goal) ? `p:${goal.kind}` : goal.kind);
+      ask(goal, { mate: other, goal });
+      ask(other, { mate: goal, goal, visitTo: `${icon} ${name}` });
+    }
+  }
 }
 
 let busy = false;
@@ -95,6 +119,7 @@ async function tick(now = Date.now()) {
       else if ((r.visitor || r.mate) && now - r.askedAt > ANSWER_MS) {
         for (const x of [r, r.mate]) {
           if (!x || x.yes) continue;
+          if (x.goal) quiet.set(hostOf(x), now + QUIET_MS);
           x.restUntil = now + REST_MS;
           x.misses = (x.misses || 0) + 1;
           if (x.misses >= 2) x.alone = true;
@@ -121,6 +146,7 @@ async function answer(r, id, yes) {
   if (!live(r) || hostOf(r) !== id) return null;
   const { visitor, mate } = r;
   if (!yes) {
+    if (r.goal) quiet.set(id, Date.now() + QUIET_MS);
     r.alone = true; // bu oʻyinda boshqa soʻralmaydi
     part(r);
     if (visitor?.seats) {
@@ -141,7 +167,14 @@ async function answer(r, id, yes) {
       return 'wait';
     }
     const other = hostOf(mate);
-    if (isTable(r)) {
+    if (r.goal) {
+      const t = await party.across(r.goal, r.goal === r ? mate : r);
+      if (t?.seats) {
+        events.emit('moved', id, r, t);
+        events.emit('moved', other, mate, t);
+      }
+      if (t) return 'started'; // doskaga sahifalar oʻzi oʻtadi: games 'start'
+    } else if (isTable(r)) {
       const t = await party.unite(r, mate);
       if (t) {
         events.emit('moved', id, r, t);

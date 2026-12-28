@@ -1,5 +1,6 @@
 // Rasmli menyu: hamma o'yin turlarga ajratilgan, har birida bir qatorlik izoh bor.
 // Botdagi pastki menyu ham shu tartibda. id: doska - 'chess', davra - 'p:ludo', bir kishilik - 'y:suv'.
+const db = require('./db');
 const party = require('./party');
 const games = require('./games');
 const lobby = require('./lobby');
@@ -66,7 +67,31 @@ const LIST = [
 ];
 const COUNT = LIST.reduce((n, x) => n + x.games.length, 0);
 
+// "Odam bilan oʻynash": oʻyin tanlanmaydi, kim kutayotgan boʻlsa oʻshanga ulanadi.
+// Natija: { state, table } - stolga oʻtirdi yoki band; { kind } - shu doska oʻyinida qidirish kerak.
+async function anyone(me) {
+  if (games.activeOf(me.id)) return { state: 'playing' };
+  for (const t of party.active()) {
+    if (t.status !== 'open' || !t.open || !t.seats.length || (t.rules.adult && !db.isAdult(me))) continue;
+    const res = await party.join(me.id, t.id);
+    if (res.state !== 'gone') return res;
+  }
+  const now = party.activeOf(me.id);
+  if (now) return { state: 'seated', table: now };
+  const wait = await db.one(
+    `SELECT kind FROM oyin_queue q WHERE user_id != ?1 AND NOT EXISTS (SELECT 1 FROM oyin_blocks b
+       WHERE (b.from_id = ?1 AND b.to_id = q.user_id) OR (b.from_id = q.user_id AND b.to_id = ?1)) ORDER BY since LIMIT 1`, me.id);
+  const own = wait || (await db.one("SELECT kind FROM oyin_tastes WHERE user_id = ? AND kind NOT LIKE 'p:%' ORDER BY n DESC LIMIT 1", me.id));
+  return { kind: Object.hasOwn(KINDS, own?.kind || '') ? own.kind : 'checkers' };
+}
+
 const methods = (fail) => ({
+  async odam(me) {
+    const { table, kind } = await anyone(me);
+    if (table) return { party: table.id };
+    const state = kind && (await lobby.search(me.id, kind));
+    return { game: games.activeOf(me.id)?.id || null, kind: state === 'waiting' ? kind : null };
+  },
   async katalog(me) {
     return { groups: LIST.map((x) => ({ ...x, games: x.games.map((g) => ({ ...g, ver: version(g.img) })) })), game: games.activeOf(me.id)?.id || null, party: party.activeOf(me.id)?.id || null };
   },
@@ -78,4 +103,4 @@ const methods = (fail) => ({
   },
 });
 
-module.exports = { GROUPS, LIST, COUNT, imgOf, info, methods };
+module.exports = { GROUPS, LIST, COUNT, imgOf, info, anyone, methods };

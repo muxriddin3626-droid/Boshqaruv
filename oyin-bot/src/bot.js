@@ -228,7 +228,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const share = `https://t.me/share/url?url=${encodeURIComponent(partyLink(t.id))}&text=${encodeURIComponent(`${t.rules.icon} ${t.rules.name} oʻynaymizmi? Stolda joy bor!`)}`;
     return ctx.reply(
       `<b>${t.rules.icon} ${t.rules.name}, ${t.size} kishilik</b>\n👥 Hozir stolda ${t.seats.length} kishi\n\n` +
-        (t.open ? quote('Odamlar yigʻilmoqda, onlayn odamlarga ham yozaman. 20 soniyacha toʻlmasa, boʻsh joylarga kompyuter 🤖 oʻtiradi.') : `Doʻstlaringizga shu havolani yuboring:\n${partyLink(t.id)}\n\n${quote('Hamma yigʻilsa, oʻyin oʻzi boshlanadi.')}`),
+        (t.open ? quote('Odamlar yigʻilmoqda, onlayn odamlarga ham yozaman. 10 soniyada toʻlmasa, boʻsh joylarga kompyuter 🤖 oʻtiradi.') : `Doʻstlaringizga shu havolani yuboring:\n${partyLink(t.id)}\n\n${quote('Hamma yigʻilsa, oʻyin oʻzi boshlanadi.')}`),
       html({ ...Markup.inlineKeyboard([[partyButton(t)], [Markup.button.url('📤 Doʻstni chaqirish', share), btn('✖️ Chiqish', 'ptleave')]]), link_preview_options: { is_disabled: true } })
     );
   }
@@ -1084,6 +1084,10 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
 
   for (const kind of Object.keys(GAME)) onMenu(GAME[kind], (ctx) => search(ctx, kind));
 
+  bot.action('odam', async (ctx) => {
+    const { state, table, kind } = await katalog.anyone(ctx.user);
+    return kind ? search(ctx, kind) : table ? sayTable(ctx, { state, table }) : sayPlaying(ctx);
+  });
   bot.action(new RegExp(`^find:(${KIND})$`), (ctx) => search(ctx, ctx.match[1]));
 
   bot.action(new RegExp(`^bot:(${KIND}):(easy|medium|hard)$`), async (ctx) => {
@@ -1231,7 +1235,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
 
   // Rasmli menyu: har bir oʻyin oʻz ekrani bilan koʻrinadi.
   const showGames = (ctx) => picture(ctx.from.id, 'oyinlar', `🎮 <b>${katalog.COUNT} xil oʻyin, hammasi rasmi bilan</b>\n\n${quote('Rasmga qarab tanlaysiz: qanday oʻyin ekani va nima qilinishi yozilgan.')}`,
-    Markup.inlineKeyboard([[gamesButton('🎮 Rasmli menyuni ochish')], ...pairs(katalog.LIST.map(({ key, title }) => gamesButton(title, key)))]));
+    Markup.inlineKeyboard([[gamesButton('🎮 Rasmli menyuni ochish')], [btn('👥 Odam bilan oʻynash', 'odam')], ...pairs(katalog.LIST.map(({ key, title }) => gamesButton(title, key)))]));
   onMenu(MENU.GAMES, showGames);
   onMenu('/oyinlar', showGames);
   for (const [key] of katalog.GROUPS) {

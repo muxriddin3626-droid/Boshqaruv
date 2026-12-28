@@ -33,6 +33,7 @@ kartalar, matchlar, suhbatlar, efir, o'yin va profil. Server qismi `src/love.js`
 - **▶️ Hozir oʻynash** - hali oʻynamagan odam /start bossa, menyu oʻrniga bitta tugma: Aeroxokkey darrov ochiladi, menyu birinchi oʻyindan keyin keladi.
 - **🎉 Birga oʻynaymiz** (`src/gather.js`) - har kuni 20:00 da (`GATHER_START`) hammaga bitta oʻyinga chaqiruv, 3 kun javobsiz qolganga bormaydi.
 - **🎁 Birinchi 3 oʻyin** (`src/starter.js`) - yangi odamga 1-oʻyin uchun +100, 3-sida sandiq +200 tanga (bir marta).
+- **👥 Odam bilan oʻynash** (`src/katalog.js` anyone) - kim kutayotgan boʻlsa oʻshanga ulaydi. Har xil oʻyinda robot bilan oʻtirgan ikki kishiga ham bir-biri taklif qilinadi (`src/swap.js` cross), ikkalasi rozi boʻlsa ulanadi.
 - **▶️ Keyingi oʻyin** (`src/next.js`) - tugagan har oʻyindan keyin bitta tugma; yangi odam kutmaydi, qolganlarga avval jonli raqib qidiriladi.
 - **👋 Qaytarish** - 20:00 dagi xabarda olinmagan kunlik sovgʻa ham aytiladi; 3 kun kirmaganga bir marta "Sizsiz zerikdik" (+50 tanga).
 - **🎁 Tanga, daraja, liga** - `src/rewards.js`, narxlar `src/items.js`, ilova `public/club.*`. Kunlik sovg'a,

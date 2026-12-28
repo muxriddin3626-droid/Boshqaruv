@@ -323,7 +323,7 @@ function view(g, color) {
     robot: g.robot, tour: Boolean(g.tour), chat: g.chat, freeChat: g.freeChat, canWrite: g.freeChat && subs.canWrite(g.users[color]), subscribed: subs.canWrite(g.users[color]),
     freeMsgs: subs.writesFree(g.users[color]) ? null : subs.msgsLeft(g.users[color]), price: subs.FROM, phrases: PHRASES, reactions: reactions(g),
     left: taps.left(g, color, [...reactions(g), ...PHRASES]),
-    visit: g.visitor || g.mate ? (g.yes ? 'wait' : true) : false, asks: g.allow[rules.other(color)] === 'asked', held: g.held[color] || null, refused: g.allow[color] === false,
+    visit: g.visitor || g.mate ? (g.yes ? 'wait' : true) : false, visitTo: g.visitTo || null, asks: g.allow[rules.other(color)] === 'asked', held: g.held[color] || null, refused: g.allow[color] === false,
     ...(g.status === 'done' && !g.tour && { next: next.after(g.kind), bonus: g.quests?.[g.players[color]]?.find((q) => q.say)?.say || null }),
   };
 }

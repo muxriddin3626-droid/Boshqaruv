@@ -234,6 +234,30 @@ const joinBoth = lobby.locked(async (a, b) => {
   events.emit('made', t);
   return sit(t, y);
 });
+// Har xil oʻyinda robot bilan oʻynayotgan ikki kishi (doska yoki stol): ikkalasi goal oʻyiniga oʻtadi. Natija: yangi doska yoki stol.
+const lone = (r) => (r.seats ? alone(r) && present(r)[0] : r.robot && !r.tour && ['waiting', 'active'].includes(r.status) && Object.values(r.players).find(human)) || null;
+const joinAcross = lobby.locked(async (goal, other) => {
+  const [x, y] = [lone(goal), lone(other)];
+  if (!x || !y || (await db.blocked(x, y)) || lone(goal) !== x || lone(other) !== y) return null;
+  for (const r of [goal, other]) {
+    if (r.seats) {
+      close(r);
+      await save(r);
+    } else await games.drop(r);
+  }
+  if (!goal.seats) {
+    await lobby.begin(goal.kind, x, y);
+    return games.activeOf(x);
+  }
+  const t = await make(x, goal.kind, goal.size, false);
+  events.emit('made', t);
+  return sit(t, y);
+});
+async function across(goal, other) {
+  const r = await joinAcross(goal, other);
+  if (r?.seats) await fill(r);
+  return r;
+}
 async function unite(a, b) {
   const t = await joinBoth(a, b);
   if (t) await fill(t);
@@ -524,7 +548,7 @@ function view(t, me) {
   return {
     id: t.id, kind: t.kind, name: t.rules.name, icon: t.rules.icon, about: t.rules.about,
     size: t.size, status: t.status, open: t.open, me, host: me === 0,
-    visit: t.visitor || t.mate ? (t.yes ? 'wait' : true) : false, link: t.status === 'open' ? linkOf(t.id) : null, fillIn: t.status === 'open' && t.open ? Math.max(0, fillMs(t) - (Date.now() - t.since)) : null,
+    visit: t.visitor || t.mate ? (t.yes ? 'wait' : true) : false, visitTo: t.visitTo || null, link: t.status === 'open' ? linkOf(t.id) : null, fillIn: t.status === 'open' && t.open ? Math.max(0, fillMs(t) - (Date.now() - t.since)) : null,
     seats: t.seats.map((id, i) => ({ name: t.users[i].name, ...games.look(t.users[i], id), ...avatar.view(t, i), ...seat(t, i, me) })),
     felt: rewards.wearing(t.users[me], 'felt'), reactions: games.reactions(t), left: taps.left(t, me, games.reactions(t)), reward: t.rewards[me] || null,
     ...(t.status === 'done' && { next: next.after(t.kind), bonus: t.quests?.[t.seats[me]]?.find((q) => q.say)?.say || null }),
@@ -559,6 +583,6 @@ async function sweep(now = Date.now()) {
 }
 
 module.exports = {
-  KINDS, events, hold, alone, merge, unite, clash, active: () => [...tables.values()], present, restore, find, create, host, setMessage, inChat, join, replace, fill, leave, move, back, react, say, draw, view, frame, sweep, seatOf, human,
+  KINDS, events, hold, alone, merge, unite, across, clash, active: () => [...tables.values()], present, restore, find, create, host, setMessage, inChat, join, replace, fill, leave, move, back, react, say, draw, view, frame, sweep, seatOf, human,
   again, quick, setWait: (fn) => (extraWait = fn), get: (id) => tables.get(id), activeOf: (id) => byUser.get(id) || null, setLink: (fn) => (linkOf = fn),
 };
