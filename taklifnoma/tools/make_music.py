@@ -1,4 +1,4 @@
-"""10 ta kuyni noldan yozadi (kuy, garmoniya va tovushlar shu faylda). Kerak: numpy, ffmpeg.
+"""11 ta kuyni noldan yozadi (kuy, garmoniya va tovushlar shu faylda). Kerak: numpy, ffmpeg.
 Ishga tushirish: python3 tools/make_music.py [kuy_nomi ...]
 Yozuv: "5:2 3:1" — 5-pog'ona 2 zarb, keyin 3-pog'ona 1 zarb; r — pauza; | — takt; 8 = yuqori 1."""
 import os
@@ -229,6 +229,69 @@ def ishq_song():
                 prev = m
             beat += l
     tr.save('ishq')
+def sub(m, dur, v):
+    """Chuqur bas: zarb bilan boshlanib, cho'zilib so'nadi. Telefon karnayida ham eshitilishi uchun ustki tovushlari bor"""
+    t = np.arange(int(SR * (dur + .15))) / SR
+    f = 440 * 2 ** ((m - 69) / 12)
+    ph = 2 * np.pi * (f * t + f * 2.2 * .035 * (1 - np.exp(-t / .035)))
+    y = np.tanh(1.9 * np.sin(ph)) + .22 * np.sin(2 * ph) * np.exp(-t * 2) + .16 * np.sin(3 * ph) * np.exp(-t * 3)
+    return y * np.minimum(t / .004, 1) * np.exp(-t * .55) * np.minimum((t[-1] - t) / .15, 1) * v * .42
+def snap(v):
+    t = np.arange(int(SR * .22)) / SR
+    n = np.diff(rng.normal(0, 1, len(t) + 1))
+    body = np.sin(2 * np.pi * 1850 * t) * np.exp(-t * 95) + .5 * np.sin(2 * np.pi * 2600 * t) * np.exp(-t * 120)
+    return (.4 * body + .13 * n * (np.exp(-t * 60) + .8 * np.exp(-np.maximum(t - .012, 0) * 90) * (t > .012))) * v
+def ooh(m, dur, v, prev=None):
+    """So'zsiz mayin ovoz: tovushdan tovushga sirg'alib o'tadi"""
+    n = int(SR * (dur + .3))
+    t = np.arange(n) / SR
+    slide = (prev - m if prev and abs(prev - m) < 8 else -2) * np.exp(-(t / .11) ** 1.6)
+    vib = .22 * np.sin(2 * np.pi * 5.3 * t) * np.clip((t - .35) / .7, 0, 1)
+    f = 440 * 2 ** ((m + slide + vib - 69) / 12)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    y = np.zeros(n)
+    for k in range(1, 14):                                              # "u" va "o" orasidagi formantlar
+        fk = f * k
+        a = np.exp(-((fk - 420) / 210) ** 2) + .42 * np.exp(-((fk - 860) / 190) ** 2) + .07 * np.exp(-((fk - 2650) / 420) ** 2) + .10 / k
+        y += a * np.sin(k * ph + k * k * .4)
+    air = np.convolve(rng.normal(0, 1, n), np.hanning(9) / 4.5, 'same') * .035
+    e = np.minimum(t / .13, 1) * np.minimum((t[-1] - t) / .3, 1)
+    return (y + air) * e * v * .5
+BAXMAL = '5:3 4:1|3:2 1:2|6:1 5:1.5 3:1.5|4:4|5:1 7:3|6:2 5:1 3:1|4:1.5 5:.5 7:2|5:3 r:1|8:3 7:1|10:2 8:1 7:1|6:1 8:2 10:1|9:3 7:1|8:1 7:1 5:2|6:3 5:1|4:2 2:1 4:1|1:4'
+def baxmal_song():
+    """Qirmizi gul dizayni uchun: zamonaviy, sekin; chuqur bas, qarsillash, chertma va so'zsiz ovoz"""
+    ch, tune, R = [1, 1, 6, 4, 3, 6, 7, 5, 1, 3, 6, 7, 1, 6, 7, 1], bars(BAXMAL), 56
+    ch[14] = 4
+    for i, (c, b) in enumerate(zip(ch, tune)): assert (b[0][0] - c) % 7 in (0, 2, 4), i + 1
+    seq = [1, 6] + ch
+    tr = Track(70, 4 * len(seq))
+    for i, c in enumerate(seq):
+        a, big, bt = triad(R, MINOR, c), i >= 10, i * 4
+        low = a[0] - 12
+        while low > 45: low -= 12
+        while low < 32: low += 12
+        if i >= 1:
+            for q, l, v in (((0, 2.4, 2.1), (2.5, 1.4, 1.6)) if i % 2 else ((0, 1.4, 2.1), (1.5, 1.4, 1.3), (3, .95, 1.6))):
+                tr.add(sub(low, l * tr.b, v), bt + q, 0, .04, .001)
+        if i >= 2:
+            for q in (1, 3): tr.add(snap(1.3), bt + q, .12, .45, .003)
+        arp = [a[0], a[2], a[1] + 12, a[2], a[0] + 12, a[2], a[1] + 12, a[2] + 12]
+        for j, m in enumerate(arp):
+            tr.add(pluck(m + 12, 1.1, .5 if j % 4 else .64, .3, .6, 2.0), bt + j * .5, .45 if j % 2 else -.45, .55)
+            if big: tr.add(box(m + 24, .5, .10), bt + j * .5 + .25, -.5 if j % 2 else .5, .7)
+        for m in a: tr.add(pad(m, 4 * tr.b, .75 if big else .5), bt, 0, .6)
+    beat, prev = 8, None
+    for i, b in enumerate(tune):
+        for d, l in b:
+            if d is not None:
+                m = midi(R, MINOR, d)
+                tr.add(ooh(m, l * tr.b, .56, prev), beat, 0, .75)
+                if i >= 8:                                              # ikkinchi ovoz: gammada uchlik pastda
+                    lo = midi(R, MINOR, d - 2)
+                    tr.add(ooh(lo, l * tr.b, .3), beat, -.55, .8)
+                prev = m
+            beat += l
+    tr.save('baxmal')
 def dutor_song():
     tune, R = bars(DUTOR), 57
     tr = Track(104, 4 * (2 + len(tune) + 8))
@@ -261,7 +324,7 @@ def nay_song():
 
 TEMPO = {'arfa': (80, 4), 'pianino': (72, 4), 'vals': (138, 3), 'quticha': (100, 4), 'qish': (88, 4), 'tun': (60, 4)}
 if __name__ == '__main__':
-    for name in sys.argv[1:] or [*SONGS, 'dutor', 'nay', 'visol', 'ishq']:
+    for name in sys.argv[1:] or [*SONGS, 'dutor', 'nay', 'visol', 'ishq', 'baxmal']:
         if name in SONGS:
             sc, ch, s = SONGS[name]
             tune = bars(s)
