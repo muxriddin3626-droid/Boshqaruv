@@ -991,7 +991,7 @@ test('3 kishilik durak: havola, restart, yakun va robotli stol', async () => {
   const keys = sent.findLast((m) => m.chat_id === 461 && m.reply_markup?.keyboard).reply_markup.keyboard.flat().map((b) => b.text);
   for (const { icon, name } of Object.values(require('../src/davra'))) assert.ok(keys.some((k) => k.startsWith(`${icon} ${name}`)), name);
   assert.equal(new Set(keys).size, keys.length, 'bir xil yozuvli tugma yoʻq');
-  assert.deepEqual(keys.slice(0, 5).map((k) => k.split(' ')[1]), ['Rasmli', 'Bir', 'Bizning', 'DOSKA', 'Shaxmat']);
+  assert.deepEqual(keys.slice(0, 5).map((k) => k.split(' ')[1]), ['Rasmli', 'Odam', 'ENG', 'Shaxmat', 'Shashka']);
   // Rasmli menyu va tur sarlavhalari: rasm, izoh va sahifa tugmasi.
   await msg(461, keys[0]);
   assert.match(last(461).reply_markup.inline_keyboard[0][0].web_app.url, /\/app\/oyinlar$/);
@@ -999,8 +999,11 @@ test('3 kishilik durak: havola, restart, yakun va robotli stol', async () => {
     await msg(461, head);
     assert.match(last(461).reply_markup.inline_keyboard[0][0].web_app.url, /\/app\/oyinlar\?tur=[a-z]+$/, head);
   }
+  await msg(461, '👥 Odam bilan oʻynash');
+  await saw(461, /raqib qidirilmoqda/);
+  await press(461, 'stop');
   // Bir kishilik o'yinlar: har bir tugma o'z sahifasini ochadi, sahifa fayllari bor.
-  await msg(461, keys[1]);
+  await msg(461, '🌸 Bir kishilik oʻyinlar');
   const solo = last(461).reply_markup.inline_keyboard.flat();
   assert.equal(solo.length, 8);
   const pageOf = async (name) => (await fetch(`http://localhost:${port}/app/${name}`)).status;

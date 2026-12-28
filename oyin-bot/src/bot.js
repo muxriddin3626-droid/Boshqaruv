@@ -53,6 +53,7 @@ const XO_SIDES = { w: '❌ (birinchi yurasiz)', b: '⭕' };
 // Karta, domino va kemada rang yo'q.
 const sideText = (kind, c) => (KINDS[kind].hidden ? '' : `🎨 Siz: ${({ four: FOUR_SIDES, gomoku: XO_SIDES }[kind] || SIDES)[c]}\n`);
 const MENU = {
+  HUMAN: '👥 Odam bilan oʻynash',
   GAMES: '🎮 Rasmli menyu: hamma oʻyinlar',
   COUPLE: '🏡 Bizning uyimiz',
   SOLO: '🌸 Bir kishilik oʻyinlar',
@@ -97,11 +98,15 @@ const partyLabel = (kind) => (kind === 'durak' ? '🃏 Durak, 3-4 kishi' : `${pa
 // Hamma o'yin menyuda, turlarga ajratilgan (src/katalog.js). Sarlavha bosilsa, shu tur rasmlari chiqadi.
 const headOf = ({ title }) => `${title} 👇`;
 const labelOf = (id) => (id.startsWith('p:') ? partyLabel(id.slice(2)) : GAME[id]);
-const groupOf = (key) => katalog.LIST.find((x) => x.key === key);
+const groupOf = (key) => [katalog.TOP, ...katalog.LIST].find((x) => x.key === key);
+const onTop = new Set(katalog.TOP.games.map((g) => g.id));
 const menuRows = [
   [MENU.GAMES],
+  [MENU.HUMAN],
+  [headOf(katalog.TOP)],
+  ...pairs(katalog.TOP.games.map((g) => labelOf(g.id))),
   [MENU.SOLO, MENU.COUPLE],
-  ...katalog.GROUPS.flatMap(([key, , , rows]) => [[headOf(groupOf(key))], ...rows.map((row) => row.map(labelOf))]),
+  ...katalog.GROUPS.flatMap(([key, , , rows]) => [[headOf(groupOf(key))], ...pairs(rows.flat().filter((id) => !onTop.has(id)).map(labelOf))]), // tepadagilar ikki marta yozilmaydi
   [MENU.PARTY, MENU.PUZZLE],
   [MENU.TOUR, MENU.GIFT],
   [MENU.QUESTS, MENU.FRIENDS],
@@ -110,7 +115,7 @@ const menuRows = [
   [MENU.PROFILE, MENU.TOP],
 ];
 const menu = Markup.keyboard(menuRows).resize();
-const MENU_VERSION = 11; // menyu o'zgarsa oshiriladi, eski foydalanuvchilarga yangisi bir marta yuboriladi
+const MENU_VERSION = 12; // menyu o'zgarsa oshiriladi, eski foydalanuvchilarga yangisi bir marta yuboriladi
 const adminMenu = Markup.keyboard([[admin.LABEL], ...menuRows]).resize();
 
 const LIVE = { LIKE: '❤️ Yoqdi', NEXT: '➡️ Keyingisi', STOP: '⏹ Tugatish', REPORT: '🚫 Shikoyat', GAME: '💘 Oʻyin oʻynaymiz' };
@@ -1092,10 +1097,12 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
 
   for (const kind of Object.keys(GAME)) onMenu(GAME[kind], (ctx) => search(ctx, kind));
 
-  bot.action('odam', async (ctx) => {
+  const anyone = async (ctx) => {
     const { state, table, kind } = await katalog.anyone(ctx.user);
     return kind ? search(ctx, kind) : table ? sayTable(ctx, { state, table }) : sayPlaying(ctx);
-  });
+  };
+  bot.action('odam', anyone);
+  onMenu(MENU.HUMAN, anyone);
   bot.action(new RegExp(`^find:(${KIND})$`), (ctx) => search(ctx, ctx.match[1]));
 
   bot.action(new RegExp(`^bot:(${KIND}):(easy|medium|hard)$`), async (ctx) => {
@@ -1243,10 +1250,10 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
 
   // Rasmli menyu: har bir oʻyin oʻz ekrani bilan koʻrinadi.
   const showGames = (ctx) => picture(ctx.from.id, 'oyinlar', `🎮 <b>${katalog.COUNT} xil oʻyin, hammasi rasmi bilan</b>\n\n${quote('Rasmga qarab tanlaysiz: qanday oʻyin ekani va nima qilinishi yozilgan.')}`,
-    Markup.inlineKeyboard([[gamesButton('🎮 Rasmli menyuni ochish')], [btn('👥 Odam bilan oʻynash', 'odam')], ...pairs(katalog.LIST.map(({ key, title }) => gamesButton(title, key)))]));
+    Markup.inlineKeyboard([[gamesButton('🎮 Rasmli menyuni ochish')], [btn(MENU.HUMAN, 'odam')], ...pairs([katalog.TOP, ...katalog.LIST].map(({ key, title }) => gamesButton(title, key)))]));
   onMenu(MENU.GAMES, showGames);
   onMenu('/oyinlar', showGames);
-  for (const [key] of katalog.GROUPS) {
+  for (const key of ['top', ...katalog.GROUPS.map(([k]) => k)]) {
     const g = groupOf(key);
     onMenu(headOf(g), (ctx) => picture(ctx.from.id, `tur-${key}`, `<b>${g.title}</b>\n${g.note}\n\n${quote(g.games.map((x) => `${x.icon} <b>${x.name}</b>: ${x.what}`).join('\n'))}`,
       Markup.inlineKeyboard([[gamesButton('🖼 Rasmlari bilan ochish', key)]])));

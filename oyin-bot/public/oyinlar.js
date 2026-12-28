@@ -11,7 +11,7 @@ tg?.setBackgroundColor?.('#14122b');
 const $ = (s) => document.querySelector(s);
 const query = new URLSearchParams(location.search);
 const box = $('#box');
-const TABS = { doska: '♟ Doska, karta', sport: '🏆 Sport', jang: '💥 Jang', qiz: '🎀 Bezash', aql: '🧠 Aql', davra: '🎭 Davra', ikki: '💞 Ikki kishi', yakka: '🌸 Bir kishilik' };
+const TABS = { top: '🔥 Eng koʻp', doska: '♟ Doska, karta', sport: '🏆 Sport', jang: '💥 Jang', qiz: '🎀 Bezash', aql: '🧠 Aql', davra: '🎭 Davra', ikki: '💞 Ikki kishi', yakka: '🌸 Bir kishilik' };
 
 function el(tag, cls = '', ...kids) {
   const node = Object.assign(document.createElement(tag), { className: cls });
