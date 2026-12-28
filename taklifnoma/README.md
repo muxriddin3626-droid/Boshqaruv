@@ -38,7 +38,7 @@ Naqshlar: `tools/make_images.py`, `tools/make_patterns.py`, `tools/make_scenes.p
 ## Musiqa
 
 - 3D dizaynlar (13 ta): `public/wow.js`; ochilish videolari va rasmlari `tools/wow3d.py` dan (Blender: `pip install bpy`).
-- "To'lin oy" juftligi: suratni sun'iy intellekt chizgan (RealVisXL V5.0 Lightning, openrail++), odamlar o'ylab topilgan; skriptlar `tools/dala/` da. Mijoz surat yuklasa, orqa fon uning brauzerida olinadi (`public/cut.js`, `public/ai/`: MODNet Apache-2.0, onnxruntime-web MIT) va juftlik o'rniga o'zi qo'yiladi (`public/dala.js`).
+- "To'lin oy" juftligi: suratni sun'iy intellekt chizgan (RealVisXL V5.0 Lightning, openrail++), odamlar o'ylab topilgan; skriptlar `tools/dala/` da. Mijoz surat yuklasa, orqa fon uning brauzerida olinadi (`public/cut.js`, `public/ai/`: MODNet Apache-2.0, onnxruntime-web MIT) va juftlik o'rniga o'zi qo'yiladi (`public/dala.js`). Boshqa dizaynlarda joyi `themes.js` dagi `cut` bilan belgilanadi: `sahna` (bosh sahifa manzarasida turadi) yoki `ramka` (ramkadan chiqib turadi); Bantikda surat polaroidda butun turadi.
 - «Kino» dizayni: `public/kino.js`, manzaralari `tools/make_kino.py` dan.
 - Tillar (o'zbekcha, kirillcha, ruscha, inglizcha): `public/i18n.js`. Egasi o'zi yozgan matn ruscha va inglizchaga o'girilmaydi. Havolaga `?til=ru` qo'shilsa, shu tilda ochiladi.
 - 25 ta tayyor kuy `public/music/` da; `-asl` bo'lmaganlarini `tools/make_music.py` noldan yasaydi (numpy va ffmpeg kerak).

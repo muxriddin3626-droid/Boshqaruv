@@ -46,6 +46,14 @@
     tun: { name: 'Tun', group: 'Ipak', seal: 'seal.webp', dress: suits("To'q ko'k, kumush va oq"), colors: ['#182a58', '#b9c0cc', '#ffffff', '#141213'], music: 'tun', fx: { kind: 'dust', colors: ['#dfe6f7', '#e3c896'] } },
     shampan: { name: 'Shampan', group: 'Ipak', seal: 'seal.webp', dress: suits('Shampan, sutrang va jigarrang'), colors: ['#e0c9ae', '#f7efe4', '#6b4a2f', '#c9a66b'], music: 'vals', fx: { kind: 'dust', colors: ['#b98a4c', '#d9b27a'] } },
   };
+  // Orqa foni olingan surat qayerga tushadi (dala.js): dala - oy ostidagi bug'doyzor, sahna - bosh sahifa manzarasi, ramka - ramkadan chiqib turadi.
+  // Bantik ro'yxatda yo'q: polaroidda surat butunligicha turadi.
+  const CUT = {
+    dala: 'tolinoy',
+    sahna: 'nur kino qirmizi atlas darvoza parda registon sakura lola kapalak dengiz kuz qish yulduz fonus oltin bordo zumrad tun shampan',
+    ramka: 'gortenziya uzuk marvarid marmar kitob nilufar qandil oy atirgul koshin suzani gulbog minimal',
+  };
+  for (const [kind, ids] of Object.entries(CUT)) for (const id of ids.split(' ')) T[id].cut = kind;
   if (typeof module !== 'undefined') module.exports = T;
   else root.THEMES = T;
 })(this);

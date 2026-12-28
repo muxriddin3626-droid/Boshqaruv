@@ -182,3 +182,8 @@ test('har kuyning fayli bor', () => {
   for (const t of tunes) assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'music', `${t}.mp3`)), t);
   for (const [id, t] of Object.entries(require('../public/themes.js'))) assert.ok(tunes.includes(t.music), id);
 });
+
+test("orqa foni olingan surat joyi: Bantikdan boshqa har bir dizaynda bor", () => {
+  const T = require('../public/themes.js');
+  assert.deepEqual(Object.keys(T).filter((id) => !['dala', 'sahna', 'ramka'].includes(T[id].cut)), ['bantik']);
+});

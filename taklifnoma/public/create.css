@@ -14,7 +14,7 @@ button,.open{font:inherit;font-weight:500;cursor:pointer;border:1px solid #4a142
 .open{display:inline-flex;align-items:center;margin-top:14px;text-decoration:none}
 #save{width:100%;min-height:52px;background:#4a1424;color:#fff;font-weight:600}#save:disabled{opacity:.6}
 #msg{min-height:1.6em;color:#a02020;text-align:center}#msg.ok{color:#2c6a3c}
-#phImg{display:block;max-width:150px;border-radius:8px;margin:12px 0 8px}
+#phImg{display:block;background:linear-gradient(#e9e2d8,#cfc4b6);max-width:150px;border-radius:8px;margin:12px 0 8px}
 .copy{display:flex;gap:8px;margin-top:5px}.copy input{margin:0!important;min-width:0}
 .note{font-size:.84rem;margin-top:12px}
 .row{display:flex;gap:10px;align-items:flex-start;border-top:1px solid #eee0e0;padding:10px 0}.row div{flex:1;min-width:0;overflow-wrap:anywhere}

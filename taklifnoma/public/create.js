@@ -42,38 +42,44 @@
     URL.revokeObjectURL(url);
     return c.toDataURL('image/jpeg', 0.82);
   }
-  // "To'lin oy"da mijoz juftlik o'rniga o'zi turadi: orqa fon shu yerda, brauzerda olinadi
+  // Mijozning o'zi dizayn ichida turadi: orqa fon shu yerda, brauzerda olinadi. Natija yuqoridagi jonli ko'rinishda chiqadi
+  let done = {}; // oxirgi natija: { raw, url }
   function place() {
     const me = ++turn;
+    const id = f.elements.theme.value;
+    const show = (src, photoCut) => {
+      window.mySurat = src ? { photo: src, photoCut } : null; // jonli ko'rinish (iframe) shundan oladi
+      showPhoto(src);
+      showLive(id);
+    };
     job = (async () => {
-      const moon = !!THEMES[f.elements.theme.value].moon;
+      const fits = !!THEMES[id].cut;
       const note = (t) => me === turn && ($('cutMsg').textContent = t);
-      const composed = async (src) => {
-        const { full } = await Dala.compose(src);
-        if (me === turn) showPhoto(full.toDataURL('image/jpeg', 0.8));
-      };
-      $('cutBox').hidden = !moon || !raw;
+      $('cutBox').hidden = !fits || !raw;
       note('');
       if (!raw) {
-        if (photo === null || !saved) return showPhoto('');
-        if (moon && saved.cut) return composed(saved.url);
-        if (saved.cut) note("Bu dizayn uchun suratni qaytadan tanlang: saqlangan suratning orqa foni olib tashlangan.");
-        return showPhoto(saved.url);
+        if (photo === null || !saved) return show('');
+        if (saved.cut && !fits) note("Bu dizayn uchun suratni qaytadan tanlang: saqlangan suratning orqa foni olib tashlangan.");
+        return show(saved.url, saved.cut);
       }
       photo = raw;
-      showPhoto(raw);
-      if (!moon || !$('cutOn').checked) return;
-      note("Orqa fon olib tashlanmoqda. Birinchi marta bir daqiqacha vaqt olishi mumkin...");
-      try {
-        const c = await Cut.cut(raw);
-        if (me !== turn) return;
-        if (!c) return note("Suratda odam aniq topilmadi, u ramkada ko'rinadi. Bo'y-basti ko'ringan, yorug' surat tanlab ko'ring.");
-        photo = c;
-        await composed(c);
-        note("Tayyor. Yoqmasa, boshqa surat tanlang: bo'y-basti ko'ringan, yorug' surat eng yaxshi chiqadi.");
-      } catch {
-        note("Orqa fonni olib bo'lmadi, surat ramkada ko'rinadi. Internetni tekshirib, suratni qayta tanlang.");
+      if (!fits || !$('cutOn').checked) return show(raw, false);
+      if (done.raw !== raw) {
+        show(raw, false);
+        note("Orqa fon olib tashlanmoqda. Birinchi marta bir daqiqacha vaqt olishi mumkin...");
+        try {
+          const src = raw;
+          const url = await Cut.cut(src);
+          if (url) done = { raw: src, url };
+          if (me !== turn) return;
+          if (!url) return note("Suratda odam aniq topilmadi, surat o'z foni bilan qo'yildi. Bo'y-basti ko'ringan, yorug' surat tanlab ko'ring.");
+        } catch {
+          return note("Orqa fonni olib bo'lmadi, surat o'z foni bilan qo'yildi. Internetni tekshirib, suratni qayta tanlang.");
+        }
       }
+      photo = done.url;
+      show(photo, true);
+      note("Tayyor: yuqoridagi ko'rinishni bosib ko'ring. Yoqmasa, boshqa surat tanlang: bo'y-basti ko'ringan, yorug' surat eng yaxshi chiqadi.");
     })();
     return job;
   }
@@ -183,7 +189,6 @@
   function setTheme(id) {
     f.elements.theme.value = id;
     place();
-    showLive(id);
     showMusic();
     $('verseBox').hidden = !THEMES[id].kino;
     const dress = f.elements.dress;
@@ -265,7 +270,6 @@
   }
   function fill(d) {
     f.elements.theme.value = d.theme;
-    showLive(d.theme);
     $('verseBox').hidden = !THEMES[d.theme].kino;
     f.elements.verse.checked = d.verse !== false;
     hasMusic = d.hasMusic;
@@ -341,7 +345,9 @@
     say('');
     $('save').disabled = true;
     try {
+      say('Surat tayyorlanmoqda...', true);
       await job.catch(() => {});
+      say('');
       const d = collect();
       if (key) {
         await api('PUT', `/t/${slug}`, d);

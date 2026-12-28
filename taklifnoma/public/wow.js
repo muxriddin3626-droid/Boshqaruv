@@ -49,6 +49,7 @@
     h1.replaceChildren(el('span', '', d.groom), el('small', '', '&'), el('span', '', d.bride));
     h1.before(el('p', 'inv', "Nikoh to'yiga taklifnoma"));
     $('heroImg').src = own ? '/img/tolinoy-bosh.webp' : still(1);
+    if (d.cut && THEMES[d.theme].cut === 'ramka') $('title').before(el('div', 'ph rv'));
     if (d.photo && !THEMES[d.theme].slot && !THEMES[d.theme].moon) {
       const f = el('div', 'ph rv');
       const i = el('img');

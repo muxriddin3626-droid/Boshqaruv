@@ -26,6 +26,7 @@
       schedule: [['18:00', 'Mehmonlarni kutib olish'], ['18:30', 'Kelin-kuyovni kutib olish'], ['19:00', "To'y bazmi"], ['21:00', "To'y torti"], ['22:30', 'Tantana yakuni']].map(([time, text]) => ({ time, text })),
       dress: THEMES[theme].dress, colors: THEMES[theme].colors,      rsvpBy: iso(new Date(d - 3 * 864e5)), prefQ: "Ichimliklardan nimani afzal ko'rasiz?", prefs: ["Ko'k choy", 'Qora choy', 'Qahva', 'Sharbat'],
       card: '0000 0000 0000 0000', cardOwner: 'Namuna karta',
+      ...(preview && parent !== window ? parent.mySurat : null), // yaratish sahifasida tanlangan surat
     };
   }
   async function api(path, body) {
@@ -61,6 +62,10 @@
 
   function render(d) {
     const th = THEMES[d.theme];
+    if (d.photo && d.photoCut && th.cut && !th.moon) { // orqa foni olingan surat: dizayn suratsizdek quriladi, odam ustiga qo'yiladi
+      d.cut = d.photo;
+      d.photo = '';
+    }
     document.documentElement.dataset.theme = d.theme;
     if (th.scene) document.documentElement.dataset.scene = '';
     document.documentElement.style.setProperty('--seal', th.seal ? `url(/img/${th.seal})` : 'none');
@@ -93,6 +98,7 @@
     if (th.bloom) Bloom.build(d);
     if (th.kino) Kino.build(d);
     if (th.wow) Wow.build(d);
+    if (d.cut) Dala.place(d);
     $('title').textContent = d.title || 'Qadrli mehmonlar!';
     $('welcome').textContent = d.welcome;
 
