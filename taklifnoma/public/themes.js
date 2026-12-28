@@ -5,11 +5,12 @@
 // env: konvert muqova, ravoqli manzara va tirnab ochiladigan sana (envelope.js);
 // bloom: qizil konvert, yirik gulbarglar va ipak bo'limlar (bloom.js);
 // kino: oq-qora kadrlar va surib ochiladigan qulf (kino.js);
-// wow: 3D ochilish videosi (wow.js, tools/wow3d.py);
+// wow: 3D ochilish videosi (wow.js, tools/wow3d.py); arch: gulli ravoqli bo'limlar va zal rasmi (wow.js);
 // seal: muqovadagi belgi; mono: surat bo'lmasa, o'rniga ismlarning bosh harflari chiqadi.
 (function (root) {
   const suits = (s) => `${s} liboslar kechamizga juda yarashadi.`;
   const T = {
+    gortenziya: { name: 'Gortenziya', group: '3D', wow: true, arch: true, seal: '', font: 'Cormorant+Infant:wght@300;400', dress: suits('Bordo, och pushti va sutrang'), colors: ['#2f1526', '#7a1c42', '#c98aa6', '#f4e8da'], music: 'kecha', fx: { kind: 'dust', colors: ['#f3c9d3', '#e9c98a'] } },
     parda: { name: 'Teatr pardasi', group: '3D', wow: true, seal: '', font: 'Playfair+Display:ital,wght@0,500;1,500', dress: suits('Qizil, oltin va qora'), colors: ['#8a0a1c', '#d9a95a', '#141213', '#f6e6d6'], music: 'sahna', fx: { kind: 'dust', colors: ['#f3cf8a', '#ffdca0'] } },
     darvoza: { name: 'Samarqand darvozasi', group: '3D', wow: true, seal: '', font: 'Forum', dress: suits('Feruza, moviy va oltinrang'), colors: ['#137f97', '#0c2f6e', '#e4b85e', '#f7ecd9'], music: 'samarqand', fx: { kind: 'petal', colors: ['#f3a9a0', '#fff0e4', '#e58a8c'] } },
     uzuk: { name: 'Olmos uzuk', group: '3D', wow: true, seal: '', font: 'Cormorant:ital,wght@1,500', dress: suits('Zumrad, oltin va oq'), colors: ['#06483a', '#e0b468', '#ffffff', '#8fc7b0'], music: 'olmos', fx: { kind: 'dust', colors: ['#e9fff6', '#f0d79a'] } },

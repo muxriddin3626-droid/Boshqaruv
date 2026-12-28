@@ -60,12 +60,42 @@
     end.prepend(el('p', 'caps rv', 'Sizning ishtirokingiz'), el('p', 'we rv', 'Biz uchun'), el('p', 'caps rv', "eng muhim sovg'a!"));
   }
 
+  // Gulli ravoq: orqada ipak va gullar, oldida och rangli ravoqda matn
+  function arch(box, flowers, inside) {
+    const w = el('div', 'gr');
+    const f = el('img', 'gr-f');
+    f.src = `/img/${flowers}.webp`;
+    f.alt = '';
+    f.loading = 'lazy';
+    const a = el('div', 'gr-a');
+    a.append(...inside);
+    w.append(f, a);
+    box.prepend(w);
+  }
+  function arches(y, m, day, time) {
+    const root = document.documentElement;
+    root.dataset.arch = '';
+    $('heroDate').textContent = `${two(day)} / ${Kino.MONTHS[m - 1].toLowerCase()} / ${y}`;
+    $('heroDate').after(el('p', 'down', 'Pastga suring'));
+    const ph = document.querySelector('.ph');
+    arch(document.querySelector('.welcome'), 'gul-pushti', [...(ph ? [ph] : []), $('title'), $('welcome')]);
+    const ank = $('anketa');
+    arch(ank, 'gul-bordo', [...ank.children]);
+    const zal = el('div', 'zal');
+    const day7 = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'][new Date(Date.UTC(y, m - 1, day)).getUTCDay()];
+    const big = el('p', 'zal-d rv');
+    big.append(el('span', '', two(day)), el('span', '', two(m)), el('span', '', String(y).slice(2)));
+    zal.append(el('p', 'caps rv', day7), big, el('p', 'caps rv', `Soat ${time}`));
+    $('manzil').prepend(zal);
+  }
+
   function finish(d) {
     const [y, m, day] = d.date.split('-').map(Number);
     $('heroDate').textContent = `${two(day)} · ${two(m)} · ${y}`;
     $('days').hidden = true;
     $('cdBox').after(Kino.calendar(y, m, day, d.time));
     Bloom.icons();
+    if (THEMES[d.theme].arch) arches(y, m, day, d.time);
   }
   window.Wow = { build, finish };
 })();

@@ -125,5 +125,5 @@
     $('cdBox').after(calendar(y, m, day, d.time));
     Bloom.icons();
   }
-  window.Kino = { build, finish, calendar };
+  window.Kino = { build, finish, calendar, MONTHS };
 })();

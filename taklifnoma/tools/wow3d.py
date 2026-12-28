@@ -1015,6 +1015,255 @@ def atirgul():
         aim(cam, (0, -12, .5), (0, 0, lerp(1.1, .15, t)), lerp(5.6, 7.7, t))
     return upd
 
+def hydmat(a, b, eye='#d9d8a0'):
+    """Gortenziya barglari: har gulcha rangi a va b orasida, o'rtasi och yashil"""
+    m = mat(a, .55, bump=(9, .25), Subsurface_Weight=.3, Subsurface_Radius=(.3, .15, .12), Subsurface_Scale=.1, Sheen_Weight=.2)
+    N, L = m.node_tree.nodes, m.node_tree.links
+    inf, co, ln, r, m1, m2 = (N.new('ShaderNode' + k) for k in ('ObjectInfo', 'TexCoord', 'VectorMath', 'ValToRGB', 'Mix', 'Mix'))
+    ln.operation = 'LENGTH'
+    L.new(co.outputs['Object'], ln.inputs[0])
+    L.new(ln.outputs['Value'], r.inputs[0])
+    r.color_ramp.elements[0].position, r.color_ramp.elements[1].position = .08, .5
+    for q in (m1, m2): q.data_type = 'RGBA'
+    L.new(inf.outputs['Random'], m1.inputs[0])
+    m1.inputs[6].default_value, m1.inputs[7].default_value = srgb(a), srgb(b)
+    L.new(r.outputs[0], m2.inputs[0])
+    m2.inputs[6].default_value = srgb(eye)
+    L.new(m1.outputs[2], m2.inputs[7])
+    L.new(m2.outputs[2], N['Principled BSDF'].inputs['Base Color'])
+    return m
+def floret(m, eye, cup=.10):
+    """To'rt yaproqli gulcha, +z ga qaragan"""
+    V, F, base = [], [], 0
+    v, u = np.meshgrid(np.linspace(0, 1, 10), np.linspace(-1, 1, 11), indexing='ij')
+    for i in range(4):
+        a = i * TAU / 4 + (.09 if i % 2 else -.05)
+        w = .60 * np.sin(np.pi * np.clip(.05 + .87 * v ** .95, 0, 1)) ** .6
+        y = v * (1 - .10 * np.abs(u) ** 1.5 * v) * (1.02 if i % 2 else .96)
+        x = u * w
+        z = cup * v ** 1.6 - .10 * u * u * v + .02 * np.sin(u * 6 + i * 2) * v + (.05 if i % 2 else 0) - .22 * np.clip(v - .75, 0, 1) ** 1.2
+        V.append(np.stack([x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a), z], -1).reshape(-1, 3))
+        F.append(gridfaces(10, 11) + base)
+        base += 110
+    o = mesh(np.concatenate(V), np.concatenate(F), m)
+    s = o.modifiers.new('s', 'SOLIDIFY')
+    s.thickness = .02
+    d = o.modifiers.new('d', 'SUBSURF')
+    d.levels = d.render_levels = 1
+    o.location = (0, 0, -300)
+    e = ball(.085, (0, 0, -300), eye, None, 2)
+    return o, e
+def hydrangea(pro, loc, R, n=95, s=.36, squash=.8, parent=None, front=(0, -1, .25)):
+    """Yumaloq to'pgul: gulchalar yarim shar ustiga tekis taqsimlanadi (kameraga qaragan tomoni)"""
+    from mathutils import Matrix
+    root = empty(loc)
+    if parent: root.parent = parent
+    f = Vector(front).normalized()
+    for i in range(int(n * 1.35)):
+        z = 1 - 2 * (i + .5) / (n * 1.35)
+        a = i * 2.39996
+        d = Vector((math.sqrt(1 - z * z) * math.cos(a), math.sqrt(1 - z * z) * math.sin(a), z))
+        if d.dot(f) < -.15: continue
+        d = (d + Vector(rnd.uniform(-.06, .06, 3))).normalized()
+        q = d.to_track_quat('Z', 'Y') @ Matrix.Rotation(rnd.uniform(0, TAU), 4, 'Z').to_quaternion()
+        k = s * .92 * R * rnd.uniform(.88, 1.1)
+        p = Vector((d.x, d.y, d.z * squash)) * R * rnd.uniform(.95, 1.04)
+        fl, e = pro
+        c = copy(fl, p, q.to_euler(), k, root)
+        copy(e, p + d * .03 * k, s=k, parent=root)
+    ball(R * .84, (0, 0, 0), mat('#6d6a50', .9), root, 4, (1, 1, squash))
+    return root
+def sprig(loc, n, H, m, stem, parent=None, sp=.5):
+    """Mayda gulli novda"""
+    root = empty(loc)
+    if parent: root.parent = parent
+    for i in range(n):
+        x, y, z = rnd.uniform(-sp, sp), rnd.uniform(-.25, .15), H * rnd.uniform(.55, 1)
+        tube([(0, 0, 0), (x * .35, y * .5, z * .55), (x, y, z)], .012, stem, root)
+        for _ in range(4):
+            copy(m[0], (x + rnd.uniform(-.09, .09), y + rnd.uniform(-.06, .03), z + rnd.uniform(-.08, .08)), (math.radians(70) + rnd.uniform(-.6, .6), rnd.uniform(-.6, .6), rnd.uniform(0, 6)), rnd.uniform(.08, .13), root)
+    return root
+PINK, MINT, PLUM, CREAM, TEAL = ('#f3a3ae', '#fbd0cf'), ('#a9dcc9', '#dcf2e4'), ('#7d1741', '#c25a86'), ('#fbe6cf', '#fff6ea'), ('#5fa9a4', '#a6d8cd')
+def pros(*names):
+    eye = mat('#e8dfa0', .5)
+    return {k: floret(hydmat(*globals()[k]), eye) for k in names}
+def silk(m, x0, x1, z0, z1, y, amp=.3, n=300, k=260, edge=0., ph=0.):
+    """Tik osilgan ipak; edge: yuqori va pastki cheti to'lqinli"""
+    v, u = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, k), indexing='ij')
+    X, Z = x0 + (x1 - x0) * u, z0 + (z1 - z0) * v
+    Z = Z + edge * (1 - v) * (np.sin(u * 7 + ph) * .6 + .4 * np.sin(u * 15 + 1 + ph)) + edge * v * (np.sin(u * 6 + 2 + ph) * .7 + .3 * np.sin(u * 13 + ph))
+    q = X * .62 + Z + .5 * np.sin(X * .8 + 1.1 + ph) + .22 * np.sin(Z * .9 + X * .5 + ph)
+    f = 0
+    for c, w, h, tl in ((-4.6, .55, .8, .3), (-3.2, .28, .7, -.2), (-2.3, .6, 1., .15), (-1.0, .22, .55, -.3), (-.2, .5, .9, .25), (1.1, .3, .8, -.12), (1.9, .55, 1.1, .2), (3.0, .24, .7, -.25), (3.7, .45, 1., .1), (4.8, .3, .8, -.2), (5.7, .5, 1., .15)):
+        d = (q - c - tl * X) / w                       # har bir burma: bir yoni tik, bir yoni yotiq
+        f = f + h * np.where(d > 0, np.exp(-d * d * 1.1), np.exp(-d * d * .28))
+    f = 1.5 * f
+    return surf(np.stack([X, y + amp * f * .5, Z], -1), m)
+
+def gortenziya():
+    world('#3a1a30', .35)
+    paper = mat('#6a2448', .72, bump=(45, .16), Sheen_Weight=.25, Sheen_Tint='#c06a94')
+    inner = mat('#eef0f8', .7, bump=(40, .1))
+    g = gold(.3, '#eab35c', Emission_Color='#c98f3a', Emission_Strength=.18)
+    silk(mat('#34102b', .46, Sheen_Weight=.8, Sheen_Roughness=.3, Sheen_Tint='#e08ac0'), -4.5, 4.5, -5.5, 5.5, 3.6, -.55)
+    P = pros('PINK', 'MINT', 'CREAM')
+    gul = empty((0, 1.7, 0))
+    hydrangea(P['PINK'], (-.55, .1, -3.55), 1.25, 105, .34, parent=gul)
+    hydrangea(P['MINT'], (1.35, -.1, -4.1), 1.0, 90, .36, parent=gul)
+    hydrangea(P['CREAM'], (-2.0, -.3, -4.35), .8, 70, .38, parent=gul)
+    st = mat('#7f8a4c', .6)
+    sprig((-1.5, .5, -3.6), 7, 1.5, P['CREAM'], st, gul, .5)
+    sprig((1.45, .5, -3.7), 7, 1.55, P['CREAM'], st, gul, .45)
+    lf = mat('#3c5a3a', .45, noise=('#5f7d4c', 2, .3), Coat_Weight=.2)
+    for x, z, r in ((-1.55, -3.1, -.7), (.55, -3.2, .75), (1.7, -3.55, .5), (.75, -3.5, .2)): leaf(1.0, .34, lf, (x, .5, z), (math.radians(75), r, 0), gul)
+    # konvert: old cho'ntak (yon qanotlar va pastki qopqoq), ichida oq qog'oz
+    cho = empty()
+    for s in (-1, 1): plate([[(s * x, z) for x, z in ((.12, -1.95), (.3, -1.45), (5.4, 5.0), (5.4, -6), (.25, -6))][::s]], .03, paper, .012, cho)
+    apex = [(.62 * math.sin(t), -1.18 + .30 * (math.cos(t))) for t in np.linspace(-.95, .95, 24)]
+    ps = [(-5.4, -5.2)] + apex + [(5.4, -5.2), (5.4, -7), (-5.4, -7)]
+    plate([ps], .03, paper, .012, cho).location.y = -.06
+    qog = empty()
+    plate([[(-2.5, -6), (2.5, -6), (2.5, 4.7), (-2.5, 4.7)]], .02, inner, .01, qog).location.y = .1
+    for k, w in ((.0, .016), (.09, .007)):
+        tube([(sx * (1.5 - k), .08, z) for sx, z in ((-1, -5), (-1, 3.2 - k), (1, 3.2 - k), (1, -5))], w, g, qog, False, False)
+    # yuqori qopqoq
+    H = 4.7
+    flap = empty((0, -.13, H))
+    tip = [(.62 * math.sin(t), -1.02 - .34 * math.cos(t) - H) for t in np.linspace(-.72, .72, 24)]
+    slope = (3.0) / 3.4
+    fp = [(-5.4, 0), (-5.4, tip[0][1] + (5.4 - .41) * slope)] + tip + [(5.4, tip[0][1] + (5.4 - .41) * slope), (5.4, 0)]
+    plate([fp], .035, paper, .014, flap)
+    bk = plate([[(x * .97, z * .97 - .02) for x, z in fp]], .004, inner, 0, flap)
+    bk.location.y = .03
+    # oltin nishon: gortenziya va oval hoshiya
+    em = empty((0, -.045, -H + .55))
+    em.parent = flap
+    tube([(.62 * math.cos(t), 0, .84 * math.sin(t)) for t in np.linspace(0, TAU, 80, endpoint=False)], .009, g, em, True)
+    fl = [(.115 * abs(math.cos(2 * t)) ** .45 * math.cos(t) + 0, .115 * abs(math.cos(2 * t)) ** .45 * math.sin(t)) for t in np.linspace(0, TAU, 64, endpoint=False)]
+    dk = mat('#6a2448', .6)
+    for i in range(19):
+        a, r = i * 2.39996, .36 * math.sqrt((i + .3) / 19)
+        o = plate([fl], .012, g, .006, em)
+        o.location = (r * math.cos(a) * 1.08, -.006 * (i % 3), .27 + r * math.sin(a) * .78)
+        o.rotation_euler = (math.pi / 2, rnd.uniform(0, 1.5), 0)
+        ball(.014, (o.location.x, -.03, o.location.z), dk, em, 2)
+    tube([(0, 0, .02), (.015, 0, -.2), (-.04, 0, -.42), (-.07, 0, -.6)], .013, g, em)
+    for s, z in ((1, -.4), (-1, -.3)):
+        t = np.linspace(0, 1, 16)
+        up = [(s * (.02 + .3 * q), z + .17 * q + .075 * math.sin(math.pi * q)) for q in t]
+        dn = [(s * (.02 + .3 * q), z + .17 * q - .065 * math.sin(math.pi * q)) for q in t[::-1]]
+        if s > 0: plate([up + dn[1:-1]], .012, g, .005, em)
+        else: tube([(0, 0, .02), (-.1, 0, .1), (-.17, 0, .16)], .009, g, em)
+    lamp('AREA', (-4, -7, 7), 760, '#ffe9e2', 2.2, (0, 0, 0))
+    lamp('AREA', (4, -5, -3), 170, '#ffd6e4', 3, (0, 0, -2.5))
+    lamp('AREA', (-3, -1.5, 5.5), 330, '#ff9ed2', 1.2, (1, 2, 2))
+    cam = camera((0, -13, 0), (0, 0, 0), 8)
+    def upd(p):
+        t = seg(p, 0, .55)
+        flap.rotation_euler = (-math.radians(lerp(0, 165, t)), 0, 0)
+        flap.hide_render = t > .97
+        for c in flap.children_recursive: c.hide_render = t > .97
+        a, b = seg(p, .30, .88), seg(p, .38, .95)
+        cho.location.z, qog.location.z = -9.5 * a, lerp(0, -10.5, b) + .35 * seg(p, .1, .4)
+        u = seg(p, .38, 1)
+        gul.location.z = lerp(-1.8, 0, u)
+        gul.rotation_euler = (0, 0, lerp(.35, 0, u))
+        aim(cam, (0, -13, .2), (0, 0, 0), lerp(8.3, 7.9, seg(p, 0, 1)))
+    return upd
+
+def still(ratio, alpha=True):
+    s = bpy.context.scene
+    s['ratio'], s.render.film_transparent = ratio, alpha
+def gullar(kinds):
+    world('#cfa8b4', .5)
+    P = pros(*{k[0] for k in kinds}, 'CREAM')
+    lf = mat('#3c5a3a', .45, noise=('#5f7d4c', 2, .3), Coat_Weight=.2)
+    for k, x, z, R in kinds: hydrangea(P[k], (x, -.2 * (k == 'PINK'), z), R, 100, .35)
+    st = mat('#7f8a4c', .6)
+    for x in (-1.75, 1.7): sprig((x, .5, -.2), 8, 1.35, P['CREAM'], st, None, .45)
+    for x, z, r in ((-1.3, .1, -.8), (.15, .15, .35), (1.5, .0, .7), (-.3, .1, -.1)): leaf(1.05, .36, lf, (x, .5, z), (math.radians(75), r, 0))
+    lamp('AREA', (-4, -7, 6), 700, '#fff0e8', 2.4, (0, 0, 0))
+    lamp('AREA', (5, -4, 1), 200, '#ffd6e4', 3, (0, 0, 0))
+    camera((0, -13, -.3), (0, 0, -.3), 3.7 * 1.05)
+    still(1.05)
+    return lambda p: None
+def gulbir(): return gullar([('PINK', -.75, -.1, 1.12), ('MINT', 1.05, -.55, .88), ('CREAM', -1.75, -1.1, .62)])
+def gulikki(): return gullar([('PLUM', .85, 0, 1.05), ('PINK', -.55, -.6, .8), ('PLUM', 1.7, -1.0, .6), ('CREAM', -1.6, -1.1, .55)])
+def shoyi():
+    world('#e6d8cc', .45)
+    silk(mat('#f3e6d6', .45, Sheen_Weight=.5, Sheen_Tint='#ffffff', Coat_Weight=.1), -2.3, 2.3, -3.35, 3.35, 0, -.5, edge=.22)
+    pb = ball(.075, (0, 0, -300), mat('#fff8f0', .12, Coat_Weight=1.), None, 3)
+    for i in range(26):
+        t = i / 25
+        copy(pb, (1.42 + .3 * math.sin(t * 5), -1.3, 1.9 - 2.6 * t))
+        copy(pb, (-1.75 + .22 * math.sin(t * 6 + 1), -1.3, -.2 - 2.4 * t))
+    lamp('AREA', (-5, -4, 5), 620, '#fff2e2', 1.6, (0, 0, 0))
+    lamp('AREA', (5, -5, 0), 90, '#ffd9e4', 3, (0, 0, 0))
+    camera((0, -13, 0), (0, 0, 0), 7.4)
+    still(2.0)
+    return lambda p: None
+def zal():
+    """Shirinliklar turgan oltin likopcha, orqada ravoqlar va pardalar"""
+    world('#5a3348', .3)
+    wall = mat('#5b3247', .8, bump=(6, .1))
+    H = 9
+    def ar(cx, hw, sp): return [(cx - hw, -4)] + [(cx + hw * math.cos(t), sp + hw * math.sin(t)) for t in np.linspace(math.pi, 0, 30)] + [(cx + hw, -4)]
+    plate([[(-7, -4), (-7, H), (7, H), (7, -4)], ar(-2.25, 1.35, 3.3), ar(2.25, 1.35, 3.3)], .5, wall, .03).location.y = 5
+    mesh([(-9, 8, -6), (9, 8, -6), (9, 8, 11), (-9, 8, 11)], [(0, 1, 2, 3)], mat('#2a1522', .9))
+    cur = mat('#e0a89a', .7, Sheen_Weight=.5, Sheen_Tint='#ffe0d0')
+    def pard(cx, w, z0, z1, lean, y):
+        v, u = np.meshgrid(np.linspace(0, 1, 60), np.linspace(0, 1, 220), indexing='ij')
+        sq = 1 - .45 * np.sin(np.pi * np.clip(v * 1.2, 0, 1)) ** 2
+        surf(np.stack([cx + lean * (1 - sq) + (u - .5) * w * sq, y + .13 * np.cos(u * 55) + .05 * np.sin(u * 23 + 3 * v), z0 + (z1 - z0) * v], -1), cur)
+    pard(-2.9, 1.7, -3, 5.2, -.6, 5.7)
+    pard(2.9, 1.7, -3, 5.2, .6, 5.7)
+    P = pros('TEAL', 'MINT', 'PINK')
+    for x, z, R in ((-2.7, .9, .85), (-1.9, .2, .7), (-3.1, -.2, .8), (2.8, 1.5, .75), (3.0, .3, .9)): hydrangea(P['TEAL'], (x, 3.6, z), R, 80, .36)
+    # stol va likopcha
+    x, y = np.meshgrid(np.linspace(-7, 7, 160), np.linspace(-4, 5, 140))
+    surf(np.stack([x, y, -2.75 + .05 * np.sin(x * 2 + np.sin(y * 3)) + .04 * np.sin(y * 4 + x)], -1), mat('#8a6a70', .85, bump=(30, .5), Sheen_Weight=.4))
+    g = gold(.27, '#c88f52')
+    lathe([(0, -2.7), (.95, -2.7), (.98, -2.62), (.7, -2.5), (.3, -2.36), (.17, -2.1), (.26, -1.92), (.15, -1.72), (.2, -1.45), (.5, -1.3), (1.5, -1.2), (2.02, -1.08), (2.06, -1.0), (1.95, -1.03), (1.4, -1.1), (0, -1.12)], g, 80)
+    # beze: burama krem
+    t, h = np.meshgrid(np.linspace(0, TAU, 84, endpoint=False), np.linspace(0, 1, 34))
+    R = .40 * (np.sin(np.pi * np.clip(.18 + .82 * h, 0, 1)) ** .75) * (1 + .17 * np.cos(7 * (t + 2.6 * h))) * (1 - .15 * h)
+    mr = mat('#d98f92', .55, noise=('#eeb4ae', 2.2, .3), Subsurface_Weight=.35, Subsurface_Radius=(.3, .15, .1), Subsurface_Scale=.12)
+    bz = surf(np.stack([R * np.cos(t), R * np.sin(t), .56 * h ** .9], -1), mr, wrap=True)
+    bz.location = (0, 0, -300)
+    for lev, (rr, n, z) in enumerate(((1.4, 13, -1.02), (.98, 10, -.66), (.55, 6, -.28), (.1, 1, .08))):
+        for i in range(n):
+            a = TAU * i / n + lev * .4
+            px, py = .42 + rr * math.cos(a) * .92, rr * math.sin(a) * .9
+            if px < -.35 and lev < 3: continue
+            d = Vector((rr * math.cos(a), rr * math.sin(a), .9 if lev else .45)).normalized()
+            e = d.to_track_quat('Z', 'Y').to_euler()
+            copy(bz, (px, py, z + rnd.uniform(-.04, .04)), e, rnd.uniform(.92, 1.12))
+    # chapda mayda feruza gullar, pastga oqib tushadi
+    st = mat('#5d7a4e', .6)
+    fl, ey = P['TEAL']
+    f2, e2 = P['MINT']
+    for i in range(300):
+        u = rnd.uniform(0, 1)
+        a = rnd.uniform(0, TAU)
+        r = rnd.uniform(0, 1) ** .5
+        c = Vector((lerp(-.25, -1.95, u), -.55, lerp(.55, -1.75, u ** 1.7)))
+        w = lerp(.85, .32, u)
+        q = c + Vector((w * r * math.cos(a), rnd.uniform(-.55, .3), w * r * math.sin(a)))
+        copy((fl, f2)[i % 3 == 0], q, (math.radians(75) + rnd.uniform(-.8, .8), rnd.uniform(-.7, .7), rnd.uniform(0, 6)), rnd.uniform(.12, .2))
+        copy(ey, q + Vector((0, -.02, 0)), s=.13)
+        if i % 4 == 0: tube([(c.x, .1, c.z - .2), ((c.x + q.x) / 2, -.2, (c.z + q.z) / 2 - .05), tuple(q)], .012, st)
+    lf = mat('#48694a', .5)
+    for i in range(34):
+        u = rnd.uniform(0, 1)
+        leaf(.5, .13, lf, (lerp(.1, -1.9, u) + rnd.uniform(-.4, .4), -.4, lerp(.4, -1.6, u ** 1.7) + rnd.uniform(-.3, .3)), (math.radians(80), rnd.uniform(-2.6, 2.6), 0))
+    lamp('AREA', (-5, -6, 6), 900, '#ffe6d4', 2.2, (0, 0, -.5))
+    lamp('AREA', (4, -3, 5), 260, '#ffc4cf', 2, (0, 1, 0))
+    lamp('AREA', (0, -3, 8), 420, '#ffd9b8', 3, (0, 5, 1))
+    for s in (-1, 1): lamp('POINT', (s * 2.2, 7, 2.5), 45, '#ff9a90', .9)
+    camera((0, -14, 1.1), (0, 0, .75), 8.0, 1.1)
+    still(1.75, False)
+    return lambda p: None
+
 if __name__ == '__main__':
     name, out, n = sys.argv[1], sys.argv[2], int(sys.argv[3])
     a, b = (int(sys.argv[4]), int(sys.argv[5])) if len(sys.argv) > 5 else (0, n - 1)
@@ -1029,7 +1278,7 @@ if __name__ == '__main__':
     c.sample_clamp_indirect, c.caustics_reflective, c.caustics_refractive = 4, False, False
     c.adaptive_threshold = .03
     sc.render.use_persistent_data = True
-    sc.render.resolution_x, sc.render.resolution_y = w, int(w * 13 / 6 / 2) * 2
+    sc.render.resolution_x, sc.render.resolution_y = w, int(w * sc.get('ratio', 13 / 6) / 2) * 2
     sc.view_settings.look = 'AgX - Medium High Contrast'
     os.makedirs(out, exist_ok=True)
     for i in range(a, b + 1):

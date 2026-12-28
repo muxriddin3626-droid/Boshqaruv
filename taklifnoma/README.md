@@ -37,10 +37,10 @@ Naqshlar: `tools/make_images.py`, `tools/make_patterns.py`, `tools/make_scenes.p
 
 ## Musiqa
 
-- 3D dizaynlar (10 ta): `public/wow.js`; ochilish videolari va rasmlari `tools/wow3d.py` dan (Blender: `pip install bpy`).
+- 3D dizaynlar (11 ta): `public/wow.js`; ochilish videolari va rasmlari `tools/wow3d.py` dan (Blender: `pip install bpy`).
 - «Kino» dizayni: `public/kino.js`, manzaralari `tools/make_kino.py` dan.
 - Tillar (o'zbekcha, kirillcha, ruscha, inglizcha): `public/i18n.js`. Egasi o'zi yozgan matn ruscha va inglizchaga o'girilmaydi. Havolaga `?til=ru` qo'shilsa, shu tilda ochiladi.
-- 22 ta tayyor kuy `public/music/` da, ularni `tools/make_music.py` noldan yasaydi (numpy va ffmpeg kerak).
+- 23 ta tayyor kuy `public/music/` da, ularni `tools/make_music.py` noldan yasaydi (numpy va ffmpeg kerak).
   `*-asl.mp3` (3 ta) boshqalarning yozuvi: xizmat egasi 2026-12-28 da ruxsat olganini aytgan. Ruxsat hujjatini saqlab qo'ying;
   ruxsat bekor bo'lsa, faylni, `tunes.js` dagi qatorini o'chirib, `themes.js` da boshqa kuyni yozing.
   Ro'yxati `public/tunes.js` da, har dizaynga mosi `public/themes.js` dagi `music` da.
