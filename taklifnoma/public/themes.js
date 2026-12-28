@@ -11,7 +11,7 @@
 (function (root) {
   const suits = (s) => `${s} liboslar kechamizga juda yarashadi.`;
   const T = {
-    raqs: { name: 'Raqs', group: '3D', glitter: true, seal: '', dress: suits('Qizil, qora va oq'), colors: ['#b5121f', '#17090b', '#f4e9e6', '#6d0a13'], music: 'raqs', fx: { kind: 'dust', colors: ['#ff8d84', '#ffe3dc', '#d3202c'] } },
+    raqs: { name: 'Raqs', group: '3D', glitter: true, seal: '', dress: suits('Qizil, qora va oq'), colors: ['#b5121f', '#17090b', '#f4e9e6', '#6d0a13'], music: 'raqs-asl', fx: { kind: 'dust', colors: ['#ff8d84', '#ffe3dc', '#d3202c'] } },
     favvora: { name: 'Favvora', group: '3D', palace: true, seal: '', dress: suits('Bordo, oltin va sutrang'), colors: ['#6d0f1f', '#d8a94f', '#f6e6d2', '#e3aeb0'], music: 'favvora', fx: { kind: 'petal', colors: ['#f7dcae', '#e9c07a', '#f6e9dc'] } },
     oqqush: { name: 'Oqqush', group: '3D', swan: true, seal: '', dress: suits('Och pushti, kumush va marvarid'), colors: ['#e9cfca', '#f7efe9', '#c9c4c4', '#a98a82'], music: 'oqqush', fx: { kind: 'dust', colors: ['#fff3ec', '#e9c9bd'] } },
     tolinoy: { name: "To'lin oy", group: '3D', wow: true, moon: true, seal: '', font: 'Oranienbaum', dress: suits('Qora, oltin va sutrang'), colors: ['#1d1716', '#8a6a3c', '#d9a654', '#f1e4d2'], music: 'dala', fx: { kind: 'dust', colors: ['#f6cf8e', '#e8a868'] } },
