@@ -1,0 +1,63 @@
+// Tashqaridan kelgan taklifnoma ma'lumotini tozalaydi. Xato bo'lsa, { error } qaytaradi.
+const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+const isTime = (v) => /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+const isDate = (v) => {
+  if (!/^20\d\d-\d\d-\d\d$/.test(v)) return false;
+  const d = new Date(`${v}T00:00:00Z`);
+  return !isNaN(d) && d.toISOString().slice(0, 10) === v;
+};
+const httpsUrl = (v) => {
+  try {
+    const u = new URL(str(v, 500));
+    return u.protocol === 'https:' ? u.href : '';
+  } catch {
+    return '';
+  }
+};
+const list = (v, max) => (Array.isArray(v) ? v.slice(0, max) : []);
+
+function cleanInvitation(b) {
+  if (!b || typeof b !== 'object') return { error: "Ma'lumot noto'g'ri" };
+  const d = {
+    groom: str(b.groom, 40),
+    bride: str(b.bride, 40),
+    date: str(b.date, 10),
+    time: str(b.time, 5),
+    title: str(b.title, 60),
+    welcome: str(b.welcome, 800),
+    venue: str(b.venue, 100),
+    address: str(b.address, 200),
+    mapUrl: httpsUrl(b.mapUrl),
+    schedule: list(b.schedule, 12)
+      .map((r) => ({ time: str(r && r.time, 5), text: str(r && r.text, 80) }))
+      .filter((r) => isTime(r.time) && r.text),
+    dress: str(b.dress, 300),
+    colors: list(b.colors, 5).filter((c) => /^#[0-9a-f]{6}$/i.test(c)),
+    rsvpBy: str(b.rsvpBy, 10),
+    prefQ: str(b.prefQ, 120),
+    prefs: list(b.prefs, 10).map((p) => str(p, 40)).filter(Boolean),
+    card: str(b.card, 24).replace(/[^\d ]/g, ''),
+    cardOwner: str(b.cardOwner, 60),
+    musicUrl: httpsUrl(b.musicUrl),
+  };
+  if (!d.groom || !d.bride) return { error: 'Kuyov va kelin ismini yozing' };
+  if (!isDate(d.date)) return { error: "To'y sanasini tanlang" };
+  if (!isTime(d.time)) return { error: 'Boshlanish vaqtini tanlang' };
+  if (!d.venue) return { error: "To'yxona nomini yozing" };
+  if (d.rsvpBy && !isDate(d.rsvpBy)) d.rsvpBy = '';
+  return { data: d };
+}
+
+// Brauzer yuborgan surat (data URL). Turi fayl boshidagi baytlardan aniqlanadi.
+function cleanPhoto(v) {
+  const m = /^data:image\/(?:jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(v || '');
+  if (!m) return null;
+  const buf = Buffer.from(m[1], 'base64');
+  if (buf.length < 12 || buf.length > 1_500_000) return null;
+  if (buf[0] === 0xff && buf[1] === 0xd8) return { buf, type: 'image/jpeg' };
+  if (buf.subarray(0, 4).toString('hex') === '89504e47') return { buf, type: 'image/png' };
+  if (buf.toString('latin1', 0, 4) === 'RIFF' && buf.toString('latin1', 8, 12) === 'WEBP') return { buf, type: 'image/webp' };
+  return null;
+}
+
+module.exports = { str, cleanInvitation, cleanPhoto };

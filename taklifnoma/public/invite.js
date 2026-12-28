@@ -1,0 +1,282 @@
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, text, cls) => {
+    const e = document.createElement(tag);
+    if (text != null) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  };
+  const MONTHS = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'];
+  const WEEK = ['Yak', 'Du', 'Se', 'Chor', 'Pay', 'Ju', 'Shan'];
+  const slug = location.pathname.split('/')[2];
+  const demo = slug === 'namuna';
+  const pad = (n) => String(n).padStart(2, '0');
+
+  function demoData() {
+    const d = new Date(Date.now() + 45 * 864e5);
+    const iso = (x) => x.toISOString().slice(0, 10);
+    return {
+      groom: 'Jasur', bride: 'Malika', date: iso(d), time: '18:00', title: 'Qadrli mehmonlar!',
+      welcome: "Hayotimizning eng quvonchli kunini siz bilan birga nishonlashni istaymiz. Tashrifingiz to'yimizga fayz, duoyingiz esa yangi oilamizga baraka olib keladi.",
+      venue: "«Namuna» to'yxonasi", address: "Toshkent sh., Bog'ishamol ko'chasi, 1", mapUrl: '', photo: '', musicUrl: '',
+      schedule: [['18:00', 'Mehmonlarni kutib olish'], ['18:30', 'Kelin-kuyovni kutib olish'], ['19:00', "To'y bazmi"], ['21:00', "To'y torti"], ['22:30', 'Tantana yakuni']].map(([time, text]) => ({ time, text })),
+      dress: 'Bordo, qora va sutrang liboslar kechamizga juda yarashadi.', colors: ['#4a1424', '#141213', '#f4efe8', '#b98a8f'],
+      rsvpBy: iso(new Date(d - 3 * 864e5)), prefQ: "Ichimliklardan nimani afzal ko'rasiz?", prefs: ["Ko'k choy", 'Qora choy', 'Qahva', 'Sharbat'],
+      card: '0000 0000 0000 0000', cardOwner: 'Namuna karta',
+    };
+  }
+  async function api(path, body) {
+    const r = await fetch(`/api/t/${slug}${path}`, body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(j.error || "Yuborilmadi. Qayta urinib ko'ring"), { status: r.status });
+    return j;
+  }
+
+  // ---- Musiqa: berilgan havola yoki brauzerda chalinadigan sokin arfa ohangi ----
+  let audio, ctx, timer, playing = false;
+  const CHORDS = [[57, 64, 69, 72, 76], [53, 60, 65, 69, 72], [48, 55, 64, 67, 72], [55, 62, 67, 71, 74]];
+  const LEAD = [[76, 72], [77, 72], [79, 76], [74, 71], [81, 76], [77, 76], [72, 74], [74, 79]];
+  function harp() {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    ctx.resume();
+    let step = 0;
+    let next = ctx.currentTime + 0.1;
+    const note = (m, t, vol, len) => {
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      g.connect(ctx.destination);
+      [1, 2].forEach((k) => {
+        const o = ctx.createOscillator();
+        const h = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.value = 440 * 2 ** ((m - 69) / 12) * k;
+        h.gain.value = k === 1 ? 1 : 0.25;
+        o.connect(h).connect(g);
+        o.start(t);
+        o.stop(t + len);
+      });
+    };
+    timer = setInterval(() => {
+      if (next < ctx.currentTime) next = ctx.currentTime + 0.05;
+      while (next < ctx.currentTime + 1.5) {
+        const bar = Math.floor(step / 8);
+        const c = CHORDS[bar % 4];
+        note(c[[0, 1, 2, 3, 4, 3, 2, 1][step % 8]], next, 0.07, 2.4);
+        if (step % 4 === 0) note(LEAD[bar % 8][(step % 8) / 4], next, 0.06, 2.8);
+        next += 0.36;
+        step++;
+      }
+    }, 400);
+  }
+  function setMusic(on) {
+    playing = on;
+    $('music').setAttribute('aria-pressed', on);
+    if (audio) on ? audio.play().catch(() => setMusic(false)) : audio.pause();
+    else if (on) harp();
+    else {
+      clearInterval(timer);
+      if (ctx) ctx.suspend();
+    }
+  }
+
+  function house() {
+    let s = '<path d="M20 138h240M40 138V70h55v68M185 138V70h55v68M95 138V56h90v82M88 56h104l-52-32zM34 70h61M185 70h61M34 70l8-10h53M246 70l-8-10h-53M140 24V10m0 0l12 4-12 4"/><circle cx="140" cy="44" r="6"/><path d="M128 138v-30a12 12 0 0124 0v30M140 97v41"/>';
+    for (const x of [102, 114, 163, 175]) s += `<path d="M${x} 62v70M${x + 4} 62v70M${x - 2} 62h8M${x - 2} 132h8"/>`;
+    for (const x of [48, 72, 193, 217]) for (const y of [80, 109]) s += `<path d="M${x} ${y + 19}V${y + 6}a7.5 7.5 0 0115 0v13zM${x + 7.5} ${y - 1}v20"/>`;
+    for (const x of [22, 258]) s += `<path d="M${x} 138v-22M${x} 72c-9 10-13 22-10 34 2 8 18 8 20 0 3-12-1-24-10-34zM${x} 86v30m-5-18l5 5 5-5"/>`;
+    $('house').innerHTML = s; // faqat yuqoridagi o'zgarmas chizma
+  }
+
+  function render(d) {
+    const names = `${d.groom} va ${d.bride}`;
+    document.querySelectorAll('[data-t=names]').forEach((e) => (e.textContent = names));
+    const [y, m, day] = d.date.split('-').map(Number);
+    const date = `${pad(day)}.${pad(m)}.${y}`;
+    $('heroDate').textContent = `${date} · ${d.time}`;
+    $('endDate').textContent = date;
+    if (d.photo) {
+      $('heroImg').src = d.photo;
+      $('heroImg').alt = names;
+    }
+    $('title').textContent = d.title || 'Qadrli mehmonlar!';
+    $('welcome').textContent = d.welcome;
+
+    for (const off of [-1, 0, 1]) {
+      const x = new Date(Date.UTC(y, m - 1, day + off));
+      const c = el('div', WEEK[x.getUTCDay()], off ? '' : 'on');
+      c.append(el('b', x.getUTCDate()), MONTHS[x.getUTCMonth()]);
+      if (!off) c.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 92 80" preserveAspectRatio="none"><path d="M60 7C30-1 6 14 6 40s20 35 42 34 40-14 38-38S62 3 34 9"/></svg>');
+      $('days').append(c);
+    }
+    const at = Date.parse(`${d.date}T${d.time}:00+05:00`); // Toshkent vaqti
+    const cells = $('cd').querySelectorAll('b');
+    const tick = () => {
+      const s = Math.floor((at - Date.now()) / 1000);
+      if (s <= 0) {
+        $('cd').hidden = true;
+        $('cdLabel').textContent = s > -86400 ? "To'yimiz boshlandi!" : "To'yimiz bo'lib o'tdi. Biz bilan bo'lganingiz uchun rahmat!";
+        return clearInterval(iv);
+      }
+      [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].forEach((v, i) => (cells[i].textContent = pad(v)));
+    };
+    const iv = setInterval(tick, 1000);
+    tick();
+
+    $('venue').textContent = d.venue;
+    $('address').textContent = d.address;
+    const q = encodeURIComponent(`${d.venue} ${d.address}`);
+    const host = d.mapUrl ? new URL(d.mapUrl).hostname : '';
+    $('gmap').href = /goo\.gl$|google\./.test(host) ? d.mapUrl : `https://www.google.com/maps/search/?api=1&query=${q}`;
+    $('ymap').href = /yandex\./.test(host) ? d.mapUrl : `https://yandex.uz/maps/?text=${q}`;
+
+    d.schedule.forEach((r) => {
+      const row = el('div');
+      row.append(el('dt', r.time), el('dd', r.text));
+      $('tl').append(row);
+    });
+    $('schedBox').hidden = !d.schedule.length;
+    $('dress').textContent = d.dress;
+    d.colors.forEach((c) => ($('sws').appendChild(el('i')).style.background = c));
+    $('dressBox').hidden = !d.dress;
+    if (!d.schedule.length && !d.dress) {
+      $('dastur').hidden = true;
+      document.querySelector('#nav [href="#dastur"]').hidden = true;
+    }
+
+    if (d.rsvpBy) {
+      const [, rm, rd] = d.rsvpBy.split('-').map(Number);
+      $('rsvpBy').textContent = `Ishtirokingizni ${rd}-${MONTHS[rm - 1].toLowerCase()}gacha tasdiqlang`;
+    }
+    $('prefQ').textContent = d.prefQ;
+    d.prefs.forEach((p) => {
+      const l = el('label', null, 'chk');
+      const i = el('input');
+      i.type = 'checkbox';
+      i.value = p;
+      l.append(i, p);
+      $('prefs').append(l);
+    });
+    $('prefBox').hidden = !d.prefQ || !d.prefs.length;
+
+    if (d.card) {
+      $('sovga').hidden = false;
+      $('cardNum').textContent = d.card;
+      $('cardOwner').textContent = d.cardOwner;
+    }
+    if (d.musicUrl) {
+      audio = new Audio(d.musicUrl);
+      audio.loop = true;
+      audio.preload = 'none';
+    }
+  }
+
+  const showWishes = (list) => {
+    $('wishes').replaceChildren(
+      ...list.map((w) => {
+        const b = el('div', null, 'wish');
+        b.append(el('b', w.name), el('p', w.text));
+        return b;
+      })
+    );
+  };
+  let demoWishes = [{ name: 'Dilnoza', text: "Baxtli bo'linglar, qo'sha qaringlar!" }];
+  const loadWishes = async () => showWishes(demo ? demoWishes : await api('/wishes'));
+
+  function onSubmit(form, send, done) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = form.querySelector('.btn');
+      const msg = form.querySelector('.msg');
+      btn.disabled = true;
+      msg.textContent = '';
+      try {
+        await send();
+        msg.textContent = done();
+        form.reset();
+      } catch (err) {
+        msg.textContent = err.status ? err.message : "Internet bilan aloqa yo'q. Qayta urinib ko'ring";
+      }
+      btn.disabled = false;
+    });
+  }
+
+  function wire() {
+    $('cover').addEventListener('click', () => {
+      $('cover').classList.add('open');
+      document.body.classList.remove('locked');
+      document.body.classList.add('go');
+      $('wrap').inert = $('nav').inert = false;
+      setMusic(true);
+      setTimeout(() => $('cover').remove(), 1600);
+      const io = new IntersectionObserver((es) => es.forEach((x) => {
+        if (x.isIntersecting) {
+          x.target.classList.add('in');
+          io.unobserve(x.target);
+        }
+      }), { threshold: 0.12 });
+      document.querySelectorAll('.rv').forEach((x) => io.observe(x));
+    }, { once: true });
+    $('music').addEventListener('click', () => setMusic(!playing));
+    let resume = false;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        resume = playing;
+        if (playing) setMusic(false);
+      } else if (resume) setMusic(true);
+    });
+
+    let attend = true;
+    onSubmit($('rsvpForm'), () => {
+      attend = document.querySelector('[name=attend]:checked').value === 'ha';
+      const prefs = [...document.querySelectorAll('#prefs :checked')].map((i) => i.value);
+      if (!demo) return api('/rsvp', { name: $('rName').value, phone: $('rPhone').value, attend, prefs });
+    }, () => (demo ? 'Bu namuna: javob saqlanmadi' : attend ? 'Rahmat! Sizni kutamiz' : 'Javobingiz uchun rahmat!'));
+    onSubmit($('wishForm'), async () => {
+      const w = { name: $('wName').value.trim(), text: $('wText').value.trim() };
+      if (demo) demoWishes = [w, ...demoWishes];
+      else await api('/wishes', w);
+      await loadWishes().catch(() => {});
+    }, () => (demo ? 'Bu namuna: tilak saqlanmadi' : 'Tilagingiz uchun rahmat!'));
+
+    $('copy').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($('cardNum').textContent.replace(/ /g, ''));
+        $('copy').textContent = 'Nusxalandi';
+      } catch {
+        getSelection().selectAllChildren($('cardNum'));
+      }
+      setTimeout(() => ($('copy').textContent = 'Nusxalash'), 2000);
+    });
+
+    const links = [...document.querySelectorAll('#nav a')];
+    const mark = () => {
+      let cur = links[0];
+      for (const a of links) {
+        const s = document.querySelector(a.hash);
+        if (!s.hidden && s.getBoundingClientRect().top < innerHeight * 0.45) cur = a;
+      }
+      links.forEach((a) => a.classList.toggle('on', a === cur));
+    };
+    addEventListener('scroll', mark, { passive: true });
+    mark();
+  }
+
+  (async () => {
+    try {
+      house();
+      render(demo ? demoData() : await api(''));
+      document.body.classList.add('locked');
+      $('wrap').inert = $('nav').inert = true;
+      wire();
+      loadWishes().catch(() => {});
+    } catch (e) {
+      $('hint').textContent = e.status === 404 ? 'Taklifnoma topilmadi' : "Ochilmadi. Sahifani yangilab ko'ring";
+      $('cover').disabled = true;
+      $('music').hidden = $('nav').hidden = $('wrap').hidden = true;
+    }
+    document.body.classList.remove('loading');
+  })();
+})();

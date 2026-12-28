@@ -1,0 +1,33 @@
+// Baza: taklifnomalar, suratlar, anketa javoblari va tilaklar. Lokal fayl yoki Turso.
+const path = require('path');
+const { createClient } = require('@libsql/client');
+
+const url = process.env.TURSO_DATABASE_URL || `file:${process.env.DB_PATH || path.join(__dirname, '..', 'taklifnoma.db')}`;
+const authToken = process.env.TURSO_AUTH_TOKEN;
+const client = createClient(authToken ? { url, authToken } : { url });
+
+const ready = client.batch(
+  [
+    `CREATE TABLE IF NOT EXISTS invitations (
+      slug TEXT PRIMARY KEY, key_hash TEXT NOT NULL, data TEXT NOT NULL,
+      photo BLOB, photo_type TEXT, updated_at INTEGER NOT NULL, created_at INTEGER NOT NULL
+    )`,
+    `CREATE TABLE IF NOT EXISTS rsvps (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL, name TEXT NOT NULL, phone TEXT NOT NULL,
+      attend INTEGER NOT NULL, prefs TEXT NOT NULL, created_at INTEGER NOT NULL
+    )`,
+    `CREATE TABLE IF NOT EXISTS wishes (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL, name TEXT NOT NULL, text TEXT NOT NULL,
+      created_at INTEGER NOT NULL
+    )`,
+    'CREATE INDEX IF NOT EXISTS rsvps_slug ON rsvps (slug)',
+    'CREATE INDEX IF NOT EXISTS wishes_slug ON wishes (slug)',
+  ],
+  'write'
+);
+
+const run = async (sql, args = []) => {
+  await ready;
+  return client.execute({ sql, args });
+};
+module.exports = { ready, run, all: async (s, a) => (await run(s, a)).rows, get: async (s, a) => (await run(s, a)).rows[0] };

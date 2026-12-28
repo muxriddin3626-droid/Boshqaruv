@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{title}}</title>
+<meta name="description" content="Sizni nikoh to'yimizga taklif qilamiz. Taklifnomani ochish uchun bosing.">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="Sizni nikoh to'yimizga taklif qilamiz.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3a0f1c">
+<link rel="icon" type="image/webp" href="/img/seal.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,500&family=Montserrat:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="/invite.css">
+</head>
+<body class="loading">
+<button id="cover" type="button" aria-label="Taklifnomani ochish">
+  <span class="half l"></span><span class="half r"></span>
+  <span class="cv">
+    <img class="seal" src="/img/seal.webp" alt="" width="124" height="124">
+    <span class="cv-names" data-t="names"></span>
+    <span class="cv-hint" id="hint">Ochish uchun bosing</span>
+  </span>
+</button>
+
+<button id="music" class="fab" type="button" aria-label="Musiqa" aria-pressed="false">♪</button>
+
+<main class="wrap" id="wrap">
+  <section class="hero" id="bosh">
+    <img id="heroImg" alt="" src="/img/hero.webp">
+    <div class="hero-txt"><h1 data-t="names"></h1><p id="heroDate"></p></div>
+  </section>
+  <div class="drape" aria-hidden="true"></div>
+
+  <section class="silk welcome">
+    <h2 class="rv" id="title"></h2>
+    <p class="rv pre" id="welcome"></p>
+    <div class="days rv" id="days"></div>
+    <div id="cdBox" class="rv">
+      <p class="small" id="cdLabel">Tantanagacha qoldi:</p>
+      <div class="cd" id="cd"><div><b>00</b>kun</div><div><b>00</b>soat</div><div><b>00</b>daqiqa</div><div><b>00</b>soniya</div></div>
+    </div>
+  </section>
+
+  <section class="silk loc" id="manzil">
+    <div class="card rv">
+      <img class="seal" src="/img/seal.webp" alt="" width="84" height="84">
+      <h2>Manzil</h2>
+      <svg class="house" viewBox="0 0 280 150" aria-hidden="true" id="house"></svg>
+      <p class="venue" id="venue"></p>
+      <p class="addr" id="address"></p>
+      <div class="mapbtns"><a id="gmap" target="_blank" rel="noopener">Google xarita</a><a id="ymap" target="_blank" rel="noopener">Yandex xarita</a></div>
+    </div>
+  </section>
+  <div class="drape low" aria-hidden="true"></div>
+
+  <section class="silk" id="dastur">
+    <div id="schedBox"><h2 class="rv">Kun tartibi</h2><dl class="tl rv" id="tl"></dl></div>
+    <div id="dressBox"><h3 class="rv">Dress-kod</h3><p class="rv pre" id="dress"></p><div class="sws rv" id="sws"></div></div>
+  </section>
+
+  <section class="dark" id="anketa">
+    <h2 class="rv">Anketa</h2>
+    <p class="small rv" id="rsvpBy"></p>
+    <form id="rsvpForm" class="rv">
+      <label class="q" for="rName">Ismingiz va familiyangiz</label>
+      <p class="hint">Agar yolg'iz bo'lmasangiz, hamrohingiz ham anketani to'ldirsin</p>
+      <input id="rName" autocomplete="name" maxlength="80" required>
+      <input id="rPhone" type="tel" autocomplete="tel" maxlength="25" placeholder="Telefon raqamingiz (ixtiyoriy)" aria-label="Telefon raqamingiz">
+      <fieldset><legend class="q">Tashrif buyura olasizmi?</legend>
+        <label class="chk"><input type="radio" name="attend" value="ha" checked>Ha, mamnuniyat bilan kelaman!</label>
+        <label class="chk"><input type="radio" name="attend" value="yoq">Afsuski, kela olmayman</label>
+      </fieldset>
+      <fieldset id="prefBox"><legend class="q" id="prefQ"></legend><div id="prefs"></div></fieldset>
+      <button class="btn">Yuborish</button>
+      <p class="msg" role="status"></p>
+    </form>
+  </section>
+
+  <section class="silk" id="sovga" hidden>
+    <h2 class="rv">Sovg'a</h2>
+    <p class="rv">Eng katta sovg'a — sizning tashrifingiz. Xohlasangiz, quyidagi kartaga o'tkazishingiz mumkin.</p>
+    <div class="gift rv"><b id="cardNum"></b><span id="cardOwner"></span><button type="button" class="btn-o" id="copy">Nusxalash</button></div>
+  </section>
+
+  <section class="silk" id="tilaklar">
+    <h2 class="rv">Tilaklar</h2>
+    <form id="wishForm" class="rv">
+      <input id="wName" placeholder="Ismingiz" aria-label="Ismingiz" autocomplete="name" maxlength="60" required>
+      <textarea id="wText" rows="3" placeholder="Kelin-kuyovga tilagingiz…" aria-label="Tilagingiz" maxlength="600" required></textarea>
+      <button class="btn">Tilak yuborish</button>
+      <p class="msg" role="status"></p>
+    </form>
+    <div id="wishes"></div>
+  </section>
+
+  <section class="silk final"><h2 class="rv">Sizni kutamiz!</h2><p class="small"><span data-t="names"></span> · <span id="endDate"></span></p></section>
+</main>
+
+<nav id="nav" aria-label="Bo'limlar">
+  <a href="#bosh"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Bosh</a>
+  <a href="#manzil"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.5 7-11.5a7 7 0 10-14 0C5 14.5 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Manzil</a>
+  <a href="#dastur"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>Dastur</a>
+  <a href="#anketa"><svg viewBox="0 0 24 24"><path d="M3 6h18v13H3zM3 7l9 7 9-7"/></svg>Anketa</a>
+  <a href="#tilaklar"><svg viewBox="0 0 24 24"><path d="M12 20s-8-5-8-10.5A4.3 4.3 0 0112 7a4.3 4.3 0 018 2.5C20 15 12 20 12 20z"/></svg>Tilaklar</a>
+</nav>
+<script src="/invite.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "taklifnoma",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Onlayn to'y taklifnomalari: yaratish, anketa va tilaklar",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": { "start": "node src/server.js", "test": "node --test" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "@libsql/client": "^0.17.4", "dotenv": "^16.4.5" }
+}

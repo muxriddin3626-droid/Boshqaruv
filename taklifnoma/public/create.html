@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>To'y taklifnomasi yaratish</title>
+<meta name="description" content="Onlayn to'y taklifnomasini yarating, havolasini mehmonlarga yuboring.">
+<meta name="theme-color" content="#3a0f1c">
+<link rel="icon" type="image/webp" href="/img/seal.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/create.css">
+</head>
+<body>
+<header><img src="/img/seal.webp" alt="" width="72" height="72"><h1 id="head">To'y taklifnomasi</h1><p id="sub">Ma'lumotlarni to'ldiring, havolani mehmonlarga yuboring. <a href="/t/namuna" target="_blank">Namunani ko'rish</a></p></header>
+<main>
+  <section id="links" hidden>
+    <h2>Havolalar</h2>
+    <label>Mehmonlar uchun<span class="copy"><input id="lPub" readonly><button type="button" data-copy="lPub">Nusxalash</button></span></label>
+    <label>Faqat siz uchun: tahrirlash va javoblar<span class="copy"><input id="lEdit" readonly><button type="button" data-copy="lEdit">Nusxalash</button></span></label>
+    <p class="note">Ikkinchi havolani saqlab qo'ying va hech kimga bermang. Yo'qolsa, tiklab bo'lmaydi.</p>
+    <a class="open" id="lOpen" target="_blank">Taklifnomani ochish</a>
+  </section>
+  <section id="answers" hidden>
+    <h2>Mehmonlar javobi</h2>
+    <p id="stat"></p><div id="rsvps"></div>
+    <h3>Tilaklar</h3><div id="wishes"></div>
+  </section>
+  <form id="f">
+    <section><h2>Kelin-kuyov</h2>
+      <div class="two"><label>Kuyov ismi<input name="groom" maxlength="40" required></label><label>Kelin ismi<input name="bride" maxlength="40" required></label></div>
+      <label>Bosh surat (oq-qora ko'rinadi, ixtiyoriy)<input type="file" id="photo" accept="image/*"></label>
+      <div id="phBox" hidden><img id="phImg" alt="Tanlangan surat"><button type="button" id="phDel">Suratni olib tashlash</button></div>
+      <label>Sarlavha<input name="title" maxlength="60" value="Qadrli mehmonlar!"></label>
+      <label>Taklif matni<textarea name="welcome" rows="5" maxlength="800">Hayotimizning eng quvonchli kunini siz bilan birga nishonlashni istaymiz. Tashrifingiz to'yimizga fayz, duoyingiz esa yangi oilamizga baraka olib keladi.</textarea></label>
+    </section>
+    <section><h2>Sana va joy</h2>
+      <div class="two"><label>Sana<input type="date" name="date" required></label><label>Vaqt<input type="time" name="time" value="18:00" required></label></div>
+      <label>To'yxona nomi<input name="venue" maxlength="100" required></label>
+      <label>Manzil<input name="address" maxlength="200"></label>
+      <label>Google yoki Yandex xarita havolasi (ixtiyoriy)<input type="url" name="mapUrl" placeholder="https://"></label>
+    </section>
+    <section><h2>Kun tartibi va dress-kod</h2>
+      <label>Kun tartibi: har qatorda vaqt va voqea<textarea name="schedule" rows="6">18:00 Mehmonlarni kutib olish
+18:30 Kelin-kuyovni kutib olish
+19:00 To'y bazmi
+21:00 To'y torti
+22:30 Tantana yakuni</textarea></label>
+      <label>Dress-kod (bo'sh qolsa, ko'rinmaydi)<input name="dress" maxlength="300" value="Bordo, qora va sutrang liboslar kechamizga juda yarashadi."></label>
+      <fieldset><legend>Dress-kod ranglari</legend><div class="cols" id="cols"><input type="color" value="#4a1424" aria-label="1-rang"><input type="color" value="#141213" aria-label="2-rang"><input type="color" value="#f4efe8" aria-label="3-rang"><input type="color" value="#b98a8f" aria-label="4-rang"></div></fieldset>
+    </section>
+    <section><h2>Anketa</h2>
+      <label>Javob berish muddati (ixtiyoriy)<input type="date" name="rsvpBy"></label>
+      <label>Qo'shimcha savol<input name="prefQ" maxlength="120" value="Ichimliklardan nimani afzal ko'rasiz?"></label>
+      <label>Variantlar: har biri yangi qatordan<textarea name="prefs" rows="5">Ko'k choy
+Qora choy
+Qahva
+Sharbat
+Mineral suv</textarea></label>
+    </section>
+    <section><h2>Sovg'a va musiqa</h2>
+      <label>Karta raqami (bo'sh qolsa, bo'lim ko'rinmaydi)<input name="card" inputmode="numeric" maxlength="24"></label>
+      <label>Karta egasi<input name="cardOwner" maxlength="60"></label>
+      <label>Musiqa: mp3 fayl havolasi (bo'sh qolsa, sokin arfa ohangi chalinadi)<input type="url" name="musicUrl" placeholder="https://"></label>
+      <label id="pwBox" hidden>Yaratish paroli<input type="password" name="password" autocomplete="off"></label>
+    </section>
+    <p id="msg" role="alert"></p>
+    <button id="save">Taklifnoma yaratish</button>
+  </form>
+</main>
+<script src="/create.js"></script>
+</body>
+</html>
