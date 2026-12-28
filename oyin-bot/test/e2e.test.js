@@ -986,6 +986,7 @@ test('3 kishilik durak: havola, restart, yakun va robotli stol', async () => {
   await msg(460, '/start');
   assert.ok(last(460).reply_markup.keyboard, 'oʻynagan odamga menyu');
   await press(461, 'menu');
+  assert.match(last(461).reply_markup.inline_keyboard[0][0].web_app.url, /\/app\/oyinlar$/, 'xabarning oʻzida ham tugma');
   // Hamma o'yin menyuda turadi va har bir tugma ishlaydi.
   const keys = sent.findLast((m) => m.chat_id === 461 && m.reply_markup?.keyboard).reply_markup.keyboard.flat().map((b) => b.text);
   for (const { icon, name } of Object.values(require('../src/davra'))) assert.ok(keys.some((k) => k.startsWith(`${icon} ${name}`)), name);

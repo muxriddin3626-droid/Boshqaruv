@@ -650,7 +650,11 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await db.setUser(id, { menu_v: MENU_VERSION });
     await send(id, text, menuOf(id));
   };
-  bot.action('menu', (ctx) => sendMenu(ctx.from.id, `🎮 <b>${katalog.COUNT} xil oʻyin</b>\nPastdagi tugmalardan tanlang 👇`));
+  // Pastdagi tugmalar yigʻilib qolgan boʻlishi mumkin, shuning uchun oʻyinlar xabarning oʻzidan ochiladi.
+  bot.action('menu', async (ctx) => {
+    if (ctx.user.menu_v < MENU_VERSION) await sendMenu(ctx.from.id, '👇 Menyu tugmalari pastda');
+    await showGames(ctx);
+  });
   party.events.on('end', async (t) => {
     for (const id of t.seats.filter(party.human)) {
       if ((await db.getUser(id))?.menu_v === 0) await sendMenu(id, `🎮 <b>Botda ${katalog.COUNT} xil oʻyin bor!</b>\nPastdagi tugmalardan tanlang 👇`);
