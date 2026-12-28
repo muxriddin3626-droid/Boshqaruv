@@ -1,4 +1,4 @@
-# Taklifnoma — onlayn to'y taklifnomalari
+# Taklif uz — onlayn to'y taklifnomalari
 
 Ma'lumotlar to'ldiriladi, tayyor havola mehmonlarga yuboriladi.
 

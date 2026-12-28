@@ -24,3 +24,4 @@ button,.open{font:inherit;font-weight:500;cursor:pointer;border:1px solid #4a142
 .themes :checked+img{outline:3px solid #a5764c;outline-offset:2px}.themes :focus-visible+img{outline:3px solid #2a1a1d;outline-offset:2px}
 .card{background:#f8f4ef;border-radius:8px;padding:14px;margin-top:14px;text-align:center}.card b{display:block;font-size:1.25rem;letter-spacing:.05em;font-weight:600}
 #payMsg{color:#a02020;min-height:1.6em}#payForm button{background:#4a1424;color:#fff;width:100%}
+.brand{display:block;font-weight:600;font-size:1.05rem;letter-spacing:.04em;margin:0 auto 18px!important;text-decoration:none;color:#fff!important}header img{display:block;margin:0 auto}

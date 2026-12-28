@@ -48,7 +48,7 @@ services:
       - key: CREATE_PASSWORD
         sync: false
       - key: PRICE
-        sync: false
+        value: "50000"
       - key: PAYMENT_CARD
         sync: false
       - key: PAYMENT_HOLDER
