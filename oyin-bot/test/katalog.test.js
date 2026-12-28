@@ -21,3 +21,13 @@ test('hamma oʻyin bir martadan, rasmi, izohi va turi bilan', () => {
   }
   for (const [key] of katalog.GROUPS) assert.ok(fs.existsSync(img(`tur-${key}`)), key);
 });
+
+test('rasm almashsa manzili ham almashadi', async () => {
+  const { version, setup } = require('../src/look');
+  assert.match(version('o-chess'), /^[0-9a-f]{8}$/);
+  assert.notEqual(version('o-chess'), version('o-checkers'));
+  const sent = [];
+  const { picture } = setup({ telegram: { sendPhoto: async (id, url) => sent.push(url) && {} } }, { publicUrl: 'https://x', send: () => {}, html: (x) => x });
+  await picture(1, 'o-chess', 'a', {});
+  assert.equal(sent[0], `https://x/app/img/o-chess.jpg?v=${version('o-chess')}`);
+});

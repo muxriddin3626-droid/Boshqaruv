@@ -19,17 +19,31 @@ export function prefer(on) {
   }
 }
 const test = () => read() === 'sinov'; // sinovda videokartasiz ham chizilsin
+// Ochildimi yoki yo'qmi: serverga faqat natija boradi, shunda muammo ko'rinadi.
+const told = new Set();
+export function tell(how) {
+  if (told.has(how)) return;
+  told.add(how);
+  fetch(`3d?r=${encodeURIComponent(how)}`).catch(() => {});
+}
 let able;
 export function works() {
   if (able !== undefined) return able;
-  const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: !test() });
+  const gl = document.createElement('canvas').getContext('webgl2');
   gl?.getExtension('WEBGL_lose_context')?.loseContext();
   return (able = Boolean(gl));
 }
 let lib = null;
 export function three() {
-  if (!wanted() || !works()) return Promise.resolve(null);
-  lib ||= import('./three-188.js').catch(() => (lib = null));
+  if (!wanted()) return Promise.resolve(null);
+  if (!works()) {
+    tell('webgl-yoq');
+    return Promise.resolve(null);
+  }
+  lib ||= import('./three-188.js').catch((e) => {
+    tell(`yuklanmadi ${e.message}`);
+    return (lib = null);
+  });
   return lib;
 }
 
@@ -37,7 +51,7 @@ let live = null; // bir vaqtda bitta sahna: telefon xotirasi tejaladi
 const LEVELS = [2, 1.5, 1.1];
 
 // gl - bo'sh canvas. lost() - videokarta uzilsa yoki telefon ulgurmasa chaqiriladi.
-export function world(T, gl, lost, { fov = 38, area = 12, soft = 1024 } = {}) {
+export function world(T, gl, lost, { fov = 38, area = 12, soft = 1024, keep = false } = {}) {
   live?.end();
   const out = new T.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, powerPreference: 'high-performance' });
   out.toneMapping = T.NeutralToneMapping;
@@ -67,7 +81,9 @@ export function world(T, gl, lost, { fov = 38, area = 12, soft = 1024 } = {}) {
   const spot = new T.Vector2();
   const flat = new T.Plane(new T.Vector3(0, 1, 0), 0);
   const dead = () => {
-    if (live === w) lost();
+    if (live !== w) return;
+    tell('uzildi');
+    lost();
   };
   gl.addEventListener('webglcontextlost', dead);
   w.resize = (x, y) => {
@@ -94,7 +110,10 @@ export function world(T, gl, lost, { fov = 38, area = 12, soft = 1024 } = {}) {
     slow = 0;
     if (level < LEVELS.length - 1) level++;
     else if (sun.castShadow) sun.castShadow = false;
-    else if (gap > 45) lost();
+    else if (gap > 75 && !keep) {
+      tell('sekin');
+      lost();
+    }
   };
   // Ekrandagi nuqta (0..1) -> y balandlikdagi tekislikdagi joy.
   w.ground = (x, y, high = 0) => {
@@ -145,6 +164,7 @@ export function world(T, gl, lost, { fov = 38, area = 12, soft = 1024 } = {}) {
     out.forceContextLoss();
   };
   live = w;
+  tell('ochildi');
   return w;
 }
 
@@ -176,7 +196,7 @@ export function stage3(cls, label, ratio, flat, build, options) {
       el.w3 = w3;
       el.box.classList.add('d3');
     } catch (e) {
-      console.warn('3D ochilmadi', e);
+      tell(`xato ${e.message}`);
     }
   });
   return el;

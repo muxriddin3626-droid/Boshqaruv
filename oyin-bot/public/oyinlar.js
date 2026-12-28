@@ -106,7 +106,7 @@ function show(g) {
       }))];
   const x = button('x', '✕', () => box.close());
   x.ariaLabel = 'Yopish';
-  box.replaceChildren(el('div', 'sheet', Object.assign(new Image(), { src: `img/${g.img}.jpg`, alt: '' }), x, el('i', '', people(g)), el('h2', '', `${g.icon} ${g.name}`), el('p', '', g.about), ...buttons));
+  box.replaceChildren(el('div', 'sheet', Object.assign(new Image(), { src: `img/${g.img}.jpg?v=${g.ver}`, alt: '' }), x, el('i', '', people(g)), el('h2', '', `${g.icon} ${g.name}`), el('p', '', g.about), ...buttons));
   box.showModal();
   tg?.HapticFeedback?.impactOccurred('light');
 }
@@ -114,7 +114,7 @@ function show(g) {
 const card = (g) => {
   const b = button('game', '', () => show(g));
   b.dataset.id = g.id;
-  b.append(Object.assign(new Image(), { loading: 'lazy', decoding: 'async', src: `img/${g.img}.jpg`, alt: '' }), el('i', '', people(g)), el('b', '', g.name), el('small', '', g.what));
+  b.append(Object.assign(new Image(), { loading: 'lazy', decoding: 'async', src: `img/${g.img}.jpg?v=${g.ver}`, alt: '' }), el('i', '', people(g)), el('b', '', g.name), el('small', '', g.what));
   return b;
 };
 

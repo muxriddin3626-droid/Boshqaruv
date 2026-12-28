@@ -1,4 +1,7 @@
 // Bot suhbatining ko'rinishi: tugma ranglari, iqtibos qutisi va bo'lim rasmlari.
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
 const { Telegram } = require('telegraf');
 
 const quote = (text) => `<blockquote>${text}</blockquote>`;
@@ -35,7 +38,20 @@ function patch(proto = Telegram.prototype) {
   };
 }
 
-const VERSION = 7; // rasm almashtirilsa oshiriladi, aks holda Telegram eskisini ko'rsataveradi
+// Rasm almashtirilsa manzili ham o'zgaradi, aks holda Telegram va telefon eskisini ko'rsataveradi.
+const marks = new Map();
+function version(name) {
+  if (!marks.has(name)) {
+    let mark = '0';
+    try {
+      mark = crypto.createHash('md5').update(fs.readFileSync(path.join(__dirname, '..', 'public', 'img', `${name}.jpg`))).digest('hex').slice(0, 8);
+    } catch {
+      // bunday rasm yo'q
+    }
+    marks.set(name, mark);
+  }
+  return marks.get(name);
+}
 const MAX_CAPTION = 1000;
 const WIN = '5046509860389126442'; // 🎉 mushak effekti
 
@@ -47,7 +63,7 @@ function setup(bot, { publicUrl, send, html }) {
     async picture(id, name, text, extra) {
       if (text.length > MAX_CAPTION) return send(id, text, extra);
       try {
-        const m = await bot.telegram.sendPhoto(id, ready.get(name) || `${publicUrl}/app/img/${name}.jpg?v=${VERSION}`, html({ caption: text, ...extra }));
+        const m = await bot.telegram.sendPhoto(id, ready.get(name) || `${publicUrl}/app/img/${name}.jpg?v=${version(name)}`, html({ caption: text, ...extra }));
         if (m.photo) ready.set(name, m.photo.at(-1).file_id);
         return m;
       } catch (e) {
@@ -69,4 +85,4 @@ function setup(bot, { publicUrl, send, html }) {
   };
 }
 
-module.exports = { quote, folded, paint, patch, setup };
+module.exports = { version, quote, folded, paint, patch, setup };

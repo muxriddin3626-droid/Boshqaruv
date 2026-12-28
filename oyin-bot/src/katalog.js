@@ -53,6 +53,7 @@ const WHAT = {
 const placed = new Set(GROUPS.flatMap(([, , , rows]) => rows.flat()));
 for (const id of [...Object.keys(BOARDS), ...Object.keys(party.KINDS).map((k) => `p:${k}`)]) if (!placed.has(id)) GROUPS.at(-1)[3].push([id]);
 
+const { version } = require('./look');
 const imgOf = (id) => `o-${id.replace(':', '-')}`;
 function info(id) {
   if (Object.hasOwn(BOARDS, id)) return { icon: BOARDS[id][0], name: BOARDS[id][1], about: BOARDS[id][2], sizes: [2] };
@@ -67,7 +68,7 @@ const COUNT = LIST.reduce((n, x) => n + x.games.length, 0);
 
 const methods = (fail) => ({
   async katalog(me) {
-    return { groups: LIST, game: games.activeOf(me.id)?.id || null, party: party.activeOf(me.id)?.id || null };
+    return { groups: LIST.map((x) => ({ ...x, games: x.games.map((g) => ({ ...g, ver: version(g.img) })) })), game: games.activeOf(me.id)?.id || null, party: party.activeOf(me.id)?.id || null };
   },
   // Doska o'yinini kutmasdan kompyuter bilan boshlash.
   async solo(me, { kind }) {

@@ -4,7 +4,7 @@ import { TABLES } from './table.js';
 import { openShare } from './share.js';
 import { howButton, howTurn, firstTime } from './how.js';
 import { board3d, KINDS as DEEP } from './doska3d.js';
-import { wanted, prefer, works } from './hajm.js';
+import { wanted, prefer, works, tell } from './hajm.js';
 import { sound, buzz, react, burst, soundButton, counts } from './fx.js';
 
 const tg = window.Telegram?.WebApp;
@@ -344,7 +344,11 @@ async function goDeep() {
   deep = await board3d($('#board'), g.kind, tap, () => {
     deep = null; // videokarta uzildi yoki telefon ulgurmadi: tekis doska qoladi
     deepButton();
-  }).catch(() => null);
+  }).catch((e) => {
+    $('#board > .deep')?.remove();
+    tell(`xato ${e.message}`);
+    return null;
+  });
   loading = false;
   deepButton();
   showDeep();

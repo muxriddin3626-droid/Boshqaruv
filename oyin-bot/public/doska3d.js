@@ -82,7 +82,7 @@ export async function board3d(root, kind, tap, lost) {
   const w = world(T, gl, () => {
     end();
     lost();
-  }, { fov: 30, area: n * 0.95, soft: 2048 });
+  }, { fov: 30, area: n * 0.95, soft: 2048, keep: true });
   const { scene, camera } = w;
   const place = (sq) => {
     const [x, y] = [sq % n, Math.floor(sq / n)];

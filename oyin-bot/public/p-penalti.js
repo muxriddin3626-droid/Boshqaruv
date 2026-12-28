@@ -1,7 +1,7 @@
 // "Penalti" ekrani: darvoza, tepish va sakrash.
 import { make, button } from './table.js';
 import { sound, buzz } from './fx.js';
-import { three, world } from './hajm.js';
+import { three, world, tell } from './hajm.js';
 import { pitch } from './sahna.js';
 
 export const quiet = true;
@@ -40,7 +40,7 @@ function deep() {
       };
       requestAnimationFrame(loop);
     } catch (e) {
-      console.warn('3D ochilmadi', e);
+      tell(`xato ${e.message}`);
     }
   });
 }

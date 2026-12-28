@@ -134,6 +134,7 @@ const FILES = {
 for (const [dir, ext, type] of [['font', 'woff2', 'font/woff2'], ['img', 'jpg', 'image/jpeg']]) {
   for (const f of fs.readdirSync(path.join(DIR, dir)).filter((x) => x.endsWith(`.${ext}`))) FILES[`/app/${dir}/${f}`] = [`${dir}/${f}`, type, 'public, max-age=2592000'];
 }
+const reports = guard.limiter(40, 60 * 1000);
 const MAX_AGE_S = 24 * 60 * 60;
 
 // Telegram imzosini tekshiradi va foydalanuvchini qaytaradi (yoki null).
@@ -218,6 +219,14 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
     if (voice) return serveVoice(res, () => love.voiceFile(Number(voice[1]), voice[2]));
     const pic = url.match(/^\/app\/pic\/(\d+)\/(\w+)$/);
     if (pic) return servePic(res, () => love.picFile(Number(pic[1]), pic[2]));
+    // Hajmli koʻrinish telefonda ochildimi: faqat natija va telefon turi yoziladi, kimligi emas.
+    if (url === '/app/3d') {
+      const how = (req.url.split('?r=')[1] || '').replace(/[^\w-]/g, ' ').slice(0, 90);
+      const phone = /iPhone|iPad|Android \d+|Windows|Macintosh/.exec(req.headers['user-agent'] || '')?.[0] || 'boshqa';
+      if (how && reports(1)) console.log(`3D: ${how} (${phone})`);
+      res.writeHead(204);
+      return res.end();
+    }
     const file = FILES[url];
     if (file) {
       res.writeHead(200, { 'Content-Type': file[1], 'Cache-Control': file[2] || 'no-cache' });
