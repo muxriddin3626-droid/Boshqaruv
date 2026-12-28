@@ -1,6 +1,8 @@
 // Harakatli o'yinlarning hajmli sahnalari. Har biri world() ga narsalarni qo'yadi va show(holat) beradi.
 // O'yin hisobi bu yerda yo'q: faqat berilgan joylar chiziladi.
 import { paint, mesh, weld, picture, person, stride, ease, still } from './hajm.js';
+import { human, reach, jog, idle, loaded } from './odam.js';
+import { crowd, seatRows } from './sahna2.js';
 
 const tiles = (T, w, h, draw, [a, b] = [1, 1]) => {
   const t = picture(T, w, h, draw);
@@ -232,7 +234,14 @@ export function pitch(w) {
     scene.add(m);
   }
   scene.add(mesh(T, new T.PlaneGeometry(gx * 2, 1.5).rotateX(-Math.PI / 2), weave(26, 5), [0, gy, -0.75], false));
-  // Muxlislar: ikki qavat, gol bo'lsa sakraydi.
+  // Muxlislar: oldinda haqiqiy gavdali odamlar, orqada chizilgan yuqori qavat. Gol bo'lsa sakraydi.
+  const real = loaded();
+  w.real = real;
+  let cheer = null;
+  if (real) {
+    for (let r = 0; r < 5; r++) scene.add(mesh(T, new T.BoxGeometry(34, 1.5, 1.3), paint(T, r % 2 ? '#2a3b78' : '#22316a', 0.8), [0, 0.35 + r * 0.95, -6.4 - r * 1.25], false));
+    cheer = crowd(T, scene, seatRows(5, 25, [-13, 1.06], [2.02, 0.95], [-6.4, -1.25]), 0.98);
+  }
   const fans = [0, 1].map((row) => {
     const t = tiles(T, 512, 256, (c) => {
       c.fillStyle = row ? '#1c2a57' : '#23346b';
@@ -254,7 +263,8 @@ export function pitch(w) {
         c.fill();
       }
     }, [5, 1]);
-    const m = mesh(T, new T.PlaneGeometry(46, 4.4), new T.MeshBasicMaterial({ map: t }), [0, 3.2 + row * 3.6, -8 - row * 2.6], false);
+    const m = mesh(T, new T.PlaneGeometry(46, 4.4), new T.MeshBasicMaterial({ map: t, color: real ? '#8c96c4' : '#ffffff' }), [0, 3.2 + row * 3.6, -8 - row * 2.6 - (real ? 7 : 0)], false);
+    m.visible = !real || row === 1;
     m.rotation.x = -0.35;
     scene.add(m);
     return m;
@@ -281,23 +291,26 @@ export function pitch(w) {
       c.fill();
     }
   }) }), SPOT);
-  ball.scale.setScalar(1.12);
+  ball.scale.setScalar(real ? 0.86 : 1.12);
   scene.add(ball);
   const men = {};
-  const man = (role, coat) => {
-    const key = `${role}${coat}`;
-    men[key] ||= person(T, role === 'k' ? { coat, gloves: '#fff2a8', pants: '#20304f', hair: '#3a2417', shoes: '#ffe14d' } : { coat, pants: '#ffffff', hair: '#241a18', shoes: '#ff7a1f' });
+  const man = (role, coat, girl) => {
+    const key = `${role}${coat}${girl ? 'q' : ''}`;
+    men[key] ||= loaded() ? human(T, role === 'k' ? { girl, coat, top: 'uzun', number: '1', pants: '#1c2440', socks: coat, feet: 'getra', gloves: '#fff27a', shoes: '#20242f' } : { girl, coat, number: '10', pants: '#ffffff', socks: coat, feet: 'getra', shoes: '#ff7a1f', sole: '#1d1d24' }) : person(T, role === 'k' ? { coat, gloves: '#fff2a8', pants: '#20304f', hair: '#3a2417', shoes: '#ffe14d' } : { coat, pants: '#ffffff', hair: '#241a18', shoes: '#ff7a1f' });
+    if (men[key].real) men[key].scale.setScalar(girl ? 1.06 : 1);
     for (const [k, m] of Object.entries(men)) if (k[0] === role) k === key ? scene.add(m) : scene.remove(m);
     return men[key];
   };
   w.sun.position.set(-8, 14, 12);
   w.sun.target.position.set(0, 0, 3);
+  let eye = [0.9, 2.5, 14];
   w.sized = () => {
     const wide = camera.aspect;
     camera.fov = 34;
     // Darvoza eniga sig'sin: tor ekranda uzoqroqdan qaraladi.
     const far = Math.max(4.4 / (Math.tan((camera.fov * Math.PI) / 360) * wide), 9.5);
     camera.position.set(0.9, 2.5, far);
+    eye = [0.9, 2.5, far];
     camera.lookAt(0, 1.05, 0);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
@@ -309,16 +322,230 @@ export function pitch(w) {
     return { left: Math.max(a[0], c[0]), top: Math.max(a[1], b[1]), right: Math.min(b[0], d[0]), bottom: Math.min(c[1], d[1]) };
   };
   let [keeper, kicker, shot, from] = [null, null, null, 0];
-  w.show = (kick, coats, play) => {
-    keeper = man('k', coats[0]);
-    kicker = man('s', coats[1]);
+  w.show = (kick, coats, play, girls = []) => {
+    keeper = man('k', coats[0], girls[0]);
+    kicker = man('s', coats[1], girls[1]);
     shot = play;
     from = performance.now();
     ball.position.set(...SPOT);
+    ball.rotation.set(0, 0, 0);
+    w.sized();
   };
   const aim = (z) => [((z % 3) - 1) * 2.5, z < 3 ? 1.95 : 0.55];
+  const mix = (a, b, k) => a + (b - a) * k;
+  const part = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+  const HIT = 0.78; // oyoq to'pga tegadigan payt
+  const CATCH = 1.2; // to'p darvozaga yetadigan payt
+  w.times = { hit: HIT * 1000, end: CATCH * 1000 };
+  const START = [-1.3, SPOT[2] + 2.1];
+  const PLANT = [-0.37, SPOT[2] + 0.12];
+  const palm = [new T.Vector3(), new T.Vector3()];
+  // Tepuvchi: uch-to'rt qadam yugurib keladi, chap oyoqni to'p yoniga qo'yib, o'ng oyoq bilan uradi.
+  const strike = (t, now, how) => {
+    const m = kicker;
+    const run = part(t, 0.05, HIT - 0.14);
+    const go = run * (2 - run) * 0.45 + run * 0.55;
+    m.position.set(mix(START[0], PLANT[0], go), 0, mix(START[1], PLANT[1], go));
+    m.rotation.set(0, Math.PI - 0.5 * (1 - part(t, HIT - 0.3, HIT)), 0);
+    if (!shot) {
+      idle(m, now, 1);
+      return;
+    }
+    jog(m, 1.2 + run * Math.PI * 3.5, Math.min(1, part(t, 0, 0.12)));
+    m.position.y = Math.abs(Math.sin(run * Math.PI * 3.5)) * 0.05 * (run < 1 ? 1 : 0);
+    const w0 = part(t, HIT - 0.24, HIT - 0.08); // orqaga siltash
+    if (!w0) return;
+    const w1 = part(t, HIT - 0.08, HIT + 0.02); // zarba
+    const w2 = ease(part(t, HIT + 0.02, HIT + 0.26)); // davomi
+    const w3 = ease(part(t, HIT + 0.42, HIT + 0.85)); // oyoqni tushirish
+    const leg = (a, b, c, d) => mix(mix(mix(a, b, w1), c, w2), d, w3);
+    const [[thigh, shin], [stand, knee]] = m.legs;
+    const e = ease(w0);
+    thigh.rotation.set(mix(thigh.rotation.x, leg(0.85, -0.42, -1.5, -0.05), e), 0, leg(-0.32, -0.12, 0.28, -0.08));
+    shin.rotation.x = mix(shin.rotation.x, leg(1.75, 0.22, 0.12, 0.1), e);
+    m.feet[0].rotation.x = leg(0.5, 0.75, 0.6, 0);
+    stand.rotation.set(mix(stand.rotation.x, leg(-0.55, -0.12, 0.22, -0.05), e), 0, mix(0.12, 0.07, w3));
+    knee.rotation.x = mix(knee.rotation.x, leg(0.65, 0.42, 0.12, 0.1), e);
+    m.hips.rotation.set(0, leg(-0.55, 0.05, 0.6, 0), leg(0.1, 0.08, 0.04, 0));
+    m.belly.rotation.set(leg(-0.18, 0.2, 0.3, 0.02), leg(0.35, 0, -0.35, 0), leg(0.16, 0.1, 0, 0));
+    m.chest.rotation.set(leg(-0.05, 0.12, 0.1, 0), leg(0.3, 0, -0.35, 0), 0);
+    m.head.rotation.set(leg(0.35, 0.3, -0.15, 0), 0, 0);
+    const [[right, rf], [left, lf]] = m.arms;
+    right.rotation.set(leg(-0.7, 0.2, 0.75, 0.05), 0, leg(-0.35, -0.5, -0.55, -0.16));
+    rf.rotation.x = leg(-0.9, -0.6, -0.4, -0.25);
+    left.rotation.set(leg(0.45, -0.3, -0.9, 0.05), 0, leg(1.35, 1.1, 0.5, 0.16));
+    lf.rotation.x = leg(-0.4, -0.45, -0.6, -0.25);
+    m.position.y = w2 * (1 - w3) * 0.07;
+    m.position.z -= w2 * 0.35;
+    // Natijadan keyin: gol - sakrab quvonadi, bo'lmasa qo'lini boshiga oladi.
+    const joy = part(t, CATCH + 0.15, CATCH + 0.5);
+    if (!joy) return;
+    const q = ease(joy);
+    if (how === 'goal') {
+      const beat = still ? 0 : Math.abs(Math.sin((t - CATCH) * 5.2));
+      m.position.y = beat * 0.42 * q;
+      m.rotation.y = Math.PI + q * 2.5;
+      m.arms.forEach(([arm, fore], k) => {
+        arm.rotation.set(mix(arm.rotation.x, -2.75, q), 0, mix(arm.rotation.z, (k ? 1 : -1) * 0.42, q));
+        fore.rotation.x = mix(fore.rotation.x, -0.35 - beat * 0.5, q);
+      });
+      m.legs.forEach(([a, b], k) => {
+        a.rotation.x = -beat * (k ? 0.65 : 0.1) * q;
+        b.rotation.x = 0.12 + beat * (k ? 1.1 : 0.9) * q;
+      });
+      m.head.rotation.x = -0.25 * q;
+    } else {
+      m.updateMatrixWorld(true);
+      m.belly.rotation.x = 0.22 * q;
+      m.head.rotation.x = 0.35 * q;
+      for (const k of [0, 1]) {
+        m.head.localToWorld(palm[0].set((k ? 1 : -1) * 0.12, 0.13, 0.03));
+        const was = m.arms[k].map((b) => b.quaternion.clone());
+        reach(T, m, k, palm[0].toArray(), [k ? 1 : -1, 0.1, 0.5], 0.97);
+        m.arms[k].forEach((b, n) => b.quaternion.slerp(was[n], 1 - q));
+      }
+    }
+  };
+  // Darvozabon: tayyor turadi, zarba payti cho'zilib sakraydi, to'pni ushlasa quchoqlab yotadi.
+  const guard = (t, now) => {
+    const m = keeper;
+    const wait = shot ? part(t, 0, HIT - 0.1) : 0;
+    const beat = still ? 0 : Math.sin(now / (300 - wait * 120));
+    const crouch = 0.62 + wait * 0.18 + beat * 0.06;
+    const ready = () => {
+      m.position.set(beat * 0.14 * (1 - wait * 0.5), -crouch * 0.17 + (still ? 0 : Math.max(0, beat) * 0.03), 0.2);
+      m.rotation.set(0, 0, 0);
+      m.legs.forEach(([a, b], k) => {
+        a.rotation.set(-crouch * 0.95, 0, (k ? 1 : -1) * 0.3);
+        b.rotation.x = crouch * 1.5;
+        m.feet[k].rotation.x = -crouch * 0.5;
+      });
+      m.hips.rotation.set(0, 0, 0);
+      m.belly.rotation.set(0.3, 0, 0);
+      m.chest.rotation.set(0.12, 0, 0);
+      m.head.rotation.set(-0.35, 0, 0);
+      m.arms.forEach(([a, b], k) => {
+        a.rotation.set(-0.5, 0, (k ? 1 : -1) * 0.72);
+        b.rotation.set(-0.95 + beat * 0.08, 0, 0);
+        m.hands[k].rotation.set(-0.5, 0, 0);
+      });
+    };
+    ready();
+    if (!shot) return;
+    const [dx, dy] = aim(shot.dive);
+    const side = (shot.dive % 3) - 1;
+    const push = ease(part(t, HIT - 0.12, HIT + 0.1));
+    const fly = ease(part(t, HIT - 0.02, CATCH + 0.02));
+    const arm = ease(part(t, HIT - 0.06, HIT + 0.24));
+    const land = part(t, CATCH + 0.04, CATCH + 0.4) ** 1.6;
+    if (!fly && !push) return;
+    if (side) {
+      const high = shot.dive < 3;
+      const lean = high ? 0.98 : 1.42;
+      const long = 2.12;
+      const tilt = mix(lean, 1.52, land) * fly;
+      const [ex, ey] = [dx * 0.97 - Math.sin(lean) * long * side, Math.max(0.1, dy + 0.1 - Math.cos(lean) * long)];
+      m.rotation.z = -side * tilt;
+      m.position.x = mix(m.position.x, ex, fly) + side * land * 0.25;
+      m.position.y = mix(mix(m.position.y, ey, fly), 0.2, land) + Math.sin(fly * Math.PI) * 0.06;
+      m.position.z = 0.25;
+      const far = side > 0 ? 0 : 1; // pastdagi oyoq itaradi
+      m.legs.forEach(([a, b], k) => {
+        const lead = k === far;
+        a.rotation.set(mix(a.rotation.x, lead ? -0.05 : mix(-0.85, -0.5, land), fly), 0, mix(a.rotation.z, (k ? 1 : -1) * (lead ? 0.16 : 0.06), fly));
+        b.rotation.x = mix(b.rotation.x, lead ? 0.18 : mix(1.35, 0.9, land), fly);
+        m.feet[k].rotation.x = mix(m.feet[k].rotation.x, 0.45, fly);
+      });
+      m.belly.rotation.set(mix(0.3, 0.02, fly), 0, -side * 0.12 * fly);
+      m.chest.rotation.set(0, 0, -side * 0.14 * fly);
+      m.head.rotation.set(mix(-0.35, -0.2, fly), side * 0.25 * fly, -side * 0.1 * fly);
+      m.arms.forEach(([a, b], k) => {
+        a.rotation.set(mix(a.rotation.x, -0.12, arm), 0, mix(a.rotation.z, (k ? 1 : -1) * (Math.PI - 0.16), arm));
+        b.rotation.x = mix(b.rotation.x, -0.12, arm);
+        m.hands[k].rotation.x = 0;
+      });
+    } else if (shot.dive === 1) {
+      const hop = Math.sin(part(t, HIT, CATCH + 0.3) * Math.PI);
+      m.position.y = mix(m.position.y, 0, fly) + hop * 0.42;
+      m.legs.forEach(([a, b], k) => {
+        a.rotation.x = mix(a.rotation.x, k ? -0.7 * hop : -0.05, fly);
+        b.rotation.x = mix(b.rotation.x, k ? 1.2 * hop : 0.15, fly);
+      });
+      m.belly.rotation.x = mix(0.3, -0.05, fly);
+      m.arms.forEach(([a, b], k) => {
+        a.rotation.set(mix(-0.5, -2.95, fly), 0, mix((k ? 1 : -1) * 0.72, (k ? 1 : -1) * 0.1, fly));
+        b.rotation.x = mix(b.rotation.x, -0.25, fly);
+      });
+    } else {
+      m.position.y = mix(m.position.y, -0.5, fly);
+      m.legs.forEach(([a, b], k) => {
+        a.rotation.set(mix(a.rotation.x, k ? -1.75 : -0.75, fly), 0, (k ? 1 : -1) * 0.24);
+        b.rotation.x = mix(b.rotation.x, k ? 1.75 : 2.15, fly);
+        m.feet[k].rotation.x = k ? 0 : 0.75 * fly;
+      });
+      m.belly.rotation.x = mix(0.3, 0.55, fly);
+      m.head.rotation.x = -0.4;
+      m.arms.forEach(([a, b], k) => {
+        a.rotation.set(mix(-0.5, -0.95, fly), 0, (k ? 1 : -1) * mix(0.72, 0.06, fly));
+        b.rotation.x = mix(b.rotation.x, -0.4, fly);
+      });
+    }
+  };
+  const play = (t, now) => {
+    const how = shot?.how;
+    strike(t, now, how);
+    guard(t, now);
+    let jump = 0;
+    if (shot) {
+      const [bx, by] = aim(shot.to);
+      const miss = how === 'miss';
+      const k = part(t, HIT, CATCH);
+      const high = miss ? 3.5 : by;
+      const after = Math.max(0, t - CATCH);
+      if (t >= HIT) {
+        ball.position.set(SPOT[0] + (bx - SPOT[0]) * k, SPOT[1] + 0.05 + (high - SPOT[1]) * k ** 0.85 + Math.sin(k * Math.PI) * 0.4, SPOT[2] * (1 - k) + 0.25 * k);
+        ball.rotation.x = -(t - HIT) * 19;
+      } else ball.position.set(SPOT[0], SPOT[1] + 0.05, SPOT[2]);
+      if (after && miss) ball.position.set(bx * (1 + after * 0.35), high + after * 2.6 - after * after * 2.2, -after * 14);
+      if (after && how === 'save') {
+        if (shot.dive === shot.to) {
+          // Qo'lida qoladi
+          keeper.updateMatrixWorld(true);
+          keeper.hands.forEach((h, i) => h.localToWorld(palm[i].set(0, -0.12, 0.05)));
+          palm[0].add(palm[1]).multiplyScalar(0.5);
+          ball.position.lerp(palm[0], ease(part(after, 0, 0.12)));
+          ball.position.y = Math.max(0.22, ball.position.y);
+        } else {
+          const q = Math.min(1, after / 0.8);
+          ball.position.set(bx * (1 + q * 0.35), Math.max(0.22, by * (1 - q) + Math.abs(Math.sin(q * 6)) * 0.45 * (1 - q)), 0.3 + q * 2.8);
+        }
+      }
+      if (after && how === 'goal') {
+        const q = Math.min(1, after / 0.14);
+        const fall = Math.max(0, after - 0.14);
+        ball.position.set(bx, Math.max(0.22, by - fall * fall * 6), 0.25 - 1.6 * q + Math.min(0.4, fall * 0.5));
+        jump = Math.max(0, 1 - after / 2.4);
+      }
+      const pull = how === 'goal' ? Math.max(0, Math.sin(Math.min(1, after / 0.6) * Math.PI)) * 0.8 : 0;
+      const q = back.attributes.position;
+      for (let i = 0; i < q.count; i++) {
+        const [x, y] = [calmNet[i * 3], calmNet[i * 3 + 1]];
+        q.setZ(i, -pull * Math.exp(-((x - bx) ** 2 + (y + gy / 2 - by) ** 2) * 0.7));
+      }
+      q.needsUpdate = true;
+      // Kamera to'p ortidan yaqinlashadi (joy tanlash tugmalari bu payt yo'q).
+      if (!still) {
+        const z = ease(part(t, HIT - 0.1, CATCH + 0.5));
+        const [cx, cy, cz] = eye;
+        camera.position.set(cx + (1.5 + bx * 0.1) * z, cy - 0.25 * z, cz * (1 - 0.17 * z));
+        camera.lookAt(bx * 0.22 * z, 1.05 + 0.08 * z, 0);
+      }
+    }
+    cheer(now, still ? 0 : jump);
+  };
   w.live = (now) => {
     if (!keeper) return;
+    if (keeper.real) return play((now - from) / 1000, now);
     const t = (now - from) / 1000;
     const sway = still ? 0 : Math.sin(now / 320);
     keeper.position.set(shot ? 0 : sway * 0.28, still ? 0 : Math.abs(Math.sin(now / 320)) * 0.05, 0.15);
@@ -726,10 +953,43 @@ export function runway(w, { track, rows, seats, me, coats }) {
   }) }), [0, 4.3, 0]));
   scene.add(gate);
   const men = seats.map((s, i) => {
-    const m = person(T, { coat: i === me ? '#ff8a3d' : coats[i], girl: s.figure === 'f', hair: s.figure === 'f' ? '#5a2f1b' : '#2b2130' });
+    const [girl, coat] = [s.figure === 'f', i === me ? '#ff7a1f' : coats[i]];
+    const m = loaded() ? human(T, { girl, coat, number: String(i + 1), pants: girl ? '#2a2f52' : '#27304f', bottom: girl ? 'shim' : 'shorti', shoes: coat, sole: '#ffffff' }) : person(T, { coat, girl, hair: girl ? '#5a2f1b' : '#2b2130' });
+    if (m.real) m.scale.setScalar(girl ? 1.06 : 1);
     scene.add(m);
     return m;
   });
+  // Yugurish, to'siqdan sakrash va qoqilib yiqilish.
+  const leap = (m, s, now) => {
+    if (s.go || s.jump > 0.04) jog(m, s.phase, 1);
+    else idle(m, now);
+    m.rotation.x = 0;
+    if (s.jump > 0.04) {
+      const k = Math.sin(s.jump * Math.PI);
+      m.legs.forEach(([thigh, shin], i) => {
+        thigh.rotation.x += ((i ? -1.55 : 0.55) - thigh.rotation.x) * k;
+        shin.rotation.x += ((i ? 0.5 : 1.5) - shin.rotation.x) * k;
+      });
+      m.arms.forEach(([arm, fore], i) => {
+        arm.rotation.z += (i ? 1 : -1) * 0.95 * k;
+        arm.rotation.x += ((i ? 0.4 : -1.1) - arm.rotation.x) * k;
+        fore.rotation.x += (-0.7 - fore.rotation.x) * k;
+      });
+      m.belly.rotation.x = 0.3 * k;
+    }
+    if (!s.fell) return;
+    m.rotation.x = -1.42;
+    m.position.set(lane(s.x), 0.16, 0.7);
+    m.arms.forEach(([arm, fore], i) => {
+      arm.rotation.set(-2.5, 0, (i ? 1 : -1) * 0.45);
+      fore.rotation.x = -0.5;
+    });
+    m.legs.forEach(([thigh, shin], i) => {
+      thigh.rotation.set(i ? -0.25 : 0.05, 0, (i ? 1 : -1) * 0.12);
+      shin.rotation.x = i ? 0.9 : 0.35;
+    });
+    m.head.rotation.x = -0.5;
+  };
   w.sized = () => {
     camera.fov = 54;
     camera.updateProjectionMatrix();
@@ -776,6 +1036,7 @@ export function runway(w, { track, rows, seats, me, coats }) {
         m.visible = !s.hide;
         m.position.set(lane(s.x), Math.sin(s.jump * Math.PI) * 1.35, 0);
         m.rotation.y = Math.PI;
+        if (m.real) return leap(m, s, now);
         if (s.jump > 0.04) {
           stride(m, 1.2, 1);
           m.arms.forEach(([a], k) => (a.rotation.z = (k ? 1 : -1) * 1.1));
@@ -789,8 +1050,9 @@ export function runway(w, { track, rows, seats, me, coats }) {
       if (!f) return;
       m.position.set(lane(f[0]) + (i % 2 ? 0.4 : -0.4), 0, -1.9);
       m.rotation.y = Math.PI;
-      stride(m, f[1], 1);
-      m.scale.setScalar(0.92);
+      if (m.real) jog(m, f[1], 1);
+      else stride(m, f[1], 1);
+      m.scale.setScalar(m.real ? 0.96 : 0.92);
     });
     pan += (lane(s.x) * 0.55 - pan) * 0.16;
     camera.position.set(pan, 3.5, 5.1);

@@ -1,6 +1,7 @@
 // Hajmli sahnalar, 2-qism: basketbol, boks, bombachi, tanklar, sharlar, ilonlar va mevalar.
 // Hisob bu yerda yo'q: faqat berilgan joylar chiziladi. Yozuvlar ustki tekis canvasda.
 import { paint, mesh, weld, picture, person, ease, still } from './hajm.js';
+import { human, mitts, reach, idle, fanShapes, loaded } from './odam.js';
 
 const lit = (T, color, more) => new T.MeshBasicMaterial({ color, toneMapped: false, ...more });
 const mix = (a, b, k) => a + (b - a) * k;
@@ -31,7 +32,8 @@ function many(T, scene, shape, look, most, shade = true) {
 }
 const SHIRTS = ['#ff5a6e', '#ffd23c', '#3f9bff', '#2fc46d', '#ff8a1f', '#b06bff', '#ffffff', '#22c7d6'];
 // Tomoshabinlar: joylari [x, y, z], xursand bo'lsa sakraydi.
-function crowd(T, scene, seats, size) {
+export function crowd(T, scene, seats, size) {
+  if (loaded()) return fans(T, scene, seats, size);
   const bodies = many(T, scene, new T.CapsuleGeometry(0.34, 0.42, 4, 10), paint(T, '#fff', 0.8), seats.length, false);
   const heads = many(T, scene, new T.SphereGeometry(0.27, 12, 10), paint(T, '#fff', 0.7), seats.length, false);
   const color = new T.Color();
@@ -48,7 +50,31 @@ function crowd(T, scene, seats, size) {
     heads.put(at.map(([x, y, z, s]) => [x, y + 0.72 * s, z, s]));
   };
 }
-const seatRows = (rows, count, [x0, dx], [y0, dy], [z0, dz]) => Array.from({ length: rows * count }, (_, k) => {
+// Haqiqiy odam gavdali tomoshabinlar: qo'l ko'targan va chapak chalayotganlar aralash.
+function fans(T, scene, seats, size) {
+  const color = new T.Color();
+  const sets = fanShapes(T).map((shapes, kind) => {
+    const mine = seats.map((at, k) => [at, k]).filter(([, k]) => (k * 7 + (k >> 2) * 3) % 4 === kind);
+    const pair = shapes.map((shape, q) => {
+      const m = many(T, scene, shape, paint(T, '#fff', 0.8, { vertexColors: true }), Math.max(1, mine.length), false);
+      m.receiveShadow = false;
+      if (!q) mine.forEach(([, k], n) => m.setColorAt(n, color.set(SHIRTS[(k * 5 + (k >> 3)) % 8])));
+      return m;
+    });
+    return { mine, pair };
+  });
+  const s = size * 0.95;
+  let calm = null;
+  return (now, joy = 0) => {
+    if (calm === joy && (still || !joy)) return;
+    calm = joy;
+    for (const { mine, pair } of sets) {
+      const at = mine.map(([[x, y, z], k]) => [x, y + size * 0.72 - 1.75 * s + (still ? 0 : Math.max(0, Math.sin(now / 110 + k * 1.9)) * joy * size * 0.5), z, s, s, ((k * 13) % 7 - 3) * 0.06]);
+      pair.forEach((m) => m.put(at));
+    }
+  };
+}
+export const seatRows = (rows, count, [x0, dx], [y0, dy], [z0, dz]) => Array.from({ length: rows * count }, (_, k) => {
   const r = Math.floor(k / count);
   return [x0 + ((k % count) + (r % 2) / 2) * dx, y0 + r * dy, z0 + r * dz];
 });
@@ -145,6 +171,27 @@ export function hoop(w, { W, H, R, RING, BOARD, TALL, FLOOR, START }) {
   ball.rotation.x = 0.5;
   scene.add(ball);
   const men = {};
+  // Otish: tizza bukiladi, to'p ikki qo'lda, keyin sakrab qo'llar cho'ziladi va kaft bukiladi.
+  const toss = (man, { up, pull, now, x, y, low: floor, free }) => {
+    const e = ease(up);
+    const sink = (0.28 + pull * 0.75) * (1 - e);
+    idle(man, now);
+    man.position.set(x - 0.86, floor - 0.02 + Math.sin(up * Math.PI) * 0.62 - sink * 0.62, -0.12);
+    man.legs.forEach(([thigh, shin], k) => {
+      const f = (k ? 1 : -1) * 0.12;
+      thigh.rotation.set(-sink * 1.15 + f + Math.sin(up * Math.PI) * 0.16, 0, (k ? 1 : -1) * 0.09);
+      shin.rotation.x = sink * 1.95 + Math.sin(up * Math.PI) * 0.4 + 0.05;
+      man.feet[k].rotation.x = -sink * 0.8 + Math.sin(up * Math.PI) * 0.7;
+    });
+    man.belly.rotation.set(sink * 0.34 - e * 0.06, 0, 0);
+    man.chest.rotation.set(sink * 0.12, 0, 0);
+    man.head.rotation.set(-0.3 - sink * 0.3, 0.12, 0);
+    const [bx, by, bz] = free ? [x, y, 0] : [x + mix(0, 0.35, e), mix(y, floor + 4.35, e), 0];
+    const r2 = R / 10;
+    reach(T, man, 0, [bx - 0.12, by - r2 * 0.55 * (1 - e), bz + r2 * 0.72], [0.4, -1, 0.1], 0.97);
+    reach(T, man, 1, [bx - 0.18, by - r2 * 0.25 * (1 - e) - e * 0.5, bz - r2 * 0.85], [-0.4, -1, 0.1], 0.94);
+    man.hands.forEach((h) => (h.rotation.x = mix(0.55, -1.05, e)));
+  };
   w.show = ({ at, hoop: [hx, hy], swing, turn, from, who, coat, girl, throws, pull, now }) => {
     rim.position.set(X(hx), Y(hy), 0);
     const long = Y(hy) - low + 1.2;
@@ -156,14 +203,15 @@ export function hoop(w, { W, H, R, RING, BOARD, TALL, FLOOR, START }) {
     fans(now, swing > 0 ? 1 : 0);
     // Otayotgan o'yinchi
     const man = (men[who] ||= (() => {
-      const m = person(T, { coat, pants: '#ffffff', girl, hair: girl ? '#5a2f1b' : '#2b2130' });
-      m.scale.setScalar(1.75);
+      const m = loaded() ? human(T, { coat, pants: coat, girl, top: 'mayka', number: girl ? '7' : '23', shoes: '#ffffff', socks: '#ffffff' }) : person(T, { coat, pants: '#ffffff', girl, hair: girl ? '#5a2f1b' : '#2b2130' });
+      m.scale.setScalar(m.real ? (girl ? 1.92 : 1.8) : 1.75);
       m.rotation.y = Math.PI / 2 - 0.25;
       scene.add(m);
       return m;
     })());
     for (const [k, m] of Object.entries(men)) m.visible = k === String(who);
     const up = clip(throws);
+    if (man.real) return toss(man, { up, pull, now, x: X(from), y: Y(at[1]), low, free: throws <= 0 });
     const bend = pull * 0.35 * (1 - up);
     man.position.set(X(from) - 0.95, low - bend * 0.5 + Math.sin(up * Math.PI) * 0.5, -0.05);
     man.arms.forEach(([top, fore]) => {
@@ -235,13 +283,14 @@ export function boxing(w) {
     fans(now, joy);
     list.forEach(({ coat, dark, girl, act, p, wind, guard, down, seed }, k) => {
       const m = (men[k] ||= (() => {
-        const q = person(T, { coat: girl ? coat : '#f3c39c', pants: dark, gloves: coat, girl, hair: ['#5a2f1b', '#2b2130'][k] });
+        const q = loaded() ? human(T, { girl, coat, top: girl ? 'mayka' : null, pants: coat, shoes: dark, sole: '#ffffff', socks: '#ffffff', skin: girl ? undefined : ['#cf9670', '#b97f58'][k] }) : person(T, { coat: girl ? coat : '#f3c39c', pants: dark, gloves: coat, girl, hair: ['#5a2f1b', '#2b2130'][k] });
+        if (q.real) mitts(T, q, coat);
         const belt = mesh(T, new T.CylinderGeometry(0.195, 0.195, 0.07, 20), paint(T, '#ffe14d', 0.4), [0, 1.0, 0]);
         belt.scale.z = 0.82;
         // Himoya shlemi
-        q.head.add(mesh(T, new T.TorusGeometry(0.2, 0.05, 10, 24).rotateX(1.35), paint(T, coat, 0.45), [0, 0.27, -0.005]));
-        q.add(belt);
-        q.scale.setScalar(1.18);
+        if (!q.real) q.head.add(mesh(T, new T.TorusGeometry(0.2, 0.05, 10, 24).rotateX(1.35), paint(T, coat, 0.45), [0, 0.27, -0.005]));
+        if (!q.real) q.add(belt);
+        q.scale.setScalar(q.real ? (girl ? 1.26 : 1.18) : 1.18);
         q.state = { a: [...pose.rest.a], b: [...pose.rest.b], lean: 0, twist: 0, sink: 0, fall: 0, go: 0 };
         q.rotation.order = 'YXZ';
         scene.add(q);
@@ -278,6 +327,18 @@ export function boxing(w) {
         low.rotation.x = 0.28 + s.sink * 2.4;
       });
       m.head.rotation.x = act === 'hurt' ? -0.5 * p : act === 'open' ? 0.35 : 0;
+      if (m.real) {
+        // Zarba beldan boshlanadi: tos, bel va ko'krak ketma-ket buriladi, iyak pastda.
+        const twist = s.twist * 0.55;
+        m.hips.rotation.y = twist * 0.4;
+        m.belly.rotation.set(0.1 + s.sink * 0.35, twist * 0.7, 0);
+        m.chest.rotation.set(0.06, twist * 0.6, 0);
+        m.head.rotation.x += 0.12;
+        m.head.rotation.y = -twist * 1.1;
+        m.arms.forEach(([top], n) => (top.rotation.z = (n ? 1 : -1) * (guard ? -0.1 : 0.06)));
+        m.feet.forEach((f, n) => (f.rotation.x = n ? 0.14 : -0.3));
+        if (m.tail) m.tail.rotation.set(0.1 + p * 0.5, 0, Math.sin(now / 170 + seed) * 0.15);
+      }
     });
   };
 }
@@ -329,9 +390,12 @@ export function maze(w, g, colors, icons) {
     return b;
   });
   const men = g.men.map((_, i) => {
-    const m = person(T, { coat: colors[i][0], pants: colors[i][1], girl: g.seats[i].figure === 'f', shoes: '#fff' });
-    m.scale.setScalar(0.9);
-    m.head.scale.setScalar(1.45);
+    const look = { coat: colors[i][0], pants: colors[i][1], girl: g.seats[i].figure === 'f', shoes: '#fff' };
+    const m = loaded() ? human(T, { ...look, top: 'uzun', bottom: 'shim', gloves: '#ffffff' }) : person(T, look);
+    m.scale.setScalar(m.real ? 1.02 : 0.9);
+    m.head.scale.setScalar(m.real ? 1.28 : 1.45);
+    if (m.real) m.head.add(mesh(T, new T.SphereGeometry(0.135, 20, 12, 0, 7, 0, 1.55), paint(T, colors[i][0], 0.25), [0, 0.105, 0.035]), mesh(T, new T.CylinderGeometry(0.15, 0.155, 0.014, 24), paint(T, colors[i][0], 0.25), [0, 0.108, 0.05]), mesh(T, new T.BoxGeometry(0.05, 0.045, 0.02), lit(T, '#fff6b0'), [0, 0.16, 0.165], false));
+    else
     // Rangli dubulg'a: kim qaysi rangligi tepadan ham bilinadi
     m.head.add(mesh(T, new T.SphereGeometry(0.225, 18, 12, 0, 7, 0, 1.5), paint(T, colors[i][0], 0.35), [0, 0.22, -0.02]), mesh(T, new T.SphereGeometry(0.055, 10, 8), lit(T, '#ffd54f'), [0, 0.47, -0.02], false));
     m.ball = mesh(T, new T.SphereGeometry(0.95, 20, 14), new T.MeshStandardMaterial({ color: '#7fdcff', transparent: true, opacity: 0.35, depthWrite: false }), [0, 0.95, 0], false);
@@ -403,8 +467,12 @@ export function maze(w, g, colors, icons) {
       });
       m.arms.forEach(([top, low], q) => {
         top.rotation.set((q ? -1 : 1) * swing * 0.8, 0, (q ? 1 : -1) * 0.18);
-        low.rotation.x = -0.35;
+        low.rotation.x = m.real ? -0.35 - Math.abs(swing) * 0.7 : -0.35;
       });
+      if (m.real) {
+        m.belly.rotation.set(Math.abs(swing) * 0.12, -swing * 0.2, 0);
+        if (m.tail) m.tail.rotation.set(0.2 + Math.abs(swing) * 0.4, 0, swing * 0.3);
+      }
       m.ball.visible = Boolean(p.shield);
     });
     mine.visible = who[me].alive;

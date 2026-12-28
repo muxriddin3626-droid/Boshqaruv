@@ -2,6 +2,7 @@
 import { make, button } from './table.js';
 import { sound, buzz } from './fx.js';
 import { three, world, tell } from './hajm.js';
+import { people } from './odam.js';
 import { pitch } from './sahna.js';
 
 export const quiet = true;
@@ -13,8 +14,9 @@ const field = { gl: null, w3: null, last: null };
 function deep() {
   if (field.gl) return;
   field.gl = make('canvas', 'deep');
-  three().then((T) => {
+  three().then(async (T) => {
     if (!T) return;
+    await people();
     try {
       const w3 = world(T, field.gl, () => {
         field.w3 = null;
@@ -35,6 +37,11 @@ function deep() {
         if (!field.gl.isConnected) return;
         w3.pace(now);
         w3.resize(my.goal.clientWidth, my.goal.clientHeight);
+        // Yangi maydon ekranga qo'yilgach tugmalar darvoza ustiga joylanadi (undan oldin eni nol bo'ladi).
+        if (field.last !== my.goal && my.goal.clientWidth) {
+          field.last = my.goal;
+          w3.placed();
+        }
         w3.live(now);
         w3.render(my.goal.clientWidth, my.goal.clientHeight);
       };
@@ -49,7 +56,7 @@ function attach() {
   my.goal.prepend(field.gl);
   my.goal.classList.add('d3');
   field.w3.placed();
-  field.w3.show(my.kick, my.coats, my.shot);
+  field.w3.show(my.kick, my.coats, my.shot, my.girls);
 }
 
 export const how = (g) => ({ first: 'win', loser: 'loss', safe: 'draw' })[g.how];
@@ -61,10 +68,12 @@ export function effects(was, g) {
   if (g.phase !== 'show' || was.phase === 'show') return was.phase !== g.phase && sound('pop');
   sound('move');
   const good = (g.shot.how === 'goal') === (g.shot.who === g.me);
+  const real = field.w3?.real && field.w3.times;
+  if (real) setTimeout(() => sound('hit'), real.hit);
   setTimeout(() => {
     sound(g.shot.how === 'goal' ? 'coin' : 'hit');
     buzz(good ? 'win' : 'loss');
-  }, 620);
+  }, real ? real.end : 620);
 }
 export function tick(g, left, part) {
   const bar = document.querySelector('.quiz-time i');
@@ -100,7 +109,7 @@ export function render(root, g, ui) {
     goal.append(make('span', 'net'), man, zones, ball);
     const shot = g.shot && !done ? g.shot : null;
     const mine = shot ? shot.who === g.me : kick; // men tepaman
-    my = { at, goal, zones, man, ball, word: ui.text('b', 'verdict', ''), shot, kick: mine, coats: mine ? ['#ff6b7d', '#2fa8ff'] : ['#35b37e', '#ff6b7d'] };
+    my = { at, goal, zones, man, ball, word: ui.text('b', 'verdict', ''), shot, kick: mine, girls: (mine ? [she, g.me] : [g.me, she]).map((i) => g.seats[i].figure === 'f'), coats: mine ? ['#ff6b7d', '#2fa8ff'] : ['#35b37e', '#ff6b7d'] };
     goal.append(my.word);
     deep();
     attach();
@@ -115,7 +124,7 @@ export function render(root, g, ui) {
         my.word.textContent = end === 'goal' ? 'GOOOL! ⚽️' : end === 'save' ? 'Ushladi! 🧤' : 'Oshib ketdi! 😬';
         my.word.className = `verdict on ${end}`;
         goal.classList.toggle('shake', end === 'goal');
-      }, 640);
+      }, field.w3?.real ? field.w3.times.end + 60 : 640);
     }
   }
   my.zones.replaceChildren(...(show || done ? [] : WHERE.map((name, k) => button(`zone${g.pick === k ? ' on' : ''}`, g.pick === k ? (kick ? '⚽️' : '🧤') : '', g.mine && (() => {

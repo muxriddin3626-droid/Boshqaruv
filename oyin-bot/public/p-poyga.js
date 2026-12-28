@@ -354,7 +354,7 @@ export function render(root, g, ui) {
   if (my?.id !== g.id) {
     my = { id: g.id, g, track: g.track, rows: g.rows, top: make('div'), taken: new Set(), ghost: [], jump: 0, hurt: -9999 };
     resume(g, ui);
-    my.el = stage3('field-run', 'Yugurish yoʻli. Chapga, oʻngga yoki tepaga suring', 0.74, draw, (w3) => runway(w3, { track: g.track, rows: g.rows, seats: g.seats, me: g.me, coats: COATS }), { fov: 54, area: 16 });
+    my.el = stage3('field-run', 'Yugurish yoʻli. Chapga, oʻngga yoki tepaga suring', 0.74, draw, (w3) => runway(w3, { track: g.track, rows: g.rows, seats: g.seats, me: g.me, coats: COATS }), { fov: 54, area: 16, people: true });
     const move = (dir) => {
       if (my.out || clock() < READY - 400) return;
       if (dir === 0) {

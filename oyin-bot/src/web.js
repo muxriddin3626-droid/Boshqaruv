@@ -28,9 +28,15 @@ const FILES = {
   '/app/sahna.js': ['sahna.js', 'text/javascript; charset=utf-8'],
   '/app/sahna2.js': ['sahna2.js', 'text/javascript; charset=utf-8'],
   '/app/ustki.js': ['ustki.js', 'text/javascript; charset=utf-8'],
+  '/app/odam.js': ['odam.js', 'text/javascript; charset=utf-8'],
+  // Odam gavdalari: ichi o'zgarsa nomidagi raqam ham o'zgaradi (telefonda 30 kun saqlanadi)
+  '/app/odam-m-1.bin': ['odam-m-1.bin.gz', 'application/octet-stream', 'public, max-age=2592000', 'gzip'],
+  '/app/odam-f-1.bin': ['odam-f-1.bin.gz', 'application/octet-stream', 'public, max-age=2592000', 'gzip'],
+  '/app/odam-m-1.jpg': ['odam-m-1.jpg', 'image/jpeg', 'public, max-age=2592000'],
+  '/app/odam-f-1.jpg': ['odam-f-1.jpg', 'image/jpeg', 'public, max-age=2592000'],
   '/app/hajm.js': ['hajm.js', 'text/javascript; charset=utf-8'],
   '/app/doska3d.js': ['doska3d.js', 'text/javascript; charset=utf-8'],
-  '/app/three-188-2.js': ['three-188-2.js', 'text/javascript; charset=utf-8', 'public, max-age=2592000'], // three.js r188 (MIT), faqat kerakli qismi
+  '/app/three-188-3.js': ['three-188-3.js', 'text/javascript; charset=utf-8', 'public, max-age=2592000'], // three.js r188 (MIT), faqat kerakli qismi
   '/app/pieces.js': ['pieces.js', 'text/javascript; charset=utf-8'],
   '/app/love': ['love.html', 'text/html; charset=utf-8'],
   '/app/club': ['club.html', 'text/html; charset=utf-8'],
@@ -231,7 +237,7 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
     }
     const file = FILES[url];
     if (file) {
-      res.writeHead(200, { 'Content-Type': file[1], 'Cache-Control': file[2] || 'no-cache' });
+      res.writeHead(200, { 'Content-Type': file[1], 'Cache-Control': file[2] || 'no-cache', ...(file[3] && { 'Content-Encoding': file[3] }) });
       return fs.createReadStream(path.join(DIR, file[0])).pipe(res);
     }
     res.writeHead(url === '/' ? 200 : 404, { 'Content-Type': 'text/plain' });

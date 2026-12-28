@@ -393,7 +393,7 @@ export function render(root, g, ui) {
   if (my?.id !== g.id) {
     my = { id: g.id, ui, top: make('div', 'seats n2 quiz-seats'), seen: g.fx.at(-1)?.[0] || 0, pops: [], hp: [], hit: -9999, held: false };
     my.pad = pad();
-    my.el = stage3('field-box', 'Boks ringi', 1.12, draw, boxing, { area: 5 });
+    my.el = stage3('field-box', 'Boks ringi', 1.12, draw, boxing, { area: 5, people: true });
   }
   if (my.top.parentNode !== root) root.replaceChildren(my.top, my.el.box, my.pad);
   frame(g, ui);

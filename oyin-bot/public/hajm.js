@@ -1,6 +1,7 @@
 // Hajmli (3D) sahna uchun umumiy: kutubxonani yuklash, yorug'lik, soya, kamera va sifatni telefonga moslash.
 // WebGL bo'lmasa, sekin bo'lsa yoki odam xohlamasa, o'yin avvalgi tekis ko'rinishda qoladi.
 import { stage, still } from './canvas.js';
+import { people } from './odam.js';
 
 const KEY = 'oyin-3d';
 const read = () => {
@@ -40,7 +41,7 @@ export function three() {
     tell('webgl-yoq');
     return Promise.resolve(null);
   }
-  lib ||= import('./three-188-2.js').catch((e) => {
+  lib ||= import('./three-188-3.js').catch((e) => {
     tell(`yuklanmadi ${e.message}`);
     return (lib = null);
   });
@@ -195,8 +196,9 @@ export function stage3(cls, label, ratio, flat, build, options) {
   el.box = document.createElement('div');
   el.box.className = 'arena-box';
   el.box.append(gl, el);
-  three().then((T) => {
+  three().then(async (T) => {
     if (!T) return;
+    if (options?.people) await people();
     try {
       const w3 = world(T, gl, () => {
         el.w3 = null;

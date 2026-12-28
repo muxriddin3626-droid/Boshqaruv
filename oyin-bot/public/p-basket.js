@@ -268,7 +268,7 @@ function launch(shot, at) {
 
 export function render(root, g, ui) {
   if (my?.id !== g.id) {
-    my = { id: g.id, el: stage3('field-hoop', 'Basketbol maydoni. Toʻpni orqaga tortib qoʻyib yuboring', W / H, draw, (w) => hoop(w, sim), { area: 9, soft: 2048 }) };
+    my = { id: g.id, el: stage3('field-hoop', 'Basketbol maydoni. Toʻpni orqaga tortib qoʻyib yuboring', W / H, draw, (w) => hoop(w, sim), { area: 9, soft: 2048, people: true }) };
     touch(my.el);
   }
   Object.assign(my, { g, ui });

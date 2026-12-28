@@ -333,7 +333,7 @@ export const rejoined = (g) => Object.assign(my, { sent: g.seen, at: g.men[g.me]
 export function render(root, g, ui) {
   if (my?.id !== g.id) {
     my = { id: g.id, top: make('div'), foot: make('div', 'bomb-foot'), sent: g.seen, show: [] };
-    my.el = stage3('field-bomb', 'Bombachi maydoni. Yurish uchun suring', (g.w - 2 * CUT) / (g.h - 2 * CUT), draw, (w) => maze(w, my.g, COLORS, PRIZE), { area: 8.5 });
+    my.el = stage3('field-bomb', 'Bombachi maydoni. Yurish uchun suring', (g.w - 2 * CUT) / (g.h - 2 * CUT), draw, (w) => maze(w, my.g, COLORS, PRIZE), { area: 8.5, people: true });
     swipes(my.el, (dir) => Object.assign(my, { want: dir, slide: true }));
     my.fire = make('button', 'bomb-fire', '<b>💣</b><small></small>');
     my.fire.type = 'button';
