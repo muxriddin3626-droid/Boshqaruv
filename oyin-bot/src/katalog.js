@@ -67,6 +67,9 @@ const LIST = [
 ];
 // Eng koʻp oʻynaladiganlar (oyin_tastes hisobidan, 2026-12): menyuning tepasida turadi, rasmli menyuda oʻz boʻlimida ham qoladi.
 const TOP_IDS = ['chess', 'checkers', 'p:mafiya', 'p:billiard', 'p:xokkey', 'p:penalti', 'durak', 'p:avto'];
+// Har qanday oʻyin roʻyxatida shular birinchi turadi, qolganlari oʻz tartibida.
+const rank = (id) => (TOP_IDS.includes(id) ? TOP_IDS.indexOf(id) : TOP_IDS.length);
+const topFirst = (ids) => [...ids].sort((a, b) => rank(a) - rank(b));
 const byId = new Map(LIST.flatMap((x) => x.games).map((g) => [g.id, g]));
 const TOP = { key: 'top', title: '🔥 ENG KOʻP OʻYNALADI', note: 'Hamma yaxshi koʻrgan oʻyinlar', games: TOP_IDS.map((id) => byId.get(id)) };
 const COUNT = LIST.reduce((n, x) => n + x.games.length, 0);
@@ -107,4 +110,4 @@ const methods = (fail) => ({
   },
 });
 
-module.exports = { GROUPS, LIST, TOP, COUNT, imgOf, info, anyone, methods };
+module.exports = { GROUPS, LIST, TOP, topFirst, COUNT, imgOf, info, anyone, methods };

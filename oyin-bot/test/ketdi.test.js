@@ -144,3 +144,22 @@ test('sahifasini yopgan odam uchun yurilmaydi, qaytsa vaqti boshidan; boshlangan
   await away.tick(Date.now() + 61000);
   assert.deepEqual([b.status, b.win.id, party.activeOf(x)], ['cancelled', y, null]);
 });
+
+test('biri yutqazib boʻlgan, yana biri chiqib ketdi: yolgʻiz qolgan yutadi, oʻyin osilib qolmaydi', () => {
+  const { tank, savdo } = party.KINDS;
+  for (const turn of [0, 1, 2]) {
+    const t = tank.start('osilma', 3);
+    Object.assign(t, { turn, gone: [1] });
+    t.tanks[0].hp = 0;
+    t.out.push([0]);
+    tank.out(t, 1);
+    assert.ok(t.over);
+    assert.equal(tank.result(t)[2], 'first');
+    const m = savdo.start('osilma', 3);
+    Object.assign(m, { turn, gone: [1] });
+    m.men[0].out = 1;
+    savdo.out(m, 1);
+    assert.ok(m.over);
+    assert.equal(savdo.result(m)[2], 'first');
+  }
+});

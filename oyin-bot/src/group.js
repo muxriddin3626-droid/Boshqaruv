@@ -2,6 +2,7 @@
 // (Guruh xabarida Mini App tugmasi ishlamaydi, shuning uchun qo'shilish bot havolasi orqali.)
 const { Markup } = require('telegraf');
 const db = require('./db');
+const { topFirst } = require('./katalog');
 const party = require('./party');
 const { quote } = require('./look');
 
@@ -12,7 +13,7 @@ const GROUP = ['group', 'supergroup'];
 function setup(bot, { esc, pairs, resultText }) {
   const html = (extra) => ({ parse_mode: 'HTML', ...extra });
   const greeted = new Map();
-  const kinds = () => Markup.inlineKeyboard(pairs(Object.entries(party.KINDS).map(([k, r]) => btn(`${r.icon} ${r.name}`, `gk:${k}`))));
+  const kinds = () => Markup.inlineKeyboard(pairs(topFirst(Object.keys(party.KINDS).map((k) => `p:${k}`)).map((id) => id.slice(2)).map((k) => btn(`${party.KINDS[k].icon} ${party.KINDS[k].name}`, `gk:${k}`))));
   const again = (t) => Markup.inlineKeyboard([btn('🔁 Yana', `gn:${t.kind}:${t.size}`), btn('🎉 Boshqa oʻyin', 'gk')]);
 
   function hello(ctx) {

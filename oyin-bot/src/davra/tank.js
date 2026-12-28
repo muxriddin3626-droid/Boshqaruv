@@ -51,7 +51,8 @@ function out(s, i) {
   s.last = null;
   if (s.tanks[i].hp > 0) s.out.push([i]);
   s.tanks[i].hp = 0;
-  if (s.turn === i) after(s, s.tanks.flatMap((t, k) => (t.hp > 0 ? [k] : [])));
+  const live = s.tanks.flatMap((t, k) => (t.hp > 0 ? [k] : []));
+  if (s.turn === i || live.length < 2) after(s, live);
 }
 function after(s, live) {
   if (live.length < 2 || s.step >= TURNS * s.n) {

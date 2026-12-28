@@ -90,7 +90,7 @@ const MEDALS = ['🥇', '🥈', '🥉'];
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const btn = Markup.button.callback;
 const gameButtons = (prefix) =>
-  Markup.inlineKeyboard(pairs(Object.keys(GAME).map((kind) => btn(GAME[kind], `${prefix}:${kind}`))));
+  Markup.inlineKeyboard(pairs(katalog.topFirst(Object.keys(GAME)).map((kind) => btn(GAME[kind], `${prefix}:${kind}`))));
 const html = (extra = {}) => ({ parse_mode: 'HTML', ...extra });
 
 // Davra o'yinining menyudagi nomi. Oddiy durak ham bor, shuning uchun davradagisi alohida yoziladi.
@@ -100,11 +100,11 @@ const headOf = ({ title }) => `${title} 👇`;
 const labelOf = (id) => (id.startsWith('p:') ? partyLabel(id.slice(2)) : GAME[id]);
 const groupOf = (key) => [katalog.TOP, ...katalog.LIST].find((x) => x.key === key);
 const onTop = new Set(katalog.TOP.games.map((g) => g.id));
+const topRows = pairs(katalog.TOP.games.map((g) => labelOf(g.id)));
 const menuRows = [
+  ...topRows,
   [MENU.GAMES],
   [MENU.HUMAN],
-  [headOf(katalog.TOP)],
-  ...pairs(katalog.TOP.games.map((g) => labelOf(g.id))),
   [MENU.SOLO, MENU.COUPLE],
   ...katalog.GROUPS.flatMap(([key, , , rows]) => [[headOf(groupOf(key))], ...pairs(rows.flat().filter((id) => !onTop.has(id)).map(labelOf))]), // tepadagilar ikki marta yozilmaydi
   [MENU.PARTY, MENU.PUZZLE],
@@ -115,8 +115,8 @@ const menuRows = [
   [MENU.PROFILE, MENU.TOP],
 ];
 const menu = Markup.keyboard(menuRows).resize();
-const MENU_VERSION = 12; // menyu o'zgarsa oshiriladi, eski foydalanuvchilarga yangisi bir marta yuboriladi
-const adminMenu = Markup.keyboard([[admin.LABEL], ...menuRows]).resize();
+const MENU_VERSION = 13; // menyu o'zgarsa oshiriladi, eski foydalanuvchilarga yangisi bir marta yuboriladi
+const adminMenu = Markup.keyboard([...topRows, [admin.LABEL], ...menuRows.slice(topRows.length)]).resize();
 
 const LIVE = { LIKE: '❤️ Yoqdi', NEXT: '➡️ Keyingisi', STOP: '⏹ Tugatish', REPORT: '🚫 Shikoyat', GAME: '💘 Oʻyin oʻynaymiz' };
 const liveMenu = Markup.keyboard([[LIVE.GAME], [LIVE.LIKE, LIVE.NEXT], [LIVE.STOP, LIVE.REPORT]]).resize();
@@ -213,7 +213,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   const partyLink = (id) => `https://t.me/${bot.botInfo?.username}?start=p_${id}`;
   party.setLink(partyLink);
   const partyButton = (t, text = `${t.rules.icon} Stolni ochish`) => Markup.button.webApp(text, `${publicUrl}/app/party?id=${t.id}`);
-  const partyKinds = () => Markup.inlineKeyboard(pairs(Object.entries(party.KINDS).map(([kind, k]) => btn(`${k.icon} ${k.name}`, `pk:${kind}`))));
+  const partyKinds = () => Markup.inlineKeyboard(pairs(katalog.topFirst(Object.keys(party.KINDS).map((k) => `p:${k}`)).map((id) => btn(partyLabel(id.slice(2)), `pk:${id.slice(2)}`))));
   const partySizes = (kind) => {
     const { sizes } = party.KINDS[kind];
     return Markup.inlineKeyboard([
@@ -1363,7 +1363,8 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   onMenu(MENU.FRIEND, (ctx) =>
     ctx.reply(
       `👫 <b>Doʻst bilan oʻyin</b>\n${quote('Oʻyinni tanlang, sizga taklif havolasini beraman. Uni doʻstingizga yuborasiz.')}`,
-      html(Markup.inlineKeyboard([...gameButtons('inv').reply_markup.inline_keyboard, ...partyKinds().reply_markup.inline_keyboard]))
+      html(Markup.inlineKeyboard(pairs(katalog.topFirst([...Object.keys(GAME), ...Object.keys(party.KINDS).map((k) => `p:${k}`)])
+        .map((id) => btn(labelOf(id), id.startsWith('p:') ? `pk:${id.slice(2)}` : `inv:${id}`)))))
     )
   );
 
@@ -1371,7 +1372,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const open = (kind) => Markup.button.webApp(GAME[kind], `${publicUrl}/app/?local=${kind}`);
     return ctx.reply(
       `📱 <b>Bitta telefonda</b>\n${quote('Ikki kishi navbatma-navbat oʻynaydi, vaqt va reytingsiz.')}\n\nOʻyinni tanlang 👇`,
-      html(Markup.inlineKeyboard(pairs(Object.keys(GAME).filter((kind) => !KINDS[kind].hidden).map(open))))
+      html(Markup.inlineKeyboard(pairs(katalog.topFirst(Object.keys(GAME)).filter((kind) => !KINDS[kind].hidden).map(open))))
     );
   });
 

@@ -142,7 +142,7 @@ function out(s, i) {
   s.step++;
   s.last = [];
   lose(s, i, 1e9);
-  if (s.turn === i) {
+  if (s.turn === i || s.men.filter((m) => !m.out).length < 2) {
     s.phase = 'zar';
     next(s);
   }
