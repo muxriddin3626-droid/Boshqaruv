@@ -18,6 +18,7 @@ const leavers = require('./leavers');
 const why = require('./why');
 const gather = require('./gather');
 const girls = require('./girls');
+const elon = require('./elon');
 const { patient } = require('./net');
 const { hmac } = require('./secret');
 const { createBot } = require('./bot');
@@ -49,7 +50,7 @@ process.on('unhandledRejection', (e) => console.error('Ushlanmagan xato:', e));
 
 async function main() {
   await db.ready;
-  const { adminCommands, bot, closeStale, gatherSay, tourSay, leagueSay, girlsSay, writeHelp, setAge, social } = createBot({ token, publicUrl, adminIds, apiRoot: process.env.TELEGRAM_API_ROOT });
+  const { adminCommands, bot, closeStale, gatherSay, tourSay, leagueSay, girlsSay, topSay, writeHelp, setAge, social } = createBot({ token, publicUrl, adminIds, apiRoot: process.env.TELEGRAM_API_ROOT });
   await call.init();
   await gather.init();
   await robot.init();
@@ -101,6 +102,7 @@ async function main() {
     if (telling) return;
     telling = true;
     await girls.tell(girlsSay).then((n) => n !== null && console.log(`Qizlarga xabar: ${n} kishiga yetdi`)).catch((e) => console.error('Qizlarga xabar xatosi:', e.message));
+    await elon.once(elon.TOP, topSay).then((n) => n !== null && console.log(`Birinchi chiqish xabari: ${n} yigitga yetdi`)).catch((e) => console.error('Birinchi chiqish xabari xatosi:', e.message));
     telling = false;
   };
   tellGirls();

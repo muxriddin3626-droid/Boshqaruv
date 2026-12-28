@@ -30,9 +30,9 @@ function score(a, b) {
   return Math.round((100 * parts.reduce((s, [w, v]) => s + w * v, 0)) / parts.reduce((s, [w]) => s + w, 0));
 }
 
-// Super like bosganlar oldinda, keyin moslik bo'yicha. Viloyat ta'sir qilmaydi (faqat filtrda).
-const rank = (me, u) => (u.sup ? 1000 : 0) + (score(me, u) ?? 45);
-const sorted = (me, list) => list.map((u) => [rank(me, u), u]).sort((a, b) => b[0] - a[0]).map(([, u]) => u);
+// Super like bosganlar oldinda, keyin "Birinchi chiqish" olganlar, keyin moslik bo'yicha. Viloyat ta'sir qilmaydi (faqat filtrda).
+const rank = (me, u, paid) => (u.sup ? 1000 : 0) + (paid && subs.onTop(u) ? 500 : 0) + (score(me, u) ?? 45);
+const sorted = (me, list, paid = true) => list.map((u) => [rank(me, u, paid), u]).sort((a, b) => b[0] - a[0]).map(([, u]) => u);
 const deck = async (me) => sorted(me, await db.profiles(me, 40)).slice(0, 10);
 
 // Har kuni bitta eng mos odam. Tanlangani kun davomida o'zgarmaydi; javob berilsa yo'qoladi.
@@ -40,7 +40,7 @@ async function pairOf(me, now = Date.now()) {
   const day = dayOf(now);
   let row = await db.one('SELECT peer_id FROM oyin_pairs WHERE user_id = ? AND day = ?', me.id, day);
   if (!row) {
-    const best = sorted(me, await db.profiles(me, 100))[0];
+    const best = sorted(me, await db.profiles(me, 100), false)[0]; // kun juftligi pulga emas, moslikka qaraydi
     if (!best) return null;
     await db.run('INSERT OR IGNORE INTO oyin_pairs (user_id, day, peer_id) VALUES (?, ?, ?)', me.id, day, best.id);
     row = await db.one('SELECT peer_id FROM oyin_pairs WHERE user_id = ? AND day = ?', me.id, day);

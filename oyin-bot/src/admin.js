@@ -118,7 +118,7 @@ function setup(bot, { Markup, btn, esc, html, day, isAdmin, onMenu, adminLink, s
     if (!u) return ctx.reply('Bu odam topilmadi.');
     const reports = await count('oyin_reports WHERE to_id = ?', u.id);
     const text = `${adminLink(u)} (<code>${u.id}</code>)\n${u.age ? `${u.age} yosh` : 'Yoshi kiritilmagan'}${u.city ? `, ${esc(u.city)}` : ''}\n` +
-      `Anketa: ${u.visible ? 'koʻrinadi' : 'yoʻq yoki yashirin'}\nObuna: ${subs.active(u) ? `${day(u.sub_until)} gacha` : 'yoʻq'}\nTanga: ${u.coins}\nShikoyatlar: ${reports}` +
+      `Anketa: ${u.visible ? 'koʻrinadi' : 'yoʻq yoki yashirin'}\nObuna: ${subs.active(u) ? `${day(u.sub_until)} gacha` : 'yoʻq'}\nBirinchi chiqish: ${subs.onTop(u) ? `${day(u.top_until)} gacha` : 'yoʻq'}\nTanga: ${u.coins}\nShikoyatlar: ${reports}` +
       `${u.about ? `\n\n${esc(u.about)}` : ''}${u.banned ? '\n\n⛔️ <b>Bloklangan</b>' : ''}${u.gone ? '\n\n🚪 Botni bloklab ketgan, tanishuvda koʻrinmaydi' : ''}`;
     const keys = html(Markup.inlineKeyboard([
       [u.banned ? btn('✅ Blokdan chiqarish', `unban:${u.id}`) : btn('⛔️ Bloklash', `ban:${u.id}`)],

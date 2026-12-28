@@ -75,7 +75,7 @@ export const closePay = () => {
   opened = null;
 };
 
-// what: {} - obuna, { gift, id } - sovg'a. Xato bo'lsa (yosh, suhbat yo'q) istisno tashlaydi.
+// what: {} - obuna, { gift, id } - sovg'a, { top: true } - birinchi chiqish. Xato bo'lsa (yosh, suhbat yo'q) istisno tashlaydi.
 export async function openPay(what = {}) {
   const info = await call('pay', JSON.stringify(what));
   closePay();
@@ -92,7 +92,7 @@ export async function openPay(what = {}) {
   const waiting = () => box.replaceChildren(tag('div', '⏳', 'big'), tag('h2', 'Chekingiz tekshirilmoqda'),
     tag('p', "Admin pul tushganini ko'rib ruxsat beradi, shu yerda va botda xabar chiqadi.", 'dim'), close);
 
-  const done = () => box.replaceChildren(tag('div', '✅', 'big'), tag('h2', what.gift ? "Sovg'a yetkazildi!" : 'Obuna ochildi!'),
+  const done = () => box.replaceChildren(tag('div', '✅', 'big'), tag('h2', what.gift ? "Sovg'a yetkazildi!" : what.top ? 'Anketangiz birinchi chiqadi!' : 'Obuna ochildi!'),
     tag('p', "Admin to'lovni keyin tekshiradi. Pul tushmagan bo'lsa, bekor qilinadi.", 'dim'), close);
 
   // Yosh kiritilmagan: shu oynaning o'zida bir marta so'raladi.
@@ -163,7 +163,7 @@ export async function openPay(what = {}) {
       sendB.textContent = 'Yuborilmoqda...';
       note.textContent = '';
       try {
-        const res = await call('receipt', await prepare(file.files[0]), what.gift ? { 'X-Gift': what.gift, 'X-Peer': what.id } : { 'X-Days': days });
+        const res = await call('receipt', await prepare(file.files[0]), what.gift ? { 'X-Gift': what.gift, 'X-Peer': what.id } : what.top ? { 'X-Top': '1' } : { 'X-Days': days });
         if (res.opened) done();
         else waiting();
       } catch (e) {

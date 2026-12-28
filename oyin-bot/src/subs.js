@@ -8,12 +8,15 @@ const PLANS = [
   { days: 15, price: '20 000 soʻm' },
   { days: 30, price: '40 000 soʻm' },
 ];
+// Birinchi chiqish: obunadan alohida xizmat, anketa tanishuvda oldinda koʻrinadi.
+const TOP = { days: 7, price: '15 000 soʻm' };
+const onTop = (user) => Boolean(user && user.top_until > Date.now());
 const FROM = `${PLANS[0].price}dan`; // "15 000 soʻmdan"
 const LIST = PLANS.map((p) => `${p.days} kun - ${p.price}`).join('\n');
 const plan = (days) => PLANS.find((p) => p.days === Number(days)) || null;
 // Obuna turlari chiqishidan oldingi cheklarda muddat yozilmagan: ular 30 kunga, 15 000 soʻmdan edi.
 const OLD = { days: 30, price: '15 000 soʻm' };
-const planOf = (r) => (r.days ? plan(r.days) || { days: r.days, price: '' } : OLD);
+const planOf = (r) => (r.top ? TOP : r.days ? plan(r.days) || { days: r.days, price: '' } : OLD);
 
 // Obunasiz bir martalik bepul imkoniyat.
 const limit = (value, fallback) => (Number.isInteger(Number(value || NaN)) ? Number(value) : fallback);
@@ -97,11 +100,11 @@ const pending = () => db.all("SELECT * FROM oyin_receipts WHERE status IN ('pend
 const receipt = (id) => db.one('SELECT * FROM oyin_receipts WHERE id = ?', id);
 
 // reused - aynan shu fayl avval ham yuborilgan (eski chekni qayta ishlatish).
-async function addReceipt(userId, { fileId, uniqueId, kind, gift = null, peerId = null, days = null }) {
+async function addReceipt(userId, { fileId, uniqueId, kind, gift = null, peerId = null, days = null, top = false }) {
   const reused = await db.one("SELECT 1 FROM oyin_receipts WHERE unique_id = ? AND status != 'rejected'", uniqueId);
   const [row] = await db.all(
-    'INSERT INTO oyin_receipts (user_id, file_id, unique_id, kind, reused, gift, peer_id, days, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *',
-    userId, fileId, uniqueId, kind, reused ? 1 : 0, gift, peerId, days, Date.now()
+    'INSERT INTO oyin_receipts (user_id, file_id, unique_id, kind, reused, gift, peer_id, days, top, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *',
+    userId, fileId, uniqueId, kind, reused ? 1 : 0, gift, peerId, top ? TOP.days : days, top ? 1 : 0, Date.now()
   );
   return row;
 }
@@ -119,11 +122,11 @@ async function settle(id, status) {
   const statements = [{ sql: "UPDATE oyin_receipts SET status = ? WHERE id = ? AND status = 'pending'", args: [status, id] }];
   if (status !== 'rejected') {
     statements.unshift(
-      {
-        sql: `UPDATE oyin_users SET sub_until = max(sub_until, ?) + ? * (SELECT COALESCE(days, ${OLD.days}) FROM oyin_receipts WHERE id = ?)
-              WHERE id = (SELECT user_id FROM oyin_receipts WHERE id = ? AND status = 'pending' AND gift IS NULL)`,
+      ...['sub_until', 'top_until'].map((column, top) => ({
+        sql: `UPDATE oyin_users SET ${column} = max(${column}, ?) + ? * (SELECT COALESCE(days, ${OLD.days}) FROM oyin_receipts WHERE id = ?)
+              WHERE id = (SELECT user_id FROM oyin_receipts WHERE id = ? AND status = 'pending' AND gift IS NULL AND top = ${top})`,
         args: [Date.now(), DAY_MS, id, id],
-      },
+      })),
       {
         sql: `INSERT INTO oyin_messages (a, b, from_id, kind, text, created_at)
               SELECT min(user_id, peer_id), max(user_id, peer_id), user_id, 'gift', gift, ?
@@ -141,11 +144,11 @@ async function review(id, paid) {
   const statements = [{ sql: "UPDATE oyin_receipts SET status = ? WHERE id = ? AND status = 'auto'", args: [paid ? 'approved' : 'revoked', id] }];
   if (!paid) {
     statements.unshift(
-      {
-        sql: `UPDATE oyin_users SET sub_until = max(0, sub_until - ? * (SELECT COALESCE(days, ${OLD.days}) FROM oyin_receipts WHERE id = ?))
-              WHERE id = (SELECT user_id FROM oyin_receipts WHERE id = ? AND status = 'auto' AND gift IS NULL)`,
+      ...['sub_until', 'top_until'].map((column, top) => ({
+        sql: `UPDATE oyin_users SET ${column} = max(0, ${column} - ? * (SELECT COALESCE(days, ${OLD.days}) FROM oyin_receipts WHERE id = ?))
+              WHERE id = (SELECT user_id FROM oyin_receipts WHERE id = ? AND status = 'auto' AND gift IS NULL AND top = ${top})`,
         args: [DAY_MS, id, id],
-      },
+      })),
       {
         sql: `DELETE FROM oyin_messages WHERE id = (
                 SELECT min(m.id) FROM oyin_receipts r JOIN oyin_messages m
@@ -164,6 +167,6 @@ const received = (userId) =>
   db.all("SELECT gift, COUNT(*) AS n FROM oyin_receipts WHERE peer_id = ? AND status IN ('approved', 'auto') GROUP BY gift", userId);
 
 module.exports = {
-  PLANS, FROM, LIST, plan, planOf, FREE_LIKES, FREE_MSGS, likesLeft, msgsLeft, girl, writesFree, canWrite, useLike, useMsg, refundMsg, received,
+  PLANS, TOP, onTop, FROM, LIST, plan, planOf, FREE_LIKES, FREE_MSGS, likesLeft, msgsLeft, girl, writesFree, canWrite, useLike, useMsg, refundMsg, received,
   active, extend, cards, addCard, dropCard, groups, pendingOf, pending, receipt, addReceipt, decide, trusted, settle, review,
 };

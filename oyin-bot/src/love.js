@@ -68,7 +68,7 @@ const listOf = (text) => (text ? text.split('|') : []);
 const person = (u, me) => ({
   id: seal(u.id), name: u.name, age: u.age, gender: u.gender, figure: drawn(u), city: u.city, about: u.about || '',
   goal: GOALS[u.goal] || null, interests: listOf(u.interests), photo: faceUrl(u),
-  verified: Boolean(u.verified), gone: u.gone > 0, sup: Boolean(u.sup), fit: me ? match.score(me, u) : null,
+  verified: Boolean(u.verified), top: subs.onTop(u), gone: u.gone > 0, sup: Boolean(u.sup), fit: me ? match.score(me, u) : null,
   level: rewards.level(u.xp), frame: rewards.wearing(u, 'frame'),
   ratings: Object.fromEntries(Object.keys(KINDS).map((k) => [k, u[k]])),
 });
@@ -104,8 +104,8 @@ const likers = (id) =>
      LEFT JOIN oyin_supers s ON s.from_id = u.id AND s.to_id = ?1
      WHERE l.to_id = ?1 AND l.val = 1 AND ${NOT_BLOCKED}
        AND NOT EXISTS (SELECT 1 FROM oyin_likes m WHERE m.from_id = ?1 AND m.to_id = u.id)
-     ORDER BY sup DESC, l.rowid DESC LIMIT 50`,
-    id
+     ORDER BY sup DESC, u.top_until > ?2 DESC, l.rowid DESC LIMIT 50`,
+    id, Date.now()
   );
 
 async function matched(me, id) {
@@ -183,8 +183,12 @@ function createApi({ auth, social, push, online }) {
 
   const sending = new Set(); // cheki yoki selfisi yuklanayotganlar
 
-  async function orderOf(me, { gift, id, days }) {
+  async function orderOf(me, { gift, id, days, top }) {
     if (!db.isAdult(me)) fail('Obuna 18+ uchun. Avval yoshingizni kiriting.', 403);
+    if (top) {
+      if (!complete(me) || !me.visible) fail('Avval anketangizni toʻldirib, koʻrinadigan qiling.');
+      return { ...subs.TOP, title: '🚀 Birinchi chiqish', note: `Anketangiz tanishuvda ${subs.TOP.days} kun oldinda chiqadi. Obunadan alohida: xabar yozish bunga kirmaydi.`, top: true };
+    }
     if (!gift) return { ...(subs.plan(days) || subs.PLANS[0]), title: '💎 Obuna', plans: subs.PLANS, note: subs.girl(me) ? 'Cheksiz ❤️. Xabar, stiker va iboralar sizga obunasiz ham bepul.' : `Cheksiz ❤️, xabar, stiker va iboralar. Qizlarga stiker yuborish ham ochiladi.${me.gender ? '' : ` ${GIRLS}`}` };
     if (!Object.hasOwn(GIFTS, gift)) fail("Sovg'ani tanlang.");
     const u = await needMatch(me, { id });
@@ -215,7 +219,7 @@ function createApi({ auth, social, push, online }) {
         minor: Boolean(me.age && me.adult_from > Date.now()), complete: db.isAdult(me) && complete(me),
         filters: { min: me.f_min, max: me.f_max, city: Boolean(me.f_city), region: me.f_region || (me.f_city ? me.region : null) },
         region: me.region,
-        sub: subs.active(me) ? me.sub_until : null, free: { likes: subs.likesLeft(me), msgs: subs.msgsLeft(me), maxLikes: subs.FREE_LIKES, write: subs.girl(me) }, price: subs.FROM, plans: subs.PLANS,
+        sub: subs.active(me) ? me.sub_until : null, topTill: subs.onTop(me) ? me.top_until : null, topPlan: subs.TOP, free: { likes: subs.likesLeft(me), msgs: subs.msgsLeft(me), maxLikes: subs.FREE_LIKES, write: subs.girl(me) }, price: subs.FROM, plans: subs.PLANS,
         options: { regions: region.LIST, goals: GOALS, interests: INTERESTS, gifts: GIFTS, quiz: match.QUIZ, openers: match.OPENERS, reacts: REACTS, voiceMax: VOICE.max },
         quiz: me.quiz ? [...me.quiz].map(Number) : null, check: await match.checkState(me), supers: await match.supersLeft(me), gifts: await subs.received(me.id),
         game: games.activeOf(me.id)?.id || null, party: party.activeOf(me.id)?.id || null,
@@ -474,7 +478,7 @@ function createApi({ auth, social, push, online }) {
     },
 
     async receipt(me, buffer, headers) {
-      const order = await orderOf(me, { gift: headers['x-gift'], id: headers['x-peer'], days: headers['x-days'] });
+      const order = await orderOf(me, { gift: headers['x-gift'], id: headers['x-peer'], days: headers['x-days'], top: headers['x-top'] === '1' });
       await needCards();
       const pdf = buffer.subarray(0, 5).toString('latin1') === '%PDF-';
       const image = buffer.length > 100 && [0xffd8ff, 0x89504e].includes(buffer.readUIntBE(0, 3));
@@ -485,7 +489,7 @@ function createApi({ auth, social, push, online }) {
       try {
         if (await subs.pendingOf(me.id)) fail(wait);
         const uniqueId = createHash('sha256').update(buffer).digest('hex');
-        return { opened: await social.submitReceipt(me, buffer, { pdf, uniqueId, gift: order.gift, peerId: order.peerId, days: order.days }) };
+        return { opened: await social.submitReceipt(me, buffer, { pdf, uniqueId, gift: order.gift, peerId: order.peerId, days: order.days, top: order.top }) };
       } finally {
         sending.delete(me.id);
       }

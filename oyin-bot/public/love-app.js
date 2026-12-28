@@ -171,7 +171,7 @@ const fitChip = (p) => typeof p.fit === 'number' && el('span', { className: `fit
 
 function details(p) {
   return [
-    p.sup && el('span', { className: 'fit sup' }, '⭐ Sizga super like bosgan'), fitChip(p),
+    p.sup && el('span', { className: 'fit sup' }, '⭐ Sizga super like bosgan'), p.top && el('span', { className: 'fit ad' }, '🚀 TOP'), fitChip(p),
     el('b', {}, title(p)),
     el('p', { className: 'where' }, sv('pin'), p.gender && p.figure !== p.gender ? `${p.gender === 'f' ? 'Qiz' : 'Yigit'} · ${p.city}` : p.city),
     p.level.n > 1 && el('p', {}, `${p.level.icon} ${p.level.name}`),
@@ -596,6 +596,9 @@ function drawProfile() {
     me.sub
       ? el('div', { className: 'gem has' }, sv('gem'), el('span', { className: 'mid' }, el('b', {}, 'Obuna yoqilgan'), el('small', {}, `${new Date(me.sub).toLocaleDateString('ru-RU')} gacha`)))
       : el('button', { className: 'gem', type: 'button', onclick: act(buy) }, sv('gem'), el('span', { className: 'mid' }, el('b', {}, 'Obuna olish'), el('small', {}, `Cheksiz like${me.free.write ? '' : ' va xabarlar'}, ${me.price.replaceAll(' ', '\u00a0')}`)), sv('next')),
+    me.gender === 'm' && (me.topTill
+      ? el('div', { className: 'gem has' }, el('span', { className: 'rocket' }, '🚀'), el('span', { className: 'mid' }, el('b', {}, 'Birinchi chiqyapsiz'), el('small', {}, `${new Date(me.topTill).toLocaleDateString('ru-RU')} gacha`)))
+      : el('button', { className: 'gem first', type: 'button', onclick: act(() => openPay({ top: true })) }, el('span', { className: 'rocket' }, '🚀'), el('span', { className: 'mid' }, el('b', {}, 'Birinchi chiqish'), el('small', {}, `Qizlarga oldinda koʻrinasiz: ${me.topPlan.days} kun, ${me.topPlan.price.replaceAll(' ', '\u00a0')}`)), sv('next'))),
     el('div', { className: 'list' },
       item('camera', me.photo ? 'Rasmni almashtirish' : 'Rasm qoʻyish', () => file.click(), !me.photo && 'Rasmli anketalar koʻproq yoqadi'),
       me.photo && item('trash', 'Rasmni oʻchirish', act(async () => {

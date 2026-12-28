@@ -89,7 +89,7 @@ button.chip.on { background: #fff0ea; color: #8f0f43; }
 .chip.same { background: #fff0ea; color: #8f0f43; }
 .card .flag { position: absolute; top: 14px; right: 14px; background: rgba(22, 7, 24, .55); }
 .fit { display: inline-flex; margin: 0 6px 8px 0; padding: 5px 13px; border-radius: 999px; background: #7040d0; font-weight: 800; font-size: 14px; }
-.fit.top { background: #d8195f; } .fit.sup { background: var(--gold); color: #3a2600; }
+.fit.top { background: #d8195f; } .fit.ad { background: #1f6fe0; } .rocket { flex: none; width: 36px; font-size: 32px; line-height: 1; text-align: center; } .gem.first { background: linear-gradient(120deg, #1f6fe0, #7040d0); } .fit.sup { background: var(--gold); color: #3a2600; }
 .stamp { position: absolute; top: 34px; width: 92px; height: 92px; display: grid; place-items: center; border-radius: 50%; opacity: 0; } .stamp svg { width: 48px; height: 48px; stroke-width: 2.4; }
 .stamp.yes { left: 24px; background: var(--rose); color: #fff; transform: rotate(-12deg); }
 .stamp.no { right: 24px; top: 74px; background: #fff; color: #3a1d44; transform: rotate(12deg); }

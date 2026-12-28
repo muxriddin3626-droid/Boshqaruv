@@ -166,6 +166,9 @@ const ADDED = [
   ['oyin_receipts', 'gift', 'TEXT'],
   ['oyin_receipts', 'peer_id', 'INTEGER'],
   ['oyin_receipts', 'days', 'INTEGER'],
+  ['oyin_receipts', 'top', 'INTEGER NOT NULL DEFAULT 0'], // 1 - "Birinchi chiqish" cheki, obuna emas
+  ['oyin_users', 'top_until', 'INTEGER NOT NULL DEFAULT 0'], // shu paytgacha anketasi birinchi chiqadi
+  ['oyin_users', 'top_said', 'INTEGER NOT NULL DEFAULT 0'], // "Birinchi chiqish" xabari yuborilgan
   ['oyin_users', 'goal', 'TEXT'],
   ['oyin_users', 'interests', 'TEXT'],
   ['oyin_users', 'f_min', 'INTEGER'],
@@ -279,8 +282,8 @@ function profiles(me, limit, only = 0) {
        AND NOT EXISTS (SELECT 1 FROM oyin_blocks b
          WHERE (b.from_id = ? AND b.to_id = u.id) OR (b.from_id = u.id AND b.to_id = ?))
        AND (? = 0 OR u.id = ?)
-     ORDER BY sup DESC, random() LIMIT ?`,
-    me.id, me.id, me.want, me.want, me.gender, me.f_min || 18, me.f_max || 99, where, where, me.id, me.id, me.id, only, only, limit
+     ORDER BY sup DESC, u.top_until > ? DESC, random() LIMIT ?`,
+    me.id, me.id, me.want, me.want, me.gender, me.f_min || 18, me.f_max || 99, where, where, me.id, me.id, me.id, only, only, Date.now(), limit
   );
 }
 
