@@ -48,7 +48,7 @@
     h1.replaceChildren(el('span', '', d.groom), el('small', '', '&'), el('span', '', d.bride));
     h1.before(el('p', 'inv', "Nikoh to'yiga taklifnoma"));
     $('heroImg').src = still(1);
-    if (d.photo && !THEMES[d.theme].slot) {
+    if (d.photo && !THEMES[d.theme].slot && !THEMES[d.theme].moon) {
       const f = el('div', 'ph rv');
       const i = el('img');
       i.src = d.photo;
@@ -109,6 +109,31 @@
     h1.after(box, under);
   }
 
+  // Tog' ortidan ko'tariladigan oy: osmon (heroImg), oy, oldingi qatlam. Ismlar oy ostida chiqadi
+  function moon(d, y, m, day) {
+    document.documentElement.dataset.moon = '';
+    document.querySelector('.hero h1').style.setProperty('--tn', Math.max(13, d.groom.length + d.bride.length + 3));
+    $('heroDate').textContent = `${two(day)}  |  ${two(m)}  |  ${y}`;
+    const pic = document.querySelector('.hero .pic');
+    for (const [cls, src] of [['oy', 'oy-tolin'], ['old', 'oy-old']]) {
+      const i = el('img', cls);
+      i.src = `/img/${src}.webp`;
+      i.alt = '';
+      pic.append(i);
+    }
+    const oval = el('div', 'oval rv');
+    const p = el('img');
+    p.src = d.photo || '/img/boshoq.webp';
+    p.alt = d.photo ? `${d.groom}, ${d.bride}` : '';
+    oval.append(p);
+    $('welcome').after(oval);
+    const trio = el('div', 'trio rv');
+    trio.append(el('i'), el('i'), el('i'));
+    $('dressBox').before(trio);
+    document.querySelector('.final').append(el('p', 'mg rv', `${[...d.groom][0]}&${[...d.bride][0]}`.toUpperCase()));
+    document.querySelector('.mg').translate = false;
+  }
+
   function finish(d) {
     const [y, m, day] = d.date.split('-').map(Number);
     $('heroDate').textContent = `${two(day)} · ${two(m)} · ${y}`;
@@ -116,6 +141,7 @@
     $('cdBox').after(Kino.calendar(y, m, day, d.time));
     Bloom.icons();
     if (THEMES[d.theme].slot) slot(d);
+    if (THEMES[d.theme].moon) moon(d, y, m, day);
     if (THEMES[d.theme].arch) arches(y, m, day, d.time);
   }
   window.Wow = { build, finish };

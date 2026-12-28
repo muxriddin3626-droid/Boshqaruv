@@ -5,11 +5,12 @@
 // env: konvert muqova, ravoqli manzara va tirnab ochiladigan sana (envelope.js);
 // bloom: qizil konvert, yirik gulbarglar va ipak bo'limlar (bloom.js);
 // kino: oq-qora kadrlar va surib ochiladigan qulf (kino.js);
-// wow: 3D ochilish videosi (wow.js, tools/wow3d.py); arch: gulli ravoqli bo'limlar va zal rasmi, slot: oltin tirqishdan chiqadigan polaroid (wow.js);
+// wow: 3D ochilish videosi (wow.js, tools/wow3d.py); arch: gulli ravoqli bo'limlar va zal rasmi, slot: oltin tirqishdan chiqadigan polaroid, moon: tog' ortidan ko'tariladigan oy (wow.js);
 // seal: muqovadagi belgi; mono: surat bo'lmasa, o'rniga ismlarning bosh harflari chiqadi.
 (function (root) {
   const suits = (s) => `${s} liboslar kechamizga juda yarashadi.`;
   const T = {
+    tolinoy: { name: "To'lin oy", group: '3D', wow: true, moon: true, seal: '', font: 'Oranienbaum', dress: suits('Qora, oltin va sutrang'), colors: ['#1d1716', '#8a6a3c', '#d9a654', '#f1e4d2'], music: 'dala', fx: { kind: 'dust', colors: ['#f6cf8e', '#e8a868'] } },
     bantik: { name: 'Bantik', group: '3D', wow: true, slot: true, seal: '', font: 'Great+Vibes&family=Caveat:wght@500', dress: suits('Moviy, och pushti va oq'), colors: ['#8fa3e4', '#f3c3bd', '#ffffff', '#4a5fae'], music: 'bantik-asl', fx: { kind: 'dust', colors: ['#ffffff', '#fbd3cd'] } },
     gortenziya: { name: 'Gortenziya', group: '3D', wow: true, arch: true, seal: '', font: 'Cormorant+Infant:wght@300;400', dress: suits('Bordo, och pushti va sutrang'), colors: ['#2f1526', '#7a1c42', '#c98aa6', '#f4e8da'], music: 'kecha', fx: { kind: 'dust', colors: ['#f3c9d3', '#e9c98a'] } },
     parda: { name: 'Teatr pardasi', group: '3D', wow: true, seal: '', font: 'Playfair+Display:ital,wght@0,500;1,500', dress: suits('Qizil, oltin va qora'), colors: ['#8a0a1c', '#d9a95a', '#141213', '#f6e6d6'], music: 'sahna', fx: { kind: 'dust', colors: ['#f3cf8a', '#ffdca0'] } },

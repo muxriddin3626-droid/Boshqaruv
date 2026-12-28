@@ -17,7 +17,7 @@ const out = path.join(__dirname, '..', 'public', 'img');
     if (THEMES[id].wow) { // 3D dizaynlarda ochilgan holati chiroyliroq
       await p.click('#cover', { position: { x: 190, y: 300 } });
       await p.addStyleTag({ content: '#nav{display:none!important}' });
-      await p.waitForTimeout(THEMES[id].slot ? 9000 : 5500);
+      await p.waitForTimeout(THEMES[id].slot || THEMES[id].moon ? 9000 : 5500);
     }
     const png = await p.screenshot();
     execFileSync('python3', ['-c', 'import sys,io;from PIL import Image;Image.open(io.BytesIO(sys.stdin.buffer.read())).convert("RGB").resize((360,640),Image.LANCZOS).save(sys.argv[1],quality=80,method=6)', path.join(out, `thumb-${id}.webp`)], { input: png });

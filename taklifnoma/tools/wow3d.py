@@ -1326,6 +1326,263 @@ def zal():
     still(1.75, False)
     return lambda p: None
 
+def fbm(w, h, n0, oct_=6, seed=1, gain=.55):
+    from PIL import Image
+    r, out, a, tot = np.random.default_rng(seed), np.zeros((h, w)), 1., 0.
+    for i in range(oct_):
+        k = n0 * 2 ** i
+        g = Image.fromarray((r.random((max(2, int(k * h / w) + 2), k + 2)) * 255).astype('uint8'))
+        out += a * (np.asarray(g.resize((w, h), Image.BICUBIC), float) / 255 - .5)
+        tot += a
+        a *= gain
+    return out / tot * 2
+def moon(n=900):
+    """To'lin oy rasmi (RGBA): dengizlari, kraterlari va nurlari bilan"""
+    y, x = np.mgrid[-1:1:n * 1j, -1:1:n * 1j]
+    r = np.hypot(x, y)
+    q = fbm(n, n, 3, 6, 11)
+    sea = np.clip((q + .55 * np.exp(-((x + .3) ** 2 + (y + .25) ** 2) / .16) + .35 * np.exp(-((x - .35) ** 2 + (y + .1) ** 2) / .08) - .16) / .22, 0, 1)
+    v = .86 - .30 * sea + .16 * fbm(n, n, 14, 5, 12, .7)
+    rg = np.random.default_rng(3)
+    for i in range(420):
+        a, d = rg.uniform(0, TAU), rg.uniform(0, .97) ** .5
+        cx, cy, R = d * math.cos(a), d * math.sin(a), .012 + .055 * rg.random() ** 5
+        sq = max(.3, math.sqrt(max(0, 1 - d * d)))                # chetdagilar siqilgan ko'rinadi
+        u, w = (x - cx) * math.cos(a) + (y - cy) * math.sin(a), -(x - cx) * math.sin(a) + (y - cy) * math.cos(a)
+        k = np.hypot(u / sq, w) / R
+        v += (.07 * np.exp(-((k - 1) / .25) ** 2) - .06 * np.exp(-(k / .8) ** 4)) * (1 if R > .02 else .6)
+    for cx, cy, s in ((.12, .62, 1.), (-.42, .1, .6), (.55, -.45, .5)):
+        k, t = np.hypot(x - cx, y - cy), np.arctan2(y - cy, x - cx)
+        v += s * .10 * np.exp(-k / .2) * np.clip(np.sin(t * 9 + 2 * np.sin(t * 5)) + .3, 0, 1) + s * .2 * np.exp(-(k / .03) ** 2)
+    v = np.clip(v, .12, 1.12) * (1 - .34 * r ** 5)
+    c = np.clip(np.stack([v * 1.02, v * .76 - .03, v * .46 - .04], -1), 0, 1) ** 1.05
+    return np.clip(np.concatenate([c, np.clip((1 - r) * n / 3, 0, 1)[..., None]], -1), 0, 1)
+def emissive(arr, power=1.):
+    m = picture(arr, 1., emit=power)
+    L = m.node_tree.links
+    b = m.node_tree.nodes['Principled BSDF']
+    for l in list(b.inputs['Base Color'].links): L.remove(l)
+    b.inputs['Base Color'].default_value = (0, 0, 0, 1)
+    b.inputs['Specular IOR Level'].default_value = 0
+    return m
+def range_(m, d0, d1, wid, hgt, base, seed, k=520, n=200, sharp=1., lift=lambda u: 0):
+    """Tog' tizmasi: d0..d1 uzoqlikda, qirrali shovqindan"""
+    q, a, w = 0, 1., 0
+    for i in range(6):                                            # har qatlam qirrali: |shovqin|
+        q = q + a * (1 - np.abs(fbm(k, n, 4 * 2 ** i, 1, seed + i, 1.)) * sharp) ** 2 * (1 if i == 0 else np.clip(q / w, 0, 1))
+        w += a
+        a *= .5
+    q = q / w
+    v, u = np.meshgrid(np.linspace(0, 1, n), np.linspace(-1, 1, k), indexing='ij')
+    z = base + hgt * np.clip(q, 0, 1) ** 1.5 * np.sin(np.pi * np.clip(v * .62, 0, 1)) ** 1.1 + lift(u) * np.sin(np.pi * v / 2)
+    return surf(np.stack([u * wid, d0 + (d1 - d0) * v, z], -1), m)
+def snowy(rock, snow, z0, z1):
+    m = mat(rock, .9)
+    N, L = m.node_tree.nodes, m.node_tree.links
+    g, s, mr, no, ad, mx = (N.new('ShaderNode' + t) for t in ('NewGeometry', 'SeparateXYZ', 'MapRange', 'TexNoise', 'Math', 'Mix'))
+    L.new(g.outputs['Position'], s.inputs[0])
+    no.inputs['Scale'].default_value, no.inputs['Detail'].default_value = .35, 6
+    L.new(g.outputs['Position'], no.inputs['Vector'])
+    ad.operation, ad.use_clamp = 'MULTIPLY_ADD', False
+    L.new(no.outputs[0], ad.inputs[0])
+    ad.inputs[1].default_value = 7
+    L.new(s.outputs['Z'], ad.inputs[2])
+    L.new(ad.outputs[0], mr.inputs[0])
+    mr.inputs[1].default_value, mr.inputs[2].default_value = z0 + 3.5, z1 + 3.5
+    mx.data_type = 'RGBA'
+    L.new(mr.outputs[0], mx.inputs[0])
+    mx.inputs[6].default_value, mx.inputs[7].default_value = srgb(rock), srgb(snow)
+    L.new(mx.outputs[2], N['Principled BSDF'].inputs['Base Color'])
+    return m
+def join(obs):
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in obs: o.select_set(True)
+    bpy.context.view_layer.objects.active = obs[0]
+    bpy.ops.object.convert(target='MESH')
+    bpy.ops.object.join()
+    return bpy.context.object
+def wheat(m, m2, H=1., bend=.25, seed=0):
+    """Bitta boshoq: poya, donlar va qiltiqlar"""
+    r = np.random.default_rng(seed)
+    t = np.linspace(0, 1, 12)
+    P = np.c_[bend * H * t ** 2.6, 0 * t, H * (t - .12 * bend * t ** 4)]
+    ob = [tube(P, .009, m2)]
+    d = Vector(P[-1] - P[-2]).normalized()
+    side = Vector((-d.z, 0, d.x))
+    for i in range(9):
+        c = Vector(P[-1]) + d * (.036 * i - .02)
+        for s in (-1, 1):
+            for w in ((side, Vector((0, 1, 0)))[i % 2],):
+                g = ball(.03, c + w * s * .026, m, None, 2, (.62, .62, 1.35))
+                ax = (d + w * s * .45).normalized()
+                g.rotation_euler = ax.to_track_quat('Z', 'Y').to_euler()
+                e = c + w * s * .03
+                L = r.uniform(.16, .30)
+                f = (d + w * s * .22 + Vector(r.uniform(-.1, .1, 3))).normalized()
+                ob.append(g)
+                ob.append(tube([e, e + f * L * .5, e + f * L + Vector((.02, 0, -.015))], .0032, m))
+    lf = np.linspace(0, 1, 10)
+    for s, z in ((1, .35), (-1, .55)):
+        c = np.c_[s * .30 * lf + bend * H * z ** 2.6, 0 * lf, z * H + .26 * lf - .34 * lf ** 2]
+        wd = .013 * np.sin(np.pi * np.clip(lf * .93 + .07, 0, 1))
+        ob.append(surf(np.stack([c + np.c_[0 * wd, -wd, wd], c + np.c_[0 * wd, wd, -wd]], 1), m2))
+    o = join(ob)
+    o.location = (0, 0, -300)
+    return o
+def juft(at, s):
+    """Kelin-kuyov orqadan ko'rinishi"""
+    R = empty(at)
+    R.scale = (s, s, s)
+    suit = mat('#15131a', .75, Sheen_Weight=.3)
+    skin, hair = mat('#c98f6c', .55, Subsurface_Weight=.1), mat('#1c110c', .85)
+    gown = mat('#f6e7d3', .6, Sheen_Weight=.4, Subsurface_Weight=.1)
+    def body(prof, m, x, fold=0, k=0, tr=0.):
+        a = np.linspace(0, TAU, 96, endpoint=False)
+        P = []
+        for z, rx, ry in prof:
+            f = 1 + fold * max(0, 1 - z / .95) * np.cos(a * k + 2.2 * math.sin(z * 4)) + fold * .5 * max(0, 1 - z / .95) * np.cos(a * (k // 2) + 1)
+            q = max(0, 1 - z / .95)
+            P.append(np.c_[x + rx * f * np.cos(a) + tr * q ** 2, ry * f * np.sin(a) - .22 * q ** 2 * (tr > 0), np.full(96, z)])
+        return surf(np.array(P), m, R, wrap=True)
+    x = -.30
+    body([(.80, .02, .02), (.80, .175, .125), (.95, .17, .12), (1.12, .165, .115), (1.30, .19, .125), (1.40, .20, .12), (1.46, .165, .10), (1.51, .085, .07), (1.57, .055, .055)], suit, x)
+    for q in (-1, 1): tube([(x + q * .085, 0, 0), (x + q * .085, 0, .45), (x + q * .075, 0, .9)], .082, suit, R)
+    tube([(x - .13, 0, 1.44), (x - .20, 0, 1.38), (x - .24, .01, 1.26), (x - .262, .02, 1.12), (x - .25, -.02, .86)], .056, suit, R)
+    tube([(x + .13, 0, 1.44), (x + .20, 0, 1.38), (x + .24, 0, 1.26), (x + .26, .0, 1.12), (.0, -.02, .87)], .056, suit, R)
+    ball(.045, (.015, -.02, .83), skin, R, 3)
+    for q in (-1, 1): ball(.068, (x + q * .178, 0, 1.415), suit, R, 3, (1, .95, .8))
+    ball(.05, (x, 0, 1.58), skin, R, 3, (1, 1, 1.2))
+    ball(.105, (x, .0, 1.70), skin, R, 4, (.85, 1, 1.18))
+    ball(.112, (x, -.02, 1.735), hair, R, 4, (.88, 1, 1.05))
+    x = .30
+    body([(0, .52, .46), (.12, .47, .42), (.35, .37, .33), (.6, .265, .24), (.8, .185, .165), (.95, .13, .105), (1.02, .118, .095), (1.15, .135, .10), (1.28, .155, .105), (1.36, .14, .09), (1.40, .06, .05)], gown, x, .10, 13, .28)
+    tube([(x - .145, 0, 1.31), (x - .23, .0, 1.08), (.03, -.02, .85)], .034, gown, R)
+    tube([(x + .145, 0, 1.31), (x + .21, .0, 1.08), (x + .20, -.03, .86)], .034, gown, R)
+    ball(.034, (x + .20, -.03, .83), skin, R, 3)
+    ball(.04, (x, 0, 1.44), skin, R, 3, (1, 1, 1.4))
+    ball(.10, (x, 0, 1.57), skin, R, 4, (.85, 1, 1.15))
+    ball(.108, (x, -.02, 1.60), hair, R, 4, (.9, 1, 1.02))
+    ball(.062, (x, -.10, 1.60), hair, R, 3)
+    veil = mat('#fff3e2', .7, Alpha=.5, Sheen_Weight=.5)
+    v, u = np.meshgrid(np.linspace(0, 1, 60), np.linspace(-1, 1, 60), indexing='ij')
+    w = .07 + .40 * v ** 1.2
+    surf(np.stack([x + u * w + .45 * v ** 2.2, -.13 - .30 * v ** 1.5 + .035 * np.cos(u * 14 + 2 * v) * v + .05 * u * u, 1.63 - 1.52 * v + .05 * u * u * v], -1), veil, R)
+    return R
+SKY = [(0, '#3d3742'), (.30, '#5d4d58'), (.42, '#8f6a72'), (.50, '#d0877c'), (.60, '#f3b48a'), (1, '#f3b48a')]
+def dala(sky=True):
+    """Bug'doyzor, tog'lar va shom osmoni; kamera (0,-13,0), ufq ekran o'rtasida"""
+    G = -4.5
+    if sky:
+        h = np.linspace(0, 1, 512)
+        c = np.array([[int(k[i:i + 2], 16) / 255 for i in (1, 3, 5)] for _, k in SKY])
+        a = np.stack([np.interp(h, [q for q, _ in SKY], c[:, i]) for i in range(3)], -1)[:, None].repeat(64, 1)
+        D = 460
+        o = mesh([(-150, D, -150), (150, D, -150), (150, D, 150), (-150, D, 150)], [(0, 1, 2, 3)], emissive(a, 1.9), uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
+    range_(snowy('#5d4b57', '#ffd9c8', 3.5, 9), 300, 420, 150, 31, -5, 26)
+    range_(mat('#4a3a3a', .95, noise=('#5d4a40', .06, .3)), 170, 260, 90, 15, -6, 33, lift=lambda u: 6 * np.clip(u + .1, 0, 1))
+    range_(mat('#3a2f22', .95, noise=('#57452a', .1, .3)), 95, 165, 60, 5, -5.5, 45, lift=lambda u: 5.5 * np.clip(u, 0, 1) ** 1.3 + 2 * np.clip(-u - .3, 0, 1))
+    x, y = np.meshgrid(np.linspace(-1, 1, 160), np.linspace(0, 1, 200) ** 1.6)
+    y = -3 + 125 * y
+    surf(np.stack([x * (6 + y * .4 + 3), y, G - .12 + .5 * np.sin(x * 4 + y * .06) * np.clip(y / 60, 0, 1)], -1), mat('#8a5a20', .95, noise=('#c48a35', 1.2, .3), bump=(3, 1.)))
+    m, m2 = mat('#dba95a', .5, noise=('#f0cf8a', 4, .3), Subsurface_Weight=.2, Subsurface_Radius=(.3, .15, .05)), mat('#a8782e', .6)
+    pr = [wheat(m, m2, 1.0, b, i) for i, b in enumerate((.12, .3, .45, -.25, .2))]
+    r = np.random.default_rng(8)
+    for i in range(9500):
+        d = 14.9 + 75 * r.random() ** 1.9                       # yaqinda zich, uzoqda siyrak
+        X = r.uniform(-1, 1) * (.165 * d + .8)
+        if abs(X - .25) < 1.35 and 28 < d < 33.5 and r.random() < .7: continue
+        q = copy(pr[r.integers(5)], (X, d - 13, G - .1 - .34 * max(0, 18 - d)), (r.uniform(-.12, .12), r.uniform(-.02, .2), r.uniform(-.7, .7)), r.uniform(.85, 1.3) * (1.35 + .006 * d) * (.72 if abs(X - .1) < 3.2 and 21 < d < 32 else 1))
+    juft((.0, 18, G - .1), 2.45)
+    lamp('SUN', (0, 0, 0), 3.2, '#ffc79a', .06, (.55, -.75, -.42))
+    lamp('SUN', (0, 0, 0), 1.5, '#ffd9b5', .3, (-.45, .8, -.5))
+def tolinoy(manzara=True):
+    world('#7a6068', .55)
+    if manzara: dala()
+    paper = mat('#4b2f26', .92, bump=(55, .3), noise=('#5a3a2e', 30, .25), Sheen_Weight=.35, Sheen_Tint='#c08a6a')
+    inner = mat('#f4efec', .8, bump=(40, .1))
+    g = gold(.28, '#e7ac62', Emission_Color='#c98a3a', Emission_Strength=.25)
+    cho, qog, flap, H = konvert(paper, inner, g)
+    art = empty((0, -.05, -H))
+    art.parent = flap
+    M = moon()
+    a = np.linspace(0, TAU, 90, endpoint=False)
+    R, cz = .98, 1.5
+    disc = mesh([(R * math.cos(t), 0, cz + R * math.sin(t)) for t in a], [tuple(range(90))], emissive(M[..., :3], 1.5), False, art, uv=[(.5 + .495 * math.cos(t), .5 + .495 * math.sin(t)) for t in a])
+    r = np.random.default_rng(6)
+    xs = np.linspace(-5.4, 5.4, 420)
+    for lay, (z0, amp, y) in enumerate(((.74, .62, -.012), (.42, .40, -.028))):
+        n = 1 - np.abs(np.interp(xs, np.linspace(-5.4, 5.4, 23), r.uniform(-1, 1, 23)))
+        n = n * .74 + .26 * (1 - np.abs(np.interp(xs, np.linspace(-5.4, 5.4, 85), r.uniform(-1, 1, 85)))) + .06 * np.interp(xs, np.linspace(-5.4, 5.4, 400), r.uniform(-1, 1, 400))
+        zz = z0 - .25 + amp * n * (1 + .35 * np.exp(-xs ** 2 / 1.2))
+        P = np.stack([np.stack([xs, 0 * xs + y, zz], -1), np.stack([xs, 0 * xs + y, zz * 0 + .24], -1), np.stack([xs, 0 * xs + .045, zz * 0 + .02], -1)], 0)
+        surf(P, paper, art)
+        tube(np.c_[xs, 0 * xs + y - .004, zz], .007, g, art, smooth=False)
+        for i in range(8, 412, 2):                                # yonbag'ir chiziqlari
+            if r.random() < .8:
+                L = r.uniform(.05, .13) + .5 * max(0, zz[i] - z0 - .12) * r.random()
+                s = 1 if zz[min(419, i + 7)] < zz[max(0, i - 7)] else -1
+                tube([(xs[i], y - .003, zz[i]), (xs[i] + s * L * .5, y - .003, zz[i] - L * .55), (xs[i] + s * L * .8, y - .003, max(.1, zz[i] - L))], .003, g, art, smooth=False)
+    # surguch muhr va hilol
+    seal = empty((0, -.06, -H - 1.12))
+    seal.parent = flap
+    wax = mat('#7a3f22', .3, Coat_Weight=.6, bump=(5, .25))
+    t = np.linspace(0, TAU, 120, endpoint=False)
+    e = 1 + .05 * np.sin(3 * t + 1) + .035 * np.sin(5 * t) + .02 * np.sin(9 * t + 2)
+    prof = [(0, -.05), (.27, -.05), (.30, -.06), (.325, -.10), (.36, -.115), (.40, -.10), (.43, -.05), (.435, 0)]
+    surf(np.array([np.c_[r_ * (1 + (e - 1) * (r_ / .43) ** 3) * np.cos(t), 0 * t + y_, r_ * (1 + (e - 1) * (r_ / .43) ** 3) * np.sin(t)] for r_, y_ in prof]), wax, seal, wrap=True)
+    b = np.linspace(-2.2, 2.2, 40)
+    cr = [(-.17 * math.cos(q) + .0, .17 * math.sin(q)) for q in b] + [(-.145 * math.cos(q) * .95 + .065, .145 * math.sin(q) * .95) for q in np.linspace(1.95, -1.95, 40)]
+    plate([cr], .02, g, .006, seal).location = (.02, -.062, 0)
+    key = lamp('AREA', (-4, -7, 7), 780, '#ffe6cf', 2, (0, 0, 0))
+    cam = camera((0, -13, 0), (0, 0, 0), 8)
+    cam.data.clip_end = 1500
+    def upd(p):
+        q = seg(p, .04, .56)
+        flap.rotation_euler = (-math.radians(165 * q), 0, 0)
+        for c in flap.children_recursive: c.hide_render = q > .97
+        a, k = seg(p, .34, .9), seg(p, .42, .98)
+        cho.location.z, qog.location.z = -9.5 * a, lerp(0, -10.5, k) + .35 * seg(p, .1, .4)
+        key.data.energy = 780 * (1 - .9 * seg(p, .6, 1))
+        aim(cam, (0, -13, 0), (0, 0, 0), lerp(8.3, 7.8, seg(p, 0, 1)))
+    return upd
+def konvertoy():
+    """Faqat konvert, orqasi shaffof: manzara qimirlamaydi, kadrlar tayyor manzara ustiga qo'yiladi (ancha tez)"""
+    still(13 / 6)
+    return tolinoy(False)
+def oyold():
+    """Faqat oldingi qatlam (tog', dala, kelin-kuyov), osmon shaffof: oy shu qatlam ortidan ko'tariladi"""
+    world('#7a6068', .55)
+    dala(False)
+    lamp('AREA', (-4, -7, 7), 78, '#ffe6cf', 2, (0, 0, 0))
+    camera((0, -13, 0), (0, 0, 0), 7.8).data.clip_end = 1500
+    still(13 / 6)
+    return lambda p: None
+def boshoq():
+    """Boshoqlarga ilingan ikki uzuk, shom nurida"""
+    world('#6b4430', .6)
+    y, x = np.mgrid[0:1:256j, 0:1:192j]
+    c = np.stack([.30 + .62 * np.exp(-((x - .68) ** 2 + (y - .30) ** 2) / .07), .17 + .40 * np.exp(-((x - .68) ** 2 + (y - .30) ** 2) / .06), .10 + .17 * np.exp(-((x - .68) ** 2 + (y - .30) ** 2) / .05)], -1)
+    mesh([(-9, 9, -10), (9, 9, -10), (9, 9, 10), (-9, 9, 10)], [(0, 1, 2, 3)], emissive(c, 1.), uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
+    m, m2 = mat('#dc9c3a', .45, noise=('#f6cf72', 14, .3), Subsurface_Weight=.25, Subsurface_Radius=(.3, .15, .05)), mat('#a8782e', .55)
+    pr = [wheat(m, m2, 1., b, i) for i, b in enumerate((.10, .28, -.22, .4))]
+    r = np.random.default_rng(4)
+    for i in range(150):
+        yy = r.uniform(1.2, 7)
+        copy(pr[r.integers(4)], (r.uniform(-4.4, 4.4), yy, -4.6 + r.uniform(-.8, .5)), (r.uniform(-.1, .1), r.uniform(-.1, .2), r.uniform(-.8, .8)), r.uniform(3.6, 5.))
+    for X, z, k, s, w in ((-.62, -4.0, 0, 4.7, .06), (.75, -4.3, 2, 4.6, .02), (-1.7, -4.3, 1, 4.3, -.05), (1.75, -4.4, 0, 4.2, .1), (.05, -5.0, 1, 4.3, 0)): copy(pr[k], (X, 0, z), (0, w, .1), s)
+    g = gold(.12, '#f0b45e')
+    for X, z, R, ry, rz in ((-.10, -.30, .72, .25, .5), (.62, -.62, .62, -.35, -.55)):
+        t = np.linspace(0, TAU, 120, endpoint=False)
+        b = np.linspace(0, TAU, 24, endpoint=False)
+        P = np.array([np.c_[(R + .045 * np.cos(b)) * math.cos(q), .13 * np.sin(b), (R + .045 * np.cos(b)) * math.sin(q)] for q in t])
+        o = mesh(P, [(i * 24 + j, i * 24 + (j + 1) % 24, ((i + 1) % 120) * 24 + (j + 1) % 24, ((i + 1) % 120) * 24 + j) for i in range(120) for j in range(24)], g)
+        o.location, o.rotation_euler = (X, -.25, z), (.15, ry, rz)
+    lamp('AREA', (4, 5, 4), 900, '#ffb56e', 2, (0, 0, 0))
+    lamp('AREA', (-4, -6, 5), 800, '#ffe3c4', 2.5, (0, 0, 0))
+    camera((0, -10, .2), (0, 0, -.1), 4.6, .7)
+    still(1.4, False)
+    return lambda p: None
+
 if __name__ == '__main__':
     name, out, n = sys.argv[1], sys.argv[2], int(sys.argv[3])
     a, b = (int(sys.argv[4]), int(sys.argv[5])) if len(sys.argv) > 5 else (0, n - 1)
