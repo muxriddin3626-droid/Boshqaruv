@@ -51,7 +51,7 @@ function apply(s) {
   for (const i of s.bots) think(s, i);
   const lead = Math.max(...s.cars.map((c) => c.z));
   s.cars.forEach((c, i) => {
-    const more = sim.chase(c.z, lead) * (s.bots.includes(i) ? s.mind[i].skill * (s.easy ? 0.93 : 1) : 1);
+    const more = sim.chase(c.z, lead) * (s.bots.includes(i) ? s.mind[i].skill * (s.easy ? 0.88 : 1) : 1);
     sim.step(c, s.road, s.to[i], s.uses[i], TICK, more);
     // Marra vaqti qadam ichidagi ulushi bilan: bir qadamda yetganlar ham ajraladi.
     if (c.z >= LONG && !s.time[i]) s.time[i] = s.t * TICK - ((c.z - LONG) / Math.max(1, c.v)) * 1000;

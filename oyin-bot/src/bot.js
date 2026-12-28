@@ -733,7 +733,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       [
         '❓ <b>Yordam</b>\nBoʻlimni bosing, toʻliq ochiladi.',
         `🎮 <b>Oʻyinlar</b>\n${folded([
-          `<b>${Object.values(GAME).join(' / ')}</b> - reytingi yaqin onlayn raqib topadi, onlayn odamlarga ham taklif yuboradi. Yarim daqiqada odam chiqmasa, kompyuter raqib 🤖 qoʻshiladi.`,
+          `<b>${Object.values(GAME).join(' / ')}</b> - reytingi yaqin onlayn raqib topadi, onlayn odamlarga ham taklif yuboradi. 10 soniyada odam chiqmasa, kompyuter raqib 🤖 qoʻshiladi.`,
           '<b>Yashil tugmalar yoki 🎉 Davra oʻyinlari</b> - Mushukcha tarbiyasi, Makiyaj saloni, Yashirin buyumlar, Meva qoʻshish, Kafe bekasi, Pufakchalar jangi, Harflardan soʻz, Mashina poygasi, Boks, Basketbol, Aeroxokkey, Bombachi, Tanklar jangi, Savdogar, Sharlar poygasi, Kubiklar jangi, Yugurish poygasi, Ilonlar jangi, Penalti, Uy dizayni, Kim aybdor?, Meni bilasanmi?, Soʻz topish, Moda bellashuvi, Shirinliklar jangi, Tort ustasi, Juftini top, Mafiya, Ludo, Krokodil va boshqalar: tasodifiy odamlar yoki doʻstlaringiz bilan.',
           '<b>🏡 Bizning uyimiz</b> - juftlar uchun (18+): birga uy qurasiz va sevgi daraxtini oʻstirasiz. Koʻprik, Bir xil oʻylaymizmi va Bitta rasm, ikki qoʻl ham ikki kishiga.',
           "<b>👫 Do'st bilan</b> - do'stingizga yuboriladigan taklif havolasi.",
@@ -1069,7 +1069,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (result === 'playing') return sayPlaying(ctx);
     if (result === 'waiting') {
       await picture(ctx.from.id, katalog.imgOf(kind),
-        `🔎 <b>${GAME[kind]}: raqib qidirilmoqda...</b>\n\n${katalog.info(kind).about}\n\n${quote('Onlayn odamlarga ham yozaman. Yarim daqiqada odam topilmasa, kompyuter raqib 🤖 qoʻshaman.')}\n\nKutmasdan u bilan boshlash ham mumkin 👇`,
+        `🔎 <b>${GAME[kind]}: raqib qidirilmoqda...</b>\n\n${katalog.info(kind).about}\n\n${quote('Onlayn odamlarga ham yozaman. 10 soniyada odam topilmasa, kompyuter raqib 🤖 qoʻshaman.')}\n\nKutmasdan u bilan boshlash ham mumkin 👇`,
         Markup.inlineKeyboard([
           Object.entries(LEVELS).map(([level, text]) => btn(text, `bot:${kind}:${level}`)),
           [btn('✖️ Bekor qilish', 'stop')],

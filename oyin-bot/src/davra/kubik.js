@@ -84,7 +84,7 @@ function policy(s, i, easy) {
         if (n % SIZE < SIZE - 1 && (x === '.') !== (next[n + 1] === '.')) rough++;
         if (n + SIZE < next.length && (x === '.') !== (next[n + SIZE] === '.')) rough++;
       });
-      const mark = lines * 9 - rough + Math.random() * (easy ? 26 : 9);
+      const mark = lines * 9 - rough + Math.random() * (easy ? 48 : 9);
       if (!best || mark > best.mark) best = { mark, id: `${k}-${at}` };
     }
   });

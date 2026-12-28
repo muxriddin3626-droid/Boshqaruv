@@ -79,7 +79,7 @@ function seek(g) {
   seeking = true;
   listen();
   const panel = el('div', 'seek', el('b', '', g.icon), el('h2', '', 'Raqib qidirilmoqda...'),
-    el('p', '', 'Onlayn odamlarga ham yozamiz. Yarim daqiqada odam topilmasa, kompyuter raqib 🤖 qoʻshiladi.'),
+    el('p', '', 'Onlayn odamlarga ham yozamiz. 10 soniyada odam topilmasa, kompyuter raqib 🤖 qoʻshiladi.'),
     button('go', '🤖 Kutmasdan boshlash', once(async () => {
       const { game } = await api('solo', { kind: g.id });
       if (game) board(game);

@@ -71,7 +71,7 @@ function apply(s, i, id) {
 }
 
 function policy(s, i, easy) {
-  const slip = easy ? 0.24 : 0.1;
+  const slip = easy ? 0.36 : 0.1;
   const r = s.run[i];
   let { lane } = r;
   let list = '';

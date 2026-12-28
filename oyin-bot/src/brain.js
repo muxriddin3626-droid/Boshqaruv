@@ -10,8 +10,8 @@ const gomoku = require('./gomoku');
 const nardiBrain = require('./nardi-brain');
 
 const LEVELS = {
-  gentle: { chess: 1, checkers: 1, four: 1, ms: 200, random: 0.6 }, // yangi odam uchun: uni yutsa boʻladi
-  easy: { chess: 1, checkers: 1, four: 1, ms: 200, random: 0.3 },
+  gentle: { chess: 1, checkers: 1, four: 1, ms: 200, random: 0.8 }, // yangi odam uchun: uni yutsa boʻladi
+  easy: { chess: 1, checkers: 1, four: 1, ms: 200, random: 0.55 },
   medium: { chess: 2, checkers: 4, four: 4, ms: 500, random: 0 },
   hard: { chess: 6, checkers: 12, four: 20, ms: 1200, random: 0 },
 };

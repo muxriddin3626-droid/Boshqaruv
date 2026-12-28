@@ -39,10 +39,16 @@ function apply(s, i, id) {
   s.step++;
 }
 
+// Kuchsiz robot darvozada koʻpincha pastga sakraydi: tepaga tepilgan toʻpga yetolmaydi.
+function policy(s, i, easy) {
+  const low = easy && s.phase === 'pick' && i !== kicker(s) && Math.random() < 0.7;
+  return String((low ? 3 : 0) + Math.floor(Math.random() * (low ? 3 : 6)));
+}
+
 module.exports = {
   name: 'Penalti', icon: '⚽️', sizes: [2], ms: LIMIT.pick, decided,
   about: 'Navbat bilan tepasiz va darvozada turasiz. Joyni tanlang. 5 tadan zarba, kim koʻp gol ursa yutadi.',
-  start, step: (s) => s.step, waiting, legal, ok: (s, i, id) => legal(s, i).includes(id), apply, policy: () => String(Math.floor(Math.random() * 6)), result, order,
+  start, step: (s) => s.step, waiting, legal, ok: (s, i, id) => legal(s, i).includes(id), apply, policy, result, order,
   limit: (s) => LIMIT[s.phase],
   delay: () => 1500 + Math.random() * 2500,
   seat: (s, i, done) => ({ score: s.score[i], log: s.log[i], ready: s.phase === 'pick' && i in s.picks, place: place(s, i, done) }),

@@ -84,12 +84,12 @@ async function main() {
   const fillQueue = async () => {
     await lobby.addRobots().catch((e) => console.error('Navbat xatosi:', e.message));
     await closeStale().catch((e) => console.error('Efir xatosi:', e.message));
-    await party.sweep().catch((e) => console.error('Stol xatosi:', e.message));
     await tour.tick(tourSay).catch((e) => console.error('Turnir xatosi:', e.message));
     await rewards.closeWeeks(leagueSay).catch((e) => console.error('Liga xatosi:', e.message));
     setTimeout(fillQueue, 5000);
   };
   fillQueue();
+  setInterval(() => party.sweep().catch((e) => console.error('Stol xatosi:', e.message)), 1000);
   setInterval(() => away.tick(), 2000);
   const swapMs = Number(process.env.SWAP_MS ?? 3000); // testlarda 0: oʻchiq
   if (swapMs) setInterval(() => swap.tick(), swapMs);

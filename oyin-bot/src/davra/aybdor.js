@@ -73,8 +73,8 @@ function left(s, i) {
 function policy(s, i, easy) {
   const list = left(s, i);
   const any = (x) => x[Math.floor(Math.random() * x.length)];
-  if (easy && list.length > 1) {
-    if (list.length <= 4 && Math.random() < 0.3) return `a${any(list)}`;
+  if (easy && (list.length > 1 || Math.random() < 0.6)) {
+    if (list.length <= 4 && Math.random() < 0.4) return `a${any(list)}`;
     const rest = QUESTIONS.map((_, q) => q).filter((q) => !s.notes[i].asked.includes(q));
     if (rest.length) return `q${any(rest)}`;
   }

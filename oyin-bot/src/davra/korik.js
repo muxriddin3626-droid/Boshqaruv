@@ -49,7 +49,7 @@ module.exports = ({ salt, themes, ROUNDS, LIMIT, SIZES, fit, guess, about, wait 
   function policy(s, i, easy) {
     if (s.phase === 'dress') {
       const look = parse(guess(s.themes[s.q]));
-      return look.map((x, k) => (easy && Math.random() < 0.35 ? Math.floor(Math.random() * SIZES[k]) : x)).join('.');
+      return look.map((x, k) => (easy && Math.random() < 0.6 ? Math.floor(Math.random() * SIZES[k]) : x)).join('.');
     }
     const list = legal(s, i);
     const best = [...list].sort((a, b) => fit(s.themes[s.q], s.looks[s.stage[b]]) - fit(s.themes[s.q], s.looks[s.stage[a]]))[0];

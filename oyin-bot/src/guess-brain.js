@@ -16,7 +16,7 @@ function think(core, k, level) {
   const first = core.sample(k, mix);
   const roots = core.legal(first);
   if (roots.length === 1) return roots[0];
-  if ((level === 'easy' && Math.random() < 0.6) || (level === 'gentle' && Math.random() < 0.85)) return roots[Math.floor(Math.random() * roots.length)];
+  if ((level === 'easy' && Math.random() < 0.8) || (level === 'gentle' && Math.random() < 0.95)) return roots[Math.floor(Math.random() * roots.length)];
   if (level !== 'hard') return core.policy(first);
 
   const score = new Map(roots.map((id) => [id, id === core.policy(first) ? 0.5 : 0]));

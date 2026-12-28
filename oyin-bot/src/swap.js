@@ -55,7 +55,7 @@ async function invite(id, kind) {
   for (const g of choose(rooms().filter((r) => !isTable(r) && r.kind === kind && free(r)))) {
     const host = hostOf(g);
     if (host === id || (await db.blocked(host, id))) continue;
-    if (!(await lobby.hold(id, kind))) return; // qidiruv toʻxtadi yoki raqib topildi
+    if (!(await lobby.hold(id, kind, 15000))) return; // qidiruv toʻxtadi yoki raqib topildi
     if (free(g)) return ask(g, { visitor: id });
   }
 }

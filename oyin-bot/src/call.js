@@ -66,7 +66,7 @@ async function seek(host, kind, table = null) {
   const list = await fans(host, table ? `p:${kind}` : kind, table?.rules.adult);
   const me = list.length && (await db.getUser(host));
   if (!me || me.banned) return;
-  // Shu orada raqib topilgan yoki qidiruv to'xtatilgan bo'lishi mumkin. Javob berishga ulgursin deb robot kechroq keladi.
+  // Shu orada raqib topilgan yoki qidiruv to'xtatilgan bo'lishi mumkin. Robot kechikmaydi: kech rozi bo'lgan odam robotning o'rniga o'tiradi.
   if (!(await (table ? party.hold(table) : lobby.hold(host, kind)))) return;
   const c = { code: crypto.randomBytes(8).toString('hex'), host, kind, table, sent: new Map() };
   calls.set(c.code, c);

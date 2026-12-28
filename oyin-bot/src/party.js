@@ -16,7 +16,7 @@ const { shuffle } = require('./dice');
 
 const SPEED = (Number(process.env.PARTY_TURN_MS) || 40000) / 40000; // testlar uchun
 const AUTO = 0.3; // o'zi yurmayotgan o'yinchi ortiqcha kuttirmasin
-const FILL_MS = Number(process.env.PARTY_FILL_MS) || 12 * 1000; // ochiq stolda odam kutish
+const FILL_MS = Number(process.env.PARTY_FILL_MS) || 10 * 1000; // ochiq stolda odam kutish
 const OPEN_MS = 30 * 60 * 1000; // do'stlar stoli
 const KEEP_MS = 10 * 60 * 1000;
 const ROBOT_MS = 1800;
@@ -155,8 +155,8 @@ function wait(t, userId) {
   if (t.open) events.emit('wait', t, userId);
   return t;
 }
-// Onlayn odamlarga taklif ketdi: javob berishga ulgursin.
-function hold(t, more = FILL_MS * 0.4) {
+// Stol hali odam kutyaptimi? more - jonli odamdan javob kutilyapti, robotlar shuncha kechroq keladi.
+function hold(t, more = 0) {
   if (t.status !== 'open') return false;
   t.since += more;
   events.emit('update', t);
@@ -296,7 +296,7 @@ const limitOf = (t) => (t.rules.limit?.(t.engine) ?? t.rules.ms) * SPEED;
 
 // Robotlar ataylab sekin va kuchsiz oʻynaydi: policy(engine, i, true) va engine.easy.
 // Vaqt boʻyicha oʻzi yuradigan oʻyinlarda (rules.steady) va jamoa oʻyinlarida kechikish oʻzgarmaydi.
-const DUMB = 0.4; // yurishlari sanoqli oʻyinlarda shuncha ulushi tasodifiy
+const DUMB = 0.6; // yurishlari sanoqli oʻyinlarda shuncha ulushi tasodifiy
 function pace(t) {
   const { rules, engine } = t;
   const ms = rules.delay?.(engine) ?? ROBOT_MS;

@@ -136,11 +136,11 @@ function think(s, i) {
   const hot = danger(s);
   if (hot.has(m.at)) {
     // Shoshilmagan robot ba'zan kech qochadi, shuning uchun uni yutsa bo'ladi.
-    if (hot.get(m.at) > 9 && Math.random() < (s.easy ? 0.6 : 0.3)) return null;
+    if (hot.get(m.at) > 9 && Math.random() < (s.easy ? 0.7 : 0.3)) return null;
     const out = route(s, i, hot, (k) => !hot.has(k));
     return out?.first ? `m${out.first}` : null;
   }
-  if (Math.random() < (s.easy ? 0.45 : 0.12)) return null; // robot ham o'ylanib qoladi
+  if (Math.random() < (s.easy ? 0.62 : 0.12)) return null; // robot ham o'ylanib qoladi
   const foes = s.men.flatMap((x, j) => (j !== i && x.alive ? [x.at] : []));
   const mine = s.bombs.filter((b) => b.i === i).length;
   const reach = (k) => blast(s, k, m.power);

@@ -62,7 +62,7 @@ function think(s, i) {
   const far = (k) => Math.min(...s.apples.map((a) => Math.abs((a % W) - (k % W)) + Math.abs(Math.floor(a / W) - Math.floor(k / W))));
   const ways = [dir, (dir + 1) % 4, (dir + 3) % 4].map((d) => ({ d, to: ahead(s, body[0], d) })).filter(({ to }) => to >= 0 && !full.has(to));
   if (!ways.length) return dir;
-  const careful = Math.random() < (s.easy ? 0.68 : 0.8); // robot ba'zan adashadi
+  const careful = Math.random() < (s.easy ? 0.55 : 0.8); // robot ba'zan adashadi
   const mark = ({ d, to }) => (careful ? Math.min(40, area(s, to, full, 40)) * 3 : 0) - far(to) + (d === dir ? 0.5 : 0);
   return ways.sort((a, b) => mark(b) - mark(a))[0].d;
 }

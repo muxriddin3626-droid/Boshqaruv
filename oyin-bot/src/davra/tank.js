@@ -75,7 +75,7 @@ function policy(s, i, easy) {
       if (miss < best.miss) best = { miss, angle, power: p };
     }
   }
-  const shake = easy ? 13 : Math.max(2, 8 - Math.floor(s.step / s.n) * 0.8);
+  const shake = easy ? 20 : Math.max(2, 8 - Math.floor(s.step / s.n) * 0.8);
   const near = (v, w, a, b) => Math.round(Math.max(a, Math.min(b, v + (Math.random() + Math.random() - 1) * 2 * w)));
   const guns = Object.keys(sim.GUNS).filter((g) => g === 'oddiy' || (s.tanks[i].bag[g] > 0 && s.step >= s.n * 2));
   return `${guns[Math.floor(Math.random() * guns.length)]},${near(best.angle, shake, 0, 180)},${near(best.power, shake, 10, 100)}`;

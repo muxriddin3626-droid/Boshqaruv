@@ -68,7 +68,7 @@ function policy(s, i, easy) {
   // Birinchi ikki urinishda mavzuga qaramaydi, keyin ro'yxatdan mosini qidiradi.
   const list = WORDS.filter((x) => (rows.length < 2 || x[1] === topic) && !rows.includes(x[0]) && fits(x));
   const loose = WORDS.filter((x) => !rows.includes(x[0]));
-  const from = list.length && Math.random() < (easy ? 0.2 : 0.55) ? list : loose;
+  const from = list.length && Math.random() < (easy ? 0.08 : 0.55) ? list : loose;
   return from[Math.floor(Math.random() * from.length)][0];
 }
 

@@ -6,8 +6,7 @@ const db = require('./db');
 const games = require('./games');
 const robot = require('./robot');
 
-const ROBOT_WAIT_MS = 12 * 1000; // navbat 5 soniyada bir tekshiriladi
-const HOLD_MS = 15 * 1000; // onlayn odamlarga taklif ketgan bo'lsa, robot shuncha kechroq keladi
+const ROBOT_WAIT_MS = 10 * 1000; // odam topilmasa, robot shundan keyin keladi
 const INVITE_MS = 24 * 60 * 60 * 1000;
 
 const events = new EventEmitter(); // 'wait' (id, kind) - navbatda qoldi, 'stop' (id)
@@ -48,6 +47,7 @@ const search = locked(async (userId, kind) => {
   }
   await db.run('INSERT OR REPLACE INTO oyin_queue VALUES (?, ?, ?)', userId, kind, Date.now());
   events.emit('wait', userId, kind);
+  soon();
   return 'waiting';
 });
 
@@ -56,9 +56,12 @@ const cancel = locked(async (id) => {
   events.emit('stop', id);
 });
 
-// Hali qidiryaptimi? Bo'lsa, robot kelishini kechiktiradi.
-const hold = async (id, kind) =>
-  (await db.all('UPDATE oyin_queue SET since = since + ? WHERE user_id = ? AND kind = ? RETURNING user_id', HOLD_MS, id, kind)).length > 0;
+// Hali qidiryaptimi? more - jonli odamdan javob kutilyapti, robot shuncha kechroq keladi.
+const hold = async (id, kind, more = 0) => {
+  const waits = (await db.all('UPDATE oyin_queue SET since = since + ? WHERE user_id = ? AND kind = ? RETURNING user_id', more, id, kind)).length > 0;
+  if (waits && more) soon(more);
+  return waits;
+};
 
 // Taklifga rozi bo'lgan odamni aynan qidirgan odam bilan ulaydi. Natija: 'started' | 'playing' | 'late'
 const meet = locked(async (userId, hostId, kind) => {
@@ -89,7 +92,7 @@ const unite = locked(async (a, b) => {
   return true;
 });
 
-// Yarim daqiqacha odam topilmaganlarga robot qo'shadi.
+// 10 soniyada odam topilmaganlarga robot qo'shadi.
 const addRobots = locked(async () => {
   const rows = await db.all(
     'DELETE FROM oyin_queue WHERE since < ? RETURNING user_id, kind',
@@ -101,6 +104,11 @@ const addRobots = locked(async () => {
     await games.create(kind, id, robot.forQueue(user[kind]), { auto: true });
   }
 });
+
+// Robot aynan vaqtida kelsin, navbat tekshiruvini (src/index.js) kutib qolmasin.
+function soon(more = 0) {
+  setTimeout(() => addRobots().catch((e) => console.error('Navbat xatosi:', e.message)), ROBOT_WAIT_MS + more + 50).unref();
+}
 
 // Natija: 'started' | 'playing'
 const withRobot = locked(async (userId, kind, level) => {

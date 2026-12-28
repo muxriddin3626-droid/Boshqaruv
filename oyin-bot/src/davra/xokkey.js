@@ -49,7 +49,7 @@ function think(s, i) {
       if (near) most = 7.5;
     } else [tx, ty] = [x + (mind.off || 0), Math.max(y + 14, H - 30)];
   }
-  if (s.easy) most *= 0.62;
+  if (s.easy) most *= 0.48;
   const far = Math.hypot(tx - mx, ty - my);
   const k = far ? Math.min(1, most / far) : 0;
   return [mx + (tx - mx) * k, flip(my + (ty - my) * k)];

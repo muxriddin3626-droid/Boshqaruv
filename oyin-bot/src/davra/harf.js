@@ -45,10 +45,10 @@ function apply(s, i, id) {
     s.step++;
   }
 }
-function policy(s, i) {
+function policy(s, i, easy) {
   const left = s.list[s.q].words.filter((w) => !s.got[i].includes(w));
   // Qisqa so'zlar ko'proq topiladi.
-  const pick = left.flatMap((w) => Array(9 - w.length).fill(w));
+  const pick = left.flatMap((w) => Array((9 - w.length) ** (easy ? 3 : 1)).fill(w));
   return pick[Math.floor(Math.random() * pick.length)];
 }
 

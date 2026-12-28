@@ -48,7 +48,7 @@ function apply(s, i, id) {
     sim.run(p.sim, sim.TIME);
     p.done = true;
   } else if (move === 'r' || move === 'z') {
-    if (now > 0) robot(s, i, now, move === 'z' ? 2 : 1); // 'z' - sekin robot
+    if (now > 0) robot(s, i, now, move === 'z' ? 3 : 1); // 'z' - sekin robot
     p.n++;
   } else {
     for (const [t, a] of list(move)) if (t <= now + 700) sim.tap(p.sim, t, a); // kelmagan vaqtda pishirib bo'lmaydi

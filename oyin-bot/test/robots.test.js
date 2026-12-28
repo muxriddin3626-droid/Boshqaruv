@@ -76,3 +76,18 @@ test('admin oʻchirsa, eski robotlar qoladi va sozlama saqlanadi', async () => {
   await robot.setExtra(true);
   assert.equal(robot.extraOn(), true);
 });
+
+test('robot 10 soniyada keladi, odam topilsa kelmaydi', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() });
+  const turn = async () => { for (let k = 0; k < 30; k++) await new Promise((r) => setImmediate(r)); };
+  assert.equal(await lobby.search(1, 'gomoku'), 'waiting');
+  t.mock.timers.tick(9500);
+  await turn();
+  assert.equal(games.activeOf(1), null);
+  t.mock.timers.tick(600);
+  await turn();
+  const g = games.activeOf(1);
+  assert.ok(Object.values(g.players).some((id) => id < 0));
+  t.mock.timers.reset();
+  await games.drop(g);
+});
