@@ -48,7 +48,7 @@
     h1.replaceChildren(el('span', '', d.groom), el('small', '', '&'), el('span', '', d.bride));
     h1.before(el('p', 'inv', "Nikoh to'yiga taklifnoma"));
     $('heroImg').src = still(1);
-    if (d.photo) {
+    if (d.photo && !THEMES[d.theme].slot) {
       const f = el('div', 'ph rv');
       const i = el('img');
       i.src = d.photo;
@@ -89,12 +89,33 @@
     $('manzil').prepend(zal);
   }
 
+  // Oltin tirqishdan asta chiqib keladigan polaroid rasm, ostida manzil va sanoq
+  function slot(d) {
+    document.documentElement.dataset.slot = '';
+    const h1 = document.querySelector('.hero h1');
+    h1.style.setProperty('--tn', Math.max(12, d.groom.length + d.bride.length + 3));
+    const box = el('div', 'slot');
+    const feed = el('div', 'feed');
+    const pola = el('div', 'pola');
+    const i = el('img');
+    i.src = d.photo || '/img/bantik-juft.webp';
+    i.alt = d.photo ? `${d.groom}, ${d.bride}` : '';
+    pola.append(i, $('heroDate'));
+    feed.append(pola);
+    box.append(el('i', 'bar'), feed);
+    const under = el('div', 'under');
+    $('cdBox').classList.remove('rv');
+    under.append(el('p', 'sv', d.venue), $('cdBox'));
+    h1.after(box, under);
+  }
+
   function finish(d) {
     const [y, m, day] = d.date.split('-').map(Number);
     $('heroDate').textContent = `${two(day)} · ${two(m)} · ${y}`;
     $('days').hidden = true;
     $('cdBox').after(Kino.calendar(y, m, day, d.time));
     Bloom.icons();
+    if (THEMES[d.theme].slot) slot(d);
     if (THEMES[d.theme].arch) arches(y, m, day, d.time);
   }
   window.Wow = { build, finish };

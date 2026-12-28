@@ -1100,22 +1100,8 @@ def silk(m, x0, x1, z0, z1, y, amp=.3, n=300, k=260, edge=0., ph=0.):
     f = 1.5 * f
     return surf(np.stack([X, y + amp * f * .5, Z], -1), m)
 
-def gortenziya():
-    world('#3a1a30', .35)
-    paper = mat('#6a2448', .72, bump=(45, .16), Sheen_Weight=.25, Sheen_Tint='#c06a94')
-    inner = mat('#eef0f8', .7, bump=(40, .1))
-    g = gold(.3, '#eab35c', Emission_Color='#c98f3a', Emission_Strength=.18)
-    silk(mat('#34102b', .46, Sheen_Weight=.8, Sheen_Roughness=.3, Sheen_Tint='#e08ac0'), -4.5, 4.5, -5.5, 5.5, 3.6, -.55)
-    P = pros('PINK', 'MINT', 'CREAM')
-    gul = empty((0, 1.7, 0))
-    hydrangea(P['PINK'], (-.55, .1, -3.55), 1.25, 105, .34, parent=gul)
-    hydrangea(P['MINT'], (1.35, -.1, -4.1), 1.0, 90, .36, parent=gul)
-    hydrangea(P['CREAM'], (-2.0, -.3, -4.35), .8, 70, .38, parent=gul)
-    st = mat('#7f8a4c', .6)
-    sprig((-1.5, .5, -3.6), 7, 1.5, P['CREAM'], st, gul, .5)
-    sprig((1.45, .5, -3.7), 7, 1.55, P['CREAM'], st, gul, .45)
-    lf = mat('#3c5a3a', .45, noise=('#5f7d4c', 2, .3), Coat_Weight=.2)
-    for x, z, r in ((-1.55, -3.1, -.7), (.55, -3.2, .75), (1.7, -3.55, .5), (.75, -3.5, .2)): leaf(1.0, .34, lf, (x, .5, z), (math.radians(75), r, 0), gul)
+def konvert(paper, inner, g):
+    """Ekranni to'ldirgan konvert: cho'ntak, ichidagi qog'oz, yuqori qopqoq va uning ilgak balandligi"""
     # konvert: old cho'ntak (yon qanotlar va pastki qopqoq), ichida oq qog'oz
     cho = empty()
     for s in (-1, 1): plate([[(s * x, z) for x, z in ((.12, -1.95), (.3, -1.45), (5.4, 5.0), (5.4, -6), (.25, -6))][::s]], .03, paper, .012, cho)
@@ -1135,6 +1121,25 @@ def gortenziya():
     plate([fp], .035, paper, .014, flap)
     bk = plate([[(x * .97, z * .97 - .02) for x, z in fp]], .004, inner, 0, flap)
     bk.location.y = .03
+    return cho, qog, flap, H
+
+def gortenziya():
+    world('#3a1a30', .35)
+    paper = mat('#6a2448', .72, bump=(45, .16), Sheen_Weight=.25, Sheen_Tint='#c06a94')
+    inner = mat('#eef0f8', .7, bump=(40, .1))
+    g = gold(.3, '#eab35c', Emission_Color='#c98f3a', Emission_Strength=.18)
+    silk(mat('#34102b', .46, Sheen_Weight=.8, Sheen_Roughness=.3, Sheen_Tint='#e08ac0'), -4.5, 4.5, -5.5, 5.5, 3.6, -.55)
+    P = pros('PINK', 'MINT', 'CREAM')
+    gul = empty((0, 1.7, 0))
+    hydrangea(P['PINK'], (-.55, .1, -3.55), 1.25, 105, .34, parent=gul)
+    hydrangea(P['MINT'], (1.35, -.1, -4.1), 1.0, 90, .36, parent=gul)
+    hydrangea(P['CREAM'], (-2.0, -.3, -4.35), .8, 70, .38, parent=gul)
+    st = mat('#7f8a4c', .6)
+    sprig((-1.5, .5, -3.6), 7, 1.5, P['CREAM'], st, gul, .5)
+    sprig((1.45, .5, -3.7), 7, 1.55, P['CREAM'], st, gul, .45)
+    lf = mat('#3c5a3a', .45, noise=('#5f7d4c', 2, .3), Coat_Weight=.2)
+    for x, z, r in ((-1.55, -3.1, -.7), (.55, -3.2, .75), (1.7, -3.55, .5), (.75, -3.5, .2)): leaf(1.0, .34, lf, (x, .5, z), (math.radians(75), r, 0), gul)
+    cho, qog, flap, H = konvert(paper, inner, g)
     # oltin nishon: gortenziya va oval hoshiya
     em = empty((0, -.045, -H + .55))
     em.parent = flap
@@ -1168,6 +1173,63 @@ def gortenziya():
         u = seg(p, .38, 1)
         gul.location.z = lerp(-1.8, 0, u)
         gul.rotation_euler = (0, 0, lerp(.35, 0, u))
+        aim(cam, (0, -13, .2), (0, 0, 0), lerp(8.3, 7.9, seg(p, 0, 1)))
+    return upd
+
+def bantik():
+    """Ko'k kigiz konvert va pushti atlas bantik; oxirida ism va rasm uchun bo'sh ko'k sahifa"""
+    world('#c9d2f2', .55)
+    paper = mat('#6f86d6', .95, bump=(70, .55), noise=('#9aacec', 38, .22), Sheen_Weight=.35, Sheen_Tint='#dfe6ff')
+    inner = mat('#fbeeec', .8, bump=(40, .12))
+    g = gold(.3, '#e2b27a')
+    atlas = mat('#f7aaa6', .3, Sheen_Weight=.35, Sheen_Roughness=.3, Sheen_Tint='#ffe9e4', Coat_Weight=.2)
+    bg = mat('#8fa3e4', .95, bump=(70, .3), noise=('#a3b4ee', 38, .25))
+    mesh([(-9, 2.6, -9), (9, 2.6, -9), (9, 2.6, 9), (-9, 2.6, 9)], [(0, 1, 2, 3)], bg)
+    cho, qog, flap, H = konvert(paper, inner, g)
+    def bow(root):
+        t, u = np.meshgrid(np.linspace(0, 1, 70), np.linspace(-1, 1, 25), indexing='ij')
+        for sd in (-1, 1):
+            a = TAU * t
+            q = (1 - np.cos(a)) / 2                                      # 0 tugunda, 1 eng chetda
+            hw = .10 + .30 * q ** .7 * (1 - .12 * q) * np.sqrt(np.clip(1 - .55 * q ** 6, 0, 1))
+            x = sd * (.06 + .92 * q ** .85 * (1 - .13 * np.abs(u) ** 2.5 * q ** 3))
+            z = .30 * q ** 1.1 + u * hw - .05 * np.sin(np.pi * q) + .06 * u * q * np.sin(a)
+            y = -.26 * np.sin(a) * (1 - .25 * u * u) - .035 * np.cos(u * 9 + sd) * (1 - q) ** 1.5 - .03 * np.sin(q * 5 + u * 2)
+            surf(np.stack([x, y - .1, z], -1), atlas, root, thick=.012)
+            s, v = np.meshgrid(np.linspace(0, 1, 60), np.linspace(-1, 1, 21), indexing='ij')
+            w = .075 + .17 * s ** .8
+            ang = .62 + .12 * sd * .4
+            L = 1.12 * s + (-.17 * (1 - np.abs(v)) * s ** 6)             # uchi qaldirg'och dumi shaklida
+            cx, cz = L * math.sin(ang) + .10 * np.sin(s * 4), -L * math.cos(ang)
+            X, Z = cx + v * w * math.cos(ang), cz + v * w * math.sin(ang)
+            Y = -.05 - .09 * np.sin(s * 5 + 1) * s - .035 * np.cos(v * 7) * (1 - s)
+            surf(np.stack([sd * X, Y, Z], -1), atlas, root, thick=.012)
+        th, ph = np.meshgrid(np.linspace(0, TAU, 60, endpoint=False), np.linspace(0, np.pi, 30), indexing='ij')
+        r = 1 + .06 * np.cos(ph * 9)
+        surf(np.stack([.135 * np.sin(ph) ** .6 * np.cos(th) * r, -.16 - .15 * np.sin(ph) ** .6 * np.sin(th) * r, .17 * np.cos(ph) + .02], -1).transpose(1, 0, 2), atlas, root, wrap=True)
+        return root
+    b = empty((0, -.08, -H - 1.02))
+    b.parent = flap
+    bow(b)
+    b.scale = (1.02, 1.02, 1.02)
+    # yakuniy sahifadagi lenta va bantik
+    low = empty((0, 2.45, -3.1))
+    x, u = np.meshgrid(np.linspace(-3.4, 3.4, 200), np.linspace(-1, 1, 15), indexing='ij')
+    surf(np.stack([x, .06 - .05 * np.sin(x * 2.3) - .03 * np.cos(u * 6 + x), .16 * u + .05 * np.sin(x * 1.3)], -1), atlas, low, thick=.01)
+    bow(empty((0, -.05, 0))).parent = low
+    lamp('AREA', (-4, -7, 7), 1250, '#fff1e6', 1.6, (0, 0, 0))
+    lamp('AREA', (5, -5, -2), 150, '#dfe6ff', 3, (0, 0, -1))
+    cam = camera((0, -13, 0), (0, 0, 0), 8)
+    def upd(p):
+        t = seg(p, .06, .58)
+        flap.rotation_euler = (-math.radians(165 * t), 0, 0)
+        for c in flap.children_recursive: c.hide_render = t > .97
+        a, k = seg(p, .34, .9), seg(p, .42, .98)
+        cho.location.z, qog.location.z = -9.5 * a, lerp(0, -10.5, k) + .35 * seg(p, .1, .4)
+        w = seg(p, .5, 1)
+        low.rotation_euler = (0, lerp(.25, 0, w), 0)
+        low.scale = (lerp(.8, 1, w),) * 3
+        b.rotation_euler = (0, .05 * math.sin(p * 30) * (1 - seg(p, .05, .2)), 0)
         aim(cam, (0, -13, .2), (0, 0, 0), lerp(8.3, 7.9, seg(p, 0, 1)))
     return upd
 

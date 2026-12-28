@@ -440,3 +440,22 @@
 .zal-d{display:grid;justify-items:center;margin:14px auto;font:300 3.4rem/1 var(--serif)}.zal-d span+span:before{content:"·";display:block;font-size:1.2rem;line-height:1.1;text-align:center}
 [data-arch] .loc .card{max-width:none;padding:6px 0 0;background:none;box-shadow:none;color:var(--txt)}[data-arch] .loc .card:before,[data-arch] .loc .house{display:none}[data-arch] .loc h2{font-size:1rem;font-family:var(--sans);font-weight:500!important;letter-spacing:.2em;color:var(--muted)}[data-arch] .loc h2:after{display:none!important}[data-arch] .venue{font-size:2.1rem;font-weight:300;color:#fff}[data-arch] .loc .addr{color:var(--txt)}[data-arch] .mapbtns a{color:#fff;border-color:rgba(255,255,255,.45);border-radius:99px;background:rgba(255,255,255,.07)}
 [data-arch] .sws{gap:8px}[data-arch] .sws i{position:relative;overflow:hidden;width:54px;height:60px;border-radius:99px 99px 0 0}[data-arch] .sws i:after{content:"";position:absolute;inset:0;background:linear-gradient(118deg,transparent 18%,rgba(255,255,255,.35) 27%,transparent 38%,rgba(0,0,0,.22) 50%,rgba(255,255,255,.28) 62%,transparent 74%,rgba(0,0,0,.18) 90%)}
+
+/* Bantik: oltin tirqishdan chiqadigan polaroid */
+[data-theme=bantik]{--serif:'Cormorant Garamond',Georgia,serif;--w:#4a5fae;--bg1:#eff2fe;--w2:#e2e8fc;--dark:#cdd7f8;--page:#8fa3e4;--head:#4a5fae;--ink2:#7583b8;--txt:#46548c;--muted:#6574ab;--line:rgba(74,95,174,.28);--gold:#d79a78;--gold2:#a8624c;--cream:#fffafa;--paper:#fffafa;--card:rgba(255,255,255,.72);--bt:#2b1710;--nv:#5268ba;--ty:10%;--hf:'Great Vibes';--hw:400;--hs:0 1px 10px rgba(50,70,150,.45);--fd:transparent;--rr:24px;--pr:24px}
+[data-slot] .hero-txt{left:12px;right:12px;text-align:center}[data-slot] h1{display:block;white-space:nowrap;margin:10px 0 14px;font-size:min(3.5rem,calc(min(100vw,460px)*.8/(var(--cw,.41)*var(--tn))))}[data-slot] h1 :is(span,small){display:inline-block}[data-slot] h1 small{font-size:.7em;margin:0 .28em}
+[data-slot] .hero:after{background:none}[data-slot] .go .hero .pic{animation:none}
+[data-slot]:is([lang=ru],[lang=uz-Cyrl]){--cw:.5}
+.slot{--pw:min(47vw,25svh,210px);position:relative;width:calc(var(--pw)*1.75);margin:0 auto}
+.bar{position:relative;z-index:2;display:block;height:11px;border-radius:99px;background:linear-gradient(#f7d9b4,#c98d62 35%,#7a4630 45% 60%,#e8b88f 70%,#b9794f);box-shadow:0 5px 10px rgba(40,50,110,.35);opacity:0}
+.feed{width:calc(var(--pw) + 30px);margin:-6px auto 0;padding:0 15px 22px;overflow:hidden}
+.pola{width:var(--pw);padding:calc(var(--pw)*.06) calc(var(--pw)*.06) 0;background:linear-gradient(#ececf2,#fff 12%,#fdfcfb);box-shadow:0 10px 18px -6px rgba(35,45,105,.5);transform:translateY(-114%)}
+.hero .pola img{position:static;display:block;width:100%;height:auto;aspect-ratio:1/1.06;object-fit:cover;filter:grayscale(1)!important;opacity:1!important}
+[data-slot] .pola #heroDate{margin:0;padding:.34em 0 .42em;font:500 calc(var(--pw)*.125)/1 Caveat,cursive;letter-spacing:.06em;color:#5a5a68;text-shadow:none;animation:none!important;opacity:1}
+.go :is(.bar,.under){opacity:1}.go .bar{animation:kin .9s ease 1.3s both}.go .pola{animation:pola 3.6s cubic-bezier(.3,.05,.35,1) 2s both}
+@keyframes pola{0%{transform:translateY(-114%)}16%{transform:translateY(-84%)}22%{transform:translateY(-84%)}55%{transform:translateY(-34%)}62%{transform:translateY(-34%)}100%{transform:none}}
+.under{opacity:0}.go .under{animation:kin 1.2s ease 5.2s both}
+[data-slot] .hero .sv{margin:0 0 8px;font:500 .74rem/1.5 var(--sans);letter-spacing:.18em;text-transform:uppercase}
+[data-slot] #cdBox{margin:0}[data-slot] #cdLabel{display:none}[data-slot] .hero .cd{gap:0;margin:0 auto}[data-slot] .hero .cd div{min-width:62px;width:62px;padding:0;border:0;background:none;color:#fff;font-size:.62rem}[data-slot] .hero .cd b{color:#fff;font:500 1.75rem/1.15 var(--serif)}
+@media(prefers-reduced-motion:reduce){.pola{transform:none}.bar,.under{opacity:1}}
+[data-theme=bantik] :is(#nav,footer){--gold2:#ffd9d2}[data-theme=bantik] .final{justify-content:flex-start;padding-top:110px}[data-theme=bantik] .final h2:after{filter:brightness(2)}
