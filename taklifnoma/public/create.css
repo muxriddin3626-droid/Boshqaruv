@@ -1,12 +1,12 @@
 *{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
 body{background:#f4efe8;color:#2a1a1d;font:400 15px/1.6 Montserrat,system-ui,sans-serif}
-header{background:#3a0f1c url(/img/silk.webp) center/cover;color:#fff;text-align:center;padding:34px 20px 40px;text-shadow:0 1px 10px #000}
+header{background:#3a0f1c url(/img/silk-bordo.webp) center/cover;color:#fff;text-align:center;padding:34px 20px 40px;text-shadow:0 1px 10px #000}
 h1{font:400 3rem/1.2 'Great Vibes',cursive;margin:6px 0}header a{color:#f0d9ae}
 main{max-width:620px;margin:-16px auto 0;padding:0 14px 40px;position:relative}
 section{background:#fff;border-radius:12px;padding:22px 20px;margin-bottom:14px;box-shadow:0 6px 24px -18px #4a1424}
 h2{font-size:1.05rem;font-weight:600;color:#4a1424}h3{font-size:.95rem;margin-top:22px}
 label,fieldset{display:block;margin-top:14px;font-size:.84rem;color:#6d4b52;border:0}
-input:not([type=color]),textarea{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid #dcc9c9;border-radius:8px;background:#fff;font:inherit;font-size:16px;color:#2a1a1d;resize:vertical}
+input:not([type=color],[type=radio]),textarea{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid #dcc9c9;border-radius:8px;background:#fff;font:inherit;font-size:16px;color:#2a1a1d;resize:vertical}
 :focus-visible{outline:2px solid #a5764c;outline-offset:1px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two>*{min-width:0}
 .cols{display:flex;gap:10px;margin-top:6px}.cols input{width:48px;height:44px;border:1px solid #dcc9c9;border-radius:8px;background:#fff;padding:3px}
@@ -19,3 +19,8 @@ button,.open{font:inherit;font-weight:500;cursor:pointer;border:1px solid #4a142
 .note{font-size:.84rem;margin-top:12px}
 .row{display:flex;gap:10px;align-items:flex-start;border-top:1px solid #eee0e0;padding:10px 0}.row div{flex:1;min-width:0;overflow-wrap:anywhere}
 .row small{display:block;color:#6d4b52}.row button{min-height:36px;padding:0 12px;font-size:.8rem}
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.themes label{position:relative;text-align:center;cursor:pointer}
+.themes img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;margin-bottom:4px}.themes input{position:absolute;opacity:0}
+.themes :checked+img{outline:3px solid #a5764c;outline-offset:2px}.themes :focus-visible+img{outline:3px solid #2a1a1d;outline-offset:2px}
+.card{background:#f8f4ef;border-radius:8px;padding:14px;margin-top:14px;text-align:center}.card b{display:block;font-size:1.25rem;letter-spacing:.05em;font-weight:600}
+#payMsg{color:#a02020;min-height:1.6em}#payForm button{background:#4a1424;color:#fff;width:100%}

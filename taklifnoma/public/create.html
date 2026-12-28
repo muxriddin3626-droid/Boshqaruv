@@ -22,12 +22,27 @@
     <p class="note">Ikkinchi havolani saqlab qo'ying va hech kimga bermang. Yo'qolsa, tiklab bo'lmaydi.</p>
     <a class="open" id="lOpen" target="_blank">Taklifnomani ochish</a>
   </section>
+  <section id="pay" hidden>
+    <h2 id="payHead"></h2><p id="payText"></p>
+    <form id="payForm">
+      <p class="card"><b id="payCard"></b><span id="payHolder"></span></p>
+      <label>Telefon yoki Telegram manzilingiz<input id="payContact" maxlength="60" required></label>
+      <label>To'lov cheki surati<input type="file" id="payFile" accept="image/*" required></label>
+      <p id="payMsg" role="alert"></p><button>Chekni yuborish</button>
+    </form>
+  </section>
   <section id="answers" hidden>
     <h2>Mehmonlar javobi</h2>
     <p id="stat"></p><div id="rsvps"></div>
     <h3>Tilaklar</h3><div id="wishes"></div>
   </section>
   <form id="f">
+    <section><h2>Dizayn</h2><div class="themes">
+      <label><input type="radio" name="theme" value="bordo" checked><img src="/img/silk-bordo.webp" alt="">Bordo</label>
+      <label><input type="radio" name="theme" value="zumrad"><img src="/img/silk-zumrad.webp" alt="">Zumrad</label>
+      <label><input type="radio" name="theme" value="tun"><img src="/img/silk-tun.webp" alt="">Tun</label>
+      <label><input type="radio" name="theme" value="shampan"><img src="/img/silk-shampan.webp" alt="">Shampan</label>
+    </div></section>
     <section><h2>Kelin-kuyov</h2>
       <div class="two"><label>Kuyov ismi<input name="groom" maxlength="40" required></label><label>Kelin ismi<input name="bride" maxlength="40" required></label></div>
       <label>Bosh surat (oq-qora ko'rinadi, ixtiyoriy)<input type="file" id="photo" accept="image/*"></label>
@@ -47,7 +62,7 @@
 19:00 To'y bazmi
 21:00 To'y torti
 22:30 Tantana yakuni</textarea></label>
-      <label>Dress-kod (bo'sh qolsa, ko'rinmaydi)<input name="dress" maxlength="300" value="Bordo, qora va sutrang liboslar kechamizga juda yarashadi."></label>
+      <label>Dress-kod (bo'sh qolsa, ko'rinmaydi)<input name="dress" maxlength="300" value=""></label>
       <fieldset><legend>Dress-kod ranglari</legend><div class="cols" id="cols"><input type="color" value="#4a1424" aria-label="1-rang"><input type="color" value="#141213" aria-label="2-rang"><input type="color" value="#f4efe8" aria-label="3-rang"><input type="color" value="#b98a8f" aria-label="4-rang"></div></fieldset>
     </section>
     <section><h2>Anketa</h2>
@@ -69,6 +84,7 @@ Mineral suv</textarea></label>
     <button id="save">Taklifnoma yaratish</button>
   </form>
 </main>
+<script src="/dress.js"></script>
 <script src="/create.js"></script>
 </body>
 </html>

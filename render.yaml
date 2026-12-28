@@ -47,3 +47,13 @@ services:
         sync: false
       - key: CREATE_PASSWORD
         sync: false
+      - key: PRICE
+        sync: false
+      - key: PAYMENT_CARD
+        sync: false
+      - key: PAYMENT_HOLDER
+        sync: false
+      - key: CONTACT
+        sync: false
+      - key: ADMIN_SECRET
+        generateValue: true

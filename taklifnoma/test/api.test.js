@@ -9,7 +9,7 @@ process.env.DB_PATH = path.join(dir, 't.db');
 process.env.TURSO_DATABASE_URL = '';
 process.env.TURSO_AUTH_TOKEN = '';
 process.env.CREATE_PASSWORD = '';
-const { server, slugPart } = require('../src/server');
+const { server, slugPart, configError } = require('../src/server');
 const db = require('../src/db');
 
 let base;
@@ -88,4 +88,47 @@ test('parol qo\'yilsa, usiz yaratib bo\'lmaydi', async () => {
   assert.equal((await call('POST', '/api/t', INV)).status, 403);
   assert.equal((await call('POST', '/api/t', { ...INV, password: 'sir' })).status, 201);
   process.env.CREATE_PASSWORD = '';
+});
+
+test("savdo: to'lovsiz faol emas, chek va admin tasdig'i", async () => {
+  Object.assign(process.env, { PRICE: '99000', PAYMENT_CARD: '8600 0000', ADMIN_SECRET: 'juda-uzun-parol' });
+  try {
+    const { json: c } = await call('POST', '/api/t', { ...INV, theme: 'tun' });
+    const u = `/api/t/${c.slug}`;
+    const g = await call('GET', u);
+    assert.deepEqual([g.json.active, g.json.theme], [false, 'tun']);
+    const wish = () => call('POST', `${u}/wishes`, { name: 'a', text: 'b' });
+    assert.equal((await wish()).status, 402);
+    assert.equal((await call('POST', `${u}/rsvp`, { name: 'a', attend: true })).status, 402);
+    const receipt = 'data:image/png;base64,' + Buffer.from('89504e470d0a1a0a0000000000', 'hex').toString('base64');
+    assert.equal((await call('GET', `${u}/order`)).status, 403);
+    assert.equal((await call('POST', `${u}/order`, { contact: '+998', receipt })).status, 403);
+    assert.equal((await call('POST', `${u}/order`, { contact: '+998' }, c.key)).status, 400);
+    assert.equal((await call('POST', `${u}/order`, { contact: '+998', receipt }, c.key)).json.status, 'pending');
+    assert.equal((await wish()).status, 402);
+    const adm = (p, body, s = process.env.ADMIN_SECRET) => fetch(`${base}/api/admin${p}`, { method: body ? 'POST' : 'GET', headers: { 'x-admin-secret': s }, body: body && JSON.stringify(body) });
+    assert.equal((await adm(`/${c.slug}/status`, { status: 'paid' }, c.key)).status, 403);
+    assert.equal((await adm(`/${c.slug}/receipt`, null, '')).status, 403);
+    const [first] = await (await adm('')).json();
+    assert.deepEqual([first.slug, first.status, first.contact], [c.slug, 'pending', '+998']);
+    assert.equal((await adm(`/${c.slug}/receipt`)).headers.get('content-type'), 'image/png');
+    assert.equal((await adm(`/${c.slug}/status`, { status: 'paid' })).status, 200);
+    assert.equal((await wish()).status, 201);
+    assert.equal((await call('POST', `${u}/order`, { contact: '+998', receipt }, c.key)).status, 409);
+    for (let i = 0; i < 8; i++) assert.equal((await adm('', null, 'x')).status, 403);
+    assert.equal((await adm('', null, 'x')).status, 429);
+  } finally {
+    Object.assign(process.env, { PRICE: '', PAYMENT_CARD: '', ADMIN_SECRET: '' });
+  }
+});
+
+test("savdo sozlamalari to'liq bo'lmasa, server ishga tushmaydi", () => {
+  assert.equal(configError(), undefined);
+  process.env.PRICE = '99000';
+  assert.match(configError(), /PAYMENT_CARD/);
+  process.env.PAYMENT_CARD = '8600';
+  assert.match(configError(), /ADMIN_SECRET/);
+  process.env.PRICE = '99 ming';
+  assert.match(configError(), /PRICE/);
+  Object.assign(process.env, { PRICE: '', PAYMENT_CARD: '' });
 });

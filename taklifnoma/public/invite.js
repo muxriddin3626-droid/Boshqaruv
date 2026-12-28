@@ -15,14 +15,15 @@
 
   function demoData() {
     const d = new Date(Date.now() + 45 * 864e5);
+    const pick = new URLSearchParams(location.search).get('dizayn');
+    const theme = Object.hasOwn(window.DRESS, pick || '') ? pick : 'bordo';
     const iso = (x) => x.toISOString().slice(0, 10);
     return {
-      groom: 'Jasur', bride: 'Malika', date: iso(d), time: '18:00', title: 'Qadrli mehmonlar!',
+      theme, active: true, groom: 'Jasur', bride: 'Malika', date: iso(d), time: '18:00', title: 'Qadrli mehmonlar!',
       welcome: "Hayotimizning eng quvonchli kunini siz bilan birga nishonlashni istaymiz. Tashrifingiz to'yimizga fayz, duoyingiz esa yangi oilamizga baraka olib keladi.",
       venue: "«Namuna» to'yxonasi", address: "Toshkent sh., Bog'ishamol ko'chasi, 1", mapUrl: '', photo: '', musicUrl: '',
       schedule: [['18:00', 'Mehmonlarni kutib olish'], ['18:30', 'Kelin-kuyovni kutib olish'], ['19:00', "To'y bazmi"], ['21:00', "To'y torti"], ['22:30', 'Tantana yakuni']].map(([time, text]) => ({ time, text })),
-      dress: 'Bordo, qora va sutrang liboslar kechamizga juda yarashadi.', colors: ['#4a1424', '#141213', '#f4efe8', '#b98a8f'],
-      rsvpBy: iso(new Date(d - 3 * 864e5)), prefQ: "Ichimliklardan nimani afzal ko'rasiz?", prefs: ["Ko'k choy", 'Qora choy', 'Qahva', 'Sharbat'],
+      dress: window.DRESS[theme][0], colors: window.DRESS[theme].slice(1),      rsvpBy: iso(new Date(d - 3 * 864e5)), prefQ: "Ichimliklardan nimani afzal ko'rasiz?", prefs: ["Ko'k choy", 'Qora choy', 'Qahva', 'Sharbat'],
       card: '0000 0000 0000 0000', cardOwner: 'Namuna karta',
     };
   }
@@ -91,6 +92,9 @@
   }
 
   function render(d) {
+    document.documentElement.dataset.theme = d.theme;
+    document.querySelector('[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--w2').trim();
+    $('draft').hidden = d.active;
     const names = `${d.groom} va ${d.bride}`;
     document.querySelectorAll('[data-t=names]').forEach((e) => (e.textContent = names));
     const [y, m, day] = d.date.split('-').map(Number);

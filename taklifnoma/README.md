@@ -2,11 +2,11 @@
 
 Ma'lumotlar to'ldiriladi, tayyor havola mehmonlarga yuboriladi.
 
-- `/` — taklifnoma yaratish. Yaratilgach ikkita havola chiqadi: mehmonlar uchun va faqat egasi uchun.
+- `/` — dizaynlar katalogi; `/yangi` — taklifnoma yaratish. Yaratilgach ikkita havola chiqadi: mehmonlar uchun va faqat egasi uchun.
 - `/t/<slug>` — taklifnoma: muhr va ipak parda, bosh surat, sana va sanoq (Toshkent vaqti), manzil,
   kun tartibi, dress-kod, anketa, sovg'a kartasi, tilaklar, musiqa.
 - `/t/namuna` — namuna (hech narsa saqlanmaydi).
-- `/#<slug>.<kalit>` — tahrirlash, mehmonlar javobi, tilaklarni o'chirish. Kalit bazada faqat xesh
+- `/yangi#<slug>.<kalit>` — tahrirlash, mehmonlar javobi, tilaklarni o'chirish. Kalit bazada faqat xesh
   ko'rinishida turadi, yo'qolsa tiklab bo'lmaydi.
 
 ## Ishga tushirish
@@ -21,3 +21,15 @@ Sozlamalar `.env.example` faylida. Render'ning bepul tarifida disk vaqtinchalik:
 `TURSO_AUTH_TOKEN` berilmasa, taklifnomalar har qayta ishga tushganda o'chib ketadi.
 
 Bezak rasmlari `tools/make_images.py` bilan chizilgan (numpy va pillow kerak).
+
+## Savdo
+
+`PRICE`, `PAYMENT_CARD` va `ADMIN_SECRET` berilsa, savdo rejimi yoqiladi:
+
+1. Xaridor `/` da dizayn tanlaydi va `/yangi` da taklifnomasini tayyorlaydi. U ochiladi, lekin tepasida
+   "faollashtirilmagan" yozuvi turadi, anketa va tilaklar qabul qilinmaydi.
+2. Xaridor kartaga pul o'tkazib, chek suratini yuklaydi.
+3. Siz `/admin` da chekni ko'rib, tasdiqlaysiz yoki rad etasiz. Pul tushganini bank ilovasida tekshiring.
+
+Yangi dizayn: `tools/make_images.py` (THEMES), `src/validate.js` (THEMES), `public/invite.css` (`[data-theme]`),
+`public/index.js`, `public/create.html` va `public/dress.js`.

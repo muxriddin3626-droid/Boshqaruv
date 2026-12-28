@@ -44,6 +44,10 @@ def folds(w, h, seed, freq=1.0):
     return blur(z, w / 170)
 
 WINE = [(0, (18, 3, 8)), (.35, (66, 11, 27)), (.65, (108, 20, 40)), (.88, (140, 32, 54)), (1, (176, 62, 80))]
+EMERALD = [(0, (2, 14, 11)), (.35, (6, 44, 35)), (.65, (12, 82, 65)), (.88, (28, 112, 90)), (1, (74, 156, 130))]
+NAVY = [(0, (4, 7, 20)), (.35, (14, 25, 58)), (.65, (28, 48, 98)), (.88, (48, 74, 134)), (1, (98, 126, 182))]
+CHAMPAGNE = [(0, (150, 118, 88)), (.35, (196, 166, 134)), (.65, (224, 201, 174)), (.88, (240, 224, 204)), (1, (253, 246, 236))]
+THEMES = {'bordo': WINE, 'zumrad': EMERALD, 'tun': NAVY, 'shampan': CHAMPAGNE}
 IVORY = [(0, (14, 13, 14)), (.4, (82, 79, 80)), (.75, (176, 172, 170)), (1, (250, 248, 245))]
 
 def shade(z, w):
@@ -56,7 +60,7 @@ def silk(name, w, h, seed, stops, freq=1.0):
     t = np.clip(t + np.random.default_rng(1).normal(0, .008, t.shape), 0, 1)
     Image.fromarray(ramp(t, stops).astype(np.uint8)).save(f'{OUT}/{name}.webp', quality=80, method=6)
 
-def drape(w=1040, h=240):
+def drape(name, stops, w=1040, h=240):
     y, x = np.mgrid[0:h, 0:w].astype(float)
     X = x / w * 2 * np.pi
     top = 52 + 26 * np.sin(X + .5) + 12 * np.sin(2 * X + 2)
@@ -69,8 +73,8 @@ def drape(w=1040, h=240):
     t = np.clip(.08 + .55 * d([-.2, -.75, .62]) ** 1.6 + .5 * d([-.1, -.6, .78]) ** 14, 0, 1)
     t *= np.clip(np.minimum(v, 1 - v) * 9, .25, 1)
     a = np.clip(np.minimum(y - top, bot - y) / 1.5, 0, 1) * 255
-    rgba = np.dstack([ramp(t, WINE), a]).astype(np.uint8)
-    Image.fromarray(rgba, 'RGBA').save(f'{OUT}/drape.webp', quality=84, method=6)
+    rgba = np.dstack([ramp(t, stops), a]).astype(np.uint8)
+    Image.fromarray(rgba, 'RGBA').save(f'{OUT}/{name}.webp', quality=84, method=6)
 
 def seal(s=720):
     y, x = np.mgrid[0:s, 0:s] / s * 2 - 1
@@ -96,6 +100,8 @@ def seal(s=720):
     Image.fromarray(np.dstack([ramp(t, gold), al]).astype(np.uint8), 'RGBA').resize((360, 360), Image.LANCZOS).save(f'{OUT}/seal.webp', quality=88, method=6)
 
 if __name__ == '__main__':
-    silk('silk', 900, 1500, 7, WINE, 1.5)
+    for theme, stops in THEMES.items():
+        silk(f'silk-{theme}', 900, 1500, 7, stops, 1.5)
+        drape(f'drape-{theme}', stops)
     silk('hero', 900, 1500, 23, IVORY, .8)
-    drape(); seal()
+    seal()

@@ -10,7 +10,9 @@ const ready = client.batch(
   [
     `CREATE TABLE IF NOT EXISTS invitations (
       slug TEXT PRIMARY KEY, key_hash TEXT NOT NULL, data TEXT NOT NULL,
-      photo BLOB, photo_type TEXT, updated_at INTEGER NOT NULL, created_at INTEGER NOT NULL
+      photo BLOB, photo_type TEXT,
+      status TEXT NOT NULL DEFAULT 'draft', contact TEXT NOT NULL DEFAULT '', receipt BLOB, receipt_type TEXT, paid_at INTEGER,
+      updated_at INTEGER NOT NULL, created_at INTEGER NOT NULL
     )`,
     `CREATE TABLE IF NOT EXISTS rsvps (
       id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL, name TEXT NOT NULL, phone TEXT NOT NULL,

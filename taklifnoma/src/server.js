@@ -17,6 +17,15 @@ const HEADERS = {
     "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src https:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'",
 };
 
+// Savdo rejimi: PRICE berilsa, taklifnoma to'lov tasdiqlangandan keyin faollashadi.
+const sale = () => Number(process.env.PRICE) > 0;
+const configError = () => {
+  if (process.env.PRICE && !sale()) return "PRICE faqat raqam bo'lishi kerak, masalan 99000";
+  if (sale() && !process.env.PAYMENT_CARD) return 'PRICE berilgan, lekin PAYMENT_CARD (karta raqami) yo\'q';
+  if (sale() && (process.env.ADMIN_SECRET || '').length < 12) return "PRICE berilgan: ADMIN_SECRET kamida 12 belgi bo'lishi kerak";
+};
+const isActive = (row) => !sale() || row.status === 'paid';
+
 class HttpError extends Error {
   constructor(status, message) {
     super(message);
@@ -47,6 +56,10 @@ function limit(req, kind, max) {
   if (!h || h.until < now) hits.set(id, { n: 1, until: now + 3600_000 });
   else if (++h.n > max) throw new HttpError(429, "Juda ko'p urinish. Birozdan keyin qayta urinib ko'ring");
 }
+const tooMany = (req, kind, max) => {
+  const h = hits.get(`${kind}:${clientIp(req)}`);
+  return !!h && h.until > Date.now() && h.n >= max;
+};
 setInterval(() => {
   const now = Date.now();
   for (const [k, h] of hits) if (h.until < now) hits.delete(k);
@@ -75,16 +88,48 @@ const slugPart = (s) =>
     .normalize('NFD').replace(/[^a-z0-9]+/g, '') || 'toy';
 
 const findInv = async (slug) => {
-  const row = await db.get('SELECT slug, key_hash, data, photo IS NOT NULL AS has_photo, updated_at FROM invitations WHERE slug = ?', [slug]);
+  const row = await db.get('SELECT slug, key_hash, data, status, photo IS NOT NULL AS has_photo, updated_at FROM invitations WHERE slug = ?', [slug]);
   if (!row) throw new HttpError(404, 'Taklifnoma topilmadi');
   return row;
 };
-const view = (row) => ({ ...JSON.parse(row.data), slug: row.slug, photo: row.has_photo ? `/api/t/${row.slug}/photo?v=${row.updated_at}` : '' });
+const view = (row) => ({ ...JSON.parse(row.data), slug: row.slug, active: isActive(row), photo: row.has_photo ? `/api/t/${row.slug}/photo?v=${row.updated_at}` : '' });
 const owner = async (req, slug) => {
   const row = await findInv(slug);
   if (same(sha(String(req.headers['x-edit-key'] || '')), row.key_hash)) return row;
   throw new HttpError(403, "Tahrirlash kaliti noto'g'ri");
 };
+
+const admin = (req) => {
+  const secret = process.env.ADMIN_SECRET || '';
+  if (secret.length >= 12 && same(String(req.headers['x-admin-secret'] || ''), secret)) return;
+  limit(req, 'admin', 10); // faqat xato urinishlar sanaladi
+  throw new HttpError(403, "Admin paroli noto'g'ri");
+};
+async function adminApi(req, res, [, slug, sub]) {
+  if (tooMany(req, 'admin', 10)) throw new HttpError(429, "Juda ko'p urinish. Bir soatdan keyin qayta urinib ko'ring");
+  admin(req);
+  if (!slug && req.method === 'GET') {
+    const rows = await db.all(`SELECT slug, data, status, contact, receipt IS NOT NULL AS has_receipt, created_at, paid_at
+      FROM invitations ORDER BY status = 'pending' DESC, created_at DESC LIMIT 500`);
+    return send(res, 200, rows.map((r) => {
+      const d = JSON.parse(r.data);
+      return { slug: r.slug, names: `${d.groom} va ${d.bride}`, date: d.date, theme: d.theme, status: r.status, contact: r.contact, receipt: !!r.has_receipt, created: r.created_at, paid: r.paid_at };
+    }));
+  }
+  if (sub === 'receipt' && req.method === 'GET') {
+    const r = await db.get('SELECT receipt, receipt_type FROM invitations WHERE slug = ?', [slug]);
+    if (!r || !r.receipt) throw new HttpError(404, "Chek yo'q");
+    return send(res, 200, Buffer.from(r.receipt), { 'Content-Type': r.receipt_type, 'Cache-Control': 'no-store' });
+  }
+  if (sub === 'status' && req.method === 'POST') {
+    const { status } = await readJson(req, 1000);
+    if (!['paid', 'rejected'].includes(status)) throw new HttpError(400, "Holat noto'g'ri");
+    await findInv(slug);
+    await db.run('UPDATE invitations SET status = ?, paid_at = ? WHERE slug = ?', [status, status === 'paid' ? Date.now() : null, slug]);
+    return send(res, 200, { ok: true });
+  }
+  throw new HttpError(404, 'Topilmadi');
+}
 
 async function savePhoto(slug, photo) {
   if (photo === undefined) return;
@@ -105,7 +150,8 @@ const parseBody = (b) => {
 
 async function api(req, res, parts) {
   const M = req.method;
-  if (parts[0] === 'config' && M === 'GET') return send(res, 200, { password: !!process.env.CREATE_PASSWORD });
+  if (parts[0] === 'config' && M === 'GET') return send(res, 200, { password: !!process.env.CREATE_PASSWORD, price: sale() ? Number(process.env.PRICE) : 0, contact: process.env.CONTACT || '' });
+  if (parts[0] === 'admin') return adminApi(req, res, parts);
   if (parts[0] !== 't') throw new HttpError(404, 'Topilmadi');
   const [, slug, sub, id] = parts;
 
@@ -131,13 +177,31 @@ async function api(req, res, parts) {
     await savePhoto(slug, photo);
     return send(res, 200, view(await findInv(slug)));
   }
+  // To'lov ma'lumoti va chek: faqat taklifnoma egasi
+  if (sub === 'order' && M === 'GET') {
+    const row = await owner(req, slug);
+    return send(res, 200, { status: isActive(row) ? 'paid' : row.status, price: Number(process.env.PRICE) || 0, card: process.env.PAYMENT_CARD || '', holder: process.env.PAYMENT_HOLDER || '', contact: process.env.CONTACT || '' });
+  }
+  if (sub === 'order' && M === 'POST') {
+    if (isActive(await owner(req, slug))) throw new HttpError(409, "Bu taklifnoma allaqachon faol");
+    limit(req, 'order', 20);
+    const b = await readJson(req, 2_500_000);
+    const contact = str(b.contact, 60);
+    const receipt = cleanPhoto(b.receipt);
+    if (!contact) throw new HttpError(400, 'Telefon yoki Telegram manzilingizni yozing');
+    if (!receipt) throw new HttpError(400, 'Chek suratini tanlang');
+    await db.run("UPDATE invitations SET status = 'pending', contact = ?, receipt = ?, receipt_type = ? WHERE slug = ? AND status <> 'paid'", [contact, receipt.buf, receipt.type, slug]);
+    return send(res, 200, { status: 'pending' });
+  }
   if (sub === 'photo' && M === 'GET') {
     const r = await db.get('SELECT photo, photo_type FROM invitations WHERE slug = ?', [slug]);
     if (!r || !r.photo) throw new HttpError(404, "Surat yo'q");
     return send(res, 200, Buffer.from(r.photo), { 'Content-Type': r.photo_type, 'Cache-Control': 'public, max-age=31536000, immutable' });
   }
   if (sub === 'rsvp' && M === 'POST') {
-    const inv = JSON.parse((await findInv(slug)).data);
+    const row = await findInv(slug);
+    if (!isActive(row)) throw new HttpError(402, 'Taklifnoma hali faollashtirilmagan');
+    const inv = JSON.parse(row.data);
     limit(req, 'rsvp', 200);
     const b = await readJson(req, 10_000);
     const name = str(b.name, 80);
@@ -154,7 +218,7 @@ async function api(req, res, parts) {
   }
   if (sub === 'wishes' && !id && M === 'GET') return send(res, 200, await db.all('SELECT id, name, text FROM wishes WHERE slug = ? ORDER BY id DESC LIMIT 300', [slug]));
   if (sub === 'wishes' && !id && M === 'POST') {
-    await findInv(slug);
+    if (!isActive(await findInv(slug))) throw new HttpError(402, 'Taklifnoma hali faollashtirilmagan');
     limit(req, 'wish', 100);
     const b = await readJson(req, 10_000);
     const name = str(b.name, 60);
@@ -199,7 +263,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') throw new HttpError(405, "Bu amal yo'q");
     const inv = /^\/t\/([a-z0-9-]+)\/?$/.exec(p);
     if (inv) return await invitePage(req, res, inv[1]);
-    const file = path.join(PUBLIC, p === '/' ? 'create.html' : p);
+    const file = path.join(PUBLIC, { '/': 'index.html', '/yangi': 'create.html', '/admin': 'admin.html' }[p] || p);
     const type = TYPES[path.extname(file)];
     if (!file.startsWith(PUBLIC + path.sep) || !type || p === '/invite.html' || !fs.existsSync(file)) throw new HttpError(404, 'Sahifa topilmadi');
     send(res, 200, fs.readFileSync(file), { 'Content-Type': type, 'Cache-Control': type === 'image/webp' ? 'public, max-age=86400' : 'no-cache' });
@@ -211,6 +275,11 @@ const server = http.createServer(async (req, res) => {
 });
 
 if (require.main === module) {
+  const bad = configError();
+  if (bad) {
+    console.error(bad);
+    process.exit(1);
+  }
   const port = process.env.PORT || 3000;
   db.ready.then(
     () => server.listen(port, () => console.log(`Taklifnoma: http://localhost:${port}`)),
@@ -220,4 +289,4 @@ if (require.main === module) {
     }
   );
 }
-module.exports = { server, slugPart };
+module.exports = { server, slugPart, configError };

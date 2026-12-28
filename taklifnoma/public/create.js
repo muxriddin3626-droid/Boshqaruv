@@ -2,7 +2,7 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const f = $('f');
-  // Tahrirlash havolasi: /#slug.kalit (kalit "#" dan keyin, shuning uchun serverga va loglarga tushmaydi)
+  // Tahrirlash havolasi: /yangi#slug.kalit (kalit "#" dan keyin, shuning uchun serverga va loglarga tushmaydi)
   let [slug, key] = location.hash.slice(1).split('.');
   let photo; // undefined: o'zgarmagan, null: olib tashlangan
   const lines = (s) => s.split('\n').map((x) => x.trim()).filter(Boolean);
@@ -22,24 +22,71 @@
     if (src) $('phImg').src = src;
   };
 
+  async function shrink(file) {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const k = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k);
+    c.height = Math.round(img.naturalHeight * k);
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    return c.toDataURL('image/jpeg', 0.82);
+  }
+  const DRESS = window.DRESS;
+  // Dizayn tanlanganda dress-kod ham moslashadi, lekin foydalanuvchi yozgan matnga tegilmaydi
+  function setTheme(t) {
+    f.elements.theme.value = t;
+    if (f.elements.dress.value && !Object.values(DRESS).some((d) => d[0] === f.elements.dress.value)) return;
+    f.elements.dress.value = DRESS[t][0];
+    DRESS[t].slice(1).forEach((c, i) => ($('cols').children[i].value = c));
+  }
+  document.querySelectorAll('[name=theme]').forEach((r) => r.addEventListener('change', () => setTheme(r.value)));
+
+  async function order() {
+    const o = await api('GET', `/t/${slug}/order`);
+    $('pay').hidden = !o.price;
+    $('payForm').hidden = o.status === 'paid' || o.status === 'pending';
+    const help = o.contact ? ` Savollar uchun: ${o.contact}` : '';
+    const sum = `${String(o.price).replace(/\B(?=(\d{3})+$)/g, ' ')} so'm`;
+    const [h, t] = {
+      paid: ['Taklifnoma faol', "To'lov tasdiqlangan. Havolani mehmonlarga yuborishingiz mumkin."],
+      pending: ['Chek tekshirilmoqda', "To'lov tasdiqlangach, taklifnoma faollashadi." + help],
+      rejected: ["To'lov tasdiqlanmadi", 'Chekni tekshirib, qayta yuboring.' + help],
+      draft: [`Faollashtirish: ${sum}`, `Avval taklifnomani ochib ko'ring. Ma'qul bo'lsa, shu kartaga ${sum} o'tkazing va chekni yuklang.` + help],
+    }[o.status];
+    $('payHead').textContent = h;
+    $('payText').textContent = t;
+    $('payCard').textContent = o.card;
+    $('payHolder').textContent = o.holder;
+  }
+  $('payForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const b = $('payForm').querySelector('button');
+    b.disabled = true;
+    $('payMsg').textContent = '';
+    try {
+      const receipt = await shrink($('payFile').files[0]).catch(() => {
+        throw new Error("Chek suratini ochib bo'lmadi. JPG yoki PNG tanlang");
+      });
+      await api('POST', `/t/${slug}/order`, { contact: $('payContact').value, receipt });
+      await order();
+    } catch (err) {
+      $('payMsg').textContent = err.message;
+    }
+    b.disabled = false;
+  });
+
   $('photo').addEventListener('change', async () => {
     const file = $('photo').files[0];
     if (!file) return;
     try {
-      const url = URL.createObjectURL(file);
-      const img = new Image();
-      img.src = url;
-      await img.decode();
-      const k = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight));
-      const c = document.createElement('canvas');
-      c.width = Math.round(img.naturalWidth * k);
-      c.height = Math.round(img.naturalHeight * k);
-      const g = c.getContext('2d');
-      g.fillStyle = '#fff';
-      g.fillRect(0, 0, c.width, c.height);
-      g.drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      photo = c.toDataURL('image/jpeg', 0.82);
+      photo = await shrink(file);
       showPhoto(photo);
       say('');
     } catch {
@@ -67,6 +114,7 @@
     return d;
   }
   function fill(d) {
+    f.elements.theme.value = d.theme;
     for (const n of ['groom', 'bride', 'title', 'welcome', 'date', 'time', 'venue', 'address', 'mapUrl', 'dress', 'rsvpBy', 'prefQ', 'card', 'cardOwner', 'musicUrl']) f.elements[n].value = d[n] || '';
     f.elements.schedule.value = d.schedule.map((r) => `${r.time} ${r.text}`).join('\n');
     f.elements.prefs.value = d.prefs.join('\n');
@@ -107,7 +155,7 @@
   }
   function editMode() {
     $('lPub').value = $('lOpen').href = `${location.origin}/t/${slug}`;
-    $('lEdit').value = `${location.origin}/#${slug}.${key}`;
+    $('lEdit').value = `${location.origin}/yangi#${slug}.${key}`;
     $('links').hidden = false;
     $('head').textContent = 'Taklifnomangiz';
     $('sub').textContent = "O'zgartirib, saqlashingiz mumkin. Havola o'zgarmaydi.";
@@ -138,7 +186,7 @@
         ({ slug, key } = await api('POST', '/t', d));
         history.replaceState(null, '', `#${slug}.${key}`);
         editMode();
-        await answers().catch(() => {});
+        await Promise.all([answers(), order()]).catch(() => {});
         scrollTo({ top: 0, behavior: 'smooth' });
       }
       photo = undefined;
@@ -151,11 +199,13 @@
 
   (async () => {
     if (!key) {
+      const t = new URLSearchParams(location.search).get('dizayn');
+      setTheme(DRESS[t] ? t : 'bordo');
       $('pwBox').hidden = !(await api('GET', '/config').catch(() => ({}))).password;
       return;
     }
     try {
-      const rs = answers(); // kalitni ham tekshiradi
+      const rs = Promise.all([answers(), order()]); // kalitni ham tekshiradi
       const d = await api('GET', `/t/${slug}`);
       await rs;
       fill(d);
