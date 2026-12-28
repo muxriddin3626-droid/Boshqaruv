@@ -13,12 +13,13 @@
   const two = (n) => String(n).padStart(2, '0');
 
   function build(d) {
+    const own = THEMES[d.theme].moon && d.photo && d.photoCut; // mijoz dalada o'zi turadi: video ham juftliksiz
     const root = document.documentElement;
     const still = (k) => `/img/wow-${d.theme}-${k}.webp`;
     root.dataset.wow = '';
     root.dataset.hold = LEN + 150;
     root.style.setProperty('--first', `url(${still(0)})`);
-    root.style.setProperty('--last', `url(${still(1)})`);
+    root.style.setProperty('--last', `url(${own ? '/img/tolinoy-bosh.webp' : still(1)})`);
 
     const cover = $('cover');
     const v = el('video', 'wv');
@@ -28,7 +29,7 @@
     v.setAttribute('aria-hidden', 'true');
     for (const [ext, type] of [['mp4', 'video/mp4'], ['webm', 'video/webm']]) {
       const s = el('source');
-      s.src = `/video/${d.theme}.${ext}`;
+      s.src = `/video/${d.theme}${own ? '-bosh' : ''}.${ext}`;
       s.type = type;
       v.append(s);
     }
@@ -47,7 +48,7 @@
     h1.style.setProperty('--n', Math.max(6, d.groom.length, d.bride.length));
     h1.replaceChildren(el('span', '', d.groom), el('small', '', '&'), el('span', '', d.bride));
     h1.before(el('p', 'inv', "Nikoh to'yiga taklifnoma"));
-    $('heroImg').src = still(1);
+    $('heroImg').src = own ? '/img/tolinoy-bosh.webp' : still(1);
     if (d.photo && !THEMES[d.theme].slot && !THEMES[d.theme].moon) {
       const f = el('div', 'ph rv');
       const i = el('img');
@@ -115,16 +116,26 @@
     document.querySelector('.hero h1').style.setProperty('--tn', Math.max(13, d.groom.length + d.bride.length + 3));
     $('heroDate').textContent = `${two(day)}  |  ${two(m)}  |  ${y}`;
     const pic = document.querySelector('.hero .pic');
-    for (const [cls, src] of [['oy', 'oy-tolin'], ['old', 'oy-old']]) {
+    for (const [cls, src] of [['oy', 'oy-tolin'], ['old', d.photoCut ? 'oy-old-bosh' : 'oy-old']]) {
       const i = el('img', cls);
       i.src = `/img/${src}.webp`;
       i.alt = '';
       pic.append(i);
     }
+    if (d.photo && d.photoCut) {
+      Dala.compose(d.photo).then(({ front, full }) => {
+        front.className = 'old biz';
+        front.setAttribute('role', 'img');
+        front.setAttribute('aria-label', `${d.groom}, ${d.bride}`);
+        pic.append(front);
+        full.toBlob((b) => document.documentElement.style.setProperty('--last', `url(${URL.createObjectURL(b)})`), 'image/jpeg', 0.88);
+      }).catch(() => {});
+    }
+    const face = d.photoCut ? '' : d.photo; // orqa foni olinmagan surat dalaga emas, oval ramkaga tushadi
     const oval = el('div', 'oval rv');
     const p = el('img');
-    p.src = d.photo || '/img/boshoq.webp';
-    p.alt = d.photo ? `${d.groom}, ${d.bride}` : '';
+    p.src = face || '/img/boshoq.webp';
+    p.alt = face ? `${d.groom}, ${d.bride}` : '';
     oval.append(p);
     $('welcome').after(oval);
     const trio = el('div', 'trio rv');

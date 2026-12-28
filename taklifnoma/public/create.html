@@ -44,6 +44,8 @@
     <section><h2>Kelin-kuyov</h2>
       <div class="two"><label>Kuyov ismi<input name="groom" maxlength="40" required></label><label>Kelin ismi<input name="bride" maxlength="40" required></label></div>
       <label>Bosh surat (ixtiyoriy; Ipak dizaynlarida oq-qora ko'rinadi)<input type="file" id="photo" accept="image/*"></label>
+      <label class="ok" id="cutBox" hidden><input type="checkbox" id="cutOn" checked> Rasmdagi juftlik o'rnida o'zimiz turaylik (orqa fon o'zi olib tashlanadi)</label>
+      <p class="hint" id="cutMsg" role="status"></p>
       <div id="phBox" hidden><img id="phImg" alt="Tanlangan surat"><button type="button" id="phDel">Suratni olib tashlash</button></div>
       <label>Sarlavha<input name="title" maxlength="60" value="Qadrli mehmonlar!"></label>
       <label>Taklif matni<textarea name="welcome" rows="5" maxlength="800">Hayotimizning eng quvonchli kunini siz bilan birga nishonlashni istaymiz. Tashrifingiz to'yimizga fayz, duoyingiz esa yangi oilamizga baraka olib keladi.</textarea></label>
@@ -98,6 +100,8 @@ Mineral suv</textarea></label>
 <script src="/themes.js"></script>
 <script src="/tunes.js"></script>
 <script src="/mp3.js"></script>
+<script src="/dala.js"></script>
+<script src="/cut.js"></script>
 <script src="/create.js"></script>
 </body>
 </html>

@@ -5,6 +5,10 @@
   // Tahrirlash havolasi: /yangi#slug.kalit (kalit "#" dan keyin, shuning uchun serverga va loglarga tushmaydi)
   let [slug, key] = location.hash.slice(1).split('.');
   let photo; // undefined: o'zgarmagan, null: olib tashlangan
+  let raw = ''; // tanlangan surat, orqa foni bilan
+  let saved = null; // serverdagi surat: { url, cut }
+  let job = Promise.resolve(); // orqa fonni olish; saqlash shuni kutadi
+  let turn = 0;
   const lines = (s) => s.split('\n').map((x) => x.trim()).filter(Boolean);
 
   async function api(method, path, body) {
@@ -38,6 +42,43 @@
     URL.revokeObjectURL(url);
     return c.toDataURL('image/jpeg', 0.82);
   }
+  // "To'lin oy"da mijoz juftlik o'rniga o'zi turadi: orqa fon shu yerda, brauzerda olinadi
+  function place() {
+    const me = ++turn;
+    job = (async () => {
+      const moon = !!THEMES[f.elements.theme.value].moon;
+      const note = (t) => me === turn && ($('cutMsg').textContent = t);
+      const composed = async (src) => {
+        const { full } = await Dala.compose(src);
+        if (me === turn) showPhoto(full.toDataURL('image/jpeg', 0.8));
+      };
+      $('cutBox').hidden = !moon || !raw;
+      note('');
+      if (!raw) {
+        if (photo === null || !saved) return showPhoto('');
+        if (moon && saved.cut) return composed(saved.url);
+        if (saved.cut) note("Bu dizayn uchun suratni qaytadan tanlang: saqlangan suratning orqa foni olib tashlangan.");
+        return showPhoto(saved.url);
+      }
+      photo = raw;
+      showPhoto(raw);
+      if (!moon || !$('cutOn').checked) return;
+      note("Orqa fon olib tashlanmoqda. Birinchi marta bir daqiqacha vaqt olishi mumkin...");
+      try {
+        const c = await Cut.cut(raw);
+        if (me !== turn) return;
+        if (!c) return note("Suratda odam aniq topilmadi, u ramkada ko'rinadi. Bo'y-basti ko'ringan, yorug' surat tanlab ko'ring.");
+        photo = c;
+        await composed(c);
+        note("Tayyor. Yoqmasa, boshqa surat tanlang: bo'y-basti ko'ringan, yorug' surat eng yaxshi chiqadi.");
+      } catch {
+        note("Orqa fonni olib bo'lmadi, surat ramkada ko'rinadi. Internetni tekshirib, suratni qayta tanlang.");
+      }
+    })();
+    return job;
+  }
+  $('cutOn').addEventListener('change', place);
+
   for (const [id, t] of Object.entries(THEMES)) {
     const l = document.createElement('label');
     const r = Object.assign(document.createElement('input'), { type: 'radio', name: 'theme', value: id, checked: id === 'bordo' });
@@ -141,6 +182,7 @@
   // Dizayn tanlanganda dress-kod ham moslashadi, lekin foydalanuvchi yozgan matnga tegilmaydi
   function setTheme(id) {
     f.elements.theme.value = id;
+    place();
     showLive(id);
     showMusic();
     $('verseBox').hidden = !THEMES[id].kino;
@@ -188,17 +230,18 @@
     const file = $('photo').files[0];
     if (!file) return;
     try {
-      photo = await shrink(file);
-      showPhoto(photo);
+      raw = await shrink(file);
       say('');
+      place();
     } catch {
       say("Bu suratni ochib bo'lmadi. JPG yoki PNG tanlang");
     }
   });
   $('phDel').addEventListener('click', () => {
     photo = null;
+    raw = '';
     $('photo').value = '';
-    showPhoto('');
+    place();
   });
 
   function collect() {
@@ -232,7 +275,8 @@
     f.elements.schedule.value = d.schedule.map((r) => `${r.time} ${r.text}`).join('\n');
     f.elements.prefs.value = d.prefs.join('\n');
     d.colors.forEach((c, i) => $('cols').children[i] && ($('cols').children[i].value = c));
-    showPhoto(d.photo);
+    saved = d.photo ? { url: d.photo, cut: d.photoCut } : null;
+    place();
   }
 
   function row(title, sub, del) {
@@ -297,6 +341,7 @@
     say('');
     $('save').disabled = true;
     try {
+      await job.catch(() => {});
       const d = collect();
       if (key) {
         await api('PUT', `/t/${slug}`, d);

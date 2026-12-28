@@ -47,6 +47,7 @@ test('yaratish, tahrirlash va kalit', async () => {
   const e = await call('PUT', u, { ...INV, venue: 'Yangi', photo: 'data:image/png;base64,' + Buffer.from('89504e470d0a1a0a0000000000', 'hex').toString('base64') }, c.json.key);
   assert.equal(e.json.venue, 'Yangi');
   assert.equal((await call('GET', e.json.photo)).headers.get('content-type'), 'image/png');
+  assert.equal(e.json.photoCut, true); // shaffof surat: odam dalaga qo'yiladi
   assert.equal((await call('PUT', u, { ...INV, photo: 'data:image/png;base64,PHNjcmlwdD5hbGVydDwvc2NyaXB0Pg==' }, c.json.key)).status, 400);
   assert.equal((await call('PUT', u, INV, c.json.key)).json.photo, e.json.photo.replace(/v=\d+/, (await call('GET', u)).json.photo.match(/v=\d+/)[0]));
   assert.equal((await call('PUT', u, { ...INV, photo: null }, c.json.key)).json.photo, '');

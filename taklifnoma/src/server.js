@@ -3,21 +3,23 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const zlib = require('zlib');
 const db = require('./db');
 const MP3 = require('../public/mp3.js');
 const THEMES = require('../public/themes.js');
 const { sendAudio, cached, remember } = require('./audio');
 const { str, cleanInvitation, cleanPhoto } = require('./validate');
 
+const packed = {};
 const PUBLIC = path.join(__dirname, '..', 'public');
 const TRUST_PROXY = Number(process.env.TRUST_PROXY ?? (process.env.RENDER ? 1 : 0)) || 0;
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.webm': 'video/webm' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mjs': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm', '.onnx': 'application/octet-stream' };
 const HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'SAMEORIGIN',
   'Referrer-Policy': 'no-referrer',
   'Content-Security-Policy':
-    "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'",
+    "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'",
 };
 
 // Savdo rejimi: PRICE berilsa, taklifnoma to'lov tasdiqlangandan keyin faollashadi.
@@ -95,7 +97,7 @@ const slugPart = (s) =>
     .normalize('NFD').replace(/[^a-z0-9]+/g, '') || 'toy';
 
 const findInv = async (slug) => {
-  const row = await db.get('SELECT slug, key_hash, data, status, photo IS NOT NULL AS has_photo, updated_at, (SELECT updated_at FROM music m WHERE m.slug = invitations.slug) AS music_at FROM invitations WHERE slug = ?', [slug]);
+  const row = await db.get('SELECT slug, key_hash, data, status, photo IS NOT NULL AS has_photo, photo_type, updated_at, (SELECT updated_at FROM music m WHERE m.slug = invitations.slug) AS music_at FROM invitations WHERE slug = ?', [slug]);
   if (!row) throw new HttpError(404, 'Taklifnoma topilmadi');
   return row;
 };
@@ -107,7 +109,7 @@ const musicUrl = (row, d) => {
 };
 const view = (row) => {
   const d = JSON.parse(row.data);
-  return { ...d, slug: row.slug, active: isActive(row), hasMusic: !!row.music_at, musicUrl: musicUrl(row, d), photo: row.has_photo ? `/api/t/${row.slug}/photo?v=${row.updated_at}` : '' };
+  return { ...d, slug: row.slug, active: isActive(row), hasMusic: !!row.music_at, musicUrl: musicUrl(row, d), photo: row.has_photo ? `/api/t/${row.slug}/photo?v=${row.updated_at}` : '', photoCut: !!row.has_photo && row.photo_type !== 'image/jpeg' };
 };
 const owner = async (req, slug) => {
   const row = await findInv(slug);
@@ -308,6 +310,12 @@ const server = http.createServer(async (req, res) => {
     const type = TYPES[path.extname(file)];
     if (!file.startsWith(PUBLIC + path.sep) || !type || p === '/invite.html' || !fs.existsSync(file)) throw new HttpError(404, 'Sahifa topilmadi');
     if (/^(audio|video)/.test(type)) return sendAudio(req, res, fs.readFileSync(file), { ...HEADERS, 'Content-Type': type, 'Cache-Control': 'public, max-age=604800' });
+    if (p.startsWith('/ai/')) { // katta fayllar: siqilgani xotirada turadi, brauzer bir hafta saqlaydi
+      const h = { 'Content-Type': type, 'Cache-Control': 'public, max-age=604800', Vary: 'Accept-Encoding' };
+      if (!/\bgzip\b/.test(req.headers['accept-encoding'] || '')) return send(res, 200, fs.readFileSync(file), h);
+      packed[file] ||= new Promise((ok, no) => zlib.gzip(fs.readFileSync(file), (e, b) => (e ? no(e) : ok(b))));
+      return send(res, 200, await packed[file], { ...h, 'Content-Encoding': 'gzip' });
+    }
     send(res, 200, fs.readFileSync(file), { 'Content-Type': type, 'Cache-Control': type === 'image/webp' ? 'public, max-age=86400' : 'no-cache' });
   } catch (e) {
     if (!e.status) console.error(e);
