@@ -41,9 +41,9 @@ Naqshlar: `tools/make_images.py`, `tools/make_patterns.py`, `tools/make_scenes.p
 - "To'lin oy" juftligi: suratni sun'iy intellekt chizgan (RealVisXL V5.0 Lightning, openrail++), odamlar o'ylab topilgan; skriptlar `tools/dala/` da. Mijoz surat yuklasa, orqa fon uning brauzerida olinadi (`public/cut.js`, `public/ai/`: MODNet Apache-2.0, onnxruntime-web MIT) va juftlik o'rniga o'zi qo'yiladi (`public/dala.js`). Boshqa dizaynlarda joyi `themes.js` dagi `cut` bilan belgilanadi: `sahna` (bosh sahifa manzarasida turadi) yoki `ramka` (ramkadan chiqib turadi); Bantikda surat polaroidda butun turadi.
 - «Kino» dizayni: `public/kino.js`, manzaralari `tools/make_kino.py` dan.
 - Tillar (o'zbekcha, kirillcha, ruscha, inglizcha): `public/i18n.js`. Egasi o'zi yozgan matn ruscha va inglizchaga o'girilmaydi. Havolaga `?til=ru` qo'shilsa, shu tilda ochiladi.
-- 30 ta tayyor kuy `public/music/` da; `-asl` bo'lmaganlarini `tools/make_music.py` noldan yasaydi (numpy va ffmpeg kerak).
-  `*-asl.mp3` (5 ta) boshqalarning yozuvi: birinchi uchtasiga xizmat egasi 2026-12-28 da ruxsat olganini aytgan,
-  `bantik-asl.mp3` va `raqs-asl.mp3` ning ruxsati alohida tasdiqlanmagan. Ruxsat hujjatini saqlab qo'ying;
+- 31 ta tayyor kuy `public/music/` da; `-asl` bo'lmaganlarini `tools/make_music.py` noldan yasaydi (numpy va ffmpeg kerak).
+  `*-asl.mp3` (6 ta) boshqalarning yozuvi: birinchi uchtasiga xizmat egasi 2026-12-28 da ruxsat olganini aytgan,
+  `bantik-asl.mp3`, `raqs-asl.mp3` va `nafis-asl.mp3` ning ruxsati alohida tasdiqlanmagan. Ruxsat hujjatini saqlab qo'ying;
   ruxsat bekor bo'lsa, faylni, `tunes.js` dagi qatorini o'chirib, `themes.js` da boshqa kuyni yozing.
   Ro'yxati `public/tunes.js` da, har dizaynga mosi `public/themes.js` dagi `music` da.
 - Xaridor o'z mp3 qo'shig'ini yuklashi mumkin. Brauzer undan 90 soniyagacha (ko'pi bilan 2,5 MB) bo'lak kesadi va
