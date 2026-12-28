@@ -1555,6 +1555,10 @@ test("guruhda stol: ochish, qo'shilish, restart va natija", async () => {
     const ws = new WebSocket(`ws://localhost:${port}/ws`);
     ws.on('error', () => {});
     ws.on('open', () => ws.send(JSON.stringify({ t: 'party', id: payload.slice(2), initData: initData(user) })));
+    ws.on('message', (raw) => {
+      const m = JSON.parse(raw);
+      if (m.t === 'party' && m.g.moves?.length) ws.send(JSON.stringify({ t: 'move', id: m.g.moves[0].id }));
+    });
   }
   await until(() => seen().some((m) => /Ludo: natija[^]*🥇/.test(m.text)), 'natija', 1600);
   assert.equal(seen().length, 3);

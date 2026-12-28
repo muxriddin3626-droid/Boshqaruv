@@ -372,13 +372,16 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
   const online = (t, i) => [...wss.clients].some((ws) => ws.party === t && ws.seat === t.seats[i] && ws.readyState === 1);
   const partyState = (ws) => {
     const i = party.seatOf(ws.party, ws.seat);
-    if (i < 0 || ws.party.left?.has(ws.seat)) return send(ws, { t: 'left' });
+    if (i < 0 || ws.party.left?.has(ws.seat)) return send(ws, { t: 'left', idle: Boolean(ws.party.idle?.has(ws.seat)) });
     if (ws.party.win?.id === ws.seat) return send(ws, { t: 'won', reward: ws.party.win.reward });
     if (ws.party.status === 'cancelled') return send(ws, { t: 'error', text: ws.party.rules.team && ws.party.left ? 'Sherigingiz chiqib ketdi, oʻyin tugadi.' : 'Stol yopildi.' });
     return send(ws, { t: 'party', g: party.view(ws.party, i) });
   };
   party.events.on('update', (t) => {
     for (const ws of wss.clients) if (ws.party === t) partyState(ws);
+  });
+  party.events.on('late', (t, i) => {
+    for (const ws of wss.clients) if (ws.party === t && ws.seat === t.seats[i]) send(ws, { t: 'late', text: '⏳ Navbatingiz oʻtib ketdi! Yana bir marta kechiksangiz, stoldan chiqarilasiz.' });
   });
   party.events.on('won', (t) => {
     for (const ws of wss.clients) if (ws.party === t) partyState(ws);

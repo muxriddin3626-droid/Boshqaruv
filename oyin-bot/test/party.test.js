@@ -67,23 +67,28 @@ test('olgan odam navbatni oʻtkazadi, hamma tashlay oladi', () => {
   assert.equal(s.defender, 3);
 });
 
-test('kechikkan odam oʻrniga kompyuter yuradi, qaytsa oʻzi davom etadi', async () => {
+test('ikki marta kechikkan odam stoldan chiqariladi, oʻrniga kompyuter yurmaydi', async () => {
   for (const id of [21, 22, 23]) await db.touchUser({ id, first_name: `U${id}` });
-  const { table: t } = await party.create(21, 'durak', 3);
+  const { table: t } = await party.create(21, 'rang', 3);
   await party.join(22, t.id);
   await party.join(23, t.id);
-  const until = async (fn) => {
-    for (let i = 0; i < 300 && !fn(); i++) await new Promise((r) => setTimeout(r, 10));
-    assert.ok(fn());
-  };
-  await until(() => t.auto.size);
-  const [i] = t.auto;
-  assert.ok(t.moves.length >= 2);
-  assert.equal(party.view(t, i).seats[i].auto, true);
-  party.back(t, i);
-  assert.equal(t.auto.has(i), false);
-  await until(() => t.status === 'done');
-  for (const id of [21, 22, 23].filter((_, k) => t.auto.has(party.seatOf(t, 21 + k)))) assert.equal((await db.getUser(id)).coins, 0, 'oʻynamaganga tanga yoʻq');
+  const [warned, out] = [[], []];
+  party.events.on('late', (x, i) => x === t && warned.push(t.seats[i]));
+  party.events.on('idle', (x, id) => x === t && out.push(id));
+  const lazy = t.seats[t.engine.turn];
+  for (let k = 0; k < 600 && !out.length; k++) {
+    const i = t.engine.turn;
+    if (t.seats[i] !== lazy) party.move(t, i, party.KINDS.rang.policy(t.engine, i));
+    await new Promise((r) => setTimeout(r, 3));
+  }
+  assert.deepEqual([warned, out, party.activeOf(lazy)], [[lazy], [lazy], null]);
+  assert.ok(t.status === 'done' || (t.status === 'active' && t.engine.gone.length === 1), 'qolganlar davom etadi');
+  for (const id of [21, 22, 23]) await party.leave(id);
+  // Ikkalasi ham oʻynamasa, hech kim yutmaydi.
+  const { table: b } = await party.create(21, 'bilimdon', 2);
+  await party.join(22, b.id);
+  for (let k = 0; k < 300 && b.status === 'active'; k++) await new Promise((r) => setTimeout(r, 5));
+  assert.deepEqual([b.status, b.win, party.activeOf(21), party.activeOf(22)], ['cancelled', undefined, null, null]);
 });
 
 test('stol: joy olish, doʻstlar stoli, bloklangan bilan tushmaydi, robot bilan toʻldirish', async () => {

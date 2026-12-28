@@ -346,7 +346,7 @@ async function forfeit(t, id) {
   const i = seatOf(t, id);
   close(t);
   await save(t);
-  if (t.rules.team || isAway(t, id)) return void events.emit('won', t, id, null); // jamoa oʻyini yoki u ham ketgan: hech kim yutmadi
+  if (t.rules.team || isAway(t, id) || t.idle?.has(id)) return void events.emit('won', t, id, null); // jamoa oʻyini yoki u ham ketgan: hech kim yutmadi
   t.win = { id, reward: null };
   const rivals = t.seats.filter((x) => human(x) && x !== id);
   if (Date.now() - t.startedAt > WIN_MS && !t.auto.has(i) && !(await rewards.oftenTogether(id, rivals.at(-1)))) {
@@ -447,7 +447,17 @@ function expire(t) {
     if (t.status !== 'active' || rules.step(engine) !== step) return;
     if (!soft && !isRobot(t, i)) {
       t.missed[i] = (t.missed[i] || 0) + 1;
-      if (t.missed[i] >= 2) t.auto.add(i);
+      if (t.missed[i] >= 2) {
+        // Ikki marta kechikdi: oʻrniga kompyuter yurmaydi, stoldan chiqariladi.
+        const id = t.seats[i];
+        (t.idle ||= new Set()).add(id);
+        leave(id).then(() => events.emit('idle', t, id)).catch((e) => {
+          console.error('Kechikkan odam chiqarilmadi:', e.message);
+          kick(t);
+        });
+        continue;
+      }
+      events.emit('late', t, i);
     }
     act(t, i, (rules.late || rules.policy)(engine, i));
   }

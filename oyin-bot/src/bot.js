@@ -679,6 +679,10 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const id = why.quitter(g);
     if (id) askLater(id, g.kind);
   });
+  party.events.on('idle', (t, id) => {
+    if (t.online?.(party.seatOf(t, id))) return; // sahifada yozildi
+    send(id, `🚪 <b>${roomName(t)}</b>\nIkki marta navbatni oʻtkazib yubordingiz, shuning uchun stoldan chiqarildingiz.`, replay(t));
+  });
   party.events.on('won', (t, id, reward) => {
     if (t.online?.(party.seatOf(t, id))) return; // oʻyin sahifasida koʻrdi
     send(id, `${t.rules.icon} <b>${t.rules.name}</b>\n${t.win ? '🏆 Raqib chiqib ketdi, siz yutdingiz!' : `🚪 ${t.rules.team ? 'Sherigingiz' : 'Raqib'} chiqib ketdi, oʻyin yopildi.`}${rewards.text(reward)}`, Markup.inlineKeyboard([[btn('👥 Odam bilan oʻynash', 'odam')], [btn('🔁 Yana oʻynash', `pt:${t.kind}:${t.size}:1`)]]));

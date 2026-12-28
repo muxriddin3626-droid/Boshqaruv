@@ -85,8 +85,8 @@ function connect() {
       return victory(msg.reward);
     }
     if (msg.t === 'left') {
-      stopWith('Siz stoldan chiqdingiz.');
-      return setTimeout(goBack, 700);
+      stopWith(msg.idle ? '⏳ Ikki marta navbatni oʻtkazib yubordingiz, stoldan chiqarildingiz.' : 'Siz stoldan chiqdingiz.');
+      return setTimeout(goBack, msg.idle ? 4000 : 700);
     }
     if (msg.t === 'next') {
       fatal = true;
@@ -113,6 +113,10 @@ function connect() {
     }
     if (msg.t === 'pay') return openPay().catch((e) => notice(e.message));
     if (msg.t === 'notice') return notice(msg.text);
+    if (msg.t === 'late') {
+      buzz('turn');
+      return toast(msg.text);
+    }
     if (msg.t === 'joined') { // robot oʻrniga odam keldi: ism va rasm yangilansin
       fresh = true;
       renamed = true;
@@ -154,8 +158,11 @@ function rename() {
   }
 }
 function came(name, tail = '') {
+  toast(`🎉 ${name} keldi! Endi jonli odam bilan oʻynayapsiz${tail}`);
+}
+function toast(words) {
   document.querySelector('.came')?.remove();
-  const box = text('div', 'came', `🎉 ${name} keldi! Endi jonli odam bilan oʻynayapsiz${tail}`);
+  const box = text('div', 'came', words);
   box.setAttribute('role', 'status');
   document.body.append(box);
   setTimeout(() => box.remove(), 3500);
