@@ -93,8 +93,8 @@
     }
     c.tow = clamp(c.tow + (near ? dt / 0.8 : -dt * 1.6), 0, 1);
   }
-  // to - mo'ljal x, uses - nitro necha marta bosilgani, more - tezlik ko'paytmasi.
-  function step(c, road, to, uses, ms, more = 1, others = []) {
+  // to - mo'ljal x, uses - nitro necha marta bosilgani, more - tezlik ko'paytmasi, pedal - 0 bo'sh, 1 gaz, 2 tormoz.
+  function step(c, road, to, uses, ms, more = 1, others = [], pedal = 1) {
     if (uses > c.used) {
       c.used = uses;
       // Chiroq yashil bo'lgan zahoti bosilsa, nitro sarflanmaydi.
@@ -110,15 +110,18 @@
       const fly = c.air > 0;
       const bend = turn(road, c.z);
       const top = over ? 20 : (Math.abs(c.x) > 1.02 && !fly ? GRASS : c.boost > 0 ? FAST : c.slip > 0 ? 44 : TOP + c.tow * 9) * more;
-      c.v = c.v < top ? Math.min(top, c.v + (c.boost > 0 ? 75 : 30) * dt) : Math.max(top, c.v - 65 * dt);
+      // Gaz qo'yib yuborilsa mashina o'zi sekinlaydi, nitro esa gazsiz ham itaradi. Tormoz hammasidan ustun.
+      if (!over && !fly && pedal === 2) c.v = Math.max(0, c.v - 62 * dt);
+      else if (!over && !fly && !pedal && !c.boost) c.v = Math.max(0, c.v - (c.v > top ? 65 : 13) * dt);
+      else c.v = c.v < top ? Math.min(top, c.v + (c.boost > 0 ? 75 : 30) * dt) : Math.max(top, c.v - 65 * dt);
       // Tez ketayotganda burilish mashinani tashqariga suradi.
       const side = 2 * Math.min(1, c.v / 25) * (c.slip > 0 || fly ? 0.3 : 1) * dt;
       c.x += clamp(to - c.x, -side, side) - bend * (c.v / TOP) ** 2 * (fly ? 0.3 : 0.85) * dt;
       if (!over && c.v > 15) meet(c, others, (ms - left) / 1000, dt);
       c.x = clamp(c.x, -1.35, 1.35);
       // Drift: burilishning ichki tomonini ushlab turgan mashina chiqishda turbo oladi.
-      const hold = Math.abs(bend) > 0.35 && c.x * Math.sign(bend) > 0.12 && Math.abs(c.x) < 1.02 && c.v > TOP * 0.7 && !fly && !c.slip;
-      if (hold) c.skid += dt;
+      const hold = Math.abs(bend) > 0.35 && c.x * Math.sign(bend) > 0.12 && Math.abs(c.x) < 1.02 && c.v > TOP * 0.55 && !fly && !c.slip;
+      if (hold) c.skid += dt * (pedal === 2 ? 2.5 : 1); // tormoz bosib burilsa, drift tezroq to'ladi
       else if (c.skid) {
         if (c.skid >= DRIFT && !c.slip) free(c, Math.min(1.3, 0.5 + (c.skid - DRIFT) * 0.45));
         c.skid = 0;

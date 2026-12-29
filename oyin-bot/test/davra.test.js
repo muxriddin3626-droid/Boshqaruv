@@ -938,7 +938,7 @@ test('mashina poygasi: marra, buyumlar, yoʻl telefonda ham bir xil', () => {
     assert.ok(items.filter((a) => 'kp'.includes(a.t)).length <= 24, 'toʻsiq kam: aylanasiga koʻpi bilan 8 ta');
   }
   const s = rules.start('av', 2);
-  for (const bad of ['', '1,2', '1,x,0', '1,2,3,4', '1,1000,0', '1,2,-1']) assert.equal(rules.ok(s, 0, bad), false, bad);
+  for (const bad of ['', '1,2', '1,x,0', '1,2,3,4', '1,2,3,', '1,1000,0', '1,2,-1']) assert.equal(rules.ok(s, 0, bad), false, bad);
   rules.steer(s, 0, '5,40,9');
   while (s.phase === 'ready') rules.apply(s);
   assert.deepEqual([s.cars[0].z, s.uses[0], rules.view(s, 0).ack], [0, 0, 5], 'startdan oldin yurilmaydi');
@@ -946,8 +946,9 @@ test('mashina poygasi: marra, buyumlar, yoʻl telefonda ham bir xil', () => {
   const mine = { ...s.cars[0] };
   for (let k = 0; k < 400; k++) {
     const [x, uses] = [Math.round(Math.sin(k / 20) * 90), Math.floor(k / 60)];
-    rules.steer(s, 0, `${6 + k},${x},${uses}`);
-    sim.step(mine, s.road, x / 100, uses, sim.TICK, sim.chase(mine.z, Math.max(mine.z, s.cars[1].z)), s.cars.slice(1).map((c) => [c.z, c.x, c.v]));
+    const pedal = k % 90 < 70 ? 1 : k % 90 < 80 ? 2 : 0;
+    rules.steer(s, 0, `${6 + k},${x},${uses},${pedal}`);
+    sim.step(mine, s.road, x / 100, uses, sim.TICK, sim.chase(mine.z, Math.max(mine.z, s.cars[1].z)), s.cars.slice(1).map((c) => [c.z, c.x, c.v]), pedal);
     rules.apply(s);
   }
   assert.deepEqual(mine, s.cars[0]);
@@ -969,6 +970,16 @@ test('mashina poygasi: marra, buyumlar, yoʻl telefonda ham bir xil', () => {
   // Burilishning ichki tomoni turbo beradi, tashqi tomoni bermaydi.
   const bends = [{ z: 100, long: 200, c: 0.8 }];
   assert.deepEqual([run({ x: 0.5 }, { bends }, 0.75, 0, 4000).gift, run({ x: -0.5 }, { bends }, -0.4, 0, 4000).gift], [1, 0], 'drift');
+  // Gaz, tormoz va bo'sh pedal. Eski telefon pedal yubormasa, gaz bosilgan hisoblanadi.
+  const foot = (pedal, v = 60, ms = 1000) => {
+    const c = { ...sim.car(0), z: 100, v };
+    sim.step(c, { bends: [], items: [] }, 0, 0, ms, 1, [], pedal);
+    return c.v;
+  };
+  assert.ok(foot(1) > 60 && foot(0) < 50 && foot(0) > 40 && foot(2) < 5, 'pedallar');
+  assert.deepEqual([foot(2, 60, 3000), foot(0, 0), foot(1, 0) > 25], [0, 0, true]);
+  rules.steer(s, 0, '900,0,0');
+  assert.equal(s.pedal[0], 1);
   // Raqib izida tezlik oshadi, orqadan urilsa tezlik tushadi.
   assert.ok(run({}, {}, 0, 0, 1500, [[115, 0, 66]]).v > sim.TOP + 3, 'izidan');
   const bang = run({}, {}, 0, 0, 200, [[104.5, 0, 40]]);

@@ -5,6 +5,7 @@ import { sound, buzz, engine } from './fx.js';
 import { still } from './canvas.js';
 import { stage3 } from './hajm.js';
 import { race } from './trassa.js';
+import { controls } from './rul.js';
 import './avto-sim.js';
 
 const sim = globalThis.avtoSim;
@@ -32,14 +33,14 @@ function lead() {
 }
 // Boshqa mashinalar shu paytda qayerda: server xabaridan age soniya o'tgan.
 const rivals = (age) => my.g.cars.map(([z, x, v]) => [z + v * Math.min(0.6, Math.max(0, age)), x, v]).filter((_, i) => i !== my.g.me);
-function roll(car, to, uses, ms, age) {
-  sim.step(car, my.road, to, uses, ms, sim.chase(car.z, lead()), rivals(age));
+function roll(car, to, uses, ms, age, pedal) {
+  sim.step(car, my.road, to, uses, ms, sim.chase(car.z, lead()), rivals(age), pedal);
 }
 // Server holatidan boshlab, u hali ko'rmagan harakatlarimni qayta yurgizadi.
 function sync(g) {
   my.car = { ...g.car };
   my.wait = my.wait.filter((p) => p.n > g.ack).slice(-14);
-  if (running(g)) my.wait.forEach((p, k) => roll(my.car, p.to, p.uses, TICK, (k * TICK) / 1000));
+  if (running(g)) my.wait.forEach((p, k) => roll(my.car, p.to, p.uses, TICK, (k * TICK) / 1000, p.pedal));
 }
 function feel() {
   const c = my.car;
@@ -103,12 +104,16 @@ function advance(now) {
   if (now - my.last > 500) my.last = now - TICK; // ilova orqa fonda turgan
   while (now - my.last >= TICK) {
     my.last += TICK;
-    if (my.push) my.aim = Math.max(-1.3, Math.min(1.3, my.aim + my.push * 0.09));
+    const { drive } = my;
+    drive.tick();
+    // Tugma va rulda mashina turgan joyidan buriladi, barmoqda esa barmoq tagiga boradi.
+    if (drive.mode !== 'barmoq') my.aim = Math.max(-1.08, Math.min(1.08, my.car.x + drive.turn * 0.082)); // temir to'siqqa suyanadi, ichiga kirmaydi
+    else if (my.push) my.aim = Math.max(-1.3, Math.min(1.3, my.aim + my.push * 0.09));
     const to = Math.round(my.aim * 100) / 100;
-    my.wait.push({ n: ++my.n, to, uses: my.uses });
+    my.wait.push({ n: ++my.n, to, uses: my.uses, pedal: drive.pedal });
     if (my.wait.length > 40) my.wait.shift();
-    my.ui.send(`${my.n},${Math.round(to * 100)},${my.uses}`);
-    if (g.phase === 'run') roll(my.car, to, my.uses, TICK, (my.last - TICK - my.at) / 1000);
+    my.ui.send(`${my.n},${Math.round(to * 100)},${my.uses},${drive.pedal}`);
+    if (g.phase === 'run') roll(my.car, to, my.uses, TICK, (my.last - TICK - my.at) / 1000, drive.pedal);
     feel();
   }
 }
@@ -271,7 +276,7 @@ function draw(ctx, w, h, now, w3) {
   const dt = Math.min(0.1, (now - my.drawn) / 1000 || 0);
   my.drawn = now;
   const live = { ...my.car };
-  if (running(g)) roll(live, my.aim, my.uses, Math.min(TICK, Math.max(1, now - my.last)), (my.last - my.at) / 1000);
+  if (running(g)) roll(live, my.aim, my.uses, Math.min(TICK, Math.max(1, now - my.last)), (my.last - my.at) / 1000, my.drive.pedal);
   // Server tuzatishi sakrab ko'rinmasin: farq asta yo'qoladi.
   if (my.fix) {
     const [dz, dx] = [my.seen[0] - live.z, my.seen[1] - live.x];
@@ -447,7 +452,7 @@ function deep(ctx, w, h, now, w3, live, z0, x0, dt) {
   const foes = g.cars.map((_, i) => (i === g.me ? null : follow(i, now, dt)));
   const lean = Math.max(-1.6, Math.min(1.6, my.lean * 0.8)) + (live.slip ? Math.sin(now / 70) * 1.5 : 0);
   const bump = !still && now - my.hurt < 260 ? Math.sin(now / 16) : 0;
-  w3.show({ z0, x0, road: my.road, passed: live.k, foes, me: g.me, fire: live.boost > 0, air: fly(live), skid: live.skid > 0.2 ? live.skid : 0, tow: live.tow, v: live.v, lean, sky: my.sky, bump, home: live.z < LONG ? 0 : g.status === 'done' ? g.seats[g.me].place : g.fin.indexOf(g.me) + 1 || 9, now });
+  w3.show({ z0, x0, road: my.road, passed: live.k, foes, me: g.me, fire: live.boost > 0, air: fly(live), skid: live.skid > 0.2 ? live.skid : 0, tow: live.tow, brake: my.drive.pedal === 2, v: live.v, lean, sky: my.sky, bump, home: live.z < LONG ? 0 : g.status === 'done' ? g.seats[g.me].place : g.fin.indexOf(g.me) + 1 || 9, now });
   w3.render(w, h);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
@@ -502,12 +507,13 @@ function hud(ctx, w, h, now, live) {
     return ctx.measureText(text).width;
   };
   panel(8, 8, w - 16, 58, 16, 'rgba(12, 10, 34, .66)');
-  // O'rin
-  const wide = word(String(place), 20, 31, 32, place === 1 ? '#ffd54f' : '#fff');
-  word(`/${g.cars.length}`, 22 + wide, 36, 16, '#ffffffb0');
-  word(`AYLANA ${lap}/${LAPS}`, w / 2, 28, 17, lap === LAPS ? '#ff8fa6' : '#fff', 'center');
-  word(String(Math.round(live.v * 3.2)), w - 46, 30, 26, live.boost > 0 ? '#ffb14a' : '#fff', 'right');
-  word('km/s', w - 42, 34, 11, '#ffffffb0');
+  // O'rin. Tor ekranda yozuvlar kichrayadi, ustma-ust tushmaydi.
+  const k0 = Math.min(1, w / 330);
+  const wide = word(String(place), 20, 31, 32 * k0, place === 1 ? '#ffd54f' : '#fff');
+  word(`/${g.cars.length}`, 22 + wide, 36, 16 * k0, '#ffffffb0');
+  word(`AYLANA ${lap}/${LAPS}`, w / 2, 28, 17 * k0, lap === LAPS ? '#ff8fa6' : '#fff', 'center');
+  word(String(Math.round(live.v * 3.2)), w - 16 - 30 * k0, 30, 26 * k0, live.boost > 0 ? '#ffb14a' : '#fff', 'right');
+  word('km/s', w - 14 - 28 * k0, 34, 11 * k0, '#ffffffb0');
   // Yo'l chizig'i va undagi mashinalar
   const at = (z) => 22 + (w - 44) * Math.max(0, Math.min(1, z / LONG));
   panel(22, 53, w - 44, 4, 2, '#ffffff40');
@@ -557,7 +563,7 @@ function hud(ctx, w, h, now, live) {
     }
     ctx.shadowBlur = 0;
     say(['🌃 TUNGI SHAHAR', '🏜 SAHRO', '🏔 QORLI TOGʻ'][my.road.world], w * 0.062, h * 0.4);
-    say('👈 Barmoqni suring 👉', w * 0.055, h * 0.47);
+    say({ tugma: '◀ ▶ buring, Gazni bosib turing', rul: 'Rulni buring, Gazni bosib turing', barmoq: '👈 Barmoqni suring 👉' }[my.drive.mode], w * 0.055, h * 0.47);
     say('Yashil yonishi bilan 🔥 bosing: start turbosi!', w * 0.042, h * 0.525, '#ffe14d');
     return;
   }
@@ -594,6 +600,7 @@ function nitro() {
 }
 function touch(el) {
   const move = (e) => {
+    if (my.drive.mode !== 'barmoq') return;
     const box = el.getBoundingClientRect();
     my.aim = Math.max(-1.3, Math.min(1.3, ((e.clientX - box.left) / box.width - 0.5) * 3));
   };
@@ -605,6 +612,7 @@ function touch(el) {
   const key = (down) => (e) => {
     if (!el.isConnected) return;
     const dir = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (my.drive.mode !== 'barmoq' && my.drive.key(e.key, down)) return void e.preventDefault();
     if (dir) my.push = down ? dir : my.push === dir ? 0 : my.push;
     else if ((e.key === 'ArrowUp' || e.key === ' ') && down && !e.repeat) nitro();
     else return;
@@ -641,10 +649,11 @@ export function frame(g, ui) {
     my.key = key;
     seats(g, ui);
   }
-  const bottle = g.phase === 'ready' ? '🔥 Yashilda bosing!' : `🔥 Nitro ${'●'.repeat(my.car.tank)}${'○'.repeat(TANK - my.car.tank)}`;
+  const bottle = my.drive.mode !== 'barmoq' ? `🔥\n${'●'.repeat(my.car.tank)}${'○'.repeat(TANK - my.car.tank)}` : g.phase === 'ready' ? '🔥 Yashilda bosing!' : `🔥 Nitro ${'●'.repeat(my.car.tank)}${'○'.repeat(TANK - my.car.tank)}`;
   if (my.fire.textContent !== bottle) my.fire.textContent = bottle;
   my.fire.classList.toggle('off', !my.car.tank || g.phase === 'ready');
-  my.fire.hidden = g.status !== 'active';
+  my.drive.el.hidden = g.status !== 'active';
+  if (g.t > 1500 && running(g) && my.drive.mode !== 'barmoq' && !my.drive.pedal && my.car.v < 8 && my.car.z < LONG && performance.now() - (my.cry?.at || 0) > 1300) shout('👉 Gazni bosib turing', '#ffe14d', 0.9);
   my.el.run();
 }
 export const rejoined = () => {
@@ -660,8 +669,19 @@ export function render(root, g, ui) {
     my.fire.type = 'button';
     my.fire.addEventListener('pointerdown', nitro);
     my.el = stage3('field-car', 'Poyga yoʻli. Mashinani barmoq bilan chapga va oʻngga suring', 0.78, draw, (w3) => race(w3, sim, PAINT), { fov: 58, area: 22 });
+    my.drive = controls(my.fire, {
+      press: (name) => {
+        buzz('pop');
+        if (name === 'brake' && my.car.v > 30) sound('skid');
+      },
+      changed: (mode) => {
+        my.aim = my.car.x;
+        my.push = 0;
+        my.el.classList.toggle('padded', mode !== 'barmoq');
+      },
+    });
     touch(my.el);
   }
-  if (my.top.parentNode !== root) root.replaceChildren(my.top, my.el.box, my.fire);
+  if (my.top.parentNode !== root) root.replaceChildren(my.top, my.el.box, my.drive.el);
   frame(g, ui);
 }

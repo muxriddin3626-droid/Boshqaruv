@@ -426,7 +426,7 @@ export function race(w, sim, colors) {
     const slant = (z) => Math.atan2(center(z + 3) - center(z), 3);
     cars.forEach((m, k) => {
       const mine = k === s.me;
-      const c = mine ? [z0, x0, (s.fire ? 1 : 0) + (s.skid ? 4 : 0)] : s.foes[k];
+      const c = mine ? [z0, x0, (s.fire ? 1 : 0) + (s.skid ? 4 : 0) + (s.brake ? 8 : 0)] : s.foes[k];
       // Ortimdan kelayotgan mashina kamerani to'smasin: uni pastdagi belgi ko'rsatadi.
       m.visible = Boolean(c) && c[0] > z0 - 4 && c[0] < z0 + FAR - 20;
       if (!m.visible) return;
@@ -441,6 +441,9 @@ export function race(w, sim, colors) {
       m.shell.position.y = still ? 0 : Math.sin(now / 45 + k) * 0.012;
       for (const q of m.wheels) q.rotation.x = -c[0] / 0.37;
       m.fire.visible = Boolean(c[2] & 1);
+      // Tormoz bosilganda orqa chiroq yarqiraydi.
+      m.stop.material.opacity = c[2] & 8 ? 0.95 : 0.34;
+      m.stop.scale.set(c[2] & 8 ? 3.1 : 2.5, c[2] & 8 ? 1.3 : 0.7, 1);
       m.fire.scale.z = still ? 1 : 0.95 + Math.sin(now / 28) * 0.2 + Math.random() * 0.25;
       if (drift && !still && z > -60) {
         if (Math.abs(c[0] - (m.trail || 0)) > 1.5) {

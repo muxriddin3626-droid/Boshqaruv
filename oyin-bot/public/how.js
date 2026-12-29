@@ -290,10 +290,11 @@ export const GUIDE = {
     [big('🥟', '🍩', '🔥'), '<b>Somsa va ponchik</b> uzoq tursa kuyib ketadi. Bir vaqtda bir nechtasini pishiravering!'],
   ]],
   avto: ['Mashina poygasi', '3 aylana, 6 ta mashina. Raqibdan oldin marraga yeting.', [
-    [row(cap('<b>👈</b>', 'chapga'), cap('<b>🏎</b>', 'sizniki'), cap('<b>👉</b>', 'oʻngga')), 'Gaz oʻzi bosiladi. Barmoqni yoʻl ustida <b>chapga va oʻngga suring</b>, mashina ketidan yuradi.'],
+    [row(cap('<b>◀ ▶</b>', 'burish'), cap('<b>🟢</b>', 'gaz'), cap('<b>🔴</b>', 'tormoz')), 'Chap qoʻl bilan <b>◀ ▶ bosib buring</b>, oʻng qoʻl bilan <b>Gazni bosib turing</b>. Tezlik katta boʻlsa <b>Tormoz</b> bosing.'],
+    [row(cap('<b>◀ ▶</b>', 'tugma'), cap('<b>🏎</b>', 'rul'), cap('<b>👆</b>', 'barmoq')), 'Pastdan <b>oʻzingizga qulayini tanlang</b>: tugma, rul yoki barmoq. Barmoqda gaz oʻzi bosiladi.'],
     [row(cap('<b>🔴🔴🔴</b>', 'kuting'), cap('<b>🟢🔥</b>', 'bosing!')), '<b>Start turbosi</b>: chiroq yashil boʻlishi bilan 🔥 tugmani bosing, mashina otilib chiqadi.'],
     [row(cap('<b>⚡️</b>', 'ballon'), cap('<b>🔥</b>', 'nitro')), 'Koʻk ballonlarni yigʻing va <b>toʻgʻri yoʻlda 🔥 Nitro</b> bosing. Koʻk oʻqli yoʻlak <b>tekin turbo</b> beradi.'],
-    [big('↪️', '💨', '⚡️'), '<b>Drift</b>: burilishning ichki tomonini ushlab turing. Chiziq toʻlsa, burilish oxirida tekin turbo.'],
+    [big('↪️', '💨', '⚡️'), '<b>Drift</b>: burilishning ichki tomonini ushlab turing, tormozni bir bosib olsangiz tezroq toʻladi. Chiziq toʻlsa, burilish oxirida tekin turbo.'],
     [row(cap('<b>🏎🏎</b>', 'izidan'), cap('<b>🛫</b>', 'tramplin')), 'Raqibning <b>orqasidan yursangiz</b> tezlashasiz, keyin quvib oʻting. <b>Tramplin</b> konuslar ustidan uchiradi.'],
     [big('🚧', '💧', '🤖'), 'Konus sekinlatadi, koʻlmak sirpantiradi. 🤖 mashinalar yoʻlni gavjum qiladi, gʻolib esa <b>oʻyinchilar orasidan</b> chiqadi.'],
   ]],

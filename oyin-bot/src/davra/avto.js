@@ -19,14 +19,15 @@ function start(id, n) {
   const cars = [...HOME[n].map((x) => sim.car(x)), ...Array.from({ length: GRID - n }, (_, k) => sim.car(k % 2 ? 0.45 : -0.45, 12 + Math.floor(k / 2) * 11))];
   return {
     id, n, seed, road: sim.track(seed), phase: 'ready', wait: READY, t: 0, step: 0, bots: [], score: Array(n).fill(0), rank: [],
-    cars, to: cars.map((c) => c.x), uses: Array(GRID).fill(0), ack: Array(n).fill(0), time: Array(n).fill(0), fin: [], end: 0,
+    cars, to: cars.map((c) => c.x), uses: Array(GRID).fill(0), pedal: Array(GRID).fill(1), ack: Array(n).fill(0), time: Array(n).fill(0), fin: [], end: 0,
     mind: cars.map((c, i) => ({ x: c.x, skill: i < n ? 0.93 + Math.random() * 0.05 : PACE[i - n] + Math.random() * 0.02 })), over: null,
   };
 }
-const FORM = /^(\d{1,7}),(-?\d{1,3}),(\d{1,4})$/;
+const FORM = /^(\d{1,7}),(-?\d{1,3}),(\d{1,4})(?:,([012]))?$/; // oxirgisi pedal, yuborilmasa gaz
 function steer(s, i, id) {
-  const [, n, x, uses] = id.match(FORM).map(Number);
+  const [, n, x, uses, pedal = 1] = id.match(FORM).filter((v) => v !== undefined).map(Number);
   s.ack[i] = n;
+  s.pedal[i] = pedal;
   s.to[i] = Math.max(-135, Math.min(135, x)) / 100;
   // Start berilmasdan bosilgan nitro yonmaydi.
   if (s.phase === 'run') s.uses[i] = uses;
@@ -62,7 +63,7 @@ function apply(s) {
   s.cars.forEach((c, i) => {
     if (s.gone?.includes(i)) return void (c.v = 0); // chiqib ketdi: mashinasi toʻxtaydi
     const more = i >= s.n ? pack(s, i, lead) : sim.chase(c.z, lead) * (s.bots.includes(i) ? s.mind[i].skill * (s.easy ? 0.88 : 1) : 1);
-    sim.step(c, s.road, s.to[i], s.uses[i], TICK, more, now.filter((_, k) => k !== i));
+    sim.step(c, s.road, s.to[i], s.uses[i], TICK, more, now.filter((_, k) => k !== i), s.pedal[i]);
   });
   // Marra vaqti qadam ichidagi ulushi bilan: bir qadamda yetganlar ham ajraladi.
   const late = (c) => ((c.z - LONG) / Math.max(1, c.v)) * 1000;
@@ -82,13 +83,13 @@ const clock = (ms) => `${Math.floor(ms / 60000)}:${(Math.floor(ms / 100) / 10 % 
 
 module.exports = {
   name: 'Mashina poygasi', icon: '🏎', sizes: [2, 3, 4], usual: 2, ms: TICK, live: true, steer, think,
-  about: '3 aylana, 6 ta mashina. Barmoqni chapga-oʻngga surib buring, burilishning ichki tomonidan drift qiling, 🔥 nitro bilan quvib oʻting.',
+  about: '3 aylana, 6 ta mashina. ◀ ▶ tugma yoki rul bilan buring, gaz va tormozni bosing, burilishning ichki tomonidan drift qiling, 🔥 nitro bilan quvib oʻting.',
   start, step: (s) => s.step, waiting: () => [], legal: () => [], ok: (s, i, id) => !s.over && FORM.test(id), apply, policy: () => '0', result, order, limit: () => TICK,
   seat: (s, i, done) => ({ score: s.score[i], at: s.rank.indexOf(i) + 1, time: Math.round(s.time[i]), place: place(s, i, done) }),
   view: (s, me) => ({
     seed: s.seed, phase: s.phase, wait: s.wait * TICK, t: s.t * TICK, left: s.end ? (s.end - s.t) * TICK : 0, step: s.step, ack: s.ack[me],
     car: Object.fromEntries(Object.entries(s.cars[me]).map(([k, v]) => [k, cut(v)])),
-    cars: s.cars.map((c) => [cut(c.z), cut(c.x), cut(c.v), (c.boost > 0 ? 1 : 0) + (c.air > 0 ? 2 : 0) + (c.skid > 0.2 ? 4 : 0)]), fin: s.fin, ...ending(s, me),
+    cars: s.cars.map((c, i) => [cut(c.z), cut(c.x), cut(c.v), (c.boost > 0 ? 1 : 0) + (c.air > 0 ? 2 : 0) + (c.skid > 0.2 ? 4 : 0) + (s.pedal[i] === 2 ? 8 : 0)]), fin: s.fin, ...ending(s, me),
   }),
   say: (s, i) => `${final(s, i)}\n${s.time[i] ? `Marraga ${clock(s.time[i])} da yetdingiz, ${s.cars.length} ta mashina ichida ${s.fin.indexOf(i) + 1}-oʻrin` : `Yoʻlning ${Math.min(99, Math.floor((s.cars[i].z / LONG) * 100))}% ini bosib oʻtdingiz`}`,
   mark: (s, i) => (s.time[i] ? ` - ${clock(s.time[i])}` : ' - yetib kelmadi'),

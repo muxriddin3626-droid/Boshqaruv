@@ -220,7 +220,8 @@ export function motor(w, [light, dark], number) {
     c.fillText('POYGA', 156, 35);
   });
   shell.add(mesh(T, new T.PlaneGeometry(0.52, 0.13), new T.MeshBasicMaterial({ map: plate }), [0, 0.52, 2.212], false));
-  shell.add(halo(w, '#ff1c34', [2.5, 0.7], [0, 0.78, 2.32], 0.34));
+  g.stop = halo(w, '#ff1c34', [2.5, 0.7], [0, 0.78, 2.32], 0.34);
+  shell.add(g.stop);
   g.beams = [halo(w, '#ff3040', [3, 3.4], [0, 0.03, 3.2], 0.3, true), halo(w, '#fff3d6', [4.2, 15], [0, 0.04, -9.8], 0.5, true)];
   g.add(shell, ...g.beams, mesh(T, parts.tyres, paint(T, '#15161a', 0.9), [0, 0, 0], false), mesh(T, parts.discs, paint(T, '#8d929b', 0.35, { metalness: 0.9 }), [0, 0, 0], false));
   const alloy = paint(T, '#aeb4bf', 0.28, { metalness: 0.9 });
