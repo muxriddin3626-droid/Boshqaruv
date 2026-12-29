@@ -78,7 +78,7 @@ def rang(i,t):
     cream=upto(cream,'#ffffff' if L else w,4.8)
     p=f'{P}img/sz-{i}-b.webp'; dk=not L
     if os.path.exists(p):
-        im=Image.open(p).convert('L').resize((36,78)); v=list(im.crop((3,8,33,38)).getdata()); dk=sum(v)/len(v)<128
+        im=Image.open(p).convert('L').resize((36,78)); v=im.crop((3,8,33,38)).tobytes(); dk=sum(v)/len(v)<152
     if dk: hc,hg,so,tq='#ffffff',mix(k3,'#ffffff',.45),f"0 2px 12px {rgba(mix(k2,'#000000',.7),.95)},0 0 4px {rgba(mix(k2,'#000000',.7),.85)}",rgba(mix(k2,'#000000',.55),.55)
     else:
         hl=mix(bg,'#ffffff',.5) if L else '#ffffff'; hc=upto(a if L else k2,hl,8); hg=upto('#8c5f14',hl,5.6); so=f'0 0 14px {hl},0 0 5px {hl}'; tq=rgba(hl,.68)

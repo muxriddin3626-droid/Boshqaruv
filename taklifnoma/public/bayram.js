@@ -252,7 +252,7 @@
       hold: 3000,
       make: (b) => {
         const r = dice(83);
-        b.append(qat('tungi'), ...many(14, (i) => vars(el('i', 'by-fonar'), { '--x': `${(i % 4) * 25 - 3 + r() * 10}%`, '--y': `${Math.floor(i / 4) * 24 - 4 + r() * 10}%`, '--z': `${11 + r() * 12}%`, '--t': `${-r() * 5}s`, '--d': `${(0.2 + r() * 0.8).toFixed(2)}s` })), obj('uchar'));
+        b.append(qat('tungi'), ...many(14, (i) => vars(el('i', 'by-fonar'), { '--x': `${(i % 4) * 25 - 3 + r() * 10}%`, '--y': `${Math.floor(i / 4) * 17 - 4 + r() * 8}%`, '--z': `${11 + r() * 12}%`, '--t': `${-r() * 5}s`, '--d': `${(0.2 + r() * 0.8).toFixed(2)}s` })), obj('uchar'));
       },
       open: (d) => uchqun(3300, ranglar(d), 0.6, 90),
     },
