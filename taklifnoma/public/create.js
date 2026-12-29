@@ -202,14 +202,19 @@
     $('pay').hidden = !o.price;
     $('tgBox').hidden = !o.bot;
     if (o.bot) $('lTg').href = o.bot;
-    $('payForm').hidden = o.status === 'paid' || o.status === 'pending';
+    $('pubBox').hidden = $('langNote').hidden = !o.active;
+    // To'lanmagan taklifnomani faqat egasi ko'radi: kalit "#" dan keyin yuboriladi, sahifa uni manzildan olib tashlaydi
+    $('lOpen').href = `/t/${slug}${o.active ? '' : `#korish.${key}`}`;
+    $('lOpen').textContent = o.active ? 'Taklifnomani ochish' : "Ko'rib chiqish";
+    $('payForm').hidden = o.status === 'paid' || o.status === 'pending' || !o.card;
     const help = o.contact ? ` Savollar uchun: ${o.contact}` : '';
     const sum = `${String(o.price).replace(/\B(?=(\d{3})+$)/g, ' ')} so'm`;
     const [h, t] = {
       paid: ['Taklifnoma faol', "To'lov tasdiqlangan. Havolani mehmonlarga yuborishingiz mumkin."],
-      pending: ['Chek tekshirilmoqda', "To'lov tasdiqlangach, taklifnoma faollashadi." + help],
-      rejected: ["To'lov tasdiqlanmadi", 'Chekni tekshirib, qayta yuboring.' + help],
-      draft: [`Faollashtirish: ${sum}`, `Avval taklifnomani ochib ko'ring. Ma'qul bo'lsa, shu kartaga ${sum} o'tkazing va chekni yuklang.` + help],
+      pending: ['Taklifnoma tayyor!', "Chek qabul qilindi. Pastdagi havolani mehmonlarga yuborishingiz mumkin. To'lovni keyin tekshiramiz: pul tushmagan bo'lsa, taklifnoma to'xtatiladi." + help],
+      review: ['Chek tekshirilmoqda', "Oldingi to'lov tasdiqlanmagani uchun bu chekni avval o'zimiz ko'ramiz. Tasdiqlangach, havola ochiladi." + help],
+      rejected: ["Taklifnoma to'xtatildi", "To'lov tushmagan. Pul o'tkazib, chekni qayta yuklang." + help],
+      draft: [`Havolani olish: ${sum}`, o.card ? `Avval taklifnomani ko'rib chiqing. Ma'qul bo'lsa, shu kartaga ${sum} o'tkazing va skrinshotini yuklang. Havola shu zahoti chiqadi.` + help : "To'lov kartasi hali qo'yilmagan. Birozdan keyin kiring." + help],
     }[o.status];
     $('payHead').textContent = h;
     $('payText').textContent = t;
@@ -227,6 +232,7 @@
       });
       await api('POST', `/t/${slug}/order`, { contact: $('payContact').value, receipt });
       await order();
+      scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       $('payMsg').textContent = err.message;
     }
@@ -323,7 +329,7 @@
     $('answers').hidden = false;
   }
   function editMode() {
-    $('lPub').value = $('lOpen').href = `${location.origin}/t/${slug}`;
+    $('lPub').value = `${location.origin}/t/${slug}`;
     $('lEdit').value = `${location.origin}/yangi#${slug}.${key}`;
     $('links').hidden = false;
     $('head').textContent = 'Taklifnomangiz';
@@ -361,7 +367,7 @@
         history.replaceState(null, '', `#${slug}.${key}`);
         editMode();
         photo = undefined;
-        await Promise.all([answers(), order()]).catch(() => {});
+        await Promise.all([answers(), order()]).catch((err) => say(err.message));
         await uploadSong();
         scrollTo({ top: 0, behavior: 'smooth' });
       }

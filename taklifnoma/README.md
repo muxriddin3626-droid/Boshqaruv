@@ -24,12 +24,13 @@ Bezak rasmlari `tools/make_images.py` bilan chizilgan (numpy va pillow kerak).
 
 ## Savdo
 
-`PRICE`, `PAYMENT_CARD` va `ADMIN_SECRET` berilsa, savdo rejimi yoqiladi:
+Kerak bo'ladigani: `ADMIN_SECRET` (kamida 12 belgi) va narx. Karta, narx va aloqani `/admin` sahifasidagi "To'lov kartasi va narx"
+bo'limida yozasiz. `PRICE`, `PAYMENT_CARD`, `PAYMENT_HOLDER`, `CONTACT` muhit sozlamalari faqat admin sahifasida hali saqlanmagan bo'lsa ishlaydi.
 
-1. Xaridor `/` da dizayn tanlaydi va `/yangi` da taklifnomasini tayyorlaydi. U ochiladi, lekin tepasida
-   "faollashtirilmagan" yozuvi turadi, anketa va tilaklar qabul qilinmaydi.
-2. Xaridor kartaga pul o'tkazib, chek suratini yuklaydi.
-3. Siz `/admin` da chekni ko'rib, tasdiqlaysiz yoki rad etasiz. Pul tushganini bank ilovasida tekshiring.
+1. Xaridor `/` da dizayn tanlaydi va `/yangi` da taklifnomasini tayyorlaydi. Uni faqat o'zi ko'rib chiqa oladi, mehmonlar havolasi hali chiqmaydi.
+2. Kartaga pul o'tkazib, chek skrinshotini yuklaydi. Havola shu zahoti chiqadi va taklifnoma mehmonlarga ochiladi.
+3. Siz `/admin` da yoki botda chekni bank ilovasi bilan solishtirasiz: "Pul tushgan" yoki "Bekor qilish". Bekor qilingan taklifnoma yopiladi.
+   Shundan keyin yuborilgan yangi chek o'zi ochmaydi, sizning tasdig'ingizni kutadi. Boshqa taklifnomada ishlatilgan chek fayli qabul qilinmaydi.
 
 ## Telegram bot
 
@@ -40,7 +41,8 @@ Bot saytning ichida ishlaydi (`src/bot.js`, webhook), alohida server kerak emas.
 3. Sayt qayta ishga tushgach, botga `/id` yozing. Chiqqan raqamni `TELEGRAM_ADMIN_IDS` ga qo'ying.
 4. Botga `/start` yozing: "Siz egasisiz" desa, tayyor.
 
-Mijoz chek yuborsa, u sizga tugmalar bilan keladi. Tasdiqlasangiz, taklifnoma faollashadi va havola mijozga boradi.
+Mijoz chek yuborsa, taklifnoma ochiladi, chek esa sizga "Pul tushgan" va "Bekor qilish" tugmalari bilan keladi.
+Karta raqami o'zgarsa ham bot sizga xabar beradi.
 Mijoz xabar olishi uchun `/yangi` sahifasidagi "Telegramda xabar olish" tugmasini bosishi shart: bot birinchi bo'lib yoza olmaydi.
 U ulanganda tahrirlash havolasi ham Telegramda qoladi. Bu havola bot tokeni bilan imzolanadi: token almashsa, eskilari ishlamaydi
 (saytda berilgan asl havola ishlayveradi), mijoz tugmani qayta bosadi.

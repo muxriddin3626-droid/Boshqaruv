@@ -84,7 +84,8 @@ test('buyurtma: ulash, chek, tasdiq, mijozga havola, mehmon javobi', async () =>
   await say(50, `/start ${code}`);
   assert.equal((await db.all('SELECT * FROM bot_chats')).length, 1);
   // Bot bergan tahrirlash havolasi ishlaydi, lekin faqat shu taklifnomaga
-  const edit = sent[0].body.reply_markup.inline_keyboard[1][0].url.split('#')[1].split('.');
+  assert.equal(sent[0].body.reply_markup.inline_keyboard.length, 1); // to'lamaguncha mehmon havolasi berilmaydi
+  const edit = sent[0].body.reply_markup.inline_keyboard[0][0].url.split('#')[1].split('.');
   assert.equal(edit[0], c.slug);
   assert.equal((await call('GET', `/api/t/${c.slug}/rsvp`, null, { 'x-edit-key': edit[1] })).status, 200);
   assert.equal((await call('GET', `/api/t/${(await make()).slug}/rsvp`, null, { 'x-edit-key': edit[1] })).status, 403);
@@ -94,6 +95,9 @@ test('buyurtma: ulash, chek, tasdiq, mijozga havola, mehmon javobi', async () =>
   const first = await wait('sendPhoto');
   assert.ok(first.raw.includes('\x89PNG') && first.body.includes('@mijoz') && first.body.includes('Multfilm'));
   for (const k of ['paid', 'rejected']) assert.ok(data(first, k).length <= 64);
+  const ready = await wait('sendMessage'); // chek yuborilishi bilan mijozga havola boradi
+  assert.ok(ready.body.text.includes(`https://taklif.test/t/${c.slug}`));
+  assert.equal((await call('GET', `/api/t/${c.slug}`)).status, 200);
   await press(8, data(first, 'paid')); // begona odam
   assert.equal(await status(c), 'pending');
   sent = [];
@@ -130,8 +134,9 @@ test('rad etish, admin sahifasi va /buyurtmalar', async () => {
   sent = [];
   await press(7, data(m, 'rejected'));
   assert.equal(await status(c), 'rejected');
-  assert.match((await wait('sendMessage')).body.text, /tasdiqlanmadi[^]*@ega/);
-  await order(c, '0003');
+  assert.equal((await call('GET', `/api/t/${c.slug}`)).status, 402);
+  assert.match((await wait('sendMessage')).body.text, /to'xtatildi[^]*@ega/);
+  assert.deepEqual((await order(c, '0003')).json, { status: 'review', active: false }); // qayta yuborilgan chek o'zi ochmaydi
   await wait('sendPhoto');
   sent = [];
   await say(51, '/buyurtmalar');

@@ -92,11 +92,15 @@ test('parol qo\'yilsa, usiz yaratib bo\'lmaydi', async () => {
 });
 
 test("savdo: to'lovsiz faol emas, chek va admin tasdig'i", async () => {
+  process.env.ADMIN_SECRET = 'qisqa';
+  assert.match((await call('GET', '/api/admin')).json.error, /ADMIN_SECRET/);
   Object.assign(process.env, { PRICE: '99000', PAYMENT_CARD: '8600 0000', ADMIN_SECRET: 'juda-uzun-parol' });
   try {
     const { json: c } = await call('POST', '/api/t', { ...INV, theme: 'tun' });
     const u = `/api/t/${c.slug}`;
-    const g = await call('GET', u);
+    assert.equal((await call('GET', u)).status, 402); // havolani bilgan odam ham ocholmaydi
+    assert.equal((await call('GET', u, null, 'boshqa')).status, 403);
+    const g = await call('GET', u, null, c.key);
     assert.deepEqual([g.json.active, g.json.theme], [false, 'tun']);
     const wish = () => call('POST', `${u}/wishes`, { name: 'a', text: 'b' });
     assert.equal((await wish()).status, 402);
@@ -105,8 +109,11 @@ test("savdo: to'lovsiz faol emas, chek va admin tasdig'i", async () => {
     assert.equal((await call('GET', `${u}/order`)).status, 403);
     assert.equal((await call('POST', `${u}/order`, { contact: '+998', receipt })).status, 403);
     assert.equal((await call('POST', `${u}/order`, { contact: '+998' }, c.key)).status, 400);
-    assert.equal((await call('POST', `${u}/order`, { contact: '+998', receipt }, c.key)).json.status, 'pending');
-    assert.equal((await wish()).status, 402);
+    assert.equal((await call('POST', `${u}/order`, { contact: '+998', receipt }, c.key)).json.active, true);
+    assert.equal((await wish()).status, 201); // chek yuborilishi bilan ochiladi
+    const { json: c2 } = await call('POST', '/api/t', INV);
+    assert.equal((await call('POST', `/api/t/${c2.slug}/order`, { contact: 'x', receipt }, c2.key)).status, 409); // birovning cheki
+    assert.equal((await call('GET', `/api/t/${c2.slug}`)).status, 402);
     const adm = (p, body, s = process.env.ADMIN_SECRET) => fetch(`${base}/api/admin${p}`, { method: body ? 'POST' : 'GET', headers: { 'x-admin-secret': s }, body: body && JSON.stringify(body) });
     assert.equal((await adm(`/${c.slug}/status`, { status: 'paid' }, c.key)).status, 403);
     assert.equal((await adm(`/${c.slug}/receipt`, null, '')).status, 403);
@@ -116,22 +123,35 @@ test("savdo: to'lovsiz faol emas, chek va admin tasdig'i", async () => {
     assert.equal((await adm(`/${c.slug}/status`, { status: 'paid' })).status, 200);
     assert.equal((await wish()).status, 201);
     assert.equal((await call('POST', `${u}/order`, { contact: '+998', receipt }, c.key)).status, 409);
-    for (let i = 0; i < 8; i++) assert.equal((await adm('', null, 'x')).status, 403);
+    assert.equal((await adm(`/${c.slug}/status`, { status: 'rejected' })).status, 200);
+    assert.equal((await call('GET', u)).status, 402);
+    // Karta va narx admin sahifasidan
+    const S = { card: '8600123412341234', holder: 'EGA', price: '60 000', contact: '@ega' };
+    for (const bad of [{ card: '8600' }, { price: '0' }, { price: 'abc' }, { holder: '' }]) assert.equal((await adm('/settings', { ...S, ...bad })).status, 400);
+    assert.equal((await adm('/settings', S)).status, 200);
+    const o = (await call('GET', `${u}/order`, null, c.key)).json;
+    assert.deepEqual([o.card, o.holder, o.price, o.active], ['8600 1234 1234 1234', 'EGA', 60000, false]);
+    assert.equal((await call('GET', '/api/config')).json.price, 60000);
+    assert.equal((await adm('/settings', S, 'x')).status, 403);
+    for (let i = 0; i < 7; i++) assert.equal((await adm('', null, 'x')).status, 403);
     assert.equal((await adm('', null, 'x')).status, 429);
   } finally {
+    await db.run('DELETE FROM settings');
+    require('../src/settings').reset();
     Object.assign(process.env, { PRICE: '', PAYMENT_CARD: '', ADMIN_SECRET: '' });
   }
 });
 
-test("savdo sozlamalari to'liq bo'lmasa, server ishga tushmaydi", () => {
+test("narx noto'g'ri bo'lsa server ishga tushmaydi; karta yo'q bo'lsa, chek qabul qilinmaydi", async () => {
   assert.equal(configError(), undefined);
-  process.env.PRICE = '99000';
-  assert.match(configError(), /PAYMENT_CARD/);
-  process.env.PAYMENT_CARD = '8600';
-  assert.match(configError(), /ADMIN_SECRET/);
   process.env.PRICE = '99 ming';
   assert.match(configError(), /PRICE/);
-  Object.assign(process.env, { PRICE: '', PAYMENT_CARD: '' });
+  process.env.PRICE = '50000';
+  assert.equal(configError(), undefined);
+  const { json: c } = await call('POST', '/api/t', INV);
+  const receipt = 'data:image/png;base64,' + Buffer.from('89504e470d0a1a0a0000000009', 'hex').toString('base64');
+  assert.equal((await call('POST', `/api/t/${c.slug}/order`, { contact: 'x', receipt }, c.key)).status, 409);
+  process.env.PRICE = '';
 });
 
 test('har dizaynning rasmlari va animatsiyasi bor', () => {

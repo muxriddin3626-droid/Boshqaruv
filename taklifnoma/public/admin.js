@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const STATUS = { draft: "To'lanmagan", pending: 'Tekshirish kerak', paid: 'Faol', rejected: 'Rad etilgan' };
+  const STATUS = { draft: "To'lanmagan, yopiq", pending: 'Tekshirish kerak, faol', review: 'Yangi chek yuborgan, yopiq', paid: 'Tasdiqlangan', rejected: "Bekor qilingan, yopiq" };
   let secret = sessionStorage.getItem('admin') || '';
   async function call(path, body) {
     const r = await fetch('/api/admin' + path, { method: body ? 'POST' : 'GET', headers: { 'X-Admin-Secret': encodeURIComponent(secret) === secret ? secret : '' }, body: body && JSON.stringify(body) });
@@ -26,7 +26,7 @@
   async function load() {
     const list = await (await call('')).json();
     const n = (s) => list.filter((o) => o.status === s).length;
-    $('stat').textContent = `Tekshirish kerak: ${n('pending')} · Faol: ${n('paid')} · To'lanmagan: ${n('draft')}`;
+    $('stat').textContent = `Tekshirish kerak: ${n('pending') + n('review')} · Tasdiqlangan: ${n('paid')} · To'lanmagan: ${n('draft')}`;
     $('list').replaceChildren(...list.map((o) => {
       const row = document.createElement('div');
       const info = document.createElement('div');
@@ -35,8 +35,10 @@
       row.className = 'row';
       row.style.flexWrap = 'wrap';
       info.style.flexBasis = '220px';
-      a.href = `/t/${o.slug}`;
-      a.target = '_blank';
+      if (o.status === 'paid' || o.status === 'pending') { // yopiq taklifnomani egasidan boshqa hech kim ochmaydi
+        a.href = `/t/${o.slug}`;
+        a.target = '_blank';
+      }
       a.textContent = o.names;
       s.textContent = [STATUS[o.status], o.contact, `to'y: ${o.date}`, o.theme].filter(Boolean).join(' · ');
       info.append(a, s);
@@ -53,14 +55,33 @@
         await call(`/${o.slug}/status`, { status });
         await load();
       };
-      if (o.status !== 'paid') row.append(btn('Tasdiqlash', set('paid')));
-      if (o.status === 'pending' || o.status === 'paid') row.append(btn(o.status === 'paid' ? "O'chirib qo'yish" : 'Rad etish', async () => {
-        if (confirm(`${o.names}: taklifnoma faol bo'lmaydi. Davom etilsinmi?`)) await set('rejected')();
+      if (o.status !== 'paid') row.append(btn(o.receipt ? 'Pul tushgan' : 'Ochib berish', set('paid')));
+      if (['pending', 'review', 'paid'].includes(o.status)) row.append(btn('Bekor qilish', async () => {
+        if (confirm(`${o.names}: taklifnoma yopiladi, mehmonlar ocholmaydi. Davom etilsinmi?`)) await set('rejected')();
       }));
       return row;
     }));
     $('login').hidden = true;
+    if ($('setBox').hidden) showSet(await (await call('/settings')).json());
   }
+  const f = $('setForm');
+  function showSet(s) {
+    for (const k of ['card', 'holder', 'price', 'contact']) f.elements[k].value = s[k] || '';
+    $('temp').hidden = !s.temporary;
+    $('setBox').hidden = false;
+  }
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const m = $('setMsg');
+    m.textContent = '';
+    try {
+      const s = await (await call('/settings', Object.fromEntries(new FormData(f)))).json();
+      showSet(s);
+      m.textContent = `Saqlandi: ${s.card}, ${s.holder}. Raqamni yana bir tekshiring.`;
+    } catch (err) {
+      m.textContent = err.message;
+    }
+  });
   $('login').addEventListener('submit', async (e) => {
     e.preventDefault();
     secret = $('secret').value;

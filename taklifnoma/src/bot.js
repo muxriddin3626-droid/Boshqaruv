@@ -2,6 +2,7 @@
 // Webhook orqali ishlaydi. TELEGRAM_BOT_TOKEN bo'lmasa, sayt botsiz ishlayveradi.
 const crypto = require('crypto');
 const db = require('./db');
+const settings = require('./settings');
 const THEMES = require('../public/themes.js');
 
 const token = () => (process.env.TELEGRAM_BOT_TOKEN || '').trim();
@@ -68,9 +69,9 @@ const connectUrl = async (slug) => {
 
 async function sendOrder(chat, row) {
   const d = JSON.parse(row.data);
-  const caption = [`🔔 Buyurtma: ${names(d)}`, `To'y: ${day(d)}, ${d.time}`, `Dizayn: ${THEMES[d.theme].name}`, `Mijoz: ${row.contact}`, `Narx: ${process.env.PRICE} so'm`, link(row.slug), '', 'Pul tushganini bank ilovasida tekshiring.'].join('\n');
+  const caption = [`🔔 Buyurtma: ${names(d)}`, `To'y: ${day(d)}, ${d.time}`, `Dizayn: ${THEMES[d.theme].name}`, `Mijoz: ${row.contact}`, `Narx: ${settings.get().price} so'm`, link(row.slug), '', row.status === 'review' ? "⚠️ Oldin bekor qilingan, yangi chek yubordi. Tasdiqlamaguningizcha yopiq turadi." : "Taklifnoma o'zi ochildi. Pul tushganini bank ilovasida tekshiring."].join('\n');
   const id = `${ref(row.slug, 'order', 16)}:${stamp(row.receipt)}`;
-  const reply_markup = JSON.stringify({ inline_keyboard: [[{ text: '✅ Tasdiqlash', callback_data: `paid:${id}` }, { text: '❌ Rad etish', callback_data: `rejected:${id}` }]] });
+  const reply_markup = JSON.stringify({ inline_keyboard: [[{ text: '✅ Pul tushgan', callback_data: `paid:${id}` }, { text: '❌ Bekor qilish', callback_data: `rejected:${id}` }]] });
   const post = (method, field) => {
     const f = new FormData();
     for (const [k, v] of Object.entries({ chat_id: chat, caption, reply_markup })) f.append(k, v);
@@ -82,7 +83,7 @@ async function sendOrder(chat, row) {
 }
 async function orderSent(slug) {
   if (!token() || !admins().length) return;
-  const row = await db.get('SELECT slug, data, contact, receipt, receipt_type FROM invitations WHERE slug = ?', [slug]);
+  const row = await db.get('SELECT slug, data, status, contact, receipt, receipt_type FROM invitations WHERE slug = ?', [slug]);
   await Promise.all(admins().map((a) => sendOrder(a, row).catch((e) => console.error(e.message))));
 }
 
@@ -94,10 +95,16 @@ async function toCustomer(slug, t, rows) {
     else console.error(e.message);
   })));
 }
-const buttons = (slug) => [[{ text: 'Taklifnomani ochish', url: link(slug) }], [{ text: 'Tahrirlash va javoblar', url: editLink(slug) }]];
-const statusChanged = (slug, data, status) => toCustomer(slug, status === 'paid'
-  ? `✅ To'lov tasdiqlandi, taklifnoma faol!\n${names(data)}\n\nMehmonlarga shu havolani yuboring:\n${link(slug)}`
-  : `❌ To'lov tasdiqlanmadi: ${names(data)}.\nChekni tekshirib, qayta yuboring.${process.env.CONTACT ? `\nSavollar uchun: ${process.env.CONTACT}` : ''}`, buttons(slug));
+const buttons = (slug, active) => [...(active ? [[{ text: 'Taklifnomani ochish', url: link(slug) }]] : []), [{ text: 'Tahrirlash va javoblar', url: editLink(slug) }]];
+const statusChanged = (slug, data, status) => {
+  const { contact } = settings.get();
+  const url = `\n\nMehmonlarga shu havolani yuboring:\n${link(slug)}`;
+  return toCustomer(slug, {
+    pending: `✅ Chek qabul qilindi, taklifnoma tayyor!\n${names(data)}${url}`,
+    paid: `✅ To'lov tasdiqlandi: ${names(data)}${url}`,
+    rejected: `❌ To'lov tushmagan, taklifnoma to'xtatildi: ${names(data)}.\nChekni tekshirib, qayta yuboring.${contact ? `\nSavollar uchun: ${contact}` : ''}`,
+  }[status], buttons(slug, status !== 'rejected'));
+};
 const guestAnswered = (slug, data, g) => toCustomer(slug, [`${g.attend ? `✅ ${g.name} keladi, ${g.guests} kishi` : `❌ ${g.name} kela olmaydi`}`, g.phone && `Tel: ${g.phone}`, g.prefs.join(', '), names(data)].filter(Boolean).join('\n'));
 
 async function connect(chat, code) {
@@ -105,7 +112,7 @@ async function connect(chat, code) {
   if (!row) return text(chat, "Havola noto'g'ri yoki eskirgan. Taklifnoma sahifangizdagi Telegram tugmasini qayta bosing.");
   const { rowsAffected } = await db.run('INSERT INTO bot_chats (slug, chat) SELECT ?, ? WHERE (SELECT COUNT(*) FROM bot_chats WHERE slug = ?) < ? ON CONFLICT DO NOTHING', [row.slug, chat, row.slug, MAX_CHATS]);
   if (!rowsAffected && !(await db.get('SELECT 1 AS x FROM bot_chats WHERE slug = ? AND chat = ?', [row.slug, chat]))) return text(chat, `Bu taklifnomaga ${MAX_CHATS} ta Telegram ulangan, boshqa ulab bo'lmaydi.`);
-  await text(chat, `Ulandi: ${names(JSON.parse(row.data))} 💍\n\nTo'lov tasdiqlanganda va mehmonlar javob berganda shu yerga yozaman.\n"Tahrirlash" havolasini hech kimga bermang.\nTo'xtatish: /stop`, buttons(row.slug));
+  await text(chat, `Ulandi: ${names(JSON.parse(row.data))} 💍\n\nTo'lov tekshirilganda va mehmonlar javob berganda shu yerga yozaman.\n"Tahrirlash" havolasini hech kimga bermang.\nTo'xtatish: /stop`, buttons(row.slug, !settings.get().price || ['paid', 'pending'].includes(row.status)));
 }
 
 async function message(m) {
@@ -120,7 +127,7 @@ async function message(m) {
     return text(chat, "Xabarlar to'xtatildi. Qayta ulash uchun taklifnoma sahifangizdagi Telegram tugmasini bosing.");
   }
   if (cmd === '/buyurtmalar' && isAdmin) {
-    const rows = await db.all("SELECT slug, data, contact, receipt, receipt_type FROM invitations WHERE status = 'pending' AND receipt IS NOT NULL ORDER BY created_at LIMIT 10");
+    const rows = await db.all("SELECT slug, data, status, contact, receipt, receipt_type FROM invitations WHERE status IN ('pending', 'review') AND receipt IS NOT NULL ORDER BY created_at LIMIT 10");
     if (!rows.length) return text(chat, "Tekshiriladigan buyurtma yo'q.");
     for (const r of rows) await sendOrder(chat, r);
     return;
@@ -143,10 +150,10 @@ async function button(q, setStatus) {
     await answer(t);
     if (q.message) await call('editMessageCaption', { chat_id: q.message.chat.id, message_id: q.message.message_id, caption: `${q.message.caption || ''}\n\n${t}` });
   };
-  const DONE = { paid: '✅ Tasdiqlandi', rejected: '❌ Rad etildi', draft: "To'lanmagan" };
-  if (row.status !== 'pending') return close(DONE[row.status]);
+  const DONE = { paid: '✅ Tasdiqlandi', rejected: '❌ Bekor qilindi', draft: "To'lanmagan" };
+  if (!['pending', 'review'].includes(row.status)) return close(DONE[row.status]);
   if (stamp(row.receipt) !== version) return close('Mijoz yangi chek yuborgan, keyingi xabarga qarang');
-  await close((await setStatus(row.slug, status, 'pending')) ? DONE[status] : 'Bu buyurtma allaqachon ko\'rilgan');
+  await close((await setStatus(row.slug, status, true)) ? DONE[status] : 'Bu buyurtma allaqachon ko\'rilgan');
 }
 
 async function update(u, setStatus) {
@@ -172,4 +179,9 @@ async function start() {
   }
 }
 
-module.exports = { enabled: () => !!token(), start, update, isWebhook, isEditKey, connectUrl, orderSent, statusChanged, guestAnswered };
+// Kartani begona odam almashtirsa, egasi darhol bilsin
+const cardChanged = async (s) => {
+  if (token()) await Promise.all(admins().map((a) => text(a, `💳 To'lov kartasi o'zgardi: **** ${s.card.slice(-4)}, ${s.holder}.\nBuni siz qilmagan bo'lsangiz, darhol admin parolini almashtiring.`)));
+};
+
+module.exports = { cardChanged, enabled: () => !!token(), start, update, isWebhook, isEditKey, connectUrl, orderSent, statusChanged, guestAnswered };

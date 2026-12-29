@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const zlib = require('zlib');
 const db = require('./db');
 const bot = require('./bot');
+const settings = require('./settings');
 const MP3 = require('../public/mp3.js');
 const THEMES = require('../public/themes.js');
 const { sendAudio, cached, remember } = require('./audio');
@@ -23,14 +24,14 @@ const HEADERS = {
     "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'",
 };
 
-// Savdo rejimi: PRICE berilsa, taklifnoma to'lov tasdiqlangandan keyin faollashadi.
-const sale = () => Number(process.env.PRICE) > 0;
+// Savdo rejimi: narx berilsa, taklifnoma chek yuborilgach ochiladi. Admin keyin pulni tekshirib, tasdiqlaydi yoki bekor qiladi.
+// Holatlar: draft (to'lanmagan), pending (chek bor, faol, tekshirilmagan), paid (tasdiqlangan), rejected (bekor qilingan),
+// review (bekor qilingandan keyin yangi chek: o'zi ochilmaydi, admin tasdig'i kerak).
+const sale = () => settings.get().price > 0;
 const configError = () => {
-  if (process.env.PRICE && !sale()) return "PRICE faqat raqam bo'lishi kerak, masalan 99000";
-  if (sale() && !process.env.PAYMENT_CARD) return 'PRICE berilgan, lekin PAYMENT_CARD (karta raqami) yo\'q';
-  if (sale() && (process.env.ADMIN_SECRET || '').length < 12) return "PRICE berilgan: ADMIN_SECRET kamida 12 belgi bo'lishi kerak";
+  if (process.env.PRICE && !(Number(process.env.PRICE) > 0)) return "PRICE faqat raqam bo'lishi kerak, masalan 50000";
 };
-const isActive = (row) => !sale() || row.status === 'paid';
+const isActive = (row) => !sale() || row.status === 'paid' || row.status === 'pending';
 
 class HttpError extends Error {
   constructor(status, message) {
@@ -126,13 +127,14 @@ const owner = async (req, slug) => {
 
 const admin = (req) => {
   const secret = process.env.ADMIN_SECRET || '';
-  if (secret.length >= 12 && same(String(req.headers['x-admin-secret'] || ''), secret)) return;
+  if (secret.length < 12) throw new HttpError(403, "Admin paroli hali qo'yilmagan: Render'da ADMIN_SECRET ga kamida 12 belgili parol yozing");
+  if (same(String(req.headers['x-admin-secret'] || ''), secret)) return;
   limit(req, 'admin', 10); // faqat xato urinishlar sanaladi
   throw new HttpError(403, "Admin paroli noto'g'ri");
 };
-// Holat o'zgarsa, mijozga Telegramda aytiladi. from berilsa, faqat shu holatdan o'tkazadi (ikki marta bosilgan tugma)
-async function setStatus(slug, status, from) {
-  const { rowsAffected } = await db.run('UPDATE invitations SET status = ?, paid_at = ? WHERE slug = ? AND status <> ? AND (? IS NULL OR status = ?)', [status, status === 'paid' ? Date.now() : null, slug, status, from || null, from || null]);
+// Holat o'zgarsa, mijozga Telegramda aytiladi. fresh: faqat chek tekshirilmagan bo'lsa (ikki marta bosilgan tugma)
+async function setStatus(slug, status, fresh) {
+  const { rowsAffected } = await db.run("UPDATE invitations SET status = ?, paid_at = ? WHERE slug = ? AND status <> ? AND (? = 0 OR status IN ('pending', 'review'))", [status, status === 'paid' ? Date.now() : null, slug, status, fresh ? 1 : 0]);
   if (!rowsAffected) return false;
   later(bot.statusChanged(slug, JSON.parse((await findInv(slug)).data), status));
   return true;
@@ -142,9 +144,18 @@ const later = (job) => void job.catch((e) => console.error(e.message)); // Teleg
 async function adminApi(req, res, [, slug, sub]) {
   if (tooMany(req, 'admin', 10)) throw new HttpError(429, "Juda ko'p urinish. Bir soatdan keyin qayta urinib ko'ring");
   admin(req);
+  if (slug === 'settings') {
+    if (req.method === 'POST') {
+      const before = settings.get();
+      const { error } = await settings.save(await readJson(req, 2000));
+      if (error) throw new HttpError(400, error);
+      if (settings.get().card !== before.card) later(bot.cardChanged(settings.get()));
+    }
+    return send(res, 200, { ...settings.get(), temporary: settings.temporary() });
+  }
   if (!slug && req.method === 'GET') {
     const rows = await db.all(`SELECT slug, data, status, contact, receipt IS NOT NULL AS has_receipt, created_at, paid_at
-      FROM invitations ORDER BY status = 'pending' DESC, created_at DESC LIMIT 500`);
+      FROM invitations ORDER BY status IN ('pending', 'review') DESC, created_at DESC LIMIT 500`);
     return send(res, 200, rows.map((r) => {
       const d = JSON.parse(r.data);
       return { slug: r.slug, names: `${d.groom} va ${d.bride}`, date: d.date, theme: d.theme, status: r.status, contact: r.contact, receipt: !!r.has_receipt, created: r.created_at, paid: r.paid_at };
@@ -184,7 +195,7 @@ const parseBody = (b) => {
 
 async function api(req, res, parts) {
   const M = req.method;
-  if (parts[0] === 'config' && M === 'GET') return send(res, 200, { password: !!process.env.CREATE_PASSWORD, price: sale() ? Number(process.env.PRICE) : 0, contact: process.env.CONTACT || '' });
+  if (parts[0] === 'config' && M === 'GET') return send(res, 200, { password: !!process.env.CREATE_PASSWORD, price: settings.get().price, contact: settings.get().contact });
   if (parts[0] === 'bot' && M === 'POST') {
     if (!bot.isWebhook(req.headers['x-telegram-bot-api-secret-token'])) throw new HttpError(403, "Ruxsat yo'q");
     await bot.update(await readJson(req, 1_000_000), setStatus);
@@ -208,7 +219,14 @@ async function api(req, res, parts) {
   }
   if (!slug) throw new HttpError(405, "Bu amal yo'q");
 
-  if (!sub && M === 'GET') return send(res, 200, view(await findInv(slug)));
+  if (!sub && M === 'GET') {
+    const row = await findInv(slug);
+    if (!isActive(row)) { // to'lanmaganini faqat egasi ko'radi
+      if (!req.headers['x-edit-key']) throw new HttpError(402, 'Taklifnoma hali faollashtirilmagan');
+      await owner(req, slug);
+    }
+    return send(res, 200, view(row));
+  }
   if (!sub && M === 'PUT') {
     await owner(req, slug);
     const { data, photo } = parseBody(await readJson(req, 2_500_000));
@@ -219,19 +237,24 @@ async function api(req, res, parts) {
   // To'lov ma'lumoti va chek: faqat taklifnoma egasi
   if (sub === 'order' && M === 'GET') {
     const row = await owner(req, slug);
-    return send(res, 200, { status: isActive(row) ? 'paid' : row.status, price: Number(process.env.PRICE) || 0, card: process.env.PAYMENT_CARD || '', holder: process.env.PAYMENT_HOLDER || '', contact: process.env.CONTACT || '', bot: await bot.connectUrl(slug) });
+    return send(res, 200, { ...settings.get(), status: sale() ? row.status : 'paid', active: isActive(row), bot: await bot.connectUrl(slug) });
   }
   if (sub === 'order' && M === 'POST') {
-    if (isActive(await owner(req, slug))) throw new HttpError(409, "Bu taklifnoma allaqachon faol");
+    const row = await owner(req, slug);
+    if (!sale() || row.status === 'paid') throw new HttpError(409, "Bu taklifnoma allaqachon faol");
+    if (!settings.get().card) throw new HttpError(409, "To'lov kartasi hali qo'yilmagan. Birozdan keyin urinib ko'ring");
     limit(req, 'order', 20);
     const b = await readJson(req, 2_500_000);
     const contact = str(b.contact, 60);
     const receipt = cleanPhoto(b.receipt);
     if (!contact) throw new HttpError(400, 'Telefon yoki Telegram manzilingizni yozing');
     if (!receipt) throw new HttpError(400, 'Chek suratini tanlang');
-    await db.run("UPDATE invitations SET status = 'pending', contact = ?, receipt = ?, receipt_type = ? WHERE slug = ? AND status <> 'paid'", [contact, receipt.buf, receipt.type, slug]);
+    if (await db.get('SELECT 1 AS x FROM invitations WHERE receipt = ? AND slug <> ?', [receipt.buf, slug])) throw new HttpError(409, "Bu chek boshqa taklifnoma uchun ishlatilgan. Yangi to'lov chekini yuklang");
+    await db.run("UPDATE invitations SET status = CASE WHEN status IN ('rejected', 'review') THEN 'review' ELSE 'pending' END, contact = ?, receipt = ?, receipt_type = ? WHERE slug = ? AND status <> 'paid'", [contact, receipt.buf, receipt.type, slug]);
+    const now = await findInv(slug);
     later(bot.orderSent(slug));
-    return send(res, 200, { status: 'pending' });
+    if (row.status === 'draft' && now.status === 'pending') later(bot.statusChanged(slug, JSON.parse(now.data), 'pending'));
+    return send(res, 200, { status: now.status, active: isActive(now) });
   }
   if (sub === 'music' && M === 'PUT') {
     await owner(req, slug);
@@ -355,7 +378,7 @@ if (require.main === module) {
     process.exit(1);
   }
   const port = process.env.PORT || 3000;
-  db.ready.then(
+  db.ready.then(settings.load).then(
     () => server.listen(port, () => {
       console.log(`Taklifnoma: http://localhost:${port}`);
       bot.start();

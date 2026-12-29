@@ -12,6 +12,9 @@
   const slug = location.pathname.split('/')[2];
   const demo = slug === 'namuna';
   const preview = demo && new URLSearchParams(location.search).has('auto'); // yaratish sahifasidagi jonli ko'rinish
+  // Egasi to'lamasdan oldin ko'rib chiqadi. Kalit manzil satrida qolmaydi, aks holda nusxalangan havola bilan tarqalardi.
+  const ownKey = (/^#korish\.([\w-]+)$/.exec(location.hash) || [])[1];
+  if (ownKey) history.replaceState(null, '', location.pathname);
   const pad = (n) => String(n).padStart(2, '0');
 
   function demoData() {
@@ -30,7 +33,7 @@
     };
   }
   async function api(path, body) {
-    const r = await fetch(`/api/t/${slug}${path}`, body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const r = await fetch(`/api/t/${slug}${path}`, !body ? { headers: ownKey ? { 'X-Edit-Key': ownKey } : {} } : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error(j.error || "Yuborilmadi. Qayta urinib ko'ring"), { status: r.status });
     return j;
@@ -336,7 +339,7 @@
       loadWishes().catch(() => {});
       if (preview) autoplay();
     } catch (e) {
-      $('hint').textContent = e.status === 404 ? 'Taklifnoma topilmadi' : "Ochilmadi. Sahifani yangilab ko'ring";
+      $('hint').textContent = e.status === 404 ? 'Taklifnoma topilmadi' : e.status === 402 ? 'Taklifnoma hali faollashtirilmagan' : "Ochilmadi. Sahifani yangilab ko'ring";
       $('cover').disabled = true;
       $('music').hidden = $('nav').hidden = $('wrap').hidden = true;
     }

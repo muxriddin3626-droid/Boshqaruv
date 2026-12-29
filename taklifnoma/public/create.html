@@ -15,24 +15,24 @@
 <body>
 <header><a class="brand" href="/">Taklif uz</a><img src="/img/seal.webp" alt="" width="72" height="72"><h1 id="head">To'y taklifnomasi</h1><p id="sub">Ma'lumotlarni to'ldiring, havolani mehmonlarga yuboring. <a href="/t/namuna" target="_blank">Namunani ko'rish</a></p></header>
 <main>
-  <section id="links" hidden>
-    <h2>Havolalar</h2>
-    <label>Mehmonlar uchun<span class="copy"><input id="lPub" readonly><button type="button" data-copy="lPub">Nusxalash</button></span></label>
-    <label>Faqat siz uchun: tahrirlash va javoblar<span class="copy"><input id="lEdit" readonly><button type="button" data-copy="lEdit">Nusxalash</button></span></label>
-    <p class="note">Ikkinchi havolani saqlab qo'ying va hech kimga bermang. Yo'qolsa, tiklab bo'lmaydi.</p>
-    <p class="note">Mehmon tilni o'zi tanlaydi. Birinchi bo'lib ruscha ochilishini istasangiz, havola oxiriga <b>?til=ru</b> qo'shing (kirillcha: <b>?til=kr</b>, inglizcha: <b>?til=en</b>).</p>
-    <a class="open" id="lOpen" target="_blank">Taklifnomani ochish</a>
-    <div id="tgBox" hidden><a class="open" id="lTg" target="_blank">Telegramda xabar olish</a>
-    <p class="note">Tugmani bosib, botda "Start" ni bosing. Tahrirlash havolangiz Telegramda saqlanadi, to'lov tasdig'i va mehmonlar javobi ham o'sha yerga keladi.</p></div>
-  </section>
   <section id="pay" hidden>
     <h2 id="payHead"></h2><p id="payText"></p>
     <form id="payForm">
       <p class="card"><b id="payCard"></b><span id="payHolder"></span></p>
       <label>Telefon yoki Telegram manzilingiz<input id="payContact" maxlength="60" required></label>
-      <label>To'lov cheki surati<input type="file" id="payFile" accept="image/*" required></label>
-      <p id="payMsg" role="alert"></p><button>Chekni yuborish</button>
+      <label>To'lov cheki (skrinshot)<input type="file" id="payFile" accept="image/*" required></label>
+      <p id="payMsg" role="alert"></p><button>Chekni yuborish va havolani olish</button>
     </form>
+  </section>
+  <section id="links" hidden>
+    <h2>Havolalar</h2>
+    <label id="pubBox" hidden>Mehmonlar uchun<span class="copy"><input id="lPub" readonly><button type="button" data-copy="lPub">Nusxalash</button></span></label>
+    <label>Faqat siz uchun: tahrirlash va javoblar<span class="copy"><input id="lEdit" readonly><button type="button" data-copy="lEdit">Nusxalash</button></span></label>
+    <p class="note">Ikkinchi havolani saqlab qo'ying va hech kimga bermang. Yo'qolsa, tiklab bo'lmaydi.</p>
+    <p class="note" id="langNote" hidden>Mehmon tilni o'zi tanlaydi. Birinchi bo'lib ruscha ochilishini istasangiz, havola oxiriga <b>?til=ru</b> qo'shing (kirillcha: <b>?til=kr</b>, inglizcha: <b>?til=en</b>).</p>
+    <a class="open" id="lOpen" target="_blank">Ko'rib chiqish</a>
+    <div id="tgBox" hidden><a class="open" id="lTg" target="_blank">Telegramda xabar olish</a>
+    <p class="note">Tugmani bosib, botda "Start" ni bosing. Tahrirlash havolangiz Telegramda saqlanadi, to'lov xabari va mehmonlar javobi ham o'sha yerga keladi.</p></div>
   </section>
   <section id="answers" hidden>
     <h2>Mehmonlar javobi</h2>
