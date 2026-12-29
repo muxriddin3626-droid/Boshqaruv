@@ -1,4 +1,4 @@
-# multfilm1-3.py chizgan kadrlardan qatlamlar: fon, qahramon (MODNet bilan kesiladi), kulgan og'iz, yumilgan ko'z
+# multfilm1-4.py chizgan kadrlardan qatlamlar: fon, qahramon (MODNet bilan kesiladi), kulgan og'iz, yumilgan ko'z
 from PIL import Image,ImageOps,ImageFilter,ImageEnhance,ImageDraw
 import numpy as np, onnxruntime as ort
 S='/tmp/claude-0/s/129603045325/scratchpad/ai/o/mf_'; P='/home/user/Boshqaruv/taklifnoma/public/'; O=P+'img/'
@@ -19,8 +19,8 @@ def fill(a,m):
         k=((acc<.98)&(bw>.03))[...,None]; est=b/np.maximum(bw,.03)[...,None]; out=np.where(k,out+est*(1-acc[...,None]),out); acc=np.where(k[...,0],1,acc)
     return out
 EYES={'yigit':[(241,316,40,30),(379,316,39,30)],'qiz':[(232,481,29,23),(334,481,28,23)]}
-MOUTH={'yigit':(205,365,395,470),'qiz':(230,515,340,590)}
-for q,base,smile in (('yigit','m1a','m1s'),('qiz','f1','f1s')):
+MOUTH={'yigit':(186,350,414,484),'qiz':(230,515,340,590)}
+for q,base,smile in (('yigit','mr21','ml31'),('qiz','f1','f1s')):
     im=op(base); a=arr(im); m=matte(im); W,H=im.size
     m=np.clip((m-.06)/.9,0,1); Image.fromarray(fill(a,m).clip(0,255).astype('uint8')).filter(ImageFilter.GaussianBlur(1.2)).resize((720,1560),Image.LANCZOS).save(O+f'mf-{q}-fon.webp',quality=72,method=6)
     save(a,m,f'mf-{q}.webp',(1000,2167))
