@@ -40,10 +40,10 @@
     <h3>Tilaklar</h3><div id="wishes"></div>
   </section>
   <form id="f">
-    <section><h2>Dizayn</h2><div class="live"><iframe id="live" title="Tanlangan dizayn ko'rinishi" tabindex="-1"></iframe></div>
-    <p class="livecap"><b id="liveName"></b> <a id="liveLink" target="_blank">To'liq ochib ko'rish</a></p>
-    <div class="themes" id="themes"></div></section>
-    <section><h2>Kelin-kuyov</h2>
+    <section id="dizayn"><h2>Dizayn</h2><div class="picked"><div class="live"><iframe id="live" title="Tanlangan dizayn ko'rinishi" tabindex="-1"></iframe></div>
+    <div class="livecap"><b id="liveName"></b><a class="open" id="liveLink" target="_blank">To'liq ochib ko'rish</a><button type="button" class="open" id="more" aria-expanded="false" aria-controls="themes">Boshqa dizayn</button></div></div>
+    <div class="themes" id="themes" hidden></div></section>
+    <section id="ismlar"><h2>Kelin-kuyov</h2>
       <div class="two"><label>Kuyov ismi<input name="groom" maxlength="40" required></label><label>Kelin ismi<input name="bride" maxlength="40" required></label></div>
       <label>Bosh surat (ixtiyoriy; Ipak dizaynlarida oq-qora ko'rinadi)<input type="file" id="photo" accept="image/*"></label>
       <label class="ok" id="cutBox" hidden><input type="checkbox" id="cutOn" checked> Dizayn ichida o'zimiz turaylik (suratning orqa foni o'zi olib tashlanadi)</label>

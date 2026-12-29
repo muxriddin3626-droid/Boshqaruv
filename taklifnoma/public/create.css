@@ -26,9 +26,12 @@ button,.open{font:inherit;font-weight:500;cursor:pointer;border:1px solid #4a142
 #setMsg{margin:12px 0;min-height:1.6em}#payMsg{color:#a02020;min-height:1.6em}#payForm button{background:#4a1424;color:#fff;width:100%}
 .brand{display:block;font-weight:600;font-size:1.05rem;letter-spacing:.04em;margin:0 auto 18px!important;text-decoration:none;color:#fff!important}header img{display:block;margin:0 auto}
 .themes img{border:1px solid #dcc9c9}
-.live{width:234px;height:416px;margin:16px auto 0;border-radius:22px;overflow:hidden;border:5px solid #2a1a1d;box-sizing:content-box;background:#eee}
-.live iframe{width:390px;height:693px;border:0;transform:scale(.6);transform-origin:0 0}
-.livecap{text-align:center;margin:10px 0 18px}.livecap a{margin-left:8px;color:#4a1424}
+.picked{display:flex;align-items:center;gap:20px;margin-top:14px}
+.live{flex:none;width:140px;height:249px;border-radius:16px;overflow:hidden;border:4px solid #2a1a1d;box-sizing:content-box;background:#eee}
+.live iframe{width:390px;height:693px;border:0;transform:scale(.359);transform-origin:0 0}
+.livecap{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}.livecap b{font-size:1.15rem;color:#4a1424}.livecap .open{margin:0;justify-content:center;text-align:center;padding:6px 12px;font-size:.86rem;line-height:1.3}
+#themes{margin-top:20px}#dizayn,#ismlar{scroll-margin-top:10px}
+.tanlangan header{padding:18px 20px 30px}.tanlangan header :is(img,h1){display:none}.tanlangan .brand{margin-bottom:6px!important}
 .tunes{margin-top:10px}.tune{display:flex;align-items:center;gap:10px;border-top:1px solid #eee0e0;min-height:52px}.tune:first-child{border:0}
 .tune label{flex:1;display:flex;align-items:center;gap:10px;margin:0;min-height:44px;font-size:.95rem;color:#2a1a1d;cursor:pointer}.tune input,.ok input{width:19px;height:19px;flex:none;accent-color:#4a1424}
 .tune button{min-height:36px;padding:0 14px;font-size:.8rem}.tune button.on,#ownPlay.on{background:#4a1424;color:#fff}

@@ -85,11 +85,26 @@
   }
   $('cutOn').addEventListener('change', place);
 
+  // Dizaynlar ro'yxati uzun: tanlangach yig'iladi, shunda ma'lumot kiritish joyi darrov ko'rinadi
+  function openList(on) {
+    $('themes').hidden = !on;
+    $('more').textContent = on ? "Ro'yxatni yopish" : 'Boshqa dizayn';
+    $('more').setAttribute('aria-expanded', on);
+  }
+  $('more').addEventListener('click', () => openList($('themes').hidden));
+
   for (const [id, t] of Object.entries(THEMES)) {
     const l = document.createElement('label');
     const r = Object.assign(document.createElement('input'), { type: 'radio', name: 'theme', value: id, checked: id === 'bordo' });
     r.addEventListener('change', () => setTheme(id));
-    l.append(r, Object.assign(new Image(), { src: `/img/thumb-${id}.webp`, alt: '' }), t.name);
+    l.append(r, Object.assign(new Image(), { loading: 'lazy', src: `/img/thumb-${id}.webp`, alt: '' }), t.name);
+    l.addEventListener('click', (e) => { // rasm bosilganda yopiladi; klaviatura bilan yurganda ochiq qoladi
+      if (e.target === r) return;
+      setTimeout(() => {
+        openList(false);
+        $('dizayn').scrollIntoView();
+      });
+    });
     $('themes').append(l);
   }
   // ---- Musiqa ----
@@ -381,7 +396,10 @@
   (async () => {
     if (!key) {
       const t = new URLSearchParams(location.search).get('dizayn');
-      setTheme(Object.hasOwn(THEMES, t || '') ? t : 'bordo');
+      const picked = Object.hasOwn(THEMES, t || '');
+      setTheme(picked ? t : 'bordo');
+      openList(!picked);
+      document.body.classList.toggle('tanlangan', picked);
       $('pwBox').hidden = !(await api('GET', '/config').catch(() => ({}))).password;
       return;
     }
