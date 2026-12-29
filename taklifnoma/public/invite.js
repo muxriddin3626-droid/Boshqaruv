@@ -90,7 +90,7 @@
     const date = `${pad(day)}.${pad(m)}.${y}`;
     $('heroDate').textContent = `${date} · ${d.time}`;
     $('endDate').textContent = date;
-    if (d.photo && !th.wow && !th.swan && !th.palace && !th.glitter && !th.key) {
+    if (d.photo && !th.wow && !th.swan && !th.palace && !th.glitter && !th.key && !th.film) {
       $('heroImg').src = d.photo;
       $('heroImg').alt = names;
     }
@@ -102,6 +102,7 @@
     if (th.palace) Favvora.build(d);
     if (th.glitter) Raqs.build(d);
     if (th.key) Kalit.build(d);
+    if (th.film) Multfilm.build(d);
     if (d.cut) Dala.place(d);
     $('title').textContent = d.title || 'Qadrli mehmonlar!';
     $('welcome').textContent = d.welcome;
@@ -182,6 +183,7 @@
     if (th.palace) Favvora.finish(d);
     if (th.glitter) Raqs.finish(d);
     if (th.key) Kalit.finish(d);
+    if (th.film) Multfilm.finish(d);
     I18n.start([d.groom, d.bride]);
   }
 
@@ -221,8 +223,14 @@
       $('cover').classList.add('open');
       if (!preview) setMusic(true);
       const hold = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : Number(document.documentElement.dataset.hold || 0);
-      setTimeout(() => $('cover').remove(), hold + 1600);
-      setTimeout(enter, hold); // konvert ochilib bo'lguncha sahifa kutadi
+      const gone = setTimeout(() => $('cover').remove(), hold + 1600);
+      const wait = setTimeout(enter, hold); // konvert ochilib bo'lguncha sahifa kutadi
+      $('cover').addEventListener('skip', () => { // uzun ochilishni o'tkazib yuborish (multfilm.js)
+        clearTimeout(gone);
+        clearTimeout(wait);
+        setTimeout(() => $('cover').remove(), 700);
+        enter();
+      }, { once: true });
     }, { once: true });
     const enter = () => {
       document.body.classList.remove('locked');
