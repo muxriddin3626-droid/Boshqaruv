@@ -22,8 +22,5 @@
     $('price').textContent = `${String(cfg.price).replace(/\B(?=(\d{3})+$)/g, ' ')} so'm`;
     $('payStep').hidden = false;
   }
-  if (cfg.contact) {
-    $('contact').textContent = `Savollar uchun: ${cfg.contact}`;
-    $('contact').hidden = false;
-  }
+  Contact.show($('contact'), cfg.contact);
 })();

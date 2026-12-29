@@ -210,3 +210,8 @@ test("orqa foni olingan surat joyi: Bantikdan boshqa har bir dizaynda bor", () =
   const T = require('../public/themes.js');
   assert.deepEqual(Object.keys(T).filter((id) => !['dala', 'sahna', 'ramka'].includes(T[id].cut)), ['bantik']);
 });
+
+test("aloqa: @nom Telegramni, raqam qo'ng'iroqni ochadi", () => {
+  const { href } = require('../public/contact.js');
+  for (const [s, url] of [['@Muxr1ddin05', 'https://t.me/Muxr1ddin05'], ['t.me/Muxr1ddin05', 'https://t.me/Muxr1ddin05'], ['20 000 63 49', 'tel:+998200006349'], ['+998 (20) 000-63-49', 'tel:+998200006349'], ['998200006349', 'tel:+998200006349'], ['javascript:alert(1)', ''], ['Ali aka', '']]) assert.equal(href(s), url, s);
+});

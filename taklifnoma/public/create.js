@@ -207,14 +207,14 @@
     $('lOpen').href = `/t/${slug}${o.active ? '' : `#korish.${key}`}`;
     $('lOpen').textContent = o.active ? 'Taklifnomani ochish' : "Ko'rib chiqish";
     $('payForm').hidden = o.status === 'paid' || o.status === 'pending' || !o.card;
-    const help = o.contact ? ` Savollar uchun: ${o.contact}` : '';
+    Contact.show($('payHelp'), o.contact);
     const sum = `${String(o.price).replace(/\B(?=(\d{3})+$)/g, ' ')} so'm`;
     const [h, t] = {
       paid: ['Taklifnoma faol', "To'lov tasdiqlangan. Havolani mehmonlarga yuborishingiz mumkin."],
-      pending: ['Taklifnoma tayyor!', "Chek qabul qilindi. Pastdagi havolani mehmonlarga yuborishingiz mumkin. To'lovni keyin tekshiramiz: pul tushmagan bo'lsa, taklifnoma to'xtatiladi." + help],
-      review: ['Chek tekshirilmoqda', "Oldingi to'lov tasdiqlanmagani uchun bu chekni avval o'zimiz ko'ramiz. Tasdiqlangach, havola ochiladi." + help],
-      rejected: ["Taklifnoma to'xtatildi", "To'lov tushmagan. Pul o'tkazib, chekni qayta yuklang." + help],
-      draft: [`Havolani olish: ${sum}`, o.card ? `Avval taklifnomani ko'rib chiqing. Ma'qul bo'lsa, shu kartaga ${sum} o'tkazing va skrinshotini yuklang. Havola shu zahoti chiqadi.` + help : "To'lov kartasi hali qo'yilmagan. Birozdan keyin kiring." + help],
+      pending: ['Taklifnoma tayyor!', "Chek qabul qilindi. Pastdagi havolani mehmonlarga yuborishingiz mumkin. To'lovni keyin tekshiramiz: pul tushmagan bo'lsa, taklifnoma to'xtatiladi."],
+      review: ['Chek tekshirilmoqda', "Oldingi to'lov tasdiqlanmagani uchun bu chekni avval o'zimiz ko'ramiz. Tasdiqlangach, havola ochiladi."],
+      rejected: ["Taklifnoma to'xtatildi", "To'lov tushmagan. Pul o'tkazib, chekni qayta yuklang."],
+      draft: [`Havolani olish: ${sum}`, o.card ? `Avval taklifnomani ko'rib chiqing. Ma'qul bo'lsa, shu kartaga ${sum} o'tkazing va skrinshotini yuklang. Havola shu zahoti chiqadi.` : "To'lov kartasi hali qo'yilmagan. Birozdan keyin kiring."],
     }[o.status];
     $('payHead').textContent = h;
     $('payText').textContent = t;
