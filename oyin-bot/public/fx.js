@@ -63,8 +63,39 @@ const SOUNDS = {
   loss: () => tune([392, 330, 262], 0.2, { type: 'triangle', vol: 0.18 }),
   draw: () => tune([440, 440], 0.18, { type: 'triangle', vol: 0.16 }),
   pop: () => tone(420, 0, 0.12, { to: 900, vol: 0.18 }),
+  nitro: () => { noise(0, 0.9, 500, 0.4, 3800); tone(90, 0, 0.7, { type: 'sawtooth', to: 260, vol: 0.14 }); },
+  beep: () => tone(440, 0, 0.16, { type: 'square', vol: 0.09 }),
+  go: () => tone(880, 0, 0.5, { type: 'square', vol: 0.1 }),
+  skid: () => noise(0, 0.28, 3200, 0.12, 1500),
   coin: () => tune([988, 1319], 0.08, { type: 'square', vol: 0.07 }),
 };
+// Motor ovozi: har kadrda chaqiriladi, chaqirilmay qolsa o'zi o'chadi. pace 0..1, hot - nitro yoki drift.
+let motor;
+export function engine(pace, hot = 0) {
+  if (!on || !ctx || ctx.state !== 'running') return void motor?.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
+  if (!motor) {
+    const [a, b, filter, gain] = [ctx.createOscillator(), ctx.createOscillator(), ctx.createBiquadFilter(), ctx.createGain()];
+    a.type = b.type = 'sawtooth';
+    filter.type = 'lowpass';
+    gain.gain.value = 0;
+    a.connect(filter);
+    b.connect(filter);
+    filter.connect(gain).connect(ctx.destination);
+    a.start();
+    b.start();
+    motor = { a, b, filter, gain };
+  }
+  const t = ctx.currentTime;
+  // Tezlik oshgani sari besh "uzatma" bo'ylab ovoz ko'tarilib tushadi.
+  const gear = Math.min(4.99, pace * 5);
+  const freq = 52 + Math.floor(gear) * 9 + (gear % 1) * 34 + hot * 26;
+  motor.a.frequency.setTargetAtTime(freq, t, 0.04);
+  motor.b.frequency.setTargetAtTime(freq * 1.51, t, 0.04);
+  motor.filter.frequency.setTargetAtTime(260 + pace * 620 + hot * 500, t, 0.06);
+  motor.gain.gain.cancelScheduledValues(t);
+  motor.gain.gain.setTargetAtTime(0.035 + pace * 0.02 + hot * 0.015, t, 0.05);
+  motor.gain.gain.setTargetAtTime(0, t + 0.25, 0.08);
+}
 export function sound(name) {
   if (!on || !ctx || ctx.state !== 'running') return;
   SOUNDS[name]();

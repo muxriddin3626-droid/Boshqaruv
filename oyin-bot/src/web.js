@@ -25,6 +25,7 @@ const DIR = path.join(__dirname, '..', 'public');
 const FILES = {
   '/app/': ['index.html', 'text/html; charset=utf-8'],
   '/app/app.js': ['app.js', 'text/javascript; charset=utf-8'],
+  '/app/trassa.js': ['trassa.js', 'text/javascript; charset=utf-8'],
   '/app/sahna.js': ['sahna.js', 'text/javascript; charset=utf-8'],
   '/app/sahna2.js': ['sahna2.js', 'text/javascript; charset=utf-8'],
   '/app/ustki.js': ['ustki.js', 'text/javascript; charset=utf-8'],

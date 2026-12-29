@@ -289,11 +289,13 @@ export const GUIDE = {
     [big('⏱', '😠', '💸'), 'Tez bersangiz <b>choychaqa koʻproq</b>. Chizigʻi tugagan mijoz ketib qoladi, 10 ochko yoʻqoladi.'],
     [big('🥟', '🍩', '🔥'), '<b>Somsa va ponchik</b> uzoq tursa kuyib ketadi. Bir vaqtda bir nechtasini pishiravering!'],
   ]],
-  avto: ['Mashina poygasi', 'Marraga birinchi boʻlib yeting.', [
+  avto: ['Mashina poygasi', '3 aylana, 6 ta mashina. Raqibdan oldin marraga yeting.', [
     [row(cap('<b>👈</b>', 'chapga'), cap('<b>🏎</b>', 'sizniki'), cap('<b>👉</b>', 'oʻngga')), 'Gaz oʻzi bosiladi. Barmoqni yoʻl ustida <b>chapga va oʻngga suring</b>, mashina ketidan yuradi.'],
-    [row(cap('<b>⚡️</b>', 'nitro'), cap('<b>🔥</b>', 'tugma')), 'Yoʻldagi koʻk ballonlarni yigʻing va <b>🔥 Nitro</b> tugmasini bosing: mashina bir zum juda tez uchadi. Koʻpi bilan 3 ta yigʻiladi.'],
-    [big('🚧', '💧', '🌱'), '<b>Konusga</b> urilsangiz sekinlaysiz, koʻlmakda mashina sirpanadi, oʻt ustida sekin yuradi.'],
-    [big('↪️', '🔥', '😬'), 'Nitroni <b>toʻgʻri yoʻlda</b> yoqing: keskin burilishda mashina yoʻldan chiqib ketadi.'],
+    [row(cap('<b>🔴🔴🔴</b>', 'kuting'), cap('<b>🟢🔥</b>', 'bosing!')), '<b>Start turbosi</b>: chiroq yashil boʻlishi bilan 🔥 tugmani bosing, mashina otilib chiqadi.'],
+    [row(cap('<b>⚡️</b>', 'ballon'), cap('<b>🔥</b>', 'nitro')), 'Koʻk ballonlarni yigʻing va <b>toʻgʻri yoʻlda 🔥 Nitro</b> bosing. Koʻk oʻqli yoʻlak <b>tekin turbo</b> beradi.'],
+    [big('↪️', '💨', '⚡️'), '<b>Drift</b>: burilishning ichki tomonini ushlab turing. Chiziq toʻlsa, burilish oxirida tekin turbo.'],
+    [row(cap('<b>🏎🏎</b>', 'izidan'), cap('<b>🛫</b>', 'tramplin')), 'Raqibning <b>orqasidan yursangiz</b> tezlashasiz, keyin quvib oʻting. <b>Tramplin</b> konuslar ustidan uchiradi.'],
+    [big('🚧', '💧', '🤖'), 'Konus sekinlatadi, koʻlmak sirpantiradi. 🤖 mashinalar yoʻlni gavjum qiladi, gʻolib esa <b>oʻyinchilar orasidan</b> chiqadi.'],
   ]],
   boks: ['Boks', 'Ikki raundda gʻolib boʻling.', [
     [row(cap('<b>👊</b>', 'tez zarba'), cap('<b>💥</b>', 'kuchli zarba')), 'Koʻk bokschi sizniki. <b>Tez zarba</b> oz zarar qiladi, <b>kuchli zarba</b> sekin, lekin uch barobar ogʻir.'],

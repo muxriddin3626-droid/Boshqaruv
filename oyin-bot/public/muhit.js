@@ -3,7 +3,7 @@
 import { picture, still } from './hajm.js';
 
 const memo = new WeakMap();
-function soft(T) {
+export function soft(T) {
   if (!memo.has(T)) memo.set(T, picture(T, 64, 64, (c) => {
     const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
     g.addColorStop(0, 'rgba(255,255,255,1)');

@@ -1,16 +1,19 @@
 // "Mashina poygasi" ekrani. Poygani server yuritadi, telefon esa kechikish sezilmasligi uchun
 // server hali ko'rmagan harakatlarini shu yerning o'zida oldindan hisoblab chizadi.
 import { make } from './table.js';
-import { sound, buzz } from './fx.js';
+import { sound, buzz, engine } from './fx.js';
 import { still } from './canvas.js';
 import { stage3 } from './hajm.js';
-import { race } from './sahna.js';
+import { race } from './trassa.js';
 import './avto-sim.js';
 
 const sim = globalThis.avtoSim;
-const { LONG, TICK } = sim;
+const { LONG, LAP, LAPS, TICK, DRIFT, AIR, TANK } = sim;
 export const quiet = true;
-const PAINT = [['#ff4d5e', '#a81c33'], ['#2fa8ff', '#1257a0'], ['#ffc531', '#b57a00'], ['#3ad17d', '#14794a']];
+const PAINT = [['#ff4d5e', '#a81c33'], ['#2fa8ff', '#1257a0'], ['#ffc531', '#b57a00'], ['#3ad17d', '#14794a'], ['#a86bff', '#5a2aa8'], ['#f2f4ff', '#6b7290']];
+// O'yinchilardan ortgan joylardagi haydovchilar: ular robot ekani yozib qo'yiladi.
+const CREW = ['🤖 Chaqmoq', '🤖 Boʻron', '🤖 Burgut', '🤖 Lochin'];
+const called = (i) => (i < my.g.size ? my.ui.short(i) : CREW[i - my.g.size]);
 const [NEAR, HERE] = [11, 4.6]; // kamera va mashinam orasi
 let my = null;
 
@@ -20,32 +23,79 @@ export function hint(g, ui) {
   return '';
 }
 export function effects(was, g) {
-  if (was.phase === 'ready' && g.phase === 'run') sound('win');
+  if (was.phase === 'ready' && g.phase === 'run') sound('go');
 }
 
 const running = (g) => g.phase === 'run' && g.status === 'active';
 function lead() {
-  return Math.max(my.car.z, ...my.g.cars.map((c, i) => (i === my.g.me ? 0 : c[0])));
+  return Math.max(my.car.z, ...my.g.cars.slice(0, my.g.size).map((c, i) => (i === my.g.me ? 0 : c[0])));
 }
-function roll(car, to, uses, ms) {
-  sim.step(car, my.road, to, uses, ms, sim.chase(car.z, lead()));
+// Boshqa mashinalar shu paytda qayerda: server xabaridan age soniya o'tgan.
+const rivals = (age) => my.g.cars.map(([z, x, v]) => [z + v * Math.min(0.6, Math.max(0, age)), x, v]).filter((_, i) => i !== my.g.me);
+function roll(car, to, uses, ms, age) {
+  sim.step(car, my.road, to, uses, ms, sim.chase(car.z, lead()), rivals(age));
 }
 // Server holatidan boshlab, u hali ko'rmagan harakatlarimni qayta yurgizadi.
 function sync(g) {
   my.car = { ...g.car };
   my.wait = my.wait.filter((p) => p.n > g.ack).slice(-14);
-  if (running(g)) for (const p of my.wait) roll(my.car, p.to, p.uses, TICK);
+  if (running(g)) my.wait.forEach((p, k) => roll(my.car, p.to, p.uses, TICK, (k * TICK) / 1000));
 }
 function feel() {
   const c = my.car;
   if (c.k < my.felt.k - 2) my.felt = { ...c }; // server orqaga qaytardi
+  if (c.gift < my.felt.gift || c.taps < my.felt.taps) my.felt = { ...my.felt, gift: c.gift, taps: c.taps };
   if (c.hits > my.felt.hits) {
     sound('hit');
     buzz('hit');
     my.hurt = performance.now();
   }
+  if (c.taps > my.felt.taps) {
+    sound('take');
+    buzz('hit');
+    my.hurt = performance.now() - 90;
+  }
   if (c.tank > my.felt.tank) sound('coin');
-  if (c.k > my.felt.k || c.tank !== my.felt.tank) my.felt = { ...c };
+  if (c.gift > my.felt.gift) {
+    sound('nitro');
+    buzz('pop');
+    shout(c.z < 60 ? '⚡️ Zoʻr start!' : '⚡️ Tekin turbo!', '#ffe14d');
+  }
+  if (c.air > my.felt.air + 0.3) {
+    sound('pop');
+    shout('🛫 Uchdik!', '#8ff3ff');
+  }
+  if (c.skid > 0.2 && my.felt.skid <= 0.2) sound('skid');
+  if (c.tow > 0.7 && my.felt.tow <= 0.7 && ++my.tows < 3) shout('💨 Raqib izida: tezlik +', '#b8ffd0');
+  const lap = Math.floor(c.z / LAP);
+  if (lap > Math.floor(my.felt.z / LAP) && lap < LAPS) {
+    sound('check');
+    shout(lap === LAPS - 1 ? '🏁 OXIRGI AYLANA!' : `${lap + 1}-aylana`, lap === LAPS - 1 ? '#ff6f91' : '#ffffff', 1.25);
+  }
+  my.felt = { ...c };
+}
+// Ekran o'rtasida bir zum turadigan xabar.
+function shout(text, color, size = 1) {
+  my.cry = { text, color, size, at: performance.now() };
+}
+// Raqib mashinasidan o'tib ketish yoki orqada qolish.
+function overtake(live) {
+  if (!running(my.g) || live.z >= LONG) return;
+  my.g.cars.forEach((c, i) => {
+    if (i === my.g.me) return;
+    const gap = live.z - (my.foes[i]?.[0] ?? c[0]);
+    const was = my.side[i];
+    if (Math.abs(gap) < 4.5) return;
+    my.side[i] = gap > 0;
+    if (was === undefined || was === gap > 0 || my.g.t < 3000) return;
+    // Robotlar bilan almashinuv tez-tez bo'ladi: xabarlar ekranni to'ldirmasin.
+    const human = i < my.g.size;
+    if (performance.now() - (my.cry?.at || 0) < (human ? 1300 : 4000) || (!human && gap < 0)) return;
+    if (gap > 0) {
+      sound('coin');
+      shout(`😎 ${called(i)} ortda!`, '#7dffb0');
+    } else shout(`${called(i)} oʻtib ketdi!`, '#ff9aa8', 0.85);
+  });
 }
 function advance(now) {
   const { g } = my;
@@ -58,7 +108,7 @@ function advance(now) {
     my.wait.push({ n: ++my.n, to, uses: my.uses });
     if (my.wait.length > 40) my.wait.shift();
     my.ui.send(`${my.n},${Math.round(to * 100)},${my.uses}`);
-    if (g.phase === 'run') roll(my.car, to, my.uses, TICK);
+    if (g.phase === 'run') roll(my.car, to, my.uses, TICK, (my.last - TICK - my.at) / 1000);
     feel();
   }
 }
@@ -135,6 +185,21 @@ function thing(ctx, kind, x, y, u, now) {
     ctx.beginPath();
     ctx.ellipse(-0.07, -0.015, 0.13, 0.025, 0, 0, 7);
     ctx.fill();
+  } else if (kind === 's' || kind === 'r') {
+    const jump = kind === 'r';
+    ctx.fillStyle = jump ? '#ff9a1f' : '#00b7ff';
+    ctx.beginPath();
+    for (const p of jump ? [[-0.3, 0], [0.3, 0], [0.27, -0.24], [-0.27, -0.24]] : [[-0.3, 0.03], [0.3, 0.03], [0.24, -0.14], [-0.24, -0.14]]) ctx.lineTo(...p);
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 0.035;
+    for (const q of [0, 0.075]) {
+      ctx.beginPath();
+      ctx.moveTo(-0.13, -0.01 - q);
+      ctx.lineTo(0, -0.08 - q);
+      ctx.lineTo(0.13, -0.01 - q);
+      ctx.stroke();
+    }
   } else if (kind === 'k') {
     for (const k of [-0.17, 0.17]) {
       ctx.fillStyle = '#c84a08';
@@ -206,7 +271,7 @@ function draw(ctx, w, h, now, w3) {
   const dt = Math.min(0.1, (now - my.drawn) / 1000 || 0);
   my.drawn = now;
   const live = { ...my.car };
-  if (running(g)) roll(live, my.aim, my.uses, Math.min(TICK, Math.max(1, now - my.last)));
+  if (running(g)) roll(live, my.aim, my.uses, Math.min(TICK, Math.max(1, now - my.last)), (my.last - my.at) / 1000);
   // Server tuzatishi sakrab ko'rinmasin: farq asta yo'qoladi.
   if (my.fix) {
     const [dz, dx] = [my.seen[0] - live.z, my.seen[1] - live.x];
@@ -217,6 +282,10 @@ function draw(ctx, w, h, now, w3) {
   const [z0, x0] = [live.z + my.err[0], live.x + my.err[1]];
   my.lean += ((x0 - (my.seen?.[1] ?? x0)) / Math.max(dt, 0.008) - my.lean) * Math.min(1, dt * 9);
   my.seen = [z0, x0];
+
+  overtake(live);
+  if (g.status === 'active' && g.phase === 'run' && live.v > 3) engine(Math.min(1, live.v / 98), live.boost > 0 ? 1 : 0);
+  else if (g.status === 'active' && g.phase === 'ready') engine(0.1 + Math.abs(Math.sin(now / 330)) * 0.12);
 
   if (w3) return deep(ctx, w, h, now, w3, live, z0, x0, dt);
   const top = h * 0.37;
@@ -289,7 +358,8 @@ function draw(ctx, w, h, now, w3) {
     band(-1.02, 1.02, even ? '#565b70' : '#5d6278');
     if (even) for (const x of [-0.32, 0.32]) band(x - 0.018, x + 0.018, '#ffffffcc');
     const at = eye + mid[k][0];
-    if (at < LONG && at + STEP >= LONG) for (let x = 0; x < 10; x++) band(-1 + x * 0.2, -0.8 + x * 0.2, x % 2 ? '#111' : '#fff');
+    const lap = Math.round((at + STEP / 2) / LAP) * LAP;
+    if (at < lap && at + STEP >= lap) for (let x = 0; x < 10; x++) band(-1 + x * 0.2, -0.8 + x * 0.2, x % 2 ? '#111' : '#fff');
   }
 
   // Narsalar uzoqdan yaqinga.
@@ -310,7 +380,7 @@ function draw(ctx, w, h, now, w3) {
     const d = my.foes[i][0] - eye;
     if (d < 0.5 || d > FAR) return;
     list.push([d, () => {
-      auto(ctx, X(d, my.foes[i][1]), Y(d), wide * 0.46 * see(d), PAINT[i], 0, c[3], now);
+      auto(ctx, X(d, my.foes[i][1]), Y(d), wide * 0.46 * see(d), PAINT[i], c[3] & 4 ? 1.4 : 0, c[3] & 1, now);
       if (d > 90) return;
       ctx.font = `800 ${Math.max(11, w * 0.05 * see(d) + 6)}px Nunito, sans-serif`;
       ctx.textAlign = 'center';
@@ -319,12 +389,13 @@ function draw(ctx, w, h, now, w3) {
       ctx.strokeStyle = '#1d1547';
       ctx.lineWidth = 3;
       const at = [X(d, my.foes[i][1]), Y(d) - wide * 0.4 * see(d)];
-      ctx.strokeText(my.ui.short(i), ...at);
-      ctx.fillText(my.ui.short(i), ...at);
+      ctx.strokeText(called(i), ...at);
+      ctx.fillText(called(i), ...at);
     }]);
   });
-  const gate = LONG - eye;
-  if (gate > 1 && gate < FAR) list.push([gate, () => {
+  const line = Math.ceil(Math.max(0, eye - 1) / LAP) * LAP;
+  const gate = line - eye;
+  if (line <= LONG && gate > 1 && gate < FAR) list.push([gate, () => {
     const u = wide * see(gate);
     const [l, r, y] = [X(gate, -1.2), X(gate, 1.2), Y(gate)];
     ctx.fillStyle = '#5b2370';
@@ -335,10 +406,10 @@ function draw(ctx, w, h, now, w3) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = `900 ${u * 0.25}px Nunito, sans-serif`;
-    ctx.fillText('MARRA', (l + r) / 2, y - u * 1.13);
+    ctx.fillText(line === LONG ? 'MARRA' : line ? `${line / LAP + 1}-AYLANA` : 'START', (l + r) / 2, y - u * 1.13);
   }]);
   const shake = !still && now - my.hurt < 260 ? Math.sin(now / 16) * w * 0.012 : 0;
-  list.push([HERE, () => auto(ctx, X(HERE, x0) + shake, Y(HERE), wide * 0.46 * see(HERE), PAINT[g.me], Math.max(-1.6, Math.min(1.6, my.lean * 0.8)) + (live.slip ? Math.sin(now / 70) * 1.5 : 0), live.boost > 0, now)]);
+  list.push([HERE, () => auto(ctx, X(HERE, x0) + shake, Y(HERE) - Math.sin(Math.PI * fly(live)) * h * 0.09, wide * 0.46 * see(HERE), PAINT[g.me], Math.max(-1.6, Math.min(1.6, my.lean * 0.8)) + (live.slip ? Math.sin(now / 70) * 1.5 : 0), live.boost > 0, now)]);
   for (const [, paint] of list.sort((a, b) => b[0] - a[0])) paint();
 
   if (live.boost > 0 && !still) {
@@ -356,6 +427,8 @@ function draw(ctx, w, h, now, w3) {
   hud(ctx, w, h, now, live);
 }
 
+// Uchishning qancha qismi o'tgani (0 - yerda).
+const fly = (c) => (c.air > 0 ? 1 - c.air / AIR : 0);
 // Raqib mashinasi server xabarlari orasida ham silliq yuradi.
 function follow(i, now, dt) {
   const c = my.g.cars[i];
@@ -374,79 +447,149 @@ function deep(ctx, w, h, now, w3, live, z0, x0, dt) {
   const foes = g.cars.map((_, i) => (i === g.me ? null : follow(i, now, dt)));
   const lean = Math.max(-1.6, Math.min(1.6, my.lean * 0.8)) + (live.slip ? Math.sin(now / 70) * 1.5 : 0);
   const bump = !still && now - my.hurt < 260 ? Math.sin(now / 16) : 0;
-  w3.show({ z0, x0, road: my.road, passed: live.k, foes, me: g.me, fire: live.boost > 0, v: live.v, lean, sky: my.sky, bump, now });
+  w3.show({ z0, x0, road: my.road, passed: live.k, foes, me: g.me, fire: live.boost > 0, air: fly(live), skid: live.skid > 0.2 ? live.skid : 0, tow: live.tow, v: live.v, lean, sky: my.sky, bump, home: live.z < LONG ? 0 : g.status === 'done' ? g.seats[g.me].place : g.fin.indexOf(g.me) + 1 || 9, now });
   w3.render(w, h);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#fff';
   ctx.strokeStyle = '#1d1547';
   ctx.lineWidth = 3;
+  // Ismlar ustma-ust tushmasin: o'yinchilarniki doim, robotlardan faqat oldimdagi eng yaqini yoziladi.
+  const close = foes.reduce((best, f, i) => (f && i >= g.size && f[0] > z0 && (best < 0 || f[0] < foes[best][0]) ? i : best), -1);
   foes.forEach((f, i) => {
     const far = f && f[0] - z0;
+    if (f && far < -5.4 && far > -38 && f[2] >= 0 && running(g)) {
+      // Ortimdagi raqib: qaysi yo'lakda va qancha yaqin.
+      const x = w / 2 + (f[1] - x0 * 0.3) * w * 0.34;
+      const s = w * (0.05 - (far / -38) * 0.022);
+      ctx.fillStyle = PAINT[i][0];
+      ctx.beginPath();
+      for (const p of [[x, h - 8 - s * 1.5], [x - s, h - 8], [x + s, h - 8]]) ctx.lineTo(...p);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      return;
+    }
+    if (g.phase === 'ready' || (i >= g.size && i !== close)) return;
     const at = f && far > -6 && far < 90 && w3.tag(i, w, h);
     if (!at) return;
     ctx.font = `800 ${Math.max(11, 18 - far * 0.12)}px Nunito, sans-serif`;
-    ctx.strokeText(my.ui.short(i), ...at);
-    ctx.fillText(my.ui.short(i), ...at);
+    ctx.strokeText(called(i), ...at);
+    ctx.fillText(called(i), ...at);
   });
   hud(ctx, w, h, now, live);
 }
 
 function hud(ctx, w, h, now, live) {
   const { g } = my;
-  ctx.fillStyle = 'rgba(20, 18, 43, .6)';
-  ctx.beginPath();
-  ctx.roundRect(8, 8, w - 16, 50, 16);
-  ctx.fill();
-  ctx.fillStyle = '#ffffff40';
-  ctx.beginPath();
-  ctx.roundRect(22, 44, w - 44, 5, 3);
-  ctx.fill();
   const all = g.cars.map((c, i) => [i, i === g.me ? live.z : my.foes[i]?.[0] ?? c[0]]);
+  const mine = g.seats[g.me];
+  const place = mine.time ? g.fin.indexOf(g.me) + 1 : all.filter(([i, z]) => i !== g.me && z > live.z).length + 1;
+  const lap = Math.min(LAPS, Math.floor(Math.max(0, live.z) / LAP) + 1);
+  const panel = (x, y, a, b, r, color) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(x, y, a, b, r);
+    ctx.fill();
+  };
+  const word = (text, x, y, size, color = '#fff', align = 'left') => {
+    ctx.font = `900 ${size}px Nunito, sans-serif`;
+    ctx.textAlign = align;
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y);
+    return ctx.measureText(text).width;
+  };
+  panel(8, 8, w - 16, 58, 16, 'rgba(12, 10, 34, .66)');
+  // O'rin
+  const wide = word(String(place), 20, 31, 32, place === 1 ? '#ffd54f' : '#fff');
+  word(`/${g.cars.length}`, 22 + wide, 36, 16, '#ffffffb0');
+  word(`AYLANA ${lap}/${LAPS}`, w / 2, 28, 17, lap === LAPS ? '#ff8fa6' : '#fff', 'center');
+  word(String(Math.round(live.v * 3.2)), w - 46, 30, 26, live.boost > 0 ? '#ffb14a' : '#fff', 'right');
+  word('km/s', w - 42, 34, 11, '#ffffffb0');
+  // Yo'l chizig'i va undagi mashinalar
+  const at = (z) => 22 + (w - 44) * Math.max(0, Math.min(1, z / LONG));
+  panel(22, 53, w - 44, 4, 2, '#ffffff40');
+  for (let k = 1; k < LAPS; k++) panel(at(k * LAP) - 1, 50, 2, 10, 1, '#ffffff90');
   for (const [i, z] of [...all].sort((a) => (a[0] === g.me ? 1 : -1))) {
     ctx.fillStyle = '#fff';
     ctx.beginPath();
-    ctx.arc(22 + (w - 44) * Math.min(1, z / LONG), 46.5, i === g.me ? 8 : 6, 0, 7);
+    ctx.arc(at(z), 55, i === g.me ? 8 : 5, 0, 7);
     ctx.fill();
     ctx.fillStyle = PAINT[i][0];
     ctx.beginPath();
-    ctx.arc(22 + (w - 44) * Math.min(1, z / LONG), 46.5, i === g.me ? 6 : 4.5, 0, 7);
+    ctx.arc(at(z), 55, i === g.me ? 6 : 4, 0, 7);
     ctx.fill();
   }
-  const mine = g.seats[g.me];
-  const place = mine.time ? mine.at : all.filter(([, z]) => z > live.z).length + 1;
-  ctx.fillStyle = '#fff';
-  ctx.textBaseline = 'middle';
-  ctx.font = '900 18px Nunito, sans-serif';
-  ctx.textAlign = 'left';
-  ctx.fillText(`${place}-oʻrin`, 20, 26);
-  ctx.textAlign = 'right';
-  ctx.fillText(`${Math.round(live.v * 3.2)} km/soat`, w - 20, 26);
-  const say = (text, size, y) => {
+  const say = (text, size, y, color = '#fff') => {
     ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     ctx.font = `900 ${size}px Nunito, sans-serif`;
+    // Uzun ism ham ekranga sig'sin.
+    const fit = Math.min(1, (w * 0.94) / ctx.measureText(text).width);
+    if (fit < 1) ctx.font = `900 ${size * fit}px Nunito, sans-serif`;
     ctx.lineWidth = size * 0.17;
     ctx.lineJoin = 'round';
     ctx.strokeStyle = '#1d1547';
     ctx.strokeText(text, w / 2, y);
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = color;
     ctx.fillText(text, w / 2, y);
   };
   if (g.status !== 'active') return;
   if (g.phase === 'ready') {
-    say(String(Math.max(1, Math.ceil((g.wait - (now - my.at)) / 1000))), w * 0.28, h * 0.33);
-    say('👈 Barmoqni suring 👉', w * 0.062, h * 0.5);
-  } else if (g.t < 900) say('KETDIK! 🏁', w * 0.13, h * 0.33);
+    // Start chirog'i: uchta qizil birin-ketin yonadi, yashil bo'lsa poyga boshlanadi.
+    const left = Math.max(0, g.wait - (now - my.at));
+    const on = Math.max(0, 3 - Math.floor(left / 900));
+    if (on !== my.count) {
+      my.count = on;
+      if (on) sound('beep');
+    }
+    const r = w * 0.062;
+    panel(w / 2 - r * 4.3, h * 0.27 - r * 1.5, r * 8.6, r * 3, r * 0.9, '#0c0a22e6');
+    for (let k = 0; k < 3; k++) {
+      ctx.fillStyle = k < on ? '#ff3048' : '#3a2438';
+      ctx.shadowColor = '#ff3048';
+      ctx.shadowBlur = k < on ? r * 1.2 : 0;
+      ctx.beginPath();
+      ctx.arc(w / 2 + (k - 1) * r * 2.6, h * 0.27, r, 0, 7);
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    say(['🌃 TUNGI SHAHAR', '🏜 SAHRO', '🏔 QORLI TOGʻ'][my.road.world], w * 0.062, h * 0.4);
+    say('👈 Barmoqni suring 👉', w * 0.055, h * 0.47);
+    say('Yashil yonishi bilan 🔥 bosing: start turbosi!', w * 0.042, h * 0.525, '#ffe14d');
+    return;
+  }
+  my.count = 0;
+  const cry = my.cry && now - my.cry.at < 1300 && my.cry;
+  if (g.t < 900) say('KETDIK! 🏁', w * 0.13, h * 0.3, '#7dffb0');
   else if (mine.time) {
-    say(['', '1-oʻrin! 🏆', '2-oʻrin 🥈', '3-oʻrin 🥉', '4-oʻrin'][mine.at], w * 0.13, h * 0.3);
+    say(['', '1-oʻrin! 🏆', '2-oʻrin 🥈', '3-oʻrin 🥉'][place] || `${place}-oʻrin`, w * 0.13, h * 0.3);
     if (g.seats.some((s) => !s.time)) say(`Raqib kelyapti... ${Math.ceil(g.left / 1000)}`, w * 0.06, h * 0.4);
+    else if (mine.at === 1) say('🏆 Raqibdan oldin yetdingiz!', w * 0.06, h * 0.4, '#ffe14d');
   } else if (g.left) say(`Tezroq! ${Math.ceil(g.left / 1000)}`, w * 0.09, h * 0.27);
+  if (cry && !mine.time && g.t >= 900) {
+    const k = Math.min(1, (now - cry.at) / 140);
+    ctx.globalAlpha = Math.min(1, (1300 - (now - cry.at)) / 300);
+    say(cry.text, w * 0.068 * cry.size * (still ? 1 : 1.5 - k * 0.5), h * 0.36, cry.color);
+    ctx.globalAlpha = 1;
+  }
+  // Drift o'lchagichi: to'lsa, burilish oxirida tekin turbo.
+  if (live.skid > 0.2) {
+    const k = Math.min(1, live.skid / DRIFT);
+    panel(w * 0.3, h * 0.925, w * 0.4, 12, 6, '#0c0a22b0');
+    panel(w * 0.3 + 2, h * 0.925 + 2, (w * 0.4 - 4) * k, 8, 4, k < 1 ? '#7fd8ff' : '#ffb01f');
+    word(k < 1 ? 'DRIFT' : 'TURBO TAYYOR!', w / 2, h * 0.9, 13, k < 1 ? '#fff' : '#ffe14d', 'center');
+  }
 }
 
 function nitro() {
-  if (my.car.tank < 1 || my.g.phase !== 'run' || my.car.used < my.uses || my.car.z >= LONG) return;
+  const free = my.car.z < sim.START; // start turbosi nitro so'ramaydi
+  if ((my.car.tank < 1 && !free) || my.g.phase !== 'run' || my.car.used < my.uses || my.car.z >= LONG) return;
   my.uses++;
-  sound('card');
+  if (free) return;
+  sound('nitro');
   buzz('pop');
 }
 function touch(el) {
@@ -498,9 +641,9 @@ export function frame(g, ui) {
     my.key = key;
     seats(g, ui);
   }
-  const bottle = `🔥 Nitro${my.car.tank ? ` × ${my.car.tank}` : ''}`;
+  const bottle = g.phase === 'ready' ? '🔥 Yashilda bosing!' : `🔥 Nitro ${'●'.repeat(my.car.tank)}${'○'.repeat(TANK - my.car.tank)}`;
   if (my.fire.textContent !== bottle) my.fire.textContent = bottle;
-  my.fire.classList.toggle('off', !my.car.tank);
+  my.fire.classList.toggle('off', !my.car.tank || g.phase === 'ready');
   my.fire.hidden = g.status !== 'active';
   my.el.run();
 }
@@ -512,11 +655,11 @@ export function render(root, g, ui) {
   if (my?.id !== g.id) {
     my = {
       id: g.id, g, ui, road: sim.track(g.seed), car: { ...g.car }, felt: { ...g.car }, top: make('div'), fire: make('button', 'act nitro'), n: g.ack, wait: [], uses: g.car.used,
-      aim: g.car.x, push: 0, last: performance.now(), drawn: 0, err: [0, 0], foes: [], lean: 0, hurt: -9999,
+      aim: g.car.x, push: 0, last: performance.now(), drawn: 0, err: [0, 0], foes: [], lean: 0, hurt: -9999, side: [], cry: null, count: 0, tows: 0,
     };
     my.fire.type = 'button';
     my.fire.addEventListener('pointerdown', nitro);
-    my.el = stage3('field-car', 'Poyga yoʻli. Mashinani barmoq bilan chapga va oʻngga suring', 0.78, draw, (w3) => race(w3, sim, PAINT), { fov: 56, area: 22 });
+    my.el = stage3('field-car', 'Poyga yoʻli. Mashinani barmoq bilan chapga va oʻngga suring', 0.78, draw, (w3) => race(w3, sim, PAINT), { fov: 58, area: 22 });
     touch(my.el);
   }
   if (my.top.parentNode !== root) root.replaceChildren(my.top, my.el.box, my.fire);

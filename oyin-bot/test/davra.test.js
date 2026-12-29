@@ -927,13 +927,14 @@ test('mashina poygasi: marra, buyumlar, yoʻl telefonda ham bir xil', () => {
       for (const c of s.cars) assert.ok(Number.isFinite(c.z + c.v) && Math.abs(c.x) <= 1.35 && c.tank >= 0 && c.tank <= sim.TANK);
     }
     assert.ok(s.time.every((t) => t > 50000), 'hamma marraga yetadi');
+    assert.deepEqual([s.cars.length, s.score.length, new Set(s.fin).size === s.fin.length], [6, n, true], 'yoʻlda doim 6 ta mashina, ochko faqat oʻyinchilarga');
     assert.deepEqual(rules.order(s), [...s.time.keys()].sort((a, b) => s.time[a] - s.time[b]), 'kim oldin yetsa, oʻsha birinchi');
     assert.deepEqual(sim.track(rules.view(s, 0).seed), s.road);
   }
   // Har qatorda o'tsa bo'ladigan joy bor.
   for (let seed = 0; seed < 200; seed++) {
     const { items } = sim.track(seed);
-    for (const { z } of items) assert.ok(items.filter((a) => a.z === z && a.t !== 'n').length < 3);
+    for (const { z } of items) assert.ok(items.filter((a) => a.z === z && 'kp'.includes(a.t)).length < 3);
   }
   const s = rules.start('av', 2);
   for (const bad of ['', '1,2', '1,x,0', '1,2,3,4', '1,1000,0', '1,2,-1']) assert.equal(rules.ok(s, 0, bad), false, bad);
@@ -945,13 +946,32 @@ test('mashina poygasi: marra, buyumlar, yoʻl telefonda ham bir xil', () => {
   for (let k = 0; k < 400; k++) {
     const [x, uses] = [Math.round(Math.sin(k / 20) * 90), Math.floor(k / 60)];
     rules.steer(s, 0, `${6 + k},${x},${uses}`);
-    sim.step(mine, s.road, x / 100, uses, sim.TICK, sim.chase(mine.z, Math.max(mine.z, s.cars[1].z)));
+    sim.step(mine, s.road, x / 100, uses, sim.TICK, sim.chase(mine.z, Math.max(mine.z, s.cars[1].z)), s.cars.slice(1).map((c) => [c.z, c.x, c.v]));
     rules.apply(s);
   }
   assert.deepEqual(mine, s.cars[0]);
   const car = { ...sim.car(0), v: 60, tank: 0 };
   sim.step(car, { bends: [], items: [{ z: 1, x: 0, t: 'k' }, { z: 2, x: 0, t: 'n' }] }, 0, 0, 200);
   assert.deepEqual([car.hits, car.tank, car.v < 45], [1, 1, true]);
+  // Tramplindan uchgan mashina konusga tegmaydi, turbo yo'lak va start turbosi nitro sarflamaydi.
+  const run = (more, road, to = 0, uses = 0, ms = 500, others = []) => {
+    const c = { ...sim.car(0), z: 100, v: 60, ...more };
+    sim.step(c, { bends: [], items: [], ...road }, to, uses, ms, 1, others);
+    return c;
+  };
+  const items = [{ z: 101, x: 0, t: 'r' }, { z: 125, x: 0, t: 'k' }];
+  assert.deepEqual([run({}, { items }).hits, run({}, { items: items.slice(1) }).hits], [0, 1], 'tramplin');
+  const pad = run({}, { items: [{ z: 101, x: 0, t: 's' }] });
+  assert.deepEqual([pad.gift, pad.tank, pad.boost > 0], [1, 1, true], 'turbo yoʻlak');
+  const go = run({ z: 0, v: 0 }, {}, 0, 1, 50);
+  assert.deepEqual([go.gift, go.tank, run({}, {}, 0, 1, 50).tank], [1, 1, 0], 'start turbosi');
+  // Burilishning ichki tomoni turbo beradi, tashqi tomoni bermaydi.
+  const bends = [{ z: 100, long: 200, c: 0.8 }];
+  assert.deepEqual([run({ x: 0.5 }, { bends }, 0.75, 0, 4000).gift, run({ x: -0.5 }, { bends }, -0.4, 0, 4000).gift], [1, 0], 'drift');
+  // Raqib izida tezlik oshadi, orqadan urilsa tezlik tushadi.
+  assert.ok(run({}, {}, 0, 0, 1500, [[115, 0, 66]]).v > sim.TOP + 3, 'izidan');
+  const bang = run({}, {}, 0, 0, 200, [[104.5, 0, 40]]);
+  assert.deepEqual([bang.taps, bang.v < 45], [1, true], 'urilish');
 });
 
 test('basketbol: toza va tegib tushish, oxirgi raund, erta yakun', () => {

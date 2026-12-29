@@ -23,7 +23,7 @@ body.olam { background: radial-gradient(120% 46% at 50% -6%, var(--a), transpare
 .olam #status { font-weight: 800; text-shadow: 0 2px 8px #000a; }
 .olam #reactions button { border: 1px solid var(--line); background: linear-gradient(rgba(255, 255, 255, .17), rgba(255, 255, 255, .06)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2); transition: transform .15s; }
 .olam #reactions button:active { transform: scale(.86) rotate(-6deg); }
-.olam .actions button { border: 1px solid var(--line); background: rgba(255, 255, 255, .08); }
+.olam .actions button:not(.next, .again) { border: 1px solid var(--line); background: rgba(255, 255, 255, .08); }
 
 /* Doskalar */
 .olam #board.chess.d3, .olam #board.checkers.d3 { aspect-ratio: 1 / 1.07; border-radius: 26px; background: var(--deep); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--glow) 55%, transparent), 0 0 44px -8px var(--a), 0 18px 34px #000a; overflow: hidden; }
