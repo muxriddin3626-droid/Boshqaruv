@@ -16,6 +16,7 @@ const httpsUrl = (v) => {
 };
 const TUNES = require('../public/tunes.js');
 const THEMES = require('../public/themes.js');
+const Events = require('../public/events.js');
 const list = (v, max) => (Array.isArray(v) ? v.slice(0, max) : []);
 
 function cleanInvitation(b) {
@@ -45,10 +46,17 @@ function cleanInvitation(b) {
     // 'auto': dizaynga mosi, 'own': yuklangan qo'shiq, 'none': musiqasiz, yoki kuy nomi
     music: ['own', 'none'].includes(b.music) || (typeof b.music === 'string' && Object.hasOwn(TUNES, b.music)) ? b.music : 'auto',
   };
-  if (!d.groom || !d.bride) return { error: 'Kuyov va kelin ismini yozing' };
-  if (!isDate(d.date)) return { error: "To'y sanasini tanlang" };
+  const nikoh = Events.id(d.theme) === 'nikoh';
+  if (!nikoh) { // bitta ism va yosh
+    d.bride = '';
+    const n = Number(b.age);
+    d.age = !Events.of(d).noAge && Number.isInteger(n) && n > 0 && n < 121 ? n : '';
+  }
+  if (nikoh && (!d.groom || !d.bride)) return { error: 'Kuyov va kelin ismini yozing' };
+  if (!d.groom) return { error: 'Ismni yozing' };
+  if (!isDate(d.date)) return { error: nikoh ? "To'y sanasini tanlang" : 'Sanani tanlang' };
   if (!isTime(d.time)) return { error: 'Boshlanish vaqtini tanlang' };
-  if (!d.venue) return { error: "To'yxona nomini yozing" };
+  if (!d.venue) return { error: nikoh ? "To'yxona nomini yozing" : 'Joy nomini yozing' };
   if (d.rsvpBy && !isDate(d.rsvpBy)) d.rsvpBy = '';
   return { data: d };
 }

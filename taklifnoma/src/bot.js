@@ -34,7 +34,7 @@ async function call(method, body) {
 }
 const text = (chat, t, rows) => call('sendMessage', { chat_id: chat, text: t, link_preview_options: { is_disabled: true }, ...(rows && rows.length ? { reply_markup: { inline_keyboard: rows } } : {}) });
 
-const names = (d) => `${d.groom} va ${d.bride}`;
+const { names } = require('../public/events.js');
 const day = (d) => d.date.split('-').reverse().join('.');
 const link = (slug) => `${site()}/t/${slug}`;
 const editLink = (slug) => `${site()}/yangi#${slug}.${editKey(slug)}`;
@@ -69,7 +69,7 @@ const connectUrl = async (slug) => {
 
 async function sendOrder(chat, row) {
   const d = JSON.parse(row.data);
-  const caption = [`🔔 Buyurtma: ${names(d)}`, `To'y: ${day(d)}, ${d.time}`, `Dizayn: ${THEMES[d.theme].name}`, `Mijoz: ${row.contact}`, `Narx: ${settings.get().price} so'm`, link(row.slug), '', row.status === 'review' ? "⚠️ Oldin bekor qilingan, yangi chek yubordi. Tasdiqlamaguningizcha yopiq turadi." : "Taklifnoma o'zi ochildi. Pul tushganini bank ilovasida tekshiring."].join('\n');
+  const caption = [`🔔 Buyurtma: ${names(d)}`, `Sana: ${day(d)}, ${d.time}`, `Dizayn: ${THEMES[d.theme].name}`, `Mijoz: ${row.contact}`, `Narx: ${settings.get().price} so'm`, link(row.slug), '', row.status === 'review' ? "⚠️ Oldin bekor qilingan, yangi chek yubordi. Tasdiqlamaguningizcha yopiq turadi." : "Taklifnoma o'zi ochildi. Pul tushganini bank ilovasida tekshiring."].join('\n');
   const id = `${ref(row.slug, 'order', 16)}:${stamp(row.receipt)}`;
   const reply_markup = JSON.stringify({ inline_keyboard: [[{ text: '✅ Pul tushgan', callback_data: `paid:${id}` }, { text: '❌ Bekor qilish', callback_data: `rejected:${id}` }]] });
   const post = (method, field) => {

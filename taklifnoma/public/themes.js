@@ -7,6 +7,7 @@
 // kino: oq-qora kadrlar va surib ochiladigan qulf (kino.js);
 // wow: 3D ochilish videosi (wow.js, tools/wow3d.py); arch: gulli ravoqli bo'limlar va zal rasmi, slot: oltin tirqishdan chiqadigan polaroid, moon: tog' ortidan ko'tariladigan oy (wow.js);
 // film: qisqa multfilm va oq taklifnoma (multfilm.js); key: qulf va kalit, qandilli zal (kalit.js); glitter: yaltiroq ostidagi parda va raqs sahnasi (raqs.js); sehr: o'nta sehrli dizayn, har birining ochilishi boshqacha (sehr.js); palace: nurli konvert va favvorali saroy (favvora.js); swan: oqqushli eshik va joyida turadigan qog'oz (oqqush.js; nafis: kapalakli atlas muqova);
+// event: tadbir turi (events.js), yozilmasa nikoh; demo: namunadagi ism va yosh;
 // seal: muqovadagi belgi; mono: surat bo'lmasa, o'rniga ismlarning bosh harflari chiqadi.
 (function (root) {
   const suits = (s) => `${s} liboslar kechamizga juda yarashadi.`;
@@ -61,13 +62,23 @@
     bordo: { name: 'Bordo', group: 'Ipak', seal: 'seal.webp', dress: suits('Bordo, qora va sutrang'), colors: ['#4a1424', '#141213', '#f4efe8', '#b98a8f'], music: 'arfa', fx: { kind: 'dust', colors: ['#e3c896', '#f3dcae'] } },
     zumrad: { name: 'Zumrad', group: 'Ipak', seal: 'seal.webp', dress: suits('Zumrad, oltin va sutrang'), colors: ['#0c4437', '#c9a66b', '#f4efe8', '#141213'], music: 'arfa', fx: { kind: 'dust', colors: ['#e3c896', '#f3dcae'] } },
     tun: { name: 'Tun', group: 'Ipak', seal: 'seal.webp', dress: suits("To'q ko'k, kumush va oq"), colors: ['#182a58', '#b9c0cc', '#ffffff', '#141213'], music: 'tun', fx: { kind: 'dust', colors: ['#dfe6f7', '#e3c896'] } },
+    sharlar: { name: 'Rang-barang sharlar', group: "Tug'ilgan kun", event: 'tugilgan', sehr: true, seal: '', font: 'Comfortaa:wght@500;700', dress: 'Yorqin, bayramona kiyimlar kayfiyat bag\'ishlaydi.', colors: ['#ff6b81', '#ffd93d', '#5fd3bc', '#5fa8f5'], music: 'bayram', fx: { kind: 'dot', colors: ['#ff6b81', '#ffd93d', '#5fd3bc', '#5fa8f5'] } },
+    tort: { name: 'Bayram torti', group: "Tug'ilgan kun", event: 'tugilgan', sehr: true, seal: '', font: 'Pacifico', dress: suits('Och pushti, yashil va sutrang'), colors: ['#f4a9b8', '#a8d5ba', '#fff3e0', '#e8b86d'], music: 'qogoz', fx: { kind: 'dot', colors: ['#f4a9b8', '#a8d5ba', '#e8b86d'] }, demo: ['Laziza', '', 9] },
+    malika: { name: 'Malika qasri', group: "Tug'ilgan kun", event: 'tugilgan', sehr: true, seal: '', font: 'Marck+Script', dress: suits('Pushti, binafsha va oltin'), colors: ['#f5a8c8', '#c9a8e8', '#e6c06a', '#fff5f9'], music: 'ertak', fx: { kind: 'star', colors: ['#fff', '#ffe9a8', '#ffc2dd'] } },
+    kosmos: { name: 'Kosmos', group: "Tug'ilgan kun", event: 'tugilgan', sehr: true, seal: '', font: 'Comfortaa:wght@500;700', dress: suits('Ko\'k, qizil va kumush'), colors: ['#1d2b64', '#ff5a5f', '#ffd166', '#cfd8e6'], music: 'parvoz', fx: { kind: 'star', colors: ['#fff', '#ffe08a', '#9fd0ff'] }, demo: ['Amir', '', 7] },
+    jungli: { name: 'Jungli', group: "Tug'ilgan kun", event: 'tugilgan', sehr: true, seal: '', font: 'Comfortaa:wght@500;700', dress: suits('Yashil, sariq va jigarrang'), colors: ['#4f8a4b', '#f2b33d', '#8a5a33', '#eef4d8'], music: 'jungli', fx: { kind: 'butterfly', colors: ['#f2b33d', '#ff8a5c', '#7cc0e0'] }, demo: ['Muhammadali', '', 3] },
+    yubiley: { name: 'Oltin yubiley', group: 'Yubiley', event: 'yubiley', sehr: true, seal: '', font: 'Playfair+Display:wght@500;700', dress: suits('Qora va oltin'), colors: ['#0f0d0a', '#d9b362', '#f3e3b8', '#5a4522'], music: 'zarb', fx: { kind: 'dust', colors: ['#f3dc9c', '#d9b362', '#fff3cf'] } },
+    shahzoda: { name: 'Shahzoda', group: "Sunnat to'yi", event: 'sunnat', sehr: true, seal: '', font: 'Forum', dress: suits('Feruza, qizil va oltin'), colors: ['#137f8c', '#a3202c', '#d9a94c', '#f7ecd9'], music: 'samarqand', fx: { kind: 'dust', colors: ['#ecc87a', '#fff3cf'] } },
+    toychoq: { name: 'Toychoq', group: "Sunnat to'yi", event: 'sunnat', sehr: true, seal: '', font: 'Philosopher:ital,wght@0,700;1,700', dress: suits('Atlas, adras va yorqin rangli'), colors: ['#e23d6d', '#f7b731', '#20b2a6', '#7b4fc9'], music: 'dutor', fx: { kind: 'romb', colors: ['#e23d6d', '#f7b731', '#20b2a6'] }, demo: ['Bilol va Umar', '', ''] },
+    beshik: { name: 'Beshik', group: "Beshik to'yi", event: 'beshik', sehr: true, seal: '', font: 'Marck+Script', dress: suits('Och binafsha, oq va kumush'), colors: ['#b9a6e6', '#ffffff', '#c9ced9', '#f3e3b5'], music: 'alla', fx: { kind: 'star', colors: ['#fff', '#ffe9b8'] } },
+    ayiqcha: { name: 'Ayiqcha', group: "Beshik to'yi", event: 'beshik', sehr: true, seal: '', font: 'Comfortaa:wght@500;700', dress: suits('Sutrang, jigarrang va oq'), colors: ['#f2e3cf', '#b98a5e', '#ffffff', '#e9b7a5'], music: 'quticha', fx: { kind: 'bubble', colors: ['#e9b7a5', '#d9a86c', '#b9cfd8'] }, demo: ['Mustafo', '', ''] },
     shampan: { name: 'Shampan', group: 'Ipak', seal: 'seal.webp', dress: suits('Shampan, sutrang va jigarrang'), colors: ['#e0c9ae', '#f7efe4', '#6b4a2f', '#c9a66b'], music: 'vals', fx: { kind: 'dust', colors: ['#b98a4c', '#d9b27a'] } },
   };
   // Orqa foni olingan surat qayerga tushadi (dala.js): dala - oy ostidagi bug'doyzor, sahna - bosh sahifa manzarasi, ramka - ramkadan chiqib turadi.
   // Bantik ro'yxatda yo'q: polaroidda surat butunligicha turadi.
   const CUT = {
     dala: 'tolinoy',
-    sahna: 'tovus lavanda shar qorshar anor vitraj galaktika muz qogoz royal multfilm raqs nur kino qirmizi atlas darvoza parda registon sakura lola kapalak dengiz kuz qish yulduz fonus oltin bordo zumrad tun shampan',
+    sahna: 'tovus lavanda shar qorshar anor vitraj galaktika muz qogoz royal sharlar tort malika kosmos jungli yubiley shahzoda toychoq beshik ayiqcha multfilm raqs nur kino qirmizi atlas darvoza parda registon sakura lola kapalak dengiz kuz qish yulduz fonus oltin bordo zumrad tun shampan',
     ramka: 'kalit nafis favvora oqqush gortenziya uzuk marvarid marmar kitob nilufar qandil oy atirgul koshin suzani gulbog minimal',
   };
   for (const [kind, ids] of Object.entries(CUT)) for (const id of ids.split(' ')) T[id].cut = kind;

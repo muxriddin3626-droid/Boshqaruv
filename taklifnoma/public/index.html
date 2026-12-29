@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Taklif uz — onlayn to'y taklifnomalari</title>
-<meta name="description" content="To'yingiz uchun onlayn taklifnoma: dizayn tanlang, ma'lumotlarni kiriting va havolani mehmonlarga yuboring.">
+<title>Taklif uz — onlayn taklifnomalar</title>
+<meta name="description" content="To'y, tug'ilgan kun, sunnat to'yi, beshik to'yi va yubiley uchun onlayn taklifnoma: dizayn tanlang, ma'lumotlarni kiriting va havolani mehmonlarga yuboring.">
 <meta name="theme-color" content="#3a0f1c">
 <link rel="icon" type="image/webp" href="/img/seal.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,10 +14,11 @@
 <link rel="stylesheet" href="/index.css">
 </head>
 <body>
-<header><p class="brand">Taklif uz</p><img src="/img/seal.webp" alt="" width="96" height="96"><h1>To'yingizga onlayn taklifnoma</h1>
-<p>Animatsiyali dizaynni tanlang, ma'lumotlarni kiriting va havolani mehmonlarga yuboring. Kim kelishini o'zingiz ko'rib turasiz.</p><a class="open cta" href="#dizaynlar">Dizayn tanlash</a></header>
+<header><p class="brand">Taklif uz</p><img src="/img/seal.webp" alt="" width="96" height="96"><h1>Bayramingizga onlayn taklifnoma</h1>
+<p>To'y, tug'ilgan kun, sunnat to'yi, beshik to'yi, yubiley. Animatsiyali dizaynni tanlang, ma'lumotlarni kiriting va havolani mehmonlarga yuboring. Kim kelishini o'zingiz ko'rib turasiz.</p><a class="open cta" href="#dizaynlar">Dizayn tanlash</a></header>
 <main class="wide">
   <h2 id="dizaynlar">Dizaynlar</h2>
+  <div id="tabs" role="group" aria-label="Tadbir turi"></div>
   <div id="cat"></div>
   <h2>Qanday ishlaydi</h2>
   <ol>
@@ -29,6 +30,7 @@
   <p id="contact" hidden></p>
 </main>
 <script src="/themes.js"></script>
+<script src="/events.js"></script>
 <script src="/contact.js"></script>
 <script src="/index.js"></script>
 </body>

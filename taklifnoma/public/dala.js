@@ -112,7 +112,7 @@
     // Uzun ismlar va kichik ekran: odam boshi yozuvdan pastda boshlanadi
     const txt = hero.querySelector('.hero-txt');
     if (kind === 'sahna' && window.ResizeObserver) new ResizeObserver(() => root.style.setProperty('--yozuv', `${txt.offsetTop + txt.offsetHeight + 6}px`)).observe(txt);
-    const alt = `${d.groom}, ${d.bride}`;
+    const alt = Events.alt(d);
     document.querySelectorAll('.hero .odam, .ph .ich .odam, .hero .pair, .couple').forEach((e) => {
       e.setAttribute('role', 'img');
       e.setAttribute('aria-label', alt);

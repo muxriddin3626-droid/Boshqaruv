@@ -40,7 +40,7 @@
         a.target = '_blank';
       }
       a.textContent = o.names;
-      s.textContent = [STATUS[o.status], o.contact, `to'y: ${o.date}`, o.theme].filter(Boolean).join(' · ');
+      s.textContent = [STATUS[o.status], o.contact, `sana: ${o.date}`, o.theme].filter(Boolean).join(' · ');
       info.append(a, s);
       row.append(info);
       if (o.receipt) row.append(btn('Chek', async (b) => {

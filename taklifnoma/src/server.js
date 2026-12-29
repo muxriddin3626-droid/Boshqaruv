@@ -9,6 +9,7 @@ const bot = require('./bot');
 const settings = require('./settings');
 const MP3 = require('../public/mp3.js');
 const THEMES = require('../public/themes.js');
+const Events = require('../public/events.js');
 const { sendAudio, cached, remember } = require('./audio');
 const { str, cleanInvitation, cleanPhoto } = require('./validate');
 
@@ -165,7 +166,7 @@ async function adminApi(req, res, [, slug, sub]) {
       FROM invitations ORDER BY status IN ('pending', 'review') DESC, created_at DESC LIMIT 500`);
     return send(res, 200, rows.map((r) => {
       const d = JSON.parse(r.data);
-      return { slug: r.slug, names: `${d.groom} va ${d.bride}`, date: d.date, theme: d.theme, status: r.status, contact: r.contact, receipt: !!r.has_receipt, created: r.created_at, paid: r.paid_at };
+      return { slug: r.slug, names: Events.names(d), date: d.date, theme: d.theme, status: r.status, contact: r.contact, receipt: !!r.has_receipt, created: r.created_at, paid: r.paid_at };
     }));
   }
   if (sub === 'receipt' && req.method === 'GET') {
@@ -217,7 +218,7 @@ async function api(req, res, parts) {
     const b = await readJson(req, 2_500_000);
     if (process.env.CREATE_PASSWORD && !same(String(b.password || ''), process.env.CREATE_PASSWORD)) throw new HttpError(403, "Parol noto'g'ri");
     const { data, photo } = parseBody(b);
-    const s = `${slugPart(data.groom)}-${slugPart(data.bride)}-${crypto.randomBytes(3).toString('hex')}`;
+    const s = `${slugPart(data.groom)}-${data.bride ? slugPart(data.bride) : Events.id(data.theme)}-${crypto.randomBytes(3).toString('hex')}`;
     const key = crypto.randomBytes(18).toString('base64url');
     const now = Date.now();
     await db.run('INSERT INTO invitations (slug, key_hash, data, updated_at, created_at) VALUES (?, ?, ?, ?, ?)', [s, sha(key), JSON.stringify(data), now, now]);
@@ -333,18 +334,20 @@ async function api(req, res, parts) {
 }
 
 async function invitePage(req, res, slug) {
-  let title = "To'yga taklifnoma";
+  let title = 'Taklifnoma';
+  let desc = 'Sizga taklifnoma keldi.';
   let status = 200;
   if (slug !== 'namuna') {
     try {
       const d = view(await findInv(slug));
-      title = `${d.groom} va ${d.bride} — to'yga taklifnoma`;
+      title = `${Events.names(d)} — ${Events.of(d).og}`;
+      desc = Events.of(d).sizni;
     } catch (e) {
       if (e.status !== 404) throw e;
       status = 404;
     }
   }
-  const html = fs.readFileSync(path.join(PUBLIC, 'invite.html'), 'utf8').replaceAll('{{title}}', () => esc(title));
+  const html = fs.readFileSync(path.join(PUBLIC, 'invite.html'), 'utf8').replaceAll('{{title}}', () => esc(title)).replaceAll('{{desc}}', () => esc(desc));
   send(res, status, html, { ...pageHeaders(), 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache' });
 }
 

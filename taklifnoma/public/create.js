@@ -105,8 +105,14 @@
         $('dizayn').scrollIntoView();
       });
     });
+    l.dataset.event = Events.id(id);
     $('themes').append(l);
   }
+  for (const [id, e] of Object.entries(Events.EVENTS)) $('event').append(new Option(e.name, id));
+  $('event').addEventListener('change', () => { // tadbir almashsa, shu tadbirning birinchi dizayni tanlanadi va ro'yxat ochiladi
+    setTheme(Object.keys(THEMES).find((t) => Events.id(t) === $('event').value));
+    openList(true);
+  });
   // ---- Musiqa ----
   let song = null; // tanlangan mp3: { bytes, list }
   let hasMusic = false; // serverda avval yuklangani bor
@@ -200,9 +206,30 @@
     $('liveName').textContent = THEMES[id].name;
     $('liveLink').href = `/t/namuna?dizayn=${id}`;
   }
+  // Tadbir turiga qarab maydonlar va tayyor matnlar almashadi; foydalanuvchi yozganiga tegilmaydi
+  const planText = (e) => e.schedule.map((r) => `${r.time} ${r.text}`).join('\n');
+  function setEvent(theme, keep) {
+    const id = Events.id(theme), e = Events.EVENTS[id], all = Object.values(Events.EVENTS), two = id === 'nikoh', el = f.elements;
+    $('event').value = id;
+    document.querySelectorAll('#themes label').forEach((l) => (l.hidden = l.dataset.event !== id));
+    $('brideBox').hidden = !two;
+    el.bride.required = two;
+    el.bride.disabled = !two;
+    $('ageBox').hidden = el.age.disabled = two || !!e.noAge;
+    $('who').classList.toggle('two', two);
+    $('whoHead').textContent = two ? 'Kelin-kuyov' : e.name;
+    $('whoLab').textContent = two ? 'Kuyov ismi' : e.who;
+    $('placeLab').textContent = e.place;
+    if (keep) return;
+    const swap = (n, get) => all.some((x) => get(x) === el[n].value.trim()) && (el[n].value = get(e));
+    swap('welcome', (x) => x.welcome);
+    swap('schedule', planText);
+    swap('time', (x) => x.time || '18:00');
+  }
   // Dizayn tanlanganda dress-kod ham moslashadi, lekin foydalanuvchi yozgan matnga tegilmaydi
   function setTheme(id) {
     f.elements.theme.value = id;
+    setEvent(id);
     place();
     showMusic();
     $('verseBox').hidden = !THEMES[id].kino;
@@ -293,12 +320,13 @@
   }
   function fill(d) {
     f.elements.theme.value = d.theme;
+    setEvent(d.theme, true);
     $('verseBox').hidden = !THEMES[d.theme].kino;
     f.elements.verse.checked = d.verse !== false;
     hasMusic = d.hasMusic;
     f.elements.music.value = d.music === 'own' && !hasMusic ? 'auto' : d.music;
     showMusic();
-    for (const n of ['groom', 'bride', 'title', 'welcome', 'date', 'time', 'venue', 'address', 'mapUrl', 'dress', 'rsvpBy', 'prefQ', 'card', 'cardOwner']) f.elements[n].value = d[n] || '';
+    for (const n of ['groom', 'bride', 'age', 'title', 'welcome', 'date', 'time', 'venue', 'address', 'mapUrl', 'dress', 'rsvpBy', 'prefQ', 'card', 'cardOwner']) f.elements[n].value = d[n] || '';
     f.elements.schedule.value = d.schedule.map((r) => `${r.time} ${r.text}`).join('\n');
     f.elements.prefs.value = d.prefs.join('\n');
     d.colors.forEach((c, i) => $('cols').children[i] && ($('cols').children[i].value = c));

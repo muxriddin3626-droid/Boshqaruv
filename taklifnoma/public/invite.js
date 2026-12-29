@@ -21,12 +21,12 @@
     const d = new Date(Date.now() + 45 * 864e5);
     const pick = new URLSearchParams(location.search).get('dizayn');
     const theme = Object.hasOwn(THEMES, pick || '') ? pick : 'bordo';
+    const ev = Events.of(theme);
+    const [groom, bride, age] = THEMES[theme].demo || ev.demo;
     const iso = (x) => x.toISOString().slice(0, 10);
     return {
-      theme, active: true, groom: 'Jasur', bride: 'Malika', date: iso(d), time: '18:00', title: 'Qadrli mehmonlar!',
-      welcome: "Hayotimizning eng quvonchli kunini siz bilan birga nishonlashni istaymiz. Tashrifingiz to'yimizga fayz, duoyingiz esa yangi oilamizga baraka olib keladi.",
-      venue: "«Namuna» to'yxonasi", address: "Toshkent sh., Bog'ishamol ko'chasi, 1", mapUrl: '', photo: '', musicUrl: `/music/${THEMES[theme].music}.mp3`,
-      schedule: [['18:00', 'Mehmonlarni kutib olish'], ['18:30', 'Kelin-kuyovni kutib olish'], ['19:00', "To'y bazmi"], ['21:00', "To'y torti"], ['22:30', 'Tantana yakuni']].map(([time, text]) => ({ time, text })),
+      theme, active: true, groom, bride, age, date: iso(d), time: ev.time || '18:00', title: 'Qadrli mehmonlar!', welcome: ev.welcome, schedule: ev.schedule,
+      venue: ev === Events.EVENTS.nikoh ? "«Namuna» to'yxonasi" : '«Namuna» kafesi', address: "Toshkent sh., Bog'ishamol ko'chasi, 1", mapUrl: '', photo: '', musicUrl: `/music/${THEMES[theme].music}.mp3`,
       dress: THEMES[theme].dress, colors: THEMES[theme].colors,      rsvpBy: iso(new Date(d - 3 * 864e5)), prefQ: "Ichimliklardan nimani afzal ko'rasiz?", prefs: ["Ko'k choy", 'Qora choy', 'Qahva', 'Sharbat'],
       card: '0000 0000 0000 0000', cardOwner: 'Namuna karta',
       ...(preview && parent !== window ? parent.mySurat : null), // yaratish sahifasida tanlangan surat
@@ -87,7 +87,9 @@
     }
     document.querySelector('[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--w2').trim();
     $('draft').hidden = d.active;
-    const names = `${d.groom} va ${d.bride}`;
+    const names = Events.names(d);
+    const ev = Events.of(d);
+    $('wText').placeholder = ev.wish;
     document.querySelectorAll('[data-t=names]').forEach((e) => (e.textContent = names));
     const [y, m, day] = d.date.split('-').map(Number);
     const date = `${pad(day)}.${pad(m)}.${y}`;
@@ -125,7 +127,7 @@
       const s = Math.floor((at - Date.now()) / 1000);
       if (s <= 0) {
         $('cd').hidden = true;
-        $('cdLabel').textContent = s > -86400 ? "To'yimiz boshlandi!" : "To'yimiz bo'lib o'tdi. Biz bilan bo'lganingiz uchun rahmat!";
+        $('cdLabel').textContent = s > -86400 ? ev.now : ev.past;
         return clearInterval(iv);
       }
       [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].forEach((v, i) => (cells[i].textContent = pad(v)));
@@ -202,8 +204,9 @@
       })
     );
   };
-  let demoWishes = [{ name: 'Dilnoza', text: "Baxtli bo'linglar, qo'sha qaringlar!" }];
-  const loadWishes = async () => showWishes(demo ? demoWishes : await api('/wishes'));
+  let demoWishes;
+  const firstWish = () => (Events.id(document.documentElement.dataset.theme) === 'nikoh' ? "Baxtli bo'linglar, qo'sha qaringlar!" : "Tabriklaymiz! Sog'lik va baxt tilaymiz.");
+  const loadWishes = async () => showWishes(demo ? (demoWishes ||= [{ name: 'Dilnoza', text: firstWish() }]) : await api('/wishes'));
 
   function onSubmit(form, send, done) {
     form.addEventListener('submit', async (e) => {

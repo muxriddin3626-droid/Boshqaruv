@@ -77,6 +77,20 @@ test('noto\'g\'ri so\'rovlar', async () => {
   assert.equal((await call('GET', '/t/yoq')).status, 404);
 });
 
+test("tug'ilgan kun: bitta ism va yosh", async () => {
+  const B = { ...INV, theme: 'kosmos', groom: 'Amir', bride: 'Ortiqcha', age: '7' };
+  const c = await call('POST', '/api/t', B);
+  assert.match(c.json.slug, /^amir-tugilgan-[0-9a-f]{6}$/);
+  const d = (await call('GET', `/api/t/${c.json.slug}`)).json;
+  assert.deepEqual([d.groom, d.bride, d.age], ['Amir', '', 7]);
+  const page = (await call('GET', `/t/${c.json.slug}`)).text;
+  assert.ok(page.includes('<title>Amir — tug&#39;ilgan kunga taklifnoma') && !/\{\{|nikoh/.test(page.split('<body')[0]));
+  for (const [age, want] of [['<b>', ''], [0, ''], [500, ''], [50, 50]]) assert.equal((await call('PUT', `/api/t/${c.json.slug}`, { ...B, age }, c.json.key)).json.age, want);
+  assert.equal((await call('PUT', `/api/t/${c.json.slug}`, { ...B, theme: 'beshik' }, c.json.key)).json.age, ''); // chaqaloqda yosh yo'q
+  assert.equal((await call('POST', '/api/t', { ...B, groom: '' })).status, 400);
+  assert.equal((await call('POST', '/api/t', { ...INV, bride: '' })).status, 400); // nikohda ikki ism shart
+});
+
 test('sahifa sarlavhasida HTML ekranlanadi', async () => {
   const { json: c } = await call('POST', '/api/t', { ...INV, groom: '<img src=x>' });
   const p = await call('GET', `/t/${c.slug}`);
@@ -162,10 +176,10 @@ test('har dizaynning rasmlari va animatsiyasi bor', () => {
   const img = path.join(__dirname, '..', 'public', 'img');
   const fxSrc = fs.readFileSync(path.join(__dirname, '..', 'public', 'fx.js'), 'utf8');
   const css = fs.readFileSync(path.join(__dirname, '..', 'public', 'designs.css'), 'utf8');
-  assert.equal(Object.keys(T).length, 51);
+  assert.equal(Object.keys(T).length, 61);
   for (const [id, t] of Object.entries(T)) {
     for (const f of [`thumb-${id}.webp`, t.seal, t.scene && `scene-${id}.svg`].filter(Boolean)) assert.ok(fs.existsSync(path.join(img, f)), f);
-    if (t.sehr) for (const f of (css.match(new RegExp(`sz-${id}-[a-c]\\.webp`, 'g')) || ['yo\'q'])) assert.ok(fs.existsSync(path.join(img, f)), f);
+    if (t.sehr) for (const f of (css.match(new RegExp(`sz-${id}-[a-d]\\.webp`, 'g')) || ['yo\'q'])) assert.ok(fs.existsSync(path.join(img, f)), f);
     if (t.wow) for (const f of [`img/wow-${id}-0.webp`, `img/wow-${id}-1.webp`, `video/${id}.mp4`, `video/${id}.webm`]) assert.ok(fs.existsSync(path.join(img, '..', f)), f);
     assert.ok(t.colors.length === 4 && t.fx.colors.length, id);
     assert.match(fxSrc, new RegExp(`^    ${t.fx.kind}: \\{ n:`, 'm'), id);

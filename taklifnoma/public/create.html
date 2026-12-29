@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Taklifnoma yaratish — Taklif uz</title>
-<meta name="description" content="Onlayn to'y taklifnomasini yarating, havolasini mehmonlarga yuboring.">
+<meta name="description" content="Onlayn taklifnomani yarating, havolasini mehmonlarga yuboring.">
 <meta name="theme-color" content="#3a0f1c">
 <link rel="icon" type="image/webp" href="/img/seal.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="/create.css">
 </head>
 <body>
-<header><a class="brand" href="/">Taklif uz</a><img src="/img/seal.webp" alt="" width="72" height="72"><h1 id="head">To'y taklifnomasi</h1><p id="sub">Ma'lumotlarni to'ldiring, havolani mehmonlarga yuboring. <a href="/t/namuna" target="_blank">Namunani ko'rish</a></p></header>
+<header><a class="brand" href="/">Taklif uz</a><img src="/img/seal.webp" alt="" width="72" height="72"><h1 id="head">Taklifnoma</h1><p id="sub">Ma'lumotlarni to'ldiring, havolani mehmonlarga yuboring. <a href="/t/namuna" target="_blank">Namunani ko'rish</a></p></header>
 <main>
   <section id="pay" hidden>
     <h2 id="payHead"></h2><p id="payText"></p><p class="note" id="payHelp" hidden></p>
@@ -40,11 +40,11 @@
     <h3>Tilaklar</h3><div id="wishes"></div>
   </section>
   <form id="f">
-    <section id="dizayn"><h2>Dizayn</h2><div class="picked"><div class="live"><iframe id="live" title="Tanlangan dizayn ko'rinishi" tabindex="-1"></iframe></div>
+    <section id="dizayn"><h2>Dizayn</h2><label>Qanday tadbir<select id="event"></select></label><div class="picked"><div class="live"><iframe id="live" title="Tanlangan dizayn ko'rinishi" tabindex="-1"></iframe></div>
     <div class="livecap"><b id="liveName"></b><a class="open" id="liveLink" target="_blank">To'liq ochib ko'rish</a><button type="button" class="open" id="more" aria-expanded="false" aria-controls="themes">Boshqa dizayn</button></div></div>
     <div class="themes" id="themes" hidden></div></section>
-    <section id="ismlar"><h2>Kelin-kuyov</h2>
-      <div class="two"><label>Kuyov ismi<input name="groom" maxlength="40" required></label><label>Kelin ismi<input name="bride" maxlength="40" required></label></div>
+    <section id="ismlar"><h2 id="whoHead">Kelin-kuyov</h2>
+      <div class="two" id="who"><label><span id="whoLab">Kuyov ismi</span><input name="groom" maxlength="40" required></label><label id="brideBox">Kelin ismi<input name="bride" maxlength="40" required></label><label id="ageBox" hidden>Yoshi<input name="age" type="number" inputmode="numeric" min="1" max="120"></label></div>
       <label>Bosh surat (ixtiyoriy; Ipak dizaynlarida oq-qora ko'rinadi)<input type="file" id="photo" accept="image/*"></label>
       <label class="ok" id="cutBox" hidden><input type="checkbox" id="cutOn" checked> Dizayn ichida o'zimiz turaylik (suratning orqa foni o'zi olib tashlanadi)</label>
       <p class="hint" id="cutMsg" role="status"></p>
@@ -55,7 +55,7 @@
     </section>
     <section><h2>Sana va joy</h2>
       <div class="two"><label>Sana<input type="date" name="date" required></label><label>Vaqt<input type="time" name="time" value="18:00" required></label></div>
-      <label>To'yxona nomi<input name="venue" maxlength="100" required></label>
+      <label><span id="placeLab">To'yxona nomi</span><input name="venue" maxlength="100" required></label>
       <label>Manzil<input name="address" maxlength="200"></label>
       <label>Google yoki Yandex xarita havolasi (ixtiyoriy)<input type="url" name="mapUrl" placeholder="https://"></label>
     </section>
@@ -100,6 +100,7 @@ Mineral suv</textarea></label>
   </form>
 </main>
 <script src="/themes.js"></script>
+<script src="/events.js"></script>
 <script src="/tunes.js"></script>
 <script src="/mp3.js"></script>
 <script src="/dala.js"></script>

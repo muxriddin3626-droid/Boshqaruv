@@ -6,3 +6,4 @@ main.wide{max-width:1040px;margin-top:0;padding-top:36px}main h2{font-size:1.4re
 .pic{display:block}.pic img{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 14px 30px -20px #2a1a1d}
 .cat h4{font-size:1rem;font-weight:600;margin-top:12px}.acts{display:flex;gap:8px;margin-top:8px}.cat .open{margin:0;flex:1;justify-content:center;padding:0 10px;font-size:.88rem}.cat .main{background:#4a1424;color:#fff}
 @media(max-width:480px){.cat{grid-template-columns:1fr 1fr;gap:20px 14px}.acts{flex-direction:column}.cat .open{flex:none}}
+#tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}.tab{flex:none;padding:0 16px;font-size:.9rem}.tab[aria-pressed=true]{background:#4a1424;color:#fff}.yakka{display:none}

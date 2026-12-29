@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { tr, D } = require('../public/i18n.js');
 const THEMES = require('../public/themes.js');
+const { EVENTS } = require('../public/events.js');
 
 test('sahifadagi har bir matnning tarjimasi bor', () => {
   const html = fs.readFileSync(path.join(__dirname, '../public/invite.html'), 'utf8').split('<body')[1].replace(/<script[^]*?<\/script>/g, '');
@@ -12,6 +13,8 @@ test('sahifadagi har bir matnning tarjimasi bor', () => {
   const skip = ['Taklif uz'];
   for (const s of [...own, ...attrs]) if (!skip.includes(s)) assert.ok(Object.hasOwn(D, s), s);
   for (const [k, v] of Object.entries(D)) assert.ok(v.length === 2 && v.every(Boolean), k);
+  for (const e of Object.values(EVENTS)) for (const s of [e.inv, e.wish, e.welcome, e.now, e.past, ...e.schedule.map((r) => r.text)]) assert.ok(Object.hasOwn(D, s), s);
+  assert.deepEqual([1, 3, 11, 25].map((n) => tr(`${n} yosh`, 'ru')), ['1 год', '3 года', '11 лет', '25 лет']);
   for (const t of Object.values(THEMES)) for (const l of ['ru', 'en']) assert.ok(!/liboslar/.test(tr(t.dress, l)), t.dress);
 });
 

@@ -20,6 +20,18 @@
     'Ochish uchun suring': ['Сдвиньте, чтобы открыть', 'Slide to open'],
     'Sizga taklifnoma keldi': ['Вам пришло приглашение', 'You have an invitation'],
     "Nikoh to'yiga taklifnoma": ['Приглашение на свадьбу', 'Wedding invitation'],
+    "Tug'ilgan kunga taklifnoma": ['Приглашение на день рождения', 'Birthday invitation'], 'Yubileyga taklifnoma': ['Приглашение на юбилей', 'Anniversary invitation'],
+    "Sunnat to'yiga taklifnoma": ['Приглашение на суннат-той', 'Sunnat celebration invitation'], "Beshik to'yiga taklifnoma": ['Приглашение на бешик-той', 'Beshik (cradle) celebration invitation'],
+    "Bu quvonchli kunni siz bilan birga nishonlashni istaymiz. O'yin-kulgi, shirinliklar va yaxshi kayfiyat sizni kutmoqda!": ['Мы хотим отпраздновать этот радостный день вместе с вами. Вас ждут игры, сладости и отличное настроение!', 'We would love to celebrate this happy day with you. Games, sweets and a great mood await!'],
+    "Hayotning yana bir go'zal marrasini eng yaqin insonlar davrasida nishonlaymiz. Tashrifingiz kechamizga fayz bag'ishlaydi.": ['Отмечаем ещё одну прекрасную веху жизни в кругу самых близких. Ваше присутствие украсит наш вечер.', 'We are celebrating another beautiful milestone among our dearest people. Your presence will make the evening special.'],
+    "O'g'limizning sunnat to'yi munosabati bilan yozilgan dasturxonimizga lutfan taklif etamiz. Tashrifingiz va duoyingiz biz uchun katta sharaf.": ['Приглашаем вас на праздничный дастархан по случаю суннат-тоя нашего сына. Ваш визит и добрые пожелания — большая честь для нас.', "You are warmly invited to the feast in honour of our son's sunnat celebration. Your presence and prayers are a great honour for us."],
+    "Oilamizga quvonch olib kelgan farzandimizning beshik to'yiga lutfan taklif etamiz. Quvonchimizga sherik bo'ling!": ['Приглашаем вас на бешик-той нашего малыша, который принёс радость в нашу семью. Разделите с нами эту радость!', 'You are warmly invited to the cradle celebration of our baby, who has brought joy to our family. Come and share our happiness!'],
+    'Bayram boshlandi!': ['Праздник начался!', 'The party has begun!'], "Bayram bo'lib o'tdi. Biz bilan bo'lganingiz uchun rahmat!": ['Праздник состоялся. Спасибо, что были с нами!', 'The party is over. Thank you for being with us!'],
+    "O'yinlar va musobaqalar": ['Игры и конкурсы', 'Games and contests'], 'Bayram dasturxoni': ['Праздничный стол', 'Festive table'], 'Bayram torti va tilaklar': ['Праздничный торт и пожелания', 'Cake and wishes'], 'Bayram yakuni': ['Завершение праздника', 'End of the party'],
+    'Tabrik va tilaklar': ['Поздравления и пожелания', 'Congratulations and wishes'], "To'y bolani kutib olish": ['Встреча виновника торжества', 'Welcoming the boy of honour'], 'Duo va tilaklar': ['Молитва и пожелания', 'Prayer and wishes'],
+    'Chaqaloqni beshikka belash': ['Укладывание малыша в бешик', 'Laying the baby in the cradle'], "To'y dasturxoni": ['Праздничный дастархан', 'Festive table'],
+    "Tug'ilgan kun egasiga tilagingiz…": ['Ваше пожелание имениннику…', 'Your birthday wishes…'], 'Yubiley egasiga tilagingiz…': ['Ваше пожелание юбиляру…', 'Your wishes…'], "To'y bolaga tilagingiz…": ['Ваше пожелание мальчику…', 'Your wishes for the boy…'], 'Chaqaloqqa tilagingiz…': ['Ваше пожелание малышу…', 'Your wishes for the baby…'],
+    "Yorqin, bayramona kiyimlar kayfiyat bag'ishlaydi.": ['Яркая праздничная одежда поднимет настроение.', 'Bright, festive outfits set the mood.'],
     'Pastga suring': ['Листайте вниз', 'Scroll down'],
     Musiqa: ['Музыка', 'Music'],
     'Qadrli mehmonlar!': ['Дорогие гости!', 'Dear guests!'],
@@ -77,7 +89,7 @@
     yanvar: ['январь', 'января', 'January'], fevral: ['февраль', 'февраля', 'February'], mart: ['март', 'марта', 'March'], aprel: ['апрель', 'апреля', 'April'], may: ['май', 'мая', 'May'], iyun: ['июнь', 'июня', 'June'],
     iyul: ['июль', 'июля', 'July'], avgust: ['август', 'августа', 'August'], sentabr: ['сентябрь', 'сентября', 'September'], oktabr: ['октябрь', 'октября', 'October'], noyabr: ['ноябрь', 'ноября', 'November'], dekabr: ['декабрь', 'декабря', 'December'],
   };
-  const COL = { 'och binafsha': ['сиреневый', 'lavender'], shaftoli: ['персиковый', 'peach'], yoqut: ['рубиновый', 'ruby red'], marjon: ['коралловый', 'coral'], yashil: ['зелёный', 'green'], 'marvarid': ['жемчужный', 'pearl'],
+  const COL = { sariq: ['жёлтый', 'yellow'], 'och binafsha': ['сиреневый', 'lavender'], shaftoli: ['персиковый', 'peach'], yoqut: ['рубиновый', 'ruby red'], marjon: ['коралловый', 'coral'], yashil: ['зелёный', 'green'], 'marvarid': ['жемчужный', 'pearl'],
     sutrang: ['кремовый', 'cream'], oltin: ['золотой', 'gold'], oltinrang: ['золотистый', 'golden'], 'och shaftoli': ['светло-персиковый', 'pale peach'], bordo: ['бордовый', 'burgundy'], qizil: ['красный', 'red'], pushti: ['розовый', 'pink'], atlas: ['атлас', 'atlas silk'], adras: ['адрас', 'adras fabric'], 'yorqin rangli': ['яркие цвета', 'bright colours'],
     moviy: ['голубой', 'blue'], feruza: ['бирюзовый', 'turquoise'], 'anor rang': ['гранатовый', 'pomegranate red'], "ko'k": ['синий', 'blue'], "to'q qizil": ['тёмно-красный', 'deep red'], binafsha: ['фиолетовый', 'purple'], 'och yashil': ['светло-зелёный', 'light green'], oq: ['белый', 'white'], qora: ['чёрный', 'black'], kulrang: ['серый', 'grey'],
     'och pushti': ['нежно-розовый', 'pale pink'], kumush: ['серебристый', 'silver'], 'yorqin bahoriy': ['яркие весенние цвета', 'bright spring colours'], 'qum rang': ['песочный', 'sand'], "to'q sariq": ['оранжевый', 'orange'], jigarrang: ['коричневый', 'brown'], havorang: ['небесно-голубой', 'sky blue'], "to'q binafsha": ['тёмно-фиолетовый', 'deep purple'], "to'q ko'k": ['тёмно-синий', 'navy'], zumrad: ['изумрудный', 'emerald'], shampan: ['цвет шампанского', 'champagne'],
@@ -106,9 +118,9 @@
     if (lang === 'kr') return out(KR[s] || cyr(s));
     const i = lang === 'ru' ? 0 : 1;
     const name = (n) => (i ? n : cyr(n).replace(/ў/g, 'у').replace(/қ/g, 'к').replace(/ғ/g, 'г').replace(/ҳ/g, 'х').replace(/Ў/g, 'У').replace(/Қ/g, 'К').replace(/Ғ/g, 'Г').replace(/Ҳ/g, 'Х'));
-    const [g, b] = names.map((n) => norm(n));
+    const [g, b] = names.map((n) => norm(n || ''));
     if (s === g || s === b) return out(name(s));
-    if (g && s === `${g} va ${b}`) return out(`${name(g)} ${i ? 'and' : 'и'} ${name(b)}`);
+    if (g && b && s === `${g} va ${b}`) return out(`${name(g)} ${i ? 'and' : 'и'} ${name(b)}`);
     if (Object.hasOwn(D, s)) return out(D[s][i]);
     let m;
     const mon = (x) => Object.hasOwn(MON, x.toLowerCase()) && MON[x.toLowerCase()];
@@ -116,6 +128,10 @@
     if ((m = /^(\d+) \/ ([a-z]+) \/ (\d+)$/.exec(s)) && mon(m[2])) return out(`${m[1]} / ${mon(m[2])[i + 1]} / ${m[3]}`);
     if ((m = /^([A-Z][a-z]+) (\d{4})$/.exec(s)) && mon(m[1])) return out(`${i ? mon(m[1])[2] : cap(mon(m[1])[0])} ${m[2]}`);
     if ((m = /^Ishtirokingizni (\d+)-([a-z]+)gacha tasdiqlang$/.exec(s)) && mon(m[2])) return out(i ? `Please reply by ${m[1]} ${mon(m[2])[2]}` : `Подтвердите участие до ${m[1]} ${mon(m[2])[1]}`);
+    if ((m = /^(\d+) yosh$/.exec(s))) {
+      const [n, t] = [m[1] % 10, m[1] % 100];
+      return out(i ? `${m[1]} years old` : `${m[1]} ${n === 1 && t !== 11 ? 'год' : n > 1 && n < 5 && (t < 12 || t > 14) ? 'года' : 'лет'}`);
+    }
     if ((m = /^Soat (\d\d:\d\d)$/.exec(s))) return out(i ? `At ${m[1]}` : `В ${m[1]}`);
     if ((m = /^Boshlanishi soat (\d\d:\d\d) da$/.exec(s))) return out(i ? `Starts at ${m[1]}` : `Начало в ${m[1]}`);
     if ((m = /^(.+) liboslar kechamizga juda yarashadi\.$/.exec(s))) {
