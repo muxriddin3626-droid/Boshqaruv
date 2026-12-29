@@ -392,6 +392,7 @@ if (require.main === module) {
     () => server.listen(port, () => {
       console.log(`Taklifnoma: http://localhost:${port}`);
       bot.start();
+      require('./uygoq.js').start();
     }),
     (e) => {
       console.error('Bazaga ulanib bo\'lmadi:', e);

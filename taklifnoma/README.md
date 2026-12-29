@@ -20,6 +20,8 @@ npm test
 Sozlamalar `.env.example` faylida. Render'ning bepul tarifida disk vaqtinchalik: `TURSO_DATABASE_URL` va
 `TURSO_AUTH_TOKEN` berilmasa, taklifnomalar har qayta ishga tushganda o'chib ketadi.
 
+Bepul tarifda sayt 15 daqiqada uxlaydi; `src/uygoq.js` uni belgilangan kungacha uyg'oq tutadi (`UYGOQ_GACHA=2027-02-01` uzaytiradi, `0` o'chiradi).
+
 Bezak rasmlari `tools/make_images.py` bilan chizilgan (numpy va pillow kerak).
 
 ## Savdo
