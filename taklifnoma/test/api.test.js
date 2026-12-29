@@ -176,10 +176,11 @@ test('har dizaynning rasmlari va animatsiyasi bor', () => {
   const img = path.join(__dirname, '..', 'public', 'img');
   const fxSrc = fs.readFileSync(path.join(__dirname, '..', 'public', 'fx.js'), 'utf8');
   const css = fs.readFileSync(path.join(__dirname, '..', 'public', 'designs.css'), 'utf8');
-  assert.equal(Object.keys(T).length, 61);
+  assert.equal(Object.keys(T).length, 101);
   for (const [id, t] of Object.entries(T)) {
     for (const f of [`thumb-${id}.webp`, t.seal, t.scene && `scene-${id}.svg`].filter(Boolean)) assert.ok(fs.existsSync(path.join(img, f)), f);
     if (t.sehr) for (const f of (css.match(new RegExp(`sz-${id}-[a-d]\\.webp`, 'g')) || ['yo\'q'])) assert.ok(fs.existsSync(path.join(img, f)), f);
+    if (t.och) assert.match(fs.readFileSync(path.join(__dirname, '..', 'public', 'bayram.js'), 'utf8'), new RegExp(`^    ${t.och.split(':')[0]}: \\{`, 'm'), id);
     if (t.wow) for (const f of [`img/wow-${id}-0.webp`, `img/wow-${id}-1.webp`, `video/${id}.mp4`, `video/${id}.webm`]) assert.ok(fs.existsSync(path.join(img, '..', f)), f);
     assert.ok(t.colors.length === 4 && t.fx.colors.length, id);
     assert.match(fxSrc, new RegExp(`^    ${t.fx.kind}: \\{ n:`, 'm'), id);
