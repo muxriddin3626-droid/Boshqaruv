@@ -2,232 +2,95 @@
 // O'yin hisobi bu yerda yo'q: faqat berilgan joylar chiziladi.
 import { paint, mesh, weld, picture, still } from './hajm.js';
 import { halo, sparks, soft } from './muhit.js';
-import { tiles, glowing, sky, painted, domed, cypress } from './sahna.js';
+import { tiles, glowing, sky, painted, domed } from './sahna.js';
+import { motor } from './mashina.js';
+import { asphalt, soil, kerb, rail, tree, range, clouds, mirror } from './manzara.js';
 
 const HALF = 4.4; // yo'l enining yarmi
 const [STEP, N, FAR] = [3, 80, 232]; // yo'l bo'lagi, ularning soni, ko'rinadigan masofa
 
-// Poyga mashinasi. Bir xil bo'yoqli qismlar bitta shaklga yig'iladi: olti mashina ham telefonni sekinlatmaydi.
-function motor(w, [light, dark], number) {
-  const { T } = w;
-  const g = new T.Group();
-  const looks = {
-    body: paint(T, light, 0.12, { metalness: 0.35, envMapIntensity: 2, emissive: light, emissiveIntensity: 0.12 }),
-    side: paint(T, dark, 0.2, { metalness: 0.3, envMapIntensity: 1.6 }),
-    deep: paint(T, '#12131f', 0.3, { metalness: 0.3 }),
-    glass: paint(T, '#0a1024', 0.04, { metalness: 0.6, envMapIntensity: 2.4 }),
-    white: paint(T, '#ffffff', 0.35, { emissive: '#ffffff', emissiveIntensity: 0.25 }),
-    red: glowing(T, '#ff2a52'),
-    lamp: glowing(T, '#eafcff'),
-    steel: paint(T, '#cfd6e6', 0.15, { metalness: 0.8 }),
-  };
-  const parts = Object.fromEntries(Object.keys(looks).map((k) => [k, []]));
-  const box = (look, a, b, c, r, at) => parts[look].push([new T.RoundedBoxGeometry(a, b, c, 2, r), at]);
-  // Yon ko'rinishi chizib cho'ziladi: old tomoni -z.
-  const side = (look, wide, draw, bevel = 0.09) => {
-    const s = new T.Shape();
-    draw(s);
-    parts[look].push([new T.ExtrudeGeometry(s, { depth: wide - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 3, curveSegments: 9 }).rotateY(-Math.PI / 2).translate(wide / 2 - bevel, 0, 0)]);
-  };
-  side('body', 1.98, (s) => {
-    s.moveTo(-2.12, 0.3);
-    s.bezierCurveTo(-2.2, 0.46, -1.75, 0.62, -0.95, 0.72);
-    s.lineTo(1.2, 0.86);
-    s.bezierCurveTo(1.75, 0.92, 2.05, 0.9, 2.1, 0.78);
-    s.lineTo(2.02, 0.34);
-    s.lineTo(-2.12, 0.3);
-  });
-  side('glass', 1.52, (s) => {
-    s.moveTo(-0.95, 0.7);
-    s.bezierCurveTo(-0.45, 1.02, -0.2, 1.2, 0.3, 1.2);
-    s.bezierCurveTo(0.9, 1.2, 1.3, 1.0, 1.75, 0.84);
-    s.lineTo(-0.95, 0.7);
-  }, 0.12);
-  side('body', 1.12, (s) => {
-    s.moveTo(-0.12, 1.2);
-    s.bezierCurveTo(0.3, 1.32, 0.7, 1.28, 1.0, 1.17);
-    s.lineTo(-0.12, 1.2);
-  }, 0.05);
-  box('deep', 2.08, 0.16, 4.1, 0.07, [0, 0.27, 0]);
-  box('deep', 1.5, 0.2, 0.14, 0.05, [0, 0.4, 2.1]);
-  box('body', 2.05, 0.06, 0.42, 0.025, [0, 1.3, 1.95]);
-  box('red', 1.74, 0.08, 0.06, 0.02, [0, 0.7, 2.17]);
-  box('white', 0.3, 0.02, 1.5, 0.01, [0, 0.735, -1.2]);
-  box('white', 0.3, 0.02, 0.8, 0.01, [0, 1.335, 0.42]);
-  for (const x of [-0.36, 0, 0.36]) box('deep', 0.05, 0.22, 0.3, 0.02, [x, 0.36, 2.2]); // orqa diffuzor
-  for (const k of [-1, 1]) {
-    box('deep', 0.06, 0.42, 0.2, 0.02, [k * 0.62, 1.08, 1.93]);
-    box('side', 0.05, 0.3, 0.5, 0.02, [k * 1.02, 1.28, 1.95]);
-    box('side', 0.12, 0.14, 2.1, 0.05, [k * 1.02, 0.36, 0]);
-    box('lamp', 0.44, 0.08, 0.1, 0.03, [k * 0.7, 0.53, -2.12]);
-    box('body', 0.22, 0.12, 0.16, 0.04, [k * 0.98, 0.92, -0.45]); // oynacha
-    parts.steel.push([new T.CylinderGeometry(0.11, 0.11, 0.12, 14).rotateX(Math.PI / 2), [k * 0.5, 0.42, 2.2]]);
-  }
-  const shell = new T.Group();
-  for (const [k, list] of Object.entries(parts)) shell.add(mesh(T, weld(T, list), looks[k], [0, 0, 0], k === 'body' || k === 'deep'));
-  const plate = picture(T, 128, 64, (c) => {
-    c.fillStyle = '#fff';
-    c.fillRect(0, 0, 128, 64);
-    c.fillStyle = dark;
-    c.font = '900 56px Nunito, sans-serif';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText(number, 64, 35);
-  });
-  shell.add(mesh(T, new T.PlaneGeometry(0.62, 0.3), new T.MeshBasicMaterial({ map: plate }), [0, 0.55, 2.2], false));
-  shell.add(halo(w, '#ff2350', [2.4, 0.9], [0, 0.72, 2.3], 0.42));
-  g.beams = [halo(w, light, [5.2, 7.6], [0, 0.04, 0], 0.7, true), halo(w, '#dff6ff', [3.4, 13], [0, 0.05, -9.5], 0.32, true)];
-  g.add(shell, ...g.beams);
-  const [tyres, discs] = [[], []];
-  for (const x of [-0.92, 0.92]) for (const z of [-1.3, 1.28]) {
-    tyres.push([new T.CylinderGeometry(0.42, 0.42, 0.42, 20).rotateZ(Math.PI / 2), [x, 0.4, z]]);
-    discs.push([x, z]);
-  }
-  g.add(mesh(T, weld(T, tyres), paint(T, '#17171d', 0.85)));
-  // Disklar o'qi bir xil: old va orqa juftlik alohida aylanadi.
-  g.wheels = [-1.3, 1.28].map((z) => {
-    const m = mesh(T, weld(T, discs.filter((d) => d[1] === z).map(([x]) => [new T.CylinderGeometry(0.27, 0.27, 0.44, 5).rotateZ(Math.PI / 2), [x, 0, 0]])), looks.steel, [0, 0.4, z], false);
-    g.add(m);
-    return m;
-  });
-  g.fire = new T.Group();
-  g.fire.position.set(0, 0.42, 2.15);
-  const cone = (r, long) => weld(T, [-0.5, 0.5].map((x) => [new T.ConeGeometry(r, long, 12).rotateX(Math.PI / 2).translate(0, 0, long / 2), [x, 0, 0]]));
-  g.fire.add(mesh(T, cone(0.2, 1.5), glowing(T, '#ff7a1f', { transparent: true, opacity: 0.85 }), [0, 0, 0], false), mesh(T, cone(0.1, 0.9), glowing(T, '#fff3b0'), [0, 0, 0], false));
-  g.add(g.fire);
-  g.shell = shell;
-  return g;
-}
-
 // ---------- Uch xil joy ----------
-// Uzoqdagi manzaralar. c - 2048 x 512 rasm, pasti ufq.
-const ridge = (c, tone, base, high, step, seed, cap) => {
-  const top = (k) => 512 - base - high * (0.35 + 0.65 * Math.abs(Math.sin(k * 1.7 + seed) * Math.cos(k * 0.9 + seed * 2)));
-  const n = Math.round(2048 / step);
-  step = 2048 / n;
-  c.fillStyle = tone;
-  c.beginPath();
-  c.moveTo(0, 512);
-  for (let k = 0; k <= n; k++) c.lineTo(k * step, top(k % n));
-  c.lineTo(2048, 512);
-  c.fill();
-  if (!cap) return;
-  c.fillStyle = cap;
-  for (let k = 1; k < n; k++) {
-    const y = top(k);
-    if (y > top(k - 1) || y > top((k + 1) % n)) continue;
-    const part = (q) => [k * step + q * step * 0.42, y + (top((k + q + n) % n) - y) * 0.42];
-    c.beginPath();
-    c.moveTo(k * step, y - 1);
-    c.lineTo(...part(1));
-    c.lineTo(k * step + step * 0.16, y + 26);
-    c.lineTo(k * step, y + 44);
-    c.lineTo(k * step - step * 0.18, y + 24);
-    c.lineTo(...part(-1));
-    c.fill();
-  }
-};
-const dome = (c, x, r, wall, top) => {
-  c.fillStyle = top;
-  c.beginPath();
-  c.arc(x, 512 - r * 2.2, r, Math.PI, 0);
-  c.fill();
-  c.fillStyle = wall;
-  c.fillRect(x - r * 1.15, 512 - r * 2.2, r * 2.3, r * 2.2);
-};
 const LOOKS = [
   { // tungi shahar
-    name: 'TUNGI SHAHAR', sky: ['#05061f', '#3a1480', '#ff4fa3'], fog: '#5a1f7c', sun: ['#d5d2ff', 1.9], sun2: ['#ffb7e6', '#fff0f8'], far: '#151238', ground: ['#17143c', '#1b1846'],
-    road: ['#23233f', '#282848'], kerb: ['#38e8ff', '#ff1f8a'], arch: '#ff3fb0', dust: ['#8f86c9', '#5d5790'], streak: ['#7fe9ff', '#ff8fd0'], night: 1,
+    sky: ['#02040c', '#0a1430', '#3b3a66'], fog: '#171d38', sun: ['#cfd9ff', 2.3], moon: ['#9db4ff', '#f2f5ff', 0.34], far: '#0c1020', soil: ['#10141f', '#1d2433'],
+    road: ['#3a3c42', '#e9ebee'], wet: 0.42, light: 0.95, rail: '#8a93a8', dust: '#b9bccb', night: 1, ground: '#0d101a', shine: 1.9, board: ['TOSHKENT', 'YUNUSOBOD', 'CHILONZOR'],
     town(c) {
-      for (const [tone, low, high, lamp] of [['#3d1b72', 170, 210, 0.35], ['#1a0d42', 60, 190, 0.9]]) {
-        let x = 0;
-        for (let k = 0; x < 2048; k++) {
-          const a = 46 + ((k * 37) % 5) * 15;
+      for (const [tone, low, high, lamp] of [['#1c2444', 60, 90, 0.45], ['#0a0f22', 22, 84, 0.95]]) {
+        for (let x = 0, k = 0; x < 1024; k++) {
+          const a = 20 + ((k * 37) % 5) * 8;
           const h = low + ((k * 61) % 11) / 10 * high;
           c.fillStyle = tone;
-          c.fillRect(x, 512 - h, a, h);
-          if (k % 4 === 1) c.fillRect(x + a / 2 - 2, 512 - h - 34, 4, 34);
-          for (let y = 512 - h + 12; y < 506; y += 15) for (let q = 7; q < a - 8; q += 13) {
-            if ((k * 7 + Math.round(y) * 3 + q * 5) % 7 > 2) continue;
-            c.globalAlpha = lamp;
-            c.fillStyle = ['#ffd98a', '#7fe6ff', '#ff9ad5'][(k + q) % 3];
-            c.fillRect(x + q, y, 6, 7);
-            c.globalAlpha = 1;
+          c.fillRect(x, 256 - h, a, h);
+          for (let y = 256 - h + 5; y < 252; y += 6) for (let q = 3; q < a - 3; q += 5) {
+            const on = Math.sin(k * 12.9 + y * 78.2 + q * 37.7) * 43758.5;
+            if (on - Math.floor(on) > 0.36) continue;
+            c.globalAlpha = lamp * (0.45 + (on * 7 - Math.floor(on * 7)) * 0.55);
+            c.fillStyle = (k + q) % 5 ? '#ffdba0' : '#cfe3ff';
+            c.fillRect(x + q, y, 2.4, 3);
           }
-          x += a + 3;
+          c.globalAlpha = 1;
+          x += a + 1;
         }
       }
       // Teleminora
-      c.fillStyle = '#12093a';
+      c.fillStyle = '#0a0f22';
       c.beginPath();
-      for (const p of [[985, 512], [1016, 250], [1019, 40], [1023, 40], [1026, 250], [1057, 512]]) c.lineTo(...p);
+      for (const p of [[492, 256], [508, 125], [509.5, 20], [511.5, 20], [513, 125], [529, 256]]) c.lineTo(...p);
       c.fill();
-      c.fillRect(1001, 262, 40, 24);
-      c.fillStyle = '#ff5f8f';
-      for (const y of [60, 130, 200]) c.fillRect(1016, y, 10, 7);
-      for (const x of [420, 1500]) dome(c, x, 52, '#12093a', '#0e6f9a');
+      c.fillRect(500, 131, 21, 12);
+      c.fillStyle = '#ff4a4a';
+      for (const y of [30, 65, 100]) c.fillRect(508, y, 5, 3);
     },
-    trees: (T) => [0, 1].map((k) => painted(T, cypress(T, k), 1.35, '#3a2340', k ? '#1d7a86' : '#2a9c8a')),
+    trees: (T) => [tree(T, 'broad', '#a7a2a8', 3), tree(T, 'broad', '#8f8f9c', 8)],
   },
   { // sahro
-    name: 'SAHRO', sky: ['#2f6fd0', '#ffb36b', '#ffe3a1'], fog: '#f2b87c', sun: ['#ffe2b0', 3], sun2: ['#ffd27a', '#fff6d8'], far: '#d99a55', ground: ['#dca45c', '#e2ad67'],
-    road: ['#5d5552', '#665d59'], kerb: ['#ffffff', '#e2382f'], arch: '#ffb01f', dust: ['#d9a765', '#a87f4b'], streak: ['#fff0cf', '#ffd79a'],
+    sky: ['#2c67b4', '#8db9dc', '#f3dcb4'], fog: '#e3c39a', sun: ['#ffe6bd', 3.1], moon: ['#ffe2a8', '#fffbea', 0.75], far: '#c99a63', soil: ['#b98a55', '#dcb47e'],
+    road: ['#6a6763', '#efeae0'], wet: 0.92, light: 0.85, rail: '#d8d2c6', dust: '#d3ac78', ground: '#b98c5a', shine: 1.7, board: ['BUXORO', 'SAMARQAND', 'XIVA'],
     town(c) {
-      ridge(c, '#d98f63', 120, 150, 128, 1);
-      ridge(c, '#b9683f', 50, 150, 64, 4);
-      for (const [x, r] of [[300, 46], [420, 30], [1240, 54], [1370, 34], [1130, 34]]) dome(c, x, r, '#e8c58c', '#18a3bd');
-      for (const x of [230, 1050, 1450]) {
-        c.fillStyle = '#e8c58c';
-        c.fillRect(x - 9, 300, 18, 212);
-        c.fillStyle = '#18a3bd';
-        c.fillRect(x - 12, 292, 24, 14);
-      }
-      ridge(c, '#e0a45f', 10, 60, 256, 2);
+      range(c, [{ base: 46, high: 84, scale: 5, light: '#d9a878', shade: '#8d6249', haze: 0.45, seed: 3 }, { base: 14, high: 74, scale: 8, light: '#d99a63', shade: '#7c4e34', haze: 0.16, seed: 11 }], '#e6c8a0');
+      clouds(c, '255,250,240', 41, 9);
     },
-    trees(T) {
-      const palm = [[new T.CylinderGeometry(0.13, 0.24, 4.9, 8), [0, 2.45, 0]]];
-      for (let k = 0; k < 6; k++) palm.push([new T.BoxGeometry(2.3, 0.07, 0.5).translate(1.05, 0, 0).rotateZ(-0.42).rotateY(k * 1.047), [0, 4.9, 0]]);
-      const rock = [[new T.SphereGeometry(1.5, 6, 4).scale(1.3, 0.8, 1), [0, 0.5, 0]], [new T.SphereGeometry(0.9, 5, 4), [1.7, 0.3, 0.6]]];
-      return [painted(T, weld(T, palm), 4.0, '#8a5a30', '#3f9a4a'), painted(T, weld(T, rock), 0.7, '#a9663a', '#d08a50')];
-    },
+    trees: (T) => [tree(T, 'palm', '#ffffff', 3), tree(T, 'bush', '#ffffff', 6)],
   },
   { // qorli tog'
-    name: 'QORLI TOGʻ', sky: ['#1e63c8', '#7fc1f5', '#e4f4ff'], fog: '#cfe6f7', sun: ['#fff6e6', 2.6], sun2: ['#fff3c4', '#ffffff'], far: '#dcebf6', ground: ['#e6f1fa', '#f2f8fd'],
-    road: ['#46505f', '#4e5969'], kerb: ['#ffffff', '#1d6fe0'], arch: '#2f8dff', dust: ['#ffffff', '#cfe2f2'], streak: ['#ffffff', '#d7efff'],
+    sky: ['#1f5cab', '#79b0e0', '#dcebf7'], fog: '#cfe0ee', sun: ['#fff4e2', 2.7], moon: ['#fff1cf', '#ffffff', 0.7], far: '#d3e0eb', soil: ['#c9d8e6', '#f4f8fc'],
+    road: ['#54585f', '#f1f3f5'], wet: 0.7, light: 0.8, rail: '#cfd8e0', dust: '#ffffff', ground: '#c3d2df', shine: 1.6, board: ['CHIMYON', 'CHORVOQ', 'ZOMIN'],
     town(c) {
-      ridge(c, '#7fa3cc', 150, 290, 170, 3, '#f4faff');
-      ridge(c, '#4f76a6', 60, 230, 120, 6, '#ffffff');
-      ridge(c, '#2c5a63', 18, 60, 26, 2);
+      range(c, [{ base: 44, high: 122, scale: 4, light: '#8fa6bd', shade: '#4a6078', haze: 0.32, snow: 1, seed: 5 }, { base: 12, high: 84, scale: 7, light: '#7c8b98', shade: '#33434f', haze: 0.1, snow: 1, seed: 17 }], '#d5e4f0');
+      clouds(c, '255,255,255', 23, 9);
     },
-    trees: (T) => [0, 1].map((k) => painted(T, cypress(T, k), k ? 3.3 : 4.3, '#1f5f50', '#f4fbff')),
+    trees: (T) => [tree(T, 'pine*', '#ffffff', 3), tree(T, 'pine*', '#e8f0f7', 9)],
   },
 ];
 
 export function race(w, sim, colors) {
   const { T, scene, camera } = w;
-  const ground = mesh(T, new T.PlaneGeometry(900, 520).rotateX(-Math.PI / 2), paint(T, '#fff', 1), [0, -7, -170], false);
+  const ground = mesh(T, new T.PlaneGeometry(900, 520).rotateX(-Math.PI / 2), new T.MeshBasicMaterial(), [0, -7, -170], false);
   const wall = new T.Mesh(new T.CylinderGeometry(262, 262, 92, 48, 1, true, Math.PI * 0.62, Math.PI * 0.76), new T.MeshBasicMaterial({ transparent: true, alphaTest: 0.05, side: T.BackSide, fog: false, toneMapped: false }));
   wall.position.set(0, 41, 0);
-  const glow = halo(w, '#fff', 92, [-46, 62, -250], 0.6);
-  const disc = mesh(T, new T.CircleGeometry(14, 40), new T.MeshBasicMaterial({ fog: false, toneMapped: false }), [-46, 62, -248], false);
+  const glow = halo(w, '#fff', 92, [-46, 80, -282], 0.6);
+  const disc = mesh(T, new T.CircleGeometry(8, 40), new T.MeshBasicMaterial({ fog: false, toneMapped: false }), [-46, 80, -280], false);
   scene.add(ground, wall, glow, disc);
 
-  // Lentalar har kadrda egilish va balandlikka qarab qayta teriladi: yo'l va uning ikki yon yeri.
-  const ribbon = (bands, look) => {
+  // Lentalar har kadrda egilish va balandlikka qarab qayta teriladi: yo'l, uning ikki yon yeri, bordyur va temir to'siq.
+  const ribbon = (bands, look, side = 0) => {
     const count = N * bands * 6;
-    const [pos, col] = [new Float32Array(count * 3), new Float32Array(count * 3)];
+    const [pos, uv] = [new Float32Array(count * 3), new Float32Array(count * 2)];
     const shape = new T.BufferGeometry();
     shape.setAttribute('position', new T.BufferAttribute(pos, 3));
-    shape.setAttribute('color', new T.BufferAttribute(col, 3));
-    shape.setAttribute('normal', new T.BufferAttribute(Float32Array.from({ length: count * 3 }, (_, k) => (k % 3 === 1 ? 1 : 0)), 3));
+    shape.setAttribute('uv', new T.BufferAttribute(uv, 2));
+    shape.setAttribute('normal', new T.BufferAttribute(Float32Array.from({ length: count * 3 }, (_, k) => (k % 3 === 1 && !side ? 1 : 0)), 3));
     const m = mesh(T, shape, look, [0, 0, 0], false);
     m.frustumCulled = false;
     scene.add(m);
-    return { pos, col, shape, i: 0 };
+    return { pos, uv, shape, look, i: 0 };
   };
-  const way = ribbon(6, paint(T, '#fff', 0.42, { vertexColors: true, envMapIntensity: 1.4 }));
-  const land = ribbon(2, paint(T, '#fff', 1, { vertexColors: true, envMapIntensity: 0.6 }));
+  const way = ribbon(1, paint(T, '#fff', 0.9));
+  const land = ribbon(2, new T.MeshBasicMaterial()); // yorug'lik hisoblanmaydi: ekranning yarmi shu, tez chizilsin
+  const verge = ribbon(2, new T.MeshBasicMaterial({ color: '#a39d94' })); // yo'l chetidagi shag'al
+  const edge = ribbon(2, paint(T, '#fff', 0.7, { map: kerb(T) }));
+  const fence = ribbon(2, new T.MeshBasicMaterial({ map: rail(T), side: T.DoubleSide }), 1);
+  const mark = ribbon(3, new T.MeshBasicMaterial({ color: '#e9ebee' }));
 
   const spot = new T.Object3D();
   let high = () => 0; // yo'lning shu joydagi balandligi (mashinamga nisbatan)
@@ -248,7 +111,7 @@ export function race(w, sim, colors) {
     spot.updateMatrix();
     m.setMatrixAt(m.userData.n++, spot.matrix);
   };
-  const tint = () => paint(T, '#fff', 0.85, { vertexColors: true });
+  const tint = () => paint(T, '#fff', 0.9, { vertexColors: true });
   const cones = many(weld(T, [[new T.BoxGeometry(0.95, 0.09, 0.95), [0, 0.045, 0]], [new T.CylinderGeometry(0.07, 0.36, 1.15, 16), [0, 0.63, 0]]]), paint(T, '#ff6a13', 0.4, { emissive: '#ff4a00', emissiveIntensity: 0.55 }), 60);
   const belts = many(new T.CylinderGeometry(0.185, 0.27, 0.28, 16).translate(0, 0.68, 0), paint(T, '#fff', 0.4), 60, false);
   const pools = many(new T.CylinderGeometry(1.25, 1.25, 0.03, 26).scale(1, 1, 0.75), paint(T, '#16233c', 0.05, { metalness: 0.5 }), 20, false);
@@ -293,7 +156,7 @@ export function race(w, sim, colors) {
     }
   });
   const signs = [-1, 1].map((q) => many(new T.BoxGeometry(1.7, 1.7, 0.1).translate(0, 1.5, 0), new T.MeshBasicMaterial({ map: sign(q) }), 24, false));
-  const hoops = many(new T.TorusGeometry(6.1, 0.17, 6, 26, Math.PI), glowing(T, '#fff'), 22, false);
+  const posts = many(new T.BoxGeometry(0.1, 0.8, 0.14).translate(0, 0.4, 0), paint(T, '#8b9298', 0.6, { metalness: 0.5 }), 60, false);
   const marks = many(new T.PlaneGeometry(0.3, 2).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#0b0b12', transparent: true, opacity: 0.3, depthWrite: false }), 120, false);
   const tracks = [];
 
@@ -317,14 +180,14 @@ export function race(w, sim, colors) {
   // Shu joyga xos daraxt, uy va chiroqlar.
   let world = -1;
   let look = LOOKS[0];
-  let tone = {};
   let woods, homes, flats, poles, bulbs, puddles, lamps, town;
+  const kept = []; // har joyning rasmlari: qayta kirilsa yana chizilmaydi
   const lit = (base, seed) => picture(T, 128, 256, (c) => {
     c.fillStyle = base;
     c.fillRect(0, 0, 128, 256);
     for (let y = 0; y < 14; y++) for (let x = 0; x < 6; x++) {
       const on = (x * 7 + y * 13 + seed * 5 + x * y) % 5;
-      c.fillStyle = on < 2 ? ['#ffe09a', '#8fe9ff', '#ffa8dc'][(x + y + seed) % 3] : '#1b1746';
+      c.fillStyle = on < 2 ? ['#ffe0a6', '#ffd08a', '#dcebff'][(x + y + seed) % 3] : '#0c1122';
       c.fillRect(x * 21 + 5, y * 18 + 5, 13, 10);
     }
   });
@@ -338,39 +201,66 @@ export function race(w, sim, colors) {
     world = k;
     look = LOOKS[k];
     // Kunduzi chiroq va mashina ostidagi yog'du deyarli ko'rinmaydi.
-    for (const m of cars) m.beams.forEach((b, q) => (b.material.opacity = look.night ? [0.7, 0.32][q] : [0.16, 0][q]));
+    for (const m of cars) m.beams.forEach((b, q) => (b.material.opacity = look.night ? [0.16, 0.6][q] : 0));
     for (const m of sets) {
       scene.remove(m);
       m.geometry.dispose();
       if (m.material !== glowPic) m.material.dispose();
     }
-    town?.dispose();
     scene.background?.dispose?.();
-    sky(T, scene, look.sky, look.fog, 70, FAR);
+    sky(T, scene, look.sky, look.fog, 60, FAR);
+    kept[k] ||= { road: asphalt(T, ...look.road), soil: soil(T, ...look.soil), town: tiles(T, 1024, 256, look.town), mirror: mirror(w, look.sky, look.ground, look.shine), trees: look.trees(T) };
+    const own = kept[k];
+    scene.environment = own.mirror;
+    scene.environmentIntensity = look.light;
     w.sun.color.set(look.sun[0]);
     w.sun.intensity = look.sun[1];
-    glow.material.color.set(look.sun2[0]);
-    disc.material.color.set(look.sun2[1]);
+    glow.material.color.set(look.moon[0]);
+    glow.material.opacity = look.moon[2];
+    disc.material.color.set(look.moon[1]);
     ground.material.color.set(look.far);
-    town = tiles(T, 2048, 512, look.town);
+    way.look.map = own.road;
+    way.look.roughness = look.wet;
+    land.look.map = verge.look.map = own.soil;
+    for (const r of [way, land, verge]) r.look.needsUpdate = true;
+    fence.look.color.set(look.rail);
+    mark.look.color.set(look.night ? '#9aa0ab' : '#e9ebee');
+    town = own.town;
     town.repeat.set(-2, 1);
     town.wrapT = T.ClampToEdgeWrapping;
     wall.material.map = town;
     wall.material.needsUpdate = true;
-    hoops.material.color.set(look.arch);
-    dash.forEach((m, q) => m.material.color.set(look.streak[q % 2]));
-    const [a, b] = look.road;
-    tone = Object.fromEntries(Object.entries({ white: look.kerb[0], red: look.kerb[1], a, b, line: '#ffffff', black: '#101018', g1: look.ground[0], g2: look.ground[1] }).map(([q, v]) => [q, new T.Color(v)]));
-    woods = look.trees(T).map((shape) => many(shape, tint(), 46));
+    way.look.color.set('#ffffff');
+    woods = own.trees.map(([shape, m]) => many(shape.clone(), m.clone(), 60, false));
     homes = many(k === 2
-      ? painted(T, weld(T, [[new T.BoxGeometry(4.6, 2.8, 4.6), [0, 1.4, 0]], [new T.ConeGeometry(4.3, 2.7, 4).rotateY(Math.PI / 4), [0, 4.1, 0]]]), 2.82, '#8a5632', '#f7fcff')
-      : domed(T), tint(), 14);
-    flats = look.night ? ['#2a2160', '#381a5c', '#1c2a66'].map((base, q) => many(new T.BoxGeometry(6, 14 + q * 5, 6).translate(0, 7 + q * 2.5, 0), new T.MeshBasicMaterial({ map: lit(base, q) }), 26, false)) : [];
-    poles = many(weld(T, [[new T.CylinderGeometry(0.07, 0.1, 5.4, 8), [0, 2.7, 0]], [new T.BoxGeometry(1.7, 0.08, 0.12), [-0.8, 5.4, 0]]]), paint(T, '#6a6f9c', 0.4), 46, false);
-    bulbs = many(new T.BoxGeometry(0.7, 0.09, 0.24).translate(-1.4, 5.33, 0), glowing(T, '#fff0c4'), 46, false);
-    puddles = many(new T.PlaneGeometry(7.5, 8).rotateX(-Math.PI / 2), glowPic, 46, false);
-    lamps = many(new T.PlaneGeometry(2.4, 2.4), glowPic, 46, false);
+      ? painted(T, weld(T, [[new T.BoxGeometry(4.6, 2.8, 4.6), [0, 1.4, 0]], [new T.ConeGeometry(4.3, 2.7, 4).rotateY(Math.PI / 4), [0, 4.1, 0]]]), 2.82, '#6b4630', '#eef4f9')
+      : domed(T), tint(), 14, false);
+    flats = look.night ? ['#141a30', '#191d33', '#10172c'].map((base, q) => many(new T.BoxGeometry(7, 16 + q * 7, 7).translate(0, 8 + q * 3.5, 0), new T.MeshBasicMaterial({ map: lit(base, q) }), 26, false)) : [];
+    poles = many(weld(T, [[new T.CylinderGeometry(0.06, 0.1, 6.4, 8), [0, 3.2, 0]], [new T.BoxGeometry(2.1, 0.07, 0.09), [-1, 6.4, 0]]]), paint(T, '#767d86', 0.5, { metalness: 0.5 }), 24, false);
+    bulbs = many(new T.BoxGeometry(0.7, 0.08, 0.22).translate(-1.8, 6.34, 0), look.night ? glowing(T, '#fff0cf') : paint(T, '#dfe3e8', 0.4), 24, false);
+    puddles = many(new T.PlaneGeometry(9, 12).rotateX(-Math.PI / 2), glowPic, 24, false);
+    lamps = many(new T.PlaneGeometry(2.2, 2.2), glowPic, 24, false);
     sets = [...woods, homes, ...flats, poles, bulbs, puddles, lamps];
+    // Yo'l ustidagi katta ko'rsatkich
+    guide.material.map?.dispose();
+    guide.material.map = picture(T, 1024, 256, (c) => {
+      c.fillStyle = '#0b6b3a';
+      c.fillRect(0, 0, 1024, 256);
+      c.strokeStyle = '#fff';
+      c.lineWidth = 8;
+      c.strokeRect(12, 12, 1000, 232);
+      c.fillStyle = '#fff';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      look.board.forEach((name, q) => {
+        c.font = '800 46px Nunito, sans-serif';
+        c.fillText(name, 180 + q * 332, 78, 300);
+        c.font = '900 92px Nunito, sans-serif';
+        c.fillText(['↖', '↑', '↗'][q], 180 + q * 332, 172);
+      });
+    });
+    guide.material.color.set(look.night ? '#b8bcc4' : '#ffffff');
+    guide.material.needsUpdate = true;
   }
 
   const spark = sparks(w, { max: 110, size: 0.5 });
@@ -400,7 +290,12 @@ export function race(w, sim, colors) {
   const words = mesh(T, new T.BoxGeometry(11, 1.7, 0.3), boards[0], [0, 6, 0]);
   gate.add(words);
   scene.add(gate);
-  const cars = colors.map((c, k) => motor(w, c, String(k + 1)));
+  const arch = new T.Group();
+  const iron = paint(T, '#8a9199', 0.5, { metalness: 0.6 });
+  const guide = mesh(T, new T.PlaneGeometry(9.6, 2.4), new T.MeshBasicMaterial(), [0, 6.6, 0.12], false);
+  arch.add(guide, mesh(T, new T.BoxGeometry(14.4, 0.22, 0.22), iron, [0, 5.4, 0], false), mesh(T, new T.BoxGeometry(14.4, 0.22, 0.22), iron, [0, 7.7, 0], false), ...[-1, 1].map((q) => mesh(T, new T.CylinderGeometry(0.16, 0.2, 7.8, 10), iron, [q * 7.1, 3.9, 0], false)));
+  scene.add(arch);
+  const cars = colors.map((c, k) => motor(w, c, k + 1));
   scene.add(...cars);
 
   w.sized = () => camera.updateProjectionMatrix();
@@ -413,7 +308,7 @@ export function race(w, sim, colors) {
   w.show = (s) => {
     const { z0, x0, road, now } = s;
     if (world !== road.world) dress(road.world);
-    const eye = z0 - 13; // kamera joyi yo'lda
+    const eye = z0 - (fin > 0.9 ? 110 : 13); // kamera joyi yo'lda; marradan keyin kamera orqaga qaraydi, u yer ham chizilsin
     const base = Math.floor(eye / STEP) * STEP;
     const mid = [];
     let [off, bent] = [0, 0];
@@ -432,37 +327,36 @@ export function race(w, sim, colors) {
       const k = Math.floor(t);
       return mid[k] + (mid[k + 1] - mid[k]) * (t - k);
     };
-    const quad = (r, a, b, k, y, color) => {
-      const [z1, z2] = [base + k * STEP, base + (k + 1) * STEP];
-      const [y1, y2] = [y + hill(z1) - zero, y + hill(z2) - zero];
-      const [m1, m2] = [mid[k], mid[k + 1]];
-      for (const [x, q, z] of [[m1 + a * HALF, y1, z1], [m1 + b * HALF, y1, z1], [m2 + b * HALF, y2, z2], [m1 + a * HALF, y1, z1], [m2 + b * HALF, y2, z2], [m2 + a * HALF, y2, z2]]) {
-        const at = r.i++ * 3;
-        r.pos[at] = x;
-        r.pos[at + 1] = q;
-        r.pos[at + 2] = z0 - z;
-        color.toArray(r.col, at);
+    // a, b - chap va o'ng chet (yo'l yarmi birligida), ya, yb - balandliklari, long - rasm necha metrda takrorlanadi.
+    const quad = (r, a, b, z1, z2, m1, m2, ya, yb, long, u1 = 0, u2 = 1, flip = 0) => {
+      const [h1, h2] = [hill(z1) - zero, hill(z2) - zero];
+      const [v1, v2] = [(z1 % (long * 64)) / long, (z1 % (long * 64)) / long + (z2 - z1) / long];
+      for (const [x, y, z, u, v] of [[m1 + a * HALF, ya + h1, z1, u1, v1], [m1 + b * HALF, yb + h1, z1, u2, v1], [m2 + b * HALF, yb + h2, z2, u2, v2], [m1 + a * HALF, ya + h1, z1, u1, v1], [m2 + b * HALF, yb + h2, z2, u2, v2], [m2 + a * HALF, ya + h2, z2, u1, v2]]) {
+        r.pos.set([x, y, z0 - z], r.i * 3);
+        r.uv.set(flip ? [v, u] : [u, v], r.i * 2);
+        r.i++;
       }
     };
-    way.i = land.i = 0;
+    const strips = [way, land, verge, edge, fence, mark];
+    for (const r of strips) r.i = 0;
     for (let k = 0; k < N; k++) {
-      const z1 = base + k * STEP;
-      const even = Math.floor(z1 / 9) % 2 === 0;
+      const [z1, z2, m1, m2] = [base + k * STEP, base + (k + 1) * STEP, mid[k], mid[k + 1]];
+      quad(way, -1.06, 1.06, z1, z2, m1, m2, 0, 0, 24);
+      quad(land, -26, -1.4, z1, z2, m1, m2, -0.08, -0.05, 9, 0, 12);
+      quad(land, 1.4, 26, z1, z2, m1, m2, -0.05, -0.08, 9, 0, 12);
+      quad(verge, -1.42, -1.05, z1, z2, m1, m2, -0.045, -0.01, 3, 0, 0.5);
+      quad(verge, 1.05, 1.42, z1, z2, m1, m2, -0.01, -0.045, 3, 0, 0.5);
+      const bend = sim.turn(road, z1);
+      if (Math.abs(bend) > 0.3) for (const q of [-1, 1]) quad(edge, Math.min(q * 1.02, q * 1.14), Math.max(q * 1.02, q * 1.14), z1, z2, m1, m2, q < 0 ? 0.05 : 0.012, q < 0 ? 0.012 : 0.05, 3);
+      for (const q of [-1.36, 1.36]) quad(fence, q, q, z1, z2, m1, m2, 0.42, 0.76, 4, 0, 1, 1);
       const lap = Math.round((z1 + STEP / 2) / sim.LAP) * sim.LAP;
-      const end = z1 <= lap && z1 + STEP > lap;
-      quad(land, -26, -1.13, k, -0.05, even ? tone.g1 : tone.g2);
-      quad(land, 1.13, 26, k, -0.05, even ? tone.g1 : tone.g2);
-      for (const q of [-1, 1]) quad(way, Math.min(q * 1.02, q * 1.16), Math.max(q * 1.02, q * 1.16), k, 0.012, even ? tone.white : tone.red);
-      quad(way, -1.02, 1.02, k, 0, end ? tone.line : even ? tone.a : tone.b);
-      // Chiziqlar oralatib tortiladi, marrada esa qora kataklar.
-      if (end) for (const q of [-0.75, 0, 0.75]) quad(way, q - 0.18, q + 0.18, k, 0.015, tone.black);
-      else if (even) for (const q of [-0.32, 0.32]) quad(way, q - 0.013, q + 0.013, k, 0.015, tone.line);
+      if (z1 <= lap && z2 > lap) for (const q of [-0.68, 0, 0.68]) quad(mark, q - 0.17, q + 0.17, z1, z2, m1, m2, 0.014, 0.014, 3);
     }
-    for (const r of [way, land]) {
-      r.pos.fill(0, r.i * 3);
-      r.shape.attributes.position.needsUpdate = r.shape.attributes.color.needsUpdate = true;
+    for (const r of strips) {
+      r.shape.setDrawRange(0, r.i);
+      r.shape.attributes.position.needsUpdate = r.shape.attributes.uv.needsUpdate = true;
     }
-    const all = [...sets, cones, belts, pools, tanks, halos, pads, ramps, decks, ...signs, hoops, marks, stands, flags, puffs];
+    const all = [...sets, cones, belts, pools, tanks, halos, pads, ramps, decks, ...signs, posts, marks, stands, flags, puffs];
     for (const m of all) m.userData.n = 0;
     const last = z0 + FAR - 6;
     for (let k = Math.floor((eye + FAR) / 11); k * 11 > eye; k--) for (const q of [-1, 1]) {
@@ -471,35 +365,37 @@ export function race(w, sim, colors) {
       const near = Math.min(inLap, sim.LAP - inLap); // aylana chizig'igacha
       const r = Math.abs((k * 31 + (q > 0 ? 17 : 0)) % 23);
       const c = center(z);
-      const x = c + q * (HALF * 1.14 + 3.2 + (r % 7) * 0.9);
-      if (k % 2 === (q > 0 ? 0 : 1)) {
-        const px = c + q * HALF * 1.26;
+      const x = c + q * (HALF * 1.36 + 3.4 + (r % 7) * 1.1);
+      if (k % 4 === (q > 0 ? 0 : 2)) {
+        const px = c + q * HALF * 1.5;
         put(poles, px, 0, z0 - z, 1, q > 0 ? 0 : Math.PI);
         put(bulbs, px, 0, z0 - z, 1, q > 0 ? 0 : Math.PI);
         if (look.night) {
-          put(puddles, px - q * 1.9, 0.03, z0 - z);
-          put(lamps, px - q * 1.4, 5.3, z0 - z + 0.2);
+          put(puddles, px - q * 2.6, 0.03, z0 - z);
+          put(lamps, px - q * 1.8, 6.3, z0 - z + 0.2);
         }
       }
       if (near < 45 || (z > 0 && z < FIRST + 38)) {
-        put(flags, c + q * HALF * 1.3, 0, z0 - z - 3);
+        put(flags, c + q * HALF * 1.55, 0, z0 - z - 3);
         continue; // bu yerda tribuna turadi
       }
-      if (flats.length && r % 2) put(flats[r % 3], x + q * (10 + (r % 4) * 2.5), 0, z0 - z, 1, (r % 3) * 0.1);
-      else if (!flats.length && r % 4 === 1) put(woods[1], x + q * (12 + r), 0, z0 - z, 2.2 + (r % 3) * 0.6, r);
-      if (r % 9 === 2) put(homes, x + q * 4, 0, z0 - z, 1, -q * 0.5);
-      else put(woods[r % 2], x, 0, z0 - z, 0.85 + (r % 5) * 0.12, r);
-      if (r % 5 === 0) put(woods[(r + 1) % 2], x + q * 5, 0, z0 - z - 4, 1.25, r * 2);
+      if (flats.length && r % 2) put(flats[r % 3], x + q * (13 + (r % 4) * 3), 0, z0 - z, 1, (r % 3) * 0.1);
+      if (!flats.length && r % 9 === 2) put(homes, x + q * 9, 0, z0 - z, 1.1, -q * 0.5);
+      const size = 0.95 + (r % 5) * 0.14;
+      if (world === 1 && r % 3) put(woods[1], x + q * (r % 6), 0, z0 - z, 0.45 + (r % 5) * 0.12, r);
+      else put(woods[r % 2 && world !== 1 ? 1 : 0], x, 0, z0 - z, size, r);
+      if (world === 2 || r % 3 === 0) put(woods[(r + 1) % 2], x + q * (5 + (r % 6)), 0, z0 - z - 5, world === 1 ? 0.7 : 1.3, r * 2);
+      if (world === 2) put(woods[r % 2], x + q * (13 + (r % 5)), 0, z0 - z - 2, 1.6, r * 3);
     }
+    for (let k = Math.floor(eye / 5.5) + 1; k * 5.5 < z0 + 120; k++) for (const q of [-1, 1]) put(posts, center(k * 5.5) + q * HALF * 1.375, 0, z0 - k * 5.5);
     for (let k = Math.floor(eye / 14); k * 14 < last; k++) {
       const z = k * 14;
       const bend = sim.turn(road, z);
-      if (z > eye && Math.abs(bend) > 0.4) put(signs[bend > 0 ? 1 : 0], center(z) - Math.sign(bend) * HALF * 1.5, 0, z0 - z, 1, Math.sign(bend) * 0.25);
-      // Neon darvozalar yo'lagi: har aylanada bir marta tezlik hissini beradi.
-      const inLap = ((z % sim.LAP) + sim.LAP) % sim.LAP;
-      if (z > eye && inLap > sim.LAP * 0.55 && inLap < sim.LAP * 0.66) put(hoops, center(z), 0, z0 - z);
+      if (z > eye && Math.abs(bend) > 0.4) put(signs[bend > 0 ? 1 : 0], center(z) - Math.sign(bend) * HALF * 1.55, 0, z0 - z, 1, Math.sign(bend) * 0.25);
     }
-    // START darvozasi saflardan oldinda turadi, shunda u birinchi ekranda to'liq ko'rinadi.
+    const board = (Math.floor((eye - sim.LAP * 0.6) / sim.LAP) + 1) * sim.LAP + sim.LAP * 0.6;
+    arch.visible = board < last;
+    arch.position.set(center(board), high(z0 - board), z0 - board);
     const lap = eye < FIRST ? 0 : Math.max(1, Math.min(sim.LAPS, Math.ceil((eye - 4) / sim.LAP)));
     const line = lap ? lap * sim.LAP : FIRST;
     gate.visible = line > eye - 4 && line < last;
@@ -532,7 +428,7 @@ export function race(w, sim, colors) {
       const mine = k === s.me;
       const c = mine ? [z0, x0, (s.fire ? 1 : 0) + (s.skid ? 4 : 0)] : s.foes[k];
       // Ortimdan kelayotgan mashina kamerani to'smasin: uni pastdagi belgi ko'rsatadi.
-      m.visible = Boolean(c) && c[0] > z0 - 5.4 && c[0] < z0 + FAR - 20;
+      m.visible = Boolean(c) && c[0] > z0 - 4 && c[0] < z0 + FAR - 20;
       if (!m.visible) return;
       const z = z0 - c[0];
       // Boshqalar havoda ekani faqat belgi bilan keladi, balandligi shu yerda silliqlanadi.
@@ -543,9 +439,9 @@ export function race(w, sim, colors) {
       m.rotation.set(Math.atan2(hill(c[0] + 2) - hill(c[0] - 2), 4) + (mine && s.air ? Math.cos(Math.PI * s.air) * 0.3 : 0), -slant(c[0]) - (mine ? s.lean * 0.16 : 0) - m.swing, 0, 'YXZ');
       m.shell.rotation.z = (mine ? s.lean * 0.06 : 0) + m.swing * 0.12;
       m.shell.position.y = still ? 0 : Math.sin(now / 45 + k) * 0.012;
-      for (const q of m.wheels) q.rotation.x = -c[0] / 0.4;
+      for (const q of m.wheels) q.rotation.x = -c[0] / 0.37;
       m.fire.visible = Boolean(c[2] & 1);
-      m.fire.scale.z = still ? 1 : 0.95 + Math.sin(now / 28) * 0.3;
+      m.fire.scale.z = still ? 1 : 0.95 + Math.sin(now / 28) * 0.2 + Math.random() * 0.25;
       if (drift && !still && z > -60) {
         if (Math.abs(c[0] - (m.trail || 0)) > 1.5) {
           m.trail = c[0];
@@ -561,7 +457,7 @@ export function race(w, sim, colors) {
       if (age >= 1 || age < 0 || q.z < eye + 6) smoke.splice(k, 1);
       else put(puffs, center(q.z) + q.x, 0.3 + age * 1.1, z0 - q.z, q.s * (0.7 + age * 1.5) * (1 - age * age));
     }
-    puffs.material.color.set(look.dust[0]);
+    puffs.material.color.set(look.dust);
     for (const m of all) {
       m.count = m.userData.n;
       m.instanceMatrix.needsUpdate = true;
@@ -573,13 +469,13 @@ export function race(w, sim, colors) {
       const [far, q] = [((k * 13.7 - z0 * 1.5) % 60 + 60) % 60, k % 2 ? 1 : -1];
       m.position.set(pan + q * (5.4 + (k % 5) * 1.3), 0.6 + (k % 6) * 0.75, 6 - (60 - far));
       m.scale.set(0.09, 5 + rush * 9, 1);
-      m.material.opacity = still ? 0 : Math.min(0.75, Math.max(0, (s.v - 40) / 90) + rush * 0.6 + s.tow * 0.3);
+      m.material.opacity = still ? 0 : Math.min(0.75, Math.max(0, (s.v - 60) / 200) + rush * 0.45 + s.tow * 0.2);
     });
     if (s.bump && !hot) {
       jolt = 1;
       spark.emit([own.position.x, 0.6, -1.6], { n: 18, colors: ['#ffb14a', '#ffd9a0', '#ff4a3a'], power: 7, up: 5, life: 0.7 });
     }
-    if (!still && s.fire && Math.random() < 0.5) spark.emit([own.position.x, own.position.y + 0.4, 2.4], { n: 3, colors: ['#ff9a3c', '#8ff3ff'], power: 1.5, up: 1.6, life: 0.5 });
+    if (!still && s.fire && Math.random() < 0.5) spark.emit([own.position.x, own.position.y + 0.4, 2.4], { n: 3, colors: ['#7fb0ff', '#ffd9a0'], power: 1.5, up: 1.6, life: 0.5 });
     // Drift qancha uzoq bo'lsa, uchqun shuncha issiq: turbo tayyor bo'lgani shundan bilinadi.
     if (!still && s.skid && Math.random() < 0.7) spark.emit([own.position.x + Math.sign(own.swing) * 0.9, 0.2, 1.4], { n: 2, colors: s.skid >= sim.DRIFT ? ['#ff9a1f', '#ffe27a'] : ['#7fd8ff', '#ffffff'], power: 2.4, up: 2.4, life: 0.4 });
     hot = s.bump;
@@ -593,8 +489,8 @@ export function race(w, sim, colors) {
       camera.fov = fov;
       camera.updateProjectionMatrix();
     }
-    camera.position.set(pan + Math.sin(now / 23) * shake, 3.5 - rush * 0.5 + own.position.y * 0.45 + Math.max(0, high(8.4)) + Math.sin(now / 17) * shake, 8.2 + rush * 0.6);
-    camera.lookAt(pan * 0.92 + center(z0 + 22) * 0.35, 1.2 + high(-20) * 0.6 + own.position.y * 0.3, -12);
+    camera.position.set(pan + Math.sin(now / 23) * shake, 2.95 - rush * 0.5 + own.position.y * 0.45 + Math.max(0, high(8.4)) + Math.sin(now / 17) * shake, 7.4 + rush * 0.6);
+    camera.lookAt(pan * 0.92 + center(z0 + 22) * 0.35, 1.05 + high(-20) * 0.6 + own.position.y * 0.3, -12);
     camera.rotation.z += s.lean * 0.012 + own.swing * 0.06;
     // Marradan keyin kamera mashinani aylanib o'tadi, g'olibga qog'oz salyut otiladi.
     fin = s.home ? fin + Math.min(0.05, Math.max(0, now - was) / 1000) : 0;

@@ -935,6 +935,7 @@ test('mashina poygasi: marra, buyumlar, yoʻl telefonda ham bir xil', () => {
   for (let seed = 0; seed < 200; seed++) {
     const { items } = sim.track(seed);
     for (const { z } of items) assert.ok(items.filter((a) => a.z === z && 'kp'.includes(a.t)).length < 3);
+    assert.ok(items.filter((a) => 'kp'.includes(a.t)).length <= 24, 'toʻsiq kam: aylanasiga koʻpi bilan 8 ta');
   }
   const s = rules.start('av', 2);
   for (const bad of ['', '1,2', '1,x,0', '1,2,3,4', '1,1000,0', '1,2,-1']) assert.equal(rules.ok(s, 0, bad), false, bad);

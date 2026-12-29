@@ -35,26 +35,17 @@
     const bends = [];
     for (let lap = 0; lap < LAPS; lap++) {
       for (const b of one) bends.push({ ...b, z: b.z + lap * LAP });
-      for (let z = lap * LAP + (lap ? 60 : 170); z < (lap + 1) * LAP - 60; z += 46 + rand() * 24) {
+      for (let z = lap * LAP + (lap ? 60 : 170); z < (lap + 1) * LAP - 60; z += 84 + rand() * 46) {
         const at = Math.round(z);
         const lane = Math.floor(rand() * 3);
         const what = rand();
         const lay = (t, x = LANES[lane], up = 0) => items.push({ z: at + up, x, t });
-        if (what < 0.17) lay('n');
-        else if (what < 0.31) lay('p');
-        else if (what < 0.45) lay('s');
-        else if (what < 0.57) {
-          // Tramplin: ortidagi to'siq ustidan uchib o'tiladi.
-          lay('r');
-          lay('k', LANES[lane], 24);
-          lay('k', LANES[(lane + 1) % 3], 24);
-          z += 30;
-        } else if (what < 0.77) lay('k');
-        else {
-          // Ikki yo'lak yopiq, ochig'ida ba'zan nitro bor.
-          LANES.forEach((x, k) => k !== lane && lay('k', x));
-          if (what > 0.93) lay('n');
-        }
+        // Yo'l asosan ochiq: poygani to'siq emas, raqiblar qiziq qiladi.
+        if (what < 0.36) lay('n');
+        else if (what < 0.58) lay('s');
+        else if (what < 0.66) lay('r');
+        else if (what < 0.76) lay('k');
+        else if (what < 0.81) lay('p');
       }
     }
     return { world, bends, items };

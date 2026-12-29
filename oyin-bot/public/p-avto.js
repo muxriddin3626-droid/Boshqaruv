@@ -458,7 +458,7 @@ function deep(ctx, w, h, now, w3, live, z0, x0, dt) {
   const close = foes.reduce((best, f, i) => (f && i >= g.size && f[0] > z0 && (best < 0 || f[0] < foes[best][0]) ? i : best), -1);
   foes.forEach((f, i) => {
     const far = f && f[0] - z0;
-    if (f && far < -5.4 && far > -38 && f[2] >= 0 && running(g)) {
+    if (f && far < -4 && far > -38 && f[2] >= 0 && running(g)) {
       // Ortimdagi raqib: qaysi yo'lakda va qancha yaqin.
       const x = w / 2 + (f[1] - x0 * 0.3) * w * 0.34;
       const s = w * (0.05 - (far / -38) * 0.022);
