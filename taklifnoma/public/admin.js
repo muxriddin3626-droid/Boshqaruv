@@ -4,7 +4,7 @@
   const STATUS = { draft: "To'lanmagan, yopiq", pending: 'Tekshirish kerak, faol', review: 'Yangi chek yuborgan, yopiq', paid: 'Tasdiqlangan', rejected: "Bekor qilingan, yopiq" };
   let secret = sessionStorage.getItem('admin') || '';
   async function call(path, body) {
-    const r = await fetch('/api/admin' + path, { method: body ? 'POST' : 'GET', headers: { 'X-Admin-Secret': encodeURIComponent(secret) === secret ? secret : '' }, body: body && JSON.stringify(body) });
+    const r = await fetch('/api/admin' + path, { method: body ? 'POST' : 'GET', headers: { 'X-Admin-Secret': encodeURIComponent(secret) }, body: body && JSON.stringify(body) });
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Xato yuz berdi');
     return r;
   }
@@ -84,7 +84,8 @@
   });
   $('login').addEventListener('submit', async (e) => {
     e.preventDefault();
-    secret = $('secret').value;
+    secret = $('secret').value.trim();
+    $('msg').textContent = '';
     try {
       await load();
       sessionStorage.setItem('admin', secret);
@@ -92,5 +93,6 @@
       $('msg').textContent = err.message;
     }
   });
+  $('showPw').addEventListener('change', () => ($('secret').type = $('showPw').checked ? 'text' : 'password'));
   if (secret) load().catch(() => sessionStorage.removeItem('admin'));
 })();

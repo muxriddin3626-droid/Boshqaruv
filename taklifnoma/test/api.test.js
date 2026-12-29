@@ -129,6 +129,9 @@ test("savdo: to'lovsiz faol emas, chek va admin tasdig'i", async () => {
     const S = { card: '8600123412341234', holder: 'EGA', price: '60 000', contact: '@ega' };
     for (const bad of [{ card: '8600' }, { price: '0' }, { price: 'abc' }, { holder: '' }]) assert.equal((await adm('/settings', { ...S, ...bad })).status, 400);
     assert.equal((await adm('/settings', S)).status, 200);
+    process.env.ADMIN_SECRET = ' Пароль@#100% $uzun\n'; // belgilar, kirill va chetidagi bo'sh joy
+    assert.equal((await adm('', null, encodeURIComponent('Пароль@#100% $uzun'))).status, 200);
+    process.env.ADMIN_SECRET = 'juda-uzun-parol';
     const o = (await call('GET', `${u}/order`, null, c.key)).json;
     assert.deepEqual([o.card, o.holder, o.price, o.active], ['8600 1234 1234 1234', 'EGA', 60000, false]);
     assert.equal((await call('GET', '/api/config')).json.price, 60000);

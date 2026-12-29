@@ -125,10 +125,17 @@ const owner = async (req, slug) => {
   throw new HttpError(403, "Tahrirlash kaliti noto'g'ri");
 };
 
+const decode = (s) => { // sarlavhada faqat ASCII yuriladi, shuning uchun sahifa parolni kodlab yuboradi
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+};
 const admin = (req) => {
-  const secret = process.env.ADMIN_SECRET || '';
+  const secret = (process.env.ADMIN_SECRET || '').trim(); // nusxalashda qo'shilib qolgan bo'sh joy xalaqit bermasin
   if (secret.length < 12) throw new HttpError(403, "Admin paroli hali qo'yilmagan: Render'da ADMIN_SECRET ga kamida 12 belgili parol yozing");
-  if (same(String(req.headers['x-admin-secret'] || ''), secret)) return;
+  if (same(decode(String(req.headers['x-admin-secret'] || '')).trim(), secret)) return;
   limit(req, 'admin', 10); // faqat xato urinishlar sanaladi
   throw new HttpError(403, "Admin paroli noto'g'ri");
 };
