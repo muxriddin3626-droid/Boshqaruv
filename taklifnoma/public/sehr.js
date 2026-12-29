@@ -433,5 +433,5 @@
     end.append(names(d));
     end.querySelector('.sz-ism').classList.add('rv');
   }
-  window.Sehr = { build, finish };
+  window.Sehr = { build, finish, och: OCH, kit: { el, many, vars, dice, paint, confetti, smoke } };
 })();

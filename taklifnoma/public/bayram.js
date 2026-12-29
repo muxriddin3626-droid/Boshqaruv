@@ -1,0 +1,357 @@
+// Bayram dizaynlarining ochilishlari. Dizayn themes.js dagi `och` orqali birini tanlaydi, ranglari (--k1, --k2, --k3) va rasmlari designs.css da.
+// Muqova ortida bosh sahna turadi: ustidagi qatlam ochilib, sahna o'sha joyida ko'rinadi.
+(function () {
+  'use strict';
+  const { el, many, vars, dice, paint, confetti, smoke } = Sehr.kit;
+  const TAU = 6.2832;
+  const qat = (cls) => el('i', `by-qat ${cls || ''}`);
+  const obj = (cls) => el('i', `by-obj ${cls || ''}`);
+  const ranglar = (d) => THEMES[d.theme].fx.colors;
+  // Yubileyda yosh soni katta chiqadi
+  const son = (b, d) => {
+    if (Events.id(d.theme) !== 'yubiley' || !d.age) return;
+    const n = el('span', 'by-son', d.age);
+    b.append(n);
+    b.classList.add('sonli');
+  };
+  // Shakllar: g.translate qilingan joyda chiziladi, z - kattaligi
+  const SHAKL = {
+    gul: (g, z) => {
+      g.beginPath();
+      g.moveTo(0, -z);
+      g.bezierCurveTo(z * 1.1, -z * 0.7, z * 0.8, z * 0.7, 0, z);
+      g.bezierCurveTo(-z * 0.8, z * 0.7, -z * 1.1, -z * 0.7, 0, -z);
+      g.fill();
+    },
+    barg: (g, z) => {
+      g.beginPath();
+      g.moveTo(0, -z * 1.3);
+      g.quadraticCurveTo(z * 0.85, 0, 0, z * 1.3);
+      g.quadraticCurveTo(-z * 0.85, 0, 0, -z * 1.3);
+      g.fill();
+    },
+    kapalak: (g, z) => {
+      for (const s of [-1, 1]) {
+        g.beginPath();
+        g.ellipse(s * z * 0.62, -z * 0.35, z * 0.62, z * 0.5, s * -0.6, 0, TAU);
+        g.ellipse(s * z * 0.45, z * 0.42, z * 0.42, z * 0.36, s * 0.6, 0, TAU);
+        g.fill();
+      }
+    },
+    qum: (g, z) => {
+      g.beginPath();
+      g.arc(0, 0, z * 0.16, 0, TAU);
+      g.fill();
+    },
+    yulduz: (g, z) => {
+      g.beginPath();
+      for (let j = 0; j < 8; j++) g[j ? 'lineTo' : 'moveTo'](Math.cos(j * 0.785) * (j % 2 ? z * 0.3 : z), Math.sin(j * 0.785) * (j % 2 ? z * 0.3 : z));
+      g.fill();
+    },
+  };
+  // Aylanib uchadigan uchqunlar
+  function uchqun(ms, cols, y0 = 0.42, n = 150) {
+    const r = dice(13), q = many(n, () => [r() * TAU, 0.25 + r(), r() * 0.7, cols[Math.floor(r() * cols.length)], 3 + r() * 7]);
+    paint(ms, (g, t, w, h) => {
+      for (const [a, v, d, c, z] of q) {
+        const u = t - d;
+        if (u < 0) continue;
+        const m = v * h * 0.62 * (1 - Math.exp(-1.5 * u)), b = a + u * 0.9;
+        g.save();
+        g.globalAlpha = Math.min(1, u * 4) * Math.max(0, Math.min(1, (ms / 1000 - 0.3 - t) * 1.6));
+        g.fillStyle = c;
+        g.translate(w / 2 + Math.cos(b) * m, h * y0 + Math.sin(b) * m);
+        SHAKL.yulduz(g, z * (0.6 + 0.4 * Math.sin(t * 9 + a * 5)));
+        g.restore();
+      }
+    });
+  }
+
+  const MECH = {
+    // Baxmal parda ikki yonga yig'iladi
+    parda: {
+      hold: 2900,
+      make: (b) => b.append(el('i', 'by-parda a'), el('i', 'by-parda b'), el('i', 'by-tepa'), obj('ketar')),
+      open: (d) => confetti(3300, ranglar(d), 0.5, 0.5, 120, 1.1),
+    },
+    // Sovg'a qutisi
+    quti: {
+      hold: 3300,
+      make: (b) => {
+        const q = el('span', 'by-quti');
+        q.append(el('i', 'ich'), obj('chiqar'), el('i', 'old'), el('i', 'qopqoq'));
+        b.append(qat('nurli'), q);
+      },
+      open: (d) => confetti(3700, ranglar(d), 0.5, 0.56, 150, 0.75),
+    },
+    // Tuxum qimirlab, yoriladi
+    tuxum: {
+      hold: 3500,
+      make: (b) => {
+        const q = el('span', 'by-tuxum');
+        q.append(obj('chiqar'), el('i', 'past'), el('i', 'yuqori'));
+        b.append(qat('nurli'), q);
+      },
+      open: (d) => confetti(3900, ranglar(d), 0.5, 0.5, 110, 1.3),
+    },
+    // Osmonga ko'tariladi
+    uchish: {
+      hold: 3000,
+      make: (b) => {
+        const r = dice(41);
+        b.append(qat('osmon'), ...many(9, (i) => vars(el('i', 'by-bulut'), { '--x': `${-20 + r() * 90}%`, '--y': `${i * 11 - 6}%`, '--z': `${34 + r() * 40}%`, '--t': `${-r() * 6}s` })), obj('uchar'));
+      },
+      open: (d) => uchqun(3300, ranglar(d), 0.62, 70),
+    },
+    // Nurlar orasidan sahna yorishadi
+    yorish: {
+      hold: 2800,
+      make: (b) => b.append(qat('nurli aylana'), obj('aylanar')),
+      open: (d) => uchqun(3200, ranglar(d)),
+    },
+    // Pufaklar ekranni to'ldirib yuqoriga ketadi
+    pufak: {
+      hold: 3000,
+      make: (b) => {
+        const r = dice(29);
+        b.append(qat('suv'), obj('suzar'), ...many(20, () => vars(el('i', 'by-pufak'), { '--x': `${r() * 96}%`, '--z': `${9 + r() * 42}px`, '--t': `${(-r() * 9).toFixed(1)}s`, '--v': `${(6 + r() * 5).toFixed(1)}s` })));
+      },
+      open: () => {
+        const r = dice(7), q = many(150, () => [r(), r() * 1.1, 6 + r() * 30, 0.7 + r() * 0.8]);
+        paint(3400, (g, t, w, h) => {
+          for (const [x, d, s, v] of q) {
+            const u = t - d;
+            if (u < 0) continue;
+            const X = x * w + Math.sin(u * 4 + x * 20) * 12, Y = h + 50 - u * h * v;
+            g.strokeStyle = 'rgba(255,255,255,.85)';
+            g.fillStyle = 'rgba(255,255,255,.2)';
+            g.lineWidth = 1.4;
+            g.beginPath();
+            g.arc(X, Y, s, 0, TAU);
+            g.fill();
+            g.stroke();
+            g.beginPath();
+            g.arc(X, Y, s * 0.68, 3.5, 4.5);
+            g.stroke();
+          }
+        });
+      },
+    },
+    // Bulutlar ikki yonga suriladi
+    bulut: {
+      hold: 2800,
+      make: (b) => {
+        const r = dice(33);
+        b.append(qat('osmon tez'), ...many(14, (i) => vars(el('i', 'by-bulut yon'), { '--s': i % 2 ? 1 : -1, '--x': `${(i % 2 ? 34 : -34) + (r() - 0.5) * 26}%`, '--y': `${Math.floor(i / 2) * 15 - 5}%`, '--z': `${88 + r() * 26}%`, '--t': `${-r() * 5}s`, '--i': Math.floor(i / 2) })), obj('ketar'));
+      },
+      open: (d) => uchqun(3100, ranglar(d), 0.44, 80),
+    },
+    // Gulbarg, barg, kapalak yoki qum bo'roni ekranni supurib o'tadi
+    boron: {
+      hold: 2900,
+      make: (b, d, shakl) => {
+        const r = dice(53), rang = ranglar(d), c = el('canvas', 'by-toq');
+        b.append(qat('yumshoq'), c, obj('ketar'));
+        requestAnimationFrame(() => { // atrofdagi gulchambar
+          const w = (c.width = c.clientWidth * 2), h = (c.height = c.clientHeight * 2), g = c.getContext('2d');
+          if (!w) return;
+          for (let i = 0; i < 230; i++) {
+            const a = r() * TAU, k = 0.8 + r() * 0.42;
+            g.save();
+            g.globalAlpha = 0.55 + r() * 0.45;
+            g.fillStyle = rang[Math.floor(r() * rang.length)];
+            g.translate(w / 2 + Math.cos(a) * w * 0.56 * k, h * 0.45 + Math.sin(a) * h * 0.5 * k);
+            g.rotate(r() * TAU);
+            SHAKL[shakl](g, (10 + r() * 18) * (w / 720) * 1.6);
+            g.restore();
+          }
+        });
+      },
+      open: (d, shakl) => {
+        const r = dice(61), rang = ranglar(d), n = shakl === 'qum' ? 900 : 230;
+        const q = many(n, () => ({ y: r() * 1.3 - 0.15, d: r() * 1.5, v: 0.75 + r() * 0.7, z: 9 + r() * 17, f: r() * TAU, s: 2 + r() * 5, c: rang[Math.floor(r() * rang.length)] }));
+        paint(3500, (g, t, w, h) => {
+          for (const p of q) {
+            const u = t - p.d;
+            if (u < 0) continue;
+            g.save();
+            g.fillStyle = p.c;
+            g.translate(-40 + u * p.v * w * 1.15, p.y * h + Math.sin(u * 3 + p.f) * h * 0.06 - u * h * 0.07);
+            g.rotate(p.f + u * p.s * 0.5);
+            g.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(u * p.s + p.f)));
+            SHAKL[shakl](g, p.z);
+            g.restore();
+          }
+        });
+      },
+    },
+    // Katta konvert
+    konvert: {
+      hold: 3100,
+      make: (b) => b.append(el('i', 'by-xat orqa'), el('i', 'by-xat tana'), el('i', 'by-xat qopqoq'), obj('muhr')),
+      open: (d) => uchqun(3300, ranglar(d), 0.5, 80),
+    },
+    // O'tib ketayotib sahnani ochadi
+    haydash: {
+      hold: 3000,
+      make: (b) => b.append(qat('yol'), obj('yurar')),
+      open: (d, kind) => {
+        if (kind === 'parvoz') uchqun(3300, ranglar(d), 0.4, 60);
+        else {
+          const r = dice(3), q = many(70, () => [r() * 1.3, r(), 8 + r() * 20]);
+          paint(3300, (g, t, w, h) => { // izidan chang
+            g.fillStyle = 'rgba(255,248,235,.55)';
+            for (const [k, y, s] of q) {
+              const u = t - 0.75 - k * 0.8;
+              if (u < 0 || u > 1.1) continue;
+              g.globalAlpha = 1 - u / 1.1;
+              g.beginPath();
+              g.arc(k * w * 0.9 - 30, h * (0.62 - y * 0.05 - u * 0.05), s * (0.6 + u * 1.7), 0, TAU);
+              g.fill();
+            }
+          });
+        }
+      },
+    },
+    // Sakrab, ekranga uchib keladi
+    zoom: {
+      hold: 2700,
+      make: (b, d, tik) => b.append(qat('nurli'), el('i', 'by-soya'), obj(tik ? 'keladi tik' : 'keladi')),
+      open: (d) => confetti(3200, ranglar(d), 0.5, 0.45, 170, 1.55),
+    },
+    // Shar kattalashib yoriladi
+    pop: {
+      hold: 2700,
+      make: (b) => {
+        const r = dice(71);
+        b.append(qat('nurli'), ...many(8, (i) => vars(el('i', 'by-mayda'), { '--c': `var(--k${(i % 3) + 1})`, '--x': `${(i % 2 ? 64 : -6) + r() * 26}%`, '--y': `${i * 11 + r() * 5}%`, '--z': `${20 + r() * 12}%`, '--t': `${-r() * 4}s` })), el('i', 'by-shar'), obj('ustida'));
+      },
+      open: (d) => confetti(3300, ranglar(d), 0.5, 0.4, 260, 1.25),
+    },
+    // Disko-shar va nurlar
+    disko: {
+      hold: 3000,
+      make: (b) => b.append(qat('tungi'), el('i', 'by-nur a'), el('i', 'by-nur b'), el('i', 'by-ip'), obj('osilgan')),
+      open: (d) => {
+        const r = dice(5), rang = ranglar(d), q = many(90, () => [r() * TAU, 0.2 + r(), rang[Math.floor(r() * rang.length)], 3 + r() * 9]);
+        paint(3300, (g, t, w, h) => {
+          g.globalCompositeOperation = 'lighter';
+          for (const [a, m, c, z] of q) {
+            const b = a + t * 1.6;
+            g.globalAlpha = Math.max(0, Math.min(0.85, t * 1.5, (3 - t) * 1.5)) * (0.5 + 0.5 * Math.sin(t * 7 + a * 3));
+            g.fillStyle = c;
+            g.beginPath();
+            g.ellipse(w / 2 + Math.cos(b) * m * w * 0.8, h * 0.4 + Math.sin(b) * m * h * 0.6, z, z * 0.7, b, 0, TAU);
+            g.fill();
+          }
+        });
+      },
+    },
+    // Fonuslar osmonga
+    fonar: {
+      hold: 3000,
+      make: (b) => {
+        const r = dice(83);
+        b.append(qat('tungi'), ...many(14, (i) => vars(el('i', 'by-fonar'), { '--x': `${(i % 4) * 25 - 3 + r() * 10}%`, '--y': `${Math.floor(i / 4) * 24 - 4 + r() * 10}%`, '--z': `${11 + r() * 12}%`, '--t': `${-r() * 5}s`, '--d': `${(0.2 + r() * 0.8).toFixed(2)}s` })), obj('uchar'));
+      },
+      open: (d) => uchqun(3300, ranglar(d), 0.6, 90),
+    },
+    // Kitob muqovasi ochiladi
+    kitob: {
+      hold: 2900,
+      make: (b) => {
+        const k = el('span', 'by-kitob');
+        k.append(el('i', 'by-ramka'), obj('naqsh'));
+        b.append(k);
+      },
+      open: (d) => uchqun(3300, ranglar(d), 0.45, 130),
+    },
+    // Koshinlar birin-ketin ag'dariladi
+    koshin: {
+      hold: 3000,
+      make: (b) => b.append(...many(45, (i) => {
+        const x = i % 5, y = Math.floor(i / 5);
+        return vars(el('i', 'by-koshin'), { left: `${x * 20}%`, top: `${y * 11.12}%`, '--d': `${(0.25 + Math.hypot(x - 2, (y - 3.5) * 0.9) * 0.27).toFixed(2)}s` });
+      }), obj('ketar doira')),
+      open: (d) => uchqun(3200, ranglar(d), 0.42, 60),
+    },
+    // Darvoza ko'tariladi
+    darvoza: {
+      hold: 3000,
+      make: (b) => {
+        const k = el('span', 'by-darvoza');
+        k.append(obj('naqsh'));
+        b.append(k);
+      },
+      open: () => smoke(3000, 0.5, 0.97, 1.1, '#efe0c4', 0.1),
+    },
+    // Har zarbda sahna kattaroq ochiladi
+    zarba: {
+      hold: 2900,
+      make: (b) => b.append(qat('nurli zarbali'), obj('urilar')),
+      open: (d) => {
+        const rang = ranglar(d);
+        paint(3000, (g, t, w, h) => {
+          [0.25, 0.8, 1.35].forEach((s, i) => {
+            const u = t - s;
+            if (u < 0 || u > 1.1) return;
+            for (let k = 0; k < 3; k++) {
+              g.globalAlpha = (1 - u / 1.1) * 0.9;
+              g.strokeStyle = rang[(i + k) % rang.length];
+              g.lineWidth = 9 * (1 - u / 1.2);
+              g.beginPath();
+              g.arc(w / 2, h * 0.42, Math.max(0, 90 + (u - k * 0.09) * h * 0.75), 0, TAU);
+              g.stroke();
+            }
+          });
+        });
+      },
+    },
+    // Projektor nuri qidirib, sahnani yoritadi
+    projektor: {
+      hold: 3300,
+      make: (b) => b.append(qat('qorongi'), obj('ketar')),
+      open: (d) => uchqun(3700, ranglar(d), 0.45, 80),
+    },
+    // Mushaklar
+    mushak: {
+      hold: 3300,
+      make: (b) => b.append(qat('tungi'), obj('ketar')),
+      open: (d) => {
+        const r = dice(97), rang = ranglar(d), q = many(9, (i) => ({ x: 0.12 + r() * 0.76, y: 0.12 + r() * 0.42, d: i * 0.28, c: rang[i % rang.length], p: many(60, () => [r() * TAU, 0.35 + r() * 0.65]) }));
+        paint(3900, (g, t, w, h) => {
+          for (const f of q) {
+            const u = t - f.d;
+            if (u < 0 || u > 1.5) continue;
+            g.strokeStyle = f.c;
+            g.globalAlpha = Math.max(0, 1 - u / 1.5);
+            g.lineWidth = 2.4 * (1 - u / 1.7);
+            for (const [a, v] of f.p) {
+              const at = (k) => [f.x * w + Math.cos(a) * v * w * 0.44 * (1 - Math.exp(-3.4 * k)), f.y * h + Math.sin(a) * v * w * 0.44 * (1 - Math.exp(-3.4 * k)) + 60 * k * k];
+              g.beginPath();
+              g.moveTo(...at(Math.max(0, u - 0.09)));
+              g.lineTo(...at(u));
+              g.stroke();
+            }
+          }
+        });
+      },
+    },
+  };
+
+  for (const [id, t] of Object.entries(THEMES)) {
+    if (!t.och) continue;
+    const [m, arg] = t.och.split(':'), o = MECH[m];
+    let d0;
+    Sehr.och[id] = {
+      hold: o.hold,
+      make: (b, d) => {
+        d0 = d;
+        b.classList.add('by', `by-m-${m}`);
+        o.make(b, d, arg);
+        son(b, d);
+      },
+      open: () => o.open(d0, arg),
+    };
+  }
+})();
