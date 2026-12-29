@@ -3,6 +3,12 @@ import { fleet } from './ustki.js';
 import { cardFace, suitIcon, tileFace, chainSvg, shipSvg } from './cards.js';
 
 const other = (c) => (c === 'w' ? 'b' : 'w');
+// Yangi koʻrinishli asosiy oʻyinlar: sahifa rangi va muhiti olam.css da.
+const WORLDS = ['chess', 'checkers', 'durak', 'mafiya', 'billiard', 'xokkey', 'penalti', 'avto'];
+export function world(kind) {
+  if (WORLDS.includes(kind)) document.body.classList.add('olam', `w-${kind}`);
+  return WORLDS.includes(kind);
+}
 export const make = (tag, cls = '', html = '') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
 export const button = (cls, html, onclick, label) => {
   const b = make('button', cls, html);

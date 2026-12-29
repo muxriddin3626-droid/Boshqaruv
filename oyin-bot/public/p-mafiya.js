@@ -32,6 +32,30 @@ export function said(msg, g, ui) {
   ui.redraw();
 }
 
+// Shahar manzarasi: kechasi oy va shlyapali soya, kunduzi quyosh.
+let scene = null;
+let told = '';
+function city(night) {
+  const [top, mid, low, far, near] = night ? ['#070a26', '#2a1a63', '#7a2456', '#1c1450', '#0a0722'] : ['#ff9d6b', '#ffc98a', '#ffe9b8', '#b0688a', '#4a2456'];
+  let out = '';
+  for (const [tone, base, wild, y] of [[far, 58, 46, 0], [near, 30, 42, 1]]) {
+    let x = -6;
+    for (let k = 0; x < 400; k++) {
+      const a = 24 + ((k * 17) % 4) * 8;
+      const h = base + ((k * 29 + y * 13) % 9) / 8 * wild;
+      out += `<path fill="${tone}" d="M${x} 172v-${h}${k % 3 === 1 ? `l${a / 2}-14 ${a / 2} 14` : `h${a}`}v${h}z"/>`;
+      if (night || y) for (let q = 172 - h + 8; q < 166; q += 12) for (let p = x + 5; p < x + a - 6; p += 9) if ((k * 5 + Math.round(q) + Math.round(p) * 3) % 5 < 2) out += `<path class="win ${'abc'[(k + Math.round(p)) % 3]}" fill="${night ? (y ? '#ffcf5c' : '#c98a5a') : '#ffe6a6'}" d="M${p} ${q}h4.5v6h-4.5z"/>`;
+      x += a + 2;
+    }
+  }
+  const stars = night ? Array.from({ length: 34 }, (_, k) => `<circle cx="${(k * 73) % 390}" cy="${(k * 41) % 88}" r="${0.6 + (k % 3) * 0.4}" fill="#fff" opacity="${0.4 + (k % 4) * 0.15}"/>`).join('') : '';
+  // Shlyapali odam: yelkasi, yoqasi, ko'zlari soyada
+  const boss = `<g class="boss"><path fill="#05030f" d="M134 172c2-30 20-40 44-46h44c24 6 42 16 44 46z"/><path fill="#1a1030" d="M178 126l22 30 22-30-8-6h-28z"/><path fill="#c51f3f" d="M196 138h8l5 34h-18z"/><path fill="#d9a27c" d="M180 92h40v22c0 14-10 22-20 22s-20-8-20-22z"/><path fill="#05030f" opacity=".72" d="M178 88h44v18h-44z"/><path fill="#ffd54f" d="M188 101h6v2.6h-6zM206 101h6v2.6h-6z"/><path fill="#05030f" d="M150 92c18-8 82-8 100 0-14 9-86 9-100 0z"/><path fill="#0d0820" d="M170 90c0-24 8-34 18-34 5 0 8 4 12 4s7-4 12-4c10 0 18 10 18 34-14 5-46 5-60 0z"/><path fill="#c51f3f" d="M170 82c16 5 44 5 60 0v7c-16 5-44 5-60 0z"/></g>`;
+  return `<svg viewBox="0 0 390 172" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="mafs" x2="0" y2="1"><stop stop-color="${top}"/><stop offset=".6" stop-color="${mid}"/><stop offset="1" stop-color="${low}"/></linearGradient><radialGradient id="mafo"><stop stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+    <path fill="url(#mafs)" d="M0 0h390v172H0z"/>${stars}<g class="orb"><circle cx="292" cy="66" r="66" fill="url(#mafo)" opacity=".55"/><circle cx="292" cy="66" r="30" fill="${night ? '#fff3cf' : '#fff6d0'}"/>${night ? '<g fill="#e3d2a4"><circle cx="282" cy="58" r="6"/><circle cx="300" cy="74" r="8"/><circle cx="301" cy="54" r="3.5"/></g>' : ''}</g>${out}${night ? boss : ''}
+    <g class="fog" fill="#fff" opacity="${night ? 0.1 : 0.22}"><ellipse cx="90" cy="158" rx="130" ry="13"/><ellipse cx="310" cy="150" rx="120" ry="11"/></g></svg>`;
+}
+
 function headline(g, ui) {
   if (g.status === 'done') return [g.side === 'm' ? '🕶' : '🏙', g.side === 'm' ? 'Mafiya yutdi' : 'Shahar yutdi', g.won ? 'Siz gʻolib tomondasiz! 🏆' : 'Bu safar boʻlmadi'];
   const me = (i) => (i === g.me ? 'Siz' : ui.short(i));
@@ -66,6 +90,8 @@ export function render(root, g, ui) {
   head.append(ui.text('i', '', icon), text);
 
   const now = g.phase === 'show' ? null : g.phase;
+  const night = g.phase === 'night';
+  if (scene?.night !== night) scene = Object.assign(make('div', 'maf-city', city(night)), { night });
   const steps = make('div', 'maf-steps');
   for (const [key, name] of [['night', '🌙 Kecha'], ['day', '☀️ Suhbat'], ['vote', '🗳 Ovoz']]) steps.append(make('span', key === now ? 'on' : '', name));
   steps.append(make('span', '', `🕶 ${g.mafia} mafiya`));
@@ -120,7 +146,8 @@ export function render(root, g, ui) {
   else if (g.phase === 'vote' && can('yoq')) acts.append(button('act take', '🤐 Hech kimga', () => ui.play('yoq')));
 
   const [r1, r2, r3] = ROLE[g.role];
-  const mine = make('div', 'maf-role');
+  const mine = make('div', `maf-role r-${g.role}${told === g.id ? ' old' : ''}`);
+  told = g.id;
   const about = make('div', '');
   about.append(ui.text('b', '', `Siz: ${r2}`), ui.text('span', '', r3));
   mine.append(ui.text('i', '', r1), about);
@@ -128,11 +155,19 @@ export function render(root, g, ui) {
   // Yozayotganda oyna qayta chizilsa ham matn va kursor joyida qoladi.
   const old = root.querySelector('.maf-chat');
   const talking = g.chat && g.alive && g.status === 'active' && ['day', 'vote'].includes(g.phase);
-  const parts = [...(g.status === 'done' ? [] : [steps]), head, grid, mine, log, acts];
+  const parts = [...(g.status === 'done' ? [] : [steps]), scene, head, grid, mine, log, acts];
   if (talking && old) {
-    for (const el of [...root.children]) if (el !== old) el.remove();
-    old.before(...parts);
-  } else root.replaceChildren(...parts, ...(talking ? [form(ui)] : []));
+    for (const el of [...root.children]) if (el !== old && el !== scene) el.remove();
+    if (scene.parentNode !== root) old.before(scene);
+    scene.before(...parts.slice(0, parts.indexOf(scene)));
+    old.before(...parts.slice(parts.indexOf(scene) + 1));
+  } else {
+    // Shahar joyidan qimirlamaydi: qayta qo'yilsa, harakati boshidan ketardi.
+    for (const el of [...root.children]) if (el !== scene) el.remove();
+    if (scene.parentNode !== root) root.append(scene);
+    scene.before(...parts.slice(0, parts.indexOf(scene)));
+    root.append(...parts.slice(parts.indexOf(scene) + 1), ...(talking ? [form(ui)] : []));
+  }
   log.scrollTop = log.scrollHeight;
 }
 

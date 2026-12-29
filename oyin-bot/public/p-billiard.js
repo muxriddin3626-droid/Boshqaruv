@@ -2,6 +2,7 @@
 import { make, button } from './table.js';
 import { sound } from './fx.js';
 import { three, world, tell, loading } from './hajm.js';
+import { still } from './canvas.js';
 import { table } from './sahna.js';
 import './pool-sim.js';
 
@@ -261,6 +262,14 @@ function build() {
       w3 = made;
       box3.classList.add('d3');
       new ResizeObserver(draw).observe(canvas);
+      // Sharlar turganda ham chiroq ostida zarralar suzadi: siyrak kadr yetarli.
+      const calm = () => {
+        if (w3 !== made) return;
+        if (canvas.isConnected && !playing && !strike) draw();
+        if (made.busy) requestAnimationFrame(calm);
+        else if (!still) setTimeout(calm, 90);
+      };
+      calm();
     } catch (e) {
       tell(`xato ${e.message}`);
     }

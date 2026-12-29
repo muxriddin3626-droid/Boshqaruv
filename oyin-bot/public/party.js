@@ -1,6 +1,7 @@
 // Davra stoli: ulanish, joylar, kutish xonasi, reaksiya. O'yinning o'z ekrani p-*.js da.
 import { figure } from './pieces.js';
-import { make, button, spread } from './table.js';
+import { make, button, spread, world } from './table.js';
+import { intro } from './kirish.js';
 import { howButton, howTurn, firstTime } from './how.js';
 import { openPay } from './pay.js';
 import { sound, buzz, react, burst, soundButton, counts } from './fx.js';
@@ -206,7 +207,9 @@ async function take(next, at) {
     return effects(was);
   }
   document.title = g.name;
+  const shown = world(g.kind);
   render();
+  if (shown && was?.status !== 'active' && g.status === 'active' && !g.seats.some((s) => s.score)) intro({ kind: g.kind, title: g.name, people: [g.me, ...others()].map((i) => ({ name: g.seats[i].name, face: face(g.seats[i]) })) });
   howButton($('#how'), g.kind);
   if (fresh) game.rejoined?.(g, ui);
   if (renamed) rename();

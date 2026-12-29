@@ -34,6 +34,9 @@ const FILES = {
   '/app/odam-f-1.bin': ['odam-f-1.bin.gz', 'application/octet-stream', 'public, max-age=2592000', 'gzip'],
   '/app/odam-m-1.jpg': ['odam-m-1.jpg', 'image/jpeg', 'public, max-age=2592000'],
   '/app/odam-f-1.jpg': ['odam-f-1.jpg', 'image/jpeg', 'public, max-age=2592000'],
+  '/app/muhit.js': ['muhit.js', 'text/javascript; charset=utf-8'],
+  '/app/kirish.js': ['kirish.js', 'text/javascript; charset=utf-8'],
+  '/app/olam.css': ['olam.css', 'text/css; charset=utf-8'],
   '/app/hajm.js': ['hajm.js', 'text/javascript; charset=utf-8'],
   '/app/doska3d.js': ['doska3d.js', 'text/javascript; charset=utf-8'],
   '/app/three-188-3.js': ['three-188-3.js', 'text/javascript; charset=utf-8', 'public, max-age=2592000'], // three.js r188 (MIT), faqat kerakli qismi

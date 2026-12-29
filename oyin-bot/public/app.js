@@ -1,6 +1,7 @@
 import { openPay, closePay } from './pay.js';
 import { figure, svg } from './pieces.js';
-import { TABLES } from './table.js';
+import { TABLES, world } from './table.js';
+import { intro } from './kirish.js';
 import { openShare } from './share.js';
 import { howButton, howTurn, firstTime } from './how.js';
 import { board3d, KINDS as DEEP } from './doska3d.js';
@@ -158,7 +159,12 @@ function connect() {
     }
     if (!myTurn && g.moves.length) buzz('turn');
     if (was) effects(was);
+    const shown = world(g.kind);
     render();
+    if (shown && !g.local && was?.status !== 'active' && g.status === 'active' && !g.last?.length && !g.extra?.table?.length && !g.extra?.out) {
+      const people = [['#mine', g.me], ['#rival', g.me === 'w' ? 'b' : 'w']].map(([id, c]) => ({ name: g.players[c].name, face: $(`${id} .face`) }));
+      intro({ kind: g.kind, title: { chess: 'Shaxmat', checkers: 'Shashka', durak: 'Durak' }[g.kind], people });
+    }
     slide(was);
     if (TABLES[g.kind] && !was) $('#sound').before($('#how')); // pastki qator ekranga sigʻmasligi mumkin
     howButton($('#how'), g.kind);

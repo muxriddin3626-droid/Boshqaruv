@@ -124,6 +124,8 @@ export function world(T, gl, lost, { fov = 38, area = 12, soft = 1024, keep = fa
     slow = Math.max(0, slow + (gap > 27 ? 1 : -0.5));
     if (slow < 32) return;
     slow = 0;
+    // Uchinchi pog'onada bezak yog'dulari ham o'chadi: o'yin silliq yursin.
+    if (level === 1) for (const m of w.extra || []) m.visible = false;
     if (level < LEVELS.length - 1) level++;
     else if (sun.castShadow) sun.castShadow = false;
     else if (gap > 110 && !keep) {
