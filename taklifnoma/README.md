@@ -31,6 +31,20 @@ Bezak rasmlari `tools/make_images.py` bilan chizilgan (numpy va pillow kerak).
 2. Xaridor kartaga pul o'tkazib, chek suratini yuklaydi.
 3. Siz `/admin` da chekni ko'rib, tasdiqlaysiz yoki rad etasiz. Pul tushganini bank ilovasida tekshiring.
 
+## Telegram bot
+
+Bot saytning ichida ishlaydi (`src/bot.js`, webhook), alohida server kerak emas. Yoqish:
+
+1. Telegramda @BotFather ga `/newbot` yozing, nom bering va tokenni oling. Boshqa botingizning tokenini ishlatmang.
+2. Render → taklifnoma → Environment: `TELEGRAM_BOT_TOKEN` ga tokenni qo'ying va saqlang. Token parol kabi: uni hech kimga yubormang.
+3. Sayt qayta ishga tushgach, botga `/id` yozing. Chiqqan raqamni `TELEGRAM_ADMIN_IDS` ga qo'ying.
+4. Botga `/start` yozing: "Siz egasisiz" desa, tayyor.
+
+Mijoz chek yuborsa, u sizga tugmalar bilan keladi. Tasdiqlasangiz, taklifnoma faollashadi va havola mijozga boradi.
+Mijoz xabar olishi uchun `/yangi` sahifasidagi "Telegramda xabar olish" tugmasini bosishi shart: bot birinchi bo'lib yoza olmaydi.
+U ulanganda tahrirlash havolasi ham Telegramda qoladi. Bu havola bot tokeni bilan imzolanadi: token almashsa, eskilari ishlamaydi
+(saytda berilgan asl havola ishlayveradi), mijoz tugmani qayta bosadi.
+
 Yangi dizayn: `public/themes.js` ga qo'shiladi, ranglari va joylashuvi `public/designs.css` da (`[data-theme]`).
 Naqshlar: `tools/make_images.py`, `tools/make_patterns.py`, `tools/make_scenes.py`. Fon animatsiyasi: `public/fx.js`. Katalog rasmlari: server ishlab turganda
 `node tools/make_thumbs.js` (playwright kerak).

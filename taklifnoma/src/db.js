@@ -26,6 +26,7 @@ const ready = client.batch(
     `CREATE TABLE IF NOT EXISTS music (
       slug TEXT PRIMARY KEY, data BLOB NOT NULL, rights_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
     )`,
+    'CREATE TABLE IF NOT EXISTS bot_chats (slug TEXT NOT NULL, chat TEXT NOT NULL, PRIMARY KEY (slug, chat))', // Telegram xabar oladiganlar
     'CREATE INDEX IF NOT EXISTS rsvps_slug ON rsvps (slug)',
     'CREATE INDEX IF NOT EXISTS wishes_slug ON wishes (slug)',
   ],

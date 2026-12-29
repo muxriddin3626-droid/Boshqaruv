@@ -200,6 +200,8 @@
   async function order() {
     const o = await api('GET', `/t/${slug}/order`);
     $('pay').hidden = !o.price;
+    $('tgBox').hidden = !o.bot;
+    if (o.bot) $('lTg').href = o.bot;
     $('payForm').hidden = o.status === 'paid' || o.status === 'pending';
     const help = o.contact ? ` Savollar uchun: ${o.contact}` : '';
     const sum = `${String(o.price).replace(/\B(?=(\d{3})+$)/g, ' ')} so'm`;

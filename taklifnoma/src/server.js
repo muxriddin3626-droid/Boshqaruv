@@ -5,6 +5,7 @@ const path = require('path');
 const crypto = require('crypto');
 const zlib = require('zlib');
 const db = require('./db');
+const bot = require('./bot');
 const MP3 = require('../public/mp3.js');
 const THEMES = require('../public/themes.js');
 const { sendAudio, cached, remember } = require('./audio');
@@ -41,9 +42,14 @@ const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const same = (a, b) => crypto.timingSafeEqual(Buffer.from(sha(a)), Buffer.from(sha(b)));
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
+// Bot yoqilsa, sahifalar Telegram Web ichida ham ochiladi (u saytni iframe'da ko'rsatadi). /admin bundan mustasno.
+const pageHeaders = () => (bot.enabled() ? { 'X-Frame-Options': undefined, 'Content-Security-Policy': `${HEADERS['Content-Security-Policy']} https://web.telegram.org` } : {});
+
 function send(res, status, body, headers = {}) {
   const isJson = !Buffer.isBuffer(body) && typeof body !== 'string';
-  res.writeHead(status, { ...HEADERS, ...(isJson ? { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } : {}), ...headers });
+  const h = { ...HEADERS, ...(isJson ? { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } : {}), ...headers };
+  for (const k in h) if (h[k] === undefined) delete h[k];
+  res.writeHead(status, h);
   res.end(isJson ? JSON.stringify(body) : body);
 }
 
@@ -113,7 +119,8 @@ const view = (row) => {
 };
 const owner = async (req, slug) => {
   const row = await findInv(slug);
-  if (same(sha(String(req.headers['x-edit-key'] || '')), row.key_hash)) return row;
+  const key = String(req.headers['x-edit-key'] || '');
+  if (same(sha(key), row.key_hash) || bot.isEditKey(slug, key)) return row; // ikkinchisi: bot yuborgan havola
   throw new HttpError(403, "Tahrirlash kaliti noto'g'ri");
 };
 
@@ -123,6 +130,15 @@ const admin = (req) => {
   limit(req, 'admin', 10); // faqat xato urinishlar sanaladi
   throw new HttpError(403, "Admin paroli noto'g'ri");
 };
+// Holat o'zgarsa, mijozga Telegramda aytiladi. from berilsa, faqat shu holatdan o'tkazadi (ikki marta bosilgan tugma)
+async function setStatus(slug, status, from) {
+  const { rowsAffected } = await db.run('UPDATE invitations SET status = ?, paid_at = ? WHERE slug = ? AND status <> ? AND (? IS NULL OR status = ?)', [status, status === 'paid' ? Date.now() : null, slug, status, from || null, from || null]);
+  if (!rowsAffected) return false;
+  later(bot.statusChanged(slug, JSON.parse((await findInv(slug)).data), status));
+  return true;
+}
+const later = (job) => void job.catch((e) => console.error(e.message)); // Telegram sekin bo'lsa ham sayt kutmaydi
+
 async function adminApi(req, res, [, slug, sub]) {
   if (tooMany(req, 'admin', 10)) throw new HttpError(429, "Juda ko'p urinish. Bir soatdan keyin qayta urinib ko'ring");
   admin(req);
@@ -143,7 +159,7 @@ async function adminApi(req, res, [, slug, sub]) {
     const { status } = await readJson(req, 1000);
     if (!['paid', 'rejected'].includes(status)) throw new HttpError(400, "Holat noto'g'ri");
     await findInv(slug);
-    await db.run('UPDATE invitations SET status = ?, paid_at = ? WHERE slug = ?', [status, status === 'paid' ? Date.now() : null, slug]);
+    await setStatus(slug, status);
     return send(res, 200, { ok: true });
   }
   throw new HttpError(404, 'Topilmadi');
@@ -169,6 +185,11 @@ const parseBody = (b) => {
 async function api(req, res, parts) {
   const M = req.method;
   if (parts[0] === 'config' && M === 'GET') return send(res, 200, { password: !!process.env.CREATE_PASSWORD, price: sale() ? Number(process.env.PRICE) : 0, contact: process.env.CONTACT || '' });
+  if (parts[0] === 'bot' && M === 'POST') {
+    if (!bot.isWebhook(req.headers['x-telegram-bot-api-secret-token'])) throw new HttpError(403, "Ruxsat yo'q");
+    await bot.update(await readJson(req, 1_000_000), setStatus);
+    return send(res, 200, { ok: true });
+  }
   if (parts[0] === 'admin') return adminApi(req, res, parts);
   if (parts[0] !== 't') throw new HttpError(404, 'Topilmadi');
   const [, slug, sub, id] = parts;
@@ -198,7 +219,7 @@ async function api(req, res, parts) {
   // To'lov ma'lumoti va chek: faqat taklifnoma egasi
   if (sub === 'order' && M === 'GET') {
     const row = await owner(req, slug);
-    return send(res, 200, { status: isActive(row) ? 'paid' : row.status, price: Number(process.env.PRICE) || 0, card: process.env.PAYMENT_CARD || '', holder: process.env.PAYMENT_HOLDER || '', contact: process.env.CONTACT || '' });
+    return send(res, 200, { status: isActive(row) ? 'paid' : row.status, price: Number(process.env.PRICE) || 0, card: process.env.PAYMENT_CARD || '', holder: process.env.PAYMENT_HOLDER || '', contact: process.env.CONTACT || '', bot: await bot.connectUrl(slug) });
   }
   if (sub === 'order' && M === 'POST') {
     if (isActive(await owner(req, slug))) throw new HttpError(409, "Bu taklifnoma allaqachon faol");
@@ -209,6 +230,7 @@ async function api(req, res, parts) {
     if (!contact) throw new HttpError(400, 'Telefon yoki Telegram manzilingizni yozing');
     if (!receipt) throw new HttpError(400, 'Chek suratini tanlang');
     await db.run("UPDATE invitations SET status = 'pending', contact = ?, receipt = ?, receipt_type = ? WHERE slug = ? AND status <> 'paid'", [contact, receipt.buf, receipt.type, slug]);
+    later(bot.orderSent(slug));
     return send(res, 200, { status: 'pending' });
   }
   if (sub === 'music' && M === 'PUT') {
@@ -251,7 +273,9 @@ async function api(req, res, parts) {
     if (typeof b.attend !== 'boolean') throw new HttpError(400, 'Kelish-kelmasligingizni belgilang');
     const prefs = Array.isArray(b.prefs) ? inv.prefs.filter((p) => b.prefs.includes(p)) : [];
     const guests = b.attend ? Math.max(1, Math.min(5, Math.floor(Number(b.guests)) || 1)) : 0;
-    await db.run('INSERT INTO rsvps (slug, name, phone, attend, prefs, created_at, guests) VALUES (?, ?, ?, ?, ?, ?, ?)', [slug, name, str(b.phone, 25), b.attend ? 1 : 0, JSON.stringify(prefs), Date.now(), guests]);
+    const phone = str(b.phone, 25);
+    await db.run('INSERT INTO rsvps (slug, name, phone, attend, prefs, created_at, guests) VALUES (?, ?, ?, ?, ?, ?, ?)', [slug, name, phone, b.attend ? 1 : 0, JSON.stringify(prefs), Date.now(), guests]);
+    later(bot.guestAnswered(slug, inv, { name, phone, attend: b.attend, guests, prefs }));
     return send(res, 201, { ok: true });
   }
   if (sub === 'rsvp' && M === 'GET') {
@@ -291,7 +315,7 @@ async function invitePage(req, res, slug) {
     }
   }
   const html = fs.readFileSync(path.join(PUBLIC, 'invite.html'), 'utf8').replaceAll('{{title}}', () => esc(title));
-  send(res, status, html, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache' });
+  send(res, status, html, { ...pageHeaders(), 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache' });
 }
 
 const server = http.createServer(async (req, res) => {
@@ -316,7 +340,7 @@ const server = http.createServer(async (req, res) => {
       packed[file] ||= new Promise((ok, no) => zlib.gzip(fs.readFileSync(file), (e, b) => (e ? no(e) : ok(b))));
       return send(res, 200, await packed[file], { ...h, 'Content-Encoding': 'gzip' });
     }
-    send(res, 200, fs.readFileSync(file), { 'Content-Type': type, 'Cache-Control': type === 'image/webp' ? 'public, max-age=86400' : 'no-cache' });
+    send(res, 200, fs.readFileSync(file), { ...(p === '/' || p === '/yangi' ? pageHeaders() : {}), 'Content-Type': type, 'Cache-Control': type === 'image/webp' ? 'public, max-age=86400' : 'no-cache' });
   } catch (e) {
     if (!e.status) console.error(e);
     if (res.headersSent) return res.end();
@@ -332,7 +356,10 @@ if (require.main === module) {
   }
   const port = process.env.PORT || 3000;
   db.ready.then(
-    () => server.listen(port, () => console.log(`Taklifnoma: http://localhost:${port}`)),
+    () => server.listen(port, () => {
+      console.log(`Taklifnoma: http://localhost:${port}`);
+      bot.start();
+    }),
     (e) => {
       console.error('Bazaga ulanib bo\'lmadi:', e);
       process.exit(1);
