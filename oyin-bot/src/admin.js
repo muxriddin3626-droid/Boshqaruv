@@ -7,6 +7,7 @@ const robot = require('./robot');
 const leavers = require('./leavers');
 const why = require('./why');
 const nazorat = require('./nazorat');
+const sevimli = require('./sevimli');
 const daily = require('./daily');
 const friends = require('./friends');
 const games = require('./games');
@@ -59,6 +60,7 @@ function setup(bot, { Markup, btn, esc, html, day, isAdmin, onMenu, adminLink, s
         [btn('💳 Karta', 'adm:card'), btn('⛔️ Bloklanganlar', 'adm:ban')],
         [btn(`🤖 Qoʻshimcha robotlar: ${robot.extraOn() ? 'yoniq ✅' : 'oʻchiq ❌'}`, `adm:bots:${robot.extraOn() ? 0 : 1}`)],
         [btn('🚪 Nega ketishyapti?', 'adm:gone'), btn('📊 Server', 'adm:srv')],
+        [btn('🎀 Qizlar nima oʻynaydi?', 'adm:fav')],
         [btn('📡 Efir holati', 'adm:live'), btn('🔄 Yangilash', 'adm:home')],
       ])),
     ];
@@ -75,6 +77,7 @@ function setup(bot, { Markup, btn, esc, html, day, isAdmin, onMenu, adminLink, s
   }));
 
   bot.action('adm:gone', only(async (ctx) => ctx.reply(leavers.text(await leavers.stats()) + why.text(await why.stats()), html())));
+  bot.action('adm:fav', only(async (ctx) => ctx.reply(sevimli.text(await sevimli.stats()), html())));
   bot.action('adm:srv', only(async (ctx) => ctx.reply(nazorat.text(), html())));
   bot.action('adm:pay', only(showReceipts));
   bot.action('adm:chk', only(showChecks));

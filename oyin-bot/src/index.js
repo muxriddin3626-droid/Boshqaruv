@@ -20,6 +20,7 @@ const gather = require('./gather');
 const girls = require('./girls');
 const elon = require('./elon');
 const nazorat = require('./nazorat');
+const sevimli = require('./sevimli');
 const { patient } = require('./net');
 const { hmac } = require('./secret');
 const { createBot } = require('./bot');
@@ -133,6 +134,7 @@ async function main() {
   leavers.stats().then((s) => console.log('Ketganlar hisobi:', JSON.stringify(s))).catch((e) => console.error('Ketganlar hisoblanmadi:', e.message));
 
   why.stats().then((s) => console.log('Nima yoqmadi:', JSON.stringify(s))).catch((e) => console.error('Javoblar hisoblanmadi:', e.message));
+  sevimli.stats().then((s) => console.log('Sevimli oʻyinlar:', JSON.stringify(s))).catch((e) => console.error('Sevimli oʻyinlar hisoblanmadi:', e.message));
   leavers.deep().then((s) => console.log('Ketish oldidan:', JSON.stringify(s))).catch((e) => console.error('Ketish oldidan hisoblanmadi:', e.message));
 
   // Sozlamalar ahvoli log'da ko'rinib tursin (maxfiy qiymatlar yozilmaydi).
