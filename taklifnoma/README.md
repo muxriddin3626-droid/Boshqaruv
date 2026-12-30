@@ -78,6 +78,10 @@ Eshik ochiladi, xira oyna barmoq bilan artiladi, kun tartibi zinapoyada, tilakla
 ## «Moviy sohil» dizayni
 Lentali konvert va dengiz manzarasi: `public/sohil.js`, rasmlar `public/img/so-*.webp` (o'zimizniki, `tools/dala/sohil.py`), kuyi `sohil-asl` (xizmat egasi ruxsat borligini aytgan).
 
+## O'nta manzarali konvert (Toskana, Oq orol, Gilos bog'i, Alp, Venetsiya, Firuza shahar, Qizg'aldoq, Oltin xazon, Tropik, Yulduzli osmon)
+Sahifasi «Moviy sohil»niki (`public/sohil.js`), muqova ochilishlari va bog'ichlari `public/konvert.js`. Ro'yxat va ranglar `tools/dala/sohil10_yoz.py` dan yoziladi.
+Rasmlar `public/img/so-<id>-*.webp` (o'zimizniki; `tools/dala/sohil10.py`, `sohil10_kes.py`). Hammasida `sohil-asl` kuyi.
+
 ## O'nta moddali nikoh dizayni (chinni, zumrad, qog'oz, Xiva yog'ochi, muz, sadaf, ipak, soat, gulxona, Ulug'bek)
 Mantiq `public/gala.js` (o'n xil ochilish, uch xil bo'lim shakli), ro'yxat va ranglar `tools/dala/gala_yoz.py` dan `themes.js` va `designs.css` ga yoziladi.
 Rasmlar `public/img/gl-*.webp` (o'zimizniki; `tools/dala/gala.py`, `gala_kes.py`). Hammasida `naqsh-asl` kuyi.
