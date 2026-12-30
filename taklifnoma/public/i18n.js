@@ -15,6 +15,8 @@
     "Ko'zlari to'qnashibdi…": ["Их взгляды встретились…", "Their eyes met…"],
     "«Menga turmushga chiqasizmi?»": ["«Ты выйдешь за меня?»", "“Will you marry me?”"],
     "Ha!": ["Да!", "Yes!"],
+    "Bizni ko'rish uchun oynani arting": ['Протрите окно, чтобы увидеть нас', 'Rub the window to see us'],
+    "Artmasdan ko'rish": ['Показать сразу', 'Just show it'],
     'Yaltiroqlarni suring': ['Смахните блёстки', 'Wipe the glitter away'],
     'yoki shunchaki bosing': ['или просто нажмите', 'or simply tap'],
     'Ochish uchun suring': ['Сдвиньте, чтобы открыть', 'Slide to open'],

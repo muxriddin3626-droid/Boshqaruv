@@ -13,6 +13,7 @@
   const suits = (s) => `${s} liboslar kechamizga juda yarashadi.`;
   const T = {
     // 10 nikoh dizayni (bayram.js)
+    naqsh: { name: 'Oq naqsh', group: 'Yangi', relief: true, seal: '', font: 'Cormorant+Garamond:ital,wght@0,500;1,400;1,500', dress: suits('Och yashil, oq va och pushti'), colors: ['#f7f4ee', '#9fae9c', '#ecd9d3', '#8d7f86'], music: 'naqsh-asl', fx: { kind: 'petal', colors: ['#ffffff', '#f3e3de', '#dfe6dc'] }, demo: ['Azizbek', 'Lola', ''] },
     minggul: { name: 'Ming bir atirgul', group: 'Yangi', sehr: true, och: 'yurak', seal: '', font: 'Marck+Script', dress: suits('Qizil, bordo va oltin'), colors: ['#8f0f26', '#35040e', '#f0c376', '#e0304c'], music: 'ishq', fx: { kind: 'petal', colors: ['#d81f3e', '#f0506a', '#f0c376'] }, demo: ['Jahongir', 'Robiya', ''] },
     pion: { name: 'Pion guli', group: 'Yangi', sehr: true, och: 'gulochil', seal: '', font: 'Marck+Script', dress: suits('Och pushti, shaftoli va oq'), colors: ['#f6b9bd', '#d9808f', '#fff0dc', '#ffffff'], music: 'bahor', fx: { kind: 'petal', colors: ['#f8bfc6', '#ffffff', '#fbd9b8'] }, demo: ['Bekzod', 'Dilnoza', ''] },
     harir: { name: 'Kelin hariri', group: 'Yangi', sehr: true, och: 'harir', seal: '', font: 'Forum', dress: suits('Oq, marvarid va oltin'), colors: ['#f3ebe2', '#cdbba6', '#e3bd78', '#ffffff'], music: 'arfa', fx: { kind: 'petal', colors: ['#ffffff', '#f7eee2', '#ecd9ba'] }, demo: ['Azizbek', 'Shahnoza', ''] },
@@ -130,7 +131,7 @@
   // Bantik ro'yxatda yo'q: polaroidda surat butunligicha turadi.
   const CUT = {
     dala: 'tolinoy',
-    sahna: 'tovus lavanda shar qorshar anor vitraj galaktika muz qogoz royal sharlar tort malika kosmos jungli yubiley shahzoda toychoq beshik ayiqcha suvosti futbol poyga dino sirk yakkashox shirin uchuvchi gulbogcha neon oltinzal gilam zumradbog firuza kumush bordogul baxmal pushtioltin ayvon kechki gumbaz karvon burgut arslon gilamcha arava kashta karnay qala kutubxona laylak quyon filcha moviy pushtigul qozi yulduzcha ordak ormon karusel minggul pion harir kabutar oqkareta parij billur qoraoltin chiroq buxoro multfilm raqs nur kino qirmizi atlas darvoza parda registon sakura lola kapalak dengiz kuz qish yulduz fonus oltin bordo zumrad tun shampan',
+    sahna: 'naqsh tovus lavanda shar qorshar anor vitraj galaktika muz qogoz royal sharlar tort malika kosmos jungli yubiley shahzoda toychoq beshik ayiqcha suvosti futbol poyga dino sirk yakkashox shirin uchuvchi gulbogcha neon oltinzal gilam zumradbog firuza kumush bordogul baxmal pushtioltin ayvon kechki gumbaz karvon burgut arslon gilamcha arava kashta karnay qala kutubxona laylak quyon filcha moviy pushtigul qozi yulduzcha ordak ormon karusel minggul pion harir kabutar oqkareta parij billur qoraoltin chiroq buxoro multfilm raqs nur kino qirmizi atlas darvoza parda registon sakura lola kapalak dengiz kuz qish yulduz fonus oltin bordo zumrad tun shampan',
     ramka: 'kalit nafis favvora oqqush gortenziya uzuk marvarid marmar kitob nilufar qandil oy atirgul koshin suzani gulbog minimal',
   };
   for (const [kind, ids] of Object.entries(CUT)) for (const id of ids.split(' ')) T[id].cut = kind;
