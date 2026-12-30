@@ -39,6 +39,18 @@ test('qizlarga yozish doim bepul, jinsini almashtirgan yigitga emas', async () =
   assert.equal(await subs.useMsg(4), true);
 });
 
+test('yigit qizga bepul xabar yoza olmaydi, obuna bilan yozadi', async () => {
+  for (const [id, name] of [[31, 'Bek'], [32, 'Malika'], [33, 'Ali'], [34, 'Lola']]) await db.touchUser({ id, first_name: name });
+  await db.setUser(33, { figure: 'f' });
+  const [boy, girl, doll, noForm] = await Promise.all([31, 32, 33, 34].map((id) => db.getUser(id)));
+  assert.deepEqual([subs.canWrite(boy, girl), subs.canWrite(boy, doll), await subs.useMsg(31, girl)], [false, false, false]);
+  assert.equal(subs.msgsLeft(await db.getUser(31)), 5, 'bepul xabar sarflanmadi');
+  assert.equal(subs.canWrite(noForm, girl), true, 'anketasiz qiz qizga yozadi');
+  assert.equal(subs.canWrite(girl, boy), true);
+  await subs.extend(31, 7);
+  assert.equal(await subs.useMsg(31, girl), true);
+});
+
 test('chek darrov ochiladi, bekor qilinsa faqat oʻsha kunlar olinadi', async () => {
   const DAY = 864e5;
   await db.touchUser({ id: 5, first_name: 'U5' });
@@ -64,7 +76,8 @@ test('chek darrov ochiladi, bekor qilinsa faqat oʻsha kunlar olinadi', async ()
 });
 
 test('obuna turlari: tanlangan kun qoʻshiladi va bekor boʻlsa shuncha olinadi', async () => {
-  assert.deepEqual(subs.PLANS.map((p) => [p.days, p.price]), [[7, '15 000 soʻm'], [15, '20 000 soʻm'], [30, '40 000 soʻm']]);
+  assert.deepEqual(subs.PLANS.map((p) => [p.days, p.price]), [[7, '20 000 soʻm'], [15, '25 000 soʻm'], [30, '45 000 soʻm']]);
+  assert.equal(subs.planOf({ days: 15, created_at: Date.UTC(2026, 11, 29) }).price, '20 000 soʻm', 'eski chek eski narxda');
   for (const [k, { days }] of subs.PLANS.entries()) {
     const id = 20 + k;
     await db.touchUser({ id, first_name: `U${id}` });

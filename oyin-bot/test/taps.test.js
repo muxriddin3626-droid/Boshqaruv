@@ -57,7 +57,8 @@ test('yigit qizga yozsa qiz ruxsat beradi, qizga cheklov yoʻq', async () => {
   assert.equal(g.chat.length, 0, 'oʻziga oʻzi ruxsat bera olmaydi');
   await games.permit(g, girl, true);
   assert.deepEqual([g.chat.map((m) => m.text), games.view(g, girl).asks], [['Salom! 👋'], false]);
-  assert.equal(await games.say(g, boy, 'erkin gap'), 'ok');
+  assert.equal(await games.say(g, boy, 'erkin gap'), null, 'erkin gap faqat obuna bilan');
+  assert.equal(games.view(g, boy).canWrite, false);
   for (let k = 0; k < 9; k++) assert.equal(await games.react(g, girl, '❤️'), 'ok');
   assert.equal(games.view(g, girl).left, null);
   games.resign(g, boy);
@@ -65,12 +66,13 @@ test('yigit qizga yozsa qiz ruxsat beradi, qizga cheklov yoʻq', async () => {
 
   [g, boy, girl] = await open('checkers', 1, 2);
   const { msgs_used: before } = await db.getUser(1);
-  assert.equal(await games.say(g, boy, 'ikkinchi oʻyin'), 'held', 'har oʻyinda qayta soʻraladi');
+  assert.equal(await games.say(g, boy, 'Omad! 🍀'), 'held', 'har oʻyinda qayta soʻraladi');
   await games.permit(g, girl, false);
   assert.equal(await games.say(g, boy, 'yana'), null);
   assert.deepEqual([g.chat.length, games.view(g, boy).refused, (await db.getUser(1)).msgs_used], [0, true, before]);
   await games.say(g, girl, 'Salom! 👋');
-  assert.equal(await games.say(g, boy, 'rahmat'), 'ok', 'qiz oʻzi yozsa, javob ochiladi');
+  assert.equal(await games.say(g, boy, 'Omad! 🍀'), 'ok', 'qiz oʻzi yozsa, javob ochiladi');
+  assert.equal(await games.say(g, boy, 'rahmat'), null, 'erkin javob ham obuna bilan');
   games.resign(g, boy);
   await g.saving;
 });

@@ -564,7 +564,7 @@ test('obuna: karta, chek, admin ruxsati, rad etish va bekor qilish', async () =>
   assert.match(lastText(66), /bepul salom/);
   const n = count();
   await msg(65, 'salom');
-  assert.match(lastText(65), /obuna kerak:\n7 kun - 15 000 soʻm\n15 kun - 20 000 soʻm\n30 kun - 40 000 soʻm/);
+  assert.match(lastText(65), /obuna kerak:\n7 kun - 20 000 soʻm\n15 kun - 25 000 soʻm\n30 kun - 45 000 soʻm/);
   await msg(65, undefined, { voice: { file_id: 'v', duration: 1 } });
   assert.equal(count(), n, 'obunasiz xabar yetib bormaydi');
 
@@ -578,9 +578,9 @@ test('obuna: karta, chek, admin ruxsati, rad etish va bekor qilish', async () =>
   assert.match(lastText(ADMIN), /Shunday yozing/);
   await msg(ADMIN, '/karta 1111 2222 3333 4444 Test <Egasi>');
   await press(65, buy);
-  assert.deepEqual(last(65).reply_markup.inline_keyboard.flat().map((b) => b.text).slice(0, 3), ['7 kun - 15 000 soʻm', '15 kun - 20 000 soʻm', '30 kun - 40 000 soʻm']);
+  assert.deepEqual(last(65).reply_markup.inline_keyboard.flat().map((b) => b.text).slice(0, 3), ['7 kun - 20 000 soʻm', '15 kun - 25 000 soʻm', '30 kun - 45 000 soʻm']);
   await press(65, 'buy:15');
-  assert.match(lastText(65), /15 kun[^]*20 000 soʻm/);
+  assert.match(lastText(65), /15 kun[^]*25 000 soʻm/);
   assert.match(lastText(65), /<code>1111 2222 3333 4444<\/code>\n👤 Test &lt;Egasi&gt;/);
   // ikkinchi karta: Visa
   await msg(ADMIN, '/karta 4111 1111 1111 1112 Test Visa');
@@ -597,7 +597,7 @@ test('obuna: karta, chek, admin ruxsati, rad etish va bekor qilish', async () =>
   const date = (await saw(65, /obuna ochildi/)).text.match(/!<\/b> (\S+)/)[1];
   const first = last(ADMIN);
   assert.equal(first.photo, 'f-chek1');
-  assert.match(first.caption, /Chek №[^]*darrov ochildi[^]*Obuna: 15 kun[^]*20 000/);
+  assert.match(first.caption, /Chek №[^]*darrov ochildi[^]*Obuna: 15 kun[^]*25 000/);
   assert.doesNotMatch(first.caption, /avval ham/);
   const no = button(first, /Bekor/).callback_data;
   await press(66, no);
@@ -695,12 +695,14 @@ test('qiz bola yigitga efirda ham, doskada ham bepul yozadi, yigitga esa obuna k
   }
   const g = await startGame(75, 76, '⚫ Shashka');
   const [a, b] = g.wId === 75 ? [g.w, g.b] : [g.b, g.w];
-  assert.deepEqual([a.state.freeMsgs, b.state.freeMsgs, b.state.canWrite], [1, null, true]);
-  a.send({ t: 'chat', text: 'bitta bepul' });
+  assert.deepEqual([a.state.freeMsgs, a.state.canWrite, b.state.freeMsgs, b.state.canWrite], [0, false, null, true], 'yigitdan qizga bepul xabar yoʻq');
+  a.send({ t: 'chat', text: 'tekin matn' });
+  await new Promise((r) => setTimeout(r, 750));
+  a.send({ t: 'chat', text: 'Omad! 🍀' });
   await until(() => b.state.asks && a.state.held, 'ruxsat soʻrovi');
-  assert.deepEqual([b.state.chat.length, a.state.freeMsgs], [0, 1], 'ruxsatsiz yetib bormaydi va sarflanmaydi');
+  assert.deepEqual([b.state.chat.length, a.state.held], [0, 'Omad! 🍀'], 'ruxsatsiz yetib bormaydi');
   b.send({ t: 'permit', yes: true });
-  await until(() => !a.state.canWrite && b.state.chat.length, 'yigitning bepul xabari');
+  await until(() => b.state.chat.length, 'yigitning iborasi');
   for (const n of [2, 3]) {
     b.send({ t: 'chat', text: `javob ${n}` });
     await until(() => a.state.chat.length === n, 'qizning xabari');
@@ -816,9 +818,11 @@ test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya
   assert.equal((await call(302, 'allow', { id: p301 })).allow.state, 'open');
   await saw(301, /ham ruxsat berdi/);
 
-  assert.equal((await call(301, 'say', { id: p302, text: 'salom' })).status, 200, 'birinchi xabar bepul');
-  assert.equal((await call(301, 'say', { id: p302, text: 'salom' })).status, 402);
+  assert.equal((await call(301, 'say', { id: p302, text: 'salom' })).status, 402, 'yigit qizga faqat obuna bilan yozadi');
+  const { free } = await call(301, 'me');
+  assert.deepEqual([free.msgs, free.girls], [1, 0]);
   await msg(ADMIN, '/obuna 301 30');
+  assert.equal((await call(301, 'say', { id: p302, text: 'salom' })).status, 200);
   for (const text of ['901234567', '@sardor_uz', 'insta: sardor']) assert.equal((await call(301, 'say', { id: p302, text })).status, 400, text);
   assert.equal((await call(301, 'save', { about: 'tg: sardor' })).status, 400);
   assert.equal((await fetch(`http://localhost:${port}/app/${pic}`, { headers: { 'Sec-Fetch-Dest': 'document' } })).status, 403);
@@ -1660,8 +1664,10 @@ test('tanishuv 2: rasm, moslik, juftlik, super like, qaytarish, ovoz, reaksiya v
   assert.equal((await call(801, 'voice', jpeg, to(p802))).status, 400);
   assert.equal((await call(801, 'voice', wav(3, 8000), to(p802))).status, 400);
   assert.equal((await call(801, 'voice', wav(3), to(p804))).status, 404, 'matchsiz yuborib boʻlmaydi');
+  assert.equal((await call(801, 'voice', wav(3), to(p802))).status, 402, 'yigitdan qizga ovoz ham obuna bilan');
+  await msg(ADMIN, '/obuna 801 30');
   assert.equal((await call(801, 'voice', wav(3), to(p802))).status, 200);
-  assert.equal((await call(801, 'voice', wav(3), to(p802))).status, 402, 'ovoz ham xabar: bitta bepul');
+  await msg(ADMIN, '/obuna 801 0');
   await saw(802, /ovozli xabar yubordi/);
   assert.equal((await call(801, 'messages', { id: p802 })).read, 0);
 

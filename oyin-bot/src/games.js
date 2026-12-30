@@ -256,7 +256,7 @@ async function say(g, color, text) {
   if (!phrase && !g.freeChat) return null;
   if (needsLeave(g, color)) {
     if (g.allow[color] === false) return null;
-    if (phrase ? taps.left(g, color, [clean])?.[clean] === 0 : !subs.canWrite(g.users[color])) return phrase ? 'limit' : null;
+    if (phrase ? taps.left(g, color, [clean])?.[clean] === 0 : !subs.canWrite(g.users[color], g.users[rules.other(color)])) return phrase ? 'limit' : null;
     g.allow[color] = 'asked';
     g.held[color] = clean; // ruxsat berilsa shu yetib boradi, hisobga ham o'shanda olinadi
     emit('update', g);
@@ -266,7 +266,7 @@ async function say(g, color, text) {
     if (!(await taps.take(g, color, clean))) return 'limit';
   } else {
     // Erkin matn - 18+ va obuna (yoki bepul xabar) bilan.
-    if (!(await subs.useMsg(g.players[color]))) return null;
+    if (!(await subs.useMsg(g.players[color], g.users[rules.other(color)]))) return null;
     g.users[color] = await db.getUser(g.players[color]);
   }
   g.allow[rules.other(color)] = true; // o'zi yozgan odam javobga ham rozi
@@ -320,8 +320,8 @@ function view(g, color) {
     clock: clocks(g),
     players: { w: person('w'), b: person('b') },
     drawFrom: g.drawFrom, winner: g.winner, reason: g.reason, delta: g.delta || null, reward: g.reward?.[color] || null, felt: rewards.wearing(g.users[color], 'felt'),
-    robot: g.robot, tour: Boolean(g.tour), chat: g.chat, freeChat: g.freeChat, canWrite: g.freeChat && subs.canWrite(g.users[color]), subscribed: subs.canWrite(g.users[color]),
-    freeMsgs: subs.writesFree(g.users[color]) ? null : subs.msgsLeft(g.users[color]), price: subs.FROM, phrases: PHRASES, reactions: reactions(g),
+    robot: g.robot, tour: Boolean(g.tour), chat: g.chat, freeChat: g.freeChat, canWrite: g.freeChat && subs.canWrite(g.users[color], g.users[rules.other(color)]), subscribed: subs.canWrite(g.users[color], g.users[rules.other(color)]),
+    freeMsgs: subs.writesFree(g.users[color]) ? null : subs.msgsLeft(g.users[color], g.users[rules.other(color)]), price: subs.FROM, phrases: PHRASES, reactions: reactions(g),
     left: taps.left(g, color, [...reactions(g), ...PHRASES]),
     visit: g.visitor || g.mate ? (g.yes ? 'wait' : true) : false, visitTo: g.visitTo || null, asks: g.allow[rules.other(color)] === 'asked', held: g.held[color] || null, refused: g.allow[color] === false,
     ...(g.status === 'done' && !g.tour && { next: next.after(g.kind), bonus: g.quests?.[g.players[color]]?.find((q) => q.say)?.say || null }),

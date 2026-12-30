@@ -161,7 +161,7 @@ function createApi({ auth, social, push, online }) {
 
   // Ovoz yoki rasm ham bitta xabar. Telegramga saqlanmasa, bepul xabar qaytariladi.
   async function sendFile(me, u, kind, replyTo, save) {
-    if (!(await subs.useMsg(me.id))) fail('obuna', 402);
+    if (!(await subs.useMsg(me.id, u))) fail('obuna', 402);
     let text;
     try {
       text = await save();
@@ -234,7 +234,7 @@ function createApi({ auth, social, push, online }) {
         minor: Boolean(me.age && me.adult_from > Date.now()), complete: db.isAdult(me) && complete(me),
         filters: { min: me.f_min, max: me.f_max, city: Boolean(me.f_city), region: me.f_region || (me.f_city ? me.region : null) },
         region: me.region,
-        sub: subs.active(me) ? me.sub_until : null, topTill: subs.onTop(me) ? me.top_until : null, topPlan: subs.TOP, free: { likes: subs.likesLeft(me), msgs: subs.msgsLeft(me), maxLikes: subs.FREE_LIKES, write: subs.girl(me) }, price: subs.FROM, plans: subs.PLANS,
+        sub: subs.active(me) ? me.sub_until : null, topTill: subs.onTop(me) ? me.top_until : null, topPlan: subs.TOP, free: { likes: subs.likesLeft(me), msgs: subs.msgsLeft(me), girls: subs.msgsLeft(me, { id: 1, gender: 'f' }), maxLikes: subs.FREE_LIKES, write: subs.girl(me) }, price: subs.FROM, plans: subs.PLANS,
         options: { regions: region.LIST, goals: GOALS, interests: INTERESTS, gifts: GIFTS, quiz: match.QUIZ, openers: match.OPENERS, reacts: REACTS, voiceMax: VOICE.max },
         quiz: me.quiz ? [...me.quiz].map(Number) : null, check: await match.checkState(me), supers: await match.supersLeft(me), gifts: await subs.received(me.id),
         game: games.activeOf(me.id)?.id || null, party: party.activeOf(me.id)?.id || null,
@@ -486,7 +486,7 @@ function createApi({ auth, social, push, online }) {
       const u = await needOpen(me, body);
       const text = String(body.text || '').trim().slice(0, 1000) || fail('Xabar yozing.');
       if (aloqa.leaks(`dm:${me.id}:${u.id}`, text)) fail(aloqa.TEXT);
-      if (!(await subs.useMsg(me.id))) fail('obuna', 402);
+      if (!(await subs.useMsg(me.id, u))) fail('obuna', 402);
       const id = await addMessage(me, u.id, 'text', text, body.reply);
       if (!subs.writesFree(me)) await games.refresh(me.id);
       return { id };

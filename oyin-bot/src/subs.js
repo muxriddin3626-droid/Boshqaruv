@@ -1,22 +1,31 @@
 // Obuna (cheksiz ❤️ va xabar) va sovg'a cheklari. To'lov kartaga: chek kelishi bilan ochiladi, admin keyin tekshiradi.
 const db = require('./db');
+const { isGirl, figure } = require('./gender');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 // Obuna turlari, arzonidan boshlab.
 const PLANS = [
-  { days: 7, price: '15 000 soʻm' },
-  { days: 15, price: '20 000 soʻm' },
-  { days: 30, price: '40 000 soʻm' },
+  { days: 7, price: '20 000 soʻm' },
+  { days: 15, price: '25 000 soʻm' },
+  { days: 30, price: '45 000 soʻm' },
 ];
+// Shu vaqtgacha kelgan cheklar eski narxda toʻlangan: admin eski summani koʻradi.
+const RAISED = 1798627700000;
+const BEFORE = { 7: '15 000 soʻm', 15: '20 000 soʻm', 30: '40 000 soʻm' };
 // Birinchi chiqish: obunadan alohida xizmat, anketa tanishuvda oldinda koʻrinadi.
 const TOP = { days: 7, price: '15 000 soʻm' };
 const onTop = (user) => Boolean(user && user.top_until > Date.now());
-const FROM = `${PLANS[0].price}dan`; // "15 000 soʻmdan"
+const FROM = `${PLANS[0].price}dan`; // "20 000 soʻmdan"
 const LIST = PLANS.map((p) => `${p.days} kun - ${p.price}`).join('\n');
 const plan = (days) => PLANS.find((p) => p.days === Number(days)) || null;
 // Obuna turlari chiqishidan oldingi cheklarda muddat yozilmagan: ular 30 kunga, 15 000 soʻmdan edi.
 const OLD = { days: 30, price: '15 000 soʻm' };
-const planOf = (r) => (r.top ? TOP : r.days ? plan(r.days) || { days: r.days, price: '' } : OLD);
+const planOf = (r) => {
+  if (r.top) return TOP;
+  if (!r.days) return OLD;
+  if (r.created_at < RAISED) return { days: r.days, price: BEFORE[r.days] || '' };
+  return plan(r.days) || { days: r.days, price: '' };
+};
 
 // Obunasiz bir martalik bepul imkoniyat.
 const limit = (value, fallback) => (Number.isInteger(Number(value || NaN)) ? Number(value) : fallback);
@@ -26,17 +35,20 @@ const FREE_MSGS = limit(process.env.FREE_MSGS, 5);
 const active = (user) => Boolean(user && user.sub_until > Date.now());
 
 const likesLeft = (u) => Math.max(0, FREE_LIKES - u.likes_used);
-const msgsLeft = (u) => Math.max(0, FREE_MSGS - u.msgs_used);
 // Qizlarga yozish bepul. Avval "yigit" bo'lib, keyin jinsini almashtirgan odam
 // "Haqiqiy odam" ✓ tekshiruvidan o'tmaguncha bu imtiyozni olmaydi.
 const girl = (u) => Boolean(u && u.gender === 'f' && (!u.was_m || u.verified));
 const writesFree = (u) => active(u) || girl(u);
-const canWrite = (u) => writesFree(u) || msgsLeft(u) > 0;
+// Yigit qizga faqat obuna bilan yozadi, bepul xabar unga oʻtmaydi. Qiz deb ekranda qizcha boʻlib koʻringan odam hisoblanadi.
+const toGirl = (u, peer) => Boolean(peer && peer.id > 0 && (isGirl(peer) || figure(peer) === 'f') && !(isGirl(u) && (!u.was_m || u.verified)));
+const msgsLeft = (u, peer) => (toGirl(u, peer) ? 0 : Math.max(0, FREE_MSGS - u.msgs_used));
+const canWrite = (u, peer) => writesFree(u) || msgsLeft(u, peer) > 0;
 
 // free(odam) - obuna yoki qizlar imtiyozi. Obuna bo'lsa bepul, bo'lmasa bitta bepul imkoniyatni sarflaydi. Qolmagan bo'lsa false.
-const spend = (column, max, free) => async (userId) => {
+const spend = (column, max, free) => async (userId, peer) => {
   const user = await db.getUser(userId);
   if (free(user)) return true;
+  if (column === 'msgs_used' && toGirl(user, peer)) return false;
   const rows = await db.all(`UPDATE oyin_users SET ${column} = ${column} + 1 WHERE id = ? AND ${column} < ? RETURNING id`, userId, max);
   return rows.length > 0;
 };
@@ -167,6 +179,6 @@ const received = (userId) =>
   db.all("SELECT gift, COUNT(*) AS n FROM oyin_receipts WHERE peer_id = ? AND status IN ('approved', 'auto') GROUP BY gift", userId);
 
 module.exports = {
-  PLANS, TOP, onTop, FROM, LIST, plan, planOf, FREE_LIKES, FREE_MSGS, likesLeft, msgsLeft, girl, writesFree, canWrite, useLike, useMsg, refundMsg, received,
+  PLANS, TOP, onTop, FROM, LIST, plan, planOf, FREE_LIKES, FREE_MSGS, likesLeft, msgsLeft, toGirl, girl, writesFree, canWrite, useLike, useMsg, refundMsg, received,
   active, extend, cards, addCard, dropCard, groups, pendingOf, pending, receipt, addReceipt, decide, trusted, settle, review,
 };

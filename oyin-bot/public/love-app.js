@@ -519,7 +519,7 @@ const cast = makeCast({
   },
   send: (data) => socket?.readyState === 1 && socket.send(JSON.stringify(data)),
   onPay: () => {
-    toast('Bepul xabar tugadi. Tayyor iboralar va ❤️ bepul, yozish uchun obuna kerak.');
+    toast('Yozish uchun obuna kerak. Tayyor iboralar va ❤️ bepul.');
   },
   onLike: async (p) => {
     const res = await api('swipe', { id: p.id, like: true });
@@ -844,12 +844,13 @@ function openers() {
 }
 
 const writesFree = () => me.sub || me.free.write; // obuna yoki qizlar imtiyozi
+const msgsLeft = () => ([chat?.peer?.gender, chat?.peer?.figure].includes('f') ? me.free.girls : me.free.msgs); // yigitdan qizga bepul xabar yoʻq
 
 function writer(id) {
-  if (!writesFree() && !me.free.msgs) {
+  if (!writesFree() && !msgsLeft()) {
     return el('div', { className: 'write' }, el('button', { className: 'btn main wide', type: 'button', onclick: act(buy) }, `🔒 Xabar yozish - obuna ${me.price}`));
   }
-  const input = el('textarea', { className: 'field', rows: 1, maxLength: 1000, placeholder: writesFree() ? 'Xabar...' : `Xabar... (${me.free.msgs} ta bepul)`, ariaLabel: 'Xabar', autocomplete: 'off', enterKeyHint: 'send', value: drafts.get(id) || '' });
+  const input = el('textarea', { className: 'field', rows: 1, maxLength: 1000, placeholder: writesFree() ? 'Xabar...' : `Xabar... (${msgsLeft()} ta bepul)`, ariaLabel: 'Xabar', autocomplete: 'off', enterKeyHint: 'send', value: drafts.get(id) || '' });
   // Bosilganda klaviatura yopilib ketmasin.
   const send = el('button', { className: 'go', onpointerdown: (e) => e.preventDefault(), onmousedown: (e) => e.preventDefault() });
   let typedAt = 0;
@@ -932,7 +933,7 @@ async function deliver(c, wait, reply) {
   const input = form && form.querySelector('.field');
   if (!input) return undefined;
   // Bepul xabar qolgan bo'lsa maydon joyida turadi, klaviatura yopilmasin.
-  if (me.free.msgs) input.placeholder = `Xabar... (${me.free.msgs} ta bepul)`;
+  if (msgsLeft()) input.placeholder = `Xabar... (${msgsLeft()} ta bepul)`;
   else {
     setReply(null);
     form.replaceWith(writer(id));
@@ -979,7 +980,7 @@ async function sendPic(id, file, form) {
       if (writesFree()) return;
       me = await api('me');
       const input = form.querySelector('.field');
-      if (me.free.msgs) input.placeholder = `Xabar... (${me.free.msgs} ta bepul)`;
+      if (msgsLeft()) input.placeholder = `Xabar... (${msgsLeft()} ta bepul)`;
       else form.replaceWith(writer(id));
     }) }, '📷 Yuborish');
     return go;

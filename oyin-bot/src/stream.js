@@ -174,8 +174,8 @@ async function say(ws, c, text) {
   const clean = cut(String(text ?? '').replace(/\s+/g, ' ').trim(), 120);
   if (!clean) return undefined;
   if (aloqa.leaks(`efir:${ws.userId}`, clean)) return send(ws, 'hint', { text: aloqa.TEXT });
-  // Tayyor iboralar bepul, erkin matn - xabar kabi (qizlarga bepul, boshqalarga 5 ta, keyin obuna).
-  if (!PHRASES.includes(clean) && !(await subs.useMsg(ws.userId))) {
+  // Tayyor iboralar bepul, erkin matn - xabar kabi (qizlarga bepul, yigitdan qizga obuna bilan, boshqalarga 5 ta).
+  if (!PHRASES.includes(clean) && !(await subs.useMsg(ws.userId, c.user))) {
     return send(ws, 'pay');
   }
   const { name } = await db.getUser(ws.userId);

@@ -802,9 +802,9 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
 
   // Jinsi hali noma'lum bo'lsa, qiz bola bekorga to'lamasin.
   const girlsHint = (u) => (u.gender ? '' : '\n\n👧 Qizlarga yozish bepul: tanishuv anketasini toʻldiring.');
-  const paywall = (ctx) =>
+  const paywall = (ctx, peer) =>
     ctx.reply(
-      `🔒 <b>Bepul xabar tugadi</b>\nYozish uchun obuna kerak:\n${subs.LIST}\n\n` +
+      `🔒 <b>${subs.toGirl(ctx.user, peer) ? 'Qiz bolaga yozish pullik' : 'Bepul xabar tugadi'}</b>\nYozish uchun obuna kerak:\n${subs.LIST}\n\n` +
         quote('✅ ❤️, xabar, stiker va iboralar cheksiz\n✅ Oʻyinlar va kelgan xabarlarni oʻqish hammaga bepul') + girlsHint(ctx.user),
       html(buyButton)
     );
@@ -875,8 +875,8 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const me = await db.getUser(g.players[color]);
     if (minor(me)) return { t: 'notice', text: 'Yozish siz uchun hali ochilmagan. Tayyor iboralar esa ochiq 👇' };
     if (!db.isAdult(me)) return { t: 'age' }; // yosh doskaning o'zida so'raladi
-    if (!subs.canWrite(me)) return { t: 'pay' };
     const rival = await db.getUser(g.players[color === 'w' ? 'b' : 'w']);
+    if (!subs.canWrite(me, rival)) return { t: 'pay' };
     // Raqib doskada bo'lsa savol o'sha yerda chiqadi, bo'lmasa botdan boradi.
     if (!rival.age && !g.ageAsked) {
       g.ageAsked = true;
@@ -899,7 +899,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       await db.setUser(id, { ...db.ageFields(age), ...(age < 18 ? { visible: 0 } : {}), ...step });
       await games.refresh(id);
     }
-    return g.freeChat && subs.canWrite(await db.getUser(id)) ? null : writeHelp(g, color);
+    return g.freeChat && subs.canWrite(await db.getUser(id), g.users[color === 'w' ? 'b' : 'w']) ? null : writeHelp(g, color);
   }
 
   bot.action('agecheck', async (ctx) => {
@@ -1633,9 +1633,9 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     return left;
   }
 
-  const writeHint = (u) => {
+  const writeHint = (u, peer) => {
     if (subs.writesFree(u)) return 'Matn, ovozli xabar yoki stiker yuboring';
-    if (subs.msgsLeft(u)) return `${subs.msgsLeft(u)} ta xabar bepul, keyin obuna bilan (${subs.FROM})`;
+    if (subs.msgsLeft(u, peer)) return `${subs.msgsLeft(u, peer)} ta xabar bepul, keyin obuna bilan (${subs.FROM})`;
     return `Xabar yozish - obuna bilan (${subs.FROM})`;
   };
 
@@ -1653,7 +1653,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       for (const [id, u] of [[ctx.from.id, partner], [partner.id, ctx.user]]) {
         await send(
           id,
-          `📡 <b>Suhbatdosh topildi!</b>\n\n${card(u)}\n\n💬 ${writeHint(id === partner.id ? partner : ctx.user)}\n💘 Oʻyinga chaqiring\n❤️ Ikkalangiz ham bossangiz, ilovada suhbat ochiladi\n\n` +
+          `📡 <b>Suhbatdosh topildi!</b>\n\n${card(u)}\n\n💬 ${writeHint(id === partner.id ? partner : ctx.user, u)}\n💘 Oʻyinga chaqiring\n❤️ Ikkalangiz ham bossangiz, ilovada suhbat ochiladi\n\n` +
             '<i>Telegram profilingiz koʻrinmaydi. Shikoyat qilinsa, soʻnggi xabarlar adminga boradi.</i>',
           liveMenu
         );
@@ -2044,7 +2044,8 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (text && aloqa.leaks(`jonli:${ctx.from.id}`, text)) return ctx.reply(aloqa.TEXT);
     // Obunachining javob huquqi sarflanmaydi; obunasizda avval o'yin javobi, keyin bepul xabar.
     const answer = !subs.writesFree(ctx.user) && live.takeAnswer(ctx.from.id);
-    if (!answer && !(await subs.useMsg(ctx.from.id))) return paywall(ctx);
+    const peer = !answer && (await db.getUser(partner));
+    if (!answer && !(await subs.useMsg(ctx.from.id, peer))) return paywall(ctx, peer);
     live.note(ctx.from.id, text || (voice ? '[ovozli xabar]' : '[stiker]'));
     try {
       // Matn ism bilan boradi - bot xabariga o'xshatib yozib bo'lmaydi.
