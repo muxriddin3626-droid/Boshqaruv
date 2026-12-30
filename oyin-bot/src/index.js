@@ -19,6 +19,7 @@ const why = require('./why');
 const gather = require('./gather');
 const girls = require('./girls');
 const elon = require('./elon');
+const nazorat = require('./nazorat');
 const { patient } = require('./net');
 const { hmac } = require('./secret');
 const { createBot } = require('./bot');
@@ -115,9 +116,17 @@ async function main() {
   };
 
   const port = process.env.PORT || 3000;
-  createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }).listen(port, () => console.log(`Bot ishga tushdi: @${bot.botInfo.username}, port ${port}`));
+  const server = createServer({ token, webhook, loadPhoto, writeHelp, setAge, social });
+  server.listen(port, () => console.log(`Bot ishga tushdi: @${bot.botInfo.username}, port ${port}`));
 
   awake.start(publicUrl);
+
+  // Server yoki baza limitga yaqinlashsa adminga yoziladi.
+  const warn = async (words) => (await Promise.all(adminIds.map((id) => bot.telegram.sendMessage(id, words).then(() => true, () => false)))).some(Boolean);
+  const watch = nazorat.create(db, warn, () => server.windows());
+  const check = () => watch.tick().catch((e) => console.error('Nazorat xatosi:', e.message));
+  setInterval(check, nazorat.STEP);
+  setTimeout(() => check().then(() => console.log('Sarf:', JSON.stringify({ ...nazorat.sum, ...nazorat.now }))), 60 * 1000);
   gone.check(bot.telegram).then((n) => n !== null && console.log(`Botni bloklab ketganlar tekshirildi: ${n} kishi yashirildi`)).catch((e) => console.error('Bloklaganlar tekshirilmadi:', e.message));
 
   // Faqat jami sonlar: ism ham, ID ham yozilmaydi.

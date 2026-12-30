@@ -1,11 +1,13 @@
 const path = require('path');
 const region = require('./region');
 const { createClient } = require('@libsql/client');
+const nazorat = require('./nazorat');
 const { whole, cut } = require('./text');
 
 const url =
   process.env.TURSO_DATABASE_URL || `file:${process.env.DB_PATH || path.join(__dirname, '..', 'oyin.db')}`;
 const authToken = process.env.TURSO_AUTH_TOKEN;
+nazorat.count();
 const client = createClient(authToken ? { url, authToken } : { url });
 
 // Jadval nomlari "oyin_" bilan boshlanadi - boshqa botlar bilan bitta bazada

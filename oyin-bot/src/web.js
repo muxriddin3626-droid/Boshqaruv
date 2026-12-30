@@ -3,6 +3,8 @@ const crypto = require('crypto');
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
+const zlib = require('zlib');
+const { promisify } = require('util');
 const { WebSocketServer } = require('ws');
 const db = require('./db');
 const games = require('./games');
@@ -21,6 +23,7 @@ const taps = require('./taps');
 const next = require('./next');
 const starter = require('./starter');
 const guard = require('./guard');
+const nazorat = require('./nazorat');
 
 const DIR = path.join(__dirname, '..', 'public');
 const FILES = {
@@ -162,6 +165,36 @@ const FILES = {
 for (const [dir, ext, type] of [['font', 'woff2', 'font/woff2'], ['img', 'jpg', 'image/jpeg'], ['ovoz', 'mp3', 'audio/mpeg']]) {
   for (const f of fs.readdirSync(path.join(DIR, dir)).filter((x) => x.endsWith(`.${ext}`))) FILES[`/app/${dir}/${f}`] = [`${dir}/${f}`, type, 'public, max-age=2592000'];
 }
+// Trafik pullik: matnlar bir marta siqilib xotirada turadi, oʻzgarmagan fayl esa qayta yuborilmaydi (304).
+const pack = promisify(zlib.brotliCompress);
+for (const f of Object.values(FILES)) {
+  const body = fs.readFileSync(path.join(DIR, f[0]));
+  f.tag = `"${crypto.createHash('sha1').update(body).digest('base64url').slice(0, 16)}"`;
+  if (f[1].startsWith('text/')) f.body = body;
+}
+const same = (file, asked) => String(asked || '').split(',').some((x) => x.trim().replace(/^W\//, '') === file.tag);
+async function serveFile(req, res, file) {
+  const head = { 'Cache-Control': file[2] || 'no-cache', ETag: file.tag, ...(file.body && { Vary: 'Accept-Encoding' }) };
+  if (same(file, req.headers['if-none-match'])) {
+    res.writeHead(304, head);
+    return res.end();
+  }
+  head['Content-Type'] = file[1];
+  if (file[3]) head['Content-Encoding'] = file[3];
+  if (!file.body) {
+    res.writeHead(200, head);
+    return fs.createReadStream(path.join(DIR, file[0])).pipe(res);
+  }
+  if (!/\bbr\b/.test(req.headers['accept-encoding'] || '')) {
+    res.writeHead(200, head);
+    return res.end(file.body);
+  }
+  file.br ||= pack(file.body, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } });
+  const small = await file.br;
+  res.writeHead(200, { ...head, 'Content-Encoding': 'br' });
+  return res.end(small);
+}
+
 const reports = guard.limiter(40, 60 * 1000);
 const MAX_AGE_S = 24 * 60 * 60;
 
@@ -262,8 +295,7 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
     }
     const file = FILES[url];
     if (file) {
-      res.writeHead(200, { 'Content-Type': file[1], 'Cache-Control': file[2] || 'no-cache', ...(file[3] && { 'Content-Encoding': file[3] }) });
-      return fs.createReadStream(path.join(DIR, file[0])).pipe(res);
+      return serveFile(req, res, file).catch(() => res.destroy());
     }
     res.writeHead(url === '/' ? 200 : 404, { 'Content-Type': 'text/plain' });
     return res.end(url === '/' ? 'ok' : 'not found');
@@ -272,8 +304,13 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
   server.headersTimeout = 20000; // sekin yuborib ulanishni band qilib turish
   server.requestTimeout = 120000; // sekin internetdan 5 MB chek ham ulgursin
 
-  const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 32768 });
-  const send = (ws, data) => ws.readyState === 1 && ws.send(JSON.stringify(data));
+  const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 32768,
+    // Ketma-ket holatlar bir-biriga juda oʻxshaydi: kichik oynada siqilsa ham bir necha barobar kamayadi.
+    perMessageDeflate: { threshold: 200, serverMaxWindowBits: 11, clientNoContextTakeover: true, zlibDeflateOptions: { level: 1, memLevel: 4 }, concurrencyLimit: 4 } });
+  nazorat.track(server);
+  nazorat.feel();
+  server.windows = () => wss.clients.size;
+  const send = (ws, data) => ws.readyState === 1 && ws.send(JSON.stringify(data), { compress: !nazorat.heavy() });
 
   games.events.on('update', (g) => {
     for (const ws of wss.clients) if (ws.game === g) send(ws, { t: 'state', g: games.view(g, ws.color) });
