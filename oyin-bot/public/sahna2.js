@@ -685,12 +685,12 @@ export function jar(w, { W, H, SIZES }, draw, leaves) {
   w.sun.position.set(-4, 9, 11);
   const wall = picture(T, 512, 640, (c) => {
     const s = c.createLinearGradient(0, 0, 0, 640);
-    s.addColorStop(0, '#fff3df');
-    s.addColorStop(1, '#ffc9da');
+    s.addColorStop(0, '#fff6e0');
+    s.addColorStop(1, '#ffd2b0');
     c.fillStyle = s;
     c.fillRect(0, 0, 512, 640);
-    c.fillStyle = 'rgba(255, 255, 255, .5)';
-    for (let k = 0; k < 40; k++) {
+    c.fillStyle = 'rgba(255, 255, 255, .22)';
+    for (let k = 0; k < 22; k++) {
       c.beginPath();
       c.arc((k * 197) % 512, (k * 283) % 640, 8 + (k % 4) * 6, 0, 7);
       c.fill();
@@ -702,14 +702,41 @@ export function jar(w, { W, H, SIZES }, draw, leaves) {
   const side = paint(T, '#ffd9e6', 0.5);
   scene.add(mesh(T, new T.PlaneGeometry(2 * x, DEEP * 2).rotateX(-Math.PI / 2), paint(T, '#f7a6c1', 0.5), [0, -y, 0], false));
   for (const k of [-1, 1]) scene.add(mesh(T, new T.PlaneGeometry(DEEP * 2, 2 * y).rotateY(-k * (Math.PI / 2)), side, [k * x, 0, 0], false));
-  // Yuzi old tomonida turadigan shar: rasm oldidan yopishtiriladi.
-  const globe = new T.SphereGeometry(1, 30, 22);
-  const { position, uv } = globe.attributes;
-  for (let k = 0; k < position.count; k++) uv.setXY(k, position.getX(k) * 0.49 + 0.5, position.getY(k) * 0.49 + 0.5);
-  const looks = SIZES.map((_, k) => ['', 'wow'].map((face) => paint(T, '#fff', 0.35, { map: picture(T, 256, 256, (c) => draw(c, k, face)) })));
-  const leaf = new T.SphereGeometry(1, 12, 8).scale(0.15, 0.3, 0.05).translate(0, 0.24, 0);
+  // Har meva oʻz shaklida, lekin fizikadagi doiradan chiqmaydi. Poʻst rasmi oldidan yopishtiriladi.
+  const FORM = {
+    1: (x, y, z) => [x * (0.97 + Math.min(0, y) * 0.3), y, z * (0.97 + Math.min(0, y) * 0.3)], // qulupnay: pasti ingichka
+    4: (x, y, z) => [x, y * 0.86, z],
+    5: (x, y, z) => [x, y - Math.max(0, 0.3 - Math.hypot(x, z)) * 0.9 * Math.sign(y), z], // olma: tepasi va tagi chuqur
+    6: (x, y, z) => [x * (y > 0 ? 1 - y * 0.34 : 1), y, z * (y > 0 ? 1 - y * 0.34 : 1)], // nok
+    8: (x, y, z) => [x * 0.9, y, z * 0.9],
+    9: (x, y, z) => { const r = 0.965 + Math.abs(Math.cos(Math.atan2(z, x) * 5)) * 0.035; return [x * r, y, z * r]; },
+  };
+  const wrap = (geo) => {
+    const { position, uv } = geo.attributes;
+    for (let k = 0; k < position.count; k++) uv.setXY(k, position.getX(k) * 0.49 + 0.5, position.getY(k) * 0.49 + 0.5);
+    return geo;
+  };
+  const form = (k) => {
+    if (k === 2) {
+      // Uzum: bir shingil gʻujum
+      const one = new T.SphereGeometry(0.4, 14, 10);
+      return wrap(weld(T, [[-0.5, 0.42, 0.1], [0, 0.55, 0.28], [0.5, 0.42, 0.1], [-0.3, 0.05, 0.42], [0.3, 0.05, 0.42], [-0.58, -0.1, 0], [0.58, -0.1, 0], [0, -0.3, 0.45], [-0.28, -0.5, 0.1], [0.28, -0.5, 0.1], [0, -0.6, 0.2], [0, 0.1, -0.3]].map((v) => [one, v])));
+    }
+    const geo = new T.SphereGeometry(1, 28, 20);
+    const { position } = geo.attributes;
+    if (FORM[k]) for (let i = 0; i < position.count; i++) position.setXYZ(i, ...FORM[k](position.getX(i), position.getY(i), position.getZ(i)));
+    geo.computeVertexNormals();
+    return wrap(geo);
+  };
+  const forms = SIZES.map((_, k) => form(k));
+  const GLOSS = [0.12, 0.3, 0.2, 0.42, 0.2, 0.16, 0.36, 0.75, 0.6, 0.55, 0.22];
+  const looks = SIZES.map((_, k) => ['', 'wow'].map((face) => paint(T, '#fff', GLOSS[k], { map: picture(T, 256, 256, (c) => draw(c, k, face)) })));
+  const leaf = new T.SphereGeometry(1, 10, 7).scale(0.15, 0.3, 0.05).translate(0, 0.24, 0);
+  const stem = new T.CylinderGeometry(0.035, 0.05, 0.34, 7).translate(0, 0.12, 0);
+  const spike = new T.ConeGeometry(0.13, 0.75, 6).translate(0, 0.36, 0);
   const green = SIZES.map((_, k) => paint(T, leaves[k], 0.6));
-  const crowns = SIZES.map((_, k) => weld(T, (k === 8 ? [-0.8, -0.3, 0.3, 0.8] : k === 1 || k === 4 ? [-1.1, 0, 1.1] : [0.8, -0.35]).map((a) => [leaf, [0, 0.9, 0], [0, 0, -a]])));
+  const crowns = SIZES.map((_, k) => weld(T, k === 8 ? [[0, 0, 0], ...[0, 1, 2, 3, 4, 5].map((a) => [Math.cos(a * 1.047) * 0.55, 0, Math.sin(a * 1.047) * 0.55])].map(([x, , z]) => [spike, [x * 0.2, 0.86, z * 0.2], [z, 0, -x]])
+    : [[stem, [0, 0.9, 0], [0, 0, -0.18]], ...(k === 1 || k === 4 ? [-1.35, -0.7, 0.7, 1.35] : k === 10 ? [] : [1]).map((a) => [leaf, [0, k === 4 ? 0.82 : 0.9, 0.05], [k === 4 ? 0.7 : 0.25, 0, -a]])]));
   const live = new Map();
   // list: [{ id, k, x, y, r, roll, face }]
   w.show = (list) => {
@@ -718,7 +745,7 @@ export function jar(w, { W, H, SIZES }, draw, leaves) {
       seen.add(b.id);
       let m = live.get(b.id);
       if (!m) {
-        m = mesh(T, globe, looks[b.k][0]);
+        m = mesh(T, forms[b.k], looks[b.k][0]);
         m.leaf = mesh(T, crowns[b.k], green[b.k]);
         m.kind = b.k;
         m.add(m.leaf);
@@ -727,6 +754,7 @@ export function jar(w, { W, H, SIZES }, draw, leaves) {
       }
       if (m.kind !== b.k) {
         m.kind = b.k;
+        m.geometry = forms[b.k];
         [m.leaf.geometry, m.leaf.material] = [crowns[b.k], green[b.k]];
       }
       m.material = looks[b.k][b.face ? 1 : 0];

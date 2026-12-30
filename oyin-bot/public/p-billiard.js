@@ -4,6 +4,8 @@ import { sound } from './fx.js';
 import { three, world, tell, loading } from './hajm.js';
 import { still } from './canvas.js';
 import { table } from './sahna.js';
+import { facing, moved, feels } from './ropara3.js';
+import { MOODS } from './tirik3.js';
 import './pool-sim.js';
 
 const sim = globalThis.PoolSim;
@@ -30,6 +32,7 @@ let strike = 0;
 
 export const how = (g) => (g.winner === null ? 'draw' : g.winner === g.me ? 'win' : 'loss');
 export const wait = (g) => (g.last && playing ? g.last.ms + 600 : 0);
+export const mood = (seat, emoji) => feels(seat, MOODS[emoji]);
 const busy = () => Boolean(playing);
 const myShot = () => state && state.mine && !busy();
 
@@ -323,6 +326,7 @@ function turnBy(deg) {
 export function render(root, g, ui) {
   uiRef = ui;
   state = g;
+  const foe = 1 - g.me;
   if (!canvas) build();
   if (shownShots === null) {
     shownShots = g.shots;
@@ -330,9 +334,14 @@ export function render(root, g, ui) {
     balls = g.balls;
   } else if (shownShots !== g.shots) {
     shownShots = g.shots;
-    if (g.last) replay(g.last, settle);
+    if (g.last) {
+      if (g.last.by === foe) moved(foe);
+      replay(g.last, () => {
+        if (state.status === 'active') g.last.by === foe ? feels(foe, g.last.foul ? 'yoq' : g.last.got ? 'shod' : 'bosh') : g.last.got && feels(foe, 'chapak');
+        settle();
+      });
+    }
   }
-  const foe = 1 - g.me;
   const rack = (i) => {
     // Sharlar to'xtamaguncha yangi hisob ko'rsatilmaydi.
     const score = g.seats[i].score - (busy() && g.last.by === i ? g.last.got : 0);
@@ -343,6 +352,8 @@ export function render(root, g, ui) {
   };
   const top = make('div', 'pool-top');
   top.append(ui.seat(foe, { role: g.status === 'done' && !busy() && g.winner === foe ? '🏆' : '' }), rack(foe));
+  const over = g.status === 'done' && !busy();
+  facing(top, 'billiard', g, ui, [foe], () => ({ turn: g.status === 'active' && g.turn === foe && !busy(), end: !over ? null : g.winner === null ? 'durang' : g.winner === foe ? 'yutdi' : 'yutqazdi' })) && top.append(rack(foe));
   const foot = make('div', 'pool-foot');
   const on = myShot();
   foot.append(rack(g.me));

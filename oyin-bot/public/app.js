@@ -6,6 +6,7 @@ import { openShare } from './share.js';
 import { unpack } from './farq.js';
 import { howButton, howTurn, firstTime } from './how.js';
 import { board3d, KINDS as DEEP } from './doska3d.js';
+import { strip } from './ropara3.js';
 import { nardi } from './ustki.js';
 import { wanted, prefer, works, tell } from './hajm.js';
 import { sound, buzz, react, burst, soundButton, counts } from './fx.js';
@@ -141,7 +142,10 @@ function connect() {
     }
     if (msg.t === 'react') {
       react(msg.emoji, $(`${msg.mine ? '#mine' : '#rival'} .face`));
-      if (!msg.mine) deep?.mood?.(MOODS[msg.emoji]);
+      if (!msg.mine) {
+        deep?.mood?.(MOODS[msg.emoji]);
+        face3?.mood(0, MOODS[msg.emoji]);
+      }
       return;
     }
     const was = g;
@@ -163,9 +167,10 @@ function connect() {
     if (was) effects(was);
     const shown = world(g.kind);
     render();
+    if (was && !g.local && was.status === 'active' && was.turn !== g.me && stamp(was) !== stamp(g)) face3?.act(0);
     if (shown && !g.local && was?.status !== 'active' && g.status === 'active' && !g.last?.length && !g.extra?.table?.length && !g.extra?.out) {
       const people = [['#mine', g.me], ['#rival', g.me === 'w' ? 'b' : 'w']].map(([id, c]) => ({ name: g.players[c].name, face: $(`${id} .face`) }));
-      intro({ kind: g.kind, title: { chess: 'Shaxmat', checkers: 'Shashka', durak: 'Durak' }[g.kind], people });
+      intro({ kind: g.kind, title: { chess: 'Shaxmat', checkers: 'Shashka', durak: 'Durak', nardi: 'Nardi', domino: 'Domino', sea: 'Dengiz jangi' }[g.kind], people });
     }
     slide(was);
     if (TABLES[g.kind] && !was) $('#sound').before($('#how')); // pastki qator ekranga sigʻmasligi mumkin
@@ -345,6 +350,26 @@ $('#promo').addEventListener('close', () => {
 let cells = [];
 // ---------- Hajmli koʻrinish ----------
 let deep = null; // ochilgan 3D doska
+// Roʻparada oʻtirgan raqib: ismi yozilgan qatorning orqasida oʻzi koʻrinadi.
+const FACE = ['durak', 'domino', 'nardi', 'sea'];
+let face3 = null;
+function goFace() {
+  if (g.local || !FACE.includes(g.kind) || !g.players?.w || !g.players?.b) return;
+  if (!face3) {
+    face3 = strip(g.kind, () => {
+      const on = face3.on;
+      $('#rival').classList.toggle('jonli', on);
+      document.body.classList.toggle('ropa', on);
+      if (on) $('#rival').prepend(face3);
+      else face3.remove();
+      render();
+    });
+  }
+  const c = g.me === 'w' ? 'b' : 'w';
+  const { counts, rival } = g.extra || {};
+  face3.show([{ id: 0, ...rivalNow(), n: rival ? 0 : counts?.[c] ?? 0 }]);
+  $('#rival').dataset.n = !rival && counts && ['durak', 'domino'].includes(g.kind) ? g.kind === 'durak' ? `🃏 ${counts[c]}` : `${counts[c]} ta tosh` : '';
+}
 let asked = false;
 let loading = false;
 async function goDeep() {
@@ -612,6 +637,7 @@ function render() {
     }
   });
   goDeep();
+  goFace();
   showDeep();
   deepButton();
 
@@ -709,7 +735,7 @@ function tick() {
     const el = $(`${id} .clock`);
     el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
     el.className = `clock${on ? ' on' : ''}${on && s <= 30 ? ' low' : ''}`;
-    $(id).className = `player${on ? ' moves' : ''}${on && g.robot && c !== g.me ? ' thinks' : ''}`;
+    $(id).className = `player${on ? ' moves' : ''}${on && g.robot && c !== g.me ? ' thinks' : ''}${id === '#rival' && face3?.on ? ' jonli' : ''}`;
   }
 }
 setInterval(tick, 250);

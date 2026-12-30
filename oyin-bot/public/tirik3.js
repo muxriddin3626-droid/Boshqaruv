@@ -33,8 +33,8 @@ export function living(T, { girl, seat = 0, sit = true }) {
   me.mood = (name, to) => {
     if (LONG[name]) act = { name, from: performance.now(), to };
   };
-  // pose - doimiy holat, look - qaraydigan joy (sahnada), hand - oʻng qoʻli turadigan joy (xokkey).
-  me.step = (now, dt, { pose = '', look = null, hand = null } = {}) => {
+  // pose - doimiy holat, look - qaraydigan joy (sahnada), hand - oʻng qoʻli turadigan joy (xokkey), hold - [chap, oʻng] tinch paytda qoʻli turadigan joy (karta, kiy).
+  me.step = (now, dt, { pose = '', look = null, hand = null, hold = null } = {}) => {
     const t = now / 1000 + seat * 1.9;
     const breath = Math.sin(t * 1.5);
     box.updateWorldMatrix(true, false);
@@ -45,7 +45,7 @@ export function living(T, { girl, seat = 0, sit = true }) {
     const name = act?.name || pose;
     let [bow, pitch, yaw, roll, speed, turn] = [0.1, 0, 0, 0, 7, 0];
     let elbow = null;
-    goal.forEach((v, k) => v.copy(rest[k]));
+    goal.forEach((v, k) => v.copy(hold?.[k] || rest[k]));
     if (look) box.worldToLocal(aim.set(...look));
     else {
       // Goh stolga, goh sherigiga, goh sizga qaraydi.

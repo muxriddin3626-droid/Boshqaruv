@@ -5,10 +5,13 @@ import { still } from './canvas.js';
 import { stage3 } from './hajm.js';
 import { jar } from './sahna2.js';
 import { how, hint, seats, shout } from './race.js';
+import { facing, moved, feels, ending } from './ropara3.js';
+import { MOODS } from './tirik3.js';
 import './meva-sim.js';
 
 export { how, hint };
 export const quiet = true;
+export const mood = (seat, emoji) => feels(seat, MOODS[emoji]);
 export const clock = true;
 const sim = globalThis.mevaSim;
 const { W, H, LINE, TOP, SIZES, STEP, END, COOL } = sim;
@@ -21,76 +24,197 @@ const SKIN = [
 ];
 let my = null;
 
-export function fruit(ctx, x, y, r, k, turn = 0, face = '') {
-  const [light, dark, leaf] = SKIN[k];
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(turn);
-  ctx.scale(r, r);
-  const dot = (a, b, c, color) => {
+// Tasodifga oʻxshash, lekin har safar bir xil chiqadigan nuqtalar.
+const at = (n) => ((Math.sin(n * 127.1) * 43758.5453) % 1 + 1) % 1;
+// Birlik doira ichiga meva poʻsti: rangi, dogʻlari, yoʻllari.
+function peel(ctx, k) {
+  const [light, dark] = SKIN[k];
+  const spot = (a, b, c, color) => {
     ctx.fillStyle = color;
     ctx.beginPath();
     ctx.arc(a, b, c, 0, 7);
     ctx.fill();
   };
-  dot(0, 0, 1, dark);
-  dot(-0.03, -0.05, 0.92, light);
-  if (k === 10) {
-    // Tarvuz yo'llari
-    ctx.strokeStyle = '#1f7a34';
-    ctx.lineWidth = 0.15;
-    for (const a of [-0.62, -0.22, 0.22, 0.62]) {
-      const tall = Math.sqrt(0.8 - a * a);
+  const glow = (x, y, r, color) => {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, color);
+    g.addColorStop(1, `${color.slice(0, 7)}00`);
+    ctx.fillStyle = g;
+    ctx.fillRect(-1.1, -1.1, 2.2, 2.2);
+  };
+  const base = ctx.createRadialGradient(-0.3, -0.35, 0.1, 0, 0, 1.08);
+  base.addColorStop(0, light);
+  base.addColorStop(1, dark);
+  ctx.fillStyle = base;
+  ctx.fillRect(-1.1, -1.1, 2.2, 2.2);
+  ctx.lineCap = 'round';
+  if (k === 1) for (let i = 0; i < 46; i++) {
+    const [x, y] = [((i * 7) % 11) * 0.19 - 0.95 + (i % 2) * 0.09, Math.floor(i / 6) * 0.26 - 0.85];
+    spot(x, y + 0.02, 0.05, '#9c1028');
+    spot(x, y, 0.034, '#ffe08a');
+  }
+  if (k === 3) for (let i = 0; i < 170; i++) spot(at(i) * 2 - 1, at(i + 300) * 2 - 1, 0.018, i % 2 ? '#c95d0055' : '#ffd98a66');
+  if (k === 4) glow(0, -0.9, 0.7, '#ffcf6a90');
+  if (k === 5) {
+    glow(0.45, -0.75, 0.75, '#ffd257c0');
+    ctx.lineWidth = 0.028;
+    for (let i = 0; i < 60; i++) {
+      const x = at(i) * 2 - 1;
+      ctx.strokeStyle = i % 3 ? '#9c101c20' : '#ffd98a22';
       ctx.beginPath();
-      ctx.moveTo(a, -tall);
-      ctx.quadraticCurveTo(a * 1.7, 0, a, tall);
+      ctx.moveTo(x * 0.35, -0.9);
+      ctx.quadraticCurveTo(x * 1.25, 0, x * 0.8, 0.5 + at(i + 9) * 0.4);
+      ctx.stroke();
+    }
+    for (let i = 0; i < 26; i++) spot(at(i + 50) * 1.6 - 0.8, at(i + 80) * 1.5 - 0.6, 0.014, '#ffe9b8a0');
+  }
+  if (k === 6) {
+    glow(0.55, 0.35, 0.7, '#ffb03a90');
+    for (let i = 0; i < 90; i++) spot(at(i) * 2 - 1, at(i + 200) * 2 - 1, 0.013, '#5d6a1080');
+  }
+  if (k === 7) {
+    glow(-0.45, 0.15, 0.9, '#ff5a6ea0');
+    glow(0.6, -0.5, 0.7, '#ffe08ab0');
+    ctx.strokeStyle = '#c9484f70';
+    ctx.lineWidth = 0.05;
+    ctx.beginPath();
+    ctx.moveTo(0.1, -1);
+    ctx.quadraticCurveTo(0.42, -0.1, 0.16, 0.95);
+    ctx.stroke();
+  }
+  if (k === 8) for (let y = -5; y < 6; y++) for (let x = -5; x < 6; x++) {
+    const [a, b] = [(x + (y % 2 ? 0.5 : 0)) * 0.32, y * 0.21];
+    ctx.fillStyle = '#a8690a';
+    ctx.beginPath();
+    ctx.moveTo(a, b - 0.21);
+    ctx.lineTo(a + 0.16, b);
+    ctx.lineTo(a, b + 0.21);
+    ctx.lineTo(a - 0.16, b);
+    ctx.fill();
+    ctx.fillStyle = '#ffd24a';
+    ctx.beginPath();
+    ctx.moveTo(a, b - 0.165);
+    ctx.lineTo(a + 0.125, b);
+    ctx.lineTo(a, b + 0.165);
+    ctx.lineTo(a - 0.125, b);
+    ctx.fill();
+    spot(a, b + 0.02, 0.035, '#8a5208');
+  }
+  if (k === 9) {
+    ctx.strokeStyle = '#f4f3cfb0';
+    ctx.lineWidth = 0.022;
+    for (let i = 0; i < 120; i++) {
+      const [x, y, d] = [at(i) * 2 - 1, at(i + 400) * 2 - 1, at(i + 800) * 6.3];
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x + Math.cos(d) * 0.12, y + Math.sin(d) * 0.12, x + Math.cos(d + 1) * 0.26, y + Math.sin(d + 1) * 0.26);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = '#6fa83090';
+    ctx.lineWidth = 0.05;
+    for (const a of [-0.62, -0.2, 0.2, 0.62]) {
+      ctx.beginPath();
+      ctx.moveTo(a * 0.3, -1);
+      ctx.quadraticCurveTo(a * 1.9, 0, a * 0.3, 1);
       ctx.stroke();
     }
   }
-  if (k === 1) for (const [a, b] of [[-0.55, -0.25], [0.55, -0.25], [-0.3, 0.62], [0.3, 0.62], [0, -0.48], [-0.7, 0.2], [0.7, 0.2]]) dot(a, b, 0.055, '#ffe9a8');
-  if (k === 8) {
-    ctx.strokeStyle = '#c98a08aa';
-    ctx.lineWidth = 0.05;
+  if (k === 10) for (const a of [-0.95, -0.52, -0.1, 0.32, 0.76]) {
+    // Tarvuz yoʻllari: chetlari arra tishidek
+    ctx.fillStyle = '#12531f';
     ctx.beginPath();
-    for (let a = -0.6; a < 0.7; a += 0.4) {
-      const t = Math.sqrt(0.84 - a * a) * 0.9;
-      ctx.moveTo(a - 0.25, -t);
-      ctx.lineTo(a + 0.25, t);
-      ctx.moveTo(a + 0.25, -t);
-      ctx.lineTo(a - 0.25, t);
+    for (let i = 0; i <= 24; i++) {
+      const y = i / 12 - 1;
+      ctx.lineTo(a * Math.sqrt(Math.max(0, 1.02 - y * y)) + 0.055 + at(i + a * 50) * 0.075, y);
     }
-    ctx.stroke();
+    for (let i = 24; i >= 0; i--) {
+      const y = i / 12 - 1;
+      ctx.lineTo(a * Math.sqrt(Math.max(0, 1.02 - y * y)) - 0.055 - at(i + 70 + a * 50) * 0.075, y);
+    }
+    ctx.fill();
   }
-  // Barg
-  ctx.fillStyle = leaf;
-  for (const a of k === 8 ? [-0.7, 0, 0.7] : k === 1 || k === 4 ? [-1, 1] : [0.8]) {
+}
+const pictures = [];
+// Tekis koʻrinish: bir marta chiziladi, keyin tayyor rasm qoʻyiladi (telefonga yengil).
+function drawn(k) {
+  if (pictures[k]) return pictures[k];
+  const c = document.createElement('canvas');
+  c.width = c.height = 240;
+  const ctx = c.getContext('2d');
+  ctx.translate(120, 136);
+  ctx.scale(100, 100);
+  const [light, dark, leaf] = SKIN[k];
+  const disc = (x, y, r) => {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, 7);
+  };
+  const petal = (a, long, wide, color) => {
     ctx.save();
     ctx.translate(0, -0.9);
     ctx.rotate(a);
+    ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.ellipse(0, -0.17, 0.13, 0.27, 0, 0, 7);
+    ctx.ellipse(0, -long * 0.8, wide, long, 0, 0, 7);
     ctx.fill();
     ctx.restore();
+  };
+  if (k === 8) for (const a of [-0.9, 0.9, -0.45, 0.45, 0]) petal(a, 0.34, 0.12, a ? '#2f8a3f' : '#49a84f');
+  if (k === 2) for (const [x, y, r] of [[-0.55, -0.45, 0.4], [0, -0.55, 0.42], [0.55, -0.45, 0.4], [-0.35, 0.02, 0.42], [0.35, 0.02, 0.42], [-0.62, 0.2, 0.32], [0.62, 0.2, 0.32], [0, 0.38, 0.42], [0, 0.72, 0.28]]) {
+    const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.05, x, y, r);
+    g.addColorStop(0, '#f1e4ff');
+    g.addColorStop(0.3, light);
+    g.addColorStop(1, dark);
+    ctx.fillStyle = g;
+    disc(x, y, r);
+    ctx.fill();
+  } else {
+    ctx.save();
+    disc(0, 0, 1);
+    ctx.clip();
+    peel(ctx, k);
+    const dim = ctx.createRadialGradient(-0.25, -0.35, 0.3, 0, 0, 1.05);
+    dim.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    dim.addColorStop(1, 'rgba(40, 0, 10, .45)');
+    ctx.fillStyle = dim;
+    ctx.fillRect(-1, -1, 2, 2);
+    ctx.restore();
+    ctx.fillStyle = '#ffffff80';
+    ctx.beginPath();
+    ctx.ellipse(-0.42, -0.5, 0.25, 0.13, -0.7, 0, 7);
+    ctx.fill();
   }
-  ctx.fillStyle = '#ffffff66';
-  ctx.beginPath();
-  ctx.ellipse(-0.45, -0.5, 0.24, 0.13, -0.7, 0, 7);
-  ctx.fill();
-  // Yuzi
-  for (const a of [-0.3, 0.3]) {
-    if (face === 'wow') dot(a, -0.02, 0.13, '#2b2130');
-    else dot(a, 0, 0.1, '#2b2130');
-    dot(a - 0.03, -0.05, 0.035, '#fff');
-    dot(a * 1.75, 0.2, 0.1, '#ff8fa655');
+  if (k !== 8) {
+    ctx.strokeStyle = '#6b4a22';
+    ctx.lineWidth = 0.075;
+    ctx.beginPath();
+    ctx.moveTo(0, -0.86);
+    ctx.quadraticCurveTo(0.03, -1.1, 0.14, -1.24);
+    ctx.stroke();
+    for (const a of k === 1 || k === 4 ? [-1.5, -0.8, 0.8, 1.5] : [1.05]) petal(a, 0.2, 0.1, leaf);
   }
-  ctx.strokeStyle = '#2b2130';
-  ctx.lineWidth = 0.07;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  if (face === 'wow') ctx.arc(0, 0.27, 0.09, 0, 7);
-  else ctx.arc(0, 0.12, 0.14, 0.3, 2.84);
-  ctx.stroke();
+  return (pictures[k] = c);
+}
+export function fruit(ctx, x, y, r, k, turn = 0, face = '') {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(turn);
+  ctx.scale(r, r);
+  ctx.drawImage(drawn(k), -1.2, -1.36, 2.4, 2.4);
+  if (face) eyes(ctx);
   ctx.restore();
+}
+// Idish toʻlib borayotganda qoʻrqqan yuz.
+function eyes(ctx) {
+  for (const a of [-0.3, 0.3]) for (const [r, color] of [[0.19, '#fff'], [0.1, '#2b2130']]) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(a, -0.02, r, 0, 7);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#2b2130';
+  ctx.beginPath();
+  ctx.ellipse(0, 0.33, 0.09, 0.12, 0, 0, 7);
+  ctx.fill();
 }
 
 const now = () => (performance.now() - my.zero) / my.scale;
@@ -124,16 +248,17 @@ function drop() {
   my.sent = performance.now();
   my.ui.send(`${my.s.t}:${x}`);
   sound('card');
+  moved(my.g.me);
 }
 
-// 3D shar ustiga yopishtiriladigan yuz.
+// 3D meva ustiga yopishtiriladigan poʻst.
 function face(ctx, k, mood) {
-  ctx.fillStyle = SKIN[k][1];
-  ctx.fillRect(0, 0, 256, 256);
-  ctx.beginPath();
-  ctx.arc(128, 128, 128, 0, 7);
-  ctx.clip();
-  fruit(ctx, 128, 128, 124, k, 0, mood);
+  ctx.save();
+  ctx.translate(128, 128);
+  ctx.scale(128, 128);
+  peel(ctx, k);
+  if (mood) eyes(ctx);
+  ctx.restore();
 }
 function draw(ctx, w, h, time, w3) {
   advance();
@@ -252,6 +377,13 @@ export function frame(g, ui) {
   if (g.status === 'active' && g.drops.length < my.s.drops && performance.now() - my.sent > 4000) resume(g, ui);
   if (g.status === 'done') sim.run(my.s, END);
   seats(my.top, g, ui, (s) => `${NAMES[s.big]}`, (s, i) => (i === g.me && g.status === 'active' ? my.s.score : s.score));
+  facing(my.top, 'meva', g, ui, [g.me, ...ui.others()], (s, i) => ({ turn: false, end: ending(g, i) }));
+  // Hisobi oshgan raqib meva tashlaydi, katta meva chiqsa quvonadi.
+  my.old ||= {};
+  g.seats.forEach((s, i) => {
+    if (i !== g.me && my.old[i] !== undefined && s.score !== my.old[i]) s.score - my.old[i] > 25 ? feels(i, 'shod') : moved(i);
+    my.old[i] = s.score;
+  });
   my.score = my.top.querySelector(`[data-seat="${g.me}"] .score b`);
   my.shown = null;
   my.el.run();
@@ -260,7 +392,7 @@ export function render(root, g, ui) {
   if (my?.id !== g.id) {
     my = { id: g.id, g, top: make('div'), x: W / 2, sent: 0 };
     resume(g, ui);
-    my.el = stage3('field-fruit', 'Meva idishi. Barmoqni surib, qoʻyib yuborsangiz meva tushadi', W / H, draw, (w) => jar(w, sim, face, SKIN.map((x) => x[2])), { area: 9, soft: 2048 });
+    my.el = stage3('field-fruit', 'Meva idishi. Barmoqni surib, qoʻyib yuborsangiz meva tushadi', W / H, draw, (w) => jar(w, sim, face, SKIN.map((x) => x[2])), { area: 9, soft: 1024 });
     touch(my.el);
   }
   if (my.top.parentNode !== root) root.replaceChildren(my.top, my.el.box, make('div', 'fruit-row'));

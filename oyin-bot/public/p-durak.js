@@ -2,6 +2,8 @@
 import { cardFace, suitIcon } from './cards.js';
 import { make, button, cardName, spread, RANKS, closeHint } from './table.js';
 import { sound } from './fx.js';
+import { facing, moved, feels } from './ropara3.js';
+import { MOODS } from './tirik3.js';
 
 let seen = { hand: new Set(), table: new Set() };
 const MEDAL = ['', '🥇', '🥈', '🥉'];
@@ -16,8 +18,13 @@ export function hint(g, ui) {
 }
 export const how = (g) => (g.loser === g.me ? 'loss' : g.loser === null ? 'draw' : 'win');
 export const lost = '🤡';
+export const mood = (seat, emoji) => feels(seat, MOODS[emoji]);
 export function effects(was, g) {
-  if (JSON.stringify([was.table, was.prev]) !== JSON.stringify([g.table, g.prev])) sound('card');
+  if (JSON.stringify([was.table, was.prev]) !== JSON.stringify([g.table, g.prev])) {
+    sound('card');
+    if (was.turn !== g.me) moved(was.turn);
+    if (g.prev && !was.prev && g.prev.how !== 'bito' && g.prev.by !== g.me) feels(g.prev.by, 'xafa');
+  }
 }
 
 function seat(i, g, ui) {
@@ -73,6 +80,9 @@ export function render(root, g, ui) {
   if (can('bito')) acts.append(button('act', g.taking ? 'Boʻldi, olsin' : '✔ Bito', () => play('bito')));
   if (can('oldi')) acts.append(button('act take', '✋ Olaman', () => play('oldi')));
   if (!acts.children.length && g.status === 'active') acts.append(ui.text('span', 'say', hint(g, ui)));
+  facing(top, 'durak', g, ui, ui.others(), (s, i) => ({
+    n: s.hand ? 0 : s.count, turn: g.status === 'active' && g.turn === i, gone: false, end: g.status === 'done' ? (g.loser === i ? 'yutqazdi' : 'yutdi') : s.place ? 'yutdi' : null,
+  }));
   root.replaceChildren(top, mid, acts, hand);
 }
 

@@ -20,7 +20,8 @@ export function prefer(on) {
     // saqlash taqiqlangan
   }
 }
-const test = () => read() === 'sinov'; // sinovda videokartasiz ham chizilsin
+export const testing = () => read() === 'sinov';
+const test = testing; // sinovda videokartasiz ham chizilsin
 // Ochildimi yoki yo'qmi: serverga faqat natija boradi, shunda muammo ko'rinadi.
 const told = new Set();
 export function tell(how) {
@@ -67,8 +68,8 @@ let live = null; // bir vaqtda bitta sahna: telefon xotirasi tejaladi
 const LEVELS = [2, 1.5, 1.1, 0.8];
 
 // gl - bo'sh canvas. lost() - videokarta uzilsa yoki telefon ulgurmasa chaqiriladi.
-export function world(T, gl, lost, { fov = 38, area = 12, soft = 1024, keep = false, most = 2 } = {}) {
-  live?.end();
+export function world(T, gl, lost, { fov = 38, area = 12, soft = 1024, keep = false, most = 2, beside = false } = {}) {
+  if (!beside) live?.end(); // beside - doska yonidagi kichik sahna: asosiysiga tegmaydi
   const out = new T.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, powerPreference: 'high-performance' });
   out.toneMapping = T.NeutralToneMapping;
   out.shadowMap.enabled = true;
@@ -97,7 +98,7 @@ export function world(T, gl, lost, { fov = 38, area = 12, soft = 1024, keep = fa
   const spot = new T.Vector2();
   const flat = new T.Plane(new T.Vector3(0, 1, 0), 0);
   const dead = () => {
-    if (live !== w) return;
+    if (live !== w && !beside) return;
     tell('uzildi');
     lost();
   };
@@ -122,6 +123,7 @@ export function world(T, gl, lost, { fov = 38, area = 12, soft = 1024, keep = fa
     w.resize(x, y);
     out.render(scene, camera);
   };
+  w.slower = () => level < LEVELS.length - 1 && Boolean(++level);
   // Kadrlar siyraklashsa avval aniqlik, keyin soya kamayadi, bo'lmasa tekis ko'rinishga qaytadi.
   w.pace = (now) => {
     const gap = now - last;
@@ -197,7 +199,7 @@ export function world(T, gl, lost, { fov = 38, area = 12, soft = 1024, keep = fa
     out.dispose();
     out.forceContextLoss();
   };
-  live = w;
+  if (!beside) live = w;
   tell(`ochildi ${Math.round(performance.now() / 1000)}s`); // sahifa ochilgandan beri necha soniya kutildi
   return w;
 }
