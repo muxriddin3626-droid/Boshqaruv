@@ -4,9 +4,11 @@ import { paint, mesh, weld, picture, still } from './hajm.js';
 import { halo, sparks, soft } from './muhit.js';
 import { tiles, glowing, sky, painted, domed } from './sahna.js';
 import { motor } from './mashina.js';
+import { trackside } from './tomosha.js';
 import { asphalt, soil, kerb, rail, tree, range, clouds, mirror } from './manzara.js';
 
 const HALF = 4.4; // yo'l enining yarmi
+const MIDS = [0.2, 0.42, 0.8]; // aylananing shu joylarida ham tribuna turadi
 const [STEP, N, FAR] = [3, 80, 232]; // yo'l bo'lagi, ularning soni, ko'rinadigan masofa
 
 // ---------- Uch xil joy ----------
@@ -160,22 +162,7 @@ export function race(w, sim, colors) {
   const marks = many(new T.PlaneGeometry(0.3, 2).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#0b0b12', transparent: true, opacity: 0.3, depthWrite: false }), 120, false);
   const tracks = [];
 
-  // Tribuna: muxlislar rasmi pog'onalarga yopishtiriladi.
-  const fans = picture(T, 512, 128, (c) => {
-    c.fillStyle = '#2b2750';
-    c.fillRect(0, 0, 512, 128);
-    for (let y = 0; y < 5; y++) for (let x = 0; x < 30; x++) {
-      const k = (x * 7 + y * 13) % 11;
-      c.fillStyle = ['#ff5a6e', '#ffd23f', '#38e8ff', '#7dff9a', '#ffffff', '#ff8fd0'][k % 6];
-      c.fillRect(x * 17 + 3, y * 25 + 12 - (k % 3) * 2, 12, 14);
-      c.fillStyle = ['#f3c39c', '#d99a6c', '#8a5a3a'][k % 3];
-      c.beginPath();
-      c.arc(x * 17 + 9, y * 25 + 7 - (k % 3) * 2, 5, 0, 7);
-      c.fill();
-    }
-  });
-  const stands = many(new T.PlaneGeometry(26, 6.4).rotateX(-0.75).rotateY(-Math.PI / 2).translate(0, 2.7, 0), new T.MeshBasicMaterial({ map: fans, side: T.DoubleSide }), 8, false);
-  const flags = many(weld(T, [[new T.CylinderGeometry(0.05, 0.05, 5, 6), [0, 2.5, 0]], [new T.BoxGeometry(0.06, 1.1, 1.7), [0, 4.4, 0.85]]]), paint(T, '#ff3f6a', 0.5, { emissive: '#ff3f6a', emissiveIntensity: 0.4 }), 20, false);
+  const show = trackside(w, many, put);
 
   // Shu joyga xos daraxt, uy va chiroqlar.
   let world = -1;
@@ -200,6 +187,7 @@ export function race(w, sim, colors) {
   function dress(k) {
     world = k;
     look = LOOKS[k];
+    show.dress(k);
     // Kunduzi chiroq va mashina ostidagi yog'du deyarli ko'rinmaydi.
     for (const m of cars) m.beams.forEach((b, q) => (b.material.opacity = look.night ? [0.16, 0.6][q] : 0));
     for (const m of sets) {
@@ -298,7 +286,19 @@ export function race(w, sim, colors) {
   const cars = colors.map((c, k) => motor(w, c, k + 1));
   scene.add(...cars);
 
-  w.sized = () => camera.updateProjectionMatrix();
+  // Tik ekranda ko'rish burchagi kengayadi (yo'l eni sig'sin), rasm esa tugmalar balandligiga qarab yuqoriga suriladi.
+  let open = 1;
+  let shift = '';
+  let slim = 0; // tor va baland ekran: kamera orqaroqda va mashina ortidan ko'proq suriladi
+  w.frame = (W, H, low) => {
+    const key = `${W},${H},${low}`;
+    if (key === shift) return;
+    shift = key;
+    open = Math.max(0.8, Math.min(1.42, (0.78 * H) / W));
+    slim = H > W * 1.4 ? 1 : 0;
+    if (low && H > W) camera.setViewOffset(W, H, 0, Math.round(low * 0.62), W, H);
+    else camera.clearViewOffset();
+  };
   camera.fov = 58;
   let [pan, rush, jolt] = [0, 0, 0];
   const FIRST = 46;
@@ -356,7 +356,7 @@ export function race(w, sim, colors) {
       r.shape.setDrawRange(0, r.i);
       r.shape.attributes.position.needsUpdate = r.shape.attributes.uv.needsUpdate = true;
     }
-    const all = [...sets, cones, belts, pools, tanks, halos, pads, ramps, decks, ...signs, posts, marks, stands, flags, puffs];
+    const all = [...sets, cones, belts, pools, tanks, halos, pads, ramps, decks, ...signs, posts, marks, ...show.list(), puffs];
     for (const m of all) m.userData.n = 0;
     const last = z0 + FAR - 6;
     for (let k = Math.floor((eye + FAR) / 11); k * 11 > eye; k--) for (const q of [-1, 1]) {
@@ -376,9 +376,15 @@ export function race(w, sim, colors) {
         }
       }
       if (near < 45 || (z > 0 && z < FIRST + 38)) {
-        put(flags, c + q * HALF * 1.55, 0, z0 - z - 3);
+        show.flag(c + q * HALF * 1.5, z0 - z - 3, k + q, now);
         continue; // bu yerda tribuna turadi
       }
+      if (MIDS.some((m) => Math.abs(inLap - sim.LAP * m) < 17)) {
+        show.flag(c + q * HALF * 1.5, z0 - z - 3, k + q, now);
+        continue;
+      }
+      // Yo'l bo'yidagi muxlislar: joyi har aylanada bir xil.
+      if (z < z0 + 150 && (Math.round(inLap / 11) * 7 + (q > 0 ? 3 : 0)) % 5 < 2) show.fans(c + q * (HALF * 1.36 + 1.5), z0 - z - 4, q, r, now);
       if (flats.length && r % 2) put(flats[r % 3], x + q * (13 + (r % 4) * 3), 0, z0 - z, 1, (r % 3) * 0.1);
       if (!flats.length && r % 9 === 2) put(homes, x + q * 9, 0, z0 - z, 1.1, -q * 0.5);
       const size = 0.95 + (r % 5) * 0.14;
@@ -402,8 +408,18 @@ export function race(w, sim, colors) {
     if (gate.visible) {
       words.material = boards[lap];
       gate.position.set(center(line), high(z0 - line), z0 - line);
-      for (const q of [-1, 1]) for (const d of [-16, 14]) put(stands, center(line + d) + q * HALF * 2.1, 0, z0 - line - d, 1, q > 0 ? 0 : Math.PI);
+      for (const q of [-1, 1]) for (const d of [-16, 14]) show.stand(center(line + d) + q * HALF * 1.85, z0 - line - d, q, now);
     }
+    const places = [line];
+    for (const m of MIDS) {
+      const at = (Math.floor((eye - 14 - sim.LAP * m) / sim.LAP) + 1) * sim.LAP + sim.LAP * m;
+      if (at < last && at < sim.LONG) {
+        places.push(at);
+        for (const q of [-1, 1]) show.stand(center(at) + q * HALF * 1.85, z0 - at, q, now);
+      }
+    }
+    const beside = places.reduce((a, b) => (Math.abs(b - z0) < Math.abs(a - z0) ? b : a));
+    w.cheer = Math.max(0, 1 - Math.max(0, Math.abs(beside - z0) - 25) / 110); // muxlislar qanchalik yaqin
     road.items.forEach((a, k) => {
       if (a.z < eye || a.z > last - 9 || (k < s.passed && a.t !== 's' && a.t !== 'r' && Math.abs(a.x - x0) < 0.45 && !(s.air && a.t === 'k'))) return;
       const [x, z] = [center(a.z) + a.x * HALF, z0 - a.z];
@@ -440,7 +456,7 @@ export function race(w, sim, colors) {
       m.shell.rotation.z = (mine ? s.lean * 0.06 : 0) + m.swing * 0.12;
       m.shell.position.y = still ? 0 : Math.sin(now / 45 + k) * 0.012;
       for (const q of m.wheels) q.rotation.x = -c[0] / 0.37;
-      m.fire.visible = Boolean(c[2] & 1);
+      m.fire.visible = Boolean(c[2] & 1) || (mine && s.shift);
       // Tormoz bosilganda orqa chiroq yarqiraydi.
       m.stop.material.opacity = c[2] & 8 ? 0.95 : 0.34;
       m.stop.scale.set(c[2] & 8 ? 3.1 : 2.5, c[2] & 8 ? 1.3 : 0.7, 1);
@@ -481,18 +497,19 @@ export function race(w, sim, colors) {
     if (!still && s.fire && Math.random() < 0.5) spark.emit([own.position.x, own.position.y + 0.4, 2.4], { n: 3, colors: ['#7fb0ff', '#ffd9a0'], power: 1.5, up: 1.6, life: 0.5 });
     // Drift qancha uzoq bo'lsa, uchqun shuncha issiq: turbo tayyor bo'lgani shundan bilinadi.
     if (!still && s.skid && Math.random() < 0.7) spark.emit([own.position.x + Math.sign(own.swing) * 0.9, 0.2, 1.4], { n: 2, colors: s.skid >= sim.DRIFT ? ['#ff9a1f', '#ffe27a'] : ['#7fd8ff', '#ffffff'], power: 2.4, up: 2.4, life: 0.4 });
+    if (!still && Math.abs(x0) > 1.05 && s.v > 12) spark.emit([own.position.x + Math.sign(x0) * 1, 0.55, 0.2], { n: 3, colors: ['#ffd9a0', '#ffb14a', '#ffffff'], power: 3.2, up: 3.4, life: 0.45 });
     hot = s.bump;
     spark.step(now);
-    pan += (x0 * HALF * 0.72 - pan) * 0.25;
+    pan += (x0 * HALF * (slim ? 0.84 : 0.72) - pan) * 0.25;
     rush += ((s.fire ? 1 : 0) - rush) * 0.08;
     jolt *= 0.88;
     const shake = still ? 0 : jolt * 0.3 + rush * 0.035;
-    const fov = 58 + Math.max(0, s.v - 45) * 0.08 + rush * 11;
+    const fov = (Math.atan(Math.tan(((58 + Math.max(0, s.v - 45) * 0.08 + rush * 11) * Math.PI) / 360) * open) * 360) / Math.PI;
     if (Math.abs(fov - camera.fov) > 0.05) {
       camera.fov = fov;
       camera.updateProjectionMatrix();
     }
-    camera.position.set(pan + Math.sin(now / 23) * shake, 2.95 - rush * 0.5 + own.position.y * 0.45 + Math.max(0, high(8.4)) + Math.sin(now / 17) * shake, 7.4 + rush * 0.6);
+    camera.position.set(pan + Math.sin(now / 23) * shake, 2.95 - rush * 0.5 + own.position.y * 0.45 + Math.max(0, high(8.4)) + Math.sin(now / 17) * shake, 7.4 + slim * 0.9 + rush * 0.6);
     camera.lookAt(pan * 0.92 + center(z0 + 22) * 0.35, 1.05 + high(-20) * 0.6 + own.position.y * 0.3, -12);
     camera.rotation.z += s.lean * 0.012 + own.swing * 0.06;
     // Marradan keyin kamera mashinani aylanib o'tadi, g'olibga qog'oz salyut otiladi.
@@ -500,7 +517,7 @@ export function race(w, sim, colors) {
     was = now;
     if (fin) {
       const k = Math.min(1, fin / 1.6);
-      const turn = k * k * (3 - 2 * k) * 2.5 + (still ? 0 : Math.sin(fin * 0.4) * 0.25);
+      const turn = (x0 > 0 ? -1 : 1) * k * k * (3 - 2 * k) * 2.5 + (still ? 0 : Math.sin(fin * 0.4) * 0.25);
       const far = 8.2 - k * 1.7;
       const { x, y, z } = own.position;
       camera.position.set(x * k + camera.position.x * (1 - k) + Math.sin(turn) * far, y + 3.5 - k * 1.5, z + Math.cos(turn) * far);
@@ -511,6 +528,7 @@ export function race(w, sim, colors) {
       }
     }
     paper.step(now);
+    show.step({ now, z0, sky: s.sky, v: s.v, pan, near: Math.abs(beside - z0) < 170 ? z0 - beside : null });
     w.sun.target.position.set(pan, 0, -6);
     w.sun.position.set(pan - 12, 20, 2);
   };

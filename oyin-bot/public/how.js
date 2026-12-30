@@ -291,7 +291,7 @@ export const GUIDE = {
   ]],
   avto: ['Mashina poygasi', '3 aylana, 6 ta mashina. Raqibdan oldin marraga yeting.', [
     [row(cap('<b>◀ ▶</b>', 'burish'), cap('<b>🟢</b>', 'gaz'), cap('<b>🔴</b>', 'tormoz')), 'Chap qoʻl bilan <b>◀ ▶ bosib buring</b>, oʻng qoʻl bilan <b>Gazni bosib turing</b>. Tezlik katta boʻlsa <b>Tormoz</b> bosing.'],
-    [row(cap('<b>◀ ▶</b>', 'tugma'), cap('<b>🏎</b>', 'rul'), cap('<b>👆</b>', 'barmoq')), 'Pastdan <b>oʻzingizga qulayini tanlang</b>: tugma, rul yoki barmoq. Barmoqda gaz oʻzi bosiladi.'],
+    [row(cap('<b>◀ ▶</b>', 'tugma'), cap('<b>🏎</b>', 'rul'), cap('<b>👆</b>', 'barmoq')), 'Boshida pastdan <b>oʻzingizga qulayini tanlang</b>: tugma, rul yoki barmoq. Poyga paytida chapdagi <b>🎮</b> bilan almashtirasiz. Barmoqda gaz oʻzi bosiladi.'],
     [row(cap('<b>🔴🔴🔴</b>', 'kuting'), cap('<b>🟢🔥</b>', 'bosing!')), '<b>Start turbosi</b>: chiroq yashil boʻlishi bilan 🔥 tugmani bosing, mashina otilib chiqadi.'],
     [row(cap('<b>⚡️</b>', 'ballon'), cap('<b>🔥</b>', 'nitro')), 'Koʻk ballonlarni yigʻing va <b>toʻgʻri yoʻlda 🔥 Nitro</b> bosing. Koʻk oʻqli yoʻlak <b>tekin turbo</b> beradi.'],
     [big('↪️', '💨', '⚡️'), '<b>Drift</b>: burilishning ichki tomonini ushlab turing, tormozni bir bosib olsangiz tezroq toʻladi. Chiziq toʻlsa, burilish oxirida tekin turbo.'],

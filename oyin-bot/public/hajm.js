@@ -67,7 +67,7 @@ let live = null; // bir vaqtda bitta sahna: telefon xotirasi tejaladi
 const LEVELS = [2, 1.5, 1.1, 0.8];
 
 // gl - bo'sh canvas. lost() - videokarta uzilsa yoki telefon ulgurmasa chaqiriladi.
-export function world(T, gl, lost, { fov = 38, area = 12, soft = 1024, keep = false } = {}) {
+export function world(T, gl, lost, { fov = 38, area = 12, soft = 1024, keep = false, most = 2 } = {}) {
   live?.end();
   const out = new T.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, powerPreference: 'high-performance' });
   out.toneMapping = T.NeutralToneMapping;
@@ -103,7 +103,7 @@ export function world(T, gl, lost, { fov = 38, area = 12, soft = 1024, keep = fa
   };
   gl.addEventListener('webglcontextlost', dead);
   w.resize = (x, y) => {
-    const k = Math.min(LEVELS[level], devicePixelRatio || 1);
+    const k = Math.min(LEVELS[level], most, devicePixelRatio || 1);
     if (!x || !y || size === `${x},${y},${k}`) return;
     size = `${x},${y},${k}`;
     out.setPixelRatio(k);
@@ -111,6 +111,12 @@ export function world(T, gl, lost, { fov = 38, area = 12, soft = 1024, keep = fa
     camera.aspect = x / y;
     camera.updateProjectionMatrix();
     w.sized?.(x, y);
+  };
+  // Sahna ichida boshqa narsa suratga olingach, o'lcham qaytadi va kadr darrov qayta chiziladi (ekran yalt etmaydi).
+  w.renew = () => {
+    const [x, y] = size.split(',').map(Number);
+    size = '';
+    if (x) w.render(x, y);
   };
   w.render = (x, y) => {
     w.resize(x, y);
@@ -210,6 +216,7 @@ export function stage3(cls, label, ratio, flat, build, options) {
     }
     flat(ctx, w, h, now, w3);
   });
+  if (options?.sharp) el.sharp = options.sharp;
   el.box = document.createElement('div');
   el.box.className = 'arena-box';
   const soon = loading();

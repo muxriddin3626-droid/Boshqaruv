@@ -25,7 +25,7 @@ export function stage(cls, label, ratio, draw) {
     if (sharp > 2 && last) slow = Math.max(0, slow + (now - last > 24 ? 1 : -0.34));
     last = now;
     if (slow > 24) sharp = 2;
-    const k = Math.min(sharp, devicePixelRatio || 1);
+    const k = Math.min(sharp, el.sharp || 3, devicePixelRatio || 1);
     if (el.width !== Math.round(w * k) || el.height !== Math.round(h * k)) [el.width, el.height] = [Math.round(w * k), Math.round(h * k)];
     ctx.setTransform(k, 0, 0, k, 0, 0);
     draw(ctx, w, h, now);

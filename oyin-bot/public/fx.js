@@ -66,6 +66,9 @@ const SOUNDS = {
   nitro: () => { noise(0, 0.9, 500, 0.4, 3800); tone(90, 0, 0.7, { type: 'sawtooth', to: 260, vol: 0.14 }); },
   beep: () => tone(440, 0, 0.16, { type: 'square', vol: 0.09 }),
   go: () => tone(880, 0, 0.5, { type: 'square', vol: 0.1 }),
+  pass: () => { noise(0, 0.42, 700, 0.34, 2600); tone(210, 0, 0.45, { type: 'sawtooth', to: 95, vol: 0.09 }); },
+  gear: () => { noise(0, 0.07, 1500, 0.26, 300); tone(95, 0, 0.09, { type: 'square', to: 50, vol: 0.1 }); },
+  scrape: () => noise(0, 0.16, 6500, 0.16, 3000),
   skid: () => noise(0, 0.28, 3200, 0.12, 1500),
   kick: () => { tone(170, 0, 0.13, { type: 'triangle', to: 48, vol: 0.7 }); noise(0, 0.06, 3400, 0.5, 700); },
   post: () => { tone(620, 0, 0.7, { type: 'triangle', to: 590, vol: 0.32 }); tone(1480, 0, 0.45, { to: 1440, vol: 0.14 }); noise(0, 0.04, 5000, 0.3); },
@@ -75,7 +78,10 @@ const SOUNDS = {
 // Motor ovozi: har kadrda chaqiriladi, chaqirilmay qolsa o'zi o'chadi. pace 0..1, hot - nitro yoki drift.
 let motor;
 export function engine(pace, hot = 0) {
-  if (!on || !ctx || ctx.state !== 'running') return void motor?.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
+  if (!on || !ctx || ctx.state !== 'running') {
+    for (const g of motor ? [motor.gain, motor.gust] : []) g.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
+    return;
+  }
   if (!motor) {
     const [a, b, filter, gain] = [ctx.createOscillator(), ctx.createOscillator(), ctx.createBiquadFilter(), ctx.createGain()];
     a.type = b.type = 'sawtooth';
@@ -86,7 +92,17 @@ export function engine(pace, hot = 0) {
     filter.connect(gain).connect(ctx.destination);
     a.start();
     b.start();
-    motor = { a, b, filter, gain };
+    // Shamol: tezlik oshgani sari kuchayadi.
+    const [air, wind, gust] = [ctx.createBufferSource(), ctx.createBiquadFilter(), ctx.createGain()];
+    noise(0, 0.01, 200, 0.001);
+    air.buffer = hiss;
+    air.loop = true;
+    wind.type = 'bandpass';
+    wind.Q.value = 0.6;
+    gust.gain.value = 0;
+    air.connect(wind).connect(gust).connect(ctx.destination);
+    air.start();
+    motor = { a, b, filter, gain, wind, gust };
   }
   const t = ctx.currentTime;
   // Tezlik oshgani sari besh "uzatma" bo'ylab ovoz ko'tarilib tushadi.
@@ -95,6 +111,10 @@ export function engine(pace, hot = 0) {
   motor.a.frequency.setTargetAtTime(freq, t, 0.04);
   motor.b.frequency.setTargetAtTime(freq * 1.51, t, 0.04);
   motor.filter.frequency.setTargetAtTime(260 + pace * 620 + hot * 500, t, 0.06);
+  motor.wind.frequency.setTargetAtTime(350 + pace * 900 + hot * 500, t, 0.1);
+  motor.gust.gain.cancelScheduledValues(t);
+  motor.gust.gain.setTargetAtTime(pace * pace * 0.07 + hot * 0.03, t, 0.1);
+  motor.gust.gain.setTargetAtTime(0, t + 0.25, 0.08);
   motor.gain.gain.cancelScheduledValues(t);
   motor.gain.gain.setTargetAtTime(0.035 + pace * 0.02 + hot * 0.015, t, 0.05);
   motor.gain.gain.setTargetAtTime(0, t + 0.25, 0.08);
@@ -120,14 +140,14 @@ export function shout(name, vol = 1) {
 }
 // Tribuna shovqini: har kadrda chaqiriladi, chaqirilmay qolsa o'zi o'chadi.
 let hum;
-export function stands(vol) {
+export function stands(vol, cries = ['gol', 'uf']) {
   if (!able()) {
     if (hum?.gain) hum.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
     return;
   }
   if (!hum) {
     hum = {};
-    for (const name of ['gol', 'uf']) load(name);
+    for (const name of cries) load(name);
     load('kutish').then((buffer) => {
       if (!buffer) return;
       const [src, gain] = [ctx.createBufferSource(), ctx.createGain()];

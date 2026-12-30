@@ -129,3 +129,16 @@ body.olam { background: radial-gradient(120% 46% at 50% -6%, var(--a), transpare
 .goal > .aim { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; display: none; } .goal.d3 > .aim { display: block; } .goal.d3 > .aim.live { pointer-events: auto; touch-action: none; cursor: grab; }
 .verdict small { display: block; margin-top: 2px; font-size: 17px; letter-spacing: 0; color: #fff; -webkit-text-stroke-width: 5px; }
 .olam #board.k-penalti .goal.d3 .zone { background: radial-gradient(circle, #fff 0 7%, #0a1a3a55 9% 60%, transparent 62%); box-shadow: 0 0 0 2.5px #ffffffd9, 0 2px 8px #0008; } .olam #board.k-penalti .goal.d3 .zone.on { background: #ffd54f; }
+
+/* Poyga: butun ekran */
+.race-tools { display: none; }
+.racing { overflow: hidden; }
+.racing #board.k-avto { position: fixed; inset: 0; z-index: 12; display: block; padding: 0; border-radius: 0; background: #0a0d1a; --up: calc(max(env(safe-area-inset-top), var(--tg-safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px)); --down: max(env(safe-area-inset-bottom), var(--tg-safe-area-inset-bottom, 0px)); }
+.racing #board .quiz-seats { position: absolute; top: 60px; left: 0; right: 0; visibility: hidden; }
+.racing #board .arena-box { position: absolute; inset: 0; display: block; } .racing #board .arena-box > canvas { position: absolute; inset: 0; width: 100%; height: 100% !important; max-width: none; margin: 0; border-radius: 0; box-shadow: none; aspect-ratio: auto !important; }
+.racing #board .arena-box:not(.d3) > canvas { height: calc(100% - 128px - var(--down)) !important; }
+.racing #board .drive { position: absolute; z-index: 3; left: 10px; right: 10px; bottom: calc(12px + var(--down)); } .racing .drive .pads { opacity: .88; } .racing .drive-pick { display: none; background: #0a0d1ac9; } .racing .drive.fresh .drive-pick, .racing .drive.picking .drive-pick { display: grid; }
+.racing .race-tools { position: absolute; z-index: 4; top: calc(6px + var(--up)); left: 8px; display: grid; gap: 8px; padding-top: 68px; pointer-events: none; } .race-tools button { pointer-events: auto; width: 42px; height: 42px; padding: 0; border: 1px solid #ffffff30; border-radius: 50%; background: #0a0d1ab8; color: #fff; font-size: 18px; line-height: 1; }
+.racing.emo #reactions { position: fixed; z-index: 14; left: 8px; right: 8px; bottom: 170px; padding: 10px; border-radius: 22px; background: #0a0d1ad9; }
+.racing .pop.top { top: calc(78px + env(safe-area-inset-top)); }
+@media (orientation: landscape) and (max-height: 560px) { .racing #board .drive { left: 18px; right: 18px; } .racing .pads.tugma, .racing .pads.rul { grid-template-columns: 210px minmax(96px, 1fr) 96px 120px; } .racing .pads.rul { grid-template-columns: 124px minmax(96px, 1fr) 96px 120px; } .racing #board .pads:not(.barmoq) .nitro { justify-self: end; width: 96px; } .racing .race-tools { grid-auto-flow: column; } .racing.emo #reactions { bottom: 120px; } }

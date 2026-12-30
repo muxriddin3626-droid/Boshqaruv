@@ -62,7 +62,7 @@ const leather = (T) => picture(T, 512, 256, (c, w, h) => {
   }
   c.putImageData(img, 0, 0);
 });
-const flagArt = (T) => picture(T, 300, 160, (c) => {
+export const flagArt = (T) => picture(T, 300, 160, (c) => {
   [['#1eb5e6', 0, 50], ['#ce1126', 50, 4], ['#ffffff', 54, 52], ['#ce1126', 106, 4], ['#12a04b', 110, 50]].forEach(([color, y, h]) => {
     c.fillStyle = color;
     c.fillRect(0, y, 300, h);
@@ -84,8 +84,8 @@ const flagArt = (T) => picture(T, 300, 160, (c) => {
 });
 
 // Muxlislar: tinch turganda chapak chaladi, golda qo'lini ko'tarib sakraydi. Orqa qatorlar shu gavdalarning rasmi.
-function supporters(w) {
-  const { T, scene, out } = w;
+export function cast(w, sharp = 1) {
+  const { T, out } = w;
   const shapes = fanShapes(T); // [qo'l ko'targan, chapak] x [yigit, qiz]
   const color = new T.Color();
   const size = 0.95;
@@ -100,8 +100,6 @@ function supporters(w) {
     }) };
   }));
   const seat = ([x, y, z], k) => ({ x: x + (((k * 37) % 11) - 5) * 0.012, y: y + 0.7 - 1.75 * size - ((k * 29) % 7) * 0.012, z, k, girl: (k * 13 + (k >> 2)) % 5 < 2 ? 1 : 0, wear: (k * 7 + (k >> 3) * 3) % 10, turn: (((k * 13) % 7) - 3) * 0.09, keen: (k * 11) % 10 });
-  const near = seatRows(ROWS, WIDE, [FIRST[0], STEP[0]], [FIRST[1], STEP[1]], [FIRST[2], STEP[2]]).map(seat);
-  const sets = group(scene, near, '#dfe4ee');
   const put = (all, now, joy) => all.forEach((kinds, clap) => kinds.forEach(({ mine, pair }) => {
     // Golda deyarli hamma qo'lini ko'taradi, bir nechtasi chapak chaladi.
     const list = mine.filter((s) => (joy && s.keen > 1 ? 0 : 1) === clap).map((s) => {
@@ -116,7 +114,7 @@ function supporters(w) {
     mine.filter((s) => (joy && s.keen > 1 ? 0 : 1) === clap).forEach((s, n) => pair[0].setColorAt(n, color.set(WEAR[s.wear])));
     if (pair[0].instanceColor) pair[0].instanceColor.needsUpdate = true;
   }));
-  // Orqa qatorlar uchun o'sha odamlarni bir marta suratga olamiz: tinch va xursand holati.
+  // O'sha odamlar bir marta suratga olinadi: tinch va xursand holati. Uzoqdagi qatorlar shu rasmdan.
   const studio = new T.Scene();
   studio.add(new T.HemisphereLight('#eef3ff', '#55506a', 2.2));
   const key = new T.DirectionalLight('#ffffff', 1.6);
@@ -124,7 +122,7 @@ function supporters(w) {
   studio.add(key);
   const line = Array.from({ length: 16 }, (_, k) => seat([(k - 7.5) * STEP[0], 1.75 * size - 0.7, 0], k * 3 + 5));
   const posed = group(studio, line, '#ffffff');
-  const [SW, SH] = [1024, 220];
+  const [SW, SH] = [1024 * sharp, 220 * sharp];
   const eye = new T.PerspectiveCamera(2, SW / SH, 10, 400);
   const tall = (16 * STEP[0] * SH) / SW;
   eye.position.set(0, tall / 2 - 0.02, tall / 2 / Math.tan(Math.PI / 180));
@@ -137,6 +135,13 @@ function supporters(w) {
     const t = tiles(T, SW, SH, (c) => c.drawImage(out.domElement, 0, 0), [2, 1]);
     return t;
   });
+  return { group, seat, put, shots, tall, size };
+}
+function supporters(w) {
+  const { T, scene } = w;
+  const { group, seat, put, shots, tall, size } = cast(w);
+  const near = seatRows(ROWS, WIDE, [FIRST[0], STEP[0]], [FIRST[1], STEP[1]], [FIRST[2], STEP[2]]).map(seat);
+  const sets = group(scene, near, '#dfe4ee');
   const back = Array.from({ length: FAR }, (_, r) => {
     const n = ROWS + r;
     const looks = shots.map((t, q) => {

@@ -1,7 +1,7 @@
 // "Mashina poygasi" ekrani. Poygani server yuritadi, telefon esa kechikish sezilmasligi uchun
 // server hali ko'rmagan harakatlarini shu yerning o'zida oldindan hisoblab chizadi.
 import { make } from './table.js';
-import { sound, buzz, engine } from './fx.js';
+import { sound, buzz, engine, stands, shout as cheer } from './fx.js';
 import { still } from './canvas.js';
 import { stage3 } from './hajm.js';
 import { race } from './trassa.js';
@@ -24,7 +24,10 @@ export function hint(g, ui) {
   return '';
 }
 export function effects(was, g) {
-  if (was.phase === 'ready' && g.phase === 'run') sound('go');
+  if (was.phase === 'ready' && g.phase === 'run') {
+    sound('go');
+    cheer('ura', 0.75);
+  }
 }
 
 const running = (g) => g.phase === 'run' && g.status === 'active';
@@ -71,7 +74,21 @@ function feel() {
   const lap = Math.floor(c.z / LAP);
   if (lap > Math.floor(my.felt.z / LAP) && lap < LAPS) {
     sound('check');
+    cheer('ura', 0.6);
     shout(lap === LAPS - 1 ? '🏁 OXIRGI AYLANA!' : `${lap + 1}-aylana`, lap === LAPS - 1 ? '#ff6f91' : '#ffffff', 1.25);
+  }
+  if (my.felt.z < LONG && c.z >= LONG) cheer('ura', 1);
+  // Uzatma almashganda "pq" etadi va trubadan alanga chiqadi.
+  const gear = Math.min(4, Math.floor((c.v / 98) * 5));
+  if (gear > my.gear && c.z < LONG) {
+    sound('gear');
+    my.shift = performance.now();
+  }
+  my.gear = gear;
+  if (Math.abs(c.x) > 1.05 && c.v > 12 && performance.now() - my.rub > 140) {
+    sound('scrape');
+    if (performance.now() - my.rub > 900) buzz('pop');
+    my.rub = performance.now();
   }
   my.felt = { ...c };
 }
@@ -89,6 +106,7 @@ function overtake(live) {
     if (Math.abs(gap) < 4.5) return;
     my.side[i] = gap > 0;
     if (was === undefined || was === gap > 0 || my.g.t < 3000) return;
+    if (gap > 0) sound('pass');
     // Robotlar bilan almashinuv tez-tez bo'ladi: xabarlar ekranni to'ldirmasin.
     const human = i < my.g.size;
     if (performance.now() - (my.cry?.at || 0) < (human ? 1300 : 4000) || (!human && gap < 0)) return;
@@ -292,6 +310,8 @@ function draw(ctx, w, h, now, w3) {
   if (g.status === 'active' && g.phase === 'run' && live.v > 3) engine(Math.min(1, live.v / 98), live.boost > 0 ? 1 : 0);
   else if (g.status === 'active' && g.phase === 'ready') engine(0.1 + Math.abs(Math.sin(now / 330)) * 0.12);
 
+  // Tribunaga yaqinlashganda olomon ovozi kuchayadi.
+  if (g.status === 'active') stands(g.phase === 'ready' ? 0.4 : 0.05 + 0.5 * (w3?.cheer || 0), ['ura']);
   if (w3) return deep(ctx, w, h, now, w3, live, z0, x0, dt);
   const top = h * 0.37;
   const low = h * 1.02;
@@ -452,7 +472,8 @@ function deep(ctx, w, h, now, w3, live, z0, x0, dt) {
   const foes = g.cars.map((_, i) => (i === g.me ? null : follow(i, now, dt)));
   const lean = Math.max(-1.6, Math.min(1.6, my.lean * 0.8)) + (live.slip ? Math.sin(now / 70) * 1.5 : 0);
   const bump = !still && now - my.hurt < 260 ? Math.sin(now / 16) : 0;
-  w3.show({ z0, x0, road: my.road, passed: live.k, foes, me: g.me, fire: live.boost > 0, air: fly(live), skid: live.skid > 0.2 ? live.skid : 0, tow: live.tow, brake: my.drive.pedal === 2, v: live.v, lean, sky: my.sky, bump, home: live.z < LONG ? 0 : g.status === 'done' ? g.seats[g.me].place : g.fin.indexOf(g.me) + 1 || 9, now });
+  w3.show({ z0, x0, road: my.road, passed: live.k, foes, me: g.me, fire: live.boost > 0, air: fly(live), skid: live.skid > 0.2 ? live.skid : 0, tow: live.tow, brake: my.drive.pedal === 2, v: live.v, lean, sky: my.sky, bump, shift: now - my.shift < 110, home: live.z < LONG ? 0 : g.status === 'done' ? g.seats[g.me].place : g.fin.indexOf(g.me) + 1 || 9, now });
+  w3.frame(w, h, my.room.low);
   w3.render(w, h);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
@@ -460,6 +481,7 @@ function deep(ctx, w, h, now, w3, live, z0, x0, dt) {
   ctx.strokeStyle = '#1d1547';
   ctx.lineWidth = 3;
   // Ismlar ustma-ust tushmasin: o'yinchilarniki doim, robotlardan faqat oldimdagi eng yaqini yoziladi.
+  const floor = h - my.room.low - 8;
   const close = foes.reduce((best, f, i) => (f && i >= g.size && f[0] > z0 && (best < 0 || f[0] < foes[best][0]) ? i : best), -1);
   foes.forEach((f, i) => {
     const far = f && f[0] - z0;
@@ -469,7 +491,7 @@ function deep(ctx, w, h, now, w3, live, z0, x0, dt) {
       const s = w * (0.05 - (far / -38) * 0.022);
       ctx.fillStyle = PAINT[i][0];
       ctx.beginPath();
-      for (const p of [[x, h - 8 - s * 1.5], [x - s, h - 8], [x + s, h - 8]]) ctx.lineTo(...p);
+      for (const p of [[x, floor - s * 1.5], [x - s, floor], [x + s, floor]]) ctx.lineTo(...p);
       ctx.closePath();
       ctx.stroke();
       ctx.fill();
@@ -486,8 +508,15 @@ function deep(ctx, w, h, now, w3, live, z0, x0, dt) {
   hud(ctx, w, h, now, live);
 }
 
-function hud(ctx, w, h, now, live) {
+function hud(ctx, w, tall, now, live) {
+  ctx.save();
+  ctx.translate(0, my.room.top);
+  scores(ctx, w, tall - my.room.top - my.room.low, now, live);
+  ctx.restore();
+}
+function scores(ctx, w, h, now, live) {
   const { g } = my;
+  const u = Math.min(w, h * 0.95); // yozuvlar kattaligi: yotiq ekranda ham sig'sin
   const all = g.cars.map((c, i) => [i, i === g.me ? live.z : my.foes[i]?.[0] ?? c[0]]);
   const mine = g.seats[g.me];
   const place = mine.time ? g.fin.indexOf(g.me) + 1 : all.filter(([i, z]) => i !== g.me && z > live.z).length + 1;
@@ -533,7 +562,7 @@ function hud(ctx, w, h, now, live) {
     ctx.textBaseline = 'middle';
     ctx.font = `900 ${size}px Nunito, sans-serif`;
     // Uzun ism ham ekranga sig'sin.
-    const fit = Math.min(1, (w * 0.94) / ctx.measureText(text).width);
+    const fit = Math.min(1, (w * (my.wide ? 0.7 : 0.94)) / ctx.measureText(text).width);
     if (fit < 1) ctx.font = `900 ${size * fit}px Nunito, sans-serif`;
     ctx.lineWidth = size * 0.17;
     ctx.lineJoin = 'round';
@@ -542,7 +571,7 @@ function hud(ctx, w, h, now, live) {
     ctx.fillStyle = color;
     ctx.fillText(text, w / 2, y);
   };
-  if (g.status !== 'active') return;
+  if (g.status !== 'active' && !my.wide) return;
   if (g.phase === 'ready') {
     // Start chirog'i: uchta qizil birin-ketin yonadi, yashil bo'lsa poyga boshlanadi.
     const left = Math.max(0, g.wait - (now - my.at));
@@ -551,7 +580,7 @@ function hud(ctx, w, h, now, live) {
       my.count = on;
       if (on) sound('beep');
     }
-    const r = w * 0.062;
+    const r = u * 0.062;
     panel(w / 2 - r * 4.3, h * 0.27 - r * 1.5, r * 8.6, r * 3, r * 0.9, '#0c0a22e6');
     for (let k = 0; k < 3; k++) {
       ctx.fillStyle = k < on ? '#ff3048' : '#3a2438';
@@ -562,30 +591,30 @@ function hud(ctx, w, h, now, live) {
       ctx.fill();
     }
     ctx.shadowBlur = 0;
-    say(['🌃 TUNGI SHAHAR', '🏜 SAHRO', '🏔 QORLI TOGʻ'][my.road.world], w * 0.062, h * 0.4);
-    say({ tugma: '◀ ▶ buring, Gazni bosib turing', rul: 'Rulni buring, Gazni bosib turing', barmoq: '👈 Barmoqni suring 👉' }[my.drive.mode], w * 0.055, h * 0.47);
-    say('Yashil yonishi bilan 🔥 bosing: start turbosi!', w * 0.042, h * 0.525, '#ffe14d');
+    say(['🌃 TUNGI SHAHAR', '🏜 SAHRO', '🏔 QORLI TOGʻ'][my.road.world], u * 0.062, h * 0.4);
+    say({ tugma: '◀ ▶ buring, Gazni bosib turing', rul: 'Rulni buring, Gazni bosib turing', barmoq: '👈 Barmoqni suring 👉' }[my.drive.mode], u * 0.055, h * 0.47);
+    say('Yashil yonishi bilan 🔥 bosing: start turbosi!', u * 0.042, h * 0.525, '#ffe14d');
     return;
   }
   my.count = 0;
   const cry = my.cry && now - my.cry.at < 1300 && my.cry;
-  if (g.t < 900) say('KETDIK! 🏁', w * 0.13, h * 0.3, '#7dffb0');
+  if (g.t < 900) say('KETDIK! 🏁', u * 0.13, h * 0.3, '#7dffb0');
   else if (mine.time) {
-    say(['', '1-oʻrin! 🏆', '2-oʻrin 🥈', '3-oʻrin 🥉'][place] || `${place}-oʻrin`, w * 0.13, h * 0.3);
-    if (g.seats.some((s) => !s.time)) say(`Raqib kelyapti... ${Math.ceil(g.left / 1000)}`, w * 0.06, h * 0.4);
-    else if (mine.at === 1) say('🏆 Raqibdan oldin yetdingiz!', w * 0.06, h * 0.4, '#ffe14d');
-  } else if (g.left) say(`Tezroq! ${Math.ceil(g.left / 1000)}`, w * 0.09, h * 0.27);
+    say(['', '1-oʻrin! 🏆', '2-oʻrin 🥈', '3-oʻrin 🥉'][place] || `${place}-oʻrin`, u * 0.13, h * 0.3);
+    if (g.seats.some((s) => !s.time)) say(`Raqib kelyapti... ${Math.ceil(g.left / 1000)}`, u * 0.06, h * 0.4);
+    else if (mine.at === 1) say('🏆 Raqibdan oldin yetdingiz!', u * 0.06, h * 0.4, '#ffe14d');
+  } else if (g.left) say(`Tezroq! ${Math.ceil(g.left / 1000)}`, u * 0.09, h * 0.27);
   if (cry && !mine.time && g.t >= 900) {
     const k = Math.min(1, (now - cry.at) / 140);
     ctx.globalAlpha = Math.min(1, (1300 - (now - cry.at)) / 300);
-    say(cry.text, w * 0.068 * cry.size * (still ? 1 : 1.5 - k * 0.5), h * 0.36, cry.color);
+    say(cry.text, u * 0.068 * cry.size * (still ? 1 : 1.5 - k * 0.5), h * 0.36, cry.color);
     ctx.globalAlpha = 1;
   }
   // Drift o'lchagichi: to'lsa, burilish oxirida tekin turbo.
   if (live.skid > 0.2) {
     const k = Math.min(1, live.skid / DRIFT);
-    panel(w * 0.3, h * 0.925, w * 0.4, 12, 6, '#0c0a22b0');
-    panel(w * 0.3 + 2, h * 0.925 + 2, (w * 0.4 - 4) * k, 8, 4, k < 1 ? '#7fd8ff' : '#ffb01f');
+    panel(w / 2 - u * 0.2, h * 0.925, u * 0.4, 12, 6, '#0c0a22b0');
+    panel(w / 2 - u * 0.2 + 2, h * 0.925 + 2, (u * 0.4 - 4) * k, 8, 4, k < 1 ? '#7fd8ff' : '#ffb01f');
     word(k < 1 ? 'DRIFT' : 'TURBO TAYYOR!', w / 2, h * 0.9, 13, k < 1 ? '#fff' : '#ffe14d', 'center');
   }
 }
@@ -653,9 +682,75 @@ export function frame(g, ui) {
   if (my.fire.textContent !== bottle) my.fire.textContent = bottle;
   my.fire.classList.toggle('off', !my.car.tank || g.phase === 'ready');
   my.drive.el.hidden = g.status !== 'active';
+  if (g.status === 'active') spread(true);
+  else if (my.wide) setTimeout((mine) => my === mine && my.g.status !== 'active' && spread(false), 2200, my);
+  my.drive.el.classList.toggle('fresh', g.phase === 'ready');
+  if (my.wide && performance.now() - my.sized > 700) {
+    my.sized = performance.now();
+    measure();
+  }
   if (g.t > 1500 && running(g) && my.drive.mode !== 'barmoq' && !my.drive.pedal && my.car.v < 8 && my.car.z < LONG && performance.now() - (my.cry?.at || 0) > 1300) shout('👉 Gazni bosib turing', '#ffe14d', 0.9);
   my.el.run();
 }
+// ---------- Butun ekran ----------
+const page = document.body.classList;
+const app = window.Telegram?.WebApp;
+const phone = ['android', 'ios'].includes(app?.platform) && app.isVersionAtLeast?.('8.0');
+function spread(on) {
+  if (my.wide === on) return;
+  my.wide = on;
+  page.toggle('racing', on);
+  page.remove('emo');
+  try {
+    // Telegramning o'zi ham yuqori panelini yig'adi. Oldin to'liq turgan bo'lsa, tegilmaydi.
+    if (on && phone && !app.isFullscreen) {
+      my.grew = true;
+      app.requestFullscreen();
+    } else if (!on && my.grew) {
+      my.grew = false;
+      app.exitFullscreen();
+    }
+  } catch {
+    // eski Telegram: oyna ichida to'liq bo'ladi
+  }
+  measure();
+}
+// Tepadagi telefon paneli va pastdagi tugmalar qancha joy oladi.
+function measure() {
+  if (!my.wide) return void (my.room = { top: 0, low: 0 });
+  const box = my.el.box.getBoundingClientRect();
+  const drive = my.drive.el.getBoundingClientRect();
+  my.room = { top: Math.round(my.tools.getBoundingClientRect().top - box.top) - 6, low: Math.max(0, Math.round(my.el.getBoundingClientRect().bottom - drive.top)) };
+}
+function toolbar() {
+  const box = make('div', 'race-tools');
+  const add = (icon, label, click) => {
+    const b = make('button', '', icon);
+    b.type = 'button';
+    b.ariaLabel = label;
+    b.onclick = click;
+    box.append(b);
+    return b;
+  };
+  add('✕', 'Stoldan chiqish', () => document.querySelector('#actions button:last-child')?.click());
+  const voice = document.querySelector('#sound');
+  const b = add(voice?.textContent || '🔊', 'Ovoz', () => {
+    voice.click();
+    b.textContent = voice.textContent;
+  });
+  add('😀', 'Stiker yuborish', () => page.toggle('emo'));
+  add('🎮', 'Boshqaruvni tanlash', () => {
+    my.drive.el.classList.toggle('picking');
+    measure();
+  });
+  return box;
+}
+addEventListener('resize', () => my && measure());
+document.querySelector('#reactions')?.addEventListener('click', () => page.remove('emo'));
+addEventListener('pagehide', () => my?.grew && app.exitFullscreen());
+// Marradan keyin natija yozuvi ko'rinib turadi, so'ng oddiy ekran qaytadi.
+export const wait = () => (my?.wide ? 900 : 0);
+
 export const rejoined = () => {
   my.wait = [];
   my.uses = my.g.car.used;
@@ -665,10 +760,11 @@ export function render(root, g, ui) {
     my = {
       id: g.id, g, ui, road: sim.track(g.seed), car: { ...g.car }, felt: { ...g.car }, top: make('div'), fire: make('button', 'act nitro'), n: g.ack, wait: [], uses: g.car.used,
       aim: g.car.x, push: 0, last: performance.now(), drawn: 0, err: [0, 0], foes: [], lean: 0, hurt: -9999, side: [], cry: null, count: 0, tows: 0,
+      gear: 0, shift: -999, rub: 0, wide: false, sized: 0, room: { top: 0, low: 0 }, tools: toolbar(),
     };
     my.fire.type = 'button';
     my.fire.addEventListener('pointerdown', nitro);
-    my.el = stage3('field-car', 'Poyga yoʻli. Mashinani barmoq bilan chapga va oʻngga suring', 0.78, draw, (w3) => race(w3, sim, PAINT), { fov: 58, area: 22 });
+    my.el = stage3('field-car', 'Poyga yoʻli. Mashinani barmoq bilan chapga va oʻngga suring', 0.78, draw, (w3) => race(w3, sim, PAINT), { fov: 58, area: 22, sharp: 2, most: 1.6 });
     my.drive = controls(my.fire, {
       press: (name) => {
         buzz('pop');
@@ -682,6 +778,6 @@ export function render(root, g, ui) {
     });
     touch(my.el);
   }
-  if (my.top.parentNode !== root) root.replaceChildren(my.top, my.el.box, my.drive.el);
+  if (my.top.parentNode !== root) root.replaceChildren(my.top, my.el.box, my.tools, my.drive.el);
   frame(g, ui);
 }

@@ -29,6 +29,7 @@ const FILES = {
   '/app/manzara.js': ['manzara.js', 'text/javascript; charset=utf-8'],
   '/app/rul.js': ['rul.js', 'text/javascript; charset=utf-8'],
   '/app/trassa.js': ['trassa.js', 'text/javascript; charset=utf-8'],
+  '/app/tomosha.js': ['tomosha.js', 'text/javascript; charset=utf-8'],
   '/app/stadion.js': ['stadion.js', 'text/javascript; charset=utf-8'],
   '/app/sahna.js': ['sahna.js', 'text/javascript; charset=utf-8'],
   '/app/sahna2.js': ['sahna2.js', 'text/javascript; charset=utf-8'],
