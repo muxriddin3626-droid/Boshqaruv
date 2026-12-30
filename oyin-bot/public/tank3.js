@@ -101,6 +101,15 @@ const dusk = (T) => picture(T, 1024, 512, (c) => {
 });
 
 // ---------- Tank ----------
+// Zanjir yoʻli (pastidan oldinga) va uning ustidagi istalgan nuqta.
+const BELT = [[-0.6, 0.0], [0.46, 0.0], [0.66, 0.09], [0.7, 0.17], [0.62, 0.23], [-0.64, 0.23], [-0.72, 0.17], [-0.7, 0.08]];
+const LEGS = BELT.map(([x, y], q) => {
+  const [a, b] = BELT[(q + 1) % BELT.length];
+  return { x, y, a, b, long: Math.hypot(a - x, b - y), turn: Math.atan2(b - y, a - x) };
+});
+const LOOP = LEGS.reduce((s, l) => s + l.long, 0);
+const TEETH = Math.round(LOOP / 0.066);
+const HUBS = [[-0.47, 0.1, 1], [-0.27, 0.1, 1], [-0.07, 0.1, 1], [0.13, 0.1, 1], [0.33, 0.1, 1], [-0.62, 0.155, 0.72], [0.6, 0.155, 0.72]];
 // Uzunligi 1.5, oldi +x tomonda, tagi y = 0. Oʻq chiqadigan oʻq: y = 0.4.
 function plates(T) {
   const side = (list, wide, z = 0) => {
@@ -122,20 +131,15 @@ function plates(T) {
     track: weld(T, both((k) => {
       const [r, wide] = [0.115, 0.15];
       const s = new T.Shape();
-      const dots = [[-0.6, 0.0], [0.46, 0.0], [0.66, 0.09], [0.7, 0.17], [0.62, 0.23], [-0.64, 0.23], [-0.72, 0.17], [-0.7, 0.08]];
+      const dots = BELT;
       dots.forEach(([x, y], q) => (q ? s.lineTo(x, y) : s.moveTo(x, y)));
       const band = [new T.ExtrudeGeometry(s, { depth: wide, bevelEnabled: false }), [0, 0, k * 0.3 - wide / 2]];
-      // Zanjir tishlari
-      const teeth = [];
-      dots.forEach(([x, y], q) => {
-        const [a, b] = dots[(q + 1) % dots.length];
-        const n = Math.max(1, Math.round(Math.hypot(a - x, b - y) / 0.062));
-        for (let j = 0; j < n; j++) teeth.push([new T.BoxGeometry(0.036, 0.022, wide + 0.012), [mix(x, a, j / n), mix(y, b, j / n), k * 0.3], [0, 0, Math.atan2(b - y, a - x)]]);
-      });
-      return r && [band, ...teeth];
+      return r && [band];
     })),
+    tooth: new T.BoxGeometry(0.036, 0.024, 0.162),
     wheels: weld(T, both((k) => [...[-0.47, -0.27, -0.07, 0.13, 0.33].map((x) => [wheel(0.085, 0.03), [x, 0.1, k * 0.385]]), [wheel(0.06, 0.03), [-0.62, 0.155, k * 0.385]], [wheel(0.06, 0.03), [0.6, 0.155, k * 0.385]]])),
-    hubs: weld(T, both((k) => [-0.47, -0.27, -0.07, 0.13, 0.33].map((x) => [wheel(0.04, 0.03), [x, 0.1, k * 0.402]]))),
+    // Gʻildirak qopqogʻi: kegay va boltlari bor, aylanayotgani bilinadi
+    hub: weld(T, [[wheel(0.032, 0.034)], ...[0, 1, 2, 3, 4].map((q) => [new T.BoxGeometry(0.05, 0.013, 0.02).translate(0.045, 0, 0), [0, 0, 0], [0, 0, q * 1.2566]])]),
     drums: weld(T, both((k) => [[tube(0.06, 0.06, 0.24).rotateY(Math.PI / 2), [-0.76, 0.31, k * 0.14]]])),
     turret: weld(T, [
       [new T.CylinderGeometry(0.21, 0.3, 0.13, 10, 1).scale(1.18, 1, 0.92), [-0.06, 0.385, 0]], [new T.CylinderGeometry(0.15, 0.21, 0.035, 10, 1).scale(1.18, 1, 0.92), [-0.06, 0.467, 0]],
@@ -211,6 +215,7 @@ export function battle(w, sim, people, order) {
   ground.frustumCulled = false;
   scene.add(ground);
   let [base, wave, now0, burn] = [null, null, null, new Float32Array(cols)];
+  const rut = new Float32Array(cols); // zanjir izi
   // Ustunlar koʻzdan chiqqan nurlar boʻylab yotadi: oldingi doʻnglik hech qachon tankni toʻsmaydi.
   const fan = (z) => (FAR - z) / FAR;
   const colX = (k, z) => X((k - EDGE) * STEP) * fan(z) * (z < -4 ? 1 + (-z - 4) * 0.004 : 1);
@@ -237,6 +242,7 @@ export function battle(w, sim, people, order) {
         if (z < -5) tint.lerp(hash(Math.floor(x / 5.5 + z * 0.02), r >> 1) > 0.5 ? crop : straw, 0.6 * flow((-z - 5) / 6));
         const near = 1 - flow((Math.abs(z) - 0.5) / 2.6);
         tint.lerp(mud, clip(steep * 1.1 - 0.35) * 0.75 * near + (now0[land(k)] < 12 ? 0.6 * near : 0));
+        if (rut[k] && z < 0.9 && z > -0.9) tint.lerp(mud, rut[k] * (Math.abs(z) < 0.5 ? 0.62 : 0.3));
         const black = clip(burn[k]) * (z > 0 ? 1 - flow((z - 0.6) / 3.4) : 1 - flow((-z - 0.5) / 1.2));
         tint.lerp(mud, clip(black * 2)).lerp(ash, black * (0.62 + hash(k, r + 50) * 0.25));
         tint.toArray(hue, at * 3);
@@ -299,7 +305,7 @@ export function battle(w, sim, people, order) {
   // ---------- Tanklar ----------
   const parts = plates(T);
   const skin = camo(T);
-  const [rubber, steel, black, glow] = [paint(T, '#2d2a28', 0.95), paint(T, '#6f6a60', 0.7), paint(T, '#1e1d1c', 0.9), lit(T, '#fff3c4')];
+  const [chain, rubber, steel, black, glow] = [paint(T, '#4a443e', 0.6), paint(T, '#2d2a28', 0.95), paint(T, '#6f6a60', 0.7), paint(T, '#1e1d1c', 0.9), lit(T, '#fff3c4')];
   const tanks = people.map(({ girl }, i) => {
     const color = PAINTS[i];
     const look = paint(T, color, 0.62, { map: skin });
@@ -309,7 +315,14 @@ export function battle(w, sim, people, order) {
     const gun = new T.Group();
     gun.position.y = 0.4;
     gun.add(mesh(T, parts.gun, look));
-    hull.add(mesh(T, parts.hull, look), mesh(T, parts.track, rubber), mesh(T, parts.wheels, look), mesh(T, parts.hubs, steel), mesh(T, parts.drums, look), mesh(T, parts.lamp, glow, [0, 0, 0], false));
+    const [teeth, hubs] = [[parts.tooth, chain, TEETH], [parts.hub, steel, HUBS.length]].map(([shape, paintOf, count]) => {
+      const m = new T.InstancedMesh(shape, paintOf, count * 2);
+      m.frustumCulled = false;
+      m.receiveShadow = true;
+      return m;
+    });
+    hull.add(mesh(T, parts.hull, look), mesh(T, parts.track, rubber), mesh(T, parts.wheels, look), hubs, mesh(T, parts.drums, look), mesh(T, parts.lamp, glow, [0, 0, 0], false));
+    hull.add(teeth);
     const man = crewman(T, girl, i);
     man.position.set(-0.1, 0.5, 0.05);
     const lid = mesh(T, parts.lid, look, [-0.21, 0.56, 0.05]);
@@ -320,8 +333,36 @@ export function battle(w, sim, people, order) {
     box.scale.setScalar(BIG);
     box.visible = false;
     scene.add(box);
-    return { box, hull, top, gun, man, look, flag, lid, color, yaw: null, y: null, vy: 0, kick: 0, jolt: 0, duck: 0, dead: false, next: 0, cheer: 0 };
+    return { teeth, hubs, gone: 0, was: null, v: 0, nod: 0, dust: 0, box, hull, top, gun, man, look, flag, lid, color, yaw: null, y: null, vy: 0, kick: 0, jolt: 0, duck: 0, dead: false, next: 0, cheer: 0 };
   });
+
+  // Zanjir tishlari va gʻildiraklar: gone - tank oldinga yurgan masofa.
+  const rail = (m) => {
+    for (let k = 0; k < TEETH; k++) {
+      let s = ((((k / TEETH) * LOOP - m.gone) % LOOP) + LOOP) % LOOP;
+      let leg = 0;
+      while (s > LEGS[leg].long && leg < LEGS.length - 1) s -= LEGS[leg++].long;
+      const { x, y, a, b, long, turn } = LEGS[leg];
+      dummy.scale.setScalar(1);
+      dummy.rotation.set(0, 0, turn);
+      for (const q of [0, 1]) {
+        dummy.position.set(mix(x, a, s / long), mix(y, b, s / long), q ? 0.3 : -0.3);
+        dummy.updateMatrix();
+        m.teeth.setMatrixAt(k * 2 + q, dummy.matrix);
+      }
+    }
+    HUBS.forEach(([x, y, size], k) => {
+      dummy.scale.setScalar(size);
+      dummy.rotation.set(0, 0, -m.gone / (0.085 * size) + k);
+      for (const q of [0, 1]) {
+        dummy.position.set(x, y, q ? 0.402 : -0.402);
+        dummy.updateMatrix();
+        m.hubs.setMatrixAt(k * 2 + q, dummy.matrix);
+      }
+    });
+    m.teeth.instanceMatrix.needsUpdate = m.hubs.instanceMatrix.needsUpdate = true;
+  };
+  tanks.forEach(rail);
 
   // ---------- Tutun, olov, tuproq ----------
   const cloud = puffs(T);
@@ -515,6 +556,37 @@ export function battle(w, sim, people, order) {
       const floorY = Y(level(soilNow, q.x));
       m.box.visible = true;
       if (m.y === null) m.y = floorY;
+      // Yurish: zanjir aylanadi, tumshugʻi tezlanganda koʻtariladi, tormozda choʻkadi, orqasidan chang va tutun chiqadi.
+      const step = m.was === null || Math.abs(x - m.was) > 1.2 ? 0 : x - m.was;
+      m.was = x;
+      const v = m.v + (step / dt - m.v) * (1 - Math.exp(-dt * 12));
+      m.nod += (clip((v - m.v) / dt, -4, 4) * 0.03 - m.nod) * (1 - Math.exp(-dt * 7));
+      m.v = Math.abs(v) < 0.004 ? 0 : v;
+      if (step) {
+        m.gone += (step * Math.cos(m.face ?? 0)) / Math.abs(Math.cos(0.3)) / BIG;
+        rail(m);
+        m.dust += Math.abs(step);
+        m.rut = true;
+        const at = Math.round(q.x / STEP) + EDGE;
+        for (let k = at - 7; k <= at + 7; k++) if (rut[k] !== undefined) rut[k] = Math.min(1, rut[k] + 0.12);
+        if (m.dust > 0.13 && !still) {
+          m.dust = 0;
+          const back = -Math.sign(step);
+          puff({ x: x + back * (0.75 + Math.random() * 0.2), y: floorY + 0.06, z: Math.random() * 0.9 - 0.1, vx: back * 0.5, vy: 0.3 + Math.random() * 0.3, s: 0.24, grow: 0.95, life: 0.9 + Math.random() * 0.5, from: '#d6b88c', to: '#c7ae8a', dark: 0.5, drag: 1.8 });
+          const rear = Math.cos(m.face ?? 0) > 0 ? -1 : 1;
+          if (Math.random() < 0.55) puff({ x: x + rear * 1.05, y: m.y + 0.45, z: -0.2, vx: rear * 0.5 + wind * 0.02, vy: 0.55, s: 0.13, grow: 0.5, life: 0.8, from: '#4a4440', to: '#77706a', dark: 0.5 });
+          if (Math.random() < 0.35 && lumps.length < 50) lumps.push({ x: x + back * 0.8, y: floorY + 0.1, z: 0.35, vx: back * (0.6 + Math.random()), vz: 0.3, vy: 1 + Math.random() * 1.3, s: 0.35 + Math.random() * 0.4, t: 0, a: Math.random() * 6 });
+        }
+        const c = cellOf(i);
+        if (c) c.shake = Math.max(c.shake, 0.16);
+      } else if (m.rut && !m.v) {
+        m.rut = false;
+        plough(); // iz faqat toʻxtaganda chiziladi: yurish silliq qolsin
+      }
+      if (step && m.y - floorY < 0.35) {
+        m.y = floorY;
+        m.vy = 0;
+      }
       // Tagidagi yer oʻyilsa, tank tushib ketadi va silkinadi.
       if (m.y > floorY + 0.002) {
         m.vy -= 14 * dt;
@@ -527,7 +599,7 @@ export function battle(w, sim, people, order) {
           m.vy = 0;
         }
       } else m.y = floorY;
-      const slope = clip(Math.atan2(level(soilNow, q.x + 11) - level(soilNow, q.x - 11), 22), -0.5, 0.5);
+      const slope = clip(Math.atan2(level(soilNow, q.x + 11) - level(soilNow, q.x - 11), 22), -0.8, 0.8);
       m.tilt = (m.tilt ?? slope) + (slope - (m.tilt ?? slope)) * (1 - Math.exp(-dt * 9));
       const right = q.angle <= 90;
       const yaw = right ? 0 : -Math.PI;
@@ -544,8 +616,9 @@ export function battle(w, sim, people, order) {
       const shiver = m.jolt * Math.sin(t * 46) * 0.05;
       const way = right ? 1 : -1;
       const hum = m.dead ? 0 : Math.sin(t * 34 + i) * 0.0022; // motor titrashi
-      m.box.position.set(x - Math.cos(m.aim) * m.kick * 0.09, m.y - 0.05 + hum + Math.abs(shiver), 0);
-      m.box.rotation.z = m.tilt + shiver + Math.cos(m.aim) * m.kick * 0.09;
+      const bump = Math.min(1, Math.abs(m.v)) * (Math.sin(x * 11 + i) * 0.012 + Math.sin(x * 23) * 0.007);
+      m.box.position.set(x - Math.cos(m.aim) * m.kick * 0.09, m.y - 0.05 + hum + bump + Math.abs(shiver), 0);
+      m.box.rotation.z = m.tilt + m.nod + bump * 1.2 + shiver + Math.cos(m.aim) * m.kick * 0.09;
       m.hull.rotation.y = m.face;
       m.top.rotation.y = m.yaw + (m.dead ? 0.5 : 0);
       m.gun.rotation.z = m.dead ? -0.16 : m.lift - way * m.box.rotation.z;

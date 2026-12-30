@@ -1197,6 +1197,12 @@ test('tanklar: telefon ham aynan shu natijani hisoblaydi, oʻq soni cheklangan',
   assert.equal(rules.ok(s, 1 - i, 'oddiy,90,50'), false);
   s.tanks[i].bag.katta = 0;
   assert.equal(rules.ok(s, i, 'katta,90,50'), false);
+  for (const bad of ['oddiy,90,50,41', 'oddiy,90,50,-41', 'oddiy,90,50,abc']) assert.equal(rules.ok(s, i, bad), false, 'yoqilgʻidan ortiq yurmaydi');
+  assert.equal(rules.ok(s, i, 'oddiy,90,50,-40'), true);
+  const flat = Array(sim.N).fill(80);
+  const pair = (a, b) => [{ x: a, hp: 100 }, { x: b, hp: 100 }];
+  assert.deepEqual([sim.drive(flat, pair(100, 250), 0, 30), sim.drive(flat, pair(100, 140), 0, 40), sim.drive(flat, pair(20, 200), 0, -40)], [130, 114, 12], 'tekis yer, raqib oldi, chet');
+  assert.ok(sim.drive(flat.map((v, k) => (k > 60 ? 140 : v)), pair(100, 250), 0, 40) < 120, 'tik jarga chiqmaydi');
   Object.assign(s, { wind: 0 });
   rules.apply(s, i, 'oddiy,90,40'); // tepaga otsa, o'ziga tushadi
   assert.ok(s.last.loss[i] > 0);

@@ -323,6 +323,7 @@ export const GUIDE = {
     [big('🟥', '😱'), 'Vaqt oʻtgach chetlari qizarib, <b>maydon torayadi</b>. Oʻrtaga qoching.'],
   ]],
   tank: ['Tanklar jangi', 'Raqib tanklarini portlating, oxirgi boʻlib qoling.', [
+    [row(cap('<b>◀</b>', 'orqaga'), cap('<b>▶</b>', 'oldinga')), 'Tugmani <b>bosib turing</b>, tank yuradi. Oʻqdan qoching yoki yaqinroq boring. ⛽ Yoqilgʻi har navbatda toʻladi.'],
     [row(cap('<b>📐</b>', 'burchak'), cap('<b>💪</b>', 'kuch')), 'Navbatingizda tankdan <b>barmoqni torting</b> yoki surgichlarni suring, keyin «Otish»ni bosing.'],
     [row(cap('<b>⬅️</b>', 'chapga'), cap('<b>➡️</b>', 'oʻngga')), '<b>Shamol</b> oʻqni surib ketadi va har navbatda oʻzgaradi. Tepada qarab oling.'],
     [row(cap('<b>💣</b>', 'oddiy'), cap('<b>💥</b>', 'katta, 2 ta'), cap('<b>🎇</b>', 'uchta oʻq, 2 ta')), 'Kuchli oʻqlar <b>cheklangan</b>. Portlash yerni oʻyib ketadi, tank pastga tushadi.'],

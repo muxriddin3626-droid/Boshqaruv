@@ -378,7 +378,7 @@ async function goDeep() {
   deep = await board3d($('#board'), g.kind, tap, () => {
     deep = null; // videokarta uzildi yoki telefon ulgurmadi: tekis doska qoladi
     deepButton();
-  }, !g.local && ['chess', 'checkers'].includes(g.kind)).catch((e) => {
+  }).catch((e) => {
     $('#board > .deep')?.remove();
     $('#board').classList.remove('d3', 'live');
     tell(`xato ${e.message}`);
