@@ -1,7 +1,6 @@
 // Mafiya ekrani: rol, kecha/kunduz, muhokama va ovoz berish.
 import { make, button } from './table.js';
 import { sound, buzz } from './fx.js';
-import { gathering } from './davra3.js';
 
 const ROLE = {
   m: ['🕶', 'Mafiya', 'Kechasi sheriklaringiz bilan bitta odamni tanlang. Kunduzi oʻzingizni sezdirmang.'],
@@ -17,20 +16,10 @@ let chat = []; // { seat, text, day }
 let draft = '';
 let current = null;
 let phaseKey = '';
-let hall = null; // jonli stol: { id, el, order, ui }
-const place = (i) => (hall.order.includes(i) ? hall.order.indexOf(i) : null); // null - men
-export const mood = (i, name) => hall && place(i) !== null && hall.el.mood(place(i), name);
 
 export const how = (g) => (g.won ? 'win' : 'loss');
 export const hint = (g) => (g.status === 'done' ? `${g.side === 'm' ? '🕶 Mafiya yutdi' : '🏙 Shahar yutdi'}. ${g.won ? 'Siz gʻolibsiz! 🏆' : 'Bu safar boʻlmadi'}` : '');
-export function effects(was, g, ui) {
-  if (hall?.el.on) {
-    if (was.phase === g.phase && was.day === g.day) for (const x of g.talk.slice(was.talk.length)) if (x.by !== g.me) {
-      hall.el.mood(place(x.by), 'korsat', place(x.who));
-      hall.el.say(place(x.by), `${x.what === 'ayb' ? '🔴' : '🟢'} ${x.who === g.me ? 'Siz' : ui.short(x.who)}`);
-    }
-    if (g.phase === 'show' && was.phase !== 'show' && g.news?.dead !== null) hall.order.forEach((i, k) => typeof g.seats[i].vote !== 'number' && hall.el.mood(k, 'dod'));
-  }
+export function effects(was, g) {
   if (was.phase !== g.phase) {
     sound({ night: 'miss', day: 'check', vote: 'pop', show: g.news?.dead === null ? 'draw' : 'hit' }[g.phase]);
     buzz(g.phase === 'show' ? 'hit' : 'turn');
@@ -39,10 +28,6 @@ export function effects(was, g, ui) {
 export function said(msg, g, ui) {
   chat.push({ seat: msg.seat, text: msg.text, day: g.day });
   chat = chat.slice(-60);
-  if (hall?.el.on && msg.seat !== g.me) {
-    hall.el.mood(place(msg.seat), 'gap');
-    hall.el.say(place(msg.seat), msg.text);
-  }
   sound('pop');
   ui.redraw();
 }
@@ -50,7 +35,7 @@ export function said(msg, g, ui) {
 // Shahar manzarasi: kechasi oy va shlyapali soya, kunduzi quyosh.
 let scene = null;
 let told = '';
-function city(night, man = night) {
+function city(night) {
   const [top, mid, low, far, near] = night ? ['#070a26', '#2a1a63', '#7a2456', '#1c1450', '#0a0722'] : ['#ff9d6b', '#ffc98a', '#ffe9b8', '#b0688a', '#4a2456'];
   let out = '';
   for (const [tone, base, wild, y] of [[far, 58, 46, 0], [near, 30, 42, 1]]) {
@@ -67,7 +52,7 @@ function city(night, man = night) {
   // Shlyapali odam: yelkasi, yoqasi, ko'zlari soyada
   const boss = `<g class="boss"><path fill="#05030f" d="M134 172c2-30 20-40 44-46h44c24 6 42 16 44 46z"/><path fill="#1a1030" d="M178 126l22 30 22-30-8-6h-28z"/><path fill="#c51f3f" d="M196 138h8l5 34h-18z"/><path fill="#d9a27c" d="M180 92h40v22c0 14-10 22-20 22s-20-8-20-22z"/><path fill="#05030f" opacity=".72" d="M178 88h44v18h-44z"/><path fill="#ffd54f" d="M188 101h6v2.6h-6zM206 101h6v2.6h-6z"/><path fill="#05030f" d="M150 92c18-8 82-8 100 0-14 9-86 9-100 0z"/><path fill="#0d0820" d="M170 90c0-24 8-34 18-34 5 0 8 4 12 4s7-4 12-4c10 0 18 10 18 34-14 5-46 5-60 0z"/><path fill="#c51f3f" d="M170 82c16 5 44 5 60 0v7c-16 5-44 5-60 0z"/></g>`;
   return `<svg viewBox="0 0 390 172" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="mafs" x2="0" y2="1"><stop stop-color="${top}"/><stop offset=".6" stop-color="${mid}"/><stop offset="1" stop-color="${low}"/></linearGradient><radialGradient id="mafo"><stop stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
-    <path fill="url(#mafs)" d="M0 0h390v172H0z"/>${stars}<g class="orb"><circle cx="292" cy="66" r="66" fill="url(#mafo)" opacity=".55"/><circle cx="292" cy="66" r="30" fill="${night ? '#fff3cf' : '#fff6d0'}"/>${night ? '<g fill="#e3d2a4"><circle cx="282" cy="58" r="6"/><circle cx="300" cy="74" r="8"/><circle cx="301" cy="54" r="3.5"/></g>' : ''}</g>${out}${man ? boss : ''}
+    <path fill="url(#mafs)" d="M0 0h390v172H0z"/>${stars}<g class="orb"><circle cx="292" cy="66" r="66" fill="url(#mafo)" opacity=".55"/><circle cx="292" cy="66" r="30" fill="${night ? '#fff3cf' : '#fff6d0'}"/>${night ? '<g fill="#e3d2a4"><circle cx="282" cy="58" r="6"/><circle cx="300" cy="74" r="8"/><circle cx="301" cy="54" r="3.5"/></g>' : ''}</g>${out}${night ? boss : ''}
     <g class="fog" fill="#fff" opacity="${night ? 0.1 : 0.22}"><ellipse cx="90" cy="158" rx="130" ry="13"/><ellipse cx="310" cy="150" rx="120" ry="11"/></g></svg>`;
 }
 
@@ -96,7 +81,6 @@ export function render(root, g, ui) {
     phaseKey = g.phase + g.day;
     chosen = null;
   }
-  root.classList.toggle('maf3', Boolean(hall?.el.on));
   root.classList.add(g.phase === 'night' ? 'is-night' : 'is-day');
   const can = (id) => g.moves.some((m) => m.id === id);
   const [icon, title, sub] = headline(g, ui);
@@ -115,7 +99,7 @@ export function render(root, g, ui) {
   const votes = {};
   if (g.status !== 'done') g.seats.forEach((s) => typeof s.vote === 'number' && (votes[s.vote] = (votes[s.vote] || 0) + 1));
   const grid = make('div', 'seats n5 maf-seats');
-  const boxes = g.seats.map((s, i) => {
+  grid.append(...g.seats.map((s, i) => {
     const el = ui.seat(i, {
       gone: !s.alive, on: false,
       role: s.role ? ROLE[s.role][0] : s.checked === null ? '' : s.checked ? '🚨' : '✅',
@@ -136,9 +120,7 @@ export function render(root, g, ui) {
       };
     }
     return el;
-  });
-  const people = table(g, ui, boxes, night);
-  if (!people) grid.append(...boxes);
+  }));
 
   const log = make('div', 'maf-log');
   const lines = [
@@ -173,19 +155,18 @@ export function render(root, g, ui) {
   // Yozayotganda oyna qayta chizilsa ham matn va kursor joyida qoladi.
   const old = root.querySelector('.maf-chat');
   const talking = g.chat && g.alive && g.status === 'active' && ['day', 'vote'].includes(g.phase);
-  const view = people || scene; // qayta qoʻyilmaydigan manzara
-  const parts = [...(g.status === 'done' ? [] : [steps]), ...(people ? [head, view, acts, mine, log] : [view, head, grid, mine, log, acts])];
+  const parts = [...(g.status === 'done' ? [] : [steps]), scene, head, grid, mine, log, acts];
   if (talking && old) {
-    for (const el of [...root.children]) if (el !== old && el !== view) el.remove();
-    if (view.parentNode !== root) old.before(view);
-    view.before(...parts.slice(0, parts.indexOf(view)));
-    old.before(...parts.slice(parts.indexOf(view) + 1));
+    for (const el of [...root.children]) if (el !== old && el !== scene) el.remove();
+    if (scene.parentNode !== root) old.before(scene);
+    scene.before(...parts.slice(0, parts.indexOf(scene)));
+    old.before(...parts.slice(parts.indexOf(scene) + 1));
   } else {
     // Shahar joyidan qimirlamaydi: qayta qo'yilsa, harakati boshidan ketardi.
-    for (const el of [...root.children]) if (el !== view) el.remove();
-    if (view.parentNode !== root) root.append(view);
-    view.before(...parts.slice(0, parts.indexOf(view)));
-    root.append(...parts.slice(parts.indexOf(view) + 1), ...(talking ? [form(ui)] : []));
+    for (const el of [...root.children]) if (el !== scene) el.remove();
+    if (scene.parentNode !== root) root.append(scene);
+    scene.before(...parts.slice(0, parts.indexOf(scene)));
+    root.append(...parts.slice(parts.indexOf(scene) + 1), ...(talking ? [form(ui)] : []));
   }
   log.scrollTop = log.scrollHeight;
 }
@@ -202,26 +183,4 @@ function form(ui) {
     draft = input.value = '';
   };
   return el;
-}
-
-// Hamma bitta stolda: kechasi uxlaydi, kunduzi gaplashadi, ovoz berganda qoʻli bilan koʻrsatadi.
-// Kim kechasi nima qilgani koʻrsatilmaydi. null - 3D yoʻq, avvalgi rasmli joylar chiqadi.
-function table(g, ui, boxes, night) {
-  if (hall?.id !== g.id) hall = { id: g.id, el: gathering('mafiya', g.size - 1, () => hall.ui.redraw(), [city(true, false), city(false)]) };
-  const order = ui.others();
-  Object.assign(hall, { order, ui });
-  hall.el.show(order.map((i) => {
-    const s = g.seats[i];
-    const data = { girl: s.figure === 'f', seat: i, tag: boxes[i], gone: !s.alive, hat: s.role === 'm', pose: '' };
-    if (g.status === 'done') return { ...data, gone: false, at: null, pose: (s.role === 'm') === (g.side === 'm') ? 'shod' : 'xafa' };
-    if (night) return { ...data, pose: 'uxla' };
-    if (typeof s.vote === 'number') return { ...data, pose: 'ovoz', at: place(s.vote) };
-    if (g.phase === 'vote') return { ...data, pose: 'oyla' };
-    return data;
-  }), night);
-  if (!hall.el.on) return null;
-  boxes[g.me].classList.add('dv-me');
-  hall.el.querySelector('.dv-me')?.remove();
-  hall.el.append(boxes[g.me]);
-  return hall.el;
 }
