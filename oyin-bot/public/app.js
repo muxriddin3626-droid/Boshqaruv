@@ -141,6 +141,7 @@ function connect() {
     }
     if (msg.t === 'react') {
       react(msg.emoji, $(`${msg.mine ? '#mine' : '#rival'} .face`));
+      if (!msg.mine) deep?.mood?.(MOODS[msg.emoji]);
       return;
     }
     const was = g;
@@ -352,8 +353,9 @@ async function goDeep() {
   deep = await board3d($('#board'), g.kind, tap, () => {
     deep = null; // videokarta uzildi yoki telefon ulgurmadi: tekis doska qoladi
     deepButton();
-  }).catch((e) => {
+  }, !g.local && ['chess', 'checkers'].includes(g.kind)).catch((e) => {
     $('#board > .deep')?.remove();
+    $('#board').classList.remove('d3', 'live');
     tell(`xato ${e.message}`);
     return null;
   });
@@ -369,8 +371,15 @@ function showDeep() {
     targets: new Set(g.kind === 'four' ? g.moves.map((m) => m.path[0] % 7) : sel.length ? matching(sel).map((m) => m.path[sel.length]) : []),
     movable: new Set(g.kind === 'checkers' && !sel.length ? g.moves.map((m) => m.path[0]) : []),
     mine: (sq) => g.board[sq]?.[0] === g.turn,
+    rival: g.local ? null : rivalNow(),
   });
 }
+// Roʻparadagi odam: jinsi, navbati va oʻyin natijasi.
+function rivalNow() {
+  const c = g.me === 'w' ? 'b' : 'w';
+  return { girl: g.players[c].figure === 'f', turn: g.status === 'active' && g.turn === c, end: g.status === 'done' && g.winner ? (g.winner === c ? 'yutdi' : 'yutqazdi') : null };
+}
+const MOODS = { '👏': 'chapak', '😂': 'kul', '😱': 'dod', '😡': 'yoq', '❤️': 'bosh', '🌹': 'bosh', '🔥': 'shod' }; // raqib bosgan stiker uning oʻzida ham koʻrinadi
 function deepButton() {
   const b = $('#deep');
   b.hidden = !DEEP.includes(g.kind) || !works();

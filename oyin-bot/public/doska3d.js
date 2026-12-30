@@ -1,6 +1,8 @@
 // Hajmli doska: shaxmat, shashka, to'rtta qator va besh qator. Mantiq app.js da, bu yer faqat chizadi va bosilgan katakni aytadi.
 import { three, wanted, world, paint, mesh, weld, ease, still, picture } from './hajm.js';
-import { sparks, motes, floor, shade, halo } from './muhit.js';
+import { sparks, motes, floor, shade, halo, girih } from './muhit.js';
+import { room } from './xona3.js';
+import { people } from './odam.js';
 
 export const KINDS = ['chess', 'checkers', 'four', 'gomoku'];
 const COLORS = {
@@ -110,8 +112,11 @@ const grain = (T, base, dark) => picture(T, 256, 256, (c, w, h) => {
   }
 });
 
-// root - #board, tap(sq) - bosilgan katak. Natija: { show(state), end() } yoki null.
-export async function board3d(root, kind, tap, lost) {
+// Oʻyin boshidagi toshlar: urilganlari shu hisobdan topiladi va stol chetiga teriladi.
+const FULL = { checkers: { m: 12 }, chess: { p: 8, n: 2, b: 2, r: 2, q: 1 } };
+
+// root - #board, tap(sq) - bosilgan katak, live - roʻparada odam oʻtiradi. Natija: { show(state), mood(ish), end() } yoki null.
+export async function board3d(root, kind, tap, lost, live = false) {
   const T = wanted() ? await three() : null;
   if (!T || !root.isConnected) return null;
   const gl = document.createElement('canvas');
@@ -123,14 +128,14 @@ export async function board3d(root, kind, tap, lost) {
   const rows = four ? 6 : n;
   const end = () => {
     gl.remove();
-    root.classList.remove('d3');
+    root.classList.remove('d3', 'live');
     watch.disconnect();
     w.end();
   };
   const w = world(T, gl, () => {
     end();
     lost();
-  }, { fov: 30, area: n * 0.95, soft: 2048, keep: true });
+  }, { fov: live ? 36 : 30, area: n * (live ? 1.3 : 0.95), soft: 2048, keep: true });
   const { scene, camera } = w;
   const place = (sq) => {
     const [x, y] = [sq % n, Math.floor(sq / n)];
@@ -193,7 +198,29 @@ export async function board3d(root, kind, tap, lost) {
   const style = LOOK[kind];
   const fx = [];
   let spark = null;
-  if (style) {
+  const hall = live ? room(w, kind) : null;
+  if (hall) {
+    // Stol: naqshli usti va yogʻoch cheti. Raqib narigi chetida oʻtiradi.
+    const top = picture(T, 1024, 1024, (c) => {
+      const g = c.createRadialGradient(512, 560, 80, 512, 560, 640);
+      g.addColorStop(0, style.floor[0]);
+      g.addColorStop(1, style.floor[1]);
+      c.fillStyle = g;
+      c.fillRect(0, 0, 1024, 1024);
+      girih(c, 1024, 74, style.line, 2);
+    });
+    hall.side.add(mesh(T, new T.PlaneGeometry(23, 17).rotateX(-Math.PI / 2), paint(T, '#fff', 0.45, { map: top }), [0, -0.6, 1.8], false));
+    hall.side.add(mesh(T, new T.RoundedBoxGeometry(23.6, 0.7, 17.6, 4, 0.2), paint(T, '#7a4520', 0.4), [0, -0.98, 1.8]));
+    shade(w, n + 1.6, n + 1.6, -0.59, 0.8);
+    spark = sparks(w, { max: 70, size: 0.34 });
+    fx.push((now) => spark.step(now));
+    people().then((ok) => {
+      if (!ok || !gl.isConnected) return;
+      cast = true;
+      if (state) hall.set(state.rival.girl);
+      wake();
+    });
+  } else if (style) {
     floor(w, n * 3.4, -0.62, style.floor, style.line, 13);
     shade(w, n + 1.6, n + 1.6, -0.6, 0.9);
     // Doska ostidan taralayotgan yog'du
@@ -211,12 +238,24 @@ export async function board3d(root, kind, tap, lost) {
   let turn = 0; // 0 - oqlar pastda, 1 - qoralar pastda
   let goal = 0;
   let intro = still ? 1 : 0;
+  let cast = false; // raqib gavdasi yuklandi
   const look = () => {
     if (four) {
       w.fit([[-4.05, -0.5, 1], [4.05, -0.5, 1], [-4, 7.3, 0], [4, 7.3, 0]], [0.1 + (1 - ease(intro)) * 0.7, 0.13, 1], 0.95);
       return;
     }
     const a = Math.PI * ease(turn) + (1 - ease(intro)) * 0.5;
+    if (hall) {
+      hall.side.rotation.y = Math.PI * ease(turn);
+      const e = half + 0.45;
+      w.fit([[-e, 0, e], [e, 0, e], [-e, -0.6, e + 0.75], [e, -0.6, e + 0.75], [-1.2, 6.0, -7.2], [1.2, 6.0, -7.2]], [0, 1.02 + (1 - ease(intro)) * 0.5, 1], 0.995);
+      const spin = Math.PI * ease(turn) + (1 - ease(intro)) * 0.35;
+      camera.position.applyAxisAngle(new T.Vector3(0, 1, 0), spin);
+      camera.quaternion.premultiply(new T.Object3D().quaternion.setFromAxisAngle(new T.Vector3(0, 1, 0), spin));
+      camera.updateMatrixWorld();
+      w.sun.position.set(-n * 0.7, n * 1.5, n * 0.75).applyAxisAngle(new T.Vector3(0, 1, 0), Math.PI * ease(turn));
+      return;
+    }
     const high = kind === 'chess' ? 1.75 : 2.2;
     // Moslash doim bir burchakda hisoblanadi, keyin kamera o'q atrofida aylantiriladi: doska sakramaydi.
     const [e, top] = [half + 0.42, kind === 'chess' ? 0.7 : 0.1];
@@ -275,7 +314,7 @@ export async function board3d(root, kind, tap, lost) {
     moves.push({ from: performance.now() + wait, ms, step });
     step(0);
   };
-  const hop = (m, stops, ms) => {
+  const hop = (m, stops, ms, wait = 0) => {
     const legs = stops.length - 1;
     act(ms, (k) => {
       const at = Math.min(legs - 1, Math.floor(k * legs));
@@ -284,9 +323,58 @@ export async function board3d(root, kind, tap, lost) {
       m.position.y += Math.sin(p * Math.PI) * (legs > 1 || kind === 'checkers' ? 0.55 : 0.7);
       m.rotation.z = Math.sin(k * Math.PI * 2) * 0.09;
       if (k === 1) spark?.emit([m.position.x, 0.06, m.position.z], { n: 9, colors: ['#ffe6a8', style?.glow || '#fff'], power: 2.2, up: 1.2, life: 0.45 });
-    });
+    }, wait);
+  };
+  // Urilgan toshlar uradigan odamning oldiga terilib turadi.
+  const trays = { w: [], b: [] };
+  const slot = (c, k) => {
+    const far = (state?.flip ? 'w' : 'b') === c ? 1 : -1; // raqibning toshi - bizning oldimizda
+    const [col, row] = kind === 'checkers' ? [k >> 1, k & 1] : [k, 0];
+    const wide = kind === 'checkers' ? 0.86 : 0.58;
+    const x = (-half + 0.45 + col * wide) * (state?.flip ? -1 : 1);
+    return new T.Vector3(x, -0.6 + row * 0.16, far * (half + 0.98) * (state?.flip ? -1 : 1));
+  };
+  const seat = (m) => {
+    const c = m.userData.code[0];
+    const k = trays[c].push(m) - 1;
+    return slot(c, k);
+  };
+  const SMALL = 0.8;
+  // Yana ulanganda yoki yangi oʻyinda chetdagi toshlar qayta teriladi.
+  function lay(s) {
+    for (const c of ['w', 'b']) {
+      trays[c].splice(0).forEach((m) => scene.remove(m));
+      for (const [k, all] of Object.entries(FULL[kind])) {
+        const here = s.board.filter((x) => x && x[0] === c && (kind === 'checkers' || x[1] === k)).length;
+        for (let i = here; i < all; i++) {
+          const m = build(c + k);
+          m.scale.setScalar(SMALL);
+          m.position.copy(seat(m));
+          scene.add(m);
+        }
+      }
+    }
+  }
+  const drop = (m, wait) => {
+    const from = m.position.clone();
+    const was = m.userData.code;
+    const to = seat(m);
+    let lit = false;
+    act(620, (k) => {
+      if (k > 0 && !lit) {
+        lit = true;
+        spark?.emit([from.x, 0.35, from.z], { n: 16, colors: ['#ffd76a', '#ff8a3c', '#fff3c4'], power: 3.6, up: 4, life: 0.6 });
+      }
+      const p = ease(k);
+      m.position.lerpVectors(from, to, p);
+      m.position.y += Math.sin(p * Math.PI) * 2.2;
+      m.rotation.x = p * Math.PI * 2;
+      m.scale.setScalar(1 - (1 - SMALL) * p);
+      if (k === 1) m.rotation.set(0, was === 'bn' ? Math.PI : 0, 0);
+    }, wait);
   };
   const away = (m, wait) => {
+    if (hall) return drop(m, wait);
     const from = m.position.clone();
     const side = from.x < 0 ? -1 : 1;
     let lit = false;
@@ -302,14 +390,15 @@ export async function board3d(root, kind, tap, lost) {
     }, wait);
   };
 
-  function sync(s) {
-    const first = !state;
+  function sync(s, first) {
     const gone = [...men].filter(([sq, m]) => s.board[sq] !== m.userData.code).map(([sq]) => sq);
     const fresh = s.board.flatMap((code, sq) => (code && men.get(sq)?.userData.code !== code ? [sq] : []));
     const snap = first || gone.length + fresh.length > 9;
     const lost2 = new Map(gone.map((sq) => [sq, men.get(sq)]));
     gone.forEach((sq) => men.delete(sq));
     let ms = 0;
+    let grab = 0; // raqib qoʻli toshga yetguncha
+    if (hall && snap) lay(s);
     for (const sq of fresh) {
       const code = s.board[sq];
       let m = null;
@@ -320,8 +409,18 @@ export async function board3d(root, kind, tap, lost) {
         lost2.delete(from);
         const was = m.userData.code;
         const time = 260 + 170 * ((trail?.length || 2) - 2);
+        const theirs = hall?.ready() && !still && code[0] === (s.flip ? 'w' : 'b');
+        if (theirs && trail) {
+          grab = 420;
+          const piece = m;
+          const flat = new T.Vector3();
+          hall.take(() => {
+            hall.side.worldToLocal(flat.copy(piece.position));
+            return flat;
+          }, grab, time + 90);
+        } else if (hall) hall.look(place(sq).x * (s.flip ? -1 : 1), place(sq).z * (s.flip ? -1 : 1));
         ms = Math.max(ms, time);
-        hop(m, (trail || [from, sq]).map(place), time);
+        hop(m, (trail || [from, sq]).map(place), time, trail ? grab : 0);
         if (was !== code) {
           // Piyoda farzinga, tosh damkaga aylandi: yetib borgach almashadi.
           const next = build(code);
@@ -334,7 +433,7 @@ export async function board3d(root, kind, tap, lost) {
             old.visible = k <= 0;
             next.scale.setScalar(0.4 + 0.6 * ease(k));
             if (k === 1) scene.remove(old);
-          }, time);
+          }, time + grab);
           m = next;
         }
       } else {
@@ -356,7 +455,11 @@ export async function board3d(root, kind, tap, lost) {
       }
       men.set(sq, m);
     }
-    for (const m of lost2.values()) snap ? scene.remove(m) : away(m, ms * 0.6);
+    for (const m of lost2.values()) snap ? scene.remove(m) : away(m, grab + ms * 0.6);
+    if (!snap && hall && lost2.size) {
+      const sad = [...lost2.values()].some((m) => m.userData.code[0] === (s.flip ? 'w' : 'b'));
+      setTimeout(() => hall.mood(sad ? 'yoq' : 'bosh'), grab + ms + 350);
+    }
   }
 
   let up = null; // tanlangan tosh
@@ -399,16 +502,17 @@ export async function board3d(root, kind, tap, lost) {
       else men.get(sq).position.y = Math.abs(Math.sin(now / 260 + sq)) * 0.25;
     }
     for (const f of fx) f(now);
+    hall?.step(now, dt);
     if (!idle) w.pace(now);
     w.render(...box);
     // Hech narsa qimirlamasa chizilmaydi: batareya tejaladi.
     if (moves.length || now < until || (!still && (up || state?.won || state?.movable.size))) {
       idle = false;
       requestAnimationFrame(loop);
-    } else if (style && !still) {
+    } else if (style && !still && !document.hidden) {
       // Hech kim yurmayotganda faqat havodagi zarralar suzadi: siyrak kadr yetarli, batareya tejaladi.
       idle = true;
-      rest = setTimeout(() => requestAnimationFrame(loop), 80);
+      rest = setTimeout(() => requestAnimationFrame(loop), hall ? 28 : 80); // odam nafas oladi: ravonroq
     } else going = false;
   };
   const wake = () => {
@@ -438,7 +542,15 @@ export async function board3d(root, kind, tap, lost) {
       return a >= 0 && b >= 0 && a < n && b < rows ? b * n + a : -1;
     };
     const ground = w.ground(x, y);
-    const sq = ground ? cell(ground) : -1;
+    let sq = ground ? cell(ground) : -1;
+    // Uzoqdagi kataklar pastak koʻrinadi: barmoq chetiga tushsa, yonidagi yuradigan toshi yoki yoʻli olinadi.
+    if (hall && ground && state) {
+      const good = (q) => state.targets.has(q) || state.movable.has(q);
+      if (!good(sq)) {
+        const close = [...state.targets, ...state.movable].map((q) => [q, place(q)]).map(([q, p]) => [q, Math.hypot(p.x - ground.x, (p.z - ground.z) * 0.8)]).sort((a, b) => a[1] - b[1])[0];
+        if (close && close[1] < 0.78) sq = close[0];
+      }
+    }
     // Baland tosh orqadagi katakni to'sadi: tanlangan toshga yo'l bo'lsa katak, aks holda ko'rinib turgan tosh.
     if (kind === 'chess' && !state?.targets.has(sq)) {
       const m = w.hit(x, y, [...men.values()])?.object;
@@ -455,12 +567,19 @@ export async function board3d(root, kind, tap, lost) {
   }
 
   root.classList.add('d3');
+  if (hall) root.classList.add('live');
   return {
     end,
+    mood: (name) => hall?.mood(name),
     // s: { board, last, check, sel: [], targets: Set, movable: Set, flip, won, mine(sq), turn }
     show(s) {
-      sync(s);
-      state = s;
+      if (hall) {
+        if (cast) hall.set(s.rival.girl);
+        hall.state(s.rival.turn, s.rival.end);
+      }
+      const old = state;
+      state = { ...s };
+      sync(s, !old);
       if (goal !== (s.flip ? 1 : 0)) {
         if (intro === 0) turn = s.flip ? 1 : 0; // birinchi ochilishda aylanmaydi
         goal = s.flip ? 1 : 0;

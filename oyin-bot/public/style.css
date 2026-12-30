@@ -621,6 +621,7 @@ canvas.joined { width: min(100%, 300px); border-radius: 18px; } canvas.joined.fr
 #board > .deep { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; touch-action: manipulation; }
 #board.d3 { position: relative; } #board.d3 > button { opacity: 0; pointer-events: none; }
 #board.chess.d3, #board.checkers.d3, #board.four.d3, #board.gomoku.d3 { aspect-ratio: 1; padding: 0; margin-bottom: 0; border: 0; border-radius: 22px; background: radial-gradient(circle at 50% 38%, #54488f, #251f4d 62%, #17132f); box-shadow: 0 10px 24px rgba(0, 0, 0, .35); }
+.olam #board.chess.d3.live, .olam #board.checkers.d3.live { aspect-ratio: auto; height: min(132vw, 62vh, 680px); min-height: 340px; background: #1c0d12; }
 #board.d3:has(> button:focus-visible) { outline: 3px solid #ffd54f; }
 .arena-box { position: relative; display: grid; justify-content: center; } .arena-box .deep { position: absolute; inset: 0; margin: auto; display: none; border-radius: 14px; } .arena-box.d3 .deep { display: block; height: 100%; } .arena-box > .arena { grid-area: 1 / 1; position: relative; }
 .soon { position: absolute; z-index: 3; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: #1b1638e0; color: #fff; font-size: 14px; font-weight: 800; white-space: nowrap; pointer-events: none; animation: soon .3s .4s backwards; } @keyframes soon { from { opacity: 0; } }
