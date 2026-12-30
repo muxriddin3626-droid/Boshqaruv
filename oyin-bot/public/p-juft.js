@@ -1,15 +1,12 @@
 // "Juftini top" ekrani. Kartalar DOM'da qoladi, faqat ag'dariladi.
 import { make, button } from './table.js';
 import { sound, buzz } from './fx.js';
-import { facing, moved, feels, ending } from './ropara3.js';
-import { MOODS } from './tirik3.js';
 
 const PICS = ['🌸', '🐱', '💄', '👠', '💎', '🦋', '🍓', '🎀', '👛', '💍', '🐰', '🌈', '🧁', '🍦', '👗', '🦄', '🌙', '🧸'];
 let grid = null; // { id, el, cards }
 
 export const how = (g) => ({ first: 'win', loser: 'loss', safe: 'draw' })[g.how];
 export const wait = () => 700;
-export const mood = (seat, emoji) => feels(seat, MOODS[emoji]);
 export function hint(g, ui) {
   if (g.status === 'done') return { first: '🏆 Siz yutdingiz!', loser: `${ui.short(g.best)} yutdi`, safe: g.size === 2 ? '🤝 Durang' : '👍 Yaxshi oʻyin!' }[g.how];
   if (g.phase === 'show') return 'Bir xil emas. Eslab qoling!';
@@ -17,17 +14,13 @@ export function hint(g, ui) {
   return g.open.length === 1 ? 'Endi juftini oching' : g.row ? '🎉 Topdingiz! Yana oching' : 'Navbat sizda: karta oching';
 }
 export function effects(was, g) {
-  if (g.open.length && String(g.open) !== String(was.open) && was.turn >= 0) moved(was.turn);
   const pairs = (x) => x.owner.filter((o) => o !== null).length;
   if (pairs(g) > pairs(was)) {
     const mine = g.owner.filter((o) => o === g.me).length > was.owner.filter((o) => o === g.me).length;
     sound('coin');
     if (mine) buzz('win');
-    feels(g.owner.find((o, k) => o !== was.owner[k]), 'shod');
-  } else if (g.phase === 'show' && was.phase !== 'show') {
-    sound('miss');
-    feels(was.turn, 'yoq');
-  } else if (g.open.length > was.open.length || (g.open.length === 1 && was.open.length === 2 && g.phase === 'pick')) sound('card');
+  } else if (g.phase === 'show' && was.phase !== 'show') sound('miss');
+  else if (g.open.length > was.open.length || (g.open.length === 1 && was.open.length === 2 && g.phase === 'pick')) sound('card');
 }
 
 export function render(root, g, ui) {
@@ -63,6 +56,5 @@ export function render(root, g, ui) {
     b.ariaLabel = up ? `${k + 1}-karta: ${PICS[pic]}${g.owner[k] !== null ? ', topilgan' : ''}` : `${k + 1}-karta, yopiq`;
   });
   const left = g.total - g.owner.filter((o) => o !== null).length / 2;
-  facing(top, 'juft', g, ui, [g.me, ...ui.others()], (s, i) => ({ turn: g.status === 'active' && g.turn === i, end: ending(g, i) }));
   root.replaceChildren(top, grid.el, ui.text('p', 'quiz-foot', g.status === 'done' ? `Siz ${g.seats[g.me].score} ta juft topdingiz` : `Yana ${left} juft qoldi`));
 }

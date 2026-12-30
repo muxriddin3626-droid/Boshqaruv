@@ -1,13 +1,11 @@
-// "Tanklar jangi" sahnasi: tirik dala, haqiqiyga oʻxshash tanklar va tepada har bir komandirning jonli oynasi.
+// "Tanklar jangi" sahnasi: tirik dala va haqiqiyga oʻxshash tanklar.
 // Jang chizigʻi z = 0 tekisligida: undagi har bir nuqta tekis canvasdagi hisob bilan aynan mos tushadi.
 import { paint, mesh, weld, picture, still } from './hajm.js';
 import { tiles } from './sahna.js';
 import { soft, halo, sparks } from './muhit.js';
 import { tree, range, clouds } from './manzara.js';
-import { living } from './tirik3.js';
 
 export const TALL = 262; // maydonning koʻrinadigan balandligi, hisob birligida
-export const CREW = 92; // tepadagi komandirlar qatori
 const U = 20; // hisob birligi -> sahna
 const [FAR, UP] = [26, 2.1]; // koʻz uzoqligi va balandligi
 const FOG = '#e6b48c';
@@ -154,32 +152,11 @@ function plates(T) {
     flag: new T.PlaneGeometry(0.3, 0.17, 10, 1).translate(0.15, 0, 0),
   };
 }
-const HAIR = ['#1f1613', '#3b1f14', '#15110f', '#4a2817'];
-// Dala ichidagi komandir: uzoqdan koʻrinadigan kichik nusxasi (yaqindan tepadagi oynada).
-function crewman(T, girl, seat) {
-  const box = new T.Group();
-  const [skin, hair, coat] = [paint(T, girl ? '#e3ae8c' : '#cf9670', 0.7), paint(T, HAIR[seat % 4], 0.8), paint(T, girl ? ['#e2557f', '#0f8b7d', '#8d4fc4', '#d9663f'][seat % 4] : ['#2b3a67', '#2f6b4f', '#7a2e2e', '#4b4f63'][seat % 4], 0.8)];
-  box.head = new T.Group();
-  box.head.position.y = 0.17;
-  box.head.add(mesh(T, new T.SphereGeometry(0.05, 14, 12).scale(0.9, 1.1, 0.95), skin), mesh(T, new T.SphereGeometry(0.056, 14, 10, 0, 7, 0, 1.7).scale(0.95, 1.08, 1), hair, [-0.004, 0.006, 0]), mesh(T, new T.TorusGeometry(0.058, 0.009, 6, 18, Math.PI), paint(T, '#20242c', 0.5)));
-  for (const k of [-1, 1]) box.head.add(mesh(T, new T.CylinderGeometry(0.021, 0.021, 0.018, 10).rotateX(Math.PI / 2), paint(T, '#20242c', 0.5), [0, 0, k * 0.052]));
-  if (girl) box.head.add(mesh(T, new T.CapsuleGeometry(0.02, 0.09, 4, 8), hair, [-0.058, -0.03, 0]));
-  box.arms = [-1, 1].map((k) => {
-    const arm = new T.Group();
-    arm.position.set(0, 0.095, k * 0.062);
-    arm.add(mesh(T, new T.CapsuleGeometry(0.019, 0.075, 4, 8), coat, [0, -0.045, 0]), mesh(T, new T.SphereGeometry(0.02, 8, 8), skin, [0, -0.1, 0]));
-    return arm;
-  });
-  box.add(mesh(T, new T.CapsuleGeometry(0.05, 0.09, 4, 12).scale(0.8, 1, 1.1), coat, [0, 0.03, 0]), box.head, ...box.arms);
-  return box;
-}
-
 // ---------- Sahna ----------
-// people: [{ girl }] - oʻrinlar tartibida. order - tepadagi oynalar tartibi.
-export function battle(w, sim, people, order) {
+// n - tanklar soni.
+export function battle(w, sim, n) {
   const { T, scene, camera, out, sun } = w;
   const { W, STEP, N, level } = sim;
-  const n = people.length;
   const [X, Y] = [(x) => (x - W / 2) / U, (y) => (y - TALL / 2) / U];
   const wide = W / U;
   scene.fog = new T.Fog(FOG, 30, 92);
@@ -306,7 +283,7 @@ export function battle(w, sim, people, order) {
   const parts = plates(T);
   const skin = camo(T);
   const [chain, rubber, steel, black, glow] = [paint(T, '#4a443e', 0.6), paint(T, '#2d2a28', 0.95), paint(T, '#6f6a60', 0.7), paint(T, '#1e1d1c', 0.9), lit(T, '#fff3c4')];
-  const tanks = people.map(({ girl }, i) => {
+  const tanks = Array.from({ length: n }, (_, i) => {
     const color = PAINTS[i];
     const look = paint(T, color, 0.62, { map: skin });
     const box = new T.Group();
@@ -323,17 +300,14 @@ export function battle(w, sim, people, order) {
     });
     hull.add(mesh(T, parts.hull, look), mesh(T, parts.track, rubber), mesh(T, parts.wheels, look), hubs, mesh(T, parts.drums, look), mesh(T, parts.lamp, glow, [0, 0, 0], false));
     hull.add(teeth);
-    const man = crewman(T, girl, i);
-    man.position.set(-0.1, 0.5, 0.05);
-    const lid = mesh(T, parts.lid, look, [-0.21, 0.56, 0.05]);
-    lid.rotation.z = 1.25;
+    const lid = mesh(T, parts.lid, look, [-0.1, 0.535, 0.05]);
     const flag = mesh(T, parts.flag.clone(), paint(T, color, 0.8, { side: T.DoubleSide }), [-0.34, 0.95, -0.13]);
-    top.add(mesh(T, parts.turret, look), lid, gun, man, mesh(T, parts.pole, black), flag);
+    top.add(mesh(T, parts.turret, look), lid, gun, mesh(T, parts.pole, black), flag);
     box.add(hull, top);
     box.scale.setScalar(BIG);
     box.visible = false;
     scene.add(box);
-    return { teeth, hubs, gone: 0, was: null, v: 0, nod: 0, dust: 0, box, hull, top, gun, man, look, flag, lid, color, yaw: null, y: null, vy: 0, kick: 0, jolt: 0, duck: 0, dead: false, next: 0, cheer: 0 };
+    return { teeth, hubs, gone: 0, was: null, v: 0, nod: 0, dust: 0, box, hull, top, gun, look, flag, color, yaw: null, y: null, vy: 0, kick: 0, jolt: 0, dead: false, next: 0 };
   });
 
   // Zanjir tishlari va gʻildiraklar: gone - tank oldinga yurgan masofa.
@@ -419,66 +393,8 @@ export function battle(w, sim, people, order) {
   scene.add(leaves);
   const drift = Array.from({ length: 34 }, (_, k) => ({ x: (hash(k, 71) - 0.5) * wide * 1.2, y: -4 + hash(k, 72) * 7, z: 3 - hash(k, 73) * 9, s: 0.5 + hash(k, 74) }));
 
-  // ---------- Komandirlar ----------
-  const cells = order.map((i, slot) => {
-    const s = new T.Scene();
-    s.environment = scene.environment;
-    s.environmentIntensity = 0.55;
-    const key = new T.DirectionalLight('#ffe2b4', 2.3);
-    key.position.set(1.6, 2.6, 2.2);
-    const rim = new T.DirectionalLight('#8fb7ff', 0.9);
-    rim.position.set(-2, 1.4, -1.4);
-    const air = new T.HemisphereLight('#ffe9cf', '#5a4636', 0.75);
-    s.add(key, key.target, rim, rim.target, air);
-    const me = living(T, { girl: people[i].girl, seat: i, sit: false });
-    const { desk } = me;
-    s.add(me.box);
-    const back = mesh(T, new T.PlaneGeometry(9, 4.5), lit(T, '#f3e4d6', { map: sky }), [slot % 2 ? -0.9 : 0.9, desk + 1.1, -2.6], false);
-    const ridge = mesh(T, new T.PlaneGeometry(6, 1.3), lit(T, '#e6d6cc', { map: hills, transparent: true }), [0, desk + 0.42, -2.4], false);
-    const look = paint(T, PAINTS[i], 0.6, { map: skin });
-    // Minora tomi: lyuk halqasi, ochiq qopqoq, durbinlar, boltlar
-    const roof = [
-      [new T.CylinderGeometry(1.15, 1.3, 0.5, 10).scale(1, 1, 0.62), [0, desk - 0.27, -0.02]],
-      [new T.CylinderGeometry(0.42, 0.45, 0.07, 32, 1, true), [0, desk, 0]], [new T.TorusGeometry(0.42, 0.03, 8, 36).rotateX(Math.PI / 2), [0, desk + 0.035, 0]],
-      ...[-0.85, -0.45, 0, 0.45, 0.85].map((a) => [new T.BoxGeometry(0.12, 0.09, 0.07), [Math.sin(a) * 0.52, desk + 0.025, Math.cos(a) * 0.52 - 0.02], [0, a, 0]]),
-    ];
-    s.add(mesh(T, weld(T, roof), look, [0, 0, 0], false));
-    s.add(mesh(T, weld(T, [-0.85, -0.45, 0, 0.45, 0.85].map((a) => [new T.BoxGeometry(0.095, 0.05, 0.01), [Math.sin(a) * 0.556, desk + 0.03, Math.cos(a) * 0.556 - 0.02], [0, a, 0]])), paint(T, '#16222e', 0.12), [0, 0, 0], false));
-    const lid = mesh(T, weld(T, [[new T.CylinderGeometry(0.4, 0.4, 0.05, 28)], [new T.TorusGeometry(0.33, 0.015, 6, 28).rotateX(Math.PI / 2), [0, 0.03, 0]], [new T.BoxGeometry(0.2, 0.03, 0.05), [0, 0.045, 0]]]), look, [0, desk + 0.36, -0.6], false);
-    lid.rotation.x = 1.35;
-    s.add(back, ridge, lid);
-    // Quloqchin va mikrofon
-    const phones = new T.Group();
-    const size = people[i].girl ? 0.95 : 1;
-    const dark = paint(T, '#23272f', 0.45);
-    phones.add(mesh(T, new T.TorusGeometry(0.112, 0.011, 8, 28, Math.PI), dark, [0, 0, 0], false));
-    for (const k of [-1, 1]) phones.add(mesh(T, new T.CylinderGeometry(0.036, 0.04, 0.03, 18).rotateZ(Math.PI / 2), dark, [k * 0.1, -0.008, 0], false), mesh(T, new T.CylinderGeometry(0.022, 0.022, 0.034, 14).rotateZ(Math.PI / 2), paint(T, PAINTS[i], 0.4), [k * 0.102, -0.008, 0], false));
-    phones.add(mesh(T, new T.CapsuleGeometry(0.004, 0.13, 3, 6).rotateX(Math.PI / 2 + 0.72), dark, [-0.09, -0.066, 0.05], false), mesh(T, new T.SphereGeometry(0.011, 8, 8), dark, [-0.084, -0.115, 0.102], false));
-    phones.scale.setScalar(size);
-    me.man.head.add(phones);
-    const fume = [0, 1, 2, 3].map((k) => {
-      const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: cloud, color: '#2a2522', transparent: true, opacity: 0, depthWrite: false }));
-      m.renderOrder = 5;
-      m.at = k * 0.25;
-      s.add(m);
-      return m;
-    });
-    const fire = new T.Mesh(new T.PlaneGeometry(3.4, 2.6), new T.MeshBasicMaterial({ map: soft(T), color: '#ff9a3c', transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: T.AdditiveBlending, toneMapped: false }));
-    fire.position.set(0, desk + 0.2, 0.7);
-    fire.renderOrder = 7;
-    s.add(fire);
-    const eye = new T.PerspectiveCamera(30, 1, 0.1, 30);
-    return { i, slot, s, me, eye, phones, fume, fire, key, air, desk, hot: 0, shake: 0, dead: false, idle: 0 };
-  });
-  const cellOf = (i) => cells.find((c) => c.i === i);
-  cells.forEach((c) => c.phones.position.set(0, people[c.i].girl ? 0.095 : 0.1, 0.012));
-
   // ---------- Voqealar ----------
   const spots = [];
-  w.mood = (i, name) => {
-    cellOf(i)?.me.mood(name);
-    if (tanks[i]) tanks[i].cheer = ['shod', 'chapak'].includes(name) ? 1.8 : 0;
-  };
   w.fire = (i) => {
     const t = tanks[i];
     if (!t) return;
@@ -491,8 +407,6 @@ export function battle(w, sim, people, order) {
     for (let k = 0; k < 6; k++) puff({ x: tx, y: ty, vx: Math.cos(a) * (2.4 - k * 0.3) + (Math.random() - 0.5) * 0.5, vy: Math.sin(a) * (2.2 - k * 0.3) + 0.2, s: 0.22, grow: 0.9, life: 0.9 + k * 0.1, from: k < 2 ? '#ffcf8a' : '#e9e0d2', to: '#a59c90', dark: 0.75, drag: 3 });
     // Otganda tagidan chang koʻtariladi
     for (const k of [-1, 1]) puff({ x: x + k * 0.8, y: y + 0.08, z: 0.5, vx: k * 1.2, vy: 0.25, s: 0.3, grow: 0.9, life: 0.9, from: '#d2b48a', dark: 0.5, drag: 2.6 });
-    const c = cellOf(i);
-    if (c) Object.assign(c, { shake: 0.6, hot: 0.55 });
   };
   w.boom = (px, py, r) => {
     const [x, y, k] = [X(px), Y(py), r / 20];
@@ -515,12 +429,7 @@ export function battle(w, sim, people, order) {
     spots.push([px, r]);
     if (!still) jar = Math.max(jar, 0.24 * k);
   };
-  w.hurt = (i, dead) => {
-    const [t, c] = [tanks[i], cellOf(i)];
-    Object.assign(t, { jolt: 1, duck: 1.3 });
-    if (c) Object.assign(c, { shake: 1, hot: 1 });
-    c?.me.mood(dead ? 'xafa' : 'dod');
-  };
+  w.hurt = (i) => (tanks[i].jolt = 1);
 
   // ---------- Kadr ----------
   let jar = 0;
@@ -577,8 +486,6 @@ export function battle(w, sim, people, order) {
           if (Math.random() < 0.55) puff({ x: x + rear * 1.05, y: m.y + 0.45, z: -0.2, vx: rear * 0.5 + wind * 0.02, vy: 0.55, s: 0.13, grow: 0.5, life: 0.8, from: '#4a4440', to: '#77706a', dark: 0.5 });
           if (Math.random() < 0.35 && lumps.length < 50) lumps.push({ x: x + back * 0.8, y: floorY + 0.1, z: 0.35, vx: back * (0.6 + Math.random()), vz: 0.3, vy: 1 + Math.random() * 1.3, s: 0.35 + Math.random() * 0.4, t: 0, a: Math.random() * 6 });
         }
-        const c = cellOf(i);
-        if (c) c.shake = Math.max(c.shake, 0.16);
       } else if (m.rut && !m.v) {
         m.rut = false;
         plough(); // iz faqat toʻxtaganda chiziladi: yurish silliq qolsin
@@ -637,8 +544,6 @@ export function battle(w, sim, people, order) {
         m.look.color.set('#39332f');
         m.look.roughness = 1;
         m.hull.children[5].visible = false;
-        m.lid.rotation.z = 0;
-        m.lid.position.set(-0.1, 0.535, 0.05);
         m.flag.visible = false;
         if (now0 && m.seen) {
           bang(x, m.y + 0.5, 5, 0.4);
@@ -646,20 +551,6 @@ export function battle(w, sim, people, order) {
         }
       }
       m.seen = true;
-      // Komandir: qaraydi, otayotganda qoʻlini tushiradi, oʻq yaqinlashsa yashirinadi, quvonsa qoʻl koʻtaradi.
-      const { man } = m;
-      man.visible = !m.dead;
-      const close = target && turn !== i && Math.hypot(target[0] - q.x, target[1] - level(soilNow, q.x)) < 60;
-      m.duck = close ? 0.35 : Math.max(0, m.duck - dt);
-      m.cheer = Math.max(0, m.cheer - dt);
-      const dip = m.duck > 0 ? -0.15 : Math.sin(t * 1.5 + i) * 0.004;
-      man.position.y += (0.5 + dip - man.position.y) * (1 - Math.exp(-dt * 12));
-      man.rotation.y = -m.top.rotation.y + (right ? -0.35 : Math.PI + 0.35) + Math.sin(t * 0.7 + i * 2) * 0.35;
-      man.arms.forEach((arm, k) => {
-        const up = m.cheer ? 2.7 + Math.sin(t * 11 + k) * 0.25 : turn === i && k ? 1.5 : 0.5;
-        arm.rotation.z += (up - arm.rotation.z) * (1 - Math.exp(-dt * 9));
-        arm.rotation.x = (k ? -1 : 1) * (m.cheer ? 0.35 : 0.1);
-      });
       if (still) return;
       if (m.dead && t > m.next) {
         // Yonayotgan tank: qora tutun va alanga
@@ -753,63 +644,11 @@ export function battle(w, sim, people, order) {
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     w.jar = [(-(cx - X(view.x)) * U), (cy - Y(view.y)) * U];
 
-    for (const c of cells) {
-      const q = list[c.i];
-      const dead = q.dead;
-      c.hot *= Math.exp(-dt * 3.4);
-      c.shake *= Math.exp(-dt * 4);
-      // Raqiblar tomonga (yoki uchayotgan oʻqqa) qaraydi, navbati boʻlmasa goh sizga qarab qoʻyadi.
-      const foe = turn === c.i || turn === null ? list.find((s, k) => k !== c.i && !s.dead) : list[turn];
-      const side = foe ? Math.sign(foe.x - q.x) : 1;
-      if (target) [look[0], look[1], look[2]] = [clip((target[0] - q.x) / 60, -2, 2), c.desk + 0.5 + clip((target[1] - 90) / 110, -0.2, 1.4), 1.3];
-      else if (Math.sin(t * 0.55 + c.i * 2.1) > 0.35) [look[0], look[1], look[2]] = [0, c.desk + 0.45, 3];
-      else [look[0], look[1], look[2]] = [side * 1.5, c.desk + 0.35, 1.5];
-      if (end && !still && now > c.idle) {
-        c.idle = now + 2600 + c.slot * 300;
-        c.me.mood(end[c.i] === 'first' ? 'shod' : end[c.i] === 'loser' ? 'xafa' : 'bosh');
-      } else if (!end && turn === c.i && !target && !still && now > c.idle && c.me.act() === undefined) {
-        c.idle = now + 5200;
-        c.me.mood('korsat', [side * 3, c.desk + 0.9, 1.6]);
-      }
-      c.me.step(now, dt, { pose: dead ? 'xafa' : turn === c.i && !target ? 'oyla' : '', look });
-      c.key.intensity = dead ? 0.8 : 2.3 + c.hot * 2;
-      c.air.intensity = dead ? 0.4 : 0.75;
-      c.fire.material.opacity = clip(c.hot * 1.1 - 0.12) * (0.75 + Math.sin(t * 40) * 0.25);
-      const smoky = dead ? 0.62 : clip(c.hot * 1.4) * 0.6;
-      c.fume.forEach((m, k) => {
-        const s = (t * 0.42 + m.at) % 1;
-        m.visible = smoky > 0.02;
-        m.position.set(-0.5 + k * 0.34 + Math.sin(t + k * 2) * 0.08, c.desk - 0.1 + s * 1.1, k % 2 ? -0.5 : 0.42);
-        m.scale.setScalar(0.5 + s * 0.7);
-        m.rotation.z = k + t * 0.3;
-        m.material.opacity = smoky * Math.sin(Math.PI * s) * (k % 2 ? 1 : 0.6);
-      });
-      const j = still ? 0 : c.shake * 0.05;
-      c.eye.position.set(Math.sin(t * 0.4 + c.slot) * 0.06 + Math.sin(t * 57) * j, c.desk + 0.5 + Math.cos(t * 49) * j, 2.12);
-      c.eye.lookAt(Math.sin(t * 53) * j, c.desk + 0.33, 0);
-    }
   };
   w.sized = () => {};
-  // Pastda jang maydoni, tepada komandirlar qatori. Hammasi bitta canvasda.
   w.draw = (x, y) => {
     w.resize(x, y);
-    const strip = Math.round((x / W) * CREW);
-    const field = y - strip;
-    out.setScissorTest(true);
-    out.setViewport(0, 0, x, field);
-    out.setScissor(0, 0, x, field);
     camera.updateMatrixWorld();
     out.render(scene, camera);
-    const each = x / cells.length;
-    cells.forEach((c, k) => {
-      const [l, r] = [Math.round(k * each), Math.round((k + 1) * each)];
-      out.setViewport(l, field, r - l, strip);
-      out.setScissor(l, field, r - l, strip);
-      c.eye.aspect = (r - l) / strip;
-      c.eye.fov = c.eye.aspect < 1 ? 28 + (1 - c.eye.aspect) * 14 : 28;
-      c.eye.updateProjectionMatrix();
-      out.render(c.s, c.eye);
-    });
-    out.setScissorTest(false);
   };
 }

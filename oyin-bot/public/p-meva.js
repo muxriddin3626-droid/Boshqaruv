@@ -5,13 +5,10 @@ import { still } from './canvas.js';
 import { stage3 } from './hajm.js';
 import { jar } from './sahna2.js';
 import { how, hint, seats, shout } from './race.js';
-import { facing, moved, feels, ending } from './ropara3.js';
-import { MOODS } from './tirik3.js';
 import './meva-sim.js';
 
 export { how, hint };
 export const quiet = true;
-export const mood = (seat, emoji) => feels(seat, MOODS[emoji]);
 export const clock = true;
 const sim = globalThis.mevaSim;
 const { W, H, LINE, TOP, SIZES, STEP, END, COOL } = sim;
@@ -248,7 +245,6 @@ function drop() {
   my.sent = performance.now();
   my.ui.send(`${my.s.t}:${x}`);
   sound('card');
-  moved(my.g.me);
 }
 
 // 3D meva ustiga yopishtiriladigan poʻst.
@@ -377,13 +373,6 @@ export function frame(g, ui) {
   if (g.status === 'active' && g.drops.length < my.s.drops && performance.now() - my.sent > 4000) resume(g, ui);
   if (g.status === 'done') sim.run(my.s, END);
   seats(my.top, g, ui, (s) => `${NAMES[s.big]}`, (s, i) => (i === g.me && g.status === 'active' ? my.s.score : s.score));
-  facing(my.top, 'meva', g, ui, [g.me, ...ui.others()], (s, i) => ({ turn: false, end: ending(g, i) }));
-  // Hisobi oshgan raqib meva tashlaydi, katta meva chiqsa quvonadi.
-  my.old ||= {};
-  g.seats.forEach((s, i) => {
-    if (i !== g.me && my.old[i] !== undefined && s.score !== my.old[i]) s.score - my.old[i] > 25 ? feels(i, 'shod') : moved(i);
-    my.old[i] = s.score;
-  });
   my.score = my.top.querySelector(`[data-seat="${g.me}"] .score b`);
   my.shown = null;
   my.el.run();

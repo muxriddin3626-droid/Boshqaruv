@@ -173,40 +173,9 @@ body.olam { background: radial-gradient(120% 46% at 50% -6%, var(--a), transpare
 .olam .arena-box.d3 > .field-puck { aspect-ratio: .64 !important; } .olam .arena.field-puck { height: min(66vh, 660px); }
 .maf3 .maf-role { min-height: 0; padding: 7px 12px; } .olam .maf3 .maf-role i { flex: none; width: 38px; height: 46px; font-size: 24px; } .maf3.is-day .maf-role span { display: none; } .olam .maf3 .maf-log { height: 74px; } .olam .maf3 .maf-head { min-height: 0; padding: 7px 12px; }
 
-/* Tanklar: maydon tepasida komandirlarning jonli oynalari */
-.arena-box.d3:has(> .tank-crew) { grid-template-columns: 100%; width: 100%; max-width: 480px; margin: 0 auto; }
-.tank-crew { grid-area: 1 / 1; position: absolute; inset: 0 0 auto; z-index: 2; display: grid; aspect-ratio: 320 / 92; grid-template-columns: repeat(2, 1fr); pointer-events: none; } .tank-crew.c3 { grid-template-columns: repeat(3, 1fr); } .tank-crew.c4 { grid-template-columns: repeat(4, 1fr); }
-#board .tank-crew .seat { position: relative; display: block; min-width: 0; max-width: none; width: auto; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: inset 0 0 0 1.5px #1a120c; overflow: hidden; opacity: 1; }
-#board .tank-crew .seat:first-child { border-top-left-radius: 22px; } #board .tank-crew .seat:last-child { border-top-right-radius: 22px; }
-#board .tank-crew .seat .face { position: absolute; left: 50%; top: 30%; width: 2px; height: 2px; opacity: 0; }
-#board .tank-crew .seat .who { position: absolute; left: 0; right: 0; bottom: 0; max-width: none; padding: 12px 52px 5px 8px; text-align: left; font-size: 13px; font-weight: 800; color: #fff; text-shadow: 0 1px 3px #000; background: linear-gradient(transparent, #0b0705c9); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#board .tank-crew .seat .score { position: absolute; width: auto; right: 7px; bottom: 5px; margin: 0; font-size: 13px; color: #fff; text-shadow: 0 1px 3px #000; }
-#board .tank-crew .seat .role { position: absolute; right: 6px; top: 5px; left: auto; bottom: auto; font-size: 20px; font-style: normal; background: none; box-shadow: none; }
-#board .tank-crew .seat small { position: absolute; left: 6px; top: 5px; margin: 0; padding: 1px 6px; border-radius: 8px; background: #0009; color: #fff; font-size: 10px; }
-#board .tank-crew .seat.on { box-shadow: inset 0 0 0 2.5px var(--glow); }
-#board .tank-crew .seat.on::before { inset: auto auto 0 0; top: auto; left: 0; margin: 0; z-index: 2; width: var(--time, 100%); height: 4px; border-radius: 0; background: var(--glow); animation: none; }
-.tank-crew.c4 .seat .who, .tank-crew.c3 .seat .who { font-size: 11px; }
-#board .tank-crew.c4 .seat .who { padding: 10px 4px 18px 5px; } #board .tank-crew.c4 .seat .score { left: 5px; right: auto; font-size: 11px; }
-.tank-wind.over-sky { grid-area: 1 / 1; position: absolute; z-index: 2; top: calc(100% * 92 / 354 + 7px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 96%; padding: 3px 12px; border-radius: 14px; background: #1a100ab3; color: #fff; font-size: 13px; pointer-events: none; }
+.tank-wind.over-sky { grid-area: 1 / 1; position: absolute; z-index: 2; top: 8px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 96%; padding: 3px 12px; border-radius: 14px; background: #1a100ab3; color: #fff; font-size: 13px; pointer-events: none; }
 .olam #board.k-tank .tank-foot { margin-top: 8px; } .olam #board.k-tank .tank-line input { height: 30px; }
 
-/* Roʻparada oʻtirgan odamlar */
-.ropara { position: relative; width: 100%; height: 128px; border-radius: 20px; overflow: hidden; background: #0008; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--glow, #ffcf6b) 55%, transparent), 0 10px 22px #0008; } .ropara > canvas { display: block; width: 100%; height: 100%; }
-.ropara-top { display: block; margin: 0 0 8px; }
-#board .ropara .seat { position: absolute; bottom: 4px; display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; max-width: none; margin: 0; padding: 3px 8px; border: 1.5px solid transparent; border-radius: 12px; background: #0b0705b8; box-shadow: none; opacity: 1; transform: translateX(-50%); overflow: hidden; }
-#board .ropara .seat .face { position: absolute; left: 50%; top: -60px; width: 2px; height: 2px; opacity: 0; } #board .ropara .seat .fan { display: none; }
-#board .ropara .seat .who { flex: 0 1 auto; min-width: 0; max-width: none; width: auto; height: auto; margin: 0; padding: 0; color: #fff; font-size: 12.5px; line-height: 1.3; font-weight: 800; text-shadow: 0 1px 2px #000; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#board .ropara .seat .score { position: static; display: block; flex: none; width: auto; margin: 0; } #board .ropara .seat .score b { font-size: 12.5px; line-height: 1.3; color: var(--glow, #ffd54f); } #board .ropara .seat .score small { display: none; }
-#board .ropara .seat .role { position: static; flex: none; width: auto; height: auto; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; font-size: 14px; line-height: 1.2; font-style: normal; } #board .ropara .seat .num-cards { position: static; flex: none; width: auto; height: auto; min-width: 0; margin: 0; padding: 0 5px; border-radius: 7px; background: #fff; color: #2b2130; font-size: 11.5px; line-height: 1.4; }
-#board .ropara .seat small { position: static; margin: 0; font-size: 10px; color: #ffd9d9; white-space: nowrap; }
-#board .ropara .seat.on { border-color: var(--glow, #ffd54f); box-shadow: 0 0 14px -2px var(--glow, #ffd54f); } #board .ropara .seat.on::before { inset: auto auto 0 0; top: auto; left: 0; margin: 0; width: var(--time, 100%); height: 2.5px; border-radius: 0; background: var(--glow, #ffd54f); animation: none; }
-.ropara-top.c4 .ropara .seat, .ropara-top.c3 .ropara .seat { gap: 3px; padding: 3px 5px; } #board .ropara-top.c4 .ropara .seat .who { font-size: 11px; }
-.pool-top.ropara-top, .ropara-top:has(> .rack) { position: relative; padding: 0; border: 0; background: none; box-shadow: none; } .ropara-top > .rack { position: absolute; right: 8px; top: 7px; z-index: 2; padding: 4px 8px; border-radius: 12px; background: #0b0705a8; }
-.olam main > .player.jonli { position: relative; align-items: flex-end; height: 132px; padding: 6px 8px; border-radius: 20px; overflow: hidden; } .player.jonli > * { position: relative; z-index: 1; } .player.jonli > .ropara.ropara { position: absolute; inset: 0; z-index: 0; height: 100%; box-shadow: none; }
-.player.jonli .face { position: absolute; left: 50%; top: 40px; width: 2px; height: 2px; opacity: 0; } .player.jonli .name { padding: 3px 9px; border-radius: 12px; background: #0b0705b8; color: #fff; } .player.jonli .rating { padding: 3px 8px; border-radius: 12px; background: #0b0705b8; color: #ffe6b8; margin-right: auto; } .player.jonli .rating::after { content: ' ' attr(data-n); } .player.jonli .think { position: absolute; left: 50%; top: 10px; padding: 5px 9px; border-radius: 12px; background: #0b0705b8; margin-left: 62px; }
-.player.jonli[data-n]:not([data-n=""])::after { content: attr(data-n); position: absolute; right: 10px; top: 9px; z-index: 1; padding: 2px 9px; border-radius: 11px; background: #fff; color: #2b2130; font-size: 14px; font-weight: 900; }
-body.ropa #board .fan:not(.own):has(.back) { display: none; }
-@media (max-height: 690px) { .ropara { height: 104px; } .olam main > .player.jonli { height: 106px; } }
 .olam #board.k-juft, .olam #board.k-meva { padding: 8px 6px 10px; background: none; border: 0; box-shadow: none; }
 /* Juftini top: qalin, oltin hoshiyali kartalar, ochilganda koʻtarilib aylanadi */
 .olam .pairs { gap: 7px; perspective: 620px; } .olam #board .flip { aspect-ratio: 1.16; transition: transform .42s cubic-bezier(.3, .9, .35, 1.18); } .olam .flip.up { transform: rotateY(180deg); }
@@ -217,12 +186,9 @@ body.ropa #board .fan:not(.own):has(.back) { display: none; }
 .olam .flip.can .back { box-shadow: 0 4px 0 #6d1d52, 0 8px 12px #0007, 0 0 12px -1px #ffd9f0; } .olam .flip.bad .front { background: radial-gradient(circle at 50% 30%, #fff, #ffc9cd); border-color: #ff7b88; } .olam .flip.found .front { background: radial-gradient(circle at 50% 30%, #fff, #ddd0ff); opacity: .6; } .olam .flip.found.mine .front { background: radial-gradient(circle at 50% 30%, #fff, #b9f0c8); border-color: #58d68d; opacity: .92; }
 .olam .flip.juftlandi .front { animation: juftlandi .7s ease-out; } @keyframes juftlandi { 35% { transform: rotateY(180deg) scale(1.2); box-shadow: 0 0 26px 6px #ffe27a; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .olam #board .flip { transition: none; } .olam .flip.juftlandi .front { animation: none; } }
-.player.jonli .rating:empty { display: none; } .olam .player.jonli .clock, .olam .player.jonli button { background: #0b0705c4; } .olam .player.jonli .clock.on { background: linear-gradient(#fff0b8, var(--glow)); }
-.rp-billiard { height: 104px; } #board .rp-billiard .seat { left: 6px !important; width: auto !important; max-width: 42%; transform: none; } .ropara-top:has(.rp-billiard) > .rack { top: auto; bottom: 5px; right: 6px; }
-@media (max-height: 690px) { .rp-billiard { height: 88px; } }
 .olam .k-juft .quiz-seats .seat::before { display: none; } .olam .k-juft .quiz-seats .seat.on { border-color: var(--glow); box-shadow: 0 0 18px -4px var(--glow); }
-.olam .player.jonli .rating { position: absolute; left: 8px; top: 8px; margin: 0; } .olam .player.jonli .clock { margin-left: auto; }
 /* Tankni haydash tugmalari: maydonning pastki ikki burchagida */
 .tank-haydash { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: none; } .tank-haydash[hidden] { display: none; }
 .olam #board .tank-yur { pointer-events: auto; width: 62px; height: 52px; min-width: 0; min-height: 0; padding: 0; border: 1.5px solid #ffe2a0aa; border-radius: 17px; background: linear-gradient(#5a4a34d9, #241a10e6); color: #ffe2a0; font-size: 24px; line-height: 1; box-shadow: 0 5px 12px #0009, inset 0 1px 0 #fff3; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } .olam #board .tank-yur:active { transform: translateY(2px) scale(.96); background: linear-gradient(#ffcf6b, #c98a24); color: #2a1a06; }
 .tank-benzin { position: relative; width: 112px; height: 11px; border-radius: 7px; background: #0d0a08b0; box-shadow: 0 0 0 1.5px #ffe2a066; } .tank-benzin i { position: absolute; left: 2px; top: 2px; bottom: 2px; max-width: calc(100% - 4px); border-radius: 5px; background: linear-gradient(90deg, #ff8a3c, #ffd257); } .tank-benzin::before { content: '⛽'; position: absolute; left: -21px; top: -5px; font-size: 15px; }
+.arena-box.d3:has(> .field-tank) { grid-template-columns: 100%; width: 100%; max-width: 480px; margin: 0 auto; }

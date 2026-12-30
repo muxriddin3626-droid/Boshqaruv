@@ -139,7 +139,6 @@ const FILES = {
   '/app/xokkey-sim.js': ['xokkey-sim.js', 'text/javascript; charset=utf-8'],
   '/app/p-bomba.js': ['p-bomba.js', 'text/javascript; charset=utf-8'],
   '/app/p-tank.js': ['p-tank.js', 'text/javascript; charset=utf-8'],
-  '/app/ropara3.js': ['ropara3.js', 'text/javascript; charset=utf-8'],
   '/app/tank3.js': ['tank3.js', 'text/javascript; charset=utf-8'],
   '/app/tank-sim.js': ['tank-sim.js', 'text/javascript; charset=utf-8'],
   '/app/p-savdo.js': ['p-savdo.js', 'text/javascript; charset=utf-8'],

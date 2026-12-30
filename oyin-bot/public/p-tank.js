@@ -2,9 +2,8 @@
 import { make, button } from './table.js';
 import { sound, buzz, engine } from './fx.js';
 import { still } from './canvas.js';
-import { MOODS } from './tirik3.js';
 import { stage3 } from './hajm.js';
-import { battle, TALL, CREW } from './tank3.js';
+import { battle, TALL } from './tank3.js';
 import './tank-sim.js';
 
 const sim = globalThis.tankSim;
@@ -193,16 +192,13 @@ function deep(w3, w, h, passed, now, land, tanks, angleOf) {
   w3.show({ now, land, shells, view: my.view, wind: g.wind, end: done ? my.ends : null, turn: play ? play.last.by : done ? null : g.turn, tanks: tanks.map((t, i) => ({ x: t.x, angle: angleOf(t, i), dead: t.hp <= 0 })) });
   w3.draw(w, h);
 }
-export function mood(seat, emoji) {
-  if (MOODS[emoji]) my?.el.w3?.mood(seat, MOODS[emoji]);
-}
 
 function draw(ctx, w, h, now, w3) {
   const { g, play } = my;
   if (Boolean(w3) !== my.big) {
-    // 3D ochildi (yoki o'chdi): maydon bo'yi o'zgaradi, komandirlar qatori qo'shiladi.
+    // 3D ochildi (yoki o'chdi): maydon bo'yi o'zgaradi.
     my.big = Boolean(w3);
-    my.el.style.aspectRatio = String(w3 ? W / (TALL + CREW) : W / H);
+    my.el.style.aspectRatio = String(w3 ? W / TALL : W / H);
     my.ui.redraw();
     return;
   }
@@ -317,7 +313,7 @@ function over(ctx, w, h, now, w3, { c, X, Y, passed, land, tanks, angleOf }) {
         sound('hit');
         if (w3) {
           w3.boom(...hit, play.r);
-          play.loss.forEach((v, i) => v && w3.hurt(i, play.tanks[i].hp <= v));
+          play.loss.forEach((v, i) => v && w3.hurt(i));
         }
         if (play.loss[g.me]) buzz('hit');
       }
@@ -335,9 +331,6 @@ function over(ctx, w, h, now, w3, { c, X, Y, passed, land, tanks, angleOf }) {
   // Oxirgi o'q tushgach yangi yer va zarar ko'rinadi.
   if (passed > end + 0.12 && !play.done) {
     Object.assign(play, { done: true, land: g.land, tanks: g.tanks });
-    const [by, hurt] = [play.last.by, play.loss.some((v, i) => v && i !== play.last.by)];
-    w3?.mood(by, play.loss[by] ? 'dod' : hurt ? 'shod' : 'yoq');
-    if (!hurt && w3) play.loss.forEach((v, i) => i !== by && !v && g.tanks[i].hp && w3.mood(i, 'kul'));
   }
   if (play.done) {
     play.loss.forEach((v, i) => {
@@ -390,7 +383,7 @@ function touch(el) {
 }
 function build(g, ui) {
   my = { id: g.id, top: make('div'), foot: make('div', 'tank-foot'), gun: 'oddiy', aims: [], shown: g.step, born: performance.now(), view: { x: W / 2, y: TALL / 2, k: 1 }, big: false, dx: 0, vel: 0, go: 0 };
-  my.el = stage3('field-tank', 'Tanklar maydoni. Moʻljal uchun tankdan barmoqni torting', W / H, draw, (w) => battle(w, sim, g.seats.map((s) => ({ girl: s.figure === 'f' })), [g.me, ...ui.others()]), { area: 10, soft: 1536, people: true });
+  my.el = stage3('field-tank', 'Tanklar maydoni. Moʻljal uchun tankdan barmoqni torting', W / H, draw, (w) => battle(w, sim, g.size), { area: 10, soft: 1536, people: true });
   touch(my.el);
   my.levers = levers();
   my.el.box.append(my.levers);
@@ -437,10 +430,9 @@ export function render(root, g, ui) {
     my.dx = 0;
   }
   const done = g.status === 'done' && !my.play;
-  // Komandirlar oynasi joyidan qo'zg'almaydi, tekis ko'rinishda esa o'rin tartibida.
-  const list = done && !my.big ? g.seats.map((_, i) => i).sort((a, b) => g.seats[a].place - g.seats[b].place) : [g.me, ...ui.others()];
+  const list = done ? g.seats.map((_, i) => i).sort((a, b) => g.seats[a].place - g.seats[b].place) : [g.me, ...ui.others()];
   const hp = my.play && !my.play.done ? my.play.tanks.map((t) => t.hp) : g.tanks.map((t) => t.hp);
-  my.top.className = my.big ? `tank-crew c${g.size}` : `seats n${g.size}`;
+  my.top.className = `seats n${g.size}`;
   my.top.replaceChildren(...list.map((i) => ui.seat(i, {
     role: done ? ['', '🥇', '🥈', '🥉'][g.seats[i].place] || '' : hp[i] ? '' : '💥', body: make('span', 'score', `<b><i class="snake-dot" style="background:${COLORS[i][0]}"></i> ${hp[i]}</b>`),
     on: g.status === 'active' && !my.play && g.turn === i,
@@ -468,8 +460,8 @@ export function render(root, g, ui) {
   my.info.classList.toggle('over-sky', my.big);
   if (my.placed !== my.big || my.foot.parentNode !== root) {
     my.placed = my.big;
-    if (my.big) my.el.box.append(my.top, my.info);
-    root.replaceChildren(...(my.big ? [] : [my.top, my.info]), my.el.box, my.foot);
+    if (my.big) my.el.box.append(my.info);
+    root.replaceChildren(my.top, ...(my.big ? [] : [my.info]), my.el.box, my.foot);
   }
   my.el.run();
 }
