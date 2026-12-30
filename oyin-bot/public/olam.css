@@ -121,9 +121,9 @@ body.olam { background: radial-gradient(120% 46% at 50% -6%, var(--a), transpare
 .pads .gas { background: linear-gradient(#38c873, #14713c); box-shadow: 0 5px 0 #0a4022, inset 0 1px 0 #ffffff60; } .pads .brake { background: linear-gradient(#ee4b57, #9a1524); box-shadow: 0 5px 0 #570a14, inset 0 1px 0 #ffffff60; }
 .pads .pedal.on, .pads .steer .pedal.on { transform: translateY(4px); box-shadow: 0 1px 0 #0c0e18, 0 0 22px #ffffff70; filter: brightness(1.3); }
 #board .pads:not(.barmoq) .nitro { width: 100%; min-width: 0; min-height: 0; height: 66px; align-self: center; padding: 0; border-radius: 20px; font-size: 15px; line-height: 1.25; white-space: pre-line; }
-.wheel { width: 124px; height: 124px; touch-action: none; border-radius: 50%; background: #ffffff14; } .wheel svg { display: block; transition: transform .16s; filter: drop-shadow(0 4px 6px #0009); pointer-events: none; } .wheel.held svg { transition: none; }
+.rul-ring { width: 124px; height: 124px; touch-action: none; border-radius: 50%; background: #ffffff14; } .rul-ring svg { display: block; transition: transform .16s; filter: drop-shadow(0 4px 6px #0009); pointer-events: none; } .rul-ring.held svg { transition: none; }
 .drive-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 3px; border-radius: 14px; background: #0006; } .drive-pick button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 0 4px; border: 0; border-radius: 11px; background: none; color: #ffffffb8; font-size: 13px; font-weight: 800; } .drive-pick button.on { background: #ffffff2e; color: #fff; } .drive-pick svg { filter: invert(1) grayscale(1); }
-@media (max-width: 350px) { .pads.rul { grid-template-columns: 108px .8fr .95fr 1.1fr; } .wheel { width: 108px; height: 108px; } .pads .pedal { font-size: 12px; } }
+@media (max-width: 350px) { .pads.rul { grid-template-columns: 108px .8fr .95fr 1.1fr; } .rul-ring { width: 108px; height: 108px; } .pads .pedal { font-size: 12px; } }
 
 /* Penalti: surib tepish */
 .goal > .aim { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; display: none; } .goal.d3 > .aim { display: block; } .goal.d3 > .aim.live { pointer-events: auto; touch-action: none; cursor: grab; }

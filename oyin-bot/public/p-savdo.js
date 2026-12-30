@@ -122,8 +122,8 @@ async function play(g) {
 function card(k) {
   const { g, ui } = my;
   const c = g.cells[k];
-  const box = make('div', 'deal');
-  box.append(ui.text('b', 'deal-name', `${icon(c) || '🏙'} ${c.name}`));
+  const box = make('div', 'deed');
+  box.append(ui.text('b', 'deed-name', `${icon(c) || '🏙'} ${c.name}`));
   if (c.kind === 'city') box.firstChild.style.background = GROUPS[c.group];
   if (!c.price) {
     box.append(ui.text('p', '', c.kind === 'start' ? `${ABOUT.start}: +${g.pay}` : ABOUT[c.kind]));
@@ -131,7 +131,7 @@ function card(k) {
   }
   const owner = g.own[k];
   box.append(ui.text('p', '', owner === undefined ? `Narxi: ${c.price}` : `Egasi: ${owner === g.me ? 'siz' : ui.short(owner)} · ijara ${c.rent}`));
-  const list = make('span', 'deal-rent');
+  const list = make('span', 'deed-rent');
   const names = c.kind === 'city' ? ['🏷', '1🏠', '2🏠', '3🏠'] : ['1 ta', '2 ta'];
   list.append(...c.table.map((v, n) => ui.text('i', owner !== undefined && c.kind === 'city' && (g.up[k] || 0) === n ? 'on' : '', `${names[n]} ${v}`)));
   box.append(list);
@@ -152,14 +152,14 @@ function middle(g, ui) {
     kids.push(ui.text('b', 'rich-title', '💰 Boylik'), ...g.seats.map((s, i) => i).sort((a, b) => g.seats[a].place - g.seats[b].place).map((i) => ui.text('p', i === g.me ? 'rich me' : 'rich', `${g.seats[i].place}. ${name(i)}: ${g.seats[i].out ? 'sindi' : g.seats[i].rich}`)));
   } else if (can('ol') || can('qur')) {
     const c = g.cells[at];
-    const pair = make('div', 'deal-acts');
+    const pair = make('div', 'deed-acts');
     const go = (id) => () => ui.play(id);
     pair.append(can('ol') ? button('act good', `Olish −${c.price}`, go('ol')) : button('act good', `🏠 Qurish −${c.upCost}`, go('qur')), button('act soft', 'Kerak emas', go('yoq')));
     kids.push(card(at), pair);
   } else {
     kids.push(my.dice, my.news);
     if (can('zar')) {
-      const pair = make('div', 'deal-acts');
+      const pair = make('div', 'deed-acts');
       pair.append(button('act', g.seats[g.me].jail ? '🎲 Bir xil zar' : '🎲 Zar tashlash', () => ui.play('zar')));
       if (can('tola')) pair.append(button('act soft', `Garov −${g.bail}`, () => ui.play('tola')));
       kids.push(pair);

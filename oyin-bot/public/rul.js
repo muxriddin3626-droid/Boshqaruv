@@ -59,7 +59,7 @@ export function controls(fire, { press, changed }) {
     lean(e.clientX < r.left + r.width / 2 ? -1 : 1);
   }, () => lean(0));
 
-  const ring = make('div', 'wheel', wheel('100%'));
+  const ring = make('div', 'rul-ring', wheel('100%'));
   ring.ariaLabel = 'Rul';
   let from = 0;
   const at = (e) => {

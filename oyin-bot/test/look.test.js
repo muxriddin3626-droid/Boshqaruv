@@ -44,3 +44,12 @@ test('botda ishlatilgan har bir rasm bor', () => {
   assert.ok(names.length >= 9);
   for (const n of names) assert.ok(fs.existsSync(path.join(__dirname, `../public/img/${n}.jpg`)), n);
 });
+
+test('oʻyinlarning umumiy nomli bezaklari bir-biriga tegmaydi', () => {
+  const css = ['style.css', 'olam.css'].map((f) => fs.readFileSync(path.join(__dirname, '../public', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
+  const rules = (text, cls) => [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, sel]) => sel.split(',').some((x) => x.trim() === cls)).map(([, , body]) => body.trim());
+  // Yangi karta (.deal) faqat uchib tushadi, oʻlchami oʻzgarmaydi.
+  assert.ok(css.flatMap((t) => rules(t, '.deal')).every((b) => /^animation:[^;]*;$/.test(b)));
+  // Harflar doirasi (.wheel) bitta joyda: poyga ruli boshqa nomda (.rul-ring).
+  assert.equal(css.flatMap((t) => rules(t, '.wheel')).length, 1);
+});
