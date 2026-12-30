@@ -13,6 +13,29 @@
   const an = (e, frames, dur, delay = 0, easing = 'cubic-bezier(.55,.05,.25,1)') => e.animate(frames, { duration: dur, delay, easing, fill: 'both' });
   const BELGI = ['limon', 'guldasta', 'dasturxon', 'tort', 'fonus', 'qayiq'];
 
+  // Taklifnoma qog'ozining shakli (foizda)
+  const doira = (cx, cy, rx, ry, a, b, n = 12) => Array.from({ length: n + 1 }, (_, i) => {
+    const t = ((a + ((b - a) * i) / n) * Math.PI) / 180;
+    return `${(cx + rx * Math.cos(t)).toFixed(2)}% ${(cy + ry * Math.sin(t)).toFixed(2)}%`;
+  });
+  const SHAKL = {
+    yirtiq: () => yirtiq(20, 2.4),
+    ark: () => `polygon(${[...doira(50, 24, 50, 24, 180, 360, 30), '100% 100%', '0 100%'].join(',')})`,
+    // To'rtala burchagi ichkariga o'yilgan chipta
+    chipta: () => `polygon(${[...doira(0, 0, 11, 7, 90, 0), ...doira(100, 0, 11, 7, 180, 90), ...doira(100, 100, 11, 7, 270, 180), ...doira(0, 100, 11, 7, 0, -90)].join(',')})`,
+    // Gumbaz: uchi o'tkir sharqona ravoq
+    gumbaz: () => 'polygon(0 100%,0 19%,6% 14%,16% 10.5%,29% 7.5%,40% 4.5%,46% 2.2%,50% 0,54% 2.2%,60% 4.5%,71% 7.5%,84% 10.5%,94% 14%,100% 19%,100% 100%)',
+    // To'lqinli to'r cheti
+    tolqin: () => {
+      const p = [], n = 9, m = 13, rx = 50 / n, ry = 50 / m, q = 2.2;
+      for (let i = 0; i < n; i++) p.push(...doira(rx * (2 * i + 1), q, rx, q, 180, 360, 6));
+      for (let i = 0; i < m; i++) p.push(...doira(100 - q, ry * (2 * i + 1), q, ry, -90, 90, 6));
+      for (let i = n - 1; i >= 0; i--) p.push(...doira(rx * (2 * i + 1), 100 - q, rx, q, 0, 180, 6));
+      for (let i = m - 1; i >= 0; i--) p.push(...doira(q, ry * (2 * i + 1), q, ry, 90, 270, 6));
+      return `polygon(${p.join(',')})`;
+    },
+  };
+
   // Qo'lda yirtilgan qog'oz cheti
   function yirtiq(n, q) {
     const p = [];
@@ -24,12 +47,8 @@
     return `polygon(${p.join(',')})`;
   }
 
-  function build(d) {
-    const root = document.documentElement;
-    root.dataset.sohil = '';
-    root.dataset.hold = 3300;
-    const cover = $('cover');
-    cover.querySelectorAll('.half').forEach((h) => h.remove());
+  // "Moviy sohil"ning o'zi: bant, lenta va uchburchak qopqoq
+  function klassik(cover) {
     const zarf = el('span', 'so-zarf');
     const ich = el('i', 'so-ich'), tana = el('i', 'so-tana'), qop = el('span', 'so-qop'), old = el('i', 'so-old'), orqa = el('i', 'so-orqa');
     qop.append(old, orqa);
@@ -37,9 +56,7 @@
     const lt = el('i', 'so-lenta t'), lp = el('i', 'so-lenta p'), bant = el('i', 'so-bant');
     zarf.append(ich, soya, tana, qop, lp, lt, bant);
     cover.prepend(zarf);
-    cover.querySelector('.cv').prepend(el('span', 'so-taklif', "Nikoh to'yiga taklifnoma"));
-    cover.addEventListener('click', () => {
-      if (calm()) return an(cover, [{ opacity: 1 }, { opacity: 0 }], 300);
+    return () => {
       an(bant, [{ transform: 'none', opacity: 1 }, { transform: 'scale(1.08,.94)', opacity: 1, offset: 0.25 }, { transform: 'scale(.22,.6)', opacity: 1, offset: 0.85 }, { transform: 'scale(.05,.4)', opacity: 0 }], 850);
       an(lt, [{ transform: 'none' }, { transform: 'translateY(-105%) rotate(4deg)' }], 850, 700, 'cubic-bezier(.6,0,.9,.6)');
       an(lp, [{ transform: 'none' }, { transform: 'translateY(105%) rotate(-3deg)' }], 850, 760, 'cubic-bezier(.6,0,.9,.6)');
@@ -48,14 +65,26 @@
       an(ich, [{ opacity: 1 }, { opacity: 0 }], 900, 1850);
       an(tana, [{ transform: 'none' }, { transform: 'translateY(103%)' }], 1500, 2350, 'cubic-bezier(.6,0,.4,1)');
       an(qop.parentElement, [{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], 1500, 2450);
-    }, { once: true });
+    };
+  }
+
+  function build(d) {
+    const root = document.documentElement;
+    root.dataset.sohil = '';
+    root.dataset.hold = 3300;
+    const cover = $('cover');
+    cover.querySelectorAll('.half').forEach((h) => h.remove());
+    const k = window.THEMES?.[root.dataset.theme]?.coast || {};
+    const och = k.och ? Konvert.yasa(cover, k, d) : klassik(cover);
+    cover.querySelector('.cv').prepend(el('span', 'so-taklif', "Nikoh to'yiga taklifnoma"));
+    cover.addEventListener('click', () => (calm() ? an(cover, [{ opacity: 1 }, { opacity: 0 }], 300) : och()), { once: true });
 
     const hero = document.querySelector('.hero');
     $('heroImg').remove();
     hero.querySelector('.pic').append(bezak('so-fon'));
     const txt = hero.querySelector('.hero-txt');
     const q = bezak('so-qogoz');
-    q.style.clipPath = yirtiq(20, 2.4);
+    q.style.clipPath = SHAKL[k.qogoz || 'yirtiq']();
     hero.append(bezak('so-karta'), bezak('so-novda'));
     hero.querySelector('.so-karta').append(q);
     const h1 = hero.querySelector('h1');
