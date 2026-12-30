@@ -205,3 +205,11 @@ body .pay { background: var(--panel); border-radius: 32px 32px 0 0; } body .pay 
 .cast .tools { display: flex; gap: 8px; } .cast .tools form { flex: 1; min-width: 0; } .cast .tools .field { background: rgba(10, 10, 28, .6); border-color: rgba(255, 255, 255, .2); } .cast .tools .btn { padding: 10px 14px; white-space: nowrap; }
 .cast .ready { position: absolute; left: 12px; right: 12px; bottom: 80px; padding: 16px; border-radius: 20px; background: rgba(10, 10, 28, .85); z-index: 2; }
 .fly-heart { position: absolute; bottom: 130px; font-size: 30px; font-style: normal; pointer-events: none; animation: flyheart 1.9s ease-out forwards; } @keyframes flyheart { to { transform: translateY(-46vh) scale(1.5); opacity: 0; } }
+/* Rasmlarni saqlashdan himoya */
+img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+.covered :is(.pic, .ava, .chatpic, .hold) img { filter: blur(28px); }
+.marks { position: absolute; inset: -20%; display: grid; grid-template-columns: repeat(3, 1fr); place-items: center; transform: rotate(-24deg); pointer-events: none; color: #fff; opacity: .16; font-size: 13px; font-weight: 700; white-space: nowrap; text-shadow: 0 0 3px #000; }
+.hold { position: relative; flex: 1; min-height: 0; display: flex; overflow: hidden; border-radius: 20px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.hold img { pointer-events: none; filter: blur(34px); transition: filter .12s; } .hold.on img { filter: none; } .covered .hold.on img { filter: blur(34px); }
+.hold .marks { opacity: .22; }
+.hold .press { position: absolute; inset: 0; display: grid; place-content: center; font-size: 19px; font-weight: 800; text-align: center; background: rgba(10, 8, 30, .35); pointer-events: none; } .hold.on .press { visibility: hidden; }

@@ -30,6 +30,7 @@ const gone = require('./gone');
 const gather = require('./gather');
 const next = require('./next');
 const { cut, properName } = require('./text');
+const aloqa = require('./aloqa');
 gone.patch();
 const { quote, folded } = look;
 const group = require('./group');
@@ -1423,7 +1424,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     Object.keys(GAME).filter((k) => u[k] !== 1200).map((k) => `${GAME[k].split(' ')[0]} ${u[k]}`).join(' · ') || '🎮 Reyting: 1200';
 
   const card = (u) =>
-    `<b>${esc(u.name)}</b>${u.verified ? ' ✅' : ''}, ${u.age} yosh\n${GENDERS[u.gender]} · 📍 ${esc(u.city)}\n${ratings(u)}${u.about ? `\n\n${quote(esc(u.about))}` : ''}`;
+    `<b>${esc(u.name)}</b>${u.verified ? ' ✅' : ''}, ${u.age} yosh\n${GENDERS[u.gender]} · 📍 ${esc(u.city)}\n${ratings(u)}${u.about && !aloqa.contact(u.about) ? `\n\n${quote(esc(u.about))}` : ''}`;
 
   const sendCard = (id, u, text, extra) =>
     u.photo
@@ -1540,7 +1541,8 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
         Markup.inlineKeyboard([btn("🔄 O'tkazilganlarni qayta ko'rish", 'again')])
       );
     }
-    return sendCard(ctx.from.id, u, card(u), likeButtons(u.id));
+    const buttons = likeButtons(u.id);
+    return sendCard(ctx.from.id, u, card(u), { ...buttons, protect_content: true }); // saqlab va uzatib boʻlmaydi
   }
 
   // Natija: 'match' | 'liked' | 'repeat' | 'gone'
@@ -1559,7 +1561,9 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       await tell(id, me);
       return 'match';
     }
-    await sendCard(id, me, `${sup ? '⭐ <b>Super like!</b> Siz juda yoqib qoldingiz' : '💌 <b>Siz bilan tanishmoqchi</b>'}:\n\n${card(me)}`, likeButtons(me.id));
+    // Rasm Telegramga yuborilmaydi: uni faqat ilovada koʻradi.
+    const { inline_keyboard: rows } = likeButtons(me.id).reply_markup;
+    await send(id, `${sup ? '⭐ <b>Super like!</b> Siz juda yoqib qoldingiz' : '💌 <b>Siz bilan tanishmoqchi</b>'}:\n\n${card(me)}`, Markup.inlineKeyboard([...rows, [loveButton(me.photo ? '🖼 Rasmini ilovada koʻrish' : '💘 Ilovada koʻrish', '?tab=matches')]]));
     return 'liked';
   }
 
@@ -1647,8 +1651,8 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       );
     } else {
       for (const [id, u] of [[ctx.from.id, partner], [partner.id, ctx.user]]) {
-        await sendCard(
-          id, u,
+        await send(
+          id,
           `📡 <b>Suhbatdosh topildi!</b>\n\n${card(u)}\n\n💬 ${writeHint(id === partner.id ? partner : ctx.user)}\n💘 Oʻyinga chaqiring\n❤️ Ikkalangiz ham bossangiz, ilovada suhbat ochiladi\n\n` +
             '<i>Telegram profilingiz koʻrinmaydi. Shikoyat qilinsa, soʻnggi xabarlar adminga boradi.</i>',
           liveMenu
@@ -2037,6 +2041,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (!text && !voice && !sticker) {
       return ctx.reply('Efirda faqat matn, ovozli xabar va stiker yuboriladi.');
     }
+    if (text && aloqa.leaks(`jonli:${ctx.from.id}`, text)) return ctx.reply(aloqa.TEXT);
     // Obunachining javob huquqi sarflanmaydi; obunasizda avval o'yin javobi, keyin bepul xabar.
     const answer = !subs.writesFree(ctx.user) && live.takeAnswer(ctx.from.id);
     if (!answer && !(await subs.useMsg(ctx.from.id))) return paywall(ctx);
@@ -2100,6 +2105,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
       return ask(ctx, step === 'age' ? 'gender' : 'avatar');
     }
     if (step === 'city') return region.find(text) ? ask(ctx, 'about', { city: text.slice(0, 40) }) : QUESTIONS.city(ctx);
+    if (step === 'about' && aloqa.contact(text)) return ctx.reply('🔒 Telefon raqam, Telegram yoki Instagram niki va havolasiz yozing.');
     if (step === 'about') return ask(ctx, 'photo', { about: text.slice(0, 300) });
     if (step) return QUESTIONS[step.split(':')[0]](ctx);
     return ctx.reply('Menyudan tanlang 👇', menuOf(ctx.from.id));

@@ -136,6 +136,22 @@ function picture(p) {
   img.onerror = () => img.replaceWith(drawn());
   return img;
 }
+// Rasm ustidagi xira yozuv: kim koʻrayotgani. Suratga olib tarqatsa, kimdan chiqqani bilinadi.
+const marks = () => el('div', { className: 'marks', ariaHidden: 'true' }, Array.from({ length: 12 }, () => el('span', {}, `${me.name} · ${new Date().toLocaleDateString('ru')}`)));
+
+// Rasmni bosib turib saqlash yoʻq; ilova orqa fonga oʻtsa, rasmlar xiralashadi.
+document.addEventListener('contextmenu', (e) => !e.target.closest('input, textarea') && e.preventDefault());
+document.addEventListener('dragstart', (e) => e.preventDefault());
+const cover = (on) => document.body.classList.toggle('covered', on);
+document.addEventListener('visibilitychange', () => cover(document.hidden));
+window.addEventListener('blur', () => cover(true));
+for (const type of ['focus', 'pointerdown', 'keydown']) window.addEventListener(type, () => cover(false), true);
+window.addEventListener('keyup', (e) => {
+  if (e.key !== 'PrintScreen') return;
+  cover(true);
+  toast('🔒 Bu yerda ekranni suratga olmang');
+});
+
 const avatar = (p) => el('div', { className: 'ava' }, picture(p), p.online && el('i', { className: 'dot', title: 'Onlayn' }));
 const head = (title, ...right) => el('div', { className: 'head' }, el('h1', {}, title), ...right);
 const spinner = () => el('div', { className: 'spin', role: 'progressbar', ariaLabel: 'Yuklanmoqda' });
@@ -191,7 +207,7 @@ function makeCard(p, back) {
   const yes = el('div', { className: 'stamp yes sv', html: icon('heart') });
   const no = el('div', { className: 'stamp no sv', html: icon('close') });
   const card = el('div', { className: `card${back ? ' back' : ''}` },
-    el('div', { className: 'pic' }, picture(p)), el('div', { className: 'info' }, details(p)), yes, no,
+    el('div', { className: 'pic' }, picture(p)), p.photo && marks(), el('div', { className: 'info' }, details(p)), yes, no,
     el('button', { className: 'icon flag', type: 'button', ariaLabel: 'Shikoyat', html: icon('flag'), onclick: act(() => report(p, () => { deck.shift(); drawDeck(); })) }));
   if (back) return card;
 
@@ -463,7 +479,7 @@ function openPerson(p) {
   });
   openLayer('', el('div', { id: 'view' },
     head(p.name, el('button', { className: 'icon', type: 'button', ariaLabel: 'Yopish', html: icon('close'), onclick: closeLayer })),
-    el('div', { className: 'deck' }, el('div', { className: 'card' }, el('div', { className: 'pic' }, picture(p)), el('div', { className: 'info' }, details(p)))),
+    el('div', { className: 'deck' }, el('div', { className: 'card' }, el('div', { className: 'pic' }, picture(p)), p.photo && marks(), el('div', { className: 'info' }, details(p)))),
     el('div', { className: 'acts' },
       el('button', { type: 'button', ariaLabel: "Yo'q", html: icon('close'), onclick: choose(false) }),
       el('button', { type: 'button', className: 'heart', ariaLabel: 'Yoqdi', html: icon('heart'), onclick: choose(true) }),
@@ -744,10 +760,10 @@ async function openChat(id) {
 
 // Yoqishgandan keyin: maxfiylik eslatmasi, soʻng ruxsat. Ikkalasi ham rozi boʻlmaguncha yozib boʻlmaydi.
 const SAFE = [
-  ['📵', 'Telefon raqam, manzil va ish joyingizni darrov yozmang.'],
+  ['📵', 'Telefon raqam, Telegram va Instagram nikini yuborib boʻlmaydi. Manzil va ish joyingizni ham yozmang.'],
   ['💳', 'Karta raqami, SMS kod va parolni hech kimga bermang.'],
   ['💸', 'Pul soʻrasa, bermang. Bunday odamni shikoyat qiling.'],
-  ['📷', 'Shaxsiy rasm yubormang: uni saqlab olish mumkin.'],
+  ['📷', 'Shaxsiy rasm yubormang: himoya bor, lekin ekranni boshqa telefon bilan ham suratga olish mumkin.'],
   ['🙈', 'Telegram profilingiz bu yerda koʻrinmaydi.'],
   ['🚫', 'Yoqmasa, tepadagi ⋯ orqali bloklaysiz. Shikoyat boʻlsa, admin oxirgi xabarlarni koʻradi.'],
 ];
@@ -970,41 +986,23 @@ async function sendPic(id, file, form) {
   }, (close) => el('button', { className: 'btn', type: 'button', onclick: close }, 'Bekor qilish'));
 }
 
-// Kelgan rasm bosilguncha xira turadi. Ochilganlari shu telefonda eslab qolinadi.
-const SEEN = 'oyin-pics';
-const seenPics = (() => {
-  try {
-    return new Set(JSON.parse(localStorage.getItem(SEEN)) || []);
-  } catch {
-    return new Set();
-  }
-})();
-function markSeen(id) {
-  seenPics.add(id);
-  try {
-    localStorage.setItem(SEEN, JSON.stringify([...seenPics].slice(-300)));
-  } catch { /* xotira yopiq: shu safar uchun yetadi */ }
-}
+// Boshqaning rasmi suhbatda doim xira: ochib, bosib turganda koʻrinadi, qoʻl olinsa yana yopiladi.
 function chatPic(m) {
   const img = el('img', { src: m.url, alt: m.mine ? 'Siz yuborgan rasm' : 'Rasm', draggable: false });
-  const hint = el('span', {}, '📷 Koʻrish uchun bosing');
-  const box = el('button', { type: 'button', className: 'chatpic', onclick: () => {
-    if (!box.classList.contains('veil')) return bigPic(m);
-    markSeen(m.id);
-    box.classList.remove('veil');
-    return hint.remove();
-  } }, img);
+  const box = el('button', { type: 'button', className: `chatpic${m.mine ? '' : ' veil'}`, onclick: () => bigPic(m) }, img, !m.mine && el('span', {}, '📷 Koʻrish uchun bosing'));
   img.onerror = () => box.replaceChildren(el('span', {}, 'Rasm ochilmadi'));
-  if (!m.mine && !seenPics.has(m.id)) {
-    box.classList.add('veil');
-    box.append(hint);
-  }
   return box;
 }
 function bigPic(m) {
   const { peer } = chat;
-  const shade = el('div', { className: 'bigpic', onclick: (e) => !e.target.closest('button') && shade.remove() },
-    el('img', { src: m.url, alt: 'Rasm' }),
+  const img = el('img', { src: m.url, alt: 'Rasm', draggable: false });
+  const frame = el('div', { className: `hold${m.mine ? ' on' : ''}` }, img, marks(), !m.mine && el('span', { className: 'press' }, '👆 Koʻrish uchun bosib turing'));
+  if (!m.mine) {
+    const see = (on) => () => frame.classList.toggle('on', on);
+    frame.onpointerdown = see(true);
+    for (const type of ['pointerup', 'pointercancel', 'pointerleave']) frame.addEventListener(type, see(false));
+  }
+  const shade = el('div', { className: 'bigpic' }, frame,
     el('div', { className: 'row' },
       el('button', { className: 'btn', type: 'button', onclick: () => shade.remove() }, 'Yopish'),
       !m.mine && el('button', { className: 'btn', type: 'button', onclick: act(() => report(peer, async () => {

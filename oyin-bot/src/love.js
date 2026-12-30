@@ -18,6 +18,7 @@ const puzzle = require('./puzzle');
 const yakka = require('./yakka');
 const juftlik = require('./juftlik');
 const share = require('./share');
+const aloqa = require('./aloqa');
 const GIFTS = require('./gifts');
 const { KINDS } = require('./rules');
 const katalog = require('./katalog');
@@ -66,7 +67,7 @@ async function picFile(id, sig) {
 
 const listOf = (text) => (text ? text.split('|') : []);
 const person = (u, me) => ({
-  id: seal(u.id), name: u.name, age: u.age, gender: u.gender, figure: drawn(u), city: u.city, about: u.about || '',
+  id: seal(u.id), name: u.name, age: u.age, gender: u.gender, figure: drawn(u), city: u.city, about: aloqa.contact(u.about) ? '' : u.about || '',
   goal: GOALS[u.goal] || null, interests: listOf(u.interests), photo: faceUrl(u),
   verified: Boolean(u.verified), top: subs.onTop(u), gone: u.gone > 0, sup: Boolean(u.sup), fit: me ? match.score(me, u) : null,
   level: rewards.level(u.xp), frame: rewards.wearing(u, 'frame'),
@@ -229,7 +230,7 @@ function createApi({ auth, social, push, online }) {
     ...share.methods(fail, social),
     async me(me) {
       return {
-        ...person(me), age: me.age, want: me.want, goal: me.goal, visible: Boolean(me.visible),
+        ...person(me), about: me.about || '', age: me.age, want: me.want, goal: me.goal, visible: Boolean(me.visible),
         minor: Boolean(me.age && me.adult_from > Date.now()), complete: db.isAdult(me) && complete(me),
         filters: { min: me.f_min, max: me.f_max, city: Boolean(me.f_city), region: me.f_region || (me.f_city ? me.region : null) },
         region: me.region,
@@ -269,7 +270,10 @@ function createApi({ auth, social, push, online }) {
         set.region = region.LIST.includes(body.region) ? body.region : fail('Viloyatingizni tanlang.');
         if (set.region !== me.region || !me.city) set.city = set.region; // oʻzi yozgan tuman nomi viloyat oʻzgarmasa qoladi
       }
-      if (has('about')) set.about = String(body.about).trim().slice(0, 300);
+      if (has('about')) {
+        set.about = String(body.about).trim().slice(0, 300);
+        if (aloqa.contact(set.about)) fail('🔒 «Oʻzim haqimda»ga telefon raqam, Telegram yoki Instagram niki va havola yozilmaydi.');
+      }
       if (has('goal')) set.goal = Object.hasOwn(GOALS, body.goal) ? body.goal : null;
       if (has('interests')) {
         set.interests = INTERESTS.filter((x) => Array.isArray(body.interests) && body.interests.includes(x)).slice(0, 6).join('|') || null;
@@ -481,6 +485,7 @@ function createApi({ auth, social, push, online }) {
     async say(me, body) {
       const u = await needOpen(me, body);
       const text = String(body.text || '').trim().slice(0, 1000) || fail('Xabar yozing.');
+      if (aloqa.leaks(`dm:${me.id}:${u.id}`, text)) fail(aloqa.TEXT);
       if (!(await subs.useMsg(me.id))) fail('obuna', 402);
       const id = await addMessage(me, u.id, 'text', text, body.reply);
       if (!subs.writesFree(me)) await games.refresh(me.id);

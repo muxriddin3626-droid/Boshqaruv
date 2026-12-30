@@ -795,6 +795,7 @@ test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya
   assert.equal((await call(301, 'swipe', { id: 'x' })).status, 404);
   assert.deepEqual(await call(301, 'swipe', { id: p302, like: true }), { status: 200, gone: false });
   await saw(302, /Siz bilan tanishmoqchi/);
+  assert.ok(!last(302).photo, 'taklif botga rasmsiz boradi');
   const { likers } = await call(302, 'matches');
   assert.equal(likers.length, 1);
   const p301 = likers[0].id;
@@ -818,6 +819,9 @@ test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya
   assert.equal((await call(301, 'say', { id: p302, text: 'salom' })).status, 200, 'birinchi xabar bepul');
   assert.equal((await call(301, 'say', { id: p302, text: 'salom' })).status, 402);
   await msg(ADMIN, '/obuna 301 30');
+  for (const text of ['901234567', '@sardor_uz', 'insta: sardor']) assert.equal((await call(301, 'say', { id: p302, text })).status, 400, text);
+  assert.equal((await call(301, 'save', { about: 'tg: sardor' })).status, 400);
+  assert.equal((await fetch(`http://localhost:${port}/app/${pic}`, { headers: { 'Sec-Fetch-Dest': 'document' } })).status, 403);
   assert.equal((await call(301, 'say', { id: p302, text: 'salom <b>' })).status, 200);
   await saw(302, /sizga yozdi/);
   let m = (await call(302, 'matches')).matches[0];
@@ -846,6 +850,7 @@ test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya
   assert.deepEqual((await call(301, 'pay')).plans.map((p) => p.days), [7, 15, 30]);
   dropFiles = 2; // chek yuborilayotganda aloqa ikki marta uziladi - bot o'zi qayta yuboradi
   assert.equal(await pay('bear', Buffer.alloc(300)), 400, 'chek emas');
+  await new Promise((r) => setTimeout(r, 1100)); // tezlik cheklovi ikkinchi chekni kechiktirmasin
   assert.deepEqual((await Promise.all([pay('bear', jpegOf('g1')), pay('bear', jpegOf('g1'))])).sort(), [200, 400], 'ikki marta bosilsa bitta chek');
   assert.match(last(ADMIN).caption, /darrov ochildi[^]*Sovgʻa: 🧸[^]*10 000/);
   const giftNo = button(last(ADMIN), /Bekor/).callback_data;

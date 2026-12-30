@@ -268,6 +268,7 @@ export function makeCast({ el, act, api, ask, toast, picture, title, openLayer, 
     if (m.a === 'say') line(m);
     if (m.a === 'heart') heart();
     if (m.a === 'pay') onPay();
+    if (m.a === 'hint') toast(m.text);
     if (m.a === 'error') {
       toast(m.text);
       leave();

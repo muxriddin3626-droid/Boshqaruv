@@ -16,6 +16,7 @@ const party = require('./party');
 const friends = require('./friends');
 const stream = require('./stream');
 const share = require('./share');
+const aloqa = require('./aloqa');
 const taps = require('./taps');
 const next = require('./next');
 const starter = require('./starter');
@@ -230,6 +231,11 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
       const buf = share.get(card[1]);
       res.writeHead(buf ? 200 : 404, buf ? { 'Content-Type': 'image/jpeg', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'public, max-age=3600' } : {});
       return res.end(buf || undefined);
+    }
+    // Rasm havolasi alohida sahifa qilib ochilmaydi (saqlab olish qiyinlashadi).
+    if (/^\/app\/(photo|face|pic)\//.test(url) && req.headers['sec-fetch-dest'] === 'document') {
+      res.writeHead(403);
+      return res.end();
     }
     const photo = url.match(/^\/app\/photo\/(\w+)\/([wb0-9])\/(\w+)$/);
     if (photo) return servePhoto(res, () => gamePhoto(photo[1], photo[2], photo[3]));
@@ -456,7 +462,8 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
     if (msg.t === 'leave') party.leave(ws.seat).then(() => partyState(ws)).catch((e) => console.error('Stoldan chiqmadi:', e.message));
     if (msg.t === 'chat' && Date.now() - (ws.chatAt || 0) > 700) {
       ws.chatAt = Date.now();
-      party.say(t, i, msg.text);
+      if (aloqa.leaks(`stol:${ws.seat}`, msg.text)) send(ws, { t: 'notice', text: aloqa.TEXT });
+      else party.say(t, i, msg.text);
     }
     if (msg.t === 'visit') visit(ws, t, ws.seat, msg.yes === true);
     if (msg.t === 'react' && Date.now() - (ws.reactAt || 0) > 700) {
@@ -624,7 +631,8 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
     if (msg.t === 'permit') games.permit(g, color, msg.yes === true).catch((e) => console.error('Ruxsat xatosi:', e.message));
     if (msg.t === 'chat' && Date.now() - (ws.chatAt || 0) > 700) {
       ws.chatAt = Date.now();
-      games.say(g, color, msg.text).then((res) => res === 'limit' && tapped(ws, res, g, color)).catch((e) => console.error('Chat xatosi:', e.message));
+      if (aloqa.leaks(`doska:${g.players[color]}`, msg.text)) send(ws, { t: 'notice', text: aloqa.TEXT });
+      else games.say(g, color, msg.text).then((res) => res === 'limit' && tapped(ws, res, g, color)).catch((e) => console.error('Chat xatosi:', e.message));
     }
   }
 
