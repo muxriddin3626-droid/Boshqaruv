@@ -88,7 +88,6 @@
     box.append($('cdLabel'), $('cd'));
     $('cdBox').append(box);
 
-    document.querySelector('.welcome').prepend(bezak('so-bulut'));
     const joy = $('manzil');
     joy.prepend(bezak('so-favvora'));
     joy.append(bezak('so-qishloq'));
