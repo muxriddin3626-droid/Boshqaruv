@@ -3,6 +3,7 @@ import { figure, svg } from './pieces.js';
 import { TABLES, world } from './table.js';
 import { intro } from './kirish.js';
 import { openShare } from './share.js';
+import { unpack } from './farq.js';
 import { howButton, howTurn, firstTime } from './how.js';
 import { board3d, KINDS as DEEP } from './doska3d.js';
 import { nardi } from './ustki.js';
@@ -93,9 +94,9 @@ function playAgain(t, more) {
 
 function connect() {
   ws = new WebSocket(`${location.origin.replace('http', 'ws')}/ws`);
-  ws.onopen = () => (localKind ? openLocal() : send({ t: 'join', initData: tg?.initData || '', game: gameId }));
+  ws.onopen = () => (localKind ? openLocal() : send({ d: 1, t: 'join', initData: tg?.initData || '', game: gameId }));
   ws.onmessage = (e) => {
-    const msg = JSON.parse(e.data);
+    const msg = unpack(e.data);
     if (msg.t === 'next') {
       const from = query.get('from') ? `&from=${query.get('from')}` : '';
       if (!msg.game && !msg.party) return;

@@ -7,6 +7,7 @@ import { openPay } from './pay.js';
 import { sound, buzz, react, burst, soundButton, counts } from './fx.js';
 import { openShare } from './share.js';
 import { warm } from './hajm.js';
+import { unpack } from './farq.js';
 
 warm(false); // stol ulanguncha 3D kutubxona yuklana boshlaydi
 
@@ -73,10 +74,10 @@ function connect() {
   ws = new WebSocket(`${location.origin.replace('http', 'ws')}/ws`);
   ws.onopen = () => {
     if (g) fresh = true;
-    send({ t: query.has('new') ? 'quick' : 'party', initData: tg?.initData || '', id: query.get('id'), kind: query.get('kind') || undefined });
+    send({ d: 1, t: query.has('new') ? 'quick' : 'party', initData: tg?.initData || '', id: query.get('id'), kind: query.get('kind') || undefined });
   };
   ws.onmessage = (e) => {
-    const msg = JSON.parse(e.data);
+    const msg = unpack(e.data);
     if (msg.t === 'error') return stopWith(msg.text);
     if (msg.t === 'won') { // raqib chiqib ketdi
       if (!g) return stopWith('Raqib chiqib ketdi, oʻyin tugadi.');

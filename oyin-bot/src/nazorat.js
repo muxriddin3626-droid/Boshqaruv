@@ -1,5 +1,4 @@
 // Nazorat: server va baza (Turso) limitga yaqinlashsa, adminga oʻzi yozadi. Faqat jami sonlar sanaladi, odamlar emas.
-const path = require('path');
 
 const CPU = Number(process.env.CPU_LIMIT) || 0.5; // Render tarifi: yarim yadro
 const RAM = (Number(process.env.RAM_LIMIT_MB) || 512) * 1024 * 1024;
@@ -14,15 +13,12 @@ const sum = { read: 0, write: 0, out: 0 }; // shu oyda
 const now = { cpu: 0, ram: 0, open: 0, size: 0 };
 
 // Baza har javobda nechta qator oʻqilgani va yozilganini aytadi, lekin kutubxona uni tashlab yuboradi. Shu yerda ushlab qolinadi.
-function count() {
-  try {
-    const dir = path.dirname(require.resolve('@libsql/hrana-client'));
-    const { StmtResult } = require(path.join(dir, 'shared', 'protobuf_decode.js'));
-    StmtResult[6] = (r) => { sum.read += Number(r.uint64()); };
-    StmtResult[7] = (r) => { sum.write += Number(r.uint64()); };
-  } catch (e) {
-    console.error('Baza sarfi sanalmaydi:', e.message);
-  }
+async function listen(...args) {
+  const res = await fetch(...args);
+  const body = await res.text();
+  for (const [, n] of body.matchAll(/"rows_read":\s*(\d+)/g)) sum.read += Number(n);
+  for (const [, n] of body.matchAll(/"rows_written":\s*(\d+)/g)) sum.write += Number(n);
+  return new Response(body, { status: res.status, statusText: res.statusText, headers: { 'Content-Type': res.headers.get('content-type') || 'text/plain' } });
 }
 
 // Server tashqariga yuborgan baytlar.
@@ -40,18 +36,6 @@ function track(server) {
       sockets.delete(s);
     });
   });
-}
-
-// Siqish trafikni tejaydi, lekin protsessorni ishlatadi: server band boʻlsa vaqtincha siqilmaydi.
-let heavy = false;
-const next = (was, cpu) => (was ? cpu > 0.25 : cpu > 0.6);
-function feel(ms = 4000) {
-  let [last, at] = [process.cpuUsage(), Date.now()];
-  setInterval(() => {
-    const used = process.cpuUsage(last);
-    heavy = next(heavy, (used.user + used.system) / 1000 / Math.max(1, Date.now() - at) / CPU);
-    [last, at] = [process.cpuUsage(), Date.now()];
-  }, ms).unref();
 }
 
 const million = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)} mln` : `${Math.round(n / 1000)} ming`);
@@ -118,4 +102,4 @@ function create(db, say, open = () => 0) {
   return { tick };
 }
 
-module.exports = { count, track, feel, next, heavy: () => heavy, create, signs, text, sum, now, STEP };
+module.exports = { listen, track, create, signs, text, sum, now, STEP };

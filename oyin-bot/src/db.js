@@ -7,8 +7,7 @@ const { whole, cut } = require('./text');
 const url =
   process.env.TURSO_DATABASE_URL || `file:${process.env.DB_PATH || path.join(__dirname, '..', 'oyin.db')}`;
 const authToken = process.env.TURSO_AUTH_TOKEN;
-nazorat.count();
-const client = createClient(authToken ? { url, authToken } : { url });
+const client = createClient(authToken ? { url, authToken, fetch: nazorat.listen } : { url });
 
 // Jadval nomlari "oyin_" bilan boshlanadi - boshqa botlar bilan bitta bazada
 // turganda ham to'qnashmaydi.

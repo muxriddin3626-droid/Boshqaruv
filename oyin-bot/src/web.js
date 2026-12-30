@@ -24,6 +24,7 @@ const next = require('./next');
 const starter = require('./starter');
 const guard = require('./guard');
 const nazorat = require('./nazorat');
+const farq = require('./farq');
 
 const DIR = path.join(__dirname, '..', 'public');
 const FILES = {
@@ -107,6 +108,7 @@ const FILES = {
   '/app/korik.js': ['korik.js', 'text/javascript; charset=utf-8'],
   '/app/p-makiyaj.js': ['p-makiyaj.js', 'text/javascript; charset=utf-8'],
   '/app/salon3.js': ['salon3.js', 'text/javascript; charset=utf-8'],
+  '/app/farq.js': ['farq.js', 'text/javascript; charset=utf-8'],
   '/app/jonli.js': ['jonli.js', 'text/javascript; charset=utf-8'],
   '/app/yuz3.js': ['yuz3.js', 'text/javascript; charset=utf-8'],
   '/app/moda3.js': ['moda3.js', 'text/javascript; charset=utf-8'],
@@ -304,13 +306,10 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
   server.headersTimeout = 20000; // sekin yuborib ulanishni band qilib turish
   server.requestTimeout = 120000; // sekin internetdan 5 MB chek ham ulgursin
 
-  const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 32768,
-    // Ketma-ket holatlar bir-biriga juda oʻxshaydi: kichik oynada siqilsa ham bir necha barobar kamayadi.
-    perMessageDeflate: { threshold: 200, serverMaxWindowBits: 11, clientNoContextTakeover: true, zlibDeflateOptions: { level: 1, memLevel: 4 }, concurrencyLimit: 4 } });
+  const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 32768 });
   nazorat.track(server);
-  nazorat.feel();
   server.windows = () => wss.clients.size;
-  const send = (ws, data) => ws.readyState === 1 && ws.send(JSON.stringify(data), { compress: !nazorat.heavy() });
+  const send = (ws, data) => ws.readyState === 1 && ws.send(farq.pack(ws, data));
 
   games.events.on('update', (g) => {
     for (const ws of wss.clients) if (ws.game === g) send(ws, { t: 'state', g: games.view(g, ws.color) });
@@ -615,6 +614,7 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
       return;
     }
     if (!msg || typeof msg !== 'object') return;
+    if (msg.d === 1) ws.thin = true;
     if (msg.t === 'again' || msg.t === 'search') {
       if (Date.now() - (ws.againAt || 0) < 700) return;
       ws.againAt = Date.now();

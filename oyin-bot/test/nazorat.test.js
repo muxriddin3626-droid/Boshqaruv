@@ -22,10 +22,6 @@ test('ogohlantirish faqat limitga yaqinlashganda chiqadi', () => {
   assert.deepEqual(keys({ busy: 2, cpu: 0.9, ram: 500e6 }), ['cpu', 'ram']);
 });
 
-test('server band boʻlsa siqish oʻchadi, boʻshaganda qayta yonadi', () => {
-  assert.deepEqual([nazorat.next(false, 0.5), nazorat.next(false, 0.7), nazorat.next(true, 0.4), nazorat.next(true, 0.2)], [false, true, true, false]);
-});
-
 test('bir ogohlantirish oyda bir marta, yetib bormasa qayta yuboriladi', async () => {
   await db.ready;
   const got = [];
@@ -49,15 +45,38 @@ test('bir ogohlantirish oyda bir marta, yetib bormasa qayta yuboriladi', async (
   assert.equal(nazorat.sum.read, 0);
 });
 
-test('bazaning oʻqish va yozish soni javobdan olinadi', () => {
-  const dir = path.dirname(require.resolve('@libsql/hrana-client'));
-  const { StmtResult } = require(path.join(dir, 'shared', 'protobuf_decode.js'));
-  const { readProtobufMessage } = require('@libsql/hrana-client/../encoding/protobuf/decode.js'.replace('@libsql/hrana-client/..', dir));
+test('bazaning oʻqish va yozish soni javobdan olinadi', async () => {
+  const body = '{"results":[{"response":{"result":{"cols":[],"rows":[[{"type":"text","value":"\\"rows_read\\":9"}]],"affected_row_count":1,"rows_read":300,"rows_written":2}}},{"rows_read":5}]}';
+  const db2 = http.createServer((req, res) => res.writeHead(200, { 'Content-Type': 'application/json' }).end(body));
+  await new Promise((r) => db2.listen(0, r));
   const was = { ...nazorat.sum };
-  // 3-maydon = 1, 6-maydon (oʻqilgan) = 300, 7-maydon (yozilgan) = 2
-  const res = readProtobufMessage(Uint8Array.from([0x18, 1, 0x30, 0xac, 0x02, 0x38, 2]), StmtResult);
-  assert.equal(res.affectedRowCount, 1);
-  assert.deepEqual([nazorat.sum.read - was.read, nazorat.sum.write - was.write], [300, 2]);
+  const res = await nazorat.listen(`http://localhost:${db2.address().port}/`);
+  assert.equal(await res.text(), body);
+  assert.deepEqual([nazorat.sum.read - was.read, nazorat.sum.write - was.write], [305, 2]);
+  db2.close();
+});
+
+test('oʻyin holatining faqat oʻzgargani ketadi, telefonda toʻliq yigʻiladi', async () => {
+  const { pack } = require('../src/farq');
+  const { unpack } = await import(`data:text/javascript,${encodeURIComponent(require('fs').readFileSync(path.join(__dirname, '../public/farq.js'), 'utf8'))}`);
+  const ws = { thin: true };
+  const list = [
+    { t: 'party', g: { id: 'a', seats: [{ n: 1 }], step: 1, moves: ['x'], none: undefined } },
+    { t: 'party', g: { id: 'a', seats: [{ n: 1 }], step: 2, moves: [] } },
+    { t: 'frame', g: { step: 3, puck: { x: 1 } } },
+    { t: 'party', came: 'Ali', g: { id: 'a', seats: [{ n: 2 }], step: 4 } },
+    { t: 'frame', g: { step: 5, puck: { x: 1 }, goal: true } },
+    { t: 'left' },
+  ];
+  for (const data of list) {
+    const text = pack(ws, data);
+    const got = unpack(text);
+    const { f, x, ...rest } = got;
+    assert.deepEqual(rest, JSON.parse(JSON.stringify(data)));
+    if (got.g?.seats) got.g.seats[0].n = 99; // ekran oʻzgartirsa ham keyingisi toʻgʻri
+  }
+  assert.ok(!pack(ws, { t: 'party', g: { id: 'a', step: 4 } }).includes('"id"'));
+  assert.equal(pack({}, list[0]), JSON.stringify(list[0])); // eski sahifa: toʻliq
 });
 
 test('fayl siqib yuboriladi, oʻzgarmagan boʻlsa qayta yuborilmaydi', async () => {
