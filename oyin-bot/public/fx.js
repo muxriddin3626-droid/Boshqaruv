@@ -59,6 +59,7 @@ const SOUNDS = {
   check: () => tune([660, 880], 0.1, { type: 'square', vol: 0.07 }),
   miss: () => noise(0, 0.35, 900, 0.3, 200),
   hit: () => { noise(0, 0.5, 2600, 0.55, 90); tone(130, 0, 0.4, { type: 'sawtooth', to: 40, vol: 0.25 }); },
+  cannon: () => { noise(0, 0.05, 6000, 0.5); noise(0.01, 0.6, 1400, 0.6, 60); tone(110, 0, 0.45, { type: 'triangle', to: 30, vol: 0.6 }); noise(0.25, 0.9, 420, 0.16, 70); },
   win: () => tune([523, 659, 784, 1047], 0.13, { type: 'triangle', vol: 0.22 }),
   loss: () => tune([392, 330, 262], 0.2, { type: 'triangle', vol: 0.18 }),
   draw: () => tune([440, 440], 0.18, { type: 'triangle', vol: 0.16 }),

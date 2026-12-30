@@ -2,14 +2,16 @@
 import { make, button } from './table.js';
 import { sound, buzz } from './fx.js';
 import { still } from './canvas.js';
+import { MOODS } from './tirik3.js';
 import { stage3 } from './hajm.js';
-import { hills } from './sahna2.js';
+import { battle, TALL, CREW } from './tank3.js';
 import './tank-sim.js';
 
 const sim = globalThis.tankSim;
 const { W, H, STEP, GUNS } = sim;
 const COLORS = [['#35d07f', '#157a45'], ['#ff6b7d', '#b52640'], ['#ffc53d', '#b87400'], ['#57b7ff', '#1c62bb']];
 const FAST = 1.35 * 60; // o'q yo'lining soniyasiga nuqtasi (tank-sim.js dagi ms bilan bir xil)
+const MUZZLE = 9; // oʻq stvoldan chiqib koʻringunicha oʻtadigan nuqtalar
 let my = null;
 
 export const how = (g) => ({ first: 'win', loser: 'loss', safe: 'draw' })[g.how];
@@ -96,52 +98,125 @@ function scenery(ctx, w, h, c, X, Y, now, land) {
   land.forEach((v, k) => (k ? ctx.lineTo(X(k * STEP), Y(v) + 1.5 * c) : ctx.moveTo(0, Y(v) + 1.5 * c)));
   ctx.stroke();
 }
+// Kamera qayerga qarashi: otganda tankka, keyin o'qqa, portlashga yaqinlashadi. Navbat menda bo'lsa - butun maydon.
+function watch(passed, now, land, tanks) {
+  const { g, play, view } = my;
+  let to = { x: W / 2, y: TALL / 2, k: 1 };
+  const near = (i, k) => ({ x: tanks[i].x, y: sim.level(land, tanks[i].x) + 24, k });
+  if (still) return Object.assign(view, to);
+  if (play) {
+    const left = play.shots.filter((s) => passed * FAST < s.path.length);
+    const hits = play.shots.filter((s) => s.hit);
+    if (passed < 0.22) to = near(play.last.by, 1.75);
+    else if (left.length) {
+      const [x, y] = left[0].path[Math.floor(passed * FAST)];
+      to = { x, y, k: y > TALL * 0.8 ? 1.05 : 1.4 };
+    } else if (hits.length) to = { x: hits[hits.length - 1].hit[0], y: hits[hits.length - 1].hit[1] + 22, k: 1.75 };
+  } else if (g.status === 'done') to = g.best === null ? to : near(g.best, 1.7);
+  else if (now - my.born < 1500) to = near(g.me, 2.1);
+  else if (!g.mine && g.turn !== g.me) to = near(g.turn, 1.3);
+  const [hw, hh] = [W / 2 / to.k, TALL / 2 / to.k];
+  to.x = Math.max(hw, Math.min(W - hw, to.x));
+  to.y = Math.max(hh, Math.min(play ? TALL + 60 : TALL - hh, to.y));
+  const dt = Math.min(0.06, (now - (my.seen || now)) / 1000);
+  const speed = 1 - Math.exp(-dt * (play ? 7 : 4.5));
+  if (now - my.born < 80) Object.assign(view, to);
+  for (const q of ['x', 'y', 'k']) view[q] += (to[q] - view[q]) * speed;
+  my.seen = now;
+}
 // Hajmli sahna: yer, tanklar, o'q va portlash. Yozuvlar ustidan chiziladi.
-function deep(w3, w, h, passed, land, tanks, angleOf) {
-  const { play } = my;
-  const [shells, blasts] = [[], []];
-  if (play && !play.done) for (const { path, hit } of play.shots) {
-    const k = Math.floor(passed * FAST);
-    const p = (passed - path.length / FAST) / 0.55;
-    if (k < path.length) shells.push(path[k]);
-    else if (hit && p < 1) blasts.push({ x: hit[0], y: hit[1], p, r: play.r * (0.35 + 0.75 * Math.sqrt(p)) });
+function deep(w3, w, h, passed, now, land, tanks, angleOf) {
+  const { play, g } = my;
+  const shells = [];
+  if (play && !play.done) {
+    if (!play.fired) {
+      play.fired = true;
+      w3.fire(play.last.by);
+      sound('cannon');
+    }
+    for (const { path } of play.shots) {
+      const k = Math.floor(passed * FAST);
+      if (k < path.length && k >= MUZZLE) shells.push(path[k]);
+    }
   }
-  w3.show({ land, tanks: tanks.map((t, i) => ({ x: t.x, angle: angleOf(t, i), dead: t.hp <= 0 })), shells, blasts });
-  w3.render(w, h);
+  const done = g.status === 'done' && !play;
+  if (done && !my.ends) my.ends = g.seats.map((s, i) => (g.how === 'safe' && g.best === g.me && g.size === 2 ? 'safe' : i === g.best && !(i === g.me && g.how === 'safe') ? 'first' : s.place === g.size ? 'loser' : 'safe'));
+  w3.show({ now, land, shells, view: my.view, wind: g.wind, end: done ? my.ends : null, turn: play ? play.last.by : done ? null : g.turn, tanks: tanks.map((t, i) => ({ x: t.x, angle: angleOf(t, i), dead: t.hp <= 0 })) });
+  w3.draw(w, h);
+}
+export function mood(seat, emoji) {
+  if (MOODS[emoji]) my?.el.w3?.mood(seat, MOODS[emoji]);
 }
 
 function draw(ctx, w, h, now, w3) {
   const { g, play } = my;
-  const c = w / W;
-  const X = (x) => x * c;
-  const Y = (y) => h - y * c;
+  if (Boolean(w3) !== my.big) {
+    // 3D ochildi (yoki o'chdi): maydon bo'yi o'zgaradi, komandirlar qatori qo'shiladi.
+    my.big = Boolean(w3);
+    my.el.style.aspectRatio = String(w3 ? W / (TALL + CREW) : W / H);
+    my.ui.redraw();
+    return;
+  }
   const passed = play ? Math.max(0, now - play.at) / 1000 : 0; // kadr vaqti otish paytidan oldinroq bo'lishi mumkin
   const land = play ? play.land : g.land;
   const tanks = play ? play.tanks : g.tanks;
   const angleOf = (t, i) => (play?.last.by === i ? play.last.angle : i === g.me ? my.angle : my.aims[i] ?? (t.x < W / 2 ? 55 : 125));
-  if (w3) deep(w3, w, h, passed, land, tanks, angleOf);
-  else scenery(ctx, w, h, c, X, Y, now, land);
+  const view = w3 ? my.view : { x: W / 2, y: H / 2, k: 1 };
+  // Sahna soniyasiga 30 marta chiziladi: telefon qizimaydi. Oraliqda kamera ham qimirlamaydi, yozuvlar siljib ketmaydi.
+  if (w3 && !(now - my.drawn < 27)) {
+    my.drawn = now;
+    watch(passed, now, land, tanks);
+    deep(w3, w, h, passed, now, land, tanks, angleOf);
+  }
+  // Hisob birligi -> ekran. 3D da kamera yaqinlashsa yozuvlar ham birga yaqinlashadi.
+  const c = (w / W) * view.k;
+  const middle = w3 ? h - ((w / W) * TALL) / 2 : h / 2;
+  const [jx, jy] = w3?.jar || [0, 0];
+  const X = (x) => w / 2 + (x - view.x + jx) * c;
+  const Y = (y) => middle - (y - view.y - jy) * c;
+  ctx.save();
+  if (w3) {
+    ctx.beginPath();
+    ctx.rect(0, h - (w / W) * TALL, w, (w / W) * TALL);
+    ctx.clip();
+  }
+  over(ctx, w, h, now, w3, { c, X, Y, passed, land, tanks, angleOf });
+  ctx.restore();
+}
+function over(ctx, w, h, now, w3, { c, X, Y, passed, land, tanks, angleOf }) {
+  const { g, play } = my;
+  const s = w3 ? (w / W) * Math.sqrt(my.view.k) : c; // yozuv kattaligi
+  if (!w3) scenery(ctx, w, h, c, X, Y, now, land);
   tanks.forEach((t, i) => {
     const y = sim.level(land, t.x) + 5;
     const mineNow = i === g.me && !play;
     if (!w3) tank(ctx, X(t.x), Y(y), c, COLORS[i], angleOf(t, i), t.hp <= 0);
     if (t.hp <= 0) return;
-    const top = Y(y) - 22 * c;
-    ctx.fillStyle = 'rgba(20, 18, 43, .55)';
-    ctx.fillRect(X(t.x) - 13 * c, top, 26 * c, 4 * c);
+    const top = Y(y) - (w3 ? 25 * c + 4 * s : 22 * c);
+    ctx.fillStyle = 'rgba(20, 18, 43, .6)';
+    ctx.beginPath();
+    ctx.roundRect(X(t.x) - 15 * s, top, 30 * s, 5 * s, 2.5 * s);
+    ctx.fill();
     ctx.fillStyle = t.hp > 50 ? '#5ee6a8' : t.hp > 25 ? '#ffd54f' : '#ff5a6e';
-    ctx.fillRect(X(t.x) - 13 * c, top, 26 * c * (t.hp / 100), 4 * c);
+    ctx.beginPath();
+    ctx.roundRect(X(t.x) - 14.2 * s, top + 0.8 * s, 28.4 * s * (t.hp / 100), 3.4 * s, 1.7 * s);
+    ctx.fill();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
+    ctx.font = `800 ${9.5 * s}px Nunito, sans-serif`;
+    const name = i === g.me ? 'Siz' : [...my.ui.short(i)].slice(0, 12).join('');
+    ctx.strokeStyle = 'rgba(20, 16, 40, .75)';
+    ctx.lineWidth = 3;
+    ctx.lineJoin = 'round';
+    ctx.strokeText(name, X(t.x), top - 3 * s);
     ctx.fillStyle = '#fff';
-    ctx.font = `800 ${9.5 * c}px Nunito, sans-serif`;
-    ctx.fillText(i === g.me ? 'Siz' : [...my.ui.short(i)].slice(0, 12).join(''), X(t.x), top - 3 * c);
+    ctx.fillText(name, X(t.x), top - 3 * s);
     if (mineNow && g.mine) {
       // Faqat yo'lning boshi ko'rsatiladi, qolganini o'zi chamalaydi.
       const { path } = sim.fly(land, tanks, i, my.angle, my.power, 0);
       ctx.fillStyle = '#fff';
-      for (let k = 3; k < Math.min(path.length, 40); k += 4) {
-        ctx.globalAlpha = 1 - k / 44;
+      for (let k = w3 ? 10 : 3; k < Math.min(path.length, 46); k += 4) {
+        ctx.globalAlpha = 1 - k / 48;
         ctx.beginPath();
         ctx.arc(X(path[k][0]), Y(path[k][1]), 1.8 * c, 0, 7);
         ctx.fill();
@@ -156,7 +231,7 @@ function draw(ctx, w, h, now, w3) {
     const k = Math.floor(passed * FAST);
     end = Math.max(end, path.length / FAST);
     if (k < path.length) {
-      for (let j = Math.max(0, k - 14); j <= k; j++) {
+      for (let j = Math.max(0, k - 14); !w3 && j <= k; j++) {
         ctx.fillStyle = smoke(0.03 * (j - k + 15));
         ctx.beginPath();
         ctx.arc(X(path[j][0]), Y(path[j][1]), 2 * c, 0, 7);
@@ -170,7 +245,7 @@ function draw(ctx, w, h, now, w3) {
         ctx.fill();
       }
       // Ekrandan tepaga chiqib ketsa, qayerdaligi ko'rinadi.
-      if (y > H) {
+      if (Y(y) < 0) {
         ctx.fillStyle = '#fff';
         ctx.beginPath();
         ctx.moveTo(X(x), 4 * c);
@@ -183,6 +258,10 @@ function draw(ctx, w, h, now, w3) {
       if (!play.heard.has(path)) {
         play.heard.add(path);
         sound('hit');
+        if (w3) {
+          w3.boom(...hit, play.r);
+          play.loss.forEach((v, i) => v && w3.hurt(i, play.tanks[i].hp <= v));
+        }
         if (play.loss[g.me]) buzz('hit');
       }
       if (p < 1 && !w3) {
@@ -197,14 +276,19 @@ function draw(ctx, w, h, now, w3) {
     }
   }
   // Oxirgi o'q tushgach yangi yer va zarar ko'rinadi.
-  if (passed > end + 0.12 && !play.done) Object.assign(play, { done: true, land: g.land, tanks: g.tanks });
+  if (passed > end + 0.12 && !play.done) {
+    Object.assign(play, { done: true, land: g.land, tanks: g.tanks });
+    const [by, hurt] = [play.last.by, play.loss.some((v, i) => v && i !== play.last.by)];
+    w3?.mood(by, play.loss[by] ? 'dod' : hurt ? 'shod' : 'yoq');
+    if (!hurt && w3) play.loss.forEach((v, i) => i !== by && !v && g.tanks[i].hp && w3.mood(i, 'kul'));
+  }
   if (play.done) {
     play.loss.forEach((v, i) => {
       if (!v) return;
       ctx.fillStyle = '#ff3b52';
       ctx.strokeStyle = '#fff';
       ctx.lineWidth = 3;
-      ctx.font = `900 ${17 * c}px Nunito, sans-serif`;
+      ctx.font = `900 ${17 * s}px Nunito, sans-serif`;
       const [x, y] = [X(g.tanks[i].x), Y(sim.level(g.land, g.tanks[i].x) + 44 + (passed - end) * 16)];
       ctx.strokeText(`-${v}`, x, y);
       ctx.fillText(`-${v}`, x, y);
@@ -230,8 +314,10 @@ function touch(el) {
     const { g } = my;
     if (!g.mine || my.play) return;
     const box = el.getBoundingClientRect();
-    const k = W / box.width;
-    const [dx, dy] = [(e.clientX - box.left) * k - g.tanks[g.me].x, (box.bottom - e.clientY) * k - sim.level(g.land, g.tanks[g.me].x) - 8];
+    const { x, y } = el.w3 ? my.view : { x: W / 2, y: (box.height * W) / box.width / 2 };
+    const k = W / box.width / (el.w3 ? my.view.k : 1);
+    const middle = el.w3 ? box.bottom - ((box.width / W) * TALL) / 2 : box.top + box.height / 2;
+    const [dx, dy] = [(e.clientX - box.left - box.width / 2) * k + x - g.tanks[g.me].x, (middle - e.clientY) * k + y - sim.level(g.land, g.tanks[g.me].x) - 8];
     const far = Math.hypot(dx, dy);
     if (far < 14) return;
     setAim(dy < 0 ? (dx > 0 ? 0 : 180) : (Math.atan2(dy, dx) * 180) / Math.PI, far * 0.62);
@@ -245,8 +331,8 @@ function touch(el) {
   el.onpointerup = el.onpointercancel = () => (on = false);
 }
 function build(g, ui) {
-  my = { id: g.id, top: make('div'), foot: make('div', 'tank-foot'), gun: 'oddiy', aims: [], shown: g.step };
-  my.el = stage3('field-tank', 'Tanklar maydoni. Moʻljal uchun tankdan barmoqni torting', W / H, draw, (w) => hills(w, sim, COLORS), { area: 10, soft: 2048 });
+  my = { id: g.id, top: make('div'), foot: make('div', 'tank-foot'), gun: 'oddiy', aims: [], shown: g.step, born: performance.now(), view: { x: W / 2, y: TALL / 2, k: 1 }, big: false };
+  my.el = stage3('field-tank', 'Tanklar maydoni. Moʻljal uchun tankdan barmoqni torting', W / H, draw, (w) => battle(w, sim, g.seats.map((s) => ({ girl: s.figure === 'f' })), [g.me, ...ui.others()]), { area: 10, soft: 1536, people: true });
   touch(my.el);
   my.info = ui.text('div', 'tank-wind', '');
   const line = (name, min, max, on) => {
@@ -280,13 +366,14 @@ export function render(root, g, ui) {
       my.play = { at: performance.now(), land, tanks, shots, loss, last: g.last, r: GUNS[g.last.gun].r, heard: new Set() };
       my.until = performance.now() + Math.max(...shots.map((s) => s.path.length)) / FAST * 1000 + 700;
       my.aims[g.last.by] = g.last.angle;
-      sound('miss');
+      if (!my.big) sound('miss');
     }
   }
   const done = g.status === 'done' && !my.play;
-  const list = done ? g.seats.map((_, i) => i).sort((a, b) => g.seats[a].place - g.seats[b].place) : [g.me, ...ui.others()];
+  // Komandirlar oynasi joyidan qo'zg'almaydi, tekis ko'rinishda esa o'rin tartibida.
+  const list = done && !my.big ? g.seats.map((_, i) => i).sort((a, b) => g.seats[a].place - g.seats[b].place) : [g.me, ...ui.others()];
   const hp = my.play && !my.play.done ? my.play.tanks.map((t) => t.hp) : g.tanks.map((t) => t.hp);
-  my.top.className = `seats n${g.size} quiz-seats`;
+  my.top.className = my.big ? `tank-crew c${g.size}` : `seats n${g.size}`;
   my.top.replaceChildren(...list.map((i) => ui.seat(i, {
     role: done ? ['', '🥇', '🥈', '🥉'][g.seats[i].place] || '' : hp[i] ? '' : '💥', body: make('span', 'score', `<b><i class="snake-dot" style="background:${COLORS[i][0]}"></i> ${hp[i]}</b>`),
     on: g.status === 'active' && !my.play && g.turn === i,
@@ -307,6 +394,11 @@ export function render(root, g, ui) {
     b.setAttribute('aria-pressed', my.gun === id);
     return b;
   }), button('act take', '🔥 Otish', can && (() => ui.play(`${my.gun},${my.angle},${my.power}`))));
-  if (my.top.parentNode !== root) root.replaceChildren(my.top, my.info, my.el.box, my.foot);
+  my.info.classList.toggle('over-sky', my.big);
+  if (my.placed !== my.big || my.foot.parentNode !== root) {
+    my.placed = my.big;
+    if (my.big) my.el.box.append(my.top, my.info);
+    root.replaceChildren(...(my.big ? [] : [my.top, my.info]), my.el.box, my.foot);
+  }
   my.el.run();
 }
