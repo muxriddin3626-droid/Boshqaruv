@@ -79,3 +79,10 @@
 .rings span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; text-align: center; }
 .row .mid .busy { color: var(--green); } .row .mid .fresh { color: var(--text); font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .msg, .msg.in, .typing i, .rec-dot { animation: none; transition: none; } }
+/* Yoqishgandan keyingi maxfiylik eslatmasi va ruxsat */
+.allow { margin: auto; width: min(100%, 420px); padding: 18px 16px; border-radius: 26px; background: rgba(20, 10, 26, .82); text-align: center; }
+.allow .two { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 26px; margin-bottom: 10px; }
+.allow h1 { font-size: 22px; margin: 0 0 4px; }
+.allow ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 11px; text-align: left; font-size: 15px; line-height: 1.35; }
+.allow li { display: flex; gap: 11px; } .allow li span { font-size: 20px; line-height: 1.1; }
+.write > .btn { flex: 1; } .write > .btn.main { flex: 2; } .write .waiting { flex: 1; margin: 0; padding: 14px 8px; text-align: center; }

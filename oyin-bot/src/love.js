@@ -86,7 +86,9 @@ const matches = (id) =>
   db.all(
     `SELECT u.*, m.text AS last_text, m.kind AS last_kind, m.from_id AS last_from, m.created_at AS last_at,
        (SELECT COUNT(*) FROM oyin_messages x WHERE x.a = min(?1, u.id) AND x.b = max(?1, u.id) AND x.from_id = u.id AND x.gone = 0
-          AND x.id > COALESCE((SELECT last_id FROM oyin_reads r WHERE r.user_id = ?1 AND r.peer_id = u.id), 0)) AS unread
+          AND x.id > COALESCE((SELECT last_id FROM oyin_reads r WHERE r.user_id = ?1 AND r.peer_id = u.id), 0)) AS unread,
+       EXISTS (SELECT 1 FROM oyin_allows o WHERE o.user_id = ?1 AND o.peer_id = u.id) AS my_ok,
+       EXISTS (SELECT 1 FROM oyin_allows o WHERE o.user_id = u.id AND o.peer_id = ?1) AS their_ok
      FROM oyin_likes l1 JOIN oyin_likes l2 ON l2.from_id = l1.to_id AND l2.to_id = l1.from_id AND l2.val = 1
      JOIN oyin_users u ON u.id = l1.to_id AND u.banned = 0
      LEFT JOIN oyin_messages m ON m.id = (SELECT max(id) FROM oyin_messages y WHERE y.a = min(?1, u.id) AND y.b = max(?1, u.id) AND y.gone = 0)
@@ -116,6 +118,13 @@ async function matched(me, id) {
   );
   const u = row && !(await db.blocked(me, id)) && (await db.getUser(id));
   return u && !u.banned ? u : null;
+}
+
+// Suhbatga ruxsat: 'ask' - men hali bermaganman, 'wait' - u bermagan, 'open' - yozishsa boʻladi.
+const allowState = (mine, their) => ({ state: mine ? (their ? 'open' : 'wait') : 'ask', their: Boolean(their) });
+async function allowOf(me, id) {
+  const rows = await db.all('SELECT user_id FROM oyin_allows WHERE (user_id = ?1 AND peer_id = ?2) OR (user_id = ?2 AND peer_id = ?1)', me, id);
+  return allowState(rows.some((r) => r.user_id === me), rows.some((r) => r.user_id === id));
 }
 
 // createApi: social - bot bilan bog'liq amallar (qarang: bot.js), push - ochiq ilovalarga signal.
@@ -166,6 +175,11 @@ function createApi({ auth, social, push, online }) {
 
   const target = (body) => unseal(body.id) || fail("Bu odam topilmadi.", 404);
   const needMatch = async (me, body) => (await matched(me.id, target(body))) || fail('Bu suhbat endi mavjud emas.', 404);
+  const needOpen = async (me, body) => {
+    const u = await needMatch(me, body);
+    if ((await allowOf(me.id, u.id)).state !== 'open') fail('Avval ikkalangiz ham suhbatga ruxsat berishingiz kerak.', 403);
+    return u;
+  };
   const needProfile = (me) => {
     if (!db.isAdult(me) || !me.visible) fail("Avval anketangizni to'ldiring va ko'rinadigan qiling.", 403);
   };
@@ -191,7 +205,7 @@ function createApi({ auth, social, push, online }) {
     }
     if (!gift) return { ...(subs.plan(days) || subs.PLANS[0]), title: '💎 Obuna', plans: subs.PLANS, note: subs.girl(me) ? 'Cheksiz ❤️. Xabar, stiker va iboralar sizga obunasiz ham bepul.' : `Cheksiz ❤️, xabar, stiker va iboralar. Qizlarga stiker yuborish ham ochiladi.${me.gender ? '' : ` ${GIRLS}`}` };
     if (!Object.hasOwn(GIFTS, gift)) fail("Sovg'ani tanlang.");
-    const u = await needMatch(me, { id });
+    const u = await needOpen(me, { id });
     return {
       title: `${GIFTS[gift].title} - ${u.name} uchun`, price: GIFTS[gift].cost,
       note: "Suhbatda rasm bo'lib chiqadi (haqiqiy buyum emas).", gift, peerId: u.id,
@@ -364,15 +378,30 @@ function createApi({ auth, social, push, online }) {
       const list = await matches(me.id);
       return {
         matches: list.map((u) => ({
-          ...person(u, me), unread: u.unread, online: online(u.id),
+          ...person(u, me), unread: u.unread, online: online(u.id), allow: allowState(u.my_ok, u.their_ok),
           last: u.last_at && { mine: u.last_from === me.id, at: u.last_at, text: lastText(u) },
         })),
         likers: me.visible ? (await likers(me.id)).map((u) => person(u, me)) : [],
       };
     },
 
+    // Maxfiylik eslatmasidan keyingi "Ruxsat beraman".
+    async allow(me, body) {
+      const u = await needMatch(me, body);
+      const { rowsAffected } = await db.run('INSERT OR IGNORE INTO oyin_allows VALUES (?, ?)', me.id, u.id);
+      const allow = await allowOf(me.id, u.id);
+      if (rowsAffected) {
+        push(u.id, { t: 'dm', from: seal(me.id) });
+        if (!online(u.id)) social.notifyMessage(me, u.id, seal(me.id), allow.state === 'open' ? 'opened' : 'allowed');
+      }
+      return { allow };
+    },
+
     async messages(me, body) {
       const u = await needMatch(me, body);
+      const allow = await allowOf(me.id, u.id);
+      const peer = { ...person(u, me), online: online(u.id), seen: u.last_seen || 0 };
+      if (allow.state !== 'open') return { peer, allow, read: 0, messages: [] };
       const [a, b] = pair(me.id, u.id);
       const rows = await db.all(
         'SELECT * FROM (SELECT * FROM oyin_messages WHERE a = ? AND b = ? AND id > ? ORDER BY id DESC LIMIT 200) ORDER BY id',
@@ -392,7 +421,7 @@ function createApi({ auth, social, push, online }) {
         `SELECT id, from_id, kind, text FROM oyin_messages WHERE a = ? AND b = ? AND gone = 0 AND id IN (${heads.map(() => '?').join(',')})`, a, b, ...heads
       ) : []).map((m) => [m.id, { id: m.id, mine: m.from_id === me.id, text: lastText({ last_kind: m.kind, last_text: m.text }).slice(0, 90) }]));
       return {
-        peer: { ...person(u, me), online: online(u.id), seen: u.last_seen || 0 },
+        peer, allow,
         read: (await db.one('SELECT last_id FROM oyin_reads WHERE user_id = ? AND peer_id = ?', u.id, me.id))?.last_id || 0,
         messages: shown.map((m) => ({
           id: m.id, mine: m.from_id === me.id, kind: m.kind, at: m.created_at,
@@ -404,7 +433,7 @@ function createApi({ auth, social, push, online }) {
       };
     },
     async typing(me, body) {
-      push((await needMatch(me, body)).id, { t: 'typing', from: seal(me.id) });
+      push((await needOpen(me, body)).id, { t: 'typing', from: seal(me.id) });
       return {};
     },
     // Oʻz xabarini ikkala tomondan oʻchirish. Matni shikoyat tekshiruvi uchun bazada qoladi.
@@ -420,7 +449,7 @@ function createApi({ auth, social, push, online }) {
       return {};
     },
     async react(me, body) {
-      const u = await needMatch(me, body);
+      const u = await needOpen(me, body);
       if (body.emoji !== null && !REACTS.includes(body.emoji)) fail('Reaksiyani tanlang.');
       const [a, b] = pair(me.id, u.id);
       const [m] = await db.all(
@@ -433,7 +462,7 @@ function createApi({ auth, social, push, online }) {
       return { react };
     },
     async voice(me, buffer, headers) {
-      const u = await needMatch(me, { id: headers['x-peer'] });
+      const u = await needOpen(me, { id: headers['x-peer'] });
       // Faqat ilova yozadigan ko'rinish: 16 kHz, mono, 16 bit WAV.
       const ok = buffer.length > 44 && buffer.toString('latin1', 0, 4) === 'RIFF' && buffer.toString('latin1', 8, 16) === 'WAVEfmt '
         && buffer.readUInt16LE(20) === 1 && buffer.readUInt16LE(22) === 1 && buffer.readUInt32LE(24) === VOICE.rate && buffer.readUInt16LE(34) === 16;
@@ -443,14 +472,14 @@ function createApi({ auth, social, push, online }) {
     },
     // Suhbatdagi rasm: oluvchida xira turadi, bosib ruxsat bersa ochiladi (public/love-app.js).
     async pic(me, buffer, headers) {
-      const u = await needMatch(me, { id: headers['x-peer'] });
+      const u = await needOpen(me, { id: headers['x-peer'] });
       if (!db.isAdult(me)) fail("Rasm yuborib bo'lmaydi.", 403);
       needJpeg(buffer);
       return sendFile(me, u, 'pic', headers['x-reply'], () => social.savePhoto(me.id, buffer));
     },
 
     async say(me, body) {
-      const u = await needMatch(me, body);
+      const u = await needOpen(me, body);
       const text = String(body.text || '').trim().slice(0, 1000) || fail('Xabar yozing.');
       if (!(await subs.useMsg(me.id))) fail('obuna', 402);
       const id = await addMessage(me, u.id, 'text', text, body.reply);
@@ -497,7 +526,7 @@ function createApi({ auth, social, push, online }) {
 
     // Matchni o'yinga chaqirish - obunasiz ham mumkin.
     async invite(me, body) {
-      const u = await needMatch(me, body);
+      const u = await needOpen(me, body);
       if (!Object.hasOwn(KINDS, body.kind)) fail("O'yinni tanlang.");
       if (games.activeOf(me.id)) fail("Avval boshlangan o'yiningizni tugating.");
       const [a, b] = pair(me.id, u.id);
@@ -518,7 +547,9 @@ function createApi({ auth, social, push, online }) {
     },
 
     async unmatch(me, body) {
-      await db.run('INSERT OR REPLACE INTO oyin_likes VALUES (?, ?, -1)', me.id, target(body));
+      const id = target(body);
+      await db.run('INSERT OR REPLACE INTO oyin_likes VALUES (?, ?, -1)', me.id, id);
+      await db.run('DELETE FROM oyin_allows WHERE (user_id = ?1 AND peer_id = ?2) OR (user_id = ?2 AND peer_id = ?1)', me.id, id); // yana yoqishsa, qayta soʻraladi
       return {};
     },
 

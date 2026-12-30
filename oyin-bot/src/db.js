@@ -118,6 +118,8 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS oyin_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, a INTEGER NOT NULL, b INTEGER NOT NULL, from_id INTEGER NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL, created_at INTEGER NOT NULL)',
   'CREATE INDEX IF NOT EXISTS oyin_messages_pair ON oyin_messages (a, b, id)',
   'CREATE TABLE IF NOT EXISTS oyin_reads (user_id INTEGER NOT NULL, peer_id INTEGER NOT NULL, last_id INTEGER NOT NULL, PRIMARY KEY (user_id, peer_id))',
+  // Yoqishganidan keyin suhbatga ruxsat: ikkala tomonning qatori boʻlsa, yozishish ochiladi.
+  'CREATE TABLE IF NOT EXISTS oyin_allows (user_id INTEGER NOT NULL, peer_id INTEGER NOT NULL, PRIMARY KEY (user_id, peer_id))',
   'CREATE TABLE IF NOT EXISTS oyin_live (user_id INTEGER PRIMARY KEY, partner INTEGER)',
   'CREATE TABLE IF NOT EXISTS oyin_invites (code TEXT PRIMARY KEY, user_id INTEGER NOT NULL, kind TEXT NOT NULL, created_at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS oyin_likes (from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, val INTEGER NOT NULL, PRIMARY KEY (from_id, to_id))',
@@ -207,6 +209,10 @@ const ready = (async () => {
   // Ismini oʻzi yozganlarning eski 👧/👦 tanlovi bir marta tozalanadi: odamcha endi ismiga qaraydi.
   const once = await client.execute("INSERT OR IGNORE INTO oyin_settings (key, value) VALUES ('figure_by_name', '1')");
   if (once.rowsAffected) await client.execute('UPDATE oyin_users SET figure = NULL WHERE named = 1');
+  // Ruxsat qoʻshilishidan oldin yozishib yurganlar qayta soʻralmaydi (bir marta).
+  const old = (x, y) => `INSERT OR IGNORE INTO oyin_allows SELECT DISTINCT ${x}, ${y} FROM oyin_messages
+    WHERE NOT EXISTS (SELECT 1 FROM oyin_settings WHERE key = 'allow_old')`;
+  await client.batch([old('a', 'b'), old('b', 'a'), "INSERT OR IGNORE INTO oyin_settings (key, value) VALUES ('allow_old', '1')"], 'write');
   const { rows: places } = await client.execute('SELECT DISTINCT city FROM oyin_users WHERE region IS NULL AND city IS NOT NULL');
   const known = places.map((r) => [region.find(r.city), r.city]).filter(([where]) => where);
   if (known.length) await client.batch(known.map((args) => ({ sql: 'UPDATE oyin_users SET region = ? WHERE city = ? AND region IS NULL', args })), 'write');

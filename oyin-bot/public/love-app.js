@@ -320,10 +320,10 @@ function showMatch(p) {
   openLayer('over', el('div', { className: 'match' },
     el('h1', {}, 'Bir-biringizga yoqdingiz!'),
     el('div', { className: 'pairs' }, el('div', { className: 'face pic' }, picture(me)), el('div', { className: 'face pic' }, picture(p)), sv('heart')),
-    el('p', {}, `${p.name} bilan suhbat ochildi.`),
+    el('p', {}, 'Endi suhbatga ruxsat bering. Ikkalangiz ham bersangiz, yozishasiz.'),
     el('div', { className: 'stack' },
-      el('button', { className: 'btn main', type: 'button', onclick: () => openChat(p.id) }, sv('chats'), 'Suhbatni ochish'),
-      el('button', { className: 'btn', type: 'button', onclick: closeLayer }, 'Davom etish'))));
+      el('button', { className: 'btn main', type: 'button', onclick: () => openChat(p.id) }, sv('chats'), 'Davom etish'),
+      el('button', { className: 'btn', type: 'button', onclick: closeLayer }, 'Keyinroq'))));
 }
 
 // ---------- Tanlov tugmalari va formalar ----------
@@ -478,7 +478,7 @@ function drawChats() {
     const found = lists.matches.filter((p) => `${p.name} ${p.last?.text || ''}`.toLowerCase().includes(q));
     rows.replaceChildren(...found.map((p) =>
       el('button', { className: 'row', type: 'button', onclick: () => openChat(p.id) }, avatar(p),
-        el('div', { className: 'mid' }, el('b', {}, p.name, p.verified && el('span', { className: 'ok' }, '✓')), el('span', { className: `hint${p.typing > Date.now() ? ' busy' : p.unread > 0 ? ' fresh' : ''}` }, p.typing > Date.now() ? 'yozmoqda...' : p.gone && !p.online ? 'Botdan chiqib ketgan' : p.last ? `${p.last.mine ? 'Siz: ' : ''}${p.last.text}` : 'Salom deb yozing 👋')),
+        el('div', { className: 'mid' }, el('b', {}, p.name, p.verified && el('span', { className: 'ok' }, '✓')), el('span', { className: `hint${p.typing > Date.now() ? ' busy' : p.unread > 0 ? ' fresh' : ''}` }, p.typing > Date.now() ? 'yozmoqda...' : p.gone && !p.online ? 'Botdan chiqib ketgan' : p.last ? `${p.last.mine ? 'Siz: ' : ''}${p.last.text}` : p.allow.state === 'open' ? 'Salom deb yozing 👋' : p.allow.state === 'wait' ? '⏳ Ruxsati kutilmoqda' : '🔐 Suhbatga ruxsat bering')),
         el('div', { className: 'side' }, p.last && el('span', { className: 'hint' }, when(p.last.at)), p.unread > 0 && el('span', { className: 'badge' }, String(p.unread))))));
     if (!found.length) rows.replaceChildren(el('p', { className: 'hint center', style: 'padding:24px' }, 'Hech narsa topilmadi.'));
   };
@@ -490,7 +490,7 @@ function drawChats() {
   // Tepada: hozir onlaynlar va hali yozilmagan yangi matchlar.
   const top = lists.matches.filter((p) => p.online || !p.last).sort((a, b) => Boolean(b.online) - Boolean(a.online)).slice(0, 20);
   view.replaceChildren(head('Suhbatlar'),
-    top.length > 0 && el('div', { className: 'rings' }, top.map((p) => el('button', { type: 'button', className: p.last ? '' : 'new', onclick: () => openChat(p.id) }, avatar(p), el('span', {}, p.last ? p.name : `${p.name} 👋`)))),
+    top.length > 0 && el('div', { className: 'rings' }, top.map((p) => el('button', { type: 'button', className: p.last ? '' : 'new', onclick: () => openChat(p.id) }, avatar(p), el('span', {}, p.last ? p.name : `${p.name} ${p.allow.state === 'open' ? '👋' : '🔐'}`)))),
     el('input', { className: 'search', type: 'search', placeholder: "Ism yoki xabar bo'yicha qidirish...", ariaLabel: 'Qidirish', value: searchText, oninput: (e) => { searchText = e.target.value; fill(); } }), rows);
 }
 
@@ -509,7 +509,7 @@ const cast = makeCast({
     const res = await api('swipe', { id: p.id, like: true });
     if (res.limit) throw new Error('Bepul ❤️ tugadi, obuna kerak.');
     if (!me.sub) me.free.likes = Math.max(0, me.free.likes - 1);
-    toast(res.match ? `🎉 ${p.name} bilan bir-biringizga yoqdingiz! Suhbat ochildi.` : '💘 Yuborildi!');
+    toast(res.match ? `🎉 ${p.name} bilan bir-biringizga yoqdingiz! «Suhbat» boʻlimida ruxsat bering.` : '💘 Yuborildi!');
   },
 });
 
@@ -703,12 +703,15 @@ async function openChat(id) {
   box.dataset.fon = themeOf();
   openLayer('', box);
   try {
-    const { peer, messages, read } = await api('messages', { id });
+    const { peer, messages, read, allow } = await api('messages', { id });
     if (chat !== mine) return;
     log.replaceChildren();
     chat.read = read;
     chat.peer = peer;
-    if (!messages.length) log.append(openers());
+    chat.allow = allow;
+    const ready = allow.state === 'open';
+    if (!ready) log.append(askAllow(peer, allow));
+    else if (!messages.length) log.append(openers());
     chat.calm = lastSeen(peer);
     chat.dots = el('div', { className: 'msg typing', ariaLabel: 'yozmoqda' }, el('i'), el('i'), el('i'));
     chat.down = el('button', { className: 'down', type: 'button', ariaLabel: 'Oxirgi xabarga', hidden: true, html: icon('down'), onclick: () => log.scrollTo({ top: 1e7, behavior: 'smooth' }) });
@@ -720,10 +723,11 @@ async function openChat(id) {
       el('div', { className: 'top' },
         el('button', { className: 'icon', type: 'button', ariaLabel: 'Orqaga', html: icon('back'), onclick: () => { closeLayer(); show(tab); } }),
         avatar(peer), el('div', { className: 'mid' }, el('div', { className: 'name' }, el('b', {}, peer.name), title(peer)[1]), el('span', { className: `hint${peer.online ? ' on' : ''}`, id: 'state' }, chat.calm)),
-        el('button', { className: 'icon', type: 'button', ariaLabel: "O'yinga chaqirish", html: icon('play'), onclick: () => pickGame(peer) }),
+        ready && el('button', { className: 'icon', type: 'button', ariaLabel: "O'yinga chaqirish", html: icon('play'), onclick: () => pickGame(peer) }),
         el('button', { className: 'icon', type: 'button', ariaLabel: 'Boshqa', html: icon('more'), onclick: () => chatMenu(peer) })),
-      el('div', { className: 'room' }, log, chat.down), writer(id));
+      el('div', { className: 'room' }, log, chat.down), ready ? writer(id) : allowBar(peer, allow));
     append(messages, unread);
+    if (!ready) log.scrollTop = 0;
     // Klaviatura yoki javob oynasi ochilsa, oxirgi xabar koʻrinib tursin.
     let tall = log.clientHeight;
     new ResizeObserver(() => {
@@ -736,6 +740,40 @@ async function openChat(id) {
     toast(e.message);
     if (chat === mine) closeLayer();
   }
+}
+
+// Yoqishgandan keyin: maxfiylik eslatmasi, soʻng ruxsat. Ikkalasi ham rozi boʻlmaguncha yozib boʻlmaydi.
+const SAFE = [
+  ['📵', 'Telefon raqam, manzil va ish joyingizni darrov yozmang.'],
+  ['💳', 'Karta raqami, SMS kod va parolni hech kimga bermang.'],
+  ['💸', 'Pul soʻrasa, bermang. Bunday odamni shikoyat qiling.'],
+  ['📷', 'Shaxsiy rasm yubormang: uni saqlab olish mumkin.'],
+  ['🙈', 'Telegram profilingiz bu yerda koʻrinmaydi.'],
+  ['🚫', 'Yoqmasa, tepadagi ⋯ orqali bloklaysiz. Shikoyat boʻlsa, admin oxirgi xabarlarni koʻradi.'],
+];
+function askAllow(peer, { state, their }) {
+  const wait = state === 'wait';
+  return el('div', { className: 'allow' },
+    el('div', { className: 'two' }, avatar(me), el('span', {}, wait ? '⏳' : '🔐'), avatar(peer)),
+    el('h1', {}, wait ? 'Siz ruxsat berdingiz' : 'Maxfiylik eslatmasi'),
+    el('p', { className: 'hint' }, wait ? `${peer.name} ham ruxsat bersa, yozishish ochiladi.` : their ? `${peer.name} siz bilan yozishishga ruxsat berdi. Avval buni oʻqing:` : 'Bir-biringizga yoqdingiz! Yozishishdan oldin oʻqing:'),
+    el('ul', {}, SAFE.map(([mark, text]) => el('li', {}, el('span', {}, mark), text))));
+}
+function allowBar(peer, { state }) {
+  if (state === 'wait') return el('div', { className: 'write' }, el('p', { className: 'hint waiting' }, `⏳ ${peer.name}ning ruxsati kutilmoqda`));
+  return el('div', { className: 'write' },
+    el('button', { className: 'btn', type: 'button', onclick: act(async () => {
+      if (!(await ask(`${peer.name} bilan yozishmaysizmi? U matchlaringizdan ham oʻchadi.`))) return;
+      await api('unmatch', { id: peer.id });
+      closeLayer();
+      await show('chats');
+    }) }, 'Rad etish'),
+    el('button', { className: 'btn main', type: 'button', onclick: act(async () => {
+      await api('allow', { id: peer.id });
+      tg?.HapticFeedback?.notificationOccurred?.('success');
+      await openChat(peer.id);
+      await loadLists();
+    }) }, '✅ Ruxsat beraman'));
 }
 const atEnd = () => chat.log.scrollHeight - chat.log.scrollTop - chat.log.clientHeight < 120;
 function drawDown(c) {
@@ -1241,8 +1279,13 @@ function bubble(m) {
 async function refreshChat() {
   const mine = chat;
   if (!mine) return;
-  const { messages, read } = await api('messages', { id: mine.id, after: mine.lastId });
-  if (chat !== mine) return;
+  const { messages, read, allow } = await api('messages', { id: mine.id, after: mine.lastId });
+  if (chat !== mine || !mine.allow) return;
+  if (allow.state !== mine.allow.state || allow.their !== mine.allow.their) {
+    if (allow.state === 'open') toast(`✅ ${mine.peer.name} ham ruxsat berdi. Yozing!`);
+    await openChat(mine.id);
+    return;
+  }
   mine.read = Math.max(mine.read, read);
   append(messages);
   ticks();
@@ -1305,7 +1348,7 @@ function chatMenu(peer) {
 const TABS = { cards: 'Tanishuv', matches: 'Matchlar', chats: 'Suhbat', live: 'Efir', play: "O'yin", profile: 'Profil' };
 
 function drawTabs() {
-  const count = { matches: lists.likers.length, chats: lists.matches.reduce((n, p) => n + p.unread, 0) };
+  const count = { matches: lists.likers.length, chats: lists.matches.reduce((n, p) => n + p.unread + (p.allow.state === 'ask' ? 1 : 0), 0) };
   $('#tabs').replaceChildren(...Object.entries(TABS).map(([k, text]) => {
     const b = el('button', { type: 'button', className: k === tab ? 'on' : '', html: icon(k), onclick: () => show(k) });
     b.append(el('span', {}, text));
@@ -1373,7 +1416,7 @@ function connect() {
         me = await api('me');
         toast(msg.ok ? "✅ To'lov qabul qilindi!" : "❌ To'lov tushmagan. Botdagi xabarni ko'ring.");
         const write = layer.querySelector('.write');
-        if (write && chat) write.replaceWith(writer(chat.id));
+        if (write && chat?.allow?.state === 'open') write.replaceWith(writer(chat.id));
         else if (!chat && tab === 'profile') drawProfile();
         else if (!chat && tab === 'cards' && deck.length) drawDeck();
       }

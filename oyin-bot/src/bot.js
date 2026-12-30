@@ -765,7 +765,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
           '<b>🤝 Doʻstlarim</b> - kim onlayn, oʻyinga chaqirish va taklif havolangiz (doʻst uchun tanga).',
         ].join('\n\n'))}`,
         `💬 <b>Tanishuv (18+)</b>\n${folded([
-          '<b>💬 Tanishish</b> - anketalar. Ikkalangiz ham ❤️ bossangiz, suhbat ochiladi. Telegram profilingiz hech kimga koʻrinmaydi.',
+          '<b>💬 Tanishish</b> - anketalar. Ikkalangiz ham ❤️ bossangiz va ruxsat bersangiz, yozishasiz. Telegram profilingiz hech kimga koʻrinmaydi.',
           '<b>📡 Efirda tanishish</b> - jonli video efir qilish va koʻrish yoki onlayn odam bilan yozishish.',
           '<b>👤 Profil</b> - statistika va anketa.',
         ].join('\n\n'))}`,
@@ -1554,7 +1554,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     if (await db.one('SELECT 1 FROM oyin_likes WHERE from_id = ? AND to_id = ? AND val = 1', id, me.id)) {
       // Telegram profili hech kimga ko'rsatilmaydi: suhbat ilova ichida.
       const tell = (to, x) =>
-        send(to, `🎉 Siz va <b>${esc(x.name)}</b> bir-biringizga yoqdingiz!\n${quote('Birinchi boʻlib yozing 👋')}`, Markup.inlineKeyboard([loveButton('💬 Suhbatni ochish', `?chat=${seal(x.id)}`)]));
+        send(to, `🎉 Siz va <b>${esc(x.name)}</b> bir-biringizga yoqdingiz!\n${quote('🔐 Telefon, manzil va karta raqamingizni yozmang\n✅ Suhbatga ruxsat bering: ikkalangiz ham bersangiz, yozishasiz')}`, Markup.inlineKeyboard([loveButton('🔐 Ruxsat berish', `?chat=${seal(x.id)}`)]));
       await tell(me.id, u);
       await tell(id, me);
       return 'match';
@@ -1564,7 +1564,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   }
 
   const LIKE_TEXT = {
-    liked: '❤️ Yuborildi. Javob ijobiy boʻlsa, suhbat ochiladi.',
+    liked: '❤️ Yuborildi. U ham yoqtirsa, ruxsat berib yozishasiz.',
     repeat: 'Siz allaqachon taklif yuborgansiz, javobni kuting.',
     gone: 'Bu anketa endi mavjud emas.',
     limit: `🔒 ${subs.FREE_LIKES} ta bepul ❤️ tugadi. Obuna bilan ❤️ cheksiz:\n${subs.LIST}`,
@@ -1573,7 +1573,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
 
   onMenu(MENU.DATING, (ctx) =>
     picture(ctx.from.id, 'tanishuv',
-      `💘 <b>Tanishuv</b> (18+)\n\n${quote('👀 Anketalarni suring\n❤️ Yoqqanini belgilang\n💬 Ikkalangizga ham yoqsa, suhbat ochiladi')}\n\n<i>Telegram profilingiz hech kimga koʻrinmaydi.</i>`,
+      `💘 <b>Tanishuv</b> (18+)\n\n${quote('👀 Anketalarni suring\n❤️ Yoqqanini belgilang\n🔐 Ikkalangizga ham yoqsa, ruxsat berib yozishasiz')}\n\n<i>Telegram profilingiz hech kimga koʻrinmaydi.</i>`,
       Markup.inlineKeyboard([[loveButton('💘 Tanishuvni ochish')], [btn('👤 Botning oʻzida koʻrish', 'datebot')]])
     )
   );
@@ -1810,7 +1810,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     report: (me, id, note) => report(asCtx(me), id, note),
     goLive: (me) => goLive(asCtx(me)),
     notifyMessage: (me, id, sealed, kind) =>
-      send(id, kind === 'game' ? `🎲 <b>${esc(me.name)}</b> sizni oʻyinga chaqiryapti!` : kind === 'voice' ? `🎤 <b>${esc(me.name)}</b> sizga ovozli xabar yubordi.` : kind === 'pic' ? `📷 <b>${esc(me.name)}</b> sizga rasm yubordi.` : `💬 <b>${esc(me.name)}</b> sizga yozdi.`,
+      send(id, kind === 'game' ? `🎲 <b>${esc(me.name)}</b> sizni oʻyinga chaqiryapti!` : kind === 'voice' ? `🎤 <b>${esc(me.name)}</b> sizga ovozli xabar yubordi.` : kind === 'pic' ? `📷 <b>${esc(me.name)}</b> sizga rasm yubordi.` : kind === 'allowed' ? `🔐 <b>${esc(me.name)}</b> siz bilan suhbatga ruxsat berdi. Siz ham ruxsat bersangiz, yozishasiz.` : kind === 'opened' ? `✅ <b>${esc(me.name)}</b> ham ruxsat berdi. Endi yozishsangiz boʻladi!` : `💬 <b>${esc(me.name)}</b> sizga yozdi.`,
         Markup.inlineKeyboard([loveButton('Ochish', `?chat=${sealed}`)])),
     // Ilovadan kelgan chek: Telegramga yuklab file_id olinadi va adminlarga ko'rsatiladi.
     submitReceipt: async (me, buffer, { pdf, uniqueId, gift, peerId, days, top }) => {
@@ -2021,6 +2021,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await db.setUser(id, { ...keep, gender: null, want: null, city: null, about: null, goal: null, interests: null, quiz: null, verified: 0, photo: null, avatar: null, visible: 0, step: null, named: 0 });
     await db.run('DELETE FROM oyin_likes WHERE from_id = ? OR to_id = ?', id, id);
     await db.run('DELETE FROM oyin_messages WHERE a = ? OR b = ?', id, id);
+    await db.run('DELETE FROM oyin_allows WHERE user_id = ? OR peer_id = ?', id, id);
     await match.wipe(id);
     await dropButtons(ctx);
     await ctx.reply("Anketangiz o'chirildi.", menuOf(ctx.from.id));

@@ -801,6 +801,20 @@ test('tanishuv ilovasi: anketa, kartalar, match, suhbat, oʻyinga taklif, himoya
   assert.equal((await call(302, 'swipe', { id: p301, like: true })).match.id, p301);
   await saw(301, /bir-biringizga yoqdingiz/);
 
+  // yoqishgandan keyin: eslatma, ikkala tomondan ruxsat, soʻng yozishish
+  const allowed = async (who, id) => (await call(who, 'messages', { id })).allow;
+  assert.deepEqual(await allowed(301, p302), { state: 'ask', their: false });
+  for (const [name, extra] of [['say', { text: 'salom' }], ['typing', {}], ['invite', { kind: 'four' }], ['pay', { gift: 'rose' }]]) {
+    assert.equal((await call(301, name, { id: p302, ...extra })).status, 403, `${name} ruxsatsiz oʻtmaydi`);
+  }
+  assert.deepEqual((await call(301, 'allow', { id: p302 })).allow, { state: 'wait', their: false });
+  await saw(302, /suhbatga ruxsat berdi/);
+  assert.deepEqual((await call(302, 'matches')).matches[0].allow, { state: 'ask', their: true });
+  assert.equal((await call(301, 'say', { id: p302, text: 'salom' })).status, 403, 'bir tomonning ruxsati yetmaydi');
+  assert.equal((await call(303, 'allow', { id: p302 })).status, 404, 'begona ruxsat bera olmaydi');
+  assert.equal((await call(302, 'allow', { id: p301 })).allow.state, 'open');
+  await saw(301, /ham ruxsat berdi/);
+
   assert.equal((await call(301, 'say', { id: p302, text: 'salom' })).status, 200, 'birinchi xabar bepul');
   assert.equal((await call(301, 'say', { id: p302, text: 'salom' })).status, 402);
   await msg(ADMIN, '/obuna 301 30');
@@ -1628,6 +1642,8 @@ test('tanishuv 2: rasm, moslik, juftlik, super like, qaytarish, ovoz, reaksiya v
   assert.equal((await call(801, 'deck')).pair, null);
   const p801 = (await call(802, 'matches')).likers[0].id;
   assert.equal((await call(802, 'swipe', { id: p801, like: true })).match.fit, 100);
+  await call(801, 'allow', { id: p802 });
+  await call(802, 'allow', { id: p801 });
 
   // ovozli xabar
   const wav = (sec, rate = 16000) => {
