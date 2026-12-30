@@ -8,7 +8,7 @@ const mix = (a, b, k) => a + (b - a) * k;
 const clip = (k) => Math.max(0, Math.min(1, k));
 
 // Bir xil shakldan ko'pi: joylari har kadrda yoki o'zgarganda beriladi.
-function many(T, scene, shape, look, most, shade = true) {
+export function many(T, scene, shape, look, most, shade = true) {
   const m = new T.InstancedMesh(shape, look, most);
   m.castShadow = shade;
   m.receiveShadow = true;

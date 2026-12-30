@@ -664,6 +664,23 @@ test('penalti: tanlov yashirin, erta yakun va qoʻshimcha zarba', () => {
   }
   const all = ends.goal + ends.save + ends.miss;
   assert.ok(ends.goal / all > 0.6 && ends.goal / all < 0.85, `gol ulushi ${ends.goal / all}`);
+  // Surib tepish: joyi, kuchi va burilishi. Uni faqat tepuvchi yuboradi, notoʻgʻrisi oʻtmaydi.
+  const kick = (id, dive, n = 60) => Array.from({ length: n }, (_, k) => {
+    const s = rules.start(`zarba${k}`, 2);
+    assert.ok(rules.ok(s, 0, id) && !rules.ok(s, 1, id));
+    rules.apply(s, 0, id);
+    assert.deepEqual([rules.view(s, 1).pick, rules.view(s, 1).shot], [null, null]);
+    rules.apply(s, 1, String(dive));
+    return s.shot;
+  });
+  const share = (list, how) => list.filter((x) => x.how === how).length / list.length;
+  for (const bad of ['t1,2,3', 't1,-2,0,50', 'tx,1,1,1', 't1000,1,1,1', '6', 't1,2,3,4,5']) assert.ok(!rules.ok(rules.start('x', 2), 0, bad), bad);
+  assert.equal(share(kick('t70,70,0,30', 2), 'save'), 1, 'sekin zarba, toʻgʻri sakrash');
+  assert.equal(share(kick('t70,70,0,30', 3), 'goal'), 1, 'boshqa tomonga sakradi');
+  assert.equal(share(kick('t0,130,0,90', 1), 'miss'), 1, 'oshib ketdi');
+  assert.ok(share(kick('t92,60,0,100', 0, 200), 'miss') > 0.05, 'burchakka kuchli zarba xavfli');
+  assert.ok(kick('t100,40,0,0', 0, 200).some((x) => x.post && x.how === 'miss'), 'ustun');
+  assert.deepEqual([kick('t140,150,100,100', 0, 1)[0].how, kick('t-60,20,-999,999', 0, 1)[0].curve, kick('t-60,20,-999,999', 0, 1)[0].power], ['miss', -100, 100]);
   assert.equal(rules.decided({ log: [[1, 1, 1], [0, 0, 0]], score: [3, 0], k: 6 }), true);
   assert.equal(rules.decided({ log: [[1, 1, 1], [0, 0]], score: [3, 0], k: 5 }), false);
   assert.equal(rules.decided({ log: [Array(6), Array(5)], score: [4, 3], k: 11 }), false, 'ikkinchisi ham tepsin');

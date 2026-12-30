@@ -335,10 +335,11 @@ export const GUIDE = {
     [row(cap('<b>🚩</b>', '+120'), cap('<b>🎁</b>', 'omad'), cap('<b>👮</b>', 'qamoq')), 'Pul yetmasa mulkingiz sotiladi. Oxirida <b>pul va mulk</b> qoʻshib hisoblanadi.'],
   ]],
   penalti: ['Penalti', '5 ta zarbadan raqibdan koʻp gol uring.', [
-    [big('⚽️', '🥅'), 'Navbatingiz kelsa, darvozadan <b>joy tanlaysiz</b>: tepa yoki past, chap, oʻrta, oʻng.'],
+    [big('👆', '⚽️', '🥅'), 'Navbatingiz kelsa, <b>toʻpni barmoq bilan darvozaga suring</b>. Halqa toʻp qayerga borishini koʻrsatadi.'],
+    [row(cap('<b>⚡</b>', 'tez: kuchli'), cap('<b>🌀</b>', 'egib: burama')), '<b>Tez surilsa</b> ushlash qiyin, lekin toʻp moʻljaldan koʻproq ogʻadi. <b>Egib surilsa</b> toʻp burilib uchadi.'],
     [big('🧤', '🤔'), 'Keyin rol almashadi: <b>darvozabon boʻlib</b> qayerga sakrashni tanlaysiz. Raqib tanlovingizni koʻrmaydi.'],
-    [row(cap('<b>⬆️</b>', 'ushlash qiyin'), cap('<b>⬇️</b>', 'oshib ketmaydi')), '<b>Tepaga</b> tepsangiz ushlash qiyinroq, lekin baʼzan oshib ketadi.'],
-    [big('🔥', '⚽️', '🔥'), '5 tadan keyin durang boʻlsa, <b>qoʻshimcha zarbalar</b> tepiladi.'],
+    [row(cap('<b>↖️ ↗️</b>', 'burchak'), cap('<b>😱</b>', 'ustun')), '<b>Burchakka</b> tepsangiz darvozabon yetolmaydi, lekin ustunga tegishi yoki chetga ketishi mumkin.'],
+    [big('🔥', '⚽️', '🔥'), '5 tadan keyin durang boʻlsa, <b>qoʻshimcha zarbalar</b> tepiladi.<br><small>Muxlislar ovozi: Gapiring by Gapi (gapi.uz), CC BY 4.0</small>'],
   ]],
   billiard: ['Billiard', 'Birinchi boʻlib 8 ta shar tushiring. Hamma qizil shar bir xil.', [
     [felt(`<path d="M75 128 75 62" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/>${ball(75, 52, '#d62828')}${ball(75, 128, '#fff')}${label(98, 104, '👆', '#fff', 26)}`), 'Stolga <b>barmoq qoʻyib suring</b>, chiziq oq shar qayoqqa ketishini koʻrsatadi. ◀ ▶ tugmalari bilan aniq toʻgʻrilaysiz.'],

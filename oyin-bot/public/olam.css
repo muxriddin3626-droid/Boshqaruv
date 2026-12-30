@@ -124,3 +124,8 @@ body.olam { background: radial-gradient(120% 46% at 50% -6%, var(--a), transpare
 .wheel { width: 124px; height: 124px; touch-action: none; border-radius: 50%; background: #ffffff14; } .wheel svg { display: block; transition: transform .16s; filter: drop-shadow(0 4px 6px #0009); pointer-events: none; } .wheel.held svg { transition: none; }
 .drive-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 3px; border-radius: 14px; background: #0006; } .drive-pick button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 0 4px; border: 0; border-radius: 11px; background: none; color: #ffffffb8; font-size: 13px; font-weight: 800; } .drive-pick button.on { background: #ffffff2e; color: #fff; } .drive-pick svg { filter: invert(1) grayscale(1); }
 @media (max-width: 350px) { .pads.rul { grid-template-columns: 108px .8fr .95fr 1.1fr; } .wheel { width: 108px; height: 108px; } .pads .pedal { font-size: 12px; } }
+
+/* Penalti: surib tepish */
+.goal > .aim { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; display: none; } .goal.d3 > .aim { display: block; } .goal.d3 > .aim.live { pointer-events: auto; touch-action: none; cursor: grab; }
+.verdict small { display: block; margin-top: 2px; font-size: 17px; letter-spacing: 0; color: #fff; -webkit-text-stroke-width: 5px; }
+.olam #board.k-penalti .goal.d3 .zone { background: radial-gradient(circle, #fff 0 7%, #0a1a3a55 9% 60%, transparent 62%); box-shadow: 0 0 0 2.5px #ffffffd9, 0 2px 8px #0008; } .olam #board.k-penalti .goal.d3 .zone.on { background: #ffd54f; }

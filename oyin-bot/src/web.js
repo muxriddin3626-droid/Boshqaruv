@@ -29,6 +29,7 @@ const FILES = {
   '/app/manzara.js': ['manzara.js', 'text/javascript; charset=utf-8'],
   '/app/rul.js': ['rul.js', 'text/javascript; charset=utf-8'],
   '/app/trassa.js': ['trassa.js', 'text/javascript; charset=utf-8'],
+  '/app/stadion.js': ['stadion.js', 'text/javascript; charset=utf-8'],
   '/app/sahna.js': ['sahna.js', 'text/javascript; charset=utf-8'],
   '/app/sahna2.js': ['sahna2.js', 'text/javascript; charset=utf-8'],
   '/app/ustki.js': ['ustki.js', 'text/javascript; charset=utf-8'],
@@ -145,8 +146,8 @@ const FILES = {
   '/app/style.css': ['style.css', 'text/css; charset=utf-8'],
   '/app/font.css': ['font.css', 'text/css; charset=utf-8'],
 };
-// Oʻzgarmaydigan fayllar: shrift va bot suhbatidagi boʻlim rasmlari.
-for (const [dir, ext, type] of [['font', 'woff2', 'font/woff2'], ['img', 'jpg', 'image/jpeg']]) {
+// Oʻzgarmaydigan fayllar: shrift, bot suhbatidagi boʻlim rasmlari va muxlislar ovozi.
+for (const [dir, ext, type] of [['font', 'woff2', 'font/woff2'], ['img', 'jpg', 'image/jpeg'], ['ovoz', 'mp3', 'audio/mpeg']]) {
   for (const f of fs.readdirSync(path.join(DIR, dir)).filter((x) => x.endsWith(`.${ext}`))) FILES[`/app/${dir}/${f}`] = [`${dir}/${f}`, type, 'public, max-age=2592000'];
 }
 const reports = guard.limiter(40, 60 * 1000);

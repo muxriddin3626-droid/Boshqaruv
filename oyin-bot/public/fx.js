@@ -67,6 +67,9 @@ const SOUNDS = {
   beep: () => tone(440, 0, 0.16, { type: 'square', vol: 0.09 }),
   go: () => tone(880, 0, 0.5, { type: 'square', vol: 0.1 }),
   skid: () => noise(0, 0.28, 3200, 0.12, 1500),
+  kick: () => { tone(170, 0, 0.13, { type: 'triangle', to: 48, vol: 0.7 }); noise(0, 0.06, 3400, 0.5, 700); },
+  post: () => { tone(620, 0, 0.7, { type: 'triangle', to: 590, vol: 0.32 }); tone(1480, 0, 0.45, { to: 1440, vol: 0.14 }); noise(0, 0.04, 5000, 0.3); },
+  whistle: () => { for (let k = 0; k < 9; k++) tone(k % 2 ? 2650 : 2380, k * 0.035, 0.05, { type: 'square', vol: 0.045 }); },
   coin: () => tune([988, 1319], 0.08, { type: 'square', vol: 0.07 }),
 };
 // Motor ovozi: har kadrda chaqiriladi, chaqirilmay qolsa o'zi o'chadi. pace 0..1, hot - nitro yoki drift.
@@ -95,6 +98,53 @@ export function engine(pace, hot = 0) {
   motor.gain.gain.cancelScheduledValues(t);
   motor.gain.gain.setTargetAtTime(0.035 + pace * 0.02 + hot * 0.015, t, 0.05);
   motor.gain.gain.setTargetAtTime(0, t + 0.25, 0.08);
+}
+// Yozib olingan ovozlar (muxlislar). Birinchi kerak bo'lganda yuklanadi.
+const clips = {};
+const load = (name) => (clips[name] ||= fetch(`ovoz/${name}-1.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('ovoz')))).then((raw) => new Promise((ok, no) => ctx.decodeAudioData(raw, ok, no))).catch(() => {
+  delete clips[name];
+  return null;
+}));
+const able = () => on && ctx && ctx.state === 'running';
+export function shout(name, vol = 1) {
+  if (!able()) return;
+  const late = performance.now();
+  load(name).then((buffer) => {
+    if (!buffer || !able() || performance.now() - late > 700) return;
+    const [src, gain] = [ctx.createBufferSource(), ctx.createGain()];
+    src.buffer = buffer;
+    gain.gain.value = vol;
+    src.connect(gain).connect(ctx.destination);
+    src.start();
+  });
+}
+// Tribuna shovqini: har kadrda chaqiriladi, chaqirilmay qolsa o'zi o'chadi.
+let hum;
+export function stands(vol) {
+  if (!able()) {
+    if (hum?.gain) hum.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
+    return;
+  }
+  if (!hum) {
+    hum = {};
+    for (const name of ['gol', 'uf']) load(name);
+    load('kutish').then((buffer) => {
+      if (!buffer) return;
+      const [src, gain] = [ctx.createBufferSource(), ctx.createGain()];
+      src.buffer = buffer;
+      src.loop = true;
+      [src.loopStart, src.loopEnd] = [0.2, buffer.duration - 0.2];
+      gain.gain.value = 0;
+      src.connect(gain).connect(ctx.destination);
+      src.start();
+      hum.gain = gain;
+    });
+  }
+  if (!hum.gain) return;
+  const t = ctx.currentTime;
+  hum.gain.gain.cancelScheduledValues(t);
+  hum.gain.gain.setTargetAtTime(vol, t, 0.25);
+  hum.gain.gain.setTargetAtTime(0, t + 0.6, 0.15);
 }
 export function sound(name) {
   if (!on || !ctx || ctx.state !== 'running') return;
