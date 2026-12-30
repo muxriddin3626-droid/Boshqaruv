@@ -75,6 +75,7 @@
     const cover = $('cover');
     cover.querySelectorAll('.half').forEach((h) => h.remove());
     const k = window.THEMES?.[root.dataset.theme]?.coast || {};
+    if (k.och) root.dataset.konvert = k.och;
     const och = k.och ? Konvert.yasa(cover, k, d) : klassik(cover);
     cover.querySelector('.cv').prepend(el('span', 'so-taklif', "Nikoh to'yiga taklifnoma"));
     cover.addEventListener('click', () => (calm() ? an(cover, [{ opacity: 1 }, { opacity: 0 }], 300) : och()), { once: true });
