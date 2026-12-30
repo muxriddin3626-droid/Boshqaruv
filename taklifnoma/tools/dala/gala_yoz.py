@@ -24,7 +24,9 @@ for i,n,och,san,das,ju,art,f,lib,rang,fx,ism,shakl,pal in T:
 s=s.replace("    minggul: {",L+"    minggul: {",1)
 s=re.sub(r"sahna: 'naqsh [^']*?tovus","sahna: 'naqsh "+' '.join(t[0] for t in T)+" tovus",s); open(P+'themes.js','w').write(s)
 C='/* gala-palitra */'
+import json,os
+ICH=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'gala_ich.json')))
 for i,n,och,san,das,ju,art,f,lib,rang,fx,ism,shakl,p in T:
     b,b2,b3,h,t,m,a,at,g,l,so=p; dk=i in('zargar','xiva','oltinsoat','ulugbek')
-    C+=f"[data-theme={i}]{{--w:{a};--bg1:{b};--w2:{b};--b2:{b2};--b3:{b3};--dark:{b2};--page:{b3 if dk else b2};--head:{h};--ink2:{m};--txt:{t};--muted:{m};--line:{l};--gold:{g};--gold2:{g if dk else a};--glow:transparent;--shade:transparent;--tsh:transparent;--cream:{a};--act:{at};--paper:transparent;--soya:{so};--ism:{f[1]};--isk:{f[2]};--shakl:{shakl}}}"
+    C+=f"[data-theme={i}]{{--w:{a};--bg1:{b};--w2:{b};--b2:{b2};--b3:{b3};--dark:{b2};--page:{b3 if dk else b2};--head:{h};--ink2:{m};--txt:{t};--muted:{m};--line:{l};--gold:{g};--gold2:{g if dk else a};--glow:transparent;--shade:transparent;--tsh:transparent;--cream:{a};--act:{at};--paper:transparent;--soya:{so};--ism:{f[1]};--isk:{f[2]};--shakl:{shakl};--ich:{' '.join(f'{max(0,v-.8):.1f}%' for v in ICH[i][:4])};--nis:{ICH[i][4]}}}"
 c=open(P+'designs.css').read(); c=re.sub(r"\n/\* gala-palitra \*/.*",'',c).rstrip('\n')+'\n'+C+'\n'; open(P+'designs.css','w').write(c)

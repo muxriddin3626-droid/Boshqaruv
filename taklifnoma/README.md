@@ -75,6 +75,10 @@ Naqshlar: `tools/make_images.py`, `tools/make_patterns.py`, `tools/make_scenes.p
 Mantiq `public/gips.js`, ko'rinish `designs.css` oxirida, rasmlar `public/img/gips-*.webp` (o'zimizniki; `tools/dala/naqsh*.py` yasaydi).
 Eshik ochiladi, xira oyna barmoq bilan artiladi, kun tartibi zinapoyada, tilaklar panjara ortida.
 
+## O'nta moddali nikoh dizayni (chinni, zumrad, qog'oz, Xiva yog'ochi, muz, sadaf, ipak, soat, gulxona, Ulug'bek)
+Mantiq `public/gala.js` (o'n xil ochilish, uch xil bo'lim shakli), ro'yxat va ranglar `tools/dala/gala_yoz.py` dan `themes.js` va `designs.css` ga yoziladi.
+Rasmlar `public/img/gl-*.webp` (o'zimizniki; `tools/dala/gala.py`, `gala_kes.py`). Hammasida `naqsh-asl` kuyi.
+
 ## «Oltin nur» dizayni
 
 Bo'rtma gulli konvert, oltin nur, ravoqli manzara va tirnab ochiladigan sana. Mantiqi `public/envelope.js` da,
