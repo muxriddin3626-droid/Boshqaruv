@@ -337,6 +337,80 @@
         });
       },
     },
+    // Yurak ichidan sahna ko'rinadi: ikki marta uradi va kattalashadi
+    yurak: {
+      hold: 2900,
+      make: (b) => {
+        const n = 'http://www.w3.org/2000/svg', H = 'M50 88C20 62 4 44 4 27 4 12 15 3 27 3c10 0 18 6 23 15C55 9 63 3 73 3c12 0 23 9 23 24 0 17-16 35-46 61Z';
+        const q = document.createElementNS(n, 'svg'), y = (cls, fill) => {
+          const e = document.createElementNS(n, 'path');
+          e.setAttribute('d', H);
+          e.setAttribute('class', cls);
+          e.setAttribute('fill', fill);
+          return e;
+        };
+        q.setAttribute('viewBox', '0 0 100 90');
+        q.setAttribute('class', 'by-yurak');
+        q.append(y('hoshiya', 'none'));
+        b.append(qat('yurakli'), q, obj('ketar'));
+      },
+      open: (d) => {
+        const r = dice(19), rang = ranglar(d), q = many(120, () => [r() * TAU, 0.25 + r(), 0.9 + r() * 0.5, rang[Math.floor(r() * rang.length)], 5 + r() * 11]);
+        paint(3400, (g, t, w, h) => { // yurakchalar otiladi
+          for (const [a, v, d0, c, z] of q) {
+            const u = t - d0;
+            if (u < 0) continue;
+            const m = v * h * 0.6 * (1 - Math.exp(-2.2 * u));
+            g.save();
+            g.globalAlpha = Math.max(0, Math.min(1, (3.1 - t) * 1.6));
+            g.fillStyle = c;
+            g.translate(w / 2 + Math.cos(a) * m * 0.8, h * 0.44 + Math.sin(a) * m + 50 * u * u);
+            g.rotate(Math.sin(u * 3 + a) * 0.5);
+            g.beginPath();
+            g.moveTo(0, z);
+            g.bezierCurveTo(-z * 1.7, -z * 0.3, -z * 0.7, -z * 1.3, 0, -z * 0.45);
+            g.bezierCurveTo(z * 0.7, -z * 1.3, z * 1.7, -z * 0.3, 0, z);
+            g.fill();
+            g.restore();
+          }
+        });
+      },
+    },
+    // Gul barglari qavat-qavat ochiladi
+    gulochil: {
+      hold: 3100,
+      make: (b) => {
+        b.append(qat('gulfon'));
+        [[12, 1, 0], [10, 0.76, 1], [8, 0.54, 2], [6, 0.36, 3]].forEach(([n, z, k]) => b.append(...many(n, (i) => vars(el('i', 'by-barg'), { '--a': `${(360 / n) * i + k * 17}deg`, '--z': z, '--d': `${(0.15 + (3 - k) * 0.2 + (i % 3) * 0.05).toFixed(2)}s`, '--l': `${k * 9}%` }))));
+        b.append(obj('ketar'));
+      },
+      open: (d) => uchqun(3400, ranglar(d), 0.44, 100),
+    },
+    // Kelin hariri ko'tariladi
+    harir: {
+      hold: 3200,
+      make: (b) => b.append(el('i', 'by-harir c'), el('i', 'by-harir b'), el('i', 'by-harir a'), el('i', 'by-dur'), obj('ketar')),
+      open: (d) => uchqun(3500, ranglar(d), 0.4, 110),
+    },
+    // Oltin chiziq chiziladi, muqova o'sha yerdan ikkiga ajraladi
+    ikki: {
+      hold: 2900,
+      make: (b) => b.append(el('i', 'by-yarim u'), el('i', 'by-yarim p'), el('i', 'by-chiziq'), obj('aylanar')),
+      open: (d) => {
+        const r = dice(37), rang = ranglar(d), q = many(170, () => [r(), 0.55 + r() * 0.75, (r() - 0.5) * 2, 0.2 + r(), rang[Math.floor(r() * rang.length)]]);
+        paint(3200, (g, t, w, h) => { // chiziqdan sachragan uchqunlar
+          for (const [k, d0, s, v, c] of q) {
+            const u = t - d0;
+            if (u < 0 || u > 1.5) continue;
+            g.globalAlpha = 1 - u / 1.5;
+            g.fillStyle = c;
+            g.beginPath();
+            g.arc(k * w + s * 60 * u, h * (0.62 - k * 0.24) + s * v * 170 * u + 120 * u * u, 1 + v * 2.2, 0, TAU);
+            g.fill();
+          }
+        });
+      },
+    },
   };
 
   for (const [id, t] of Object.entries(THEMES)) {

@@ -56,8 +56,19 @@ T={
 'ordak':("O'rdakcha",'C',"Sariq, havorang va oq",'#b5e3f2 #5fb4d6 #ffd23d #ffffff','L','#1f6684','#f4fbfe','quticha','bubble','#d5f2fb #ffe88a #ffffff','pufak',('Zakariyo',''),30),
 'ormon':("Bug'ucha",'I',"Jigarrang, yashil va sutrang",'#dfe0b8 #92a56b #e9b98a #ffffff','L','#5b5427','#faf9ee','dala','leaf','#c9a45e #92a56b #e9b98a','boron:barg',('Imona',''),24),
 'karusel':('Karusel','P',"Och pushti, sutrang va oltin",'#f7c5cf #d98a9e #fbe3a8 #ffffff','L','#a5405d','#fff8f5','quticha','dot','#f7c5cf #fbe3a8 #ffffff','parda',('Asal',''),26)},
+'nikoh':{
+'minggul':('Ming bir atirgul','M',"Qizil, bordo va oltin",'#8f0f26 #35040e #f0c376 #e0304c','D','#f6cf90','#23050c','ishq','petal','#d81f3e #f0506a #f0c376','yurak',('Jahongir','Robiya'),14),
+'pion':('Pion guli','M',"Och pushti, shaftoli va oq",'#f6b9bd #d9808f #fff0dc #ffffff','L','#a34459','#fff8f5','bahor','petal','#f8bfc6 #ffffff #fbd9b8','gulochil',('Bekzod','Dilnoza'),28),
+'harir':('Kelin hariri','F',"Oq, marvarid va oltin",'#f3ebe2 #cdbba6 #e3bd78 #ffffff','L','#75583a','#fdfaf6','arfa','petal','#ffffff #f7eee2 #ecd9ba','harir',('Azizbek','Shahnoza'),20),
+'kabutar':('Oq kabutarlar','F',"Oq, havorang va oltin",'#c4def5 #7fa9d6 #f3cf86 #ffffff','L','#2c5a8a','#f6faff','oydin','bird','#ffffff #e6f1fc','bulut',('Otabek','Nigora'),16),
+'oqkareta':('Oq kareta','M',"Och pushti, oq va oltin",'#f7d3dc #dc9fb4 #ecca8c #ffffff','L','#93476a','#fff8fa','vals','petal','#ffffff #fbd0dc #f6e2ba','haydash',('Sanjar','Malika'),22),
+'parij':('Parij oqshomi','Y',"To'q ko'k, pushti va oltin",'#24397c #0a1238 #ffd27a #ff9fb8','D','#ffdc9a','#0c1438','visol','dust','#ffd27a #ffe9b8 #ffb3c6','mushak',('Doniyor','Kamola'),6),
+'billur':('Billur tufli','F',"Havorang, kumush va oq",'#5f95dc #1c3f8a #d9ecff #ffffff','D','#cfe6ff','#122a5e','ertak','star','#ffffff #cfe8ff #a9cdfb','zoom:tik',('Ulugbek','Sevara'),18),
+'qoraoltin':('Qora oltin','Y',"Qora, oltin va oq",'#1d1a16 #060505 #e8c067 #ffffff','D','#f1d28c','#0f0d0a','sahna','dust','#f3dc9c #d9b362 #fff3cf','ikki',('Shohruh','Laylo'),2),
+'chiroq':("Chiroqlar bog'i",'M',"Yashil, oq va oltin",'#1f4a45 #08201f #ffce7a #ffffff','D','#ffdf9f','#0a2422','kecha','dust','#ffd98a #ffb84a #fff3cf','fonar',('Farrux','Zarina'),16),
+'buxoro':('Buxoro oqshomi','F',"Feruza, oltin va shaftoli",'#148a96 #0c4a66 #f4cb82 #ffffff','L','#0c5c6c','#fdf7ee','samarqand','romb','#f4cb82 #2aa5b0 #f1a583','koshin',('Sirojiddin','Madina'),6)},
 }
-G={'tugilgan':"Tug'ilgan kun",'yubiley':'Yubiley','sunnat':"Sunnat to'yi",'beshik':"Beshik to'yi"}
+G={'nikoh':'Yangi','tugilgan':"Tug'ilgan kun",'yubiley':'Yubiley','sunnat':"Sunnat to'yi",'beshik':"Beshik to'yi"}
 h=lambda c:tuple(int(c[i:i+2],16) for i in(1,3,5)); x=lambda t:'#%02x%02x%02x'%tuple(max(0,min(255,round(v))) for v in t)
 mix=lambda a,b,k:x([u*(1-k)+v*k for u,v in zip(h(a),h(b))])
 def lum(c):
@@ -87,14 +98,15 @@ def rang(i,t):
      f"--line:{rgba(a if L else gold,.32)};--gold:{gold};--gold2:{g2};--cream:{cream};--paper:{'#fff' if L else 'rgba(255,255,255,.06)'};--sh:{fam};--nom:{fam};{F[f][2]};--ro:{ro}px;--hc:{hc};--hg:{hg};--soya:{so};--tq:{tq};--ct:{rgba(upto(a,'#ffffff',6.5),.8) if L else rgba(mix(k2,'#000000',.6),.74)}}}")
 if __name__=='__main__':
     q=lambda s:"'"+s.replace("'","\\'")+"'" if "'" not in s else '"'+s+'"'
-    ent=[];css=['/* Yana 40 ta bayram dizayni: ranglari */'];ids=[]
+    ent={'nikoh':[],0:[]};css=['/* Yana 40 ta bayram va 10 ta nikoh dizayni: ranglari */'];ids=[]
     for ev,d in T.items():
         for i,t in d.items():
             nom,f,lib,ks,m,a,bg,mu,fx,fc,och,dem,ro=t; ids.append(i)
             col=', '.join(f"'{c}'" for c in ks.split()); fc=', '.join(f"'{c}'" for c in fc.split())
-            ent.append(f"    {i}: {{ name: {q(nom)}, group: {q(G[ev])}, event: '{ev}', sehr: true, och: '{och}', seal: '', font: '{F[f][0]}', dress: suits({q(lib)}), colors: [{col}], music: '{mu}', fx: {{ kind: '{fx}', colors: [{fc}] }}, demo: [{q(dem[0])}, '', {dem[1] or repr('')}] }},")
+            nk=ev=='nikoh'; ent['nikoh' if nk else 0].append(f"    {i}: {{ name: {q(nom)}, group: {q(G[ev])}, "+('' if nk else f"event: '{ev}', ")+f"sehr: true, och: '{och}', seal: '', font: '{F[f][0]}', dress: suits({q(lib)}), colors: [{col}], music: '{mu}', fx: {{ kind: '{fx}', colors: [{fc}] }}, demo: [{q(dem[0])}, {q(dem[1]) if nk else repr('')}, {repr('') if nk else dem[1] or repr('')}] }},")
             css.append(rang(i,t))
-    p=P+'themes.js'; s=open(p).read(); s=re.sub(r"(?m)^    // 40 bayram.*\n(?:    \w+: .*och: .*\n)+",'',s)
-    s=s.replace("    shampan: {","    // 40 bayram dizayni: ochilishi `och` dan (bayram.js)\n"+'\n'.join(ent)+"\n    shampan: {",1)
+    p=P+'themes.js'; s=open(p).read(); s=re.sub(r"(?m)^    // (?:40 bayram|10 nikoh).*\n(?:    \w+: .*och: .*\n)+",'',s)
+    s=s.replace("    shampan: {","    // 40 bayram dizayni: ochilishi `och` dan (bayram.js)\n"+'\n'.join(ent[0])+"\n    shampan: {",1)
+    s=s.replace("    tovus: {","    // 10 nikoh dizayni (bayram.js)\n"+'\n'.join(ent['nikoh'])+"\n    tovus: {",1)
     s=re.sub(r"beshik ayiqcha (.*?)multfilm raqs",lambda m:'beshik ayiqcha '+' '.join(ids)+' multfilm raqs',s); open(p,'w').write(s)
     p=P+'designs.css'; s=open(p).read(); s=re.sub(r"/\* Yana 40 ta.*\n(?:\[data-theme=.*\n)+",'',s); s=s.replace("\n/* Bayram ochilishlari",'\n'+'\n'.join(css)+"\n\n/* Bayram ochilishlari",1); s=re.sub(r'\n{3,}','\n\n',s); open(p,'w').write(s)
