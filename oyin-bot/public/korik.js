@@ -17,8 +17,9 @@ function effects(was, g) {
 }
 
 // draw(look, opts, g) - rasm, tabs - [kalit, belgi, nomi, satrdagi o'rni, rang o'rni, kichik rasm oynasi],
+// live - jonli 3D ko'zgu: mirror(look, bo'lim, g, tugadimi) va photo(look, g) (bo'lmasa oddiy rasm qoladi), art(kalit, k, rang) - tugma rasmi,
 // colors(kalit, look) - rang tanlovi, first(oldingi) - boshlang'ich bezak, swatch - faqat rang tanlanadigan bo'limlar.
-export function contest({ draw, tabs: TABS, NAMES, colors, first, swatch = [], tab = 0, cls = '', who = 'qizcha', own, pick, go }) {
+export function contest({ draw, tabs: TABS, NAMES, colors, first, swatch = [], tab = 0, cls = '', who = 'qizcha', own, pick, go, live, art }) {
   let my = { at: '' };
   function tick(g, left, part) {
     const bar = document.querySelector('.quiz-time i');
@@ -51,7 +52,7 @@ export function contest({ draw, tabs: TABS, NAMES, colors, first, swatch = [], t
 
     if (g.phase === 'dress' && g.mine) return root.replaceChildren(head, closet(g, ui));
     if (g.phase === 'dress') {
-      const mirror = make('div', `mirror alone ${cls}`, draw(g.look, {}, g));
+      const mirror = live ? live.mirror(g.look, null, g, true) : make('div', `mirror alone ${cls}`, draw(g.look, {}, g));
       return root.replaceChildren(top, head, mirror, ui.text('p', 'quiz-foot', '✅ Tayyor! Qolganlar hali bezayapti...'));
     }
 
@@ -60,11 +61,12 @@ export function contest({ draw, tabs: TABS, NAMES, colors, first, swatch = [], t
     stage.append(...g.show.map((x, k) => {
       const can = g.phase === 'vote' && g.mine && !x.own;
       const cls = `model${x.own ? ' own' : ''}${g.vote === k ? ' on' : ''}${g.phase === 'show' && x.fit + x.votes * 50 === most ? ' best' : ''}`;
-      const el = button(cls, draw(x.look, {}, g), can && (() => {
+      const el = button(cls, live ? '' : draw(x.look, {}, g), can && (() => {
         g.vote = k;
         sound('coin');
         ui.play(String(k));
       }), x.own ? own : `${k + 1}-${who}${can ? ', ovoz berish' : ''}`);
+      if (live) el.append(live.photo(x.look, g));
       if (g.phase === 'vote') el.append(ui.text('span', 'tag', x.own ? 'Siz' : g.vote === k ? '❤️ Ovozim' : g.mine ? '🤍' : ''));
       else el.append(ui.text('span', 'tag', x.own ? 'Siz' : ui.short(x.who)), ui.text('span', 'marks', `${'❤️'.repeat(x.votes)} 🎯${x.fit}`));
       return el;
@@ -91,7 +93,7 @@ export function contest({ draw, tabs: TABS, NAMES, colors, first, swatch = [], t
     };
     const [key, , title, at, colorAt, view] = TABS[my.tab];
     const box = make('div', `closet ${cls}`);
-    const left = make('div', 'mirror', draw(my.look.join('.'), {}, g));
+    const left = live ? live.mirror(my.look.join('.'), key, g) : make('div', 'mirror', draw(my.look.join('.'), {}, g));
     const right = make('div', 'shelf');
     const tabs = make('div', 'shelf-tabs');
     tabs.append(...TABS.map(([, icon, name], k) => button(k === my.tab ? 'on' : '', icon, () => {
@@ -103,8 +105,8 @@ export function contest({ draw, tabs: TABS, NAMES, colors, first, swatch = [], t
     grid.append(...NAMES[key].map((name, k) => {
       const look = my.look.map((x, j) => (j === at ? k : x)).join('.');
       const on = my.look[at] === k ? ' on' : '';
-      if (!swatch.includes(key)) return button(`thing${on}`, draw(look, { view, label: name }, g), set(at, k), name);
-      const b = button(`paint${on}`, k ? '' : '🚫', set(at, k), name);
+      if (!swatch.includes(key)) return button(`thing${on}`, art?.(key, k) || draw(look, { view, label: name }, g), set(at, k), name);
+      const b = button(`paint${on}`, k ? art?.(key, k, colors(key)[k]) || '' : '🚫', set(at, k), name);
       b.style.setProperty('--c', colors(key)[k]);
       return b;
     }));

@@ -73,6 +73,9 @@ const SOUNDS = {
   kick: () => { tone(170, 0, 0.13, { type: 'triangle', to: 48, vol: 0.7 }); noise(0, 0.06, 3400, 0.5, 700); },
   post: () => { tone(620, 0, 0.7, { type: 'triangle', to: 590, vol: 0.32 }); tone(1480, 0, 0.45, { to: 1440, vol: 0.14 }); noise(0, 0.04, 5000, 0.3); },
   whistle: () => { for (let k = 0; k < 9; k++) tone(k % 2 ? 2650 : 2380, k * 0.035, 0.05, { type: 'square', vol: 0.045 }); },
+  brush: () => { for (let k = 0; k < 6; k++) noise(k * 0.17, 0.14, 5200 - (k % 2) * 1400, 0.09, 2600); },
+  dryer: () => { noise(0, 0.55, 1500, 0.17, 2600); tone(230, 0, 0.5, { type: 'sawtooth', to: 190, vol: 0.018 }); },
+  sparkle: () => tune([1568, 2093, 2637, 3136], 0.06, { vol: 0.055 }),
   coin: () => tune([988, 1319], 0.08, { type: 'square', vol: 0.07 }),
 };
 // Motor ovozi: har kadrda chaqiriladi, chaqirilmay qolsa o'zi o'chadi. pace 0..1, hot - nitro yoki drift.

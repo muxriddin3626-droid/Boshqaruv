@@ -273,7 +273,7 @@ export const GUIDE = {
   ]],
   makiyaj: ['Makiyaj saloni', '3 ta mijozga eng chiroyli makiyajni qiling.', [
     [row(`<span class="how-face">${face('0.0.0.0.0.1.1.0.0')}</span>`, '<b>➡️</b>', `<span class="how-face">${face('5.2.2.1.3.1.1.1.1')}</span>`), 'Mijoz <b>nima xohlashini</b> aytadi: masalan, tilla soya, qizil lab va toj.'],
-    [big('🎨', '👄', '💅', '💇‍♀️'), 'Boʻlimni bosing va rang tanlang: koʻz soyasi, kiprik, lab, yonoq, tirnoq, soch, sirgʻa, bezak.'],
+    [big('🎨', '👄', '💅', '💇‍♀️'), 'Boʻlimni bosing va rang tanlang, mijoz <b>koʻzguda jonli</b> oʻzgaradi: koʻz soyasi, kiprik, lab, yonoq, tirnoq, soch, sirgʻa, bezak.'],
     [big('🤍', '➡️', '❤️'), 'Keyin hammaniki yonma-yon chiqadi. <b>Kimniki ekani yashirin</b>, eng yoqqaniga ovoz bering.'],
     [row(cap('<b>🎯</b>', '100 gacha'), cap('<b>❤️</b>', '+50')), 'Mijoz soʻraganiga moslik <b>100 ochkogacha</b>, har bir ovoz <b>50 ochko</b>.'],
   ]],

@@ -221,9 +221,9 @@ export function stage3(cls, label, ratio, flat, build, options) {
   el.box.className = 'arena-box';
   const soon = loading();
   el.box.append(gl, el, soon);
-  Promise.all([three(), options?.people && people()]).then(([T]) => {
+  Promise.all([three(), options?.people && people(), options?.more?.()]).then(([T, , more]) => {
     soon.remove();
-    if (!T) return;
+    if (!T || more === false) return;
     try {
       const w3 = world(T, gl, () => {
         el.w3 = null;
