@@ -5,6 +5,7 @@ import { mesh, paint, picture } from './hajm.js';
 const RAD = Math.PI / 180;
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const mix = (a, b, k) => a + (b - a) * k;
+const soften = (k) => k * k * (3 - 2 * k);
 const mix3 = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
 const unit = (v) => {
   const l = Math.hypot(...v) || 1;
@@ -241,6 +242,52 @@ export function hairdo(T, head, kind, color) {
     all.add(core);
     all.bun = core;
   }
+  // 8 - bitta dumcha (yelkadan oldinga tushadi), 9 - ensadagi turmak (bosh kiyim ostida ham turadi).
+  if (kind === 8) {
+    const to = aim(150, 34);
+    back(to, { many: 50 });
+    strayed(1, -0.8);
+    strayed(-1, -0.8);
+    const p = on(to, 0.12);
+    tie([p[0], p[1], p[2]], 0.12, '#ff4d8d', [0.5, 0.9, 0]);
+    for (let i = 0; i < 74; i++) {
+      const a = rnd() * 6.3;
+      const r = Math.sqrt(rnd());
+      const end = mix(-2.75, -2.1, r) + rnd() * 0.2;
+      const pts = Array.from({ length: 22 }, (_, k) => {
+        const q = k / 21;
+        const fat = (0.05 + 0.25 * Math.sin(Math.PI * Math.min(1, q * 1.05 + 0.06)) ** 0.7) * r;
+        const y = mix(p[1], end, q ** 1.3) + 0.24 * Math.sin(Math.PI * Math.min(1, q * 3));
+        // Ensadan chap yelka ustiga aylanib o'tadi.
+        const turn = soften(clamp(q * 1.55));
+        return [
+          mix(p[0], 0.86, turn) + 0.3 * Math.sin(Math.PI * clamp(q * 1.5)) + Math.cos(a) * fat,
+          y,
+          mix(p[2] - 0.22 * Math.sin(Math.PI * clamp(q * 2.4)), y < -1.3 ? curve(DRAPE, y) + 0.12 : 0.46, turn) + Math.sin(a) * fat + 0.03 * Math.sin(q * 7 + a),
+        ];
+      });
+      set.add(pts, 0.08, { mid: [0.8, 0, 0.3], tone: mix(0.6, 1.08, r), tip: 0.35, look: () => [Math.cos(a) * 0.9, 0.05, Math.sin(a) * 0.9 + 0.15] });
+    }
+  }
+  if (kind === 9) {
+    const [bx, by, bz] = [0, -0.28, -1.0];
+    back(aim(180, -14), { many: 50 });
+    strayed(1, -0.8);
+    strayed(-1, -0.8);
+    for (let k = 0; k < 28; k++) {
+      const e0 = mix(-1.2, 1.2, k / 27);
+      const a0 = rnd() * 6.3;
+      const pts = Array.from({ length: 16 }, (_, q) => {
+        const a = a0 + (q / 15) * 3.6;
+        const e = e0 + Math.sin((q / 15) * Math.PI) * 0.22;
+        return [bx + Math.cos(e) * Math.cos(a) * 0.36, by + Math.cos(e) * Math.sin(a) * 0.33, bz - Math.sin(e) * 0.24];
+      });
+      set.add(pts, 0.1, { mid: [bx, by, bz], tip: 0.7, root: 0.7, look: (p) => [p[0] - bx, p[1] - by, p[2] - bz] });
+    }
+    const core = mesh(T, new T.SphereGeometry(0.3, 18, 14), paint(T, color, 0.7), [bx, by, bz]);
+    core.scale.set(1.08, 1, 0.75);
+    all.add(core);
+  }
   if (kind === 4 || kind === 5) {
     const braid = kind === 5;
     for (const s of [-1, 1]) {
@@ -420,7 +467,7 @@ export function earring(T, kind) {
   return all;
 }
 
-function rose(T, size, color, rnd) {
+export function rose(T, size, color, rnd) {
   const all = new T.Group();
   const look = new T.MeshStandardMaterial({ color, roughness: 0.62, side: T.DoubleSide });
   for (let ring = 0; ring < 4; ring++) {
