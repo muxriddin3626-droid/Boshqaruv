@@ -46,7 +46,7 @@
   }
 
   // Xira oyna: barmoq bilan artilsa, ortidagi surat ko'rinadi
-  function oyna(d) {
+  function oyna(d, k = {}) {
     const s = el('section', 'silk gp-oynali');
     const box = el('div', 'gp-oyna rv');
     const ich = el('div', 'gp-ich');
@@ -55,13 +55,13 @@
       i.src = d.photo;
       i.alt = Events.alt(d);
       ich.append(i);
-    } else ich.append(bezak('gp-sahna'), bezak(d.cut ? 'odam' : 'gp-juft'));
+    } else ich.append(bezak(k.sahna || 'gp-sahna'), bezak(d.cut ? 'odam' : k.juft || 'gp-juft'));
     const c = el('canvas');
     c.width = 300;
     c.height = 420;
     ich.append(c);
     box.append(ich, bezak('gp-rom'));
-    const hint = el('p', 'gp-izoh', 'Bizni ko\'rish uchun oynani arting');
+    const hint = el('p', 'gp-izoh', k.art || "Bizni ko'rish uchun oynani arting");
     const all = el('button', 'scr-all', "Artmasdan ko'rish");
     all.type = 'button';
     s.append(box, hint, all);
@@ -76,6 +76,16 @@
       g.beginPath();
       g.arc(Math.random() * 300, Math.random() * 420, 0.6 + Math.random() * 2.2, 0, 7);
       g.fill();
+    }
+    if (k.devor) {
+      const i = new Image();
+      i.onload = () => { // artib ulgurilgan joy ochiqligicha qoladi
+        const op = g.globalCompositeOperation, z = Math.max(300 / i.width, 420 / i.height);
+        g.globalCompositeOperation = 'source-atop';
+        g.drawImage(i, (300 - i.width * z) / 2, (420 - i.height * z) / 2, i.width * z, i.height * z);
+        g.globalCompositeOperation = op;
+      };
+      i.src = k.devor;
     }
     g.globalCompositeOperation = 'destination-out';
     g.lineCap = g.lineJoin = 'round';
@@ -187,5 +197,5 @@
     end.append(bezak('gp-bant rv'), names(d));
     end.querySelector('.gp-ism').classList.add('rv');
   }
-  window.Gips = { build, finish };
+  window.Gips = { build, finish, names, bezak, oyna };
 })();
