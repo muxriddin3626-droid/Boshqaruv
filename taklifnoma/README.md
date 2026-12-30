@@ -62,7 +62,7 @@ Naqshlar: `tools/make_images.py`, `tools/make_patterns.py`, `tools/make_scenes.p
 - Yana 40 ta bayram dizayni (har turga 10 tadan) va 10 ta nikoh dizayni: ochilishlari `public/bayram.js` da 24 xil, dizayn birini `themes.js` dagi `och` bilan tanlaydi (`boron:gul` kabi). Nomlari, ranglari va matn kontrasti `tools/dala/bayram_tema.py` dan chiqadi, rasmlari ro'yxati `bayram3.py`, `bayram4.py`, `bayram5.py` da.
 - «Kino» dizayni: `public/kino.js`, manzaralari `tools/make_kino.py` dan.
 - Tillar (o'zbekcha, kirillcha, ruscha, inglizcha): `public/i18n.js`. Egasi o'zi yozgan matn ruscha va inglizchaga o'girilmaydi. Havolaga `?til=ru` qo'shilsa, shu tilda ochiladi.
-- 34 ta tayyor kuy `public/music/` da; `-asl` bo'lmaganlarini `tools/make_music.py` noldan yasaydi (numpy va ffmpeg kerak).
+- 44 ta tayyor kuy `public/music/` da; `-asl` bo'lmaganlarini `tools/make_music.py` noldan yasaydi (numpy va ffmpeg kerak).
   `*-asl.mp3` (7 ta) boshqalarning yozuvi: birinchi uchtasiga xizmat egasi 2026-12-28 da ruxsat olganini aytgan,
   `bantik-asl.mp3`, `raqs-asl.mp3` va `nafis-asl.mp3` ga ruxsat borligini 2026-12-29 da aytgan;
   `naqsh-asl.mp3` 2026-12-30 da egasining so'rovi bilan qo'shilgan, unga ruxsat alohida aytilmagan. Hujjatlari ko'rilmagan, uni saqlab qo'ying;
