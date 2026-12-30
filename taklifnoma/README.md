@@ -65,7 +65,7 @@ Naqshlar: `tools/make_images.py`, `tools/make_patterns.py`, `tools/make_scenes.p
 - 44 ta tayyor kuy `public/music/` da; `-asl` bo'lmaganlarini `tools/make_music.py` noldan yasaydi (numpy va ffmpeg kerak).
   `*-asl.mp3` (7 ta) boshqalarning yozuvi: birinchi uchtasiga xizmat egasi 2026-12-28 da ruxsat olganini aytgan,
   `bantik-asl.mp3`, `raqs-asl.mp3` va `nafis-asl.mp3` ga ruxsat borligini 2026-12-29 da aytgan;
-  `naqsh-asl.mp3` 2026-12-30 da egasining so'rovi bilan qo'shilgan, unga ruxsat alohida aytilmagan. Hujjatlari ko'rilmagan, uni saqlab qo'ying;
+  `naqsh-asl.mp3` ga ruxsat borligini 2026-12-30 da aytgan. Hujjatlari ko'rilmagan, uni saqlab qo'ying;
   ruxsat bekor bo'lsa, faylni, `tunes.js` dagi qatorini o'chirib, `themes.js` da boshqa kuyni yozing.
   Ro'yxati `public/tunes.js` da, har dizaynga mosi `public/themes.js` dagi `music` da.
 - Xaridor o'z mp3 qo'shig'ini yuklashi mumkin. Brauzer undan 90 soniyagacha (ko'pi bilan 2,5 MB) bo'lak kesadi va
