@@ -59,7 +59,7 @@ const ground = (T, { rug: [base, gold, mid], wood }) => picture(T, 1024, 1024, (
 });
 
 // Koʻylak keng va tekis tushadi: tana chizigʻi bilinmaydi.
-function loose(man) {
+export function loose(man) {
   const { position: p, normal: n } = man.skinned.geometry.attributes;
   const soft = (a, b, x) => ease(Math.max(0, Math.min(1, (x - a) / (b - a))));
   for (let i = 0; i < p.count; i++) {

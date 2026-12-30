@@ -5,6 +5,7 @@ import { sound, buzz } from './fx.js';
 import { still } from './canvas.js';
 import { stage3 } from './hajm.js';
 import { rink } from './sahna.js';
+import { MOODS } from './tirik3.js';
 import './xokkey-sim.js';
 
 const sim = globalThis.xokkeySim;
@@ -15,6 +16,7 @@ const FOE = ['#ff6b7d', '#c22745'];
 let my = null;
 
 export const how = (g) => ({ first: 'win', loser: 'loss', safe: 'draw' })[g.how];
+export const mood = (i, emoji) => i !== my?.g.me && my?.el.w3?.mood(MOODS[emoji]);
 export function hint(g, ui) {
   if (g.status === 'done') return { first: '🏆 Siz yutdingiz!', loser: `${ui.short(g.best)} yutdi`, safe: '🤝 Durang' }[g.how];
   return '';
@@ -22,6 +24,7 @@ export function hint(g, ui) {
 export function effects(was, g) {
   if (was.phase === g.phase) return;
   if (g.phase === 'goal') {
+    my?.el?.w3?.mood(g.last === g.me ? 'xafa' : 'shod');
     sound(g.last === g.me ? 'coin' : 'miss');
     buzz(g.last === g.me ? 'win' : 'hit');
   } else if (g.phase === 'run' && was.phase === 'ready') sound('check');
@@ -97,7 +100,7 @@ function draw(ctx, w, h, now, w3) {
     // Hajmli stol: tagida 3D, bu yerda faqat yozuvlar.
     const turn = (x, y) => (g.me ? [W - x, H - y] : [x, y]);
     const { x, y } = shown.pads[g.me];
-    w3.show({ own: turn(x, y), foe: turn(...my.foe), at: turn(...my.seen), live: g.phase === 'run', shown: g.phase !== 'goal', bump: 0 });
+    w3.show({ own: turn(x, y), foe: turn(...my.foe), at: turn(...my.seen), live: g.phase === 'run', shown: g.phase !== 'goal', bump: 0, end: g.status !== 'done' || g.how === 'safe' ? '' : g.how === 'first' ? 'xafa' : 'shod' });
     w3.render(w, h);
     return words(ctx, w, h, now);
   }
@@ -224,7 +227,7 @@ export const rejoined = () => {
 export function render(root, g, ui) {
   if (my?.id !== g.id) {
     my = { id: g.id, top: make('div', 'seats n2 quiz-seats'), foot: ui.text('p', 'quiz-foot', ''), n: g.ack, wait: [], hits: g.hits, last: performance.now(), drawn: 0, err: [0, 0], tail: [] };
-    my.el = stage3('field-puck', 'Aeroxokkey stoli. Bitani barmoq bilan suring', W / H, draw, (w3) => rink(w3, sim, MINE, FOE), { fov: 30, area: 11 });
+    my.el = stage3('field-puck', 'Aeroxokkey stoli. Bitani barmoq bilan suring', W / H, draw, (w3) => rink(w3, sim, MINE, FOE, { girl: g.seats[1 - g.me].figure === 'f' }), { fov: 30, area: 11, people: true });
     touch(my.el);
   }
   if (my.top.parentNode !== root) root.replaceChildren(my.top, my.el.box, my.foot);

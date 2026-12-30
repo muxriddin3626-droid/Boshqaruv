@@ -3,6 +3,7 @@
 import { paint, mesh, weld, picture, person, stride, ease, still } from './hajm.js';
 import { human, jog, idle, loaded } from './odam.js';
 import { halo, beam, sparks, motes, floor, shade } from './muhit.js';
+import { living } from './tirik3.js';
 
 export const tiles = (T, w, h, draw, [a, b] = [1, 1]) => {
   const t = picture(T, w, h, draw);
@@ -14,7 +15,7 @@ export const glowing = (T, color, more) => new T.MeshBasicMaterial({ color, tone
 const lathe = (T, list, seg = 36) => new T.LatheGeometry(list.map(([x, y]) => new T.Vector2(x, y)), seg);
 
 // ---------- Aeroxokkey ----------
-export function rink(w, { W, H, LEFT, RIGHT, R, P }, mine, foe) {
+export function rink(w, { W, H, LEFT, RIGHT, R, P }, mine, foe, rival) {
   const { T, scene } = w;
   const [X, Z] = [W / 20, H / 20];
   floor(w, 62, -1.2, ['#20357f', '#05071a'], 'rgba(90, 170, 255, .3)', 15);
@@ -111,7 +112,16 @@ export function rink(w, { W, H, LEFT, RIGHT, R, P }, mine, foe) {
   puck.add(mesh(T, new T.CylinderGeometry(r, r, 0.2, 36), paint(T, '#20193f', 0.3), [0, 0.12, 0]), mesh(T, new T.CylinderGeometry(r * 0.74, r * 0.74, 0.03, 32), glowing(T, '#ffd23f'), [0, 0.225, 0], false), halo(w, '#ff9d2e', r * 6, [0, 0.03, 0], 0.95, true));
   const tail = Array.from({ length: 12 }, (_, k) => halo(w, '#ffa53a', r * (1 + k * 0.17), [0, 0.03 + k * 0.001, 0], 0.12 + k * 0.05, true));
   scene.add(...pads, puck, ...tail);
-  const see = () => w.fit([[-X - thick, high, Z + thick], [X + thick, high, Z + thick], [-X - thick, 0, -Z - thick], [X + thick, high, -Z - thick]], [0, 2.5, 1], 0.97);
+  // Raqib stolning narigi tomonida turadi va bitani qoʻli bilan suradi.
+  const K = 8.6; // odam boʻyi stolga nisbatan
+  const foeman = rival && loaded() ? living(T, { girl: rival.girl, seat: rival.girl ? 0 : 3, sit: false }) : null;
+  if (foeman) {
+    foeman.box.scale.setScalar(K);
+    foeman.box.position.set(0, -foeman.desk * K + 0.5, -Z - thick - 1.35);
+    scene.add(foeman.box);
+  }
+  w.mood = (name) => foeman?.mood(name);
+  const see = () => w.fit([[-X - thick, high, Z + thick], [X + thick, high, Z + thick], [-X - thick, 0, -Z - thick], [X + thick, high, -Z - thick], ...(foeman ? [[0, 0.78 * K, -Z - 1.6]] : [])], [0, foeman ? 1.75 : 2.5, 1], 0.97);
   w.sized = () => {
     see();
     w.eye = w.camera.position.clone();
@@ -121,9 +131,16 @@ export function rink(w, { W, H, LEFT, RIGHT, R, P }, mine, foe) {
   let [was, seen, shake] = [null, true, 0];
   // Hammasi o'z tomonimdan: [x, y] stol birligida, pastda men.
   const put = (m, [x, y]) => m.position.set((x - W / 2) / 10, m.position.y, (y - H / 2) / 10);
-  w.show = ({ own, foe: other, at, live, shown, bump }) => {
+  let past = 0;
+  w.show = ({ own, foe: other, at, live, shown, bump, end }) => {
     put(pads[0], own);
     put(pads[1], other);
+    const time = performance.now();
+    if (foeman) {
+      const p = pads[1].position;
+      foeman.step(time, Math.min(0.06, (time - past) / 1000), { pose: end, hand: [p.x + 0.1, 1.35, p.z - 0.55], look: live ? [(at[0] - W / 2) / 10, 0, (at[1] - H / 2) / 10] : [0, 9, Z + 9] });
+    }
+    past = time;
     puck.visible = shown;
     put(puck, at);
     puck.position.y = bump * 0.25;

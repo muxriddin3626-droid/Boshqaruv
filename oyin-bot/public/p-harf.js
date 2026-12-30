@@ -2,8 +2,10 @@
 import { make, button } from './table.js';
 import { sound, buzz } from './fx.js';
 import { how, hint, seats } from './race.js';
+import { onStage, feel } from './davra3.js';
 
 export { how, hint };
+export const mood = feel;
 export const quiet = true;
 export const clock = true;
 const BIG = { O: 'Oʻ', G: 'Gʻ', S: 'Sh', C: 'Ch' };
@@ -119,9 +121,16 @@ const mark = (g) => `${g.id}${g.q}${g.phase}${g.status}`;
 export function frame(g, ui) {
   if (my.at !== mark(g)) return render(my.root, g, ui); // raund tugadi yoki yangisi boshlandi
   const fresh = my.g && my.g.q === g.q && g.n > my.g.n;
+  const before = my.g?.q === g.q ? my.g.seats : null;
   my.g = g;
   my.ui = ui;
   seats(my.top, g, ui, (s) => (g.phase === 'show' && g.status !== 'done' ? `+${s.gain}` : g.status === 'done' ? `${s.words} ta soʻz` : `${s.found} ta soʻz`));
+  onStage(my.top, 'harf', g, ui, (s) => {
+    const best = Math.max(...g.seats.map((x) => (g.phase === 'show' ? x.gain : x.score)));
+    if (g.status === 'done') return { pose: s.place === 1 ? 'shod' : 'chapak' };
+    return { pose: g.phase !== 'show' ? 'yoz' : s.gain === best && best ? 'shod' : 'chapak' };
+  }, () => frame(my.g, my.ui));
+  if (before) g.seats.forEach((s, i) => s.found > before[i].found && feel(i, 'shod', true)); // soʻz topgan odam quvonadi
   list(g);
   if (fresh && g.last && !my.hold) answer(g);
 }

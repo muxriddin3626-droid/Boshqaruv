@@ -1,6 +1,9 @@
 // Bilimdon (viktorina) ekrani.
 import { make, button } from './table.js';
 import { sound, buzz } from './fx.js';
+import { onStage, feel } from './davra3.js';
+
+export const mood = feel;
 
 export const quiet = true;
 export const clock = true;
@@ -14,6 +17,7 @@ export function effects(was, g) {
     const ok = g.answer === g.correct;
     sound(ok ? 'coin' : 'miss');
     buzz(ok ? 'win' : 'loss');
+    if (ok) feel(g.me, 'shod', true);
   } else if (was.q !== g.q) sound('pop');
 }
 export function tick(g, left, part) {
@@ -33,6 +37,11 @@ export function render(root, g, ui) {
     const role = g.status === 'done' ? ['', '🥇', '🥈', '🥉'][s.place] || '' : g.phase === 'show' ? (s.answer === g.correct ? '✅' : '❌') : s.answered ? '💬' : '';
     return ui.seat(i, { role, body });
   }));
+  onStage(top, 'bilimdon', g, ui, (s) => {
+    if (g.status === 'done') return { pose: s.place === 1 ? 'shod' : 'chapak', lamp: s.place === 1 ? 'good' : '' };
+    if (g.phase === 'show') return s.answer === g.correct ? { pose: 'shod', lamp: 'good' } : { pose: 'xafa', lamp: 'bad' };
+    return s.answered ? { pose: 'bosdi', lamp: 'on' } : { pose: 'oyla', lamp: '' };
+  }, () => ui.redraw());
   if (g.status === 'done') {
     const end = make('div', 'quiz-end');
     end.append(ui.text('h2', '', hint(g, ui)), ui.text('p', '', `Toʻgʻri javoblaringiz: ${g.seats[g.me].right} / ${g.total}`));

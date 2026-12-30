@@ -125,6 +125,7 @@ function connect() {
       came(msg.name);
     }
     if (msg.t === 'react') {
+      game?.mood?.(msg.seat, msg.emoji); // 3D odamcha ham shu kayfiyatni koʻrsatadi
       const from = msg.seat === g?.me ? $('#mine .face') : $(`[data-seat="${msg.seat}"] .face`);
       return from && react(msg.emoji, from);
     }
