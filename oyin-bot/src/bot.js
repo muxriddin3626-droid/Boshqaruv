@@ -21,6 +21,9 @@ const daily = require('./daily');
 const match = require('./match');
 const stream = require('./stream');
 const puzzle = require('./puzzle');
+const savol = require('./savol');
+const manba = require('./manba');
+const koruvchi = require('./koruvchi');
 const admin = require('./admin');
 
 require('./net').patch();
@@ -55,6 +58,7 @@ const XO_SIDES = { w: '❌ (birinchi yurasiz)', b: '⭕' };
 const sideText = (kind, c) => (KINDS[kind].hidden ? '' : `🎨 Siz: ${({ four: FOUR_SIDES, gomoku: XO_SIDES }[kind] || SIDES)[c]}\n`);
 const MENU = {
   HUMAN: '👥 Odam bilan oʻynash',
+  WATCH: '👀 Jonli oʻyinlarni koʻrish',
   GAMES: '🎮 Rasmli menyu: hamma oʻyinlar',
   COUPLE: '🏡 Bizning uyimiz',
   SOLO: '🌸 Bir kishilik oʻyinlar',
@@ -106,6 +110,7 @@ const menuRows = [
   ...topRows,
   [MENU.GAMES],
   [MENU.HUMAN],
+  [MENU.WATCH],
   [MENU.SOLO, MENU.COUPLE],
   ...katalog.GROUPS.flatMap(([key, , , rows]) => [[headOf(groupOf(key))], ...pairs(rows.flat().filter((id) => !onTop.has(id)).map(labelOf))]), // tepadagilar ikki marta yozilmaydi
   [MENU.PARTY, MENU.PUZZLE],
@@ -116,7 +121,7 @@ const menuRows = [
   [MENU.PROFILE, MENU.TOP],
 ];
 const menu = Markup.keyboard(menuRows).resize();
-const MENU_VERSION = 13; // menyu o'zgarsa oshiriladi, eski foydalanuvchilarga yangisi bir marta yuboriladi
+const MENU_VERSION = 14; // menyu o'zgarsa oshiriladi, eski foydalanuvchilarga yangisi bir marta yuboriladi
 const adminMenu = Markup.keyboard([...topRows, [admin.LABEL], ...menuRows.slice(topRows.length)]).resize();
 
 const LIVE = { LIKE: '❤️ Yoqdi', NEXT: '➡️ Keyingisi', STOP: '⏹ Tugatish', REPORT: '🚫 Shikoyat', GAME: '💘 Oʻyin oʻynaymiz' };
@@ -716,9 +721,19 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     await ctx.reply(`Rahmat! 🙏 ${text}`, html(Markup.inlineKeyboard(rows)));
   });
 
+  const showSavol = (ctx, id) => {
+    const q = savol.LIST[id];
+    return picture(ctx.from.id, `v-${id}`,
+      `${q.icon} <b>${q.name}</b>\n\n${q.about}\n\n${quote(`Javobingizni doskada oʻzingiz yurib tekshiring. Birinchi marta yechsangiz, +${savol.PRIZE} 🪙`)}`,
+      Markup.inlineKeyboard([[Markup.button.webApp('🧩 Yurib koʻrish', `${publicUrl}/app/?savol=${id}`)], [btn(`🔎 Jonli raqib bilan ${GAME[q.kind]}`, `find:${q.kind}`)], [gamesButton(`🎮 Hamma oʻyinlar (${katalog.COUNT} ta)`)]]));
+  };
+
   bot.start(async (ctx) => {
     await db.setUser(ctx.from.id, { step: null });
-    const fresh = !ctx.payload && ctx.user.menu_v === 0 && !isAdmin(ctx.from.id) && !(await db.one('SELECT 1 FROM oyin_tastes WHERE user_id = ?', ctx.from.id));
+    // Videodan kelgan: savolli video boʻlsa, oʻsha vaziyat ochiladi, boshqasida oddiy salomlashuv.
+    const video = /^v_(\w{1,12})$/.exec(ctx.payload || '')?.[1];
+    if (video && (await manba.came(ctx.user, video)) && savol.has(video)) return showSavol(ctx, video);
+    const fresh = (!ctx.payload || video) && ctx.user.menu_v === 0 && !isAdmin(ctx.from.id) && !(await db.one('SELECT 1 FROM oyin_tastes WHERE user_id = ?', ctx.from.id));
     if (fresh) {
       return picture(ctx.from.id, 'salom',
         `👋 Assalomu alaykum, <b>${esc(ctx.user.name)}</b>!\n\n<b>Qaysi birini oʻynaymiz?</b>\n${quote('Tugmani bosing, oʻyin darrov boshlanadi. Jonli odam boʻlmasa, raqibingiz kompyuter 🤖 boʻladi, boshida yengil oʻynaydi.')}`,
@@ -1080,6 +1095,15 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   }
   bot.hears(/^\/obuna (\d+) (\d{1,4})$/, (ctx) => giveSub(ctx, Number(ctx.match[1]), Number(ctx.match[2])));
 
+  // ---------- Tomosha ----------
+
+  const watchButton = (text) => Markup.button.webApp(text, `${publicUrl}/app/oyinlar?jonli=1`);
+  onMenu(MENU.WATCH, async (ctx) => {
+    const n = (await koruvchi.list(ctx.from.id)).length;
+    await ctx.reply(`👀 <b>Jonli oʻyinlar</b>\n\n${n ? `Hozir <b>${n} ta</b> doskada oʻyin ketyapti. Koʻrib turing va stiker bosing 👏` : 'Hozir doskalarda oʻyin yoʻq. Oʻzingiz boshlang, boshqalar sizni koʻrsin 👇'}\n${quote('Shaxmat, shashka, nardi, toʻrtta qator va besh qator koʻrinadi. Suhbat hech kimga koʻrinmaydi.')}`,
+      html(Markup.inlineKeyboard([[n ? watchButton('👀 Koʻrish') : btn(MENU.HUMAN, 'odam')]])));
+  });
+
   // ---------- Raqib topish ----------
 
   async function search(ctx, kind) {
@@ -1090,6 +1114,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
         `🔎 <b>${GAME[kind]}: raqib qidirilmoqda...</b>\n\n${katalog.info(kind).about}\n\n${quote('Onlayn odamlarga ham yozaman. 10 soniyada odam topilmasa, kompyuter raqib 🤖 qoʻshaman.')}\n\nKutmasdan u bilan boshlash ham mumkin 👇`,
         Markup.inlineKeyboard([
           Object.entries(LEVELS).map(([level, text]) => btn(text, `bot:${kind}:${level}`)),
+          [watchButton('👀 Kutguncha oʻyin koʻrish')],
           [btn('✖️ Bekor qilish', 'stop')],
         ])
       );
@@ -2085,6 +2110,7 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
     const text = ctx.message.text.trim();
     const step = ctx.user.step;
     if (step === 'adm_form' && isAdmin(ctx.from.id) && !text.startsWith('/')) return adminTools.saveForm(ctx, text);
+    if (step === 'adm_src' && isAdmin(ctx.from.id) && !text.startsWith('/')) return adminTools.saveSource(ctx, text);
     if (step === 'adm_card' && isAdmin(ctx.from.id) && !text.startsWith('/')) return adminTools.saveCard(ctx, text);
     if (step && text.startsWith('/')) return ctx.reply('Savolga javob yozing yoki menyudan tanlang.', menuOf(ctx.from.id));
     if (['age', 'avatar_age', 'sub_age', 'age_only'].includes(step)) {

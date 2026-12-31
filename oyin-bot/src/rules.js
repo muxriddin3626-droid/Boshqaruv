@@ -96,6 +96,12 @@ class DraughtsGame {
     this.seen.set(key, this.repeats);
   }
 
+  // Tayyor vaziyatdan boshlash (src/savol.js).
+  load(cells, turn, last) {
+    Object.assign(this, { cells, turn, last, kingPlies: 0, seen: new Map() });
+    this.#update();
+  }
+
   state() {
     return { cells: this.cells, turn: this.turn };
   }

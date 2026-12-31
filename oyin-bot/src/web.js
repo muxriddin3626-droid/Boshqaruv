@@ -25,11 +25,14 @@ const starter = require('./starter');
 const guard = require('./guard');
 const nazorat = require('./nazorat');
 const farq = require('./farq');
+const savol = require('./savol');
+const koruvchi = require('./koruvchi');
 
 const DIR = path.join(__dirname, '..', 'public');
 const FILES = {
   '/app/': ['index.html', 'text/html; charset=utf-8'],
   '/app/app.js': ['app.js', 'text/javascript; charset=utf-8'],
+  '/app/mehmon.js': ['mehmon.js', 'text/javascript; charset=utf-8'],
   '/app/mashina.js': ['mashina.js', 'text/javascript; charset=utf-8'],
   '/app/manzara.js': ['manzara.js', 'text/javascript; charset=utf-8'],
   '/app/rul.js': ['rul.js', 'text/javascript; charset=utf-8'],
@@ -317,7 +320,90 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
 
   games.events.on('update', (g) => {
     for (const ws of wss.clients) if (ws.game === g) send(ws, { t: 'state', g: games.view(g, ws.color) });
+    showWatchers(g);
   });
+
+  // ---------- Tomosha ----------
+
+  // Tomoshabin ws.watch orqali koʻradi: ws.game faqat oʻyinchiniki, shuning uchun yurish ham, yozish ham unga yopiq.
+  const watchers = (g) => [...wss.clients].filter((ws) => ws.watch === g && ws.readyState === 1);
+  function showWatchers(g) {
+    const list = watchers(g);
+    if (!list.length) return;
+    const v = koruvchi.view(g, list.length);
+    for (const ws of list) send(ws, { t: 'state', g: v });
+  }
+  games.events.on('dropped', showWatchers);
+  function eyes(g) {
+    const n = watchers(g).length;
+    for (const ws of wss.clients) if (ws.game === g) send(ws, { t: 'eyes', n });
+    showWatchers(g);
+  }
+  async function watch(ws, msg) {
+    const id = verifyInitData(msg.initData, token);
+    if (!id) return send(ws, { t: 'error', text: 'Oʻyinni bot ichidagi tugma orqali qayta oching.' });
+    ws.viewer = id;
+    admitted(ws);
+    const g = games.get(String(msg.id));
+    if (!koruvchi.can(g)) return send(ws, { t: 'over', text: 'Bu oʻyin tugab boʻldi.' });
+    if (games.colorOf(g, id)) return send(ws, { t: 'next', game: g.id }); // oʻzining oʻyini
+    for (const p of Object.values(g.players)) if (!games.isRobot(p) && (await db.blocked(id, p))) return send(ws, { t: 'over', text: 'Bu oʻyinni koʻrib boʻlmaydi.' });
+    if (ws.readyState !== 1) return undefined;
+    ws.watch = g;
+    return eyes(g);
+  }
+  function cheer(ws, emoji) {
+    const g = ws.watch;
+    if (!koruvchi.CHEERS.includes(emoji) || g.status !== 'active' || Date.now() - (ws.reactAt || 0) < 700) return;
+    ws.reactAt = Date.now();
+    g.cheers ||= new Map();
+    const n = g.cheers.get(ws.viewer) || 0;
+    if (n >= koruvchi.MOST) return send(ws, { t: 'notice', text: `Bu oʻyinda ${koruvchi.MOST} ta stiker bosdingiz. Keyingi oʻyinda yana bosasiz 🙂` });
+    g.cheers.set(ws.viewer, n + 1);
+    for (const x of wss.clients) if (x.game === g || x.watch === g) send(x, { t: 'cheer', emoji });
+  }
+  // Tomosha qilib turganga raqib topilsa, oʻz oʻyiniga oʻtadi.
+  games.events.on('start', (g) => {
+    for (const ws of wss.clients) if (ws.watch && Object.values(g.players).includes(ws.viewer)) send(ws, { t: 'next', game: g.id });
+  });
+
+  // ---------- Videodagi savol ----------
+
+  const showSavol = (ws) => send(ws, { t: 'state', g: savol.view(ws.savol) });
+  async function openSavol(ws, msg) {
+    const id = verifyInitData(msg.initData, token);
+    if (!id) return send(ws, { t: 'error', text: 'Savolni bot ichidagi tugma orqali qayta oching.' });
+    ws.viewer = id;
+    const s = savol.open(msg.id);
+    if (!s) return send(ws, { t: 'error', text: 'Bu savol topilmadi.' });
+    s.others = await savol.others(s.id);
+    ws.savol = s;
+    return showSavol(ws);
+  }
+  async function savolMove(ws, id) {
+    const s = ws.savol;
+    const step = s.step;
+    const res = savol.move(s, id);
+    s.say = '';
+    if (res === 'no') {
+      showSavol(ws); // tosh joyida qoladi
+      const tries = await savol.miss(ws.viewer, s.id);
+      s.say = tries >= savol.HINT ? `❌ Adashdingiz. 💡 ${s.q.hints[step / 2]}` : '❌ Adashdingiz, yana oʻylab koʻring';
+    }
+    if (res === 'ok') {
+      setTimeout(() => {
+        if (ws.savol !== s) return;
+        savol.reply(s);
+        s.say = '✅ Toʻgʻri! Davom eting';
+        showSavol(ws);
+      }, 900).unref();
+    }
+    if (res === 'done') {
+      s.coins = await savol.solved(ws.viewer, s.id);
+      s.others = await savol.others(s.id);
+    }
+    return ws.savol === s && showSavol(ws);
+  }
 
   // Stiker yoki ibora bosildi: qolgani yangilanadi, tugagan bo'lsa to'lov oynasi ochiladi.
   const tapped = (ws, res, t, seat, list) => {
@@ -559,7 +645,7 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
 
   const PER_SECOND = 120; // chizish va jonli o'yinlar 40-60 ta yuboradi
   const PER_USER = 10; // bir odamning ochiq oynalari
-  const idOf = (ws) => ws.userId || ws.seat || ws.game?.players[ws.color] || null;
+  const idOf = (ws) => ws.userId || ws.seat || ws.game?.players[ws.color] || ws.viewer || null;
   function kick(id) {
     for (const ws of wss.clients) if (idOf(ws) === id) ws.terminate();
   }
@@ -588,12 +674,13 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
     ws.since = Date.now();
     ws.on('pong', () => {
       ws.alive = true;
-      const id = ws.userId || ws.seat || ws.game?.players[ws.color];
+      const id = idOf(ws);
       if (id) friends.touch(id); // oyna ochiq ekan, do'stlariga "onlayn" ko'rinadi
     });
     ws.on('error', () => {});
     ws.on('close', () => {
       if (ws.userId) stream.closed(ws);
+      if (ws.watch) eyes(ws.watch);
       if (ws.quits) return;
       if (ws.game) away.left(ws.game, ws.game.players[ws.color]);
       if (ws.party && !ws.party.left?.has(ws.seat)) away.left(ws.party, ws.seat);
@@ -635,6 +722,16 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
     if (!ws.game) {
       if (msg.t === 'party') return joinParty(ws, msg);
       if (msg.t === 'app') ws.userId ||= verifyInitData(msg.initData, token);
+      else if (msg.t === 'watch' && !ws.watch) watch(ws, msg).catch((e) => console.error('Tomosha ochilmadi:', e.message));
+      else if (msg.t === 'react' && ws.watch) cheer(ws, msg.emoji);
+      else if (msg.t === 'savol' && Date.now() - (ws.askedAt || 0) > 300) {
+        ws.askedAt = Date.now();
+        openSavol(ws, msg).catch((e) => console.error('Savol ochilmadi:', e.message));
+      } else if (msg.t === 'move' && ws.savol) savolMove(ws, String(msg.id)).catch((e) => console.error('Savol xatosi:', e.message));
+      else if (msg.t === 'hint' && ws.savol && !(ws.savol.step % 2)) {
+        ws.savol.say = `💡 ${ws.savol.q.hints[ws.savol.step / 2]}`;
+        showSavol(ws);
+      }
       else if (msg.t === 'cast' && ws.userId) stream.handle(ws, msg);
       else if (msg.t === 'local') {
         ws.opened = ws.openedAt === ws.sentAt ? ws.opened + 1 : 1; // butun oʻyin qayta hisoblanadi, shuning uchun soniyasiga 10 ta

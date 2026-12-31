@@ -27,3 +27,7 @@ dialog[open] { animation: up .24s cubic-bezier(.2, 1.1, .4, 1); } @keyframes up 
 button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 #toast { position: fixed; left: 50%; bottom: 28px; z-index: 9; width: max-content; max-width: 92%; padding: 11px 18px; border-radius: 22px; background: #fff; color: #221c4a; font-weight: 800; text-align: center; opacity: 0; transform: translate(-50%, 20px); transition: .2s; pointer-events: none; } #toast.on { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } dialog[open], .seek b { animation: none; } }
+.resume.watch { background: #ffffff1f; }
+.live-list { position: relative; padding: 18px 14px 16px; } .live-list h2 { margin: 6px 48px 14px; font-size: 20px; font-weight: 900; } .live-list p { padding: 10px 6px 16px; color: var(--hint); font-weight: 700; }
+.live-list .x { position: absolute; top: 12px; left: 12px; width: 44px; height: 44px; border-radius: 50%; background: #0f0c2699; font-size: 18px; font-weight: 900; }
+.live-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; margin-bottom: 8px; padding: 8px 14px; border-radius: 18px; background: #ffffff17; text-align: left; } .live-row b { font-size: 26px; } .live-row span { flex: 1; min-width: 0; } .live-row strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; } .live-row small { color: var(--hint); font-size: 14px; font-weight: 700; }

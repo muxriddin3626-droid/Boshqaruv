@@ -22,6 +22,7 @@ const aloqa = require('./aloqa');
 const GIFTS = require('./gifts');
 const { KINDS } = require('./rules');
 const katalog = require('./katalog');
+const koruvchi = require('./koruvchi');
 const { hmac, seal, unseal } = require('./secret');
 const { limiter } = require('./guard');
 
@@ -226,6 +227,7 @@ function createApi({ auth, social, push, online }) {
     ...puzzle.methods(fail),
     ...yakka.methods(fail),
     ...katalog.methods(fail),
+    ...koruvchi.methods(),
     ...juftlik.methods(fail, social, { matches, matched }),
     ...share.methods(fail, social),
     async me(me) {

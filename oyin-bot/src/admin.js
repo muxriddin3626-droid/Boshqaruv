@@ -9,6 +9,7 @@ const why = require('./why');
 const nazorat = require('./nazorat');
 const sevimli = require('./sevimli');
 const daily = require('./daily');
+const manba = require('./manba');
 const friends = require('./friends');
 const games = require('./games');
 const live = require('./live');
@@ -60,6 +61,7 @@ function setup(bot, { Markup, btn, esc, html, day, isAdmin, onMenu, adminLink, s
         [btn('💳 Karta', 'adm:card'), btn('⛔️ Bloklanganlar', 'adm:ban')],
         [btn(`🤖 Qoʻshimcha robotlar: ${robot.extraOn() ? 'yoniq ✅' : 'oʻchiq ❌'}`, `adm:bots:${robot.extraOn() ? 0 : 1}`)],
         [btn('🚪 Nega ketishyapti?', 'adm:gone'), btn('📊 Server', 'adm:srv')],
+        [btn('🎬 Qaysi videodan kelishdi?', 'adm:src')],
         [btn('🎀 Qizlar nima oʻynaydi?', 'adm:fav')],
         [btn('📡 Efir holati', 'adm:live'), btn('🔄 Yangilash', 'adm:home')],
       ])),
@@ -82,6 +84,33 @@ function setup(bot, { Markup, btn, esc, html, day, isAdmin, onMenu, adminLink, s
   bot.action('adm:pay', only(showReceipts));
   bot.action('adm:chk', only(showChecks));
   bot.action('adm:live', only(async (ctx) => ctx.reply(await stream.check())));
+
+  // ---------- Videolar ----------
+
+  const quiet = { link_preview_options: { is_disabled: true } };
+  async function sources() {
+    const rows = await manba.stats();
+    const came = rows.filter((r) => r.n);
+    const one = (r) => `<b>${esc(r.name)}</b>${Number(r.id) ? ` (${r.id}-video)` : ''}\n🆕 Yangi: <b>${r.fresh}</b>, eski: ${r.n - r.fresh}\n🎮 Oʻynadi: ${r.played}, 3 tadan koʻp: ${r.three}\n📅 Ertasiga ham keldi: ${r.back}${r.gone ? `, 🚪 ketdi: ${r.gone}` : ''}`;
+    return `🎬 <b>Qaysi videodan kelishdi?</b>\n\n${came.length ? came.slice(0, 12).map(one).join('\n\n') : 'Hali hech kim kelmadi. Pastdagi havolalarni videolarga qoʻying.'}\n\n` +
+      `🔗 <b>Havolalar</b> (bosib nusxa oling)\n${rows.slice(0, 25).map((r) => `${esc(r.name)}:\n<code>${link(`v_${r.id}`)}</code>`).join('\n')}\n\n<i>Oʻynadi, 3 tadan koʻp va ertasiga keldi: faqat yangi odamlar ichida.</i>`;
+  }
+  const newSource = Markup.inlineKeyboard([[btn('➕ Yangi havola', 'adm:addsrc')]]);
+  bot.action('adm:src', only(async (ctx) => ctx.reply(await sources(), { ...html(newSource), ...quiet })));
+  bot.action('adm:addsrc', only(async (ctx) => {
+    await db.setUser(ctx.from.id, { step: 'adm_src' });
+    await ctx.reply('Havola nimaga? Qisqa nom yozing, masalan:\nTelegram kanal', Markup.inlineKeyboard([btn('✖️ Bekor qilish', 'adm:nosrc')]));
+  }));
+  bot.action('adm:nosrc', only(async (ctx) => {
+    if (ctx.user.step === 'adm_src') await db.setUser(ctx.from.id, { step: null });
+    await ctx.editMessageText('Bekor qilindi.').catch(() => {});
+  }));
+  async function saveSource(ctx, text) {
+    const name = text.replace(/\s+/g, ' ').trim().slice(0, 40);
+    const id = await manba.add(name);
+    await db.setUser(ctx.from.id, { step: null });
+    return ctx.reply(`✅ <b>${esc(name)}</b> uchun havola tayyor. Bosib nusxa oling:\n<code>${link(`v_${id}`)}</code>`, { ...html(newSource), ...quiet });
+  }
 
   // ---------- Odamlar ----------
 
@@ -235,7 +264,7 @@ function setup(bot, { Markup, btn, esc, html, day, isAdmin, onMenu, adminLink, s
         .catch((e) => console.error('Admin buyrugʻi qoʻyilmadi:', e.message)); // admin hali /start bosmagan
     }
   };
-  return { saveCard, saveForm, draftCard, commands };
+  return { saveCard, saveSource, saveForm, draftCard, commands };
 }
 
 module.exports = { LABEL, setup };

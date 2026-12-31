@@ -8,6 +8,7 @@ import { howButton, howTurn, firstTime } from './how.js';
 import { board3d, KINDS as DEEP } from './doska3d.js';
 import { nardi } from './ustki.js';
 import { wanted, prefer, works, tell } from './hajm.js';
+import { guest } from './mehmon.js';
 import { sound, buzz, react, burst, soundButton, counts } from './fx.js';
 
 const tg = window.Telegram?.WebApp;
@@ -49,6 +50,8 @@ if (back && tg?.BackButton) {
   tg.BackButton.onClick(() => (location.href = back));
 }
 const gameId = query.get('game');
+const savolId = query.get('savol'); // videodagi savol
+const watchId = query.get('korish'); // boshqalarning oʻyini
 
 // Bitta telefonda o'ynash: yurishlar shu telefonda saqlanadi, yopib ochilsa davom etadi.
 const localKind = query.get('local');
@@ -78,6 +81,7 @@ let path = []; // tanlangan kataklar (shashkada bir necha urish qadami bo'lishi 
 let gotAt = 0;
 let fatal = false;
 let again = ''; // 'again' - raqib javobi, 'search' - boshqa raqib kutilmoqda, 'asked' - raqib so'rayapti
+let eyes = 0; // tomoshabinlar
 let tip = ''; // yura olmaydigan tosh bosilganda sababi
 
 const send = (data) => ws?.readyState === 1 && ws.send(JSON.stringify(data));
@@ -94,7 +98,7 @@ function playAgain(t, more) {
 
 function connect() {
   ws = new WebSocket(`${location.origin.replace('http', 'ws')}/ws`);
-  ws.onopen = () => (localKind ? openLocal() : send({ d: 1, t: 'join', initData: tg?.initData || '', game: gameId }));
+  ws.onopen = () => (localKind ? openLocal() : savolId || watchId ? send({ d: 1, t: savolId ? 'savol' : 'watch', id: savolId || watchId, initData: tg?.initData || '' }) : send({ d: 1, t: 'join', initData: tg?.initData || '', game: gameId }));
   ws.onmessage = (e) => {
     const msg = unpack(e.data);
     if (msg.t === 'next') {
@@ -139,6 +143,16 @@ function connect() {
       if (g) g.left = msg.left;
       return drawLeft();
     }
+    if (msg.t === 'eyes') {
+      eyes = msg.n;
+      return g && render();
+    }
+    if (msg.t === 'cheer') return react(msg.emoji, $('#status'));
+    if (msg.t === 'over') { // koʻrilayotgan oʻyin tugab boʻlgan
+      fatal = true;
+      $('#status').textContent = msg.text;
+      return guest({ watch: true, gone: true }, { send });
+    }
     if (msg.t === 'react') {
       react(msg.emoji, $(`${msg.mine ? '#mine' : '#rival'} .face`));
       if (!msg.mine) deep?.mood?.(MOODS[msg.emoji]);
@@ -154,7 +168,7 @@ function connect() {
     g = msg.g;
     tip = '';
     gotAt = Date.now();
-    if (g.local) {
+    if (localKind) {
       history = g.history;
       store(STORE, JSON.stringify(history));
       store(`${STORE}-seed`, seed);
@@ -163,14 +177,14 @@ function connect() {
     if (was) effects(was);
     const shown = world(g.kind);
     render();
-    if (shown && !g.local && was?.status !== 'active' && g.status === 'active' && !g.last?.length && !g.extra?.table?.length && !g.extra?.out) {
+    if (shown && !g.local && !g.watch && was?.status !== 'active' && g.status === 'active' && !g.last?.length && !g.extra?.table?.length && !g.extra?.out) {
       const people = [['#mine', g.me], ['#rival', g.me === 'w' ? 'b' : 'w']].map(([id, c]) => ({ name: g.players[c].name, face: $(`${id} .face`) }));
       intro({ kind: g.kind, title: { chess: 'Shaxmat', checkers: 'Shashka', durak: 'Durak', nardi: 'Nardi', domino: 'Domino', sea: 'Dengiz jangi' }[g.kind], people });
     }
     slide(was);
     if (TABLES[g.kind] && !was) $('#sound').before($('#how')); // pastki qator ekranga sigʻmasligi mumkin
     howButton($('#how'), g.kind);
-    if (!was && !ended()) firstTime(g.kind);
+    if (!was && !ended() && !g.watch && !g.savol) firstTime(g.kind);
     howTurn(!g.local && g.moves.length > 0);
   };
   ws.onclose = () => {
@@ -178,7 +192,7 @@ function connect() {
       again = ''; // javob kelmaydi: qayta bosish mumkin bo'lsin
       if (g) render();
     }
-    if (fatal || (ended() && !g.local)) return;
+    if (fatal || (ended() && (!g.local || g.savol))) return;
     $('#status').textContent = 'Aloqa uzildi, qayta ulanmoqda...';
     setTimeout(connect, 1500);
   };
@@ -188,7 +202,7 @@ function connect() {
 const stamp = (x) => JSON.stringify([x.turn, x.board, x.last, x.extra?.table, x.extra?.prev, x.extra?.chain, x.extra?.shot]);
 function effects(was) {
   if (g.status === 'done' && was.status !== 'done') {
-    const how = !g.winner ? 'draw' : g.local || g.winner === g.me ? 'win' : 'loss';
+    const how = !g.winner ? 'draw' : g.local || g.watch || g.winner === g.me ? 'win' : 'loss';
     sound(how);
     buzz(how);
     if (how === 'win') burst('🎉🏆✨🪙', 24);
@@ -259,7 +273,7 @@ function slide(was) {
 
 const ended = () => g && (g.status === 'done' || g.status === 'cancelled');
 // Doskaning pastida turgan tomon.
-const side = () => (g?.local ? (autoFlip ? g.turn : 'w') : g?.me);
+const side = () => (g?.local && !g.savol ? (autoFlip ? g.turn : 'w') : g?.me);
 const matching = (p) => g.moves.filter((m) => p.every((sq, i) => m.path[i] === sq));
 
 function tap(sq) {
@@ -557,6 +571,12 @@ function renderLocal() {
   $('#flip').textContent = autoFlip ? '🔄 Aylanadi' : '⏸ Aylanmaydi';
 }
 
+const watchText = () => {
+  if (g.status === 'cancelled') return 'Oʻyin yopildi';
+  if (g.status === 'done') return `${g.winner ? `🏆 ${g.players[g.winner].name} yutdi` : '🤝 Durang'} - ${REASONS[g.reason] || 'oʻyin tugadi'}`;
+  return `${g.check >= 0 ? 'Shoh! ' : ''}${g.players[g.turn].name} yuryapti`;
+};
+
 function statusText() {
   if (g.status === 'waiting') return 'Raqib doskani ochishi kutilmoqda...';
   if (g.status === 'cancelled') return `O'yin bekor qilindi (${REASONS[g.reason]})`;
@@ -615,6 +635,15 @@ function render() {
   showDeep();
   deepButton();
 
+  if (g.savol) {
+    for (const [id, text] of [['#mine', '⚪ Siz (oqlar)'], ['#rival', '⚫ Qoralar']]) {
+      $(`${id} .name`).textContent = text;
+      $(`${id} .clock`).hidden = true;
+    }
+    $('#status').textContent = ended() ? '🏆 Yechdingiz!' : g.savol.say || tip || (g.moves.length ? `Siz oqlar bilan yurasiz: ${whatNow()}` : 'Qoralar yuryapti...');
+    $('#actions').hidden = true;
+    return guest(g, { send, retry: () => send({ t: 'savol', id: savolId, initData: tg?.initData || '' }) });
+  }
   if (g.local) return renderLocal();
 
   const rival = g.me === 'w' ? 'b' : 'w';
@@ -624,7 +653,13 @@ function render() {
     $(`${id} .face`).className = `face fr-${g.players[c].frame}`;
     $(`${id} .rating`).textContent = `${g.players[c].level} ${g.players[c].rating}`;
   }
-  $('#status').textContent = statusText();
+  if (g.watch) {
+    $('#status').textContent = `${watchText()} · 👀 ${g.eyes}`;
+    $('#actions').hidden = true;
+    tick();
+    return guest(g, { send });
+  }
+  $('#status').textContent = `${statusText()}${eyes && !ended() ? ` · 👀 ${eyes}` : ''}`;
   if (g.reward) $('#status').textContent += ` · +${g.reward.coins} 🪙${g.reward.up ? ` · 🎉 ${g.reward.up}` : ''}`;
   $('#brag').hidden = !(g.status === 'done' && g.winner === g.me);
   if (g.bonus) $('#status').textContent += ` · ${g.bonus}`;

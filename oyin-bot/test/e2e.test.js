@@ -1304,6 +1304,75 @@ test("bitta telefonda ikki kishi: yurish, qaytarish va mat", async () => {
   assert.deepEqual([undone.status, undone.turn], ['active', 'b']);
 });
 
+test('videodan kelgan odam: savol, yechim, admin hisobi; jonli oʻyinni tomosha qilish', async () => {
+  const open = async (id, first) => {
+    const ws = new WebSocket(`ws://localhost:${port}/ws`);
+    const c = { all: [], send: (m) => ws.send(JSON.stringify(m)), close: () => ws.close() };
+    ws.on('message', (raw) => c.all.push(JSON.parse(raw)));
+    await new Promise((r) => ws.on('open', r));
+    c.see = (fn, what) => until(() => c.all.findLast(fn), what);
+    c.send({ initData: initData(id), ...first });
+    return c;
+  };
+  // Yangi odam darrov savolni koʻradi, menyu emas.
+  await msg(4701, '/start v_42');
+  assert.match(lastText(4701), /Shaxmat: kim yutadi/);
+  assert.match(button(last(4701), /Yurib koʻrish/).web_app.url, /\?savol=42$/);
+  await msg(4702, '/start v_41');
+  assert.match(lastText(4702), /Qaysi birini oʻynaymiz/, 'savolsiz videoda oddiy salomlashuv');
+  await msg(4703, '/start v_999');
+  assert.match(lastText(4703), /Qaysi birini oʻynaymiz/);
+
+  assert.equal((await (await open(4701, { t: 'savol', id: '42', initData: 'soxta' })).see((m) => m.t, 'javob')).t, 'error');
+  const s = await open(4701, { t: 'savol', id: '42' });
+  await s.see((m) => m.g?.turn === 'w', 'savol');
+  s.send({ t: 'move', id: '41-25' });
+  await s.see((m) => /Adashdingiz/.test(m.g?.savol.say), 'xato yurish');
+  s.send({ t: 'move', id: '13-23' });
+  await s.see((m) => /Toʻgʻri/.test(m.g?.savol.say), 'qoralar javobi');
+  s.send({ t: 'move', id: '41-6' });
+  await s.see((m) => m.g?.board[6] === 'br', 'ikkinchi javob');
+  s.send({ t: 'move', id: '23-13' });
+  const end = await s.see((m) => m.g?.status === 'done', 'mot');
+  assert.deepEqual([end.g.winner, end.g.savol.coins], ['w', 50]);
+
+  await press(4701, 'adm:src');
+  assert.ok(!/videodan/.test(lastText(4701)));
+  await press(ADMIN, 'adm:src');
+  assert.match(lastText(ADMIN), /Shaxmat: kim yutadi\?<\/b> \(42-video\)\n🆕 Yangi: <b>1<[^]*start=v_43/);
+  await press(ADMIN, 'adm:addsrc');
+  await msg(ADMIN, 'Telegram <kanal>');
+  assert.match(lastText(ADMIN), /start=v_x1/);
+  await msg(4704, '/start v_x1');
+  await press(ADMIN, 'adm:src');
+  assert.match(lastText(ADMIN), /Telegram &lt;kanal&gt;<\/b>\n🆕 Yangi: <b>1</);
+
+  // Tomosha: begona koʻradi, lekin yura olmaydi va yoza olmaydi.
+  await msg(4705, '👀 Jonli oʻyinlarni koʻrish');
+  assert.match(lastText(4705), /Jonli oʻyinlar/);
+  await press(4706, 'bot:checkers:easy');
+  const url = button(await saw(4706, /Raqib tayyor/), /doskani ochish/).web_app.url;
+  const id = url.split('game=')[1];
+  const player = await open(4706, { t: 'join', game: id });
+  const mine = await player.see((m) => m.g?.moves.length, 'navbat');
+  player.send({ t: 'move', id: mine.g.moves[0].id });
+  const list = await fetch(`http://localhost:${port}/api/jonli`, { method: 'POST', headers: { 'X-Init-Data': initData(4705) }, body: '{}' }).then((r) => r.json());
+  assert.ok(list.games.some((g) => g.id === id && g.robot));
+  const eye = await open(4705, { t: 'watch', id });
+  const seen = await eye.see((m) => m.g?.watch, 'tomosha');
+  assert.deepEqual([seen.g.moves, seen.g.eyes, 'chat' in seen.g], [[], 1, false]);
+  await player.see((m) => m.t === 'eyes' && m.n === 1, 'koʻz soni');
+  eye.send({ t: 'react', emoji: '🌹' });
+  eye.send({ t: 'resign' });
+  eye.send({ t: 'chat', text: 'salom' });
+  eye.send({ t: 'react', emoji: '👏' });
+  assert.equal((await player.see((m) => m.t === 'cheer', 'stiker')).emoji, '👏');
+  assert.ok(!player.all.some((m) => m.g?.status === 'done' || m.g?.chat?.length || m.emoji === '🌹'));
+  player.send({ t: 'quit' });
+  await eye.see((m) => m.g && m.g.status !== 'active', 'oʻyin yopildi');
+  for (const c of [s, eye, player]) c.close();
+});
+
 async function form(id, age, gender, want, sub = true) {
   await press(id, 'datebot');
   if (sub) await msg(ADMIN, `/obuna ${id} 30`);

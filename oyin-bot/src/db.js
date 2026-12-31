@@ -91,6 +91,8 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS oyin_daily (user_id INTEGER NOT NULL, day TEXT NOT NULL, what TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (user_id, day, what))',
   "CREATE TABLE IF NOT EXISTS oyin_quests (user_id INTEGER NOT NULL, day TEXT NOT NULL, keys TEXT NOT NULL, claimed TEXT NOT NULL DEFAULT '', PRIMARY KEY (user_id, day))",
   'CREATE TABLE IF NOT EXISTS oyin_puzzles (user_id INTEGER NOT NULL, day TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0, solved INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, day))',
+  'CREATE TABLE IF NOT EXISTS oyin_savol (user_id INTEGER NOT NULL, id INTEGER NOT NULL, tries INTEGER NOT NULL DEFAULT 0, solved INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, id))', // videodagi savollar
+  'CREATE TABLE IF NOT EXISTS oyin_manba (src TEXT NOT NULL, user_id INTEGER NOT NULL, at INTEGER NOT NULL, fresh INTEGER NOT NULL, PRIMARY KEY (src, user_id))', // qaysi videodan keldi
   'CREATE INDEX IF NOT EXISTS oyin_puzzles_day ON oyin_puzzles (day, solved)',
   // Bir kishilik o'yinlar: level - yutilgan bosqichlar, best - rekord, data - mushukcha yoki bo'yalgan rasmlar.
   'CREATE TABLE IF NOT EXISTS oyin_solo (user_id INTEGER NOT NULL, kind TEXT NOT NULL, level INTEGER NOT NULL DEFAULT 0, best INTEGER NOT NULL DEFAULT 0, data TEXT, updated INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, kind))',

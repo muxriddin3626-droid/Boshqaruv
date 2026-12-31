@@ -95,6 +95,21 @@ box.onclose = () => {
 };
 box.onclick = (e) => e.target === box && box.close();
 
+// Hozir ketayotgan oʻyinlar: bosilsa, tomoshabin boʻlib ochiladi.
+async function live() {
+  const { games } = await api('jonli');
+  const x = button('x', '✕', () => box.close());
+  x.ariaLabel = 'Yopish';
+  const rows = games.map((g) => {
+    const b = button('live-row', '', () => (location.href = `./?korish=${g.id}&from=menu`));
+    b.append(el('b', '', g.icon), el('span', '', el('strong', '', g.who.join(' va ')), el('small', '', `${g.name}, ${g.moves} ta yurish${g.robot ? '' : ', ikkalasi ham odam'}`)), el('b', '', '👀'));
+    return b;
+  });
+  box.replaceChildren(el('div', 'live-list', x, el('h2', '', '👀 Jonli oʻyinlar'),
+    ...(rows.length ? rows : [el('p', '', 'Hozir doskalarda oʻyin yoʻq. Oʻzingiz boshlang, boshqalar sizni koʻrsin!')])));
+  if (!box.open) box.showModal();
+}
+
 function show(g) {
   const solo = g.id.startsWith('y:');
   const buttons = solo ? [button('go', '▶️ Oʻynash', () => (location.href = `yakka?g=${g.id.slice(2)}&from=menu`))]
@@ -133,6 +148,7 @@ function draw({ groups, game, party }) {
         box.showModal();
       }
     })),
+    button('resume watch', '👀 Jonli oʻyinlarni koʻrish', once(live)),
     ...groups.map(({ key, title, note, games }) => {
       const s = el('section', '', el('h2', '', title), el('p', '', note), el('div', 'grid', ...games.map(card)));
       s.id = key;
@@ -158,6 +174,11 @@ function draw({ groups, game, party }) {
   };
   addEventListener('scroll', mark, { passive: true });
   mark();
+  // Boshqa sahifadan kelganlar: jonli oʻyinlar roʻyxati yoki shu oʻyinga raqib qidirish.
+  if (query.get('jonli')) live().catch((e) => toast(e.message));
+  const kind = query.get('qidir');
+  const wanted = kind && !game && !party && groups.flatMap((x) => x.games).find((x) => x.id === kind);
+  if (wanted) show(wanted);
   const want = query.get('tur');
   if (want && Object.hasOwn(TABS, want)) $(`#${want}`)?.scrollIntoView({ behavior: 'instant' });
 }

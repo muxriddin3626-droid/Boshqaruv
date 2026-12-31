@@ -636,3 +636,6 @@ canvas.joined { width: min(100%, 300px); border-radius: 18px; } canvas.joined.fr
 .brick-field { position: relative; } .brick-field.d3 .brick[class*=' k'] { background: #171b45; box-shadow: none; border: 1px solid #262c66; opacity: 1; animation: none; outline: 0; }
 .field.d3 { overflow: visible; } .field.d3 .candy { opacity: 0; }
 #board.nardi.d3 > button { opacity: 1; pointer-events: auto; }
+/* Videodagi savol va tomosha (mehmon.js) */
+#guest p { margin: 0 0 12px; text-align: center; font-size: 16px; font-weight: 700; line-height: 1.35; } #guest > .act { width: 100%; max-width: none; margin-bottom: 12px; }
+.cheers { display: flex; gap: 8px; margin-bottom: 12px; } .cheers button { flex: 1; min-height: 54px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); font-size: 27px; } .cheers button:active { transform: scale(1.15); }

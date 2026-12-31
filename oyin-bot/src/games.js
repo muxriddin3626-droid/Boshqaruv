@@ -203,6 +203,7 @@ function flag(g) {
 function drop(g) {
   g.status = 'cancelled';
   g.reason = 'almashdi';
+  emit('dropped', g); // tomoshabinlar uchun
   for (const id of Object.values(g.players)) if (byUser.get(id) === g) byUser.delete(id);
   setTimeout(() => games.delete(g.id), KEEP_MS).unref();
   return save(g);
