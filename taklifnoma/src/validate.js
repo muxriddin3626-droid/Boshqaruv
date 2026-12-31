@@ -17,10 +17,32 @@ const httpsUrl = (v) => {
 const TUNES = require('../public/tunes.js');
 const THEMES = require('../public/themes.js');
 const Events = require('../public/events.js');
+const Cards = require('../public/cards.js');
 const list = (v, max) => (Array.isArray(v) ? v.slice(0, max) : []);
+
+// «Sevgi va tabriklar» sahifasi: kimga, kimdan va matn
+function cleanCard(b) {
+  if (!Cards.has(b.theme)) return { error: 'Dizayn topilmadi' };
+  const d = { kind: 'tabrik', theme: b.theme, groom: str(b.groom, 30), from: str(b.from, 40), text: str(b.text, 700), music: b.music === 'none' || (typeof b.music === 'string' && Object.hasOwn(TUNES, b.music)) ? b.music : 'auto' };
+  if (!d.groom) return { error: 'Kimga yuborishingizni yozing' };
+  if (!d.text) return { error: 'Matnni yozing' };
+  return { data: d };
+}
+// Oluvchining javobi: tugmadagi so'zlardan biri va ixtiyoriy matn, kun, vaqt, joy
+function cleanAnswer(d, b) {
+  const t = Cards.tur(d.theme);
+  const javob = t.javob.includes(b.javob) ? b.javob : '';
+  const matn = str(b.matn, 500);
+  if (!javob && !matn) return null;
+  const kun = isDate(str(b.kun, 10)) ? b.kun.trim().split('-').reverse().join('.') : '';
+  const vaqt = isTime(str(b.vaqt, 5)) ? b.vaqt.trim() : '';
+  const joy = t.joy && t.joy.includes(b.joy) ? b.joy : '';
+  return { yes: javob === t.javob[0], list: [javob, [kun, vaqt].filter(Boolean).join(', '), joy, matn && `«${matn}»`].filter(Boolean) };
+}
 
 function cleanInvitation(b) {
   if (!b || typeof b !== 'object') return { error: "Ma'lumot noto'g'ri" };
+  if (b.kind === 'tabrik') return cleanCard(b);
   const d = {
     theme: typeof b.theme === 'string' && Object.hasOwn(THEMES, b.theme) ? b.theme : 'bordo',
     groom: str(b.groom, 40),
@@ -73,4 +95,4 @@ function cleanPhoto(v) {
   return null;
 }
 
-module.exports = { str, cleanInvitation, cleanPhoto };
+module.exports = { str, cleanInvitation, cleanAnswer, cleanPhoto };

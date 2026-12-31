@@ -37,7 +37,7 @@
   const THEMES = root.THEMES || (typeof require === 'function' ? require('./themes.js') : {});
   const API = {
     EVENTS,
-    id: (theme) => THEMES[theme].event || 'nikoh',
+    id: (theme) => (THEMES[theme] && THEMES[theme].event) || 'nikoh',
     of: (d) => EVENTS[API.id(typeof d === 'string' ? d : d.theme)],
     names: (d) => (d.bride ? `${d.groom} va ${d.bride}` : d.groom),
     alt: (d) => [d.groom, d.bride].filter(Boolean).join(', '),

@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const db = require('./db');
 const settings = require('./settings');
 const THEMES = require('../public/themes.js');
+const Cards = require('../public/cards.js');
 
 const token = () => (process.env.TELEGRAM_BOT_TOKEN || '').trim();
 const admins = () => (process.env.TELEGRAM_ADMIN_IDS || '').split(/[\s,]+/).filter((s) => /^\d+$/.test(s));
@@ -37,7 +38,7 @@ const text = (chat, t, rows) => call('sendMessage', { chat_id: chat, text: t, li
 const { names } = require('../public/events.js');
 const day = (d) => d.date.split('-').reverse().join('.');
 const link = (slug) => `${site()}/t/${slug}`;
-const editLink = (slug) => `${site()}/yangi#${slug}.${editKey(slug)}`;
+const editLink = (slug, card) => `${site()}/${card ? 'tabrik' : 'yangi'}#${slug}.${editKey(slug)}`;
 
 // Tugma va havolalarga 64 belgi sig'adi, slug esa uzunroq bo'lishi mumkin: oxiridagi 6 belgi va imzo yuboriladi
 const ref = (slug, kind, n) => `${slug.slice(-6)}_${mac(kind, slug).slice(0, n)}`;
@@ -69,7 +70,7 @@ const connectUrl = async (slug) => {
 
 async function sendOrder(chat, row) {
   const d = JSON.parse(row.data);
-  const caption = [`🔔 Buyurtma: ${names(d)}`, `Sana: ${day(d)}, ${d.time}`, `Dizayn: ${THEMES[d.theme].name}`, `Mijoz: ${row.contact}`, `Narx: ${settings.get().price} so'm`, link(row.slug), '', row.status === 'review' ? "⚠️ Oldin bekor qilingan, yangi chek yubordi. Tasdiqlamaguningizcha yopiq turadi." : "Taklifnoma o'zi ochildi. Pul tushganini bank ilovasida tekshiring."].join('\n');
+  const caption = [`🔔 Buyurtma: ${names(d)}`, ...(d.kind ? [`Sevgi va tabriklar: ${Cards.CARDS[d.theme].name}`] : [`Sana: ${day(d)}, ${d.time}`, `Dizayn: ${THEMES[d.theme].name}`]), `Mijoz: ${row.contact}`, `Narx: ${settings.priceOf(d)} so'm`, link(row.slug), '', row.status === 'review' ? "⚠️ Oldin bekor qilingan, yangi chek yubordi. Tasdiqlamaguningizcha yopiq turadi." : "Taklifnoma o'zi ochildi. Pul tushganini bank ilovasida tekshiring."].join('\n');
   const id = `${ref(row.slug, 'order', 16)}:${stamp(row.receipt)}`;
   const reply_markup = JSON.stringify({ inline_keyboard: [[{ text: '✅ Pul tushgan', callback_data: `paid:${id}` }, { text: '❌ Bekor qilish', callback_data: `rejected:${id}` }]] });
   const post = (method, field) => {
@@ -95,7 +96,7 @@ async function toCustomer(slug, t, rows) {
     else console.error(e.message);
   })));
 }
-const buttons = (slug, active) => [...(active ? [[{ text: 'Taklifnomani ochish', url: link(slug) }]] : []), [{ text: 'Tahrirlash va javoblar', url: editLink(slug) }]];
+const buttons = (slug, active, card) => [...(active ? [[{ text: 'Taklifnomani ochish', url: link(slug) }]] : []), [{ text: 'Tahrirlash va javoblar', url: editLink(slug, card) }]];
 const statusChanged = (slug, data, status) => {
   const { contact } = settings.get();
   const url = `\n\nMehmonlarga shu havolani yuboring:\n${link(slug)}`;
@@ -103,16 +104,19 @@ const statusChanged = (slug, data, status) => {
     pending: `✅ Chek qabul qilindi, taklifnoma tayyor!\n${names(data)}${url}`,
     paid: `✅ To'lov tasdiqlandi: ${names(data)}${url}`,
     rejected: `❌ To'lov tushmagan, taklifnoma to'xtatildi: ${names(data)}.\nChekni tekshirib, qayta yuboring.${contact ? `\nSavollar uchun: ${contact}` : ''}`,
-  }[status], buttons(slug, status !== 'rejected'));
+  }[status], buttons(slug, status !== 'rejected', !!data.kind));
 };
 const guestAnswered = (slug, data, g) => toCustomer(slug, [`${g.attend ? `✅ ${g.name} keladi, ${g.guests} kishi` : `❌ ${g.name} kela olmaydi`}`, g.phone && `Tel: ${g.phone}`, g.prefs.join(', '), names(data)].filter(Boolean).join('\n'));
+
+// «Sevgi va tabriklar»: ochildi (javob bo'sh) yoki javob keldi
+const cardNews = (slug, d, list) => toCustomer(slug, list.length ? `💌 ${d.groom} javob berdi:\n${list.join('\n')}` : `👀 ${d.groom} maktubingizni ochdi`);
 
 async function connect(chat, code) {
   const row = await bySlugRef(code, 'connect', 32);
   if (!row) return text(chat, "Havola noto'g'ri yoki eskirgan. Taklifnoma sahifangizdagi Telegram tugmasini qayta bosing.");
   const { rowsAffected } = await db.run('INSERT INTO bot_chats (slug, chat) SELECT ?, ? WHERE (SELECT COUNT(*) FROM bot_chats WHERE slug = ?) < ? ON CONFLICT DO NOTHING', [row.slug, chat, row.slug, MAX_CHATS]);
   if (!rowsAffected && !(await db.get('SELECT 1 AS x FROM bot_chats WHERE slug = ? AND chat = ?', [row.slug, chat]))) return text(chat, `Bu taklifnomaga ${MAX_CHATS} ta Telegram ulangan, boshqa ulab bo'lmaydi.`);
-  await text(chat, `Ulandi: ${names(JSON.parse(row.data))} 💍\n\nTo'lov tekshirilganda va mehmonlar javob berganda shu yerga yozaman.\n"Tahrirlash" havolasini hech kimga bermang.\nTo'xtatish: /stop`, buttons(row.slug, !settings.get().price || ['paid', 'pending'].includes(row.status)));
+  await text(chat, `Ulandi: ${names(JSON.parse(row.data))} 💍\n\nTo'lov tekshirilganda va mehmonlar javob berganda shu yerga yozaman.\n"Tahrirlash" havolasini hech kimga bermang.\nTo'xtatish: /stop`, buttons(row.slug, !settings.get().price || ['paid', 'pending'].includes(row.status), !!JSON.parse(row.data).kind));
 }
 
 async function message(m) {
@@ -133,7 +137,7 @@ async function message(m) {
     return;
   }
   const mine = await db.all('SELECT i.slug, i.data FROM bot_chats b JOIN invitations i ON i.slug = b.slug WHERE b.chat = ? ORDER BY i.created_at DESC LIMIT 5', [chat]);
-  const rows = mine.map((r) => [{ text: `💍 ${names(JSON.parse(r.data))}`, url: editLink(r.slug) }]);
+  const rows = mine.map((r) => [{ text: `💍 ${names(JSON.parse(r.data))}`, url: editLink(r.slug, !!JSON.parse(r.data).kind) }]);
   rows.push([{ text: 'Dizaynlarni ko\'rish', web_app: { url: `${site()}/` } }]);
   await text(chat, isAdmin
     ? "Siz egasisiz: yangi buyurtmalar shu yerga chek bilan keladi.\nTekshirilmaganlarini qayta ko'rish: /buyurtmalar"
@@ -184,4 +188,4 @@ const cardChanged = async (s) => {
   if (token()) await Promise.all(admins().map((a) => text(a, `💳 To'lov kartasi o'zgardi: **** ${s.card.slice(-4)}, ${s.holder}.\nBuni siz qilmagan bo'lsangiz, darhol admin parolini almashtiring.`)));
 };
 
-module.exports = { cardChanged, enabled: () => !!token(), start, update, isWebhook, isEditKey, connectUrl, orderSent, statusChanged, guestAnswered };
+module.exports = { cardChanged, enabled: () => !!token(), start, update, isWebhook, isEditKey, connectUrl, orderSent, statusChanged, guestAnswered, cardNews };

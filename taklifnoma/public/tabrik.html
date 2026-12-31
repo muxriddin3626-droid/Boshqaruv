@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{title}}</title>
+<meta name="description" content="{{desc}}">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{desc}}">
+<link rel="icon" type="image/webp" href="/img/seal.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="/tabrik.css">
+</head>
+<body>
+<p id="ogoh" hidden></p>
+<main id="sahna" hidden>
+  <div id="fon"></div><div id="buyum"></div>
+  <header id="tepa"><p id="bosh"></p><h1 id="kimga"></h1></header>
+  <button type="button" id="imo"></button>
+</main>
+<article id="xat" hidden>
+  <div class="varaq">
+    <p class="bosh"></p><h2 id="ism"></h2>
+    <img id="surat" alt="" hidden>
+    <div id="matn"></div><p id="kimdan"></p>
+  </div>
+  <section class="varaq" id="javob">
+    <h3 id="savol"></h3><div id="tugmalar"></div>
+    <form id="yoz" hidden>
+      <div id="uchr" hidden><div class="ikki"><label>Kun<input type="date" id="kun"></label><label>Vaqt<input type="time" id="vaqt" value="18:00"></label></div><p class="kich">Qayerga?</p><div id="joy"></div></div>
+      <label><span id="sozLab">Yana biror so'z (ixtiyoriy)</span><textarea id="soz" rows="3" maxlength="500"></textarea></label>
+      <p id="xato" role="alert"></p><button class="asosiy" id="yubor">Javobni yuborish</button>
+    </form>
+    <p id="rahmat" role="status" hidden></p>
+  </section>
+  <p class="past"><a id="ozim" href="/#tabrik">Yaqiningizga siz ham shunday maktub yuboring</a><br>Taklif uz</p>
+</article>
+<button type="button" id="kuy" aria-pressed="false" aria-label="Musiqa" hidden>♪</button>
+<script src="/cards.js"></script>
+<script src="/fx.js"></script>
+<script src="/tabrik.js"></script>
+</body>
+</html>

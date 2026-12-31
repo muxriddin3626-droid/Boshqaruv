@@ -34,6 +34,12 @@ bo'limida yozasiz. `PRICE`, `PAYMENT_CARD`, `PAYMENT_HOLDER`, `CONTACT` muhit so
 3. Siz `/admin` da yoki botda chekni bank ilovasi bilan solishtirasiz: "Pul tushgan" yoki "Bekor qilish". Bekor qilingan taklifnoma yopiladi.
    Shundan keyin yuborilgan yangi chek o'zi ochmaydi, sizning tasdig'ingizni kutadi. Boshqa taklifnomada ishlatilgan chek fayli qabul qilinmaydi.
 
+## Sevgi va tabriklar
+Bir kishiga yuboriladigan ismli maktub: sevgi izhori, uchrashuvga taklif, turmush taklifi, tabrik, kechirim. Ro'yxat va tayyor matnlar `public/cards.js` da.
+Yaratish sahifasi `/tabrik` (`tabrik-yarat.*`), oluvchi ko'radigani `/t/<slug>` (`tabrik.*`), namuna `/tabrik/namuna?dizayn=<id>`.
+Narxi alohida: admin sahifasida yoki `CARD_PRICE` (standart 10 000). To'lov, chek va tasdiq taklifnomaniki bilan bir xil ishlaydi. Oluvchi ochgani va javobi `rsvps` jadvaliga yoziladi.
+Rasmlar o'zimizniki: `tools/dala/tabrik.py`, `tabrik_kes.py`.
+
 ## Telegram bot
 
 Bot saytning ichida ishlaydi (`src/bot.js`, webhook), alohida server kerak emas. Yoqish:

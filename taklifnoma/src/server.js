@@ -10,8 +10,9 @@ const settings = require('./settings');
 const MP3 = require('../public/mp3.js');
 const THEMES = require('../public/themes.js');
 const Events = require('../public/events.js');
+const Cards = require('../public/cards.js');
 const { sendAudio, cached, remember } = require('./audio');
-const { str, cleanInvitation, cleanPhoto } = require('./validate');
+const { str, cleanInvitation, cleanAnswer, cleanPhoto } = require('./validate');
 
 const packed = {};
 const PUBLIC = path.join(__dirname, '..', 'public');
@@ -109,10 +110,11 @@ const findInv = async (slug) => {
   if (!row) throw new HttpError(404, 'Taklifnoma topilmadi');
   return row;
 };
+const isCard = (d) => d.kind === 'tabrik';
 const musicUrl = (row, d) => {
   if (d.music === 'none') return '';
   if (d.music === 'own' && row.music_at) return `/api/t/${row.slug}/music?v=${row.music_at}`;
-  const tune = d.music === 'own' || d.music === 'auto' ? THEMES[d.theme].music : d.music;
+  const tune = d.music === 'own' || d.music === 'auto' ? (isCard(d) ? Cards.CARDS : THEMES)[d.theme].music : d.music;
   return `/music/${tune}.mp3`;
 };
 const view = (row) => {
@@ -166,7 +168,7 @@ async function adminApi(req, res, [, slug, sub]) {
       FROM invitations ORDER BY status IN ('pending', 'review') DESC, created_at DESC LIMIT 500`);
     return send(res, 200, rows.map((r) => {
       const d = JSON.parse(r.data);
-      return { slug: r.slug, names: Events.names(d), date: d.date, theme: d.theme, status: r.status, contact: r.contact, receipt: !!r.has_receipt, created: r.created_at, paid: r.paid_at };
+      return { slug: r.slug, names: isCard(d) ? `💌 ${d.groom}` : Events.names(d), date: d.date, theme: isCard(d) ? `${Cards.CARDS[d.theme].name}, ${settings.priceOf(d)} so'm` : d.theme, status: r.status, contact: r.contact, receipt: !!r.has_receipt, created: r.created_at, paid: r.paid_at };
     }));
   }
   if (sub === 'receipt' && req.method === 'GET') {
@@ -203,7 +205,7 @@ const parseBody = (b) => {
 
 async function api(req, res, parts) {
   const M = req.method;
-  if (parts[0] === 'config' && M === 'GET') return send(res, 200, { password: !!process.env.CREATE_PASSWORD, price: settings.get().price, contact: settings.get().contact });
+  if (parts[0] === 'config' && M === 'GET') return send(res, 200, { password: !!process.env.CREATE_PASSWORD, price: settings.get().price, cardPrice: settings.get().price ? settings.get().cardPrice : 0, contact: settings.get().contact });
   if (parts[0] === 'bot' && M === 'POST') {
     if (!bot.isWebhook(req.headers['x-telegram-bot-api-secret-token'])) throw new HttpError(403, "Ruxsat yo'q");
     await bot.update(await readJson(req, 1_000_000), setStatus);
@@ -218,7 +220,7 @@ async function api(req, res, parts) {
     const b = await readJson(req, 2_500_000);
     if (process.env.CREATE_PASSWORD && !same(String(b.password || ''), process.env.CREATE_PASSWORD)) throw new HttpError(403, "Parol noto'g'ri");
     const { data, photo } = parseBody(b);
-    const s = `${slugPart(data.groom)}-${data.bride ? slugPart(data.bride) : Events.id(data.theme)}-${crypto.randomBytes(3).toString('hex')}`;
+    const s = `${slugPart(data.groom)}-${isCard(data) ? 'maktub' : data.bride ? slugPart(data.bride) : Events.id(data.theme)}-${crypto.randomBytes(3).toString('hex')}`;
     const key = crypto.randomBytes(18).toString('base64url');
     const now = Date.now();
     await db.run('INSERT INTO invitations (slug, key_hash, data, updated_at, created_at) VALUES (?, ?, ?, ?, ?)', [s, sha(key), JSON.stringify(data), now, now]);
@@ -236,8 +238,9 @@ async function api(req, res, parts) {
     return send(res, 200, view(row));
   }
   if (!sub && M === 'PUT') {
-    await owner(req, slug);
+    const row = await owner(req, slug);
     const { data, photo } = parseBody(await readJson(req, 2_500_000));
+    if (isCard(data) !== isCard(JSON.parse(row.data))) throw new HttpError(400, "Turini o'zgartirib bo'lmaydi"); // narxi boshqa
     await db.run('UPDATE invitations SET data = ?, updated_at = ? WHERE slug = ?', [JSON.stringify(data), Date.now(), slug]);
     await savePhoto(slug, photo);
     return send(res, 200, view(await findInv(slug)));
@@ -245,7 +248,7 @@ async function api(req, res, parts) {
   // To'lov ma'lumoti va chek: faqat taklifnoma egasi
   if (sub === 'order' && M === 'GET') {
     const row = await owner(req, slug);
-    return send(res, 200, { ...settings.get(), status: sale() ? row.status : 'paid', active: isActive(row), bot: await bot.connectUrl(slug) });
+    return send(res, 200, { ...settings.get(), price: sale() ? settings.priceOf(JSON.parse(row.data)) : 0, status: sale() ? row.status : 'paid', active: isActive(row), bot: await bot.connectUrl(slug) });
   }
   if (sub === 'order' && M === 'POST') {
     const row = await owner(req, slug);
@@ -293,6 +296,20 @@ async function api(req, res, parts) {
     if (!r || !r.photo) throw new HttpError(404, "Surat yo'q");
     return send(res, 200, Buffer.from(r.photo), { 'Content-Type': r.photo_type, 'Cache-Control': 'public, max-age=31536000, immutable' });
   }
+  // «Sevgi va tabriklar»: oluvchi ochgani (faqat birinchisi yoziladi) va javobi
+  if ((sub === 'ochildi' || sub === 'javob') && M === 'POST') {
+    const row = await findInv(slug);
+    const d = JSON.parse(row.data);
+    if (!isCard(d)) throw new HttpError(404, 'Topilmadi');
+    if (!isActive(row)) throw new HttpError(402, 'Sahifa hali faollashtirilmagan');
+    limit(req, 'rsvp', 200);
+    const a = sub === 'ochildi' ? { yes: false, list: [] } : cleanAnswer(d, await readJson(req, 10_000));
+    if (!a) throw new HttpError(400, 'Javobni tanlang yoki yozing');
+    const [cond, args] = sub === 'ochildi' ? ["NOT EXISTS (SELECT 1 FROM rsvps WHERE slug = ? AND prefs = '[]')", [slug]] : ['(SELECT COUNT(*) FROM rsvps WHERE slug = ?) < 30', [slug]];
+    const { rowsAffected } = await db.run(`INSERT INTO rsvps (slug, name, phone, attend, prefs, created_at, guests) SELECT ?, ?, '', ?, ?, ?, 0 WHERE ${cond}`, [slug, d.groom, a.yes ? 1 : 0, JSON.stringify(a.list), Date.now(), ...args]);
+    if (rowsAffected) later(bot.cardNews(slug, d, a.list));
+    return send(res, 201, { ok: true });
+  }
   if (sub === 'rsvp' && M === 'POST') {
     const row = await findInv(slug);
     if (!isActive(row)) throw new HttpError(402, 'Taklifnoma hali faollashtirilmagan');
@@ -337,17 +354,24 @@ async function invitePage(req, res, slug) {
   let title = 'Taklifnoma';
   let desc = 'Sizga taklifnoma keldi.';
   let status = 200;
+  let page = 'invite.html';
   if (slug !== 'namuna') {
     try {
       const d = view(await findInv(slug));
-      title = `${Events.names(d)} — ${Events.of(d).og}`;
-      desc = Events.of(d).sizni;
+      if (isCard(d)) {
+        page = 'tabrik.html';
+        title = `${d.groom}, sizga maktub bor 💌`;
+        desc = "Ochish uchun bosing";
+      } else {
+        title = `${Events.names(d)} — ${Events.of(d).og}`;
+        desc = Events.of(d).sizni;
+      }
     } catch (e) {
       if (e.status !== 404) throw e;
       status = 404;
     }
   }
-  const html = fs.readFileSync(path.join(PUBLIC, 'invite.html'), 'utf8').replaceAll('{{title}}', () => esc(title)).replaceAll('{{desc}}', () => esc(desc));
+  const html = fs.readFileSync(path.join(PUBLIC, page), 'utf8').replaceAll('{{title}}', () => esc(title)).replaceAll('{{desc}}', () => esc(desc));
   send(res, status, html, { ...pageHeaders(), 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache' });
 }
 
@@ -363,9 +387,9 @@ const server = http.createServer(async (req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') throw new HttpError(405, "Bu amal yo'q");
     const inv = /^\/t\/([a-z0-9-]+)\/?$/.exec(p);
     if (inv) return await invitePage(req, res, inv[1]);
-    const file = path.join(PUBLIC, { '/': 'index.html', '/yangi': 'create.html', '/admin': 'admin.html' }[p] || p);
+    const file = path.join(PUBLIC, { '/': 'index.html', '/yangi': 'create.html', '/admin': 'admin.html', '/tabrik': 'tabrik-yarat.html', '/tabrik/namuna': 'tabrik.html' }[p] || p);
     const type = TYPES[path.extname(file)];
-    if (!file.startsWith(PUBLIC + path.sep) || !type || p === '/invite.html' || !fs.existsSync(file)) throw new HttpError(404, 'Sahifa topilmadi');
+    if (!file.startsWith(PUBLIC + path.sep) || !type || p === '/invite.html' || p === '/tabrik.html' || !fs.existsSync(file)) throw new HttpError(404, 'Sahifa topilmadi');
     if (/^(audio|video)/.test(type)) return sendAudio(req, res, fs.readFileSync(file), { ...HEADERS, 'Content-Type': type, 'Cache-Control': 'public, max-age=604800' });
     if (p.startsWith('/ai/')) { // katta fayllar: siqilgani xotirada turadi, brauzer bir hafta saqlaydi
       const h = { 'Content-Type': type, 'Cache-Control': 'public, max-age=604800', Vary: 'Accept-Encoding' };
@@ -373,7 +397,7 @@ const server = http.createServer(async (req, res) => {
       packed[file] ||= new Promise((ok, no) => zlib.gzip(fs.readFileSync(file), (e, b) => (e ? no(e) : ok(b))));
       return send(res, 200, await packed[file], { ...h, 'Content-Encoding': 'gzip' });
     }
-    send(res, 200, fs.readFileSync(file), { ...(p === '/' || p === '/yangi' ? pageHeaders() : {}), 'Content-Type': type, 'Cache-Control': type === 'image/webp' ? 'public, max-age=86400' : 'no-cache' });
+    send(res, 200, fs.readFileSync(file), { ...(p === '/' || p === '/yangi' || p.startsWith('/tabrik') ? pageHeaders() : {}), 'Content-Type': type, 'Cache-Control': type === 'image/webp' ? 'public, max-age=86400' : 'no-cache' });
   } catch (e) {
     if (!e.status) console.error(e);
     if (res.headersSent) return res.end();

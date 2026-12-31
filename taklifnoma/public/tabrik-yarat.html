@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sevgi va tabriklar — Taklif uz</title>
+<meta name="description" content="Sevgi izhori, uchrashuvga taklif, turmush taklifi va tabrik: ismini yozing, havolasini yuboring.">
+<meta name="theme-color" content="#3a0f1c">
+<link rel="icon" type="image/webp" href="/img/seal.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/create.css">
+</head>
+<body>
+<header><a class="brand" href="/#tabrik">Taklif uz</a><h1 id="head">Ismli maktub</h1><p id="sub">Ismini va so'zlaringizni yozing, tayyor havolani o'ziga yuboring. Javobini shu yerda ko'rasiz.</p></header>
+<main>
+  <section id="pay" hidden>
+    <h2 id="payHead"></h2><p id="payText"></p><p class="note" id="payHelp" hidden></p>
+    <form id="payForm">
+      <p class="card"><b id="payCard"></b><span id="payHolder"></span></p>
+      <label>Telefon yoki Telegram manzilingiz<input id="payContact" maxlength="60" required></label>
+      <label>To'lov cheki (skrinshot)<input type="file" id="payFile" accept="image/*" required></label>
+      <p id="payMsg" role="alert"></p><button>Chekni yuborish va havolani olish</button>
+    </form>
+  </section>
+  <section id="links" hidden>
+    <h2>Havolalar</h2>
+    <label id="pubBox" hidden>Yaqiningizga yuborish uchun<span class="copy"><input id="lPub" readonly><button type="button" data-copy="lPub">Nusxalash</button></span></label>
+    <a class="open" id="lOpen" target="_blank">Ko'rib chiqish</a> <button type="button" class="open" id="ulash" hidden>Yuborish</button>
+    <label>Faqat siz uchun: tahrirlash va javobni ko'rish<span class="copy"><input id="lEdit" readonly><button type="button" data-copy="lEdit">Nusxalash</button></span></label>
+    <p class="note">Ikkinchi havolani saqlab qo'ying va hech kimga bermang. Yo'qolsa, tiklab bo'lmaydi.</p>
+  </section>
+  <section id="answers" hidden><h2>Javobi</h2><div id="rsvps"></div><button type="button" class="open" id="yangila">Yangilash</button></section>
+  <form id="f">
+    <section id="dizayn"><h2>Dizayn</h2><div class="picked"><div class="live"><iframe id="live" title="Tanlangan dizayn ko'rinishi" tabindex="-1"></iframe></div>
+    <div class="livecap"><b id="liveName"></b><span id="liveIzoh"></span><a class="open" id="liveLink" target="_blank">O'z so'zlarim bilan ko'rish</a><button type="button" class="open" id="more" aria-expanded="false" aria-controls="themes">Boshqa dizayn</button></div></div>
+    <div class="themes" id="themes" hidden></div></section>
+    <section><h2>Maktub</h2>
+      <div class="two"><label>Kimga (ismi)<input name="groom" maxlength="30" required></label><label>Kimdan<input name="from" maxlength="40"></label></div>
+      <p class="note">Tayyor matnlardan tanlang yoki o'zingiz yozing:</p><div class="matnlar" id="tayyor"></div>
+      <label>Matn<textarea name="text" rows="6" maxlength="700" required></textarea></label>
+      <label>Surat (ixtiyoriy)<input type="file" id="photo" accept="image/*"></label>
+      <div id="phBox" hidden><img id="phImg" alt="Tanlangan surat"><button type="button" id="phDel">Suratni olib tashlash</button></div>
+      <label>Musiqa<select name="music" id="music"></select></label>
+      <label id="pwBox" hidden>Yaratish paroli<input type="password" name="password" autocomplete="off"></label>
+    </section>
+    <p id="msg" role="alert"></p>
+    <button id="save">Tayyorlash</button>
+  </form>
+</main>
+<script src="/cards.js"></script>
+<script src="/tunes.js"></script>
+<script src="/contact.js"></script>
+<script src="/tabrik-yarat.js"></script>
+</body>
+</html>

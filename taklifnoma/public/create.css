@@ -38,3 +38,4 @@ button,.open{font:inherit;font-weight:500;cursor:pointer;border:1px solid #4a142
 #own input[type=range]{display:block;width:100%;height:36px;accent-color:#4a1424}.ok{display:flex;gap:10px;align-items:flex-start;color:#2a1a1d;font-size:.9rem;cursor:pointer}
 #stat{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}#stat span{flex:1;min-width:84px;padding:10px 6px;border-radius:8px;background:#f8f4ef;text-align:center;font-size:.8rem;color:#6d4b52}#stat b{display:block;font-size:1.5rem;line-height:1.3;font-weight:600;color:#4a1424}
 select{display:block;width:100%;margin-top:5px;padding:0 12px;min-height:46px;border:1px solid #dcc9c9;border-radius:8px;background:#fff;font:inherit;font-size:16px;color:#2a1a1d}
+.matnlar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.matnlar button{min-height:40px;padding:0 16px;font-size:.84rem}.matnlar [aria-pressed=true]{background:#4a1424;color:#fff}#liveIzoh{font-size:.84rem;color:#6d4b52;line-height:1.45}

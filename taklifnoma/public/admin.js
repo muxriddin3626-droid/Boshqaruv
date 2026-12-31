@@ -40,7 +40,7 @@
         a.target = '_blank';
       }
       a.textContent = o.names;
-      s.textContent = [STATUS[o.status], o.contact, `sana: ${o.date}`, o.theme].filter(Boolean).join(' · ');
+      s.textContent = [STATUS[o.status], o.contact, o.date && `sana: ${o.date}`, o.theme].filter(Boolean).join(' · ');
       info.append(a, s);
       row.append(info);
       if (o.receipt) row.append(btn('Chek', async (b) => {
@@ -66,7 +66,7 @@
   }
   const f = $('setForm');
   function showSet(s) {
-    for (const k of ['card', 'holder', 'price', 'contact']) f.elements[k].value = s[k] || '';
+    for (const k of ['card', 'holder', 'price', 'cardPrice', 'contact']) f.elements[k].value = s[k] || '';
     $('temp').hidden = !s.temporary;
     $('setBox').hidden = false;
   }

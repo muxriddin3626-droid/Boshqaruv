@@ -1,0 +1,209 @@
+// «Sevgi va tabriklar» sahifasini yaratish, to'lash va javobni ko'rish. Havolasi: /tabrik#slug.kalit
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const f = $('f');
+  const E = f.elements;
+  let [slug, key] = location.hash.slice(1).split('.');
+  let theme = 'yulduz';
+  let photo; // undefined: o'zgarmagan, null: olib tashlangan
+  let shown = ''; // ko'rinib turgan surat
+  async function api(method, path, body) {
+    const r = await fetch('/api' + path, { method, headers: { 'Content-Type': 'application/json', ...(key ? { 'X-Edit-Key': key } : {}) }, body: body && JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "Xato yuz berdi. Qayta urinib ko'ring");
+    return j;
+  }
+  const say = (t, ok) => { $('msg').textContent = t; $('msg').className = ok ? 'ok' : ''; };
+  async function shrink(file, max) {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k);
+    c.height = Math.round(img.naturalHeight * k);
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    return c.toDataURL('image/jpeg', 0.82);
+  }
+  // ---- Jonli ko'rinish ----
+  const now = () => ({ groom: E.groom.value.trim(), from: E.from.value.trim(), text: E.text.value.trim(), photo: shown });
+  let t = 0;
+  function live() {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      window.maktub = now();
+      $('live').src = `/tabrik/namuna?dizayn=${theme}&auto&v=${Date.now()}`;
+    }, 350);
+  }
+  // To'liq ko'rinish shu brauzerning o'zida ochiladi, serverga hech narsa yuborilmaydi
+  $('liveLink').addEventListener('click', () => {
+    for (const x of [now(), { ...now(), photo: '' }]) try { localStorage.setItem('maktub', JSON.stringify(x)); break; } catch {}
+  });
+  function setTheme(id) {
+    const c = Cards.CARDS[id];
+    const list = Cards.matnlar(id);
+    const all = Object.values(Cards.TURLAR).flatMap((x) => x.matn);
+    theme = id;
+    f.querySelector(`[name=theme][value="${id}"]`).checked = true;
+    $('liveName').textContent = c.name;
+    $('liveIzoh').textContent = `${Cards.tur(id).name}. ${c.izoh}.`;
+    $('liveLink').href = `/tabrik/namuna?dizayn=${id}&ozim`;
+    if (!E.text.value.trim() || all.includes(E.text.value)) E.text.value = list[0]; // o'zi yozgan matnga tegilmaydi
+    $('tayyor').replaceChildren(...list.map((m, i) => {
+      const b = Object.assign(document.createElement('button'), { type: 'button', textContent: `${i + 1}-matn` });
+      b.onclick = () => {
+        if (E.text.value.trim() && !all.includes(E.text.value) && !confirm("Yozganingiz o'rniga tayyor matn qo'yilsinmi?")) return;
+        E.text.value = m;
+        mark();
+        live();
+      };
+      return b;
+    }));
+    mark();
+    live();
+  }
+  const mark = () => [...$('tayyor').children].forEach((b, i) => b.setAttribute('aria-pressed', E.text.value === Cards.matnlar(theme)[i]));
+  for (const [id, c] of Object.entries(Cards.CARDS)) {
+    const l = document.createElement('label');
+    const i = Object.assign(document.createElement('input'), { type: 'radio', name: 'theme', value: id });
+    i.onchange = () => { setTheme(id); $('dizayn').scrollIntoView({ behavior: 'smooth' }); openList(false); };
+    l.append(i, Object.assign(new Image(), { src: `/img/thumb-tb-${id}.webp`, alt: '', loading: 'lazy' }), c.name);
+    $('themes').append(l);
+  }
+  const openList = (on) => { $('themes').hidden = !on; $('more').setAttribute('aria-expanded', on); };
+  $('more').onclick = () => openList($('themes').hidden);
+  $('music').append(new Option('Dizaynga mosi', 'auto'), new Option('Musiqasiz', 'none'), ...Object.entries(TUNES).map(([k, v]) => new Option(v, k)));
+  for (const n of ['groom', 'from', 'text']) E[n].addEventListener('input', () => { mark(); live(); });
+  const showPhoto = (src) => {
+    shown = src || '';
+    $('phBox').hidden = !src;
+    if (src) $('phImg').src = src;
+    live();
+  };
+  $('photo').onchange = async () => {
+    const file = $('photo').files[0];
+    if (!file) return;
+    try { photo = await shrink(file, 1100); showPhoto(photo); say(''); } catch { say("Bu suratni ochib bo'lmadi. JPG yoki PNG tanlang"); }
+  };
+  $('phDel').onclick = () => { photo = null; $('photo').value = ''; showPhoto(''); };
+
+  // ---- To'lov, havola va javob ----
+  async function order() {
+    const o = await api('GET', `/t/${slug}/order`);
+    const sum = `${String(o.price).replace(/\B(?=(\d{3})+$)/g, ' ')} so'm`;
+    $('pay').hidden = !o.price;
+    $('pubBox').hidden = !o.active;
+    $('ulash').hidden = !o.active || !navigator.share;
+    $('lOpen').href = `/t/${slug}#korish.${key}`; // egasi ochsa, "o'qildi" deb yozilmaydi
+    $('payForm').hidden = o.status === 'paid' || o.status === 'pending' || !o.card;
+    Contact.show($('payHelp'), o.contact);
+    const [h, x] = {
+      paid: ['Maktub faol', "To'lov tasdiqlangan. Havolani yaqiningizga yuborishingiz mumkin."],
+      pending: ['Maktub tayyor!', "Chek qabul qilindi. Pastdagi havolani yaqiningizga yuboring. To'lovni keyin tekshiramiz: pul tushmagan bo'lsa, sahifa to'xtatiladi."],
+      review: ['Chek tekshirilmoqda', "Oldingi to'lov tasdiqlanmagani uchun bu chekni avval o'zimiz ko'ramiz. Tasdiqlangach, havola ochiladi."],
+      rejected: ["Maktub to'xtatildi", "To'lov tushmagan. Pul o'tkazib, chekni qayta yuklang."],
+      draft: [`Havolani olish: ${sum}`, o.card ? `Avval maktubni ko'rib chiqing. Ma'qul bo'lsa, shu kartaga ${sum} o'tkazing va skrinshotini yuklang. Havola shu zahoti chiqadi.` : "To'lov kartasi hali qo'yilmagan. Birozdan keyin kiring."],
+    }[o.status];
+    $('payHead').textContent = h;
+    $('payText').textContent = x;
+    $('payCard').textContent = o.card;
+    $('payHolder').textContent = o.holder;
+  }
+  $('payForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const b = $('payForm').querySelector('button');
+    b.disabled = true;
+    $('payMsg').textContent = '';
+    try {
+      const receipt = await shrink($('payFile').files[0], 1400).catch(() => { throw new Error("Chek suratini ochib bo'lmadi. JPG yoki PNG tanlang"); });
+      await api('POST', `/t/${slug}/order`, { contact: $('payContact').value, receipt });
+      await order();
+      scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) { $('payMsg').textContent = err.message; }
+    b.disabled = false;
+  });
+  async function answers() {
+    const rs = await api('GET', `/t/${slug}/rsvp`);
+    $('rsvps').replaceChildren(...rs.map((r) => {
+      const row = Object.assign(document.createElement('div'), { className: 'row' });
+      const x = document.createElement('div');
+      x.append(r.prefs.length ? `💌 ${r.prefs.join(' · ')}` : '👀 Maktub ochildi', Object.assign(document.createElement('small'), { textContent: new Date(r.at).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' }) }));
+      row.append(x);
+      return row;
+    }));
+    if (!rs.length) $('rsvps').textContent = 'Hali ochilmagan. Ochilganda va javob berilganda shu yerda chiqadi.';
+    $('answers').hidden = false;
+  }
+  $('yangila').onclick = () => answers().catch((e) => say(e.message));
+  function editMode() {
+    try { localStorage.setItem(`egasi:${slug}`, 1); } catch {}
+    $('lPub').value = `${location.origin}/t/${slug}`;
+    $('lEdit').value = `${location.origin}/tabrik#${slug}.${key}`;
+    $('links').hidden = false;
+    $('head').textContent = 'Maktubingiz';
+    $('sub').textContent = "O'zgartirib, saqlashingiz mumkin. Havola o'zgarmaydi.";
+    $('save').textContent = 'Saqlash';
+    $('pwBox').hidden = true;
+  }
+  $('ulash').onclick = () => navigator.share({ text: `${E.groom.value.trim()}, senga atalgan 💌`.replace('senga', Cards.CARDS[theme].tur === 'tabrik' ? 'sizga' : 'senga'), url: $('lPub').value }).catch(() => {});
+  document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+    const i = $(b.dataset.copy);
+    i.select();
+    try {
+      await navigator.clipboard.writeText(i.value);
+      b.textContent = 'Nusxalandi';
+      setTimeout(() => (b.textContent = 'Nusxalash'), 1800);
+    } catch {}
+  }));
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    say('');
+    $('save').disabled = true;
+    try {
+      const b = { kind: 'tabrik', theme, groom: E.groom.value, from: E.from.value, text: E.text.value, music: E.music.value, password: E.password.value, ...(photo !== undefined ? { photo } : {}) };
+      if (key) {
+        await api('PUT', `/t/${slug}`, b);
+        say('Saqlandi', true);
+      } else {
+        ({ slug, key } = await api('POST', '/t', b));
+        history.replaceState(null, '', `#${slug}.${key}`);
+        editMode();
+        await Promise.all([order(), answers()]).catch((err) => say(err.message));
+        scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      photo = undefined;
+    } catch (err) { say(err.message); }
+    $('save').disabled = false;
+  });
+  addEventListener('hashchange', () => location.reload());
+  (async () => {
+    if (!key) {
+      const pick = new URLSearchParams(location.search).get('dizayn');
+      const ok = Cards.has(pick);
+      setTheme(ok ? pick : 'yulduz');
+      openList(!ok);
+      document.body.classList.toggle('tanlangan', ok);
+      $('pwBox').hidden = !(await api('GET', '/config').catch(() => ({}))).password;
+      return;
+    }
+    try {
+      const rs = Promise.all([order(), answers()]); // kalitni ham tekshiradi
+      const d = await api('GET', `/t/${slug}`);
+      await rs;
+      if (d.kind !== 'tabrik') throw new Error('Maktub topilmadi');
+      for (const n of ['groom', 'from', 'text', 'music']) E[n].value = d[n] || '';
+      setTheme(d.theme);
+      showPhoto(d.photo);
+      editMode();
+    } catch (e) {
+      f.hidden = true;
+      $('sub').textContent = e.message;
+    }
+  })();
+})();
