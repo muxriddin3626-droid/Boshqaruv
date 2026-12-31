@@ -349,6 +349,7 @@
           x = r.left + 14 + Math.random() * Math.max(0, r.width - q.width - 28) - x0;
           y = r.top + 14 + Math.random() * Math.max(0, r.height - q.height - 28) - y0;
         } while (++tries < 200 && (covers() || Math.hypot(x - m[1], y - m[2]) < 60));
+        no.classList.toggle('yugur', n < S.length);
         no.style.transform = n === S.length ? 'translate(0px, 0px)' : `translate(${x}px, ${y}px)`;
         if (n === S.length) setTimeout(() => (no.textContent = "Mayli, yo'q"), 1300);
         skip = true;
