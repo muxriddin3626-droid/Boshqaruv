@@ -408,6 +408,9 @@
     $('fon').style.backgroundImage = `url(/img/tb-${d.theme}-fon.webp)`;
     $('bosh').textContent = document.querySelector('.varaq .bosh').textContent = tur.bosh;
     $('kimga').textContent = d.groom;
+    // Uzun ism o'rtasidan bo'linmasin
+    const uzun = Math.max(...d.groom.split(/\s+/).map((s) => s.length));
+    if (uzun > 9) { $('kimga').style.fontSize = `calc(clamp(2.7rem,14vw,4.4rem)*${9 / uzun})`; $('ism').style.fontSize = `calc(clamp(2.3rem,12vw,3.4rem)*${9 / uzun})`; }
     if (d.musicUrl && !auto) {
       audio = new Audio(d.musicUrl);
       audio.loop = true;
@@ -415,7 +418,7 @@
       $('kuy').hidden = false;
     }
     if (d.photo) new Image().src = d.photo;
-    const o = (OCH[d.theme] || Och2({ d, el, pic, burst, body })[d.theme])($('buyum'));
+    const o = (OCH[d.theme] || Och2({ d, el, pic, burst, body })[d.theme] || Zarra({ d, el, card })[d.theme])($('buyum'));
     $('imo').textContent = o.imo;
     $('sahna').hidden = false;
     startFx(card.fx);
@@ -428,7 +431,7 @@
       body.classList.add('tugadi');
       if (navigator.vibrate) navigator.vibrate(30);
       if (!demo && !mine && d.active) api('/ochildi', {}).catch(() => {});
-      await wait(o.ms);
+      await (o.oxir ? o.oxir() : wait(o.ms));
       letter();
     };
     if (o.kut) o.kut.then(finish);

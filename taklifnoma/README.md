@@ -38,8 +38,8 @@ bo'limida yozasiz. `PRICE`, `PAYMENT_CARD`, `PAYMENT_HOLDER`, `CONTACT` muhit so
 Bir kishiga yuboriladigan ismli maktub: sevgi izhori, uchrashuvga taklif, turmush taklifi, tabrik, kechirim. Ro'yxat va tayyor matnlar `public/cards.js` da.
 Yaratish sahifasi `/tabrik` (`tabrik-yarat.*`), oluvchi ko'radigani `/t/<slug>` (`tabrik.*`), namuna `/tabrik/namuna?dizayn=<id>`.
 Narxi alohida: admin sahifasida yoki `CARD_PRICE` (standart 10 000). To'lov, chek va tasdiq taklifnomaniki bilan bir xil ishlaydi. Oluvchi ochgani va javobi `rsvps` jadvaliga yoziladi.
-Ochilish o'yinlari: birinchi 10 tasi `tabrik.js` (OCH), qolgan 20 tasi `tabrik-och.js` va `tabrik-och.css`. Muqovalar: `tools/make_thumbs_tabrik.js`.
-Rasmlar o'zimizniki: `tools/dala/tabrik.py`, `tabrik_kes.py`, `tabrik_maxsus.py`.
+Ochilish o'yinlari: birinchi 10 tasi `tabrik.js` (OCH), keyingi 20 tasi `tabrik-och.js` va `tabrik-och.css`, zarrali 12 tasi `tabrik-zarra.js` (minglab zarra yurak, gul, uzuk, keyin ism bo'lib yig'iladi; bosilsa keyingi sahnaga o'tadi). «Mozaika surat» da zarralar mijoz surati bo'ladi. Muqovalar: `tools/make_thumbs_tabrik.js`.
+Rasmlar o'zimizniki: `tools/dala/tabrik.py`, `tabrik_kes.py`, `tabrik_maxsus.py`, `tabrik_zarra.py`.
 
 ## Telegram bot
 
