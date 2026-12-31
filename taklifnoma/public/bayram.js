@@ -846,6 +846,112 @@
       make: (b) => b.append(el('i', 'by-ucharm a'), el('i', 'by-ucharm b'), el('i', 'by-usurgi'), obj('ujomadon')),
       open: (d) => uchqun(3700, ranglar(d), 0.5, 80),
     },
+    // Oltin soat: mil aylanib, sahifani ochib chiqadi
+    soatmil: {
+      hold: 3400,
+      make: (b) => b.append(el('i', 'by-vkunlik'), el('i', 'by-vmil'), obj('vsoat')),
+      open: (d) => uchqun(3600, ranglar(d), 0.52, 110),
+    },
+    // Samovar bug'i hammayoqni qoplaydi va tarqaydi
+    bug: {
+      hold: 3500,
+      make: (b) => b.append(qat('vadras'), el('i', 'by-vtuman'), obj('vsamovar')),
+      open: () => {
+        const r = dice(163), q = many(46, () => [r() * 1.5, r() - 0.5, 0.5 + r(), r() * TAU]);
+        paint(3700, (g, t, w, h) => {
+          for (const [d0, x, s, f] of q) {
+            const u = (t - d0) / 2;
+            if (u < 0 || u > 1) continue;
+            const R = h * (0.05 + 0.2 * u) * s, X = w * (0.5 + x * (0.2 + 1.5 * u)) + Math.sin(u * 4 + f) * 16, Y = h * (0.36 - u * 0.4 + x * x * 0.8), c = g.createRadialGradient(X, Y, 0, X, Y, R), a = Math.sin(Math.PI * Math.min(1, u * 1.1)) * 0.6;
+            c.addColorStop(0, `rgba(255,255,255,${Math.max(0, a).toFixed(3)})`);
+            c.addColorStop(1, 'rgba(255,255,255,0)');
+            g.fillStyle = c;
+            g.fillRect(X - R, Y - R, 2 * R, 2 * R);
+          }
+        });
+      },
+    },
+    // Dutor torlari titraydi, naqshli taxta ikkiga ajraladi
+    tor: {
+      hold: 3400,
+      make: (b) => b.append(el('i', 'by-vtaxta t'), el('i', 'by-vtaxta p'), ...many(9, (i) => vars(el('i', 'by-vtor'), { left: `${10 + i * 10}%`, '--d': `${(0.1 + i * 0.09).toFixed(2)}s`, '--uz': `${1.5 + (i % 3)}px` })), obj('vdutor')),
+      open: (d) => uchqun(3500, ranglar(d), 0.52, 90),
+    },
+    // Chinor: daraxt halqalari o'rtadan boshlab ochiladi
+    halqa: {
+      hold: 3400,
+      make: (b) => b.append(...many(10, (i) => vars(el('i', 'by-vhalqa'), { '--va': `${i ? i * 6.6 : -1}vmax`, '--vb': `${i > 8 ? 200 : (i + 1) * 6.6 + 0.1}vmax`, '--d': `${(0.7 + i * 0.11).toFixed(2)}s` })), el('i', 'by-vyorug'), obj('vchinor')),
+      open: (d) => {
+        const r = dice(167), q = many(80, () => [r(), r() * 1.3, 0.3 + r() * 0.4, 8 + r() * 10, r() * TAU, ranglar(d)[Math.floor(r() * ranglar(d).length)]]);
+        paint(3700, (g, t, w, h) => { // xazon
+          for (const [x, d0, v, z, f, c] of q) {
+            const u = t - 0.4 - d0;
+            if (u < 0) continue;
+            g.save();
+            g.globalAlpha = Math.max(0, Math.min(1, (3.4 - t) * 2));
+            g.fillStyle = c;
+            g.translate(x * w + Math.sin(u * 3 + f) * 26, u * v * h);
+            g.rotate(f + Math.sin(u * 3 + f));
+            SHAKL.barg(g, z);
+            g.restore();
+          }
+        });
+      },
+    },
+    // Qadimiy o'rama qog'oz yuqoriga o'raladi
+    orama: {
+      hold: 3400,
+      make: (b) => b.append(el('i', 'by-vqogoz'), el('i', 'by-vgola t'), el('i', 'by-vgola p'), obj('vqalam')),
+      open: (d) => uchqun(3600, ranglar(d), 0.5, 80),
+    },
+    // Plastinka aylanib, dumalab ketadi
+    plastinka: {
+      hold: 3400,
+      make: (b) => b.append(qat('vretro'), el('i', 'by-vplastinka'), obj('vgrammofon')),
+      open: (d) => uchqun(3600, ranglar(d), 0.52, 90),
+    },
+    // Xumo qanotlarini yozadi
+    qanot: {
+      hold: 3500,
+      make: (b) => b.append(...many(30, (i) => {
+        const uzun = i < 20, k = uzun ? 9 - Math.floor(i / 2) : 9 - 2 * Math.floor((i - 20) / 2), s = i % 2 ? 1 : -1; // orqada uzun, oldida kalta patlar
+        return vars(el('i', 'by-vpat'), { '--va': `${s * (3 + k * 10)}deg`, '--vb': `${s * 118}deg`, '--d': `${(0.75 + (9 - k) * 0.03).toFixed(2)}s`, '--l': `${(k % 3) * 9}%`, height: uzun ? '150svh' : '76svh', 'z-index': uzun ? 1 : 2 });
+      }), el('i', 'by-vyorug'), obj('vxumo')),
+      open: (d) => uchqun(3700, ranglar(d), 0.52, 150),
+    },
+    // So'zana gullari aylanib yig'iladi
+    suzani: {
+      hold: 3400,
+      make: (b) => b.append(...many(18, (i) => vars(el('i', 'by-vsuzana'), { left: `${(i % 3) * 33.3}%`, top: `${Math.floor(i / 3) * 16.6}%`, '--d': `${(0.65 + Math.hypot((i % 3) - 1, Math.floor(i / 3) - 2.7) * 0.17).toFixed(2)}s`, '--vr': `${i % 2 ? 200 : -200}deg` })), el('i', 'by-vyorug'), obj('vanor')),
+      open: (d) => confetti(3600, ranglar(d), 0.5, 0.52, 80, 0.8),
+    },
+    // Tog' tizmalari birin-ketin pastga tushib, tong ochiladi
+    tog: {
+      hold: 3500,
+      make: (b) => b.append(qat('vosmon'), ...many(5, (i) => {
+        const r = dice(173 + i), n = 7, y = 34 + i * 12, p = many(n + 1, (j) => `${((j * 100) / n).toFixed(1)}% ${(y - (j % 2 ? 13 - i : 2) - r() * 5).toFixed(1)}%`);
+        return vars(el('i', 'by-vtog'), { 'clip-path': `polygon(0 101%, ${p.join(', ')}, 100% 101%)`, '--l': `${i * 22}%`, '--d': `${(0.6 + (4 - i) * 0.16).toFixed(2)}s` });
+      }), obj('vkompas')),
+      open: (d) => uchqun(3600, ranglar(d), 0.52, 70),
+    },
+    // Ipak tasmalar har tomonga sirg'alib tushadi
+    ipak: {
+      hold: 3500,
+      make: (b) => b.append(...many(14, (i) => vars(el('i', 'by-vipak'), { top: `${i * 10.6 - 24}%`, '--vx': `${i % 2 ? 125 : -125}%`, '--d': `${(0.7 + ((i * 5) % 14) * 0.07).toFixed(2)}s`, '--l': `${(i % 3) * 14}%` })), el('i', 'by-vyorug'), obj('vatir')),
+      open: (d) => uchqun(3700, ranglar(d), 0.52, 110),
+    },
+    // Tantanali lenta qirqiladi, baxmal parda ochiladi
+    lenta: {
+      hold: 3400,
+      make: (b) => b.append(el('i', 'by-vbaxmal a'), el('i', 'by-vbaxmal b'), el('i', 'by-vlenta a'), el('i', 'by-vlenta b'), obj('vkubok')),
+      open: (d) => confetti(3600, ranglar(d), 0.5, 0.5, 150, 0.5),
+    },
+    // Garaj eshigi ko'tariladi
+    garaj: {
+      hold: 3400,
+      make: (b) => b.append(el('i', 'by-veshik'), obj('vavto')),
+      open: (d) => uchqun(3500, ranglar(d), 0.55, 70),
+    },
   };
 
   for (const [id, t] of Object.entries(THEMES)) {

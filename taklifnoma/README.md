@@ -70,6 +70,7 @@ Naqshlar: `tools/make_images.py`, `tools/make_patterns.py`, `tools/make_scenes.p
 - Sunnat to'yiga yana 12 dizayn (sunnat to'yida jami 24 ta): har birining ochilishi o'ziniki (`bayram.js`: sandiq, nishon, dengiz, varrak, chopar, chopon, nurshou, qozon, shaxmat, panja, fara, suvsep). Rasmlar matni `tools/dala/sunnat.py`, kesish `sunnat_kes.py`, nom va ranglar `sunnat_tema.py` da.
 - Beshik to'yiga yana 12 dizayn (jami 24): ochilishlari `bayram.js` da (yopinchiq, barglar, suvhalqa, uya, jalyuzi, kozcha, bambuk, kamalak, ip, tugma, poyezd, sirpan); rasmlar `tools/dala/beshik.py`, ranglar `beshik_tema.py`.
 - Tug'ilgan kunga yana 12 dizayn (jami 27): ochilishlari `bayram.js` da (spiral, tishli, karta, gisht, erish, tilim, ekvalayzer, diafragma, piksellar, marvarid, shisha, zanjir); rasmlar `tools/dala/tugilgan.py`, ranglar `tugilgan_tema.py`.
+- Yubileyga yana 12 dizayn (jami 23): ochilishlari `bayram.js` da (soatmil, bug, tor, halqa, orama, plastinka, qanot, suzani, tog, ipak, lenta, garaj); rasmlar `tools/dala/yubiley.py`, ranglar `yubiley_tema.py`.
 - Himoya: `public/himoya.js` rasmlarni bosib turib saqlashni qiyinlashtiradi (ekran yozuvini brauzer taqiqlay olmaydi).
 - Kirganlar: `public/kirish.js` -> `POST /api/kirish` -> `visits` jadvali (tasodifiy raqam, IP saqlanmaydi); /admin da ko'rinadi.
 - «Kino» dizayni: `public/kino.js`, manzaralari `tools/make_kino.py` dan.
