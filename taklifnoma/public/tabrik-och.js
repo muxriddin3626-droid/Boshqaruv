@@ -61,19 +61,19 @@
 <g transform="translate(0 78) scale(2 1.95)"><path d="${HEART}" fill="url(#qa)" stroke="#8a5a12" stroke-width="1.2"/><path d="${HEART}" transform="translate(7 6.4) scale(.86)" fill="none" stroke="#fff3c4" stroke-opacity=".75" stroke-width="1.3"/><circle cx="50" cy="42" r="8.5" fill="#4a2c07"/><path d="M46 46h8l3 17H43z" fill="#4a2c07"/></g>
 <g class="kalit"><g class="kbur"><circle cx="100" cy="160" r="0"/><path d="M100 160v54" stroke="#6d4410" stroke-width="13"/><path d="M100 160v54" stroke="url(#qa)" stroke-width="9"/><path d="M82 214c-22-14-34 6-20 20c10 10 28 12 38 24c10-12 28-14 38-24c14-14 2-34-20-20c-10 6-26 6-36 0z" transform="translate(0 -4)" fill="url(#qa)" stroke="#6d4410" stroke-width="2.5"/><circle cx="82" cy="226" r="6" fill="#6d4410"/><circle cx="118" cy="226" r="6" fill="#6d4410"/></g></g></svg>`));
       const q = b.firstChild;
-      return { imo: 'Kalitni buring 🗝', ms: 2500, bos: marta(3, (i) => { q.dataset.q = i + 1; if (i === 2) setTimeout(() => uch(['💛', '✨', '❤️'], 0.5, 34), 450); }) };
+      return { imo: 'Kalitni buring 🔑', ms: 2500, bos: marta(3, (i) => { q.dataset.q = i + 1; if (i === 2) setTimeout(() => uch(['💛', '✨', '❤️'], 0.5, 34), 450); }) };
     },
     kapalak(b) {
       // Yurak shaklida qo'ngan kapalaklar, bosilsa uchib ketadi
       const nom = text('p', 'kapsoz', d.groom);
       const K = [];
-      for (let y = 1.25; y > -1.05; y -= 0.27) for (let x = -1.2; x <= 1.2; x += 0.3) {
+      for (let y = 1.2, n = 0; y > -1.1; y -= 0.3, n++) for (let x = -1.28 + (n % 2) * 0.18; x <= 1.3; x += 0.36) {
         const q = x * x + y * y - 1;
         if (q * q * q - x * x * y * y * y > 0.02) continue;
         const i = K.length;
         const a = Math.atan2(-y, x);
         const r = 70 + (i * 37) % 60;
-        const k = el('div', 'kap', `left:calc(50% + ${(x * 34).toFixed(1)}vmin);top:calc(52% - ${(y * 34).toFixed(1)}vmin);--r:${(i * 47) % 50 - 25}deg;--x:${(Math.cos(a) * r).toFixed(0)}vmax;--y:${(Math.sin(a) * r - 25).toFixed(0)}vmax;--d:${((i * 13) % 10) / 14}s;--s:${0.85 + ((i * 7) % 5) / 12}`);
+        const k = el('div', 'kap', `left:calc(50% + ${(x * 34).toFixed(1)}vmin);top:calc(52% - ${(y * 34).toFixed(1)}vmin);--r:${(i * 47) % 90 - 45}deg;--x:${(Math.cos(a) * r).toFixed(0)}vmax;--y:${(Math.sin(a) * r - 25).toFixed(0)}vmax;--d:${((i * 13) % 10) / 14}s;--s:${0.72 + ((i * 7) % 5) / 9}`);
         k.append(pic(1));
         K.push(k);
       }
@@ -84,7 +84,7 @@
       const t = box('chp', '<div class="ch1"><small>Kino kechasi</small><b></b><span>2 kishi · eng yaxshi joylar</span></div><div class="ch2"><i>SEN</i><i>❤</i><i>MEN</i></div>');
       t.querySelector('b').textContent = d.groom;
       b.append(pic(1, 'pop'), t);
-      return { imo: "Chiptani yirting 🎟", ms: 2400, bos: () => { setTimeout(() => burst(['🍿', '✨', '🍿', '❤️'], W() / 2, H() * 0.68, 34), 350); return true; } };
+      return { imo: "Chiptani yirting 🎫", ms: 2400, bos: () => { setTimeout(() => burst(['🍿', '✨', '🍿', '❤️'], W() / 2, H() * 0.68, 34), 350); return true; } };
     },
     qayiq(b) {
       const q = el('div', 'qyq');
@@ -195,7 +195,7 @@
       }) };
     },
     pufak(b) {
-      const L = [[24, 36, 0, 'Baxt'], [70, 33, 45, 'Omad'], [47, 47, 215, "Sog'lik"], [20, 62, 275, 'Quvonch'], [78, 58, 150, 'Mehr'], [50, 72, 320, 'Tabassum']];
+      const L = [[24, 36, 0, 'Baxt'], [70, 33, 45, 'Omad'], [47, 47, 215, "Sog'lik"], [25, 62, 275, 'Quvonch'], [78, 58, 150, 'Mehr'], [50, 72, 320, 'Tabassum']];
       const P = L.map(([x, y, hue, w], i) => {
         const p = el('div', 'puf', `left:${x}%;top:${y}%;--h:${hue}deg;animation-delay:-${i * 0.8}s`);
         p.append(pic(1), text('b', '', w));
@@ -245,7 +245,7 @@
       const soz = text('p', 'aysoz', 'Mendan xafamisan?');
       a.append(pic(1), box('ayur', `<svg viewBox="0 0 100 100"><path d="${HEART}"/></svg>`));
       b.append(a, soz);
-      const S = ["Bilaman, ayb menda…", "Boshqa qaytarilmaydi, va'da!", 'Mana, yuragim senga ❤️'];
+      const S = ["Bilaman, ayb menda…", "Boshqa qaytarilmaydi, va'da!", 'Mana, yuragim senga!'];
       return { imo: 'Ayiqchani silang 🧸', ms: 2900, bos: marta(3, (i) => {
         soz.textContent = S[i];
         a.dataset.q = i + 1;

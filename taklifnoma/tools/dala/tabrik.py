@@ -74,3 +74,13 @@ o('choy_2',"one traditional uzbek porcelain tea bowl piala with blue and white o
 o('quyosh_1',"one tall sunflower with green stem and leaves, front view, large yellow bloom",436,448,832),
 o('ayiq_1',"one cute fluffy beige teddy bear sitting, front view, shy sad eyes, arms down",437),
 ]
+
+# Qayta chizilganlari (_7, _8: tabrik_maxsus.py qirqadi)
+W=", isolated on plain white background, centered, small in the frame with wide empty margins, no text"
+J+=[
+('qayiq_7',"full length wooden rowing boat, complete hull from bow to stern, exact side profile view, empty, brown planks, product illustration"+W,768,448,501),
+('qayiq_8',"long narrow wooden gondola style boat, whole boat visible, side profile, bouquet of white roses and a small lantern on board"+W,768,448,502),
+('oqqush_7',"full body white mute swan floating, entire bird visible with tail feathers and folded wings, side profile view facing right, curved S neck, wildlife photo"+W,640,576,503),
+('oqqush_8',"whole white swan sitting on water, side view, complete body, elegant neck"+W,640,576,504),
+('quyosh_7',"one big sunflower bloom head close-up, facing the viewer, short green stem with two leaves, isolated on plain white background, no text",512,640,505),
+('muzqaymoq_fon',"sunny pastel beach, turquoise sea, pink umbrella and palm leaves on the sides, light blue sky, blurred background, summer photo, no people, no text, tall vertical view",576,1248,506)]

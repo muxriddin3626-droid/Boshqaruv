@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 const { CARDS } = require('../public/cards.js');
 // Bir necha bosilgandan keyingi holati chiroyliroq
 const BOS = { yulduz: 8, sham: 5, lola: 3, chiroq: 5, moychechak: 2, qulf: 1, qayiq: 2, xarita: 4, muzqaymoq: 4, salyut: 5, oqqush: 3, qorshar: 2, quyosh: 4, ayiq: 3, yara: 2 };
-const KUT = { salyut: 1500, oqqush: 1200 };
+const KUT = { salyut: 1500, oqqush: 3000 };
 const IDS = process.argv[3] ? process.argv[3].split(',') : Object.keys(CARDS);
 (async () => {
   const b = await chromium.launch();
