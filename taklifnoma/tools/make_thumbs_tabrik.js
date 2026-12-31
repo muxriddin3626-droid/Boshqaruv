@@ -5,7 +5,8 @@ const { chromium } = require('playwright');
 const { CARDS } = require('../public/cards.js');
 // Bir necha bosilgandan keyingi holati chiroyliroq
 const BOS = { yulduz: 8, sham: 5, lola: 3, chiroq: 5, moychechak: 2, qulf: 1, qayiq: 2, xarita: 4, muzqaymoq: 4, salyut: 5, oqqush: 3, qorshar: 2, quyosh: 4, ayiq: 3, yara: 2 };
-const ZARRA = { tilsoz: 4000, yulduzism: 5500, gulboron: 6000, olovyurak: 5800, kodyomgir: 5900, puls: 8300, mozaika: 4600, nurdengiz: 5900, oltinuzuk: 3600, cheksiz: 2200, sayyora: 5600, qoryurak: 3000 }; // film shakli yig'ilgan payt
+const ZARRA = { tilsoz: 4000, yulduzism: 5500, gulboron: 6000, olovyurak: 5800, kodyomgir: 5900, puls: 8300, mozaika: 4600, nurdengiz: 5900, oltinuzuk: 3600, cheksiz: 2200, sayyora: 5600, qoryurak: 3000,
+  atirgul3d: 7000, galaktika: 3300, nurgul: 5600, sakurakol: 2500, neonyurak: 3000, vinil: 4000, ipak: 6400, billuryurak: 3600, fonar: 5200, guldasta: 6600 }; // film shakli yig'ilgan payt
 const KUT = { ...ZARRA, salyut: 1500, oqqush: 3000 };
 const IDS = process.argv[3] ? process.argv[3].split(',') : Object.keys(CARDS);
 (async () => {

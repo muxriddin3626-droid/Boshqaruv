@@ -74,6 +74,11 @@
 .kgz{position:absolute;left:50%;top:50%;width:min(66vw,290px);aspect-ratio:.76;transform:translate(-50%,-50%) perspective(900px) rotateX(70deg) rotate(40deg) scale(.1);opacity:0;background:linear-gradient(135deg,transparent 49.6%,rgba(120,140,180,.3) 50%,transparent 50.6%),linear-gradient(45deg,transparent 49.6%,rgba(120,140,180,.3) 50%,transparent 50.6%),linear-gradient(#fff,#f1f4fb);box-shadow:0 24px 50px rgba(50,60,110,.4)}.yozil .kgz{opacity:1;transform:translate(-50%,-50%);transition:transform 1s cubic-bezier(.2,.9,.3,1),opacity .2s}
 /* Zarrali maktublar (tabrik-zarra.js) */
 .zr{position:absolute;inset:0;width:100%;height:100%;background:radial-gradient(90% 60% at 50% 47%,rgba(5,3,14,.42),rgba(5,3,14,.62))}
-.zr-soz{position:absolute;left:20px;right:20px;bottom:max(13vh,84px);text-align:center;color:#fff;font:400 clamp(1.6rem,7.4vw,2.3rem)/1.25 var(--kf),cursive;text-shadow:0 0 16px var(--ac),0 2px 10px rgba(0,0,0,.8);opacity:0;transform:translateY(10px);transition:.35s;overflow-wrap:anywhere}.zr-soz.on{opacity:1;transform:none;transition:.7s}
+.zr-soz{position:absolute;left:20px;right:20px;bottom:max(13vh,84px);text-align:center;color:#fff;font:400 clamp(1.6rem,7.4vw,2.3rem)/1.25 var(--kf),cursive;text-shadow:0 0 5px rgba(0,0,0,.65),0 0 16px var(--ac),0 2px 12px rgba(0,0,0,.9);opacity:0;transform:translateY(10px);transition:.35s;overflow-wrap:anywhere}.zr-soz.on{opacity:1;transform:none;transition:.7s}
 .zr-soz small{display:block;font:500 .86rem/1.5 Montserrat,sans-serif;letter-spacing:.05em;opacity:.85;margin-top:4px}
 [data-id=kodyomgir] .zr-soz{font:600 clamp(1.1rem,5.2vw,1.5rem)/1.4 ui-monospace,Menlo,Consolas,monospace}
+/* Jonli kinosahnalar (tabrik-jilva.js) */
+.jv{position:absolute;inset:0;width:100%;height:100%}
+.jv-ism{position:absolute;left:4%;right:4%;transform:translateY(-50%);text-align:center;font-family:var(--kf),cursive;font-weight:400;line-height:1.2;color:#fff;text-shadow:0 0 14px var(--ac),0 0 34px var(--ac),0 2px 8px rgba(0,0,0,.5);pointer-events:none}
+.jv-ism .jq{display:block;white-space:nowrap}.jv-ism i{display:inline-block;font-style:normal;opacity:0;transform:translateY(.35em) scale(.7) rotate(-8deg);filter:blur(8px);transition:opacity .8s,transform .9s cubic-bezier(.2,1.5,.4,1),filter .8s}.jv-ism.on i{opacity:1;transform:none;filter:none}
+[data-id=guldasta] .jv-ism{color:#a52c4e;text-shadow:0 0 12px #fff,0 0 4px #fff}[data-id=guldasta] .zr-soz{color:#7b2b42;text-shadow:0 0 14px #fff,0 0 6px #fff}

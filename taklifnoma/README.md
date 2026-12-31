@@ -38,8 +38,8 @@ bo'limida yozasiz. `PRICE`, `PAYMENT_CARD`, `PAYMENT_HOLDER`, `CONTACT` muhit so
 Bir kishiga yuboriladigan ismli maktub: sevgi izhori, uchrashuvga taklif, turmush taklifi, tabrik, kechirim. Ro'yxat va tayyor matnlar `public/cards.js` da.
 Yaratish sahifasi `/tabrik` (`tabrik-yarat.*`), oluvchi ko'radigani `/t/<slug>` (`tabrik.*`), namuna `/tabrik/namuna?dizayn=<id>`.
 Narxi alohida: admin sahifasida yoki `CARD_PRICE` (standart 10 000). To'lov, chek va tasdiq taklifnomaniki bilan bir xil ishlaydi. Oluvchi ochgani va javobi `rsvps` jadvaliga yoziladi.
-Ochilish o'yinlari: birinchi 10 tasi `tabrik.js` (OCH), keyingi 20 tasi `tabrik-och.js` va `tabrik-och.css`, zarrali 12 tasi `tabrik-zarra.js` (minglab zarra yurak, gul, uzuk, keyin ism bo'lib yig'iladi; bosilsa keyingi sahnaga o'tadi). «Mozaika surat» da zarralar mijoz surati bo'ladi. Muqovalar: `tools/make_thumbs_tabrik.js`.
-Rasmlar o'zimizniki: `tools/dala/tabrik.py`, `tabrik_kes.py`, `tabrik_maxsus.py`, `tabrik_zarra.py`.
+Ochilish o'yinlari: birinchi 10 tasi `tabrik.js` (OCH), keyingi 20 tasi `tabrik-och.js` va `tabrik-och.css`, zarrali 12 tasi `tabrik-zarra.js` (minglab zarra yurak, gul, uzuk, keyin ism bo'lib yig'iladi; bosilsa keyingi sahnaga o'tadi). «Mozaika surat» da zarralar mijoz surati bo'ladi. Oxirgi 10 tasi `tabrik-jilva.js`: WebGL va canvas kinosahnalar (3D atirgul, galaktika, ipak, billur, jonli suv); WebGL yo'q telefonda fon rasmi va ism qoladi. Muqovalar: `tools/make_thumbs_tabrik.js`.
+Rasmlar o'zimizniki: `tools/dala/tabrik.py`, `tabrik_kes.py`, `tabrik_maxsus.py`, `tabrik_zarra.py`, `tabrik_jilva.py`, `tabrik_jilva_kes.py`.
 
 ## Telegram bot
 
@@ -75,10 +75,10 @@ Naqshlar: `tools/make_images.py`, `tools/make_patterns.py`, `tools/make_scenes.p
 - Kirganlar: `public/kirish.js` -> `POST /api/kirish` -> `visits` jadvali (tasodifiy raqam, IP saqlanmaydi); /admin da ko'rinadi.
 - «Kino» dizayni: `public/kino.js`, manzaralari `tools/make_kino.py` dan.
 - Tillar (o'zbekcha, kirillcha, ruscha, inglizcha): `public/i18n.js`. Egasi o'zi yozgan matn ruscha va inglizchaga o'girilmaydi. Havolaga `?til=ru` qo'shilsa, shu tilda ochiladi.
-- 44 ta tayyor kuy `public/music/` da; `-asl` bo'lmaganlarini `tools/make_music.py` noldan yasaydi (numpy va ffmpeg kerak).
-  `*-asl.mp3` (7 ta) boshqalarning yozuvi: birinchi uchtasiga xizmat egasi 2026-12-28 da ruxsat olganini aytgan,
+- 46 ta tayyor kuy `public/music/` da; `-asl` bo'lmaganlarini `tools/make_music.py` noldan yasaydi (numpy va ffmpeg kerak).
+  `*-asl.mp3` (9 ta) boshqalarning yozuvi: birinchi uchtasiga xizmat egasi 2026-12-28 da ruxsat olganini aytgan,
   `bantik-asl.mp3`, `raqs-asl.mp3` va `nafis-asl.mp3` ga ruxsat borligini 2026-12-29 da aytgan;
-  `naqsh-asl.mp3` ga ruxsat borligini 2026-12-30 da aytgan. Hujjatlari ko'rilmagan, uni saqlab qo'ying;
+  `naqsh-asl.mp3` ga ruxsat borligini 2026-12-30 da aytgan. `mingtil-asl.mp3` ga (sevgi maktublari) 2026-12-31 da aytgan. Hujjatlari ko'rilmagan, uni saqlab qo'ying;
   ruxsat bekor bo'lsa, faylni, `tunes.js` dagi qatorini o'chirib, `themes.js` da boshqa kuyni yozing.
   Ro'yxati `public/tunes.js` da, har dizaynga mosi `public/themes.js` dagi `music` da.
 - Xaridor o'z mp3 qo'shig'ini yuklashi mumkin. Brauzer undan 90 soniyagacha (ko'pi bilan 2,5 MB) bo'lak kesadi va

@@ -32,9 +32,9 @@ after(() => server.close());
 test('sevgi va tabriklar: maktub, javob, narx va turi', async () => {
   const Cards = require('../public/cards.js');
   const pub = path.join(__dirname, '..', 'public');
-  const js = ['tabrik.js', 'tabrik-och.js', 'tabrik-zarra.js'].map((f) => fs.readFileSync(path.join(pub, f), 'utf8')).join('\n');
+  const js = ['tabrik.js', 'tabrik-och.js', 'tabrik-zarra.js', 'tabrik-jilva.js'].map((f) => fs.readFileSync(path.join(pub, f), 'utf8')).join('\n');
   const TUNES = require('../public/tunes.js');
-  assert.equal(Object.keys(Cards.CARDS).length, 42);
+  assert.equal(Object.keys(Cards.CARDS).length, 52);
   for (const [id, c] of Object.entries(Cards.CARDS)) {
     for (const x of [`img/tb-${id}-fon.webp`, `img/thumb-tb-${id}.webp`, `music/${c.music}.mp3`]) assert.ok(fs.existsSync(path.join(pub, x)), x);
     assert.ok(Object.hasOwn(TUNES, c.music) && Cards.TURLAR[c.tur], id);
