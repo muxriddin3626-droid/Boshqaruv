@@ -23,3 +23,9 @@ J+=[(n,p+B,576,576,330+i) for i,(n,p) in enumerate([
 ('lola_2',"one coral red tulip flower with long straight green stem and two leaves, vertical"),
 ('tort_1',"round pink birthday cake with cream and strawberries, side view, no candles"),
 ('yomgir_1',"small bouquet of white daisies wrapped in kraft paper with a blue ribbon")])]
+
+# Qayta chizilganlari:
+J+=[('shisha_1',"message in a bottle, one clear glass wine-shaped bottle lying on its side closed with cork, rolled old paper scroll tied with red ribbon inside, isolated on plain white background, whole object visible, product photo, no text",576,576,351),
+('uzuk_1',"small closed gift box, dark red velvet cube with closed lid and thin gold rim, front view, isolated on plain white background, centered, product photo, no text",576,576,352),
+('uzuk_fon',"close-up of smooth folded dark emerald green silk satin fabric, elegant soft waves, warm golden bokeh sparkles, dark vignette, abstract background, no text, tall vertical view",576,1248,353),
+('yomgir_fon',"huge vivid rainbow arc across a bright blue sky with white clouds after rain, green meadow with daisies at the bottom, sun rays, landscape photograph, no buildings, no people, no text, tall vertical view",576,1248,354)]

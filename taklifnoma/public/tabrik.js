@@ -86,7 +86,16 @@
       } };
     },
     shisha(b) {
-      b.append(pic(1, 'sh-b'), el('div', 'orama'));
+      const sh = el('div', 'sh-b');
+      sh.innerHTML = `<svg viewBox="0 0 340 150" aria-hidden="true"><defs>
+<linearGradient id="sa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9fbf7" stop-opacity=".85"/><stop offset=".25" stop-color="#9fd6cf" stop-opacity=".45"/><stop offset=".7" stop-color="#5aa9a6" stop-opacity=".5"/><stop offset="1" stop-color="#2d7478" stop-opacity=".8"/></linearGradient>
+<linearGradient id="sb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d2"/><stop offset=".5" stop-color="#f0d8a2"/><stop offset="1" stop-color="#b98f55"/></linearGradient>
+<linearGradient id="sc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfb27c"/><stop offset="1" stop-color="#9b6a3c"/></linearGradient></defs>
+<g><rect x="52" y="45" width="156" height="60" rx="14" fill="url(#sb)"/><ellipse cx="207" cy="75" rx="11" ry="30" fill="#e2c48b"/><path d="M207 55c8 6 8 34 0 40c-6-6-6-24 0-30c4 4 4 16 0 20" fill="none" stroke="#a57f49" stroke-width="2"/><path d="M118 44v62h16v-62z" fill="#c8323f"/><path d="M126 75c-20-22-34-12-26 0c-8 12 6 22 26 0c20-22 34-12 26 0c8 12-6 22-26 0z" fill="#e04a57"/><circle cx="126" cy="75" r="6" fill="#a8222f"/></g>
+<path d="M34 16h168c30 0 36 30 62 34h30v50h-30c-26 4-32 34-62 34H34C14 134 10 118 10 75S14 16 34 16z" fill="url(#sa)" stroke="#d8f3ef" stroke-opacity=".8" stroke-width="2.5"/>
+<path d="M36 27h160c18 0 28 14 40 22" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="6" stroke-linecap="round"/><path d="M24 44c-4 18-4 40 0 60" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/><rect x="286" y="44" width="13" height="62" rx="6" fill="#bfe6e1" fill-opacity=".85" stroke="#eafaf7" stroke-width="2"/>
+<g class="tiqin"><path d="M292 54h36c5 0 6 5 6 21s-1 21-6 21h-36z" fill="url(#sc)"/><path d="M302 64h8M314 72h9M304 84h10M320 88h6" stroke="#7a4f29" stroke-width="2.5" stroke-linecap="round" opacity=".6"/></g></svg>`;
+      b.append(sh, el('div', 'orama'));
       return { imo: 'Shishani oching', ms: 3500, bos: () => true };
     },
     daraxt(b) {
@@ -220,7 +229,7 @@
         return s;
       });
       row.append(...S);
-      const fit = () => (row.style.bottom = `calc(13% + ${cake.offsetHeight * 0.86}px)`);
+      const fit = () => (row.style.bottom = `calc(13% + ${cake.offsetHeight * 0.74}px)`);
       cake.onload = fit;
       addEventListener('resize', fit);
       b.append(cake, row);
@@ -333,11 +342,13 @@
         const m = /\((-?[\d.]+)px, (-?[\d.]+)px/.exec(no.style.transform) || [0, 0, 0];
         const x0 = q.left - m[1];
         const y0 = q.top - m[2];
-        let x, y;
-        do { // eski joyidan uzoqroqqa, varaq ichida
+        const h = box.firstChild.getBoundingClientRect();
+        const covers = () => x + x0 < h.right + 6 && x + x0 + q.width > h.left - 6 && y + y0 < h.bottom + 6 && y + y0 + q.height + 20 > h.top - 6;
+        let x, y, tries = 0;
+        do { // eski joyidan uzoqroqqa, varaq ichida, «Ha» ni to'smasdan
           x = r.left + 14 + Math.random() * Math.max(0, r.width - q.width - 28) - x0;
           y = r.top + 14 + Math.random() * Math.max(0, r.height - q.height - 28) - y0;
-        } while (Math.hypot(x - m[1], y - m[2]) < 70);
+        } while (++tries < 200 && (covers() || Math.hypot(x - m[1], y - m[2]) < 60));
         no.style.transform = n === S.length ? 'translate(0px, 0px)' : `translate(${x}px, ${y}px)`;
         if (n === S.length) setTimeout(() => (no.textContent = "Mayli, yo'q"), 1300);
         skip = true;

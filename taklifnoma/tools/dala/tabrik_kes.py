@@ -10,3 +10,12 @@ for f in (_a[1:] or sorted(glob.glob('o4/*.png'))):
     if p=='fon': im.resize((864,1872),Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.6,50,2)).save(f'{sk.OUT}tb-{k}-fon.webp',quality=72,method=6)
     elif n in S: kes(im,S[n]).save(f'{sk.OUT}tb-{k}-{p}.webp',quality=84,method=6)
     print(n,flush=True)
+# Yakuniy tuzatishlar: yurak uchun baland osmon, yorug'roq vodiy, quticha qopqog'idagi yozuvni silliqlash
+from PIL import ImageEnhance
+def fon(k): return Image.open(f'o4/{k}_fon.png').convert('RGB').resize((864,1872),Image.LANCZOS)
+def yoz(im,k): im.filter(ImageFilter.UnsharpMask(1.6,50,2)).save(f'{sk.OUT}tb-{k}-fon.webp',quality=74,method=6)
+a=fon('yulduz'); h=720; n=Image.new('RGB',a.size); n.paste(a.crop((0,0,864,h)).resize((864,1210),Image.LANCZOS),(0,0)); n.paste(a.crop((0,h,864,h+662)),(0,1210)); r,g,b=n.split(); yoz(Image.merge('RGB',(r,g.point(lambda v:int(v*.96)),b.point(lambda v:min(255,int(v*1.22+6))))),'yulduz')
+yoz(ImageEnhance.Color(ImageEnhance.Brightness(fon('shar')).enhance(1.28)).enhance(1.15),'shar')
+q=Image.open('o4/uzuk_2.png').convert('RGB'); x,y,X,Y=[round(v*q.width/576) for v in(238,172,340,206)]
+A=np.asarray(q,np.float32).copy(); t=np.linspace(0,1,Y-y)[:,None,None]; A[y:Y,x:X]=A[y-3:y].mean(0)[None,x:X]*(1-t)+A[Y:Y+3].mean(0)[None,x:X]*t
+kes(Image.fromarray(A.astype('uint8')),720).save(f'{sk.OUT}tb-uzuk-2.webp',quality=84,method=6)
