@@ -732,6 +732,120 @@
         });
       },
     },
+    // Yunikorn: kamalak nurlari buralib ochiladi
+    spiral: {
+      hold: 3300,
+      make: (b) => b.append(el('i', 'by-uspiral'), el('i', 'by-unur'), obj('uyuni')),
+      open: (d) => uchqun(3600, ranglar(d), 0.44, 140),
+    },
+    // Robot: tishli g'ildiraklar aylanib, temir eshik ikkiga suriladi
+    tishli: {
+      hold: 3400,
+      make: (b) => b.append(el('i', 'by-utemir a'), el('i', 'by-utemir b'), ...[[14, 12, 34, 1], [86, 24, 44, -1], [8, 72, 46, 1], [82, 74, 32, -1]].map(([x, y, z, s]) => vars(el('i', 'by-utish'), { left: `${x}%`, top: `${y}%`, '--uz': `${z}vmin`, '--us': `${s * 360}deg`, '--ux': `${x < 50 ? -70 : 70}vw` })), obj('ubot')),
+      open: (d) => uchqun(3500, ranglar(d), 0.5, 90),
+    },
+    // Sehrgar: kartalar birin-ketin ag'darilib uchib ketadi
+    karta: {
+      hold: 3400,
+      make: (b) => {
+        const r = dice(131);
+        b.append(...many(30, (i) => {
+          const x = i % 5, y = Math.floor(i / 5);
+          return vars(el('i', 'by-ukarta'), { left: `${x * 20 - 0.4}%`, top: `${y * 16.8 - 0.4}%`, '--d': `${(0.7 + Math.hypot(x - 2, y - 2.6) * 0.13).toFixed(2)}s`, '--ux': `${((x - 2) * 34 + (r() - 0.5) * 50).toFixed(0)}vw`, '--uy': `${(-40 - r() * 70).toFixed(0)}svh` });
+        }), el('i', 'by-uyorug'), obj('ushlyapa'));
+      },
+      open: (d) => confetti(3700, ranglar(d), 0.5, 0.4, 130, 0.5),
+    },
+    // Konstruktor: devor g'ishtma-g'isht qulaydi
+    gisht: {
+      hold: 3300,
+      make: (b) => {
+        const r = dice(137), q = [];
+        for (let y = 0; y < 10; y++) for (let x = 0; x < 4; x++) q.push(vars(el('i', 'by-ugisht'), { left: `${x * 28 - (y % 2 ? 14 : 0)}%`, top: `${y * 10}%`, '--uc': `var(--k${1 + ((x + (y % 2) * 2 + (y >> 1)) % 4)})`, '--d': `${(0.65 + (9 - y) * 0.085 + r() * 0.16).toFixed(2)}s`, '--ur': `${((r() - 0.5) * 150).toFixed(0)}deg`, '--ux': `${((r() - 0.5) * 40).toFixed(0)}vw` }));
+        b.append(...q, obj('uqasr'));
+      },
+      open: (d) => confetti(3600, ranglar(d), 0.5, 0.5, 90, 1),
+    },
+    // Muzqaymoq erib, pastga oqib tushadi
+    erish: {
+      hold: 3500,
+      make: (b) => {
+        const r = dice(139);
+        b.append(...many(11, (i) => vars(el('i', 'by-ueri'), { left: `${i * 9.6 - 3}%`, '--d': `${(0.65 + r() * 0.45).toFixed(2)}s`, '--ut': `${(1.35 + r() * 0.5).toFixed(2)}s` })), ...many(9, (i) => vars(el('i', 'by-uglazur'), { left: `${i * 11.6 - 2}%`, height: `${(9 + r() * 17).toFixed(1)}%`, '--d': `${(0.25 + r() * 0.4).toFixed(2)}s` })), obj('umuz'));
+      },
+      open: (d) => confetti(3600, ranglar(d), 0.5, 0.35, 90, 0.9),
+    },
+    // Pitsa: sakkiz bo'lakka ajraladi
+    tilim: {
+      hold: 3200,
+      make: (b) => b.append(...many(8, (i) => {
+        const p = (k) => `calc(50% + ${(Math.cos(k * TAU / 8) * 130).toFixed(1)}vmax) calc(44% + ${(Math.sin(k * TAU / 8) * 130).toFixed(1)}vmax)`, m = (i + 0.5) * TAU / 8;
+        return vars(el('i', 'by-utilim'), { 'clip-path': `polygon(50% 44%, ${p(i)}, ${p(i + 0.5)}, ${p(i + 1)})`, '--ux': Math.cos(m).toFixed(3), '--uy': Math.sin(m).toFixed(3), '--d': `${(0.35 + ((i * 3) % 8) * 0.06).toFixed(2)}s` });
+      })),
+      open: (d) => uchqun(3400, ranglar(d), 0.44, 80),
+    },
+    // Gitara: ekvalayzer ustunlari musiqaga sakrab, yig'ilib ketadi
+    ekvalayzer: {
+      hold: 3500,
+      make: (b) => b.append(...many(18, (i) => vars(el('i', `by-uekv ${i < 9 ? 't' : 'p'}`), { left: `${(i % 9) * 11.15}%`, '--d': `${(((i % 9) * 5) % 9) * 0.05}s`, '--us': `${0.55 + (((i % 9) * 7) % 5) * 0.09}` })), obj('ugit')),
+      open: (d) => uchqun(3600, ranglar(d), 0.44, 110),
+    },
+    // Fotoaparat: chaqnaydi va diafragma ochiladi
+    diafragma: {
+      hold: 3300,
+      make: (b) => b.append(el('i', 'by-udiaf'), el('i', 'by-uobyektiv'), obj('ufoto'), el('i', 'by-uchaqnoq')),
+      open: (d) => uchqun(3500, ranglar(d), 0.44, 80),
+    },
+    // O'yinchi: ekran piksel-piksel yo'qoladi
+    piksellar: {
+      hold: 3300,
+      make: (b) => {
+        const r = dice(149);
+        b.append(...many(112, (i) => vars(el('i', 'by-upix'), { left: `${(i % 8) * 12.5}%`, top: `${Math.floor(i / 8) * 7.15}%`, '--d': `${(0.7 + r() * 1.1).toFixed(2)}s`, '--l': `${Math.floor(r() * 5) * 8}%` })), obj('ujoy'));
+      },
+      open: (d) => uchqun(3500, ranglar(d), 0.44, 100),
+    },
+    // Marvarid shodalari ikki tomonga suriladi
+    marvarid: {
+      hold: 3500,
+      make: (b) => b.append(qat('atlasli'), ...many(15, (i) => vars(el('i', 'by-ushoda'), { left: `${i * 7.1}%`, '--uz': `${[15, 21, 12][i % 3]}px`, '--t': `${(-i * 0.7).toFixed(1)}s`, '--d': `${(0.5 + (7 - Math.abs(i - 7)) * -0.03 + 0.2).toFixed(2)}s`, '--ux': `${(i < 7 ? -1 : 1) * 110}vw`, '--ur': `${(i < 7 ? 1 : -1) * 16}deg` })), obj('uguldasta')),
+      open: (d) => uchqun(3700, ranglar(d), 0.44, 120),
+    },
+    // Basketbol: to'p oynani sindiradi
+    shisha: {
+      hold: 3300,
+      make: (b) => {
+        const r = dice(151), N = 12, a = many(N, (i) => (i + r() * 0.55) * TAU / N), R1 = many(N, () => 15 + r() * 13);
+        const p = (i, R) => `calc(50% + ${(Math.cos(a[i % N]) * R).toFixed(1)}vmax) calc(44% + ${(Math.sin(a[i % N]) * R).toFixed(1)}vmax)`;
+        const s = (poly, i, k) => { const m = a[i] + 0.25; return vars(el('i', 'by-usiniq'), { 'clip-path': `polygon(${poly})`, 'transform-origin': `calc(50% + ${(Math.cos(m) * k).toFixed(0)}vmax) calc(44% + ${(Math.sin(m) * k).toFixed(0)}vmax)`, '--ux': `${(Math.cos(m) * (25 + r() * 35)).toFixed(0)}vw`, '--uy': `${(Math.sin(m) * 25 + 70 + r() * 40).toFixed(0)}svh`, '--ur': `${((r() - 0.5) * 220).toFixed(0)}deg`, '--d': `${(0.98 + k * 0.008 + r() * 0.12).toFixed(2)}s` }); };
+        b.append(...many(N, (i) => s(`50% 44%, ${p(i, R1[i])}, ${p(i + 1, R1[(i + 1) % N])}`, i, 12)), ...many(N, (i) => s(`${p(i, R1[i])}, ${p(i, 170)}, ${p(i + 1, 170)}, ${p(i + 1, R1[(i + 1) % N])}`, i, 40)), el('i', 'by-ubutun'), obj('utop'));
+      },
+      open: () => {
+        const r = dice(157), q = many(170, () => [r() * TAU, 0.2 + r(), 2 + r() * 6, r() * 9]);
+        paint(3300, (g, t, w, h) => { // mayda siniqlar
+          const u = t - 0.96;
+          if (u < 0 || u > 1.6) return;
+          g.fillStyle = 'rgba(255,255,255,.85)';
+          for (const [a, v, z, f] of q) {
+            g.save();
+            g.translate(w / 2 + Math.cos(a) * v * h * 0.5 * u, h * 0.44 + Math.sin(a) * v * h * 0.5 * u + h * 0.55 * u * u);
+            g.rotate(f + u * 6);
+            g.beginPath();
+            g.moveTo(0, -z);
+            g.lineTo(z * 0.8, z * 0.6);
+            g.lineTo(-z * 0.6, z * 0.4);
+            g.fill();
+            g.restore();
+          }
+        });
+      },
+    },
+    // Sayohat: jomadon zanjiri (molniya) ochiladi
+    zanjir: {
+      hold: 3500,
+      make: (b) => b.append(el('i', 'by-ucharm a'), el('i', 'by-ucharm b'), el('i', 'by-usurgi'), obj('ujomadon')),
+      open: (d) => uchqun(3700, ranglar(d), 0.5, 80),
+    },
   };
 
   for (const [id, t] of Object.entries(THEMES)) {

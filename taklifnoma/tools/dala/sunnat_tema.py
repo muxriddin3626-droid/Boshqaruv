@@ -19,7 +19,7 @@ def yoz(T,guruh,ev,oldin):
     izoh=f"{guruh}: yana {len(T)} dizayn"; ent=[]; css=[f"/* {izoh}: ranglari */"]
     for i,t in T.items():
         nom,f,lib,ks,m,a,bg,mu,fx,fc,och,dem,ro=t; L=lambda s:', '.join(q(c) for c in s.split())
-        ent.append(f"    {i}: {{ name: {q(nom)}, group: {q(guruh)}, event: '{ev}', sehr: true, och: '{och}', seal: '', font: '{b.F[f][0]}', dress: suits({q(lib)}), colors: [{L(ks)}], music: '{mu}', fx: {{ kind: '{fx}', colors: [{L(fc)}] }}, demo: ['{dem[0]}', '', ''] }},\n"); css.append(b.rang(i,t))
+        ent.append(f"    {i}: {{ name: {q(nom)}, group: {q(guruh)}, event: '{ev}', sehr: true, och: '{och}', seal: '', font: '{b.F[f][0]}', dress: suits({q(lib)}), colors: [{L(ks)}], music: '{mu}', fx: {{ kind: '{fx}', colors: [{L(fc)}] }}, demo: ['{dem[0]}', '', {dem[1] if len(dem)>1 else repr('')}] }},\n"); css.append(b.rang(i,t))
     p=P+'themes.js'; s=open(p).read(); K=f"    // {izoh} (bayram.js)\n"; s=re.sub(re.escape(K)+r"(?:    \w+: .*och: .*\n)+?(?=    "+oldin+": )",'',s); s=s.replace(f"    {oldin}: {{",K+''.join(ent)+f"    {oldin}: {{",1)
     if ' '.join(T) not in s: s=s.replace(' shahzoda toychoq ',' shahzoda toychoq '+' '.join(T)+' ',1)
     if ' '.join(T) not in s: raise SystemExit("surat ro'yxati yozilmadi")
