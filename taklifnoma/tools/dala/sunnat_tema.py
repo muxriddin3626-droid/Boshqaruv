@@ -13,14 +13,16 @@ T={
 'yolbars':("Yo'lbars",'R',"To'q sariq, qora va yashil",'#f79a2e #d85f14 #ffe6b0 #2f7a43','L','#a8480c','#fff8ea','jungli','green','#7cc05e #a9d86e #f2b33d','panja',('Yusufbek',),16),
 'avto':('Qizil mashina','R',"Qizil, qora va oq",'#3a4a9c #0b0e26 #ffd23d #e2262e','D','#ff9d8f','#10132c','zarb','dot','#ff5a5f #ffd23d #7fb2ff','fara',('Diyorbek',),8),
 'fil':('Shohona fil','L',"Pushti, qizil va oltin",'#8fdcf2 #2a8fc4 #ffd76b #d8303a','L','#a3274a','#fff6f6','alla','bubble','#ffffff #bfeaf8 #ffd7e2','suvsep',('Abdurahmon',),24)}
-P=b.P; G="Sunnat to'yi"; IZOH="    // Sunnat to'yi: yana 12 dizayn (bayram.js)\n"
-q=lambda s:"'"+s+"'" if "'" not in s else '"'+s+'"'
-if __name__=='__main__':
-    ent=[]; css=["/* Sunnat to'yi, yana 12 dizayn: ranglari */"]
+P=b.P; q=lambda s:"'"+s+"'" if "'" not in s else '"'+s+'"'
+# Dizaynlarni yozadi: themes.js da `oldin` dan oldin, surat turi ro'yxatiga, designs.css ga
+def yoz(T,guruh,ev,oldin):
+    izoh=f"{guruh}: yana {len(T)} dizayn"; ent=[]; css=[f"/* {izoh}: ranglari */"]
     for i,t in T.items():
         nom,f,lib,ks,m,a,bg,mu,fx,fc,och,dem,ro=t; L=lambda s:', '.join(q(c) for c in s.split())
-        ent.append(f"    {i}: {{ name: {q(nom)}, group: {q(G)}, event: 'sunnat', sehr: true, och: '{och}', seal: '', font: '{b.F[f][0]}', dress: suits({q(lib)}), colors: [{L(ks)}], music: '{mu}', fx: {{ kind: '{fx}', colors: [{L(fc)}] }}, demo: ['{dem[0]}', '', ''] }},\n"); css.append(b.rang(i,t))
-    p=P+'themes.js'; s=open(p).read(); s=re.sub(re.escape(IZOH)+r"(?:    \w+: .*och: .*\n){12}",'',s); s=s.replace("    laylak: {",IZOH+''.join(ent)+"    laylak: {",1)
-    if 'toychoq xazina' not in s: s=s.replace(' shahzoda toychoq ',' shahzoda toychoq '+' '.join(T)+' ',1)
+        ent.append(f"    {i}: {{ name: {q(nom)}, group: {q(guruh)}, event: '{ev}', sehr: true, och: '{och}', seal: '', font: '{b.F[f][0]}', dress: suits({q(lib)}), colors: [{L(ks)}], music: '{mu}', fx: {{ kind: '{fx}', colors: [{L(fc)}] }}, demo: ['{dem[0]}', '', ''] }},\n"); css.append(b.rang(i,t))
+    p=P+'themes.js'; s=open(p).read(); K=f"    // {izoh} (bayram.js)\n"; s=re.sub(re.escape(K)+r"(?:    \w+: .*och: .*\n)+?(?=    "+oldin+": )",'',s); s=s.replace(f"    {oldin}: {{",K+''.join(ent)+f"    {oldin}: {{",1)
+    if ' '.join(T) not in s: s=s.replace(' shahzoda toychoq ',' shahzoda toychoq '+' '.join(T)+' ',1)
+    if ' '.join(T) not in s: raise SystemExit("surat ro'yxati yozilmadi")
     open(p,'w').write(s)
-    p=P+'designs.css'; s=open(p).read(); s=re.sub(r"/\* Sunnat to'yi, yana 12 dizayn.*\n(?:\[data-theme=.*\n)+\n?",'',s); s=s.replace("/* Bayram ochilishlari",'\n'.join(css)+"\n\n/* Bayram ochilishlari",1); open(p,'w').write(s)
+    p=P+'designs.css'; s=open(p).read(); s=re.sub(re.escape(css[0])+r"\n(?:\[data-theme=.*\n)+\n?",'',s); s=s.replace("/* Bayram ochilishlari",'\n'.join(css)+"\n\n/* Bayram ochilishlari",1); open(p,'w').write(s)
+if __name__=='__main__': yoz(T,"Sunnat to'yi",'sunnat','laylak')
