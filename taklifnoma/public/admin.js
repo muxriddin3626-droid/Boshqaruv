@@ -40,7 +40,7 @@
         a.target = '_blank';
       }
       a.textContent = o.names;
-      s.textContent = [STATUS[o.status], o.contact, o.date && `sana: ${o.date}`, o.theme].filter(Boolean).join(' · ');
+      s.textContent = [STATUS[o.status], o.korgan && `${o.korgan} kishi ochgan`, o.contact, o.date && `sana: ${o.date}`, o.theme].filter(Boolean).join(' · ');
       info.append(a, s);
       row.append(info);
       if (o.receipt) row.append(btn('Chek', async (b) => {
@@ -62,8 +62,34 @@
       return row;
     }));
     $('login').hidden = true;
+    try {
+      localStorage.setItem('egasi', '1'); // o'zingizning kirishlaringiz sanalmaydi
+      $('belgisiz').checked = localStorage.getItem('belgisiz') === '1';
+      $('belgiBox').hidden = false;
+    } catch {}
+    await kirganlar();
     if ($('setBox').hidden) showSet(await (await call('/settings')).json());
   }
+  async function kirganlar() {
+    const k = await (await call('/kirganlar')).json();
+    const el = (tag, ...kids) => {
+      const e = document.createElement(tag);
+      e.append(...kids);
+      return e;
+    };
+    $('kirSon').replaceChildren(...[['Hozir saytda', k.hozir], ['Bugun', k.bugun], ['Kecha', k.kecha], ['7 kunda', k.hafta], ['30 kunda', k.oy], ['Jami', k.jami]].map(([t, n]) => el('div', el('b', n), t)));
+    const max = Math.max(1, ...k.kunlar.map((d) => d.n));
+    $('kirKun').replaceChildren(...k.kunlar.map((d) => {
+      const i = el('i');
+      i.style.height = `${(d.n / max) * 90}px`;
+      return el('div', el('b', d.n || ''), i, +d.kun.slice(8));
+    }));
+    $('kirDiz').replaceChildren(...(k.dizayn.length ? k.dizayn.map((d) => el('li', d.nom, el('b', d.n))) : [el('li', "Hali ko'rilmagan")]));
+    $('kirIzoh').textContent = `${k.boshi ? `Hisob ${k.boshi.split('-').reverse().join('.')} dan boshlangan. ` : ''}Bir telefon bir marta sanaladi, siznikilar sanalmaydi. Mijozlarning taklifnomalarini ochgan mehmonlar alohida: ${k.mehmon} kishi.`;
+    $('kirBox').hidden = false;
+  }
+  $('kirYangi').onclick = () => kirganlar().catch((e) => alert(e.message));
+  $('belgisiz').addEventListener('change', () => ($('belgisiz').checked ? localStorage.setItem('belgisiz', '1') : localStorage.removeItem('belgisiz')));
   const f = $('setForm');
   function showSet(s) {
     for (const k of ['card', 'holder', 'price', 'cardPrice', 'contact']) f.elements[k].value = s[k] || '';

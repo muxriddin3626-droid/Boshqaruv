@@ -151,6 +151,34 @@ async function setStatus(slug, status, fresh) {
 }
 const later = (job) => void job.catch((e) => console.error(e.message)); // Telegram sekin bo'lsa ham sayt kutmaydi
 
+// Kirganlar hisobi. Kun Toshkent vaqti bilan
+const kun = (t) => new Date(t + 5 * 3600e3).toISOString().slice(0, 10);
+async function kirish(req) {
+  limit(req, 'kirish', 3000); // mobil internetda ko'p odam bitta IP'da bo'ladi
+  const { id, page } = await readJson(req, 500);
+  const [, tur, nom] = /^([dmt]):([\w-]{1,120})$/.exec(page) || [];
+  if (!/^[a-z0-9]{16}$/.test(id) || !(['/', '/yangi', '/tabrik'].includes(page) || (tur === 'd' && Object.hasOwn(THEMES, nom)) || (tur === 'm' && Object.hasOwn(Cards.CARDS, nom)) || tur === 't')) throw new HttpError(400, "Ma'lumot noto'g'ri");
+  if (tur === 't' && !isActive(await findInv(nom))) return;
+  const now = Date.now();
+  await db.run('INSERT INTO visits (day, page, who, n, at) VALUES (?, ?, ?, 1, ?) ON CONFLICT (day, page, who) DO UPDATE SET n = n + 1, at = excluded.at', [kun(now), page, id, now]);
+}
+async function kirganlar() {
+  const now = Date.now(), bugun = kun(now), oldin = (n) => kun(now - n * 864e5);
+  const SAYT = "page NOT LIKE 't:%'"; // taklifnoma ochgan mehmonlar alohida sanaladi
+  const [s, kunlar, dizayn, mehmon] = await Promise.all([
+    db.get(`SELECT COUNT(DISTINCT CASE WHEN at > ? THEN who END) AS hozir, COUNT(DISTINCT CASE WHEN day = ? THEN who END) AS bugun, COUNT(DISTINCT CASE WHEN day = ? THEN who END) AS kecha,
+      COUNT(DISTINCT CASE WHEN day >= ? THEN who END) AS hafta, COUNT(DISTINCT CASE WHEN day >= ? THEN who END) AS oy, COUNT(DISTINCT who) AS jami, MIN(day) AS boshi FROM visits WHERE ${SAYT}`, [now - 5 * 60e3, bugun, oldin(1), oldin(6), oldin(29)]),
+    db.all(`SELECT day, COUNT(DISTINCT who) AS n FROM visits WHERE ${SAYT} AND day >= ? GROUP BY day`, [oldin(13)]),
+    db.all("SELECT page, COUNT(DISTINCT who) AS n FROM visits WHERE (page LIKE 'd:%' OR page LIKE 'm:%') AND day >= ? GROUP BY page ORDER BY n DESC, page LIMIT 10", [oldin(29)]),
+    db.get("SELECT COUNT(DISTINCT who) AS n FROM visits WHERE page LIKE 't:%'"),
+  ]);
+  return {
+    ...s, mehmon: mehmon.n,
+    kunlar: Array.from({ length: 14 }, (_, i) => ({ kun: oldin(13 - i), n: kunlar.find((r) => r.day === oldin(13 - i))?.n || 0 })),
+    dizayn: dizayn.map((r) => ({ nom: (r.page[0] === 'd' ? THEMES : Cards.CARDS)[r.page.slice(2)]?.name || r.page.slice(2), n: r.n })),
+  };
+}
+
 async function adminApi(req, res, [, slug, sub]) {
   if (tooMany(req, 'admin', 10)) throw new HttpError(429, "Juda ko'p urinish. Bir soatdan keyin qayta urinib ko'ring");
   admin(req);
@@ -163,12 +191,13 @@ async function adminApi(req, res, [, slug, sub]) {
     }
     return send(res, 200, { ...settings.get(), temporary: settings.temporary() });
   }
+  if (slug === 'kirganlar') return send(res, 200, await kirganlar());
   if (!slug && req.method === 'GET') {
-    const rows = await db.all(`SELECT slug, data, status, contact, receipt IS NOT NULL AS has_receipt, created_at, paid_at
+    const rows = await db.all(`SELECT slug, data, status, contact, receipt IS NOT NULL AS has_receipt, created_at, paid_at, (SELECT COUNT(DISTINCT who) FROM visits WHERE page = 't:' || invitations.slug) AS korgan
       FROM invitations ORDER BY status IN ('pending', 'review') DESC, created_at DESC LIMIT 500`);
     return send(res, 200, rows.map((r) => {
       const d = JSON.parse(r.data);
-      return { slug: r.slug, names: isCard(d) ? `💌 ${d.groom}` : Events.names(d), date: d.date, theme: isCard(d) ? `${Cards.CARDS[d.theme].name}, ${settings.priceOf(d)} so'm` : d.theme, status: r.status, contact: r.contact, receipt: !!r.has_receipt, created: r.created_at, paid: r.paid_at };
+      return { slug: r.slug, names: isCard(d) ? `💌 ${d.groom}` : Events.names(d), date: d.date, theme: isCard(d) ? `${Cards.CARDS[d.theme].name}, ${settings.priceOf(d)} so'm` : d.theme, status: r.status, contact: r.contact, receipt: !!r.has_receipt, korgan: r.korgan, created: r.created_at, paid: r.paid_at };
     }));
   }
   if (sub === 'receipt' && req.method === 'GET') {
@@ -209,6 +238,10 @@ async function api(req, res, parts) {
   if (parts[0] === 'bot' && M === 'POST') {
     if (!bot.isWebhook(req.headers['x-telegram-bot-api-secret-token'])) throw new HttpError(403, "Ruxsat yo'q");
     await bot.update(await readJson(req, 1_000_000), setStatus);
+    return send(res, 200, { ok: true });
+  }
+  if (parts[0] === 'kirish' && M === 'POST') {
+    await kirish(req);
     return send(res, 200, { ok: true });
   }
   if (parts[0] === 'admin') return adminApi(req, res, parts);

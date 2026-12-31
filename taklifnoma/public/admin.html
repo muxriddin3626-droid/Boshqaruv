@@ -7,9 +7,21 @@
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/webp" href="/img/seal.webp">
 <link rel="stylesheet" href="/create.css">
+<style>
+#kirSon{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}#kirSon div{padding:10px 6px;border-radius:8px;background:#f8f4ef;text-align:center;font-size:.8rem;color:#6d4b52}#kirSon b{display:block;font-size:1.5rem;color:#4a1424;line-height:1.3}
+#kirKun{display:flex;align-items:flex-end;gap:4px;margin-top:10px}#kirKun div{flex:1;min-width:0;text-align:center;font-size:.68rem;line-height:1.5;color:#6d4b52}#kirKun i{display:block;background:#a5764c;border-radius:4px 4px 0 0;min-height:2px}#kirKun b{color:#2a1a1d}
+#kirDiz{margin:8px 0 0 22px;font-size:.9rem}#kirDiz b{float:right}#kirYangi{margin-top:12px}
+</style>
 </head>
 <body>
 <main style="padding-top:36px">
+  <section id="kirBox" hidden><h2>Saytga kirganlar</h2>
+    <div id="kirSon"></div>
+    <h3>Oxirgi 14 kun</h3><div id="kirKun"></div>
+    <h3>Eng ko'p ko'rilgan dizaynlar (30 kun)</h3><ol id="kirDiz"></ol>
+    <p class="note" id="kirIzoh"></p>
+    <button type="button" id="kirYangi">Yangilash</button>
+  </section>
   <section><h2>Buyurtmalar</h2>
     <form id="login"><label>Admin paroli<input type="password" id="secret" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required></label><label class="ok"><input type="checkbox" id="showPw"> Parolni ko'rsatish</label><p id="msg" role="alert"></p><button>Kirish</button></form>
     <p id="stat"></p><div id="list"></div>
@@ -24,6 +36,10 @@
       <label>Mijozlar savol beradigan telefon yoki Telegram (ixtiyoriy)<input name="contact" maxlength="60"></label>
       <p id="setMsg" role="alert"></p><button>Saqlash</button>
     </form>
+  </section>
+  <section id="belgiBox" hidden><h2>Yozib olishdan himoya</h2>
+    <p class="note">Namunalar va to'lanmagan taklifnomalar ustida "TAKLIF UZ · NAMUNA" belgisi turadi. To'langanida belgi yo'q.</p>
+    <label class="ok"><input type="checkbox" id="belgisiz"> Shu telefonda belgini yashirish (reklama videosi olayotganda)</label>
   </section>
 </main>
 <script src="/admin.js"></script>

@@ -11,6 +11,7 @@ const IDS = process.argv[3] ? process.argv[3].split(',') : Object.keys(CARDS);
   const b = await chromium.launch();
   await Promise.all(IDS.map(async (id) => {
     const p = await b.newPage({ viewport: { width: 390, height: 693 } });
+    await p.addInitScript(() => localStorage.setItem('belgisiz', '1')); // katalog rasmida belgi bo'lmasin
     await p.goto(`${process.argv[2] || 'http://localhost:3000'}/tabrik/namuna?dizayn=${id}`);
     await p.addStyleTag({ content: '#imo,#kuy{display:none!important}#tepa{opacity:1!important}#xat{display:none}#sahna{filter:none!important}' });
     await p.evaluate(() => document.fonts.ready);

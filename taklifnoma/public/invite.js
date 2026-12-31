@@ -87,6 +87,7 @@
     }
     document.querySelector('[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--w2').trim();
     $('draft').hidden = d.active;
+    if (demo || !d.active) Himoya.belgi();
     const names = Events.names(d);
     const ev = Events.of(d);
     $('wText').placeholder = ev.wish;
