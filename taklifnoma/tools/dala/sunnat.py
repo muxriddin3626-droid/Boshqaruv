@@ -1,0 +1,19 @@
+# Sunnat to'yi (yana 12): rasmlar matni. Kesish - sunnat_kes.py, ranglar - sunnat_tema.py
+B=", beautiful storybook illustration, rich warm colors, soft cinematic light, highly detailed, calm empty area in the upper half, no people, no text, no letters"
+O=", highly detailed, soft studio light, isolated on plain white background, centered, full object visible, no text, no letters"
+X=dict(
+xazina=("Treasure cave full of piles of golden coins, jewels, golden jugs at the bottom, warm golden light beam falling from above, dark teal rocky walls","Open wooden treasure chest with golden metal edges overflowing with gold coins and colorful gems"),
+alpomish=("Ancient warriors camp on a green mountain steppe at sunrise, white round yurt tents and red flags at the bottom, snowy mountains, big golden sky","Ancient golden round hero shield with turquoise stones and two crossed curved sabres behind it"),
+kema=("Bright blue sea with small rolling waves, tropical island with palm trees and a white lighthouse at the bottom right, sunny sky with fluffy clouds","Old wooden sailing ship with big white sails and red stripes, side view, toy-like"),
+varrak=("Green spring hills with blooming red poppies and a small clay village at the bottom, huge bright blue sky with light clouds, a few tiny colorful kites far away","Colorful diamond shaped paper kite with bright red, yellow and blue patterns and a long tail with ribbon bows"),
+tulpor=("Wide golden steppe with feather grass at sunset, distant blue mountains, dramatic orange and purple sky, dust in the light","Majestic white horse galloping with golden bridle and red embroidered saddle blanket, side view, flowing mane, facing right"),
+chopon=("Oriental royal hall with carved wooden columns, blue painted ceiling, red carpets and golden embroidered cushions at the bottom, warm light from windows","Black velvet oriental square skullcap hat richly embroidered with white and gold almond ornaments, tubeteika"),
+tunregiston=("Registan square in Samarkand at night, three huge madrasahs with blue tile ornaments illuminated by golden lights at the bottom, deep dark blue starry sky","Ornate golden oriental lantern with colorful turquoise glass, glowing warm light inside"),
+palov=("Uzbek garden courtyard at golden evening, big plane trees, wooden tapchan with red cushions, table with bread and grapes at the bottom, string lights","Big traditional black cast iron cauldron full of uzbek plov rice with carrots and meat and whole garlic on top, light steam"),
+shaxmat=("Luxury palace hall with black and white checkered marble floor, tall white columns, blue velvet curtains, golden chandelier light","Golden and white chess king piece with a shining crown, luxury, tall"),
+yolbars=("Lush green jungle with big tropical leaves at the bottom and both sides, small waterfall, golden sun rays through misty trees, plain light sky in the middle","Cute friendly tiger cub sitting with golden medallion collar, front view, big kind eyes"),
+avto=("Modern night city street with blurred colorful neon lights and wet reflective asphalt at the bottom, deep dark blue sky","Shiny red sports supercar, front view, headlights on, no logo, no license plate"),
+fil=("Royal oriental garden with white marble pavilions, fountains and pink flowers at the bottom, soft pink and golden morning sky","Cute friendly royal elephant with raised trunk, decorated with red and gold embroidered blanket and golden headpiece, side view, facing right"))
+J=[]
+for i,(k,(b,c)) in enumerate(X.items()): J+=[('sn-'+k+'-c',c+O,576,576,700+i),('sn-'+k+'-b',b+B,576,1248,740+i)]
+J+=[('sn-chopon-d',"Seamless flat dark red velvet fabric richly covered with symmetrical golden thread embroidery, oriental uzbek royal robe ornaments, floral arabesque, flat front view texture, no text",576,1248,760)]
