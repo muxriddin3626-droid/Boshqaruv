@@ -69,7 +69,7 @@ Naqshlar: `tools/make_images.py`, `tools/make_patterns.py`, `tools/make_scenes.p
 - Yana 40 ta bayram dizayni (har turga 10 tadan) va 10 ta nikoh dizayni: ochilishlari `public/bayram.js` da 24 xil, dizayn birini `themes.js` dagi `och` bilan tanlaydi (`boron:gul` kabi). Nomlari, ranglari va matn kontrasti `tools/dala/bayram_tema.py` dan chiqadi, rasmlari ro'yxati `bayram3.py`, `bayram4.py`, `bayram5.py` da.
 - Sunnat to'yiga yana 12 dizayn (sunnat to'yida jami 24 ta): har birining ochilishi o'ziniki (`bayram.js`: sandiq, nishon, dengiz, varrak, chopar, chopon, nurshou, qozon, shaxmat, panja, fara, suvsep). Rasmlar matni `tools/dala/sunnat.py`, kesish `sunnat_kes.py`, nom va ranglar `sunnat_tema.py` da.
 - Beshik to'yiga yana 12 dizayn (jami 24): ochilishlari `bayram.js` da (yopinchiq, barglar, suvhalqa, uya, jalyuzi, kozcha, bambuk, kamalak, ip, tugma, poyezd, sirpan); rasmlar `tools/dala/beshik.py`, ranglar `beshik_tema.py`.
-- Himoya: `public/himoya.js` namuna va to'lanmagan sahifalar ustiga "TAKLIF UZ · NAMUNA" belgisini qo'yadi (ekran yozuvini brauzer taqiqlay olmaydi). Egasi o'z telefonida /admin dan yashiradi.
+- Himoya: `public/himoya.js` rasmlarni bosib turib saqlashni qiyinlashtiradi (ekran yozuvini brauzer taqiqlay olmaydi).
 - Kirganlar: `public/kirish.js` -> `POST /api/kirish` -> `visits` jadvali (tasodifiy raqam, IP saqlanmaydi); /admin da ko'rinadi.
 - «Kino» dizayni: `public/kino.js`, manzaralari `tools/make_kino.py` dan.
 - Tillar (o'zbekcha, kirillcha, ruscha, inglizcha): `public/i18n.js`. Egasi o'zi yozgan matn ruscha va inglizchaga o'girilmaydi. Havolaga `?til=ru` qo'shilsa, shu tilda ochiladi.

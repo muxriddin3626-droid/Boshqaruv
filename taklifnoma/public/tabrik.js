@@ -404,7 +404,6 @@
     for (const [k, v] of Object.entries({ '--ac': card.ac, '--to': card.to, '--yo': card.yo, '--qog': card.fon, '--kf': `'${card.font}'` })) root.style.setProperty(k, v);
     body.dataset.id = d.theme;
     body.classList.toggle('och-fon', ['daraxt', 'lola', 'shisha', 'moychechak', 'muzqaymoq', 'eshik', 'oqqush', 'sovga', 'pufak', 'samolyot', 'yara'].includes(d.theme));
-    if (demo || !d.active) Himoya.belgi();
     if (!demo && !d.active) warn("Ko'rib chiqish: maktub hali yuborilmagan");
     $('fon').style.backgroundImage = `url(/img/tb-${d.theme}-fon.webp)`;
     $('bosh').textContent = document.querySelector('.varaq .bosh').textContent = tur.bosh;

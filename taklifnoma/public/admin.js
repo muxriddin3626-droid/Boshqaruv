@@ -64,8 +64,6 @@
     $('login').hidden = true;
     try {
       localStorage.setItem('egasi', '1'); // o'zingizning kirishlaringiz sanalmaydi
-      $('belgisiz').checked = localStorage.getItem('belgisiz') === '1';
-      $('belgiBox').hidden = false;
     } catch {}
     await kirganlar();
     if ($('setBox').hidden) showSet(await (await call('/settings')).json());
@@ -89,7 +87,6 @@
     $('kirBox').hidden = false;
   }
   $('kirYangi').onclick = () => kirganlar().catch((e) => alert(e.message));
-  $('belgisiz').addEventListener('change', () => ($('belgisiz').checked ? localStorage.setItem('belgisiz', '1') : localStorage.removeItem('belgisiz')));
   const f = $('setForm');
   function showSet(s) {
     for (const k of ['card', 'holder', 'price', 'cardPrice', 'contact']) f.elements[k].value = s[k] || '';
