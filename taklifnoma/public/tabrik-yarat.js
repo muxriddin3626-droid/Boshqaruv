@@ -32,7 +32,7 @@
     return c.toDataURL('image/jpeg', 0.82);
   }
   // ---- Jonli ko'rinish ----
-  const now = () => ({ groom: E.groom.value.trim(), from: E.from.value.trim(), text: E.text.value.trim(), photo: shown });
+  const now = () => ({ groom: E.groom.value.trim(), from: E.from.value.trim(), text: E.text.value.trim(), photo: shown, oyin: oyin[theme] });
   let t = 0;
   function live() {
     clearTimeout(t);
@@ -45,11 +45,56 @@
   $('liveLink').addEventListener('click', () => {
     for (const x of [now(), { ...now(), photo: '' }]) try { localStorage.setItem('maktub', JSON.stringify(x)); break; } catch {}
   });
+  // ---- O'yin mazmuni: «Meni bilasanmi?» savollari yoki g'ildirak sovg'alari ----
+  const oyin = { bilasan: { savollar: structuredClone(Cards.SAVOLLAR) }, gildirak: { sovgalar: [...Cards.SOVGALAR] } };
+  const yangi = (tag, o, ...ich) => { const x = Object.assign(document.createElement(tag), o); x.append(...ich); return x; };
+  function oyinForma() {
+    const o = oyin[theme];
+    $('oyBox').hidden = !o;
+    $('matnLab').textContent = Cards.CARDS[theme].tur === 'oyin' ? "O'yindan keyin ochiladigan xat" : 'Matn';
+    $('phLab').textContent = theme === 'sirli' ? "Surat: o'yinda shu surat yig'iladi" : theme === 'juftini' ? "Surat (ixtiyoriy): kartalardan biri shu bo'ladi" : 'Surat (ixtiyoriy)';
+    if (!o) return;
+    const qayta = () => { oyinForma(); live(); };
+    const maydon = (v, max, ph, f, tag = 'input') => yangi(tag, { ...(tag === 'input' ? {} : { rows: 2 }), value: v, maxLength: max, placeholder: ph, ariaLabel: ph, oninput: (e) => { f(e.target.value); live(); } });
+    const ochir = (nom, f) => yangi('button', { type: 'button', className: 'oyx', textContent: '×', ariaLabel: nom, onclick: () => { f(); qayta(); } });
+    if (o.savollar) {
+      $('oyH').textContent = 'Savollaringiz';
+      $('oyIzoh').textContent = "O'zingizga moslab o'zgartiring. To'g'ri javobning yonidagi doirachani belgilang.";
+      $('oyQosh').textContent = "+ Savol qo'shish";
+      $('oyQosh').hidden = o.savollar.length >= 8;
+      $('oyQosh').onclick = () => { o.savollar.push({ s: '', v: ['', ''], t: 0 }); qayta(); $('oyin').lastChild.querySelector('textarea,input').focus(); };
+      $('oyin').replaceChildren(...o.savollar.map((q, i) => {
+        const bosh = yangi('div', { className: 'oyq' }, maydon(q.s, 120, `${i + 1}-savol`, (v) => (q.s = v), 'textarea'));
+        if (o.savollar.length > 1) bosh.append(ochir("Savolni o'chirish", () => o.savollar.splice(i, 1)));
+        const box = yangi('div', { className: 'oys' }, bosh);
+        q.v.forEach((x, j) => {
+          const r = yangi('input', { type: 'radio', name: `togri${i}`, checked: q.t === j, ariaLabel: `${j + 1}-javob to'g'ri`, onchange: () => { q.t = j; live(); } });
+          const qator = yangi('div', { className: 'oyv' }, r, maydon(x, 50, `${j + 1}-javob`, (v) => (q.v[j] = v)));
+          if (q.v.length > 2) qator.append(ochir("Javobni o'chirish", () => { q.v.splice(j, 1); q.t = q.t === j ? 0 : q.t - (q.t > j); }));
+          box.append(qator);
+        });
+        if (q.v.length < 4) box.append(yangi('button', { type: 'button', className: 'oyj', textContent: "+ javob", onclick: () => { q.v.push(''); qayta(); } }));
+        return box;
+      }));
+    } else {
+      $('oyH').textContent = "G'ildirakdagi sovg'alar";
+      $('oyIzoh').textContent = "2 tadan 8 tagacha. Faqat bajara oladiganingizni yozing, unga bittasi chiqadi.";
+      $('oyQosh').textContent = "+ Sovg'a qo'shish";
+      $('oyQosh').hidden = o.sovgalar.length >= 8;
+      $('oyQosh').onclick = () => { o.sovgalar.push(''); qayta(); $('oyin').lastChild.querySelector('textarea,input').focus(); };
+      $('oyin').replaceChildren(...o.sovgalar.map((x, i) => {
+        const q = yangi('div', { className: 'oyq' }, maydon(x, 28, `${i + 1}-sovg'a`, (v) => (o.sovgalar[i] = v)));
+        if (o.sovgalar.length > 2) q.append(ochir("Sovg'ani o'chirish", () => o.sovgalar.splice(i, 1)));
+        return q;
+      }));
+    }
+  }
   function setTheme(id) {
     const c = Cards.CARDS[id];
     const list = Cards.matnlar(id);
     const all = Object.values(Cards.TURLAR).flatMap((x) => x.matn);
     theme = id;
+    oyinForma();
     f.querySelector(`[name=theme][value="${id}"]`).checked = true;
     $('liveName').textContent = c.name;
     $('liveIzoh').textContent = `${Cards.tur(id).name}. ${c.izoh}.`;
@@ -166,7 +211,7 @@
     say('');
     $('save').disabled = true;
     try {
-      const b = { kind: 'tabrik', theme, groom: E.groom.value, from: E.from.value, text: E.text.value, music: E.music.value, password: E.password.value, ...(photo !== undefined ? { photo } : {}) };
+      const b = { kind: 'tabrik', theme, groom: E.groom.value, from: E.from.value, text: E.text.value, music: E.music.value, ...(oyin[theme] ? { oyin: oyin[theme] } : {}), password: E.password.value, ...(photo !== undefined ? { photo } : {}) };
       if (key) {
         await api('PUT', `/t/${slug}`, b);
         say('Saqlandi', true);
@@ -198,6 +243,7 @@
       await rs;
       if (d.kind !== 'tabrik') throw new Error('Maktub topilmadi');
       for (const n of ['groom', 'from', 'text', 'music']) E[n].value = d[n] || '';
+      if (d.oyin) oyin[d.theme] = d.oyin;
       setTheme(d.theme);
       showPhoto(d.photo);
       editMode();

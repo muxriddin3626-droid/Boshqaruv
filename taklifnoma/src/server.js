@@ -427,7 +427,7 @@ async function invitePage(req, res, slug) {
       const d = view(await findInv(slug));
       if (isCard(d)) {
         page = 'tabrik.html';
-        title = `${d.groom}, sizga maktub bor 💌`;
+        title = Cards.CARDS[d.theme].tur === 'oyin' ? `${d.groom}, senga o'yin bor 🎮` : `${d.groom}, sizga maktub bor 💌`;
         desc = "Ochish uchun bosing";
       } else {
         title = `${Events.names(d)} — ${Events.of(d).og}`;

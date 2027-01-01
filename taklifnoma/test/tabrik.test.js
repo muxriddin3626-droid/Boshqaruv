@@ -32,9 +32,9 @@ after(() => server.close());
 test('sevgi va tabriklar: maktub, javob, narx va turi', async () => {
   const Cards = require('../public/cards.js');
   const pub = path.join(__dirname, '..', 'public');
-  const js = ['tabrik.js', 'tabrik-och.js', 'tabrik-zarra.js', 'tabrik-jilva.js'].map((f) => fs.readFileSync(path.join(pub, f), 'utf8')).join('\n');
+  const js = ['tabrik.js', 'tabrik-och.js', 'tabrik-zarra.js', 'tabrik-jilva.js', 'tabrik-oyin.js'].map((f) => fs.readFileSync(path.join(pub, f), 'utf8')).join('\n');
   const TUNES = require('../public/tunes.js');
-  assert.equal(Object.keys(Cards.CARDS).length, 52);
+  assert.equal(Object.keys(Cards.CARDS).length, 58);
   for (const [id, c] of Object.entries(Cards.CARDS)) {
     for (const x of [`img/tb-${id}-fon.webp`, `img/thumb-tb-${id}.webp`, `music/${c.music}.mp3`]) assert.ok(fs.existsSync(path.join(pub, x)), x);
     assert.ok(Object.hasOwn(TUNES, c.music) && Cards.TURLAR[c.tur], id);
@@ -57,6 +57,17 @@ test('sevgi va tabriklar: maktub, javob, narx va turi', async () => {
   assert.equal((await call('GET', `${u}/rsvp`)).status, 403);
   const l = (await call('GET', `${u}/rsvp`, null, c.key)).json;
   assert.deepEqual(l.map((r) => [r.attend, r.prefs]), [[true, ['Ha, boraman!', '14.02.2027, 18:30', 'Kino 🎬', '«Kutaman»']], [false, []]]); // ochilgani bir marta yoziladi
+  // O'yin: savollar tozalanadi, natija yuborganga boradi
+  const O = { ...M, theme: 'bilasan', oyin: { savollar: [{ s: 'Kim?', v: ['Sen', 'Men'], t: 1 }, { s: "Noto'g'ri", v: ['bitta'], t: 0 }, { s: 'x', v: ['a', 'b'], t: 5 }, null] } };
+  const { json: o } = await call('POST', '/api/t', O);
+  const ou = `/api/t/${o.slug}`;
+  assert.deepEqual((await call('GET', ou)).json.oyin.savollar, [{ s: 'Kim?', v: ['Sen', 'Men'], t: 1 }]);
+  assert.equal((await call('POST', '/api/t', { ...O, oyin: { savollar: [{ s: '', v: [], t: 0 }] } })).status, 400);
+  assert.equal((await call('POST', '/api/t', { ...M, theme: 'gildirak', oyin: { sovgalar: ['Gul', ' '] } })).status, 400);
+  assert.equal((await call('POST', `${ou}/javob`, { natija: '4 / 5' })).status, 201);
+  assert.equal((await call('POST', `${u}/javob`, { natija: 'maktubda natija yo\'q' })).status, 400);
+  assert.deepEqual((await call('GET', `${ou}/rsvp`, null, o.key)).json.map((r) => r.prefs), [['🎮 4 / 5']]);
+  assert.ok((await call('GET', `/t/${o.slug}`)).text.includes("senga o'yin bor") || (await call('GET', `/t/${o.slug}`)).text.includes('senga o&#39;yin bor'));
   // Arzon maktubni taklifnomaga aylantirib bo'lmaydi
   assert.equal((await call('PUT', u, INV, c.key)).status, 400);
   assert.equal((await call('PUT', u, { ...M, text: 'Yangi' }, c.key)).json.text, 'Yangi');

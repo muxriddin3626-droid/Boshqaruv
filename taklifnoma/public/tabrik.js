@@ -30,6 +30,7 @@
     try { my = auto && parent !== window ? parent.maktub : Q.has('ozim') ? JSON.parse(localStorage.getItem('maktub')) : null; } catch {}
     const x = { theme, active: true, groom: c.demo[0], from: c.demo[1], text: Cards.matnlar(theme)[0], photo: '', musicUrl: `/music/${c.music}.mp3` };
     if (my) for (const k of ['groom', 'from', 'text', 'photo']) if (typeof my[k] === 'string' && my[k]) x[k] = my[k];
+    if (my && my.oyin && typeof my.oyin === 'object') x.oyin = my.oyin;
     return x;
   }
 
@@ -418,7 +419,13 @@
       $('kuy').hidden = false;
     }
     if (d.photo) new Image().src = d.photo;
-    const o = (OCH[d.theme] || Och2({ d, el, pic, burst, body })[d.theme] || Zarra({ d, el, card })[d.theme] || Jilva({ d, el, card })[d.theme])($('buyum'));
+    const kalit = `yutuq:${slug}:${JSON.stringify((d.oyin && d.oyin.sovgalar) || '')}`;
+    const xotira = { // g'ildirak yutug'i shu telefonda saqlanadi
+      ol() { try { return demo || mine ? null : localStorage.getItem(kalit); } catch { return null; } },
+      qoy(v) { try { if (!demo && !mine) localStorage.setItem(kalit, v); } catch {} },
+    };
+    const natija = (t) => { if (!demo && !mine && d.active) api('/javob', { natija: t }).catch(() => {}); };
+    const o = (OCH[d.theme] || Oyin({ d, el, burst, body, natija, xotira })[d.theme] || Och2({ d, el, pic, burst, body })[d.theme] || Zarra({ d, el, card })[d.theme] || Jilva({ d, el, card })[d.theme])($('buyum'));
     $('imo').textContent = o.imo;
     $('sahna').hidden = false;
     startFx(card.fx);

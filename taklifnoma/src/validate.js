@@ -26,6 +26,20 @@ function cleanCard(b) {
   const d = { kind: 'tabrik', theme: b.theme, groom: str(b.groom, 30), from: str(b.from, 40), text: str(b.text, 700), music: b.music === 'none' || (typeof b.music === 'string' && Object.hasOwn(TUNES, b.music)) ? b.music : 'auto' };
   if (!d.groom) return { error: 'Kimga yuborishingizni yozing' };
   if (!d.text) return { error: 'Matnni yozing' };
+  // O'yinning o'z mazmuni: savollar yoki sovg'alar
+  const o = b.oyin && typeof b.oyin === 'object' ? b.oyin : {};
+  if (d.theme === 'bilasan') {
+    const savollar = list(o.savollar, 8)
+      .map((q) => ({ s: str(q && q.s, 120), v: list(q && q.v, 4).map((x) => str(x, 50)), t: Number(q && q.t) }))
+      .filter((q) => q.s && q.v.length > 1 && q.v.every(Boolean) && Number.isInteger(q.t) && q.t >= 0 && q.t < q.v.length);
+    if (o.savollar && !savollar.length) return { error: 'Kamida bitta savol va ikkita javob yozing' };
+    d.oyin = { savollar: o.savollar ? savollar : Cards.SAVOLLAR };
+  }
+  if (d.theme === 'gildirak') {
+    const sovgalar = list(o.sovgalar, 8).map((x) => str(x, 28)).filter(Boolean);
+    if (o.sovgalar && sovgalar.length < 2) return { error: "Kamida ikkita sovg'a yozing" };
+    d.oyin = { sovgalar: o.sovgalar ? sovgalar : Cards.SOVGALAR };
+  }
   return { data: d };
 }
 // Oluvchining javobi: tugmadagi so'zlardan biri va ixtiyoriy matn, kun, vaqt, joy
@@ -33,6 +47,8 @@ function cleanAnswer(d, b) {
   const t = Cards.tur(d.theme);
   const javob = t.javob.includes(b.javob) ? b.javob : '';
   const matn = str(b.matn, 500);
+  const natija = t === Cards.TURLAR.oyin ? str(b.natija, 90) : ''; // o'yin natijasi
+  if (natija && !javob && !matn) return { yes: false, list: [`🎮 ${natija}`] };
   if (!javob && !matn) return null;
   const kun = isDate(str(b.kun, 10)) ? b.kun.trim().split('-').reverse().join('.') : '';
   const vaqt = isTime(str(b.vaqt, 5)) ? b.vaqt.trim() : '';

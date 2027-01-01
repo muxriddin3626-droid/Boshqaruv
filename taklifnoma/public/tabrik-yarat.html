@@ -38,9 +38,10 @@
     <div class="themes" id="themes" hidden></div></section>
     <section><h2>Maktub</h2>
       <div class="two"><label>Kimga (ismi)<input name="groom" maxlength="30" required></label><label>Kimdan<input name="from" maxlength="40"></label></div>
+      <div id="oyBox" hidden><p class="oyh" id="oyH"></p><p class="note" id="oyIzoh"></p><div id="oyin"></div><button type="button" class="open" id="oyQosh"></button></div>
       <p class="note">Tayyor matnlardan tanlang yoki o'zingiz yozing:</p><div class="matnlar" id="tayyor"></div>
-      <label>Matn<textarea name="text" rows="6" maxlength="700" required></textarea></label>
-      <label>Surat (ixtiyoriy)<input type="file" id="photo" accept="image/*"></label>
+      <label><span id="matnLab">Matn</span><textarea name="text" rows="6" maxlength="700" required></textarea></label>
+      <label><span id="phLab">Surat (ixtiyoriy)</span><input type="file" id="photo" accept="image/*"></label>
       <div id="phBox" hidden><img id="phImg" alt="Tanlangan surat"><button type="button" id="phDel">Suratni olib tashlash</button></div>
       <label>Musiqa<select name="music" id="music"></select></label>
       <label id="pwBox" hidden>Yaratish paroli<input type="password" name="password" autocomplete="off"></label>

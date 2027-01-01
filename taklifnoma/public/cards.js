@@ -4,6 +4,14 @@
 // matn: shu dizaynning o'z matni, ro'yxatda birinchi turadi.
 (function (root) {
   const TURLAR = {
+    oyin: {
+      name: "Sevishganlar o'yini 🎮", bosh: "Senga o'yin bor", savol: "Yana o'ynaymizmi?", javob: ["Ha, yana! 😍", 'Keyingi safar yutaman 😄', "Yuzma-yuz o'ynaylik ❤️"],
+      matn: [
+        "O'yin bahona edi.\nAslida bir necha daqiqa faqat meni o'ylashingni xohlagandim.\nSeni yaxshi ko'raman.",
+        "Sen bilan zerikarli narsa ham o'yinga aylanadi.\nShunday quvnoq bo'lib qolaver.\nYoningda bo'lish mening omadim.",
+        "Yutding!\nSovrini: mening butun e'tiborim, quchog'im va vaqtim.\nXohlagan payting olib ketasan.",
+      ],
+    },
     izhor: {
       name: 'Sevgi izhori', bosh: 'Senga atalgan', savol: 'Javobing qanday?', javob: ['Men ham seni ❤️', 'Yuragim urib ketdi 🙈', 'Yuzma-yuz aytaman'],
       matn: [
@@ -47,6 +55,13 @@
     },
   };
   const CARDS = {
+    // O'yinlar (tabrik-oyin.js)
+    bilasan: { name: "Meni bilasanmi?", tur: 'oyin', demo: ['Madina', 'Sardor'], font: 'Marck Script', ac: '#e0588f', to: '#6b1d4e', yo: '#4e2a44', fon: '#fffafc', fx: { kind: 'petal', colors: ['#ffb3cd', '#ffffff', '#ff8fb5'] }, music: 'ishq', izoh: "O'zingiz haqingizda savol yozasiz, u javob topadi, natijasi sizga keladi", matn: "Savollar tugadi, lekin meni bilib olishing endi boshlandi.\nHar bir javobingni ko'rib kuldim.\nSeni sevaman." },
+    yurakov: { name: "Yuraklarni tut", tur: 'oyin', demo: ['Laylo', 'Jasur'], font: 'Marck Script', ac: '#f0709a', to: '#7a2455', yo: '#57314a', fon: '#fffafb', fx: { kind: 'petal', colors: ['#ffd3e2', '#ffffff'] }, music: 'parvoz', izoh: "Osmondan yurak yog'adi, savatga tutadi. 30 soniya", matn: "Bu yuraklarning hammasi senga yog'di.\nEng kattasini esa osmondan kutma:\nu allaqachon senda." },
+    juftini: { name: "Juftini top", tur: 'oyin', demo: ['Nigora', 'Bobur'], font: 'Marck Script', ac: '#c99a45', to: '#0c3b2d', yo: '#2f4a40', fon: '#fffdf6', fx: { kind: 'dust', colors: ['#ffe9a8', '#ffffff'] }, music: 'vals', izoh: "Xotira o'yini. Surat qo'shsangiz, bitta juft siz bo'lasiz", matn: "Har kartaning bitta jufti bor ekan.\nMen o'zimnikini topib bo'lganman.\nQidirishni to'xtatdim." },
+    sirli: { name: "Sirli surat", tur: 'oyin', demo: ['Zilola', 'Umid'], font: 'Marck Script', ac: '#e0a457', to: '#4a2813', yo: '#54392a', fon: '#fffbf4', fx: { kind: 'dust', colors: ['#ffd99a', '#fff1d6'] }, music: 'pianino', izoh: "Suratingiz 9 bo'lakka bo'linadi, u yig'ib chiqadi", matn: "Bo'laklar joyiga tushdi, surat chiqdi.\nSen kelganingda mening hayotim ham shunday bo'lgan." },
+    gildirak: { name: "Sevgi g'ildiragi", tur: 'oyin', demo: ['Kamola', 'Aziz'], font: 'Marck Script', ac: '#e6b24c', to: '#3b1458', yo: '#4b2f5e', fon: '#fffbf5', fx: { kind: 'star', colors: ['#ffe9a8', '#ffffff', '#ffb8d8'] }, music: 'sahna', izoh: "Sovg'alarni o'zingiz yozasiz, unga bittasi chiqadi", matn: "Nima chiqsa ham, va'damda turaman.\nAslida eng katta yutuq meniki:\nsen borsan." },
+    ikkimiz: { name: "Ikkimizga savollar", tur: 'oyin', demo: ['Sevara', 'Otabek'], font: 'Marck Script', ac: '#f2a65a', to: '#1f2a5c', yo: '#37406b', fon: '#fffcf7', fx: { kind: 'dust', colors: ['#ffd99a', '#ffffff'] }, music: 'arfa', izoh: "Bitta telefonda ikkovingiz: savol yoki topshiriq, 40 ta", matn: "Savollar tugasa ham, sen bilan suhbatim tugamaydi.\nYonimda bo'lganing uchun rahmat." },
     // Jonli kinosahnalar (tabrik-jilva.js)
     atirgul3d: { name: "Jonli atirgul", tur: 'izhor', demo: ["Gulruh", "Sardor"], font: 'Great Vibes', ac: '#e63a55', to: '#2c0610', yo: '#5a1f2c', fon: '#fffafa', fx: { kind: 'dust', colors: ['#ffb9a0', '#ff8f9f', '#ffe3c9'] }, music: 'mingtil-asl', izoh: "Haqiqiydek 3D guncha ochiladi, barmoq bilan aylantirsa bo'ladi", matn: "Oddiy gul bir haftada so'liydi.\nShuning uchun senga so'lmaydiganini topdim.\nMehrim ham xuddi shunday." },
     galaktika: { name: "Suratlar galaktikasi", tur: 'izhor', demo: ["Mohinur", "Asad"], font: 'Marck Script', ac: '#ff7ab8', to: '#120a2c', yo: '#3a2458', fon: '#fdfaff', fx: { kind: 'star', colors: ['#ffd3e6', '#ffffff', '#cfe0ff'] }, music: 'mingtil-asl', izoh: "Suratingiz va ism yulduzlar orasida aylanadi, oxirida yurak bo'ladi", matn: "Olam juda katta deyishadi.\nMeniki esa kichkina: unda bitta sen borsan.\nVa menga shu yetadi." },
@@ -103,8 +118,17 @@
     samolyot: { name: "Qog'oz samolyot", tur: 'kechir', demo: ['Feruza', "Ulug'bek"], font: 'Bad Script', ac: '#e88aa8', to: '#3c4a78', yo: '#455178', fon: '#fdfdff', fx: { kind: 'bird', colors: ['#ffffff', '#f6dff0'] }, music: 'qogoz', izoh: "Samolyotcha aylanib uchib, xat bo'lib ochiladi", matn: "Qo'ng'irog'imga javob bermading, shuning uchun samolyotcha uchirdim.\nIchida bitta so'z bor:\nkechir." },
   };
   // «Lola bahori» da 8-mart matni birinchi turadi
+  // «Meni bilasanmi?» savollari (t: to'g'ri javob raqami) va g'ildirak sovg'alari: mijoz o'zinikiga almashtiradi
+  const SAVOLLAR = [
+    { s: "Men qaysi ichimlikni ko'proq yaxshi ko'raman?", v: ['Choy', 'Qahva', 'Sharbat'], t: 0 },
+    { s: 'Sevimli faslim qaysi?', v: ['Bahor', 'Yoz', 'Kuz', 'Qish'], t: 0 },
+    { s: "Xafa bo'lsam, meni nima xursand qiladi?", v: ["Sening qo'ng'irog'ing", 'Shirinlik', 'Uyqu'], t: 0 },
+    { s: 'Dam olish kuni nimani tanlayman?', v: ['Sen bilan sayr', 'Uyda kino', "Do'stlarim"], t: 0 },
+    { s: 'Birga qayerga borishni orzu qilaman?', v: ['Dengizga', "Tog'ga", 'Samarqandga'], t: 0 },
+  ];
+  const SOVGALAR = ['Kechki ovqat mendan', 'Uzoq quchoq', 'Kino va popkorn', 'Gul olib kelaman', 'Bir kun faqat senga', 'Istagan tilaging', 'Shirinlik mendan', 'Birga sayohat'];
   const API = {
-    TURLAR, CARDS,
+    TURLAR, CARDS, SAVOLLAR, SOVGALAR,
     has: (id) => typeof id === 'string' && Object.hasOwn(CARDS, id),
     tur: (id) => TURLAR[CARDS[id].tur],
     matnlar: (id) => [CARDS[id].matn, ...(id === 'lola' ? [1, 2, 0] : [0, 1, 2]).map((i) => TURLAR[CARDS[id].tur].matn[i])].filter(Boolean),

@@ -39,6 +39,8 @@ Bir kishiga yuboriladigan ismli maktub: sevgi izhori, uchrashuvga taklif, turmus
 Yaratish sahifasi `/tabrik` (`tabrik-yarat.*`), oluvchi ko'radigani `/t/<slug>` (`tabrik.*`), namuna `/tabrik/namuna?dizayn=<id>`.
 Narxi alohida: admin sahifasida yoki `CARD_PRICE` (standart 10 000). To'lov, chek va tasdiq taklifnomaniki bilan bir xil ishlaydi. Oluvchi ochgani va javobi `rsvps` jadvaliga yoziladi.
 Ochilish o'yinlari: birinchi 10 tasi `tabrik.js` (OCH), keyingi 20 tasi `tabrik-och.js` va `tabrik-och.css`, zarrali 12 tasi `tabrik-zarra.js` (minglab zarra yurak, gul, uzuk, keyin ism bo'lib yig'iladi; bosilsa keyingi sahnaga o'tadi). «Mozaika surat» da zarralar mijoz surati bo'ladi. Oxirgi 10 tasi `tabrik-jilva.js`: WebGL va canvas kinosahnalar (3D atirgul, galaktika, ipak, billur, jonli suv); WebGL yo'q telefonda fon rasmi va ism qoladi. Muqovalar: `tools/make_thumbs_tabrik.js`.
+«Sevishganlar o'yini» (6 ta, `tabrik-oyin.js`, `tabrik-oyin.css`): savol-javob, yurak tutish, juftini topish, suratni yig'ish, sovg'a g'ildiragi, ikki kishilik savollar. Savol va sovg'alarni
+mijoz yaratish sahifasida yozadi (`data.oyin`, `validate.js` tozalaydi), o'yin natijasi `/javob` ga `natija` bo'lib boradi va yuborgan odamga ko'rinadi. Rasmlari: `tools/dala/tabrik_oyin.py`, `tabrik_oyin_kes.py`.
 Rasmlar o'zimizniki: `tools/dala/tabrik.py`, `tabrik_kes.py`, `tabrik_maxsus.py`, `tabrik_zarra.py`, `tabrik_jilva.py`, `tabrik_jilva_kes.py`.
 
 ## Telegram bot
