@@ -218,6 +218,10 @@ const ready = (async () => {
   }
   await client.execute('CREATE INDEX IF NOT EXISTS oyin_games_tour ON oyin_games (tour)');
   await client.execute('CREATE INDEX IF NOT EXISTS oyin_users_ref ON oyin_users (ref_by)');
+  // Shularsiz tez-tez keladigan soʻrovlar butun jadvalni oʻqiydi, Turso esa oʻqilgan har qatorni limitdan ayiradi.
+  await client.execute('CREATE INDEX IF NOT EXISTS oyin_parties_at ON oyin_parties (created_at)');
+  await client.execute('CREATE INDEX IF NOT EXISTS oyin_games_black ON oyin_games (black)');
+  await client.execute('CREATE INDEX IF NOT EXISTS oyin_users_visible ON oyin_users (visible, gender)');
   await client.execute("UPDATE oyin_users SET was_m = 1 WHERE gender = 'm' AND was_m = 0");
   // Ismini oʻzi yozganlarning eski 👧/👦 tanlovi bir marta tozalanadi: odamcha endi ismiga qaraydi.
   const once = await client.execute("INSERT OR IGNORE INTO oyin_settings (key, value) VALUES ('figure_by_name', '1')");

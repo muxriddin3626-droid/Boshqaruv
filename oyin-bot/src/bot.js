@@ -8,6 +8,7 @@ const live = require('./live');
 const tour = require('./tour');
 const subs = require('./subs');
 const love = require('./love');
+const rating = require('./rating');
 const rewards = require('./rewards');
 const party = require('./party');
 const call = require('./call');
@@ -1540,13 +1541,9 @@ function createBot({ token, publicUrl, adminIds, apiRoot }) {
   onMenu(MENU.TOP, async (ctx) => {
     const { rows: top, mine } = await rewards.league(ctx.from.id);
     let text = `<b>🏆 Haftalik liga</b>\n${quote(`${top.map((r) => `${MEDALS[r.place - 1] || `${r.place}.`} ${r.icon} ${esc(r.name)} - <b>${r.points}</b>`).join('\n') || 'Bu hafta hali hech kim ochko olmadi. Birinchi boʻling!'}${mine && mine.place > 10 ? `\n...\n${mine.place}. Siz - <b>${mine.points}</b>` : ''}`)}\n\n`;
+    const best = await rating.top(Object.keys(GAME));
     for (const kind of Object.keys(GAME)) {
-      const rows = await db.all(
-        `SELECT name, ${kind} AS r FROM oyin_users u WHERE banned = 0
-           AND EXISTS (SELECT 1 FROM oyin_games g WHERE g.kind = ? AND g.status = 'done' AND min(g.white, g.black) > 0 AND (g.white = u.id OR g.black = u.id))
-         ORDER BY ${kind} DESC LIMIT 5`,
-        kind
-      );
+      const rows = best[kind];
       if (rows.length) text += `<b>${GAME[kind]}</b>\n${quote(rows.map((u, i) => `${MEDALS[i] || `${i + 1}.`} ${esc(u.name)} - <b>${u.r}</b>`).join('\n'))}\n\n`;
     }
     await ctx.reply(text, html(Markup.inlineKeyboard([clubButton('🏆 Liga va sovrinlar', 'league')])));
