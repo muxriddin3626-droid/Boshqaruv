@@ -159,12 +159,12 @@
   // ---- To'lov, havola va javob ----
   async function order() {
     const o = await api('GET', `/t/${slug}/order`);
-    const sum = `${String(o.price).replace(/\B(?=(\d{3})+$)/g, ' ')} so'm`;
+    const sum = `${String(o.price).replace(/\B(?=(\d{3})+$)/g, '\u00a0')} so'm`;
     $('pay').hidden = !o.price;
     $('pubBox').hidden = !o.active;
     $('ulash').hidden = !o.active || !navigator.share;
     $('lOpen').href = `/t/${slug}#korish.${key}`; // egasi ochsa, "o'qildi" deb yozilmaydi
-    $('payForm').hidden = o.status === 'paid' || o.status === 'pending' || !o.card;
+    $('payForm').hidden = ((o.status === 'paid' || o.status === 'pending') && !o.tugagan) || !o.card;
     faol = o.active;
     Contact.show($('payHelp'), o.contact);
     const [h, x] = {
@@ -174,8 +174,11 @@
       rejected: ["Maktub to'xtatildi", "To'lov tushmagan. Pul o'tkazib, chekni qayta yuklang."],
       draft: [`Havolani olish: ${sum}`, o.card ? `Avval maktubni ko'rib chiqing. Ma'qul bo'lsa, shu kartaga ${sum} o'tkazing va skrinshotini yuklang. Havola shu zahoti chiqadi.` : "To'lov kartasi hali qo'yilmagan. Birozdan keyin kiring."],
     }[o.status];
-    $('payHead').textContent = h;
-    $('payText').textContent = x;
+    const kunlik = o.kun ? ` ${o.kun} kun ochiq turadi.` : '', bor = o.active && o.muddat ? ` ${new Date(o.muddat).toLocaleDateString('ru-RU')} gacha ochiq.` : '';
+    const [h2, x2] = o.tugagan && ['paid', 'pending'].includes(o.status) ? ["O'yin muddati tugadi", `Yana ${o.kun} kun o'ynash uchun shu kartaga ${sum} o'tkazing va chekni yuklang. O'yin va yozishmalar saqlangan, qolgan joyidan davom etasiz.`]
+      : [o.kun ? h.replace('Maktub', "O'yin") : h, (o.kun ? x.replace('maktubni', "o'yinni") : x) + (o.status === 'draft' ? kunlik : bor)];
+    $('payHead').textContent = h2;
+    $('payText').textContent = x2;
     $('payCard').textContent = o.card;
     $('payHolder').textContent = o.holder;
   }

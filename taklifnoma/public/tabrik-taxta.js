@@ -365,7 +365,7 @@
         const v = el('div', 'ox-varaq tx-menyu');
         const kim = mine ? OLUVCHI : YUBORGAN;
         const katta = (i, a, b2, f, yoq) => { const t = tugma('tx-tur', '', f); const w = el('span'); w.append(matn('b', '', a), matn('small', '', b2)); t.append(matn('i', '', i), w); t.disabled = !!yoq; return t; };
-        const uz = demo ? "Namuna: uning o'rnida kompyuter" : !d.active ? "To'lovdan keyin ochiladi" : mine && !kalit ? "Yaratish sahifangizdagi «O'yinga kirish» tugmasidan kiring" : "Har kim o'z telefonida, yozishib o'ynaysiz";
+        const uz = demo ? "Namuna: uning o'rnida kompyuter" : d.tugagan ? '15 kun tugadi. Uzaytirilsa, davom etadi' : !d.active ? "To'lovdan keyin ochiladi" : mine && !kalit ? "Yaratish sahifangizdagi «O'yinga kirish» tugmasidan kiring" : "Har kim o'z telefonida, yozishib o'ynaysiz";
         const q = katta('🤖', 'Kompyuter', 'Mashq', null);
         const daraja = el('div', 'tx-dar');
         daraja.append(tugma('', 'Oson', () => boshla('oson')), tugma('', 'Qiyin', () => boshla('qiyin')));

@@ -34,7 +34,9 @@ const sale = () => settings.get().price > 0;
 const configError = () => {
   if (process.env.PRICE && !(Number(process.env.PRICE) > 0)) return "PRICE faqat raqam bo'lishi kerak, masalan 50000";
 };
-const isActive = (row) => !sale() || row.status === 'paid' || row.status === 'pending';
+const tugagan = (row) => sale() && !!row.muddat && row.muddat < Date.now(); // o'yinning 15 kuni
+const isActive = (row) => !sale() || ((row.status === 'paid' || row.status === 'pending') && !tugagan(row));
+const yopiq = (row) => new HttpError(402, tugagan(row) ? "O'yin muddati tugadi. Yuborgan odam uzaytirsa, qolgan joyidan davom etadi" : 'Taklifnoma hali faollashtirilmagan');
 
 class HttpError extends Error {
   constructor(status, message) {
@@ -107,7 +109,7 @@ const slugPart = (s) =>
     .normalize('NFD').replace(/[^a-z0-9]+/g, '') || 'toy';
 
 const findInv = async (slug) => {
-  const row = await db.get('SELECT slug, key_hash, data, status, photo IS NOT NULL AS has_photo, photo_type, updated_at, (SELECT updated_at FROM music m WHERE m.slug = invitations.slug) AS music_at FROM invitations WHERE slug = ?', [slug]);
+  const row = await db.get('SELECT slug, key_hash, data, status, muddat, photo IS NOT NULL AS has_photo, photo_type, updated_at, (SELECT updated_at FROM music m WHERE m.slug = invitations.slug) AS music_at FROM invitations WHERE slug = ?', [slug]);
   if (!row) throw new HttpError(404, 'Taklifnoma topilmadi');
   return row;
 };
@@ -120,7 +122,7 @@ const musicUrl = (row, d) => {
 };
 const view = (row) => {
   const d = JSON.parse(row.data);
-  return { ...d, slug: row.slug, active: isActive(row), hasMusic: !!row.music_at, musicUrl: musicUrl(row, d), photo: row.has_photo ? `/api/t/${row.slug}/photo?v=${row.updated_at}` : '', photoCut: !!row.has_photo && row.photo_type !== 'image/jpeg' };
+  return { ...d, slug: row.slug, active: isActive(row), tugagan: tugagan(row), hasMusic: !!row.music_at, musicUrl: musicUrl(row, d), photo: row.has_photo ? `/api/t/${row.slug}/photo?v=${row.updated_at}` : '', photoCut: !!row.has_photo && row.photo_type !== 'image/jpeg' };
 };
 const owner = async (req, slug) => {
   const row = await findInv(slug);
@@ -145,9 +147,13 @@ const admin = (req) => {
 };
 // Holat o'zgarsa, mijozga Telegramda aytiladi. fresh: faqat chek tekshirilmagan bo'lsa (ikki marta bosilgan tugma)
 async function setStatus(slug, status, fresh) {
-  const { rowsAffected } = await db.run("UPDATE invitations SET status = ?, paid_at = ? WHERE slug = ? AND status <> ? AND (? = 0 OR status IN ('pending', 'review'))", [status, status === 'paid' ? Date.now() : null, slug, status, fresh ? 1 : 0]);
+  const now = Date.now(), d = JSON.parse((await findInv(slug)).data);
+  // O'yin muddati chek yuborilganda boshlangan bo'lsa, o'zgarmaydi; yopiq turgan bo'lsa, shu paytdan boshlanadi
+  const yangi = status === 'paid' && settings.muddatli(d) ? now + settings.MUDDAT * 864e5 : null;
+  const { rowsAffected } = await db.run(`UPDATE invitations SET status = ?, paid_at = ?, muddat = CASE WHEN ? IS NULL OR (status = 'pending' AND muddat > ?) THEN muddat ELSE ? END
+    WHERE slug = ? AND (status <> ? OR (? = 'paid' AND muddat < ?)) AND (? = 0 OR status IN ('pending', 'review'))`, [status, status === 'paid' ? now : null, yangi, now, yangi, slug, status, status, now, fresh ? 1 : 0]);
   if (!rowsAffected) return false;
-  later(bot.statusChanged(slug, JSON.parse((await findInv(slug)).data), status));
+  later(bot.statusChanged(slug, d, status));
   return true;
 }
 const later = (job) => void job.catch((e) => console.error(e.message)); // Telegram sekin bo'lsa ham sayt kutmaydi
@@ -212,11 +218,11 @@ async function adminApi(req, res, [, slug, sub]) {
   }
   if (slug === 'kirganlar') return send(res, 200, await kirganlar());
   if (!slug && req.method === 'GET') {
-    const rows = await db.all(`SELECT slug, data, status, contact, receipt IS NOT NULL AS has_receipt, created_at, paid_at, (SELECT COUNT(DISTINCT who) FROM visits WHERE page = 't:' || invitations.slug) AS korgan
+    const rows = await db.all(`SELECT slug, data, status, muddat, contact, receipt IS NOT NULL AS has_receipt, created_at, paid_at, (SELECT COUNT(DISTINCT who) FROM visits WHERE page = 't:' || invitations.slug) AS korgan
       FROM invitations ORDER BY status IN ('pending', 'review') DESC, created_at DESC LIMIT 500`);
     return send(res, 200, rows.map((r) => {
       const d = JSON.parse(r.data);
-      return { slug: r.slug, names: isCard(d) ? `💌 ${d.groom}` : Events.names(d), date: d.date, theme: isCard(d) ? `${Cards.CARDS[d.theme].name}, ${settings.priceOf(d)} so'm` : d.theme, status: r.status, contact: r.contact, receipt: !!r.has_receipt, korgan: r.korgan, created: r.created_at, paid: r.paid_at };
+      return { slug: r.slug, names: isCard(d) ? `💌 ${d.groom}` : Events.names(d), date: d.date, theme: isCard(d) ? `${Cards.CARDS[d.theme].name}, ${settings.priceOf(d)} so'm` : d.theme, status: r.status, muddat: sale() ? r.muddat : null, contact: r.contact, receipt: !!r.has_receipt, korgan: r.korgan, created: r.created_at, paid: r.paid_at };
     }));
   }
   if (sub === 'receipt' && req.method === 'GET') {
@@ -241,7 +247,7 @@ async function taxta(req, slug) {
   const inv = await findInv(slug);
   const d = JSON.parse(inv.data);
   if (!isCard(d) || Cards.CARDS[d.theme].tur !== 'taxta') throw new HttpError(404, 'Topilmadi');
-  if (!isActive(inv)) throw new HttpError(402, 'Sahifa hali faollashtirilmagan');
+  if (!isActive(inv)) throw yopiq(inv);
   const siz = req.headers['x-edit-key'] ? (await owner(req, slug), 0) : 1;
   limit(req, 'oyin', 6000);
   const now = Date.now(), tur = d.theme, ol = async () => {
@@ -319,7 +325,7 @@ const parseBody = (b) => {
 
 async function api(req, res, parts) {
   const M = req.method;
-  if (parts[0] === 'config' && M === 'GET') return send(res, 200, { password: !!process.env.CREATE_PASSWORD, price: settings.get().price, cardPrice: settings.get().price ? settings.get().cardPrice : 0, contact: settings.get().contact });
+  if (parts[0] === 'config' && M === 'GET') return send(res, 200, { password: !!process.env.CREATE_PASSWORD, price: settings.get().price, cardPrice: settings.get().price ? settings.get().cardPrice : 0, oyinPrice: settings.get().oyinPrice, oyinKun: settings.MUDDAT, contact: settings.get().contact });
   if (parts[0] === 'bot' && M === 'POST') {
     if (!bot.isWebhook(req.headers['x-telegram-bot-api-secret-token'])) throw new HttpError(403, "Ruxsat yo'q");
     await bot.update(await readJson(req, 1_000_000), setStatus);
@@ -351,7 +357,7 @@ async function api(req, res, parts) {
   if (!sub && M === 'GET') {
     const row = await findInv(slug);
     if (!isActive(row)) { // to'lanmaganini faqat egasi ko'radi
-      if (!req.headers['x-edit-key']) throw new HttpError(402, 'Taklifnoma hali faollashtirilmagan');
+      if (!req.headers['x-edit-key']) throw yopiq(row);
       await owner(req, slug);
     }
     return send(res, 200, view(row));
@@ -360,6 +366,8 @@ async function api(req, res, parts) {
     const row = await owner(req, slug);
     const { data, photo } = parseBody(await readJson(req, 2_500_000));
     if (isCard(data) !== isCard(JSON.parse(row.data))) throw new HttpError(400, "Turini o'zgartirib bo'lmaydi"); // narxi boshqa
+    // To'langanidan keyin muddatli o'yin va bir martalik maktub bir-biriga almashmaydi
+    if (sale() && row.status !== 'draft' && settings.muddatli(data) !== settings.muddatli(JSON.parse(row.data))) throw new HttpError(400, "Shashka va shaxmatning narxi boshqa. Buning uchun yangisini yarating");
     await db.run('UPDATE invitations SET data = ?, updated_at = ? WHERE slug = ?', [JSON.stringify(data), Date.now(), slug]);
     await savePhoto(slug, photo);
     return send(res, 200, view(await findInv(slug)));
@@ -367,11 +375,11 @@ async function api(req, res, parts) {
   // To'lov ma'lumoti va chek: faqat taklifnoma egasi
   if (sub === 'order' && M === 'GET') {
     const row = await owner(req, slug);
-    return send(res, 200, { ...settings.get(), price: sale() ? settings.priceOf(JSON.parse(row.data)) : 0, status: sale() ? row.status : 'paid', active: isActive(row), bot: await bot.connectUrl(slug) });
+    return send(res, 200, { ...settings.get(), price: sale() ? settings.priceOf(JSON.parse(row.data)) : 0, status: sale() ? row.status : 'paid', active: isActive(row), muddat: sale() ? row.muddat : null, tugagan: tugagan(row), kun: settings.muddatli(JSON.parse(row.data)) ? settings.MUDDAT : 0, bot: await bot.connectUrl(slug) });
   }
   if (sub === 'order' && M === 'POST') {
     const row = await owner(req, slug);
-    if (!sale() || row.status === 'paid') throw new HttpError(409, "Bu taklifnoma allaqachon faol");
+    if (!sale() || (row.status === 'paid' && !tugagan(row))) throw new HttpError(409, "Bu taklifnoma allaqachon faol");
     if (!settings.get().card) throw new HttpError(409, "To'lov kartasi hali qo'yilmagan. Birozdan keyin urinib ko'ring");
     limit(req, 'order', 20);
     const b = await readJson(req, 2_500_000);
@@ -379,11 +387,14 @@ async function api(req, res, parts) {
     const receipt = cleanPhoto(b.receipt);
     if (!contact) throw new HttpError(400, 'Telefon yoki Telegram manzilingizni yozing');
     if (!receipt) throw new HttpError(400, 'Chek suratini tanlang');
-    if (await db.get('SELECT 1 AS x FROM invitations WHERE receipt = ? AND slug <> ?', [receipt.buf, slug])) throw new HttpError(409, "Bu chek boshqa taklifnoma uchun ishlatilgan. Yangi to'lov chekini yuklang");
-    await db.run("UPDATE invitations SET status = CASE WHEN status IN ('rejected', 'review') THEN 'review' ELSE 'pending' END, contact = ?, receipt = ?, receipt_type = ? WHERE slug = ? AND status <> 'paid'", [contact, receipt.buf, receipt.type, slug]);
+    if (await db.get('SELECT 1 AS x FROM invitations WHERE receipt = ? AND (slug <> ? OR ?)', [receipt.buf, slug, tugagan(row) ? 1 : 0])) throw new HttpError(409, "Bu chek boshqa taklifnoma uchun ishlatilgan. Yangi to'lov chekini yuklang");
+    // Muddati tugagan o'yin: oldingi to'lovi tasdiqlangan mijozga darrov ochiladi, tasdiqlanmaganiniki avval ko'riladi
+    const keyin = tugagan(row) ? (row.status === 'paid' ? 'pending' : 'review') : ['rejected', 'review'].includes(row.status) ? 'review' : 'pending';
+    const muddat = keyin === 'pending' && settings.muddatli(JSON.parse(row.data)) && (row.status !== 'pending') ? Date.now() + settings.MUDDAT * 864e5 : row.muddat;
+    await db.run('UPDATE invitations SET status = ?, muddat = ?, contact = ?, receipt = ?, receipt_type = ? WHERE slug = ? AND status = ? AND muddat IS ?', [keyin, muddat, contact, receipt.buf, receipt.type, slug, row.status, row.muddat]);
     const now = await findInv(slug);
     later(bot.orderSent(slug));
-    if (row.status === 'draft' && now.status === 'pending') later(bot.statusChanged(slug, JSON.parse(now.data), 'pending'));
+    if (row.status !== 'pending' && now.status === 'pending') later(bot.statusChanged(slug, JSON.parse(now.data), 'pending'));
     return send(res, 200, { status: now.status, active: isActive(now) });
   }
   if (sub === 'fikr' && M === 'GET') {

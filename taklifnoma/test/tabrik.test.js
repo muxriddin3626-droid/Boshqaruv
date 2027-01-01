@@ -143,3 +143,53 @@ test('uzoqdan shaxmat: navbat, tomon, taslim va yangi partiya serverda tekshiril
   process.env.PRICE = '50000';
   try { await call('PUT', `/api/t/${c.slug}`, { kind: 'tabrik', theme: 'shashka', groom: 'Lola', text: 'Salom' }, c.key); assert.equal((await call('GET', u)).status, 402); } finally { process.env.PRICE = ''; }
 });
+
+test("shashka va shaxmat 15 kunga ochiladi: muddat, uzaytirish va narxi", async () => {
+  const db = require('../src/db.js');
+  const G = { kind: 'tabrik', theme: 'shashka', groom: 'Lola', from: 'Anvar', text: 'Salom' };
+  Object.assign(process.env, { PRICE: '50000', PAYMENT_CARD: '8600 0000', ADMIN_SECRET: 'juda-uzun-parol' });
+  const adm = (slug, status) => fetch(`${base}/api/admin/${slug}/status`, { method: 'POST', headers: { 'X-Admin-Secret': 'juda-uzun-parol' }, body: JSON.stringify({ status }) });
+  const chek = (n) => `data:image/png;base64,${Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), Buffer.from(`chek-${n}-${'x'.repeat(40)}`)]).toString('base64')}`;
+  const KUN = 864e5;
+  try {
+    const { json: c } = await call('POST', '/api/t', G);
+    const u = `/api/t/${c.slug}`;
+    const order = async () => (await call('GET', `${u}/order`, null, c.key)).json;
+    const tola = (n) => call('POST', `${u}/order`, { contact: '@lola', receipt: chek(n) }, c.key);
+    const eskir = () => db.run('UPDATE invitations SET muddat = ? WHERE slug = ?', [Date.now() - 1000, c.slug]);
+    let o = await order();
+    assert.deepEqual([o.price, o.kun, o.muddat, o.active], [15000, 15, null, false]);
+    assert.deepEqual([(await call('GET', '/api/config')).json.oyinPrice, (await call('GET', '/api/config')).json.oyinKun], [15000, 15]);
+    assert.equal((await tola(1)).status, 200);
+    o = await order();
+    assert.ok(o.active && Math.abs(o.muddat - Date.now() - 15 * KUN) < 5000);
+    const m = o.muddat;
+    await adm(c.slug, 'paid'); // tasdiq muddatni cho'zmaydi
+    assert.equal((await order()).muddat, m);
+    assert.equal((await tola(2)).status, 409);
+    assert.equal((await call('POST', `${u}/oyin`, { partiya: 1, n: 0, y: 'c3d4' })).status, 200);
+    assert.equal((await call('PUT', u, { ...G, theme: 'qahva' }, c.key)).status, 400); // narxi boshqa turga almashmaydi
+    assert.equal((await call('PUT', u, { ...G, groom: 'Laylo' }, c.key)).status, 200);
+    await eskir();
+    const y = await call('GET', `${u}/oyin`);
+    assert.equal(y.status, 402);
+    assert.match(y.json.error, /muddati tugadi/);
+    assert.equal((await call('GET', u)).status, 402);
+    assert.equal((await call('GET', u, null, c.key)).json.tugagan, true);
+    assert.equal((await tola(1)).status, 409); // eski chek o'tmaydi
+    assert.equal((await tola(3)).json.active, true); // oldin to'lagan: darrov ochiladi
+    assert.deepEqual((await call('GET', `${u}/oyin`)).json.y, ['c3d4']); // qolgan joyidan
+    await eskir(); // ikkinchi to'lovi tasdiqlanmagan edi: endi avval admin ko'radi
+    assert.deepEqual((await tola(4)).json, { status: 'review', active: false });
+    await adm(c.slug, 'paid');
+    assert.ok((await order()).muddat > Date.now() + 14.9 * KUN);
+    await eskir();
+    await adm(c.slug, 'paid'); // admin o'zi ham uzaytira oladi
+    assert.equal((await order()).active, true);
+    // Maktub muddatsiz
+    const { json: q } = await call('POST', '/api/t', { ...G, theme: 'qahva' });
+    await adm(q.slug, 'paid');
+    const qo = (await call('GET', `/api/t/${q.slug}/order`, null, q.key)).json;
+    assert.deepEqual([qo.price, qo.kun, qo.muddat, qo.active], [10000, 0, null, true]);
+  } finally { Object.assign(process.env, { PRICE: '', PAYMENT_CARD: '', ADMIN_SECRET: '' }); }
+});

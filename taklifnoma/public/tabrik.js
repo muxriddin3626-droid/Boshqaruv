@@ -396,7 +396,7 @@
       d = demo ? demoData() : await api('');
     } catch (e) {
       root.style.setProperty('--to', '#3a0f1c');
-      return warn(e.status === 402 ? "Bu maktub hali ochilmagan. Yuborgan odamdan so'rang." : e.message);
+      return warn(e.status === 402 ? (/muddati/.test(e.message) ? e.message : "Bu maktub hali ochilmagan. Yuborgan odamdan so'rang.") : e.message);
     }
     card = Cards.CARDS[d.theme];
     tur = Cards.tur(d.theme);

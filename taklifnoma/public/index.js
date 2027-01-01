@@ -45,6 +45,8 @@
   const intro = el('p', 'izoh', "Ismini yozasiz, u ochadi, javobi sizga keladi. O'z so'zlaringiz bilan ko'rish bepul.");
   intro.dataset.event = 'tabrik';
   $('cat').append(intro);
+  const oyinIzoh = el('p', 'izoh'); // shashka va shaxmat narxi
+  oyinIzoh.dataset.event = 'tabrik';
   for (const [tid, t] of Object.entries(Cards.TURLAR)) {
     const box = el('div', 'cat');
     const h = el('h3', 'grp', t.name);
@@ -60,7 +62,7 @@
       a.append(pic, el('h4', '', c.name), el('p', 'izohcha', c.izoh), acts);
       box.append(a);
     }
-    $('cat').append(h, box);
+    $('cat').append(h, ...(tid === 'taxta' ? [oyinIzoh] : []), box);
   }
   // Har guruhdan bir nechtasi ko'rinadi, qolgani tugma bilan ochiladi: sahifa qisqa bo'ladi
   const soni = {};
@@ -87,6 +89,9 @@
     const sum = `${String(cfg.cardPrice).replace(/\B(?=(\d{3})+$)/g, ' ')} so'm`;
     intro.append(el('b', '', ` Havolasi: ${sum}, bir martalik.`));
     $('cardPrice').textContent = sum;
+    const oyin = `${String(cfg.oyinPrice).replace(/\B(?=(\d{3})+$)/g, ' ')} so'm`;
+    $('oyinPrice').textContent = oyin;
+    oyinIzoh.textContent = `${oyin}, ${cfg.oyinKun} kun xohlagancha o'ynaysizlar. Keyin uzaytirsa bo'ladi.`;
     $('narx').hidden = false;
   } else $('payStep').textContent = 'Havolani mehmonlarga yuborasiz';
   Contact.show($('contact'), cfg.contact);

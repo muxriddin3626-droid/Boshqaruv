@@ -40,7 +40,9 @@
         a.target = '_blank';
       }
       a.textContent = o.names;
-      s.textContent = [STATUS[o.status], o.korgan && `${o.korgan} kishi ochgan`, o.contact, o.date && `sana: ${o.date}`, o.theme].filter(Boolean).join(' · ');
+      const tugagan = o.muddat && o.muddat < Date.now();
+      const faol = o.status === 'paid' || o.status === 'pending';
+      s.textContent = [STATUS[o.status], faol && o.muddat && (tugagan ? "15 kuni tugagan, yopiq" : `yana ${Math.ceil((o.muddat - Date.now()) / 864e5)} kun ochiq`), o.korgan && `${o.korgan} kishi ochgan`, o.contact, o.date && `sana: ${o.date}`, o.theme].filter(Boolean).join(' · ');
       info.append(a, s);
       row.append(info);
       if (o.receipt) row.append(btn('Chek', async (b) => {
@@ -56,6 +58,7 @@
         await load();
       };
       if (o.status !== 'paid') row.append(btn(o.receipt ? 'Pul tushgan' : 'Ochib berish', set('paid')));
+      else if (tugagan) row.append(btn('Yana 15 kun ochish', async () => { if (confirm(`${o.names}: yana 15 kunga ochilsinmi?`)) await set('paid')(); }));
       if (['pending', 'review', 'paid'].includes(o.status)) row.append(btn('Bekor qilish', async () => {
         if (confirm(`${o.names}: taklifnoma yopiladi, mehmonlar ocholmaydi. Davom etilsinmi?`)) await set('rejected')();
       }));
@@ -113,7 +116,7 @@
   $('kirYangi').onclick = () => kirganlar().catch((e) => alert(e.message));
   const f = $('setForm');
   function showSet(s) {
-    for (const k of ['card', 'holder', 'price', 'cardPrice', 'contact']) f.elements[k].value = s[k] || '';
+    for (const k of ['card', 'holder', 'price', 'cardPrice', 'oyinPrice', 'contact']) f.elements[k].value = s[k] || '';
     $('temp').hidden = !s.temporary;
     $('setBox').hidden = false;
   }
