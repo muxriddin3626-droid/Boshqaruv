@@ -105,15 +105,23 @@ const matches = (id) =>
 const lastText = (u) =>
   ({ game: "🎲 O'yinga taklif", voice: '🎤 Ovozli xabar', pic: '📷 Rasm', gift: `🎁 ${GIFTS[u.last_text]?.title}` })[u.last_kind] || u.last_text;
 
-const likers = (id) =>
-  db.all(
-    `SELECT u.*, s.day IS NOT NULL AS sup FROM oyin_likes l JOIN oyin_users u ON u.id = l.from_id AND u.banned = 0 AND u.gone = 0 AND u.visible = 1
-     LEFT JOIN oyin_supers s ON s.from_id = u.id AND s.to_id = ?1
+// Oldinda turadiganlar (super like va "Birinchi chiqish") va eng yangi 50 tasi alohida olinadi: yuzlab eski yoqtirishlar har safar oʻqilmaydi.
+const LIKERS = 50;
+async function likers(id, now = Date.now()) {
+  const pick = (more, args) => db.all(
+    `SELECT u.*, l.rowid AS liked, EXISTS (SELECT 1 FROM oyin_supers s WHERE s.from_id = u.id AND s.to_id = ?1) AS sup
+     FROM oyin_likes l JOIN oyin_users u ON u.id = l.from_id AND u.banned = 0 AND u.gone = 0 AND u.visible = 1
      WHERE l.to_id = ?1 AND l.val = 1 AND ${NOT_BLOCKED}
-       AND NOT EXISTS (SELECT 1 FROM oyin_likes m WHERE m.from_id = ?1 AND m.to_id = u.id)
-     ORDER BY sup DESC, u.top_until > ?2 DESC, l.rowid DESC LIMIT 50`,
-    id, Date.now()
+       AND NOT EXISTS (SELECT 1 FROM oyin_likes m WHERE m.from_id = ?1 AND m.to_id = u.id) ${more}
+     ORDER BY l.rowid DESC LIMIT ${LIKERS}`, id, ...args
   );
+  const front = 'AND l.from_id IN (SELECT from_id FROM oyin_supers WHERE to_id = ?1)';
+  const paid = 'AND l.from_id IN (SELECT id FROM oyin_users WHERE top_until > ?2 AND top_until > 0)';
+  const found = new Map((await Promise.all([pick(front, []), pick(paid, [now]), pick('', [])])).flat().map((u) => [u.id, u]));
+  return [...found.values()]
+    .sort((a, b) => b.sup - a.sup || (b.top_until > now) - (a.top_until > now) || b.liked - a.liked)
+    .slice(0, LIKERS);
+}
 
 async function matched(me, id) {
   const row = await db.one(
@@ -660,4 +668,4 @@ function createApi({ auth, social, push, online }) {
 
 const matchIds = async (id) => (await matches(id)).slice(0, 30).map((u) => u.id);
 
-module.exports = { createApi, person, matchIds, facePhoto, voiceFile, picFile, matched, events };
+module.exports = { createApi, likers, person, matchIds, facePhoto, voiceFile, picFile, matched, events };

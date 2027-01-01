@@ -33,7 +33,7 @@ function score(a, b) {
 // Super like bosganlar oldinda, keyin "Birinchi chiqish" olganlar, keyin moslik bo'yicha. Viloyat ta'sir qilmaydi (faqat filtrda).
 const rank = (me, u, paid) => (u.sup ? 1000 : 0) + (paid && subs.onTop(u) ? 500 : 0) + (score(me, u) ?? 45);
 const sorted = (me, list, paid = true) => list.map((u) => [rank(me, u, paid), u]).sort((a, b) => b[0] - a[0]).map(([, u]) => u);
-const deck = async (me) => sorted(me, await db.profiles(me, 40)).slice(0, 10);
+const deck = async (me) => sorted(me, await db.profiles(me, 40)).slice(0, 20);
 
 // Har kuni bitta eng mos odam. Tanlangani kun davomida o'zgarmaydi; javob berilsa yo'qoladi.
 async function pairOf(me, now = Date.now()) {

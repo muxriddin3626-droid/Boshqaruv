@@ -66,13 +66,36 @@ async function pay(id, { coins, xp, points, area = points }, now = Date.now()) {
 }
 
 // Ikki odam bugun davra stolida ham juda ko'p birga o'ynaganmi (kelishib yutishga qarshi).
-async function oftenTogether(a, b) {
-  const rows = await db.all("SELECT seats FROM oyin_parties WHERE status = 'done' AND created_at >= ?", dayStart(dayOf()));
-  return rows.filter((r) => {
-    const people = JSON.parse(r.seats).filter((id) => id > 0);
-    return people.length === 2 && people.includes(a) && people.includes(b);
-  }).length > PAIR_GAMES;
+// Bugungi juftlar xotirada turadi: bazadan kuniga bir marta olinadi, keyin har tugagan stol qoʻshib boriladi.
+let met = null; // { day, pairs: Promise<Map "a:b" -> Set(stol)> }
+const pairKey = (seats) => {
+  const people = seats.filter((id) => id > 0);
+  return people.length === 2 ? people.sort((a, b) => a - b).join(':') : null;
+};
+const mark = (pairs, id, seats) => {
+  const key = pairKey(seats);
+  if (key) pairs.set(key, (pairs.get(key) || new Set()).add(id));
+};
+function today() {
+  const day = dayOf();
+  if (met?.day !== day) {
+    const mine = { day };
+    mine.pairs = db.all("SELECT id, seats FROM oyin_parties WHERE status = 'done' AND created_at >= ?", dayStart(day)).then((rows) => {
+      const pairs = new Map();
+      for (const r of rows) mark(pairs, r.id, JSON.parse(r.seats));
+      return pairs;
+    });
+    mine.pairs.catch(() => met === mine && (met = null));
+    met = mine;
+  }
+  return met.pairs;
 }
+// Stol tugadi (party.js).
+async function sat(t) {
+  const pairs = await today();
+  if (t.born >= dayStart(dayOf())) mark(pairs, t.id, t.seats);
+}
+const oftenTogether = async (a, b) => ((await today()).get(pairKey([a, b]))?.size || 0) > PAIR_GAMES;
 
 // Tugagan o'yin (games.js) uchun. Natija: { w, b } - har kimga berilgani.
 async function game(g) {
@@ -175,11 +198,16 @@ const board = (week, limit = 10) =>
 
 async function league(id, now = Date.now()) {
   const week = weekOf(now);
-  const all = await board(week, 1000);
-  const at = all.findIndex((r) => r.id === id);
+  const [rows, mine] = await Promise.all([board(week), db.one('SELECT points, updated FROM oyin_league WHERE week = ? AND user_id = ?', week, id)]);
+  // Oʻrnim: mendan oldingilar soni. Butun jadval oʻqilmaydi.
+  const above = mine && (await db.one(
+    `SELECT COUNT(*) AS n FROM oyin_league WHERE week = ?1 AND points >= ?2
+       AND (points > ?2 OR updated < ?3 OR (updated = ?3 AND user_id < ?4)) AND user_id NOT IN (SELECT id FROM oyin_users WHERE banned = 1)`,
+    week, mine.points, mine.updated, id
+  )).n;
   return {
-    rows: all.slice(0, 10).map((r, i) => ({ place: i + 1, name: r.name, icon: level(r.xp).icon, points: r.points, me: r.id === id })),
-    mine: at < 0 ? null : { place: at + 1, points: all[at].points },
+    rows: rows.map((r, i) => ({ place: i + 1, name: r.name, icon: level(r.xp).icon, points: r.points, me: r.id === id })),
+    mine: mine ? { place: above + 1, points: mine.points } : null,
     ends: dayStart(week) + 7 * DAY_MS, prizes: PRIZES,
   };
 }
@@ -253,4 +281,4 @@ function methods(fail) {
   };
 }
 
-module.exports = { CHEST, chestAfter, give, nameOf, dayStart, MIN_MOVES, oftenTogether, DAY_MS, dayOf, weekOf, level, pay, game, text, claim, nextStreak, giftFor, buy, wear, wearing, board, league, closeWeeks, badges, methods, PAY, ROBOT_PAY };
+module.exports = { CHEST, chestAfter, give, nameOf, dayStart, MIN_MOVES, oftenTogether, sat, DAY_MS, dayOf, weekOf, level, pay, game, text, claim, nextStreak, giftFor, buy, wear, wearing, board, league, closeWeeks, badges, methods, PAY, ROBOT_PAY };

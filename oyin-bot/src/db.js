@@ -222,6 +222,11 @@ const ready = (async () => {
   await client.execute('CREATE INDEX IF NOT EXISTS oyin_parties_at ON oyin_parties (created_at)');
   await client.execute('CREATE INDEX IF NOT EXISTS oyin_games_black ON oyin_games (black)');
   await client.execute('CREATE INDEX IF NOT EXISTS oyin_users_visible ON oyin_users (visible, gender)');
+  await client.execute('CREATE INDEX IF NOT EXISTS oyin_users_top ON oyin_users (top_until) WHERE top_until > 0');
+  await client.execute('CREATE INDEX IF NOT EXISTS oyin_users_banned ON oyin_users (banned) WHERE banned = 1');
+  await client.execute('CREATE INDEX IF NOT EXISTS oyin_likes_to_val ON oyin_likes (to_id, val)');
+  await client.execute('CREATE INDEX IF NOT EXISTS oyin_supers_to ON oyin_supers (to_id)');
+  await client.execute('CREATE INDEX IF NOT EXISTS oyin_league_place ON oyin_league (week, points DESC, updated, user_id)');
   await client.execute("UPDATE oyin_users SET was_m = 1 WHERE gender = 'm' AND was_m = 0");
   // Ismini oʻzi yozganlarning eski 👧/👦 tanlovi bir marta tozalanadi: odamcha endi ismiga qaraydi.
   const once = await client.execute("INSERT OR IGNORE INTO oyin_settings (key, value) VALUES ('figure_by_name', '1')");
@@ -310,6 +315,23 @@ function profiles(me, limit, only = 0) {
   );
 }
 
-const nextProfile = async (me) => (await profiles(me, 1))[0] || null;
+// Botdagi kartalar: har kartada hamma anketa oʻqilmasin, birdan 10 tasi navbatga olinadi. Koʻrsatishdan oldin har biri hali mosligi tekshiriladi.
+const LINE = 10;
+const LINE_MS = 5 * 60 * 1000;
+const lines = new Map(); // id -> { key, at, ids }
+async function nextProfile(me, now = Date.now()) {
+  const key = [me.want, me.gender, me.f_min, me.f_max, me.f_city, me.f_region, me.region].join('|');
+  const line = lines.get(me.id);
+  if (line && line.key === key && now - line.at < LINE_MS) {
+    while (line.ids.length) {
+      const [u] = await profiles(me, 1, line.ids.shift());
+      if (u) return u;
+    }
+  }
+  const [first, ...rest] = await profiles(me, LINE);
+  if (lines.size > 1000) lines.clear();
+  lines.set(me.id, { key, at: now, ids: rest.map((u) => u.id) });
+  return first || null;
+}
 
 module.exports = { ready, batch, run, all, one, getUser, touchUser, setUser, isAdult, blocked, block, ageFields, profiles, nextProfile };

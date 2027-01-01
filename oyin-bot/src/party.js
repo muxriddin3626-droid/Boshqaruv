@@ -50,7 +50,7 @@ const chatOf = (text) => {
 async function build(row) {
   const t = {
     id: row.id, kind: row.kind, rules: KINDS[row.kind], size: row.size, chat: chatOf(row.chat), open: Boolean(row.open), status: row.status, seats: JSON.parse(row.seats),
-    users: [], moves: [], engine: null, since: Date.now(), turnAt: Date.now(), missed: {}, auto: new Set(),
+    users: [], moves: [], engine: null, since: Date.now(), born: row.created_at || Date.now(), turnAt: Date.now(), missed: {}, auto: new Set(),
     here: new Set(), rewards: {}, saving: Promise.resolve(), freeChat: false,
   };
   await people(t);
@@ -586,6 +586,7 @@ async function finish(t) {
   await save(t);
   const hows = t.rules.result(t.engine);
   const real = t.seats.filter((id, i) => human(id) && !t.auto.has(i));
+  await rewards.sat(t);
   const often = real.length === 2 && (await rewards.oftenTogether(...real));
   for (const [i, id] of t.seats.entries()) {
     if (!real.includes(id) || often) continue;
