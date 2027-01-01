@@ -85,12 +85,24 @@ async function main() {
   await describe(bot).catch((e) => console.error('Bot tavsifi yozilmadi:', e.message));
 
   setInterval(games.sweep, 1000);
+  // Hafta almashgandagina tekshiriladi: har 5 soniyada oʻqilsa, eski haftalar Turso limitini yeb qoʻyadi.
+  let closed = null;
+  const closeWeeks = async () => {
+    const week = rewards.weekOf(Date.now());
+    if (closed === week) return;
+    try {
+      await rewards.closeWeeks(leagueSay);
+      await viloyat.close(async (x) => void jangSay(x).catch((e) => console.error('Viloyatlar jangi eʼloni ketmadi:', e.message)));
+      closed = week;
+    } catch (e) {
+      console.error('Hafta yakunlanmadi:', e.message); // keyingi aylanishda yana urinadi
+    }
+  };
   const fillQueue = async () => {
     await lobby.addRobots().catch((e) => console.error('Navbat xatosi:', e.message));
     await closeStale().catch((e) => console.error('Efir xatosi:', e.message));
     await tour.tick(tourSay).catch((e) => console.error('Turnir xatosi:', e.message));
-    await rewards.closeWeeks(leagueSay).catch((e) => console.error('Liga xatosi:', e.message));
-    await viloyat.close(async (x) => void jangSay(x).catch((e) => console.error('Viloyatlar jangi eʼloni ketmadi:', e.message))).catch((e) => console.error('Viloyatlar jangi xatosi:', e.message));
+    await closeWeeks();
     setTimeout(fillQueue, 5000);
   };
   fillQueue();
@@ -131,6 +143,9 @@ async function main() {
   const watch = nazorat.create(db, warn, () => server.windows());
   const check = () => watch.tick().catch((e) => console.error('Nazorat xatosi:', e.message));
   setInterval(check, nazorat.STEP);
+  const loud = () => nazorat.top().forEach((x) => console.log('Baza sarfi:', x));
+  setTimeout(loud, 6 * 60 * 1000);
+  setInterval(loud, 60 * 60 * 1000);
   setTimeout(() => check().then(() => console.log('Sarf:', JSON.stringify({ ...nazorat.sum, ...nazorat.now }))), 60 * 1000);
   gone.check(bot.telegram).then((n) => n !== null && console.log(`Botni bloklab ketganlar tekshirildi: ${n} kishi yashirildi`)).catch((e) => console.error('Bloklaganlar tekshirilmadi:', e.message));
 

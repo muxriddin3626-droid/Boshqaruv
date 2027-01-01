@@ -13,12 +13,30 @@ const sum = { read: 0, write: 0, out: 0 }; // shu oyda
 const now = { cpu: 0, ram: 0, open: 0, size: 0 };
 
 // Baza har javobda nechta qator oʻqilgani va yozilganini aytadi, lekin kutubxona uni tashlab yuboradi. Shu yerda ushlab qolinadi.
+const heavy = new Map(); // soʻrov matni -> [oʻqilgan qator, necha marta]. Qiymatlari (ism, ID) saqlanmaydi.
+const textOf = (body) => {
+  const { stmt, batch } = JSON.parse(body).requests?.[0] || {};
+  return (stmt || batch?.steps?.[0]?.stmt)?.sql?.replace(/\s+/g, ' ').slice(0, 160) || null;
+};
 async function listen(...args) {
+  const asked = args[0]?.clone ? await args[0].clone().text().then(textOf).catch(() => null) : null;
   const res = await fetch(...args);
   const body = await res.text();
-  for (const [, n] of body.matchAll(/"rows_read":\s*(\d+)/g)) sum.read += Number(n);
+  let read = 0;
+  for (const [, n] of body.matchAll(/"rows_read":\s*(\d+)/g)) read += Number(n);
+  sum.read += read;
+  if (asked) {
+    const [all, n] = heavy.get(asked) || [0, 0];
+    heavy.set(asked, [all + read, n + 1]);
+  }
   for (const [, n] of body.matchAll(/"rows_written":\s*(\d+)/g)) sum.write += Number(n);
   return new Response(body, { status: res.status, statusText: res.statusText, headers: { 'Content-Type': res.headers.get('content-type') || 'text/plain' } });
+}
+// Oxirgi marta soʻralgandan beri eng koʻp oʻqigan soʻrovlar.
+function top(k = 8) {
+  const list = [...heavy].sort((a, b) => b[1][0] - a[1][0]).slice(0, k).map(([sql, [read, n]]) => `${read} qator, ${n} marta: ${sql}`);
+  heavy.clear();
+  return list;
 }
 
 // Server tashqariga yuborgan baytlar.
@@ -102,4 +120,4 @@ function create(db, say, open = () => 0) {
   return { tick };
 }
 
-module.exports = { listen, track, create, signs, text, sum, now, STEP };
+module.exports = { listen, top, track, create, signs, text, sum, now, STEP };
