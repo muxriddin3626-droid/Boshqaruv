@@ -148,6 +148,11 @@ function draw({ groups, game, party }) {
         box.showModal();
       }
     })),
+    el('div', 'quick', ...[['📨', 'Kunlik oʻyin', 'Albatta odam bilan', 'kunlik'], ['🏅', 'Ustozlar yoʻli', '20 ta bosqich', 'yol'], ['🗺', 'Viloyatlar jangi', 'Viloyatingiz uchun', 'jang'], ['🧰', '7 kunlik sandiq', 'Har kuni sovgʻa', 'gift']].map(([icon, name, what, tab]) => {
+      const b = button('', '', () => (location.href = `club?tab=${tab}&from=menu`));
+      b.append(el('b', '', icon), el('span', '', name), el('small', '', what));
+      return b;
+    })),
     button('resume watch', '👀 Jonli oʻyinlarni koʻrish', once(live)),
     ...groups.map(({ key, title, note, games }) => {
       const s = el('section', '', el('h2', '', title), el('p', '', note), el('div', 'grid', ...games.map(card)));

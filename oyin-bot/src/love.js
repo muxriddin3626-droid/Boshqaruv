@@ -20,6 +20,9 @@ const juftlik = require('./juftlik');
 const share = require('./share');
 const aloqa = require('./aloqa');
 const GIFTS = require('./gifts');
+const kunlik = require('./kunlik');
+const ustoz = require('./ustoz');
+const viloyat = require('./viloyat');
 const { KINDS } = require('./rules');
 const katalog = require('./katalog');
 const koruvchi = require('./koruvchi');
@@ -228,6 +231,9 @@ function createApi({ auth, social, push, online }) {
     ...yakka.methods(fail),
     ...katalog.methods(fail),
     ...koruvchi.methods(),
+    ...kunlik.methods(fail),
+    ...ustoz.methods(fail),
+    ...viloyat.methods(fail),
     ...juftlik.methods(fail, social, { matches, matched }),
     ...share.methods(fail, social),
     async me(me) {

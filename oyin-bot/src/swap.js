@@ -6,6 +6,7 @@ const { EventEmitter } = require('events');
 const db = require('./db');
 const games = require('./games');
 const lobby = require('./lobby');
+const robot = require('./robot');
 const party = require('./party');
 const away = require('./away');
 const katalog = require('./katalog');
@@ -22,7 +23,7 @@ let say = { ask: () => {}, over: () => {} }; // sahifasi ochiq boʻlmagan odamga
 
 const isTable = (r) => Array.isArray(r.seats);
 const colorOf = (g) => (games.isRobot(g.players.w) ? 'b' : 'w');
-const live = (r) => (isTable(r) ? party.alone(r) : r.robot && !r.tour && ['waiting', 'active'].includes(r.status));
+const live = (r) => (isTable(r) ? party.alone(r) : r.robot && !r.tour && !Object.values(r.players).some(robot.stepOf) && ['waiting', 'active'].includes(r.status));
 const hostOf = (r) => (isTable(r) ? party.present(r)[0] : r.players[colorOf(r)]);
 const online = (r) => Boolean(r.online?.(isTable(r) ? party.seatOf(r, hostOf(r)) : colorOf(r)));
 const rooms = () => [...games.open(), ...party.active()].filter(live);

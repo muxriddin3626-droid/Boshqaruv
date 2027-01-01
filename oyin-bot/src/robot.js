@@ -26,6 +26,11 @@ if (!isMainThread) {
     { id: -11, name: 'Dilnoza 🤖', figure: 'f' }, { id: -12, name: 'Aziza 🤖', figure: 'f' }, { id: -13, name: 'Shahzoda 🤖', figure: 'f' },
     { id: -14, name: 'Bobur 🤖', figure: 'm' }, { id: -15, name: 'Doston 🤖', figure: 'm' }, { id: -16, name: 'Sherzod 🤖', figure: 'm' },
   ];
+  // "Ustozlar yoʻli" (src/ustoz.js): 20 ta raqib, kuchi tartib raqami bilan oʻsadi. Boshqa joyda oʻynamaydi.
+  const LADDER = ['Shogird Anvar m', 'Quvnoq Lola f', 'Chaqqon Temur m', 'Sinchkov Gulnoza f', 'Botir polvon m', 'Dono Feruza f', 'Epchil Ravshan m', 'Ziyrak Munisa f', 'Sobir aka m', 'Zukko Oydin f',
+    'Toʻlqin sarkarda m', 'Hushyor Barno f', 'Matonatli Islom m', 'Farosatli Zilola f', 'Chempion Rustam m', 'Malika Nodira f', 'Ustoz Karim m', 'Ustoz Saodat f', 'Katta ustoz Hamid m', 'Buyuk ustoz Alpomish m',
+  ].map((x, i) => ({ id: -21 - i, name: `${x.slice(0, -2)} 🤖`, figure: x.at(-1) }));
+  const stepOf = (id) => (id <= -21 && id > -21 - LADDER.length ? -20 - id : 0);
   const SETTING = 'extra_robots';
   let extra = true;
   const levelOf = (id) => Object.keys(ROBOTS).find((k) => ROBOTS[k].some((r) => r.id === id));
@@ -81,6 +86,7 @@ if (!isMainThread) {
   }
 
   async function levelFor(g, id) {
+    if (stepOf(id)) return `y${stepOf(id)}`;
     const own = OWN[levelOf(id)];
     if (own) return own;
     const me = Object.values(g.players).find((x) => !games.isRobot(x));
@@ -94,7 +100,7 @@ if (!isMainThread) {
     g.thinking = true;
     await new Promise((r) => setTimeout(r, delayOf(g, color)));
     g.level ||= await levelFor(g, id).catch(() => 'gentle');
-    if (g.status === 'active' && g.level === 'gentle' && g.kind === 'chess' && hopeless(g.engine.state())) {
+    if (g.status === 'active' && (g.level === 'gentle' || stepOf(id)) && g.kind === 'chess' && hopeless(g.engine.state())) {
       g.thinking = false;
       return games.resign(g, color);
     }
@@ -106,7 +112,7 @@ if (!isMainThread) {
   }
 
   async function init() {
-    for (const { id, name, figure } of [...Object.values(ROBOTS).flat(), ...EXTRA]) {
+    for (const { id, name, figure } of [...Object.values(ROBOTS).flat(), ...EXTRA, ...LADDER]) {
       await db.touchUser({ id, first_name: name });
       await db.setUser(id, { figure });
     }
@@ -127,5 +133,5 @@ if (!isMainThread) {
     extra = on;
   }
 
-  module.exports = { init, pick, forRating, forQueue, seats, fairLevel, levelFor, setExtra, extraOn: () => extra, EXTRA: EXTRA.map((r) => r.id) };
+  module.exports = { LADDER, stepOf, init, pick, forRating, forQueue, seats, fairLevel, levelFor, setExtra, extraOn: () => extra, EXTRA: EXTRA.map((r) => r.id) };
 }

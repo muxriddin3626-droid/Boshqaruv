@@ -3,6 +3,7 @@ import { cardFace } from './cards.js';
 import { figure } from './pieces.js';
 import { sound, burst } from './fx.js';
 import { view as puzzleView } from './puzzle.js';
+import { kunlik, yol, jang } from './maydon.js';
 
 const tg = window.Telegram?.WebApp;
 tg?.ready();
@@ -11,7 +12,7 @@ tg?.setHeaderColor?.('#2b2257');
 tg?.setBackgroundColor?.('#14122b');
 const $ = (s) => document.querySelector(s);
 const query = new URLSearchParams(location.search);
-const TABS = { gift: "🎁 Sovg'a", puzzle: '🧩 Jumboq', quests: '🎯 Topshiriq', friends: '🤝 Doʻstlar', shop: "🛍 Do'kon", league: '🏆 Liga', badges: '🎖 Nishon' };
+const TABS = { gift: '🎁 Sandiq', kunlik: '📨 Kunlik oʻyin', yol: '🏅 Ustozlar', jang: '🗺 Viloyatlar', puzzle: '🧩 Jumboq', quests: '🎯 Topshiriq', friends: '🤝 Doʻstlar', shop: "🛍 Do'kon", league: '🏆 Liga', badges: '🎖 Nishon' };
 let tab = Object.hasOwn(TABS, query.get('tab') || '') ? query.get('tab') : 'gift';
 let club;
 let pals; // do'stlar ro'yxati, tab ochilganda yuklanadi
@@ -19,9 +20,10 @@ let daily;
 let puzzle;
 let calling = null; // o'yinga chaqirilayotgan do'st
 
-if (query.get('from') === 'app' && tg?.BackButton) {
+const home = { app: 'love?tab=play', menu: 'oyinlar' }[query.get('from')];
+if (home && tg?.BackButton) {
   tg.BackButton.show();
-  tg.BackButton.onClick(() => (location.href = 'love?tab=play'));
+  tg.BackButton.onClick(() => (location.href = home));
 }
 
 function el(tag, cls = '', ...kids) {
@@ -67,20 +69,22 @@ function gift() {
   // 7-kundan keyin ham oxirgi katak yonib turadi.
   const done = Math.min(club.streak, club.claim ? 6 : 7);
   const days = club.gifts.map((n, i) =>
-    el('div', `day${i < done ? ' got' : i === done && club.claim ? ' now' : ''}`, el('small', '', `${i + 1}-kun`), el('b', '', i < done ? '✅' : i === 6 ? '🎁' : '🪙'), el('span', '', `+${n}`))
+    el('div', `day${i < done ? ' got' : i === done && club.claim ? ' now' : ''}`, el('small', '', `${i + 1}-kun`), el('b', '', i < done ? '✅' : i === 6 ? '🧰' : '🪙'), el('span', '', `+${n}${i === 6 && club.streak < 7 ? ' va ⭐️' : ''}`))
   );
   const next = club.gifts[Math.min(club.streak, 6)];
+  const { chest } = club;
   return [
     el('h2', '', club.streak ? `🔥 Ketma-ket ${club.streak} kun` : 'Har kuni kiring, tanga oling'),
     el('div', 'days', days),
+    chest && el('div', 'prize', preview[chest.type](chest.key), el('div', '', el('b', '', `⭐️ ${chest.item}`), el('small', '', `${chest.day}-kuni sandiqdan chiqadi. Sotilmaydi! Yana ${chest.day - club.streak} kun`))),
     button('main', club.claim ? `🎁 +${next} tanga olish` : 'Ertaga yana keling', club.claim && (async () => {
       const { got, club: fresh } = await api('claim');
       club = fresh;
       sound('coin');
-      burst('🪙', 14);
+      burst(got.item ? '⭐️🎉🪙' : '🪙', got.item ? 36 : 14);
       tg?.HapticFeedback?.notificationOccurred('success');
       draw();
-      toast(`+${got.coins} tanga!`);
+      toast(got.item ? `Sandiqdan ${got.item} chiqdi! ⭐️` : `+${got.coins} tanga!`);
     })),
     el('p', 'hint', 'Bir kun qoldirsangiz, hisob boshidan boshlanadi.'),
     el('div', 'panel', el('b', '', 'Tanga qanday yigʻiladi'),
@@ -105,7 +109,7 @@ function shop() {
         draw();
         toast(name === 'wear' ? 'Tanlandi ✅' : 'Sotib olindi va tanlandi 🎉');
       };
-      const b = x.on ? button('on', 'Tanlangan') : x.own ? button('', 'Tanlash', () => act('wear')) : button(club.coins >= x.price ? 'buy' : 'buy poor', `${x.price} 🪙`, () => act('buyskin'));
+      const b = x.on ? button('on', 'Tanlangan') : x.own ? button('', 'Tanlash', () => act('wear')) : x.price === null ? button('rare', `🔒 ${x.from}`) : button(club.coins >= x.price ? 'buy' : 'buy poor', `${x.price} 🪙`, () => act('buyskin'));
       b.ariaLabel = `${x.name}: ${b.textContent}`;
       return el('div', 'item', preview[type](x.key), el('b', '', x.name), b);
     })),
@@ -235,7 +239,19 @@ const riddle = () => (puzzle
   ? puzzleView(puzzle, { api, draw, toast, coins: (n) => (club.coins = n) })
   : [el('p', 'hint', 'Yuklanmoqda...')]);
 
+// Yangi boʻlimlar (maydon.js): maʼlumot kelganda chiziladi.
+const fresh = {};
+const field = (name, view) => () => (fresh[name]
+  ? view(fresh[name], { api, draw, toast, button, set: (data) => {
+    fresh[name] = data;
+    draw();
+  } })
+  : [el('p', 'hint', 'Yuklanmoqda...')]);
+
 const load = {
+  kunlik: async () => (fresh.kunlik = await api('kunlik')),
+  yol: async () => (fresh.yol = await api('ustoz')),
+  jang: async () => (fresh.jang = await api('jang')),
   puzzle: async () => (puzzle = await api('puzzle')),
   quests: async () => (daily = await api('quests')),
   friends: async () => (pals = await api('friends')),
@@ -251,7 +267,7 @@ async function refresh() {
   if (tab === now) draw();
 }
 
-const VIEWS = { gift, puzzle: riddle, quests, friends, shop, league, badges };
+const VIEWS = { gift, kunlik: field('kunlik', kunlik), yol: field('yol', yol), jang: field('jang', jang), puzzle: riddle, quests, friends, shop, league, badges };
 
 function draw() {
   const { level: l } = club;

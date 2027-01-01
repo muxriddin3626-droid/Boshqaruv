@@ -16,8 +16,14 @@
 .fr-gold { box-shadow: 0 0 0 3px #ffcf4a, 0 0 0 4px #a56a00, 0 0 8px 2px rgba(255, 200, 60, .55); }
 .fr-fire { box-shadow: 0 0 0 3px #ff7a1a, 0 0 12px 4px rgba(255, 60, 0, .75); animation: frfire 1.1s ease-in-out infinite alternate; }
 .fr-crown { box-shadow: 0 0 0 3px #b98cff, 0 0 0 5px #ffd54f, 0 0 14px 4px rgba(170, 110, 255, .8); }
+/* Sotilmaydiganlar: 7, 14, 21 kunlik sandiqdan va oxirgi ustozdan */
+.fr-yulduz { box-shadow: 0 0 0 3px #8ef0ff, 0 0 0 5px #6a5cff, 0 0 16px 5px rgba(110, 220, 255, .85); animation: fryulduz 1.6s ease-in-out infinite alternate; }
+.fr-usta { box-shadow: 0 0 0 3px #ffe27a, 0 0 0 6px #b3202e, 0 0 18px 5px rgba(255, 190, 60, .9); }
+.bk-yulduz { --b1: #6a5cff; --b2: #0f2a6b; } .bk-yulduz .card.back { border-color: #8ef0ff; background: radial-gradient(circle at 50% 50%, #fff 0 3px, #8ef0ff99 4px 8px, transparent 9px), conic-gradient(from 22deg at 50% 50%, #ffffff33 0 12%, transparent 12% 25%, #ffffff33 25% 37%, transparent 37% 50%, #ffffff33 50% 62%, transparent 62% 75%, #ffffff33 75% 87%, transparent 87%), linear-gradient(160deg, var(--b1), var(--b2)); }
+.ft-yulduz { --f1: #3f6fd8; --f2: #2a2a8c; --f3: #120c3d; }
+@keyframes fryulduz { to { box-shadow: 0 0 0 3px #d9b3ff, 0 0 0 5px #ff6fd0, 0 0 20px 7px rgba(255, 130, 230, .8); } }
 @keyframes frfire { to { box-shadow: 0 0 0 3px #ffc23a, 0 0 18px 6px rgba(255, 110, 0, .85); } }
-@media (prefers-reduced-motion: reduce) { .fr-fire { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .fr-fire, .fr-yulduz { animation: none; } }
 
 /* Natijani ulashish oynasi */
 .share { width: min(380px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 16px; border: 0; border-radius: 22px; background: #211e42; color: #fff; text-align: center; } .share::backdrop { background: rgba(6, 4, 20, .75); }

@@ -2181,3 +2181,40 @@ test('sevishganlar uyi: havola, rozilik, xabarlar va sahifa', async () => {
   await saw(3301, /savolga javob berdi/);
   assert.ok(!(sent.filter((m) => m.chat_id === 3301).some((m) => /Kulishing/.test(m.text || ''))), 'javob xabarda aytilmaydi');
 });
+
+test('kunlik oʻyin: botdan ulanish, doskada yurish va "navbat sizda" xabari', async () => {
+  await msg(4901, '📨 Kunlik oʻyin');
+  assert.match(lastText(4901), /albatta odam bilan/);
+  await press(4901, 'ku:checkers');
+  assert.match(lastText(4901), /joyingiz tayyor/);
+  await press(4902, 'ku:checkers');
+  const told = [await saw(4901, /Raqib topildi/), await saw(4902, /Raqib topildi/)];
+  const id = new URL(told[0].reply_markup.inline_keyboard[0][0].web_app.url).searchParams.get('kunlik');
+  const first = /Birinchi siz/.test(told[0].text) ? 4901 : 4902;
+  const open = async (who, game = id) => {
+    const ws = new WebSocket(`ws://localhost:${port}/ws`);
+    const got = [];
+    ws.on('message', (raw) => got.push(JSON.parse(raw)));
+    await new Promise((r) => ws.on('open', r));
+    ws.send(JSON.stringify({ t: 'kunlik', id: game, initData: initData(who) }));
+    await until(() => got.length, 'kunlik doska');
+    return { ws, got };
+  };
+  const stranger = await open(4903);
+  assert.equal(stranger.got[0].t, 'error');
+  stranger.ws.close();
+  const a = await open(first);
+  const { g } = a.got[0];
+  assert.ok(g.kunlik && g.moves.length);
+  assert.ok(!/490[12]/.test(JSON.stringify({ ...g, id: 0, until: 0 }).replace(/U<\d+>/g, '')), 'Telegram ID chiqmaydi');
+  a.ws.send(JSON.stringify({ t: 'move', id: g.moves[0].id }));
+  await until(() => a.got.find((m) => m.g?.turn === 'b'), 'yurildi');
+  await saw(first === 4901 ? 4902 : 4901, /yurdi, navbat sizda/);
+  a.ws.send(JSON.stringify({ t: 'resign' }));
+  await saw(first, /bekor qilindi/);
+  a.ws.close();
+  for (const [text, re] of [['🏅 Ustozlar yoʻli', /20 ta kompyuter raqib/], ['🗺 Viloyatlar jangi', /viloyatingizni tanlang/], ['🎁 Sandiq va sovgʻa', /7-kuni sandiqdan/]]) {
+    await msg(4901, text);
+    assert.match(lastText(4901), re);
+  }
+});

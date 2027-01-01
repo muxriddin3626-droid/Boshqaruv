@@ -29,11 +29,25 @@ function watch(g, { send }) {
   return [row('cheers', ...g.reactions.map((e) => Object.assign(button('', e, () => send({ t: 'react', emoji: e })), { ariaLabel: `Stiker ${e}` }))), row('actions', button('', '👀 Boshqa oʻyin', others), button('', '▶️ Oʻzim oʻynayman', () => play(g.kind)))];
 }
 
+// Kunlik oʻyin: yurib boʻlgach keyingi oʻyiniga oʻtadi, kutib oʻtirmaydi.
+const tg = window.Telegram?.WebApp;
+const mine = () => (location.href = 'club?tab=kunlik');
+function kunlik(g, { send }) {
+  if (g.status !== 'active') return [button('act', '📨 Yangi kunlik oʻyin', mine), row('actions', button('', '🎮 Hamma oʻyinlar', () => play()))];
+  const give = () => {
+    const ask = 'Taslim boʻlasizmi? Bu magʻlubiyat hisoblanadi.';
+    const go = (ok) => ok && send({ t: 'resign' });
+    if (tg?.initData && tg.isVersionAtLeast?.('6.2')) tg.showConfirm(ask, go);
+    else go(confirm(ask));
+  };
+  return [...(g.turn === g.me ? [] : [button('act', '📋 Boshqa oʻyinlarim', mine)]), row('actions', ...(g.turn === g.me ? [button('', '📋 Oʻyinlarim', mine)] : []), button('', '🎮 Boshqa oʻyin', () => play()), button('', '🏳 Taslim', give))];
+}
+
 // Holat har yurishda keladi, tugmalar esa faqat oʻzgarganda qayta yasaladi.
 export function guest(g, tools) {
-  const now = JSON.stringify([g.status, g.savol?.coins, g.savol?.others]);
+  const now = JSON.stringify([g.status, g.kunlik && g.turn, g.savol?.coins, g.savol?.others]);
   if (now === key) return;
   key = now;
   box.hidden = false;
-  box.replaceChildren(...(g.savol ? savol : watch)(g, tools));
+  box.replaceChildren(...(g.savol ? savol : g.kunlik ? kunlik : watch)(g, tools));
 }

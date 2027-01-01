@@ -117,6 +117,13 @@ const withRobot = locked(async (userId, kind, level) => {
   return 'started';
 });
 
+// Aynan shu robot bilan (src/ustoz.js).
+const against = locked(async (userId, kind, id) => {
+  if (games.activeOf(userId)) return 'playing';
+  await begin(kind, userId, id);
+  return 'started';
+});
+
 // Yangi odam: raqib kutayotgan boʻlsa oʻsha bilan, boʻlmasa kutmasdan robot bilan. Natija: doskasi yoki null
 const quick = locked(async (userId, kind) => {
   const now = games.activeOf(userId);
@@ -180,4 +187,4 @@ const rematch = locked(async (userId, gameId) => {
   return { state: 'offered', rival: repeat ? null : rival.id };
 });
 
-module.exports = { events, hold, meet, swap, unite, locked, begin, search, cancel, addRobots, withRobot, quick, invite, accept, rematch, duel, rivalIn };
+module.exports = { events, hold, meet, swap, unite, locked, begin, search, cancel, addRobots, withRobot, against, quick, invite, accept, rematch, duel, rivalIn };

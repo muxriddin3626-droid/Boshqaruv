@@ -44,13 +44,14 @@ function askAge(asked) {
 }
 
 // Tanishuv ilovasidan yoki rasmli menyudan kelingan bo'lsa, orqaga qaytish tugmasi.
-const back = { app: 'love?tab=play', menu: 'oyinlar' }[query.get('from')];
+const back = { app: 'love?tab=play', menu: 'oyinlar', club: `club?tab=${query.get('kunlik') ? 'kunlik' : 'yol'}` }[query.get('from')];
 if (back && tg?.BackButton) {
   tg.BackButton.show();
   tg.BackButton.onClick(() => (location.href = back));
 }
 const gameId = query.get('game');
 const savolId = query.get('savol'); // videodagi savol
+const kunlikId = query.get('kunlik'); // har yurishga bir kunlik oʻyin
 const watchId = query.get('korish'); // boshqalarning oʻyini
 
 // Bitta telefonda o'ynash: yurishlar shu telefonda saqlanadi, yopib ochilsa davom etadi.
@@ -98,7 +99,7 @@ function playAgain(t, more) {
 
 function connect() {
   ws = new WebSocket(`${location.origin.replace('http', 'ws')}/ws`);
-  ws.onopen = () => (localKind ? openLocal() : savolId || watchId ? send({ d: 1, t: savolId ? 'savol' : 'watch', id: savolId || watchId, initData: tg?.initData || '' }) : send({ d: 1, t: 'join', initData: tg?.initData || '', game: gameId }));
+  ws.onopen = () => (localKind ? openLocal() : savolId || watchId || kunlikId ? send({ d: 1, t: savolId ? 'savol' : kunlikId ? 'kunlik' : 'watch', id: savolId || kunlikId || watchId, initData: tg?.initData || '' }) : send({ d: 1, t: 'join', initData: tg?.initData || '', game: gameId }));
   ws.onmessage = (e) => {
     const msg = unpack(e.data);
     if (msg.t === 'next') {
@@ -577,6 +578,14 @@ const watchText = () => {
   return `${g.check >= 0 ? 'Shoh! ' : ''}${g.players[g.turn].name} yuryapti`;
 };
 
+const span = (ms) => (ms >= 36e5 ? `${Math.floor(ms / 36e5)} soat` : `${Math.max(1, Math.ceil(ms / 6e4))} daqiqa`);
+function kunlikText() {
+  if (g.status !== 'active') return `${g.status === 'done' && g.reason === 'vaqt' ? `${!g.winner ? '🤝 Durang' : g.winner === g.me ? '🏆 Siz yutdingiz!' : '😔 Yutqazdingiz'} - 1 kun ichida yurilmadi` : statusText()}${g.reward ? ` · +${g.reward.coins} 🪙` : ''}`;
+  const left = span(Math.max(0, g.until - Date.now()));
+  if (g.turn !== g.me) return `${g.last?.length ? '✅ Yurdingiz!' : 'Birinchi raqib yuradi.'} Unda ${left} bor, yursa bot yozadi`;
+  return `${tip || (g.kind === 'checkers' && path.length > 1 ? 'Urishni davom ettiring' : `${g.check >= 0 ? 'Shoh! ' : ''}Navbat sizda: ${whatNow()}`)} · ⏳ ${left}`;
+}
+
 function statusText() {
   if (g.status === 'waiting') return 'Raqib doskani ochishi kutilmoqda...';
   if (g.status === 'cancelled') return `O'yin bekor qilindi (${REASONS[g.reason]})`;
@@ -653,6 +662,15 @@ function render() {
     $(`${id} .face`).className = `face fr-${g.players[c].frame}`;
     $(`${id} .rating`).textContent = `${g.players[c].level} ${g.players[c].rating}`;
   }
+  if (g.kunlik) {
+    for (const [id, c] of [['#mine', g.me], ['#rival', rival]]) {
+      $(`${id} .clock`).hidden = true;
+      $(id).className = `player${g.status === 'active' && g.turn === c ? ' moves' : ''}`;
+    }
+    $('#actions').hidden = true;
+    tick();
+    return guest(g, { send });
+  }
   if (g.watch) {
     $('#status').textContent = `${watchText()} · 👀 ${g.eyes}`;
     $('#actions').hidden = true;
@@ -663,8 +681,10 @@ function render() {
   if (g.reward) $('#status').textContent += ` · +${g.reward.coins} 🪙${g.reward.up ? ` · 🎉 ${g.reward.up}` : ''}`;
   $('#brag').hidden = !(g.status === 'done' && g.winner === g.me);
   if (g.bonus) $('#status').textContent += ` · ${g.bonus}`;
-  $('#next').hidden = !g.next;
-  if (g.next) $('#next').textContent = `▶️ Keyingi oʻyin: ${g.next.icon} ${g.next.name}`;
+  $('#next').hidden = !g.next && !(g.ladder && ended());
+  if (g.step) $('#status').textContent += ` · 🏅 ${g.step.step}-bosqich oʻtildi, +${g.step.coins} 🪙`;
+  if (g.ladder) $('#next').textContent = g.step && !g.step.last ? '🏅 Keyingi ustoz' : '🏅 Ustozlar yoʻli';
+  else if (g.next) $('#next').textContent = `▶️ Keyingi oʻyin: ${g.next.icon} ${g.next.name}`;
   $('#rematch').hidden = !ended() || g.tour;
   $('#same').textContent = { asked: '✅ Roziman, yana!', again: '⏳ Kutilmoqda...', search: '🔎 Raqib qidirilmoqda...' }[again] || '🔄 Qayta oʻynash';
   $('#same').className = `act${again === 'asked' ? ' asked' : ''}`;
@@ -737,6 +757,10 @@ const drawLeft = () => counts(document.querySelectorAll('#reactions button, #phr
 
 function tick() {
   if (!g || g.local) return;
+  if (g.kunlik) {
+    $('#status').textContent = kunlikText();
+    return;
+  }
   for (const [id, c] of [['#mine', g.me], ['#rival', g.me === 'w' ? 'b' : 'w']]) {
     const on = g.status === 'active' && g.turn === c;
     const ms = Math.max(0, g.clock[c] - (on ? Date.now() - gotAt : 0));
@@ -760,7 +784,7 @@ $('#brag').onclick = () => {
   openShare({ kind: g.kind, icon, name: name.join(' '), title: 'YUTDIM!', line: g.robot ? 'Kompyuterni yengdim 🤖' : 'Jonli raqibni yengdim 🏆', dare: 'Meni yenga olasanmi?' });
 };
 $('#same').onclick = () => playAgain('again');
-$('#next').onclick = () => playAgain('quick', { kind: g.next.kind });
+$('#next').onclick = () => (g.ladder ? (location.href = 'club?tab=yol') : playAgain('quick', { kind: g.next.kind }));
 $('#newRival').onclick = () => playAgain('search');
 $('#draw').onclick = () => send({ t: 'draw' });
 

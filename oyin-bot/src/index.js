@@ -7,6 +7,8 @@ const away = require('./away');
 const tour = require('./tour');
 const live = require('./live');
 const robot = require('./robot');
+const kunlik = require('./kunlik');
+const viloyat = require('./viloyat');
 const rewards = require('./rewards');
 const party = require('./party');
 const daily = require('./daily');
@@ -52,7 +54,7 @@ process.on('unhandledRejection', (e) => console.error('Ushlanmagan xato:', e));
 
 async function main() {
   await db.ready;
-  const { adminCommands, bot, closeStale, gatherSay, tourSay, leagueSay, girlsSay, topSay, writeHelp, setAge, social } = createBot({ token, publicUrl, adminIds, apiRoot: process.env.TELEGRAM_API_ROOT });
+  const { adminCommands, bot, closeStale, gatherSay, tourSay, leagueSay, jangSay, girlsSay, topSay, writeHelp, setAge, social } = createBot({ token, publicUrl, adminIds, apiRoot: process.env.TELEGRAM_API_ROOT });
   await call.init();
   await gather.init();
   await robot.init();
@@ -88,11 +90,13 @@ async function main() {
     await closeStale().catch((e) => console.error('Efir xatosi:', e.message));
     await tour.tick(tourSay).catch((e) => console.error('Turnir xatosi:', e.message));
     await rewards.closeWeeks(leagueSay).catch((e) => console.error('Liga xatosi:', e.message));
+    await viloyat.close(async (x) => void jangSay(x).catch((e) => console.error('Viloyatlar jangi eʼloni ketmadi:', e.message))).catch((e) => console.error('Viloyatlar jangi xatosi:', e.message));
     setTimeout(fillQueue, 5000);
   };
   fillQueue();
   setInterval(() => party.sweep().catch((e) => console.error('Stol xatosi:', e.message)), 1000);
   setInterval(() => away.tick(), 2000);
+  setInterval(() => kunlik.tick().catch((e) => console.error('Kunlik oʻyin xatosi:', e.message)), 60 * 1000);
   const swapMs = Number(process.env.SWAP_MS ?? 3000); // testlarda 0: oʻchiq
   if (swapMs) setInterval(() => swap.tick(), swapMs);
   // Koʻp odamga yozadi, shuning uchun navbatlarni toʻxtatmasdan alohida yuradi.

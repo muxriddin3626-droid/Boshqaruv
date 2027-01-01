@@ -15,6 +15,10 @@ const LEVELS = {
   medium: { chess: 2, checkers: 4, four: 4, ms: 500, random: 0 },
   hard: { chess: 6, checkers: 12, four: 20, ms: 1200, random: 0 },
 };
+// "Ustozlar yoʻli" (src/ustoz.js): y1 eng oddiysi, y20 eng kuchlisi. [chuqurlik: shaxmat, shashka, tasodifiy yurish ulushi]
+[[1, 1, 0.8], [1, 1, 0.65], [1, 1, 0.5], [1, 1, 0.38], [1, 1, 0.26], [1, 1, 0.14], [2, 2, 0.24], [2, 2, 0.16], [2, 3, 0.1], [2, 3, 0.05],
+  [2, 4, 0], [3, 4, 0.1], [3, 5, 0.06], [3, 5, 0.02], [3, 6, 0], [4, 6, 0.04], [4, 7, 0], [5, 8, 0], [5, 10, 0], [6, 12, 0],
+].forEach(([chess, checkers, random], i) => (LEVELS[`y${i + 1}`] = { chess, checkers, random, ms: 200 + i * 50, mild: i < 2 }));
 const WIN = 100000;
 const TIMEOUT = Symbol('timeout');
 const other = (c) => (c === 'w' ? 'b' : 'w');
@@ -258,7 +262,7 @@ function think(kind, state, level) {
   // Teng yurishlar orasidan har safar har xil tanlansin.
   roots = roots.map((r) => [Math.random(), r]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
   // Yengil robot tayyor yutuqni olmaydi.
-  if (level === 'gentle' && roots.some((r) => r.fixed !== WIN)) roots = roots.filter((r) => r.fixed !== WIN);
+  if ((level === 'gentle' || cfg.mild) && roots.some((r) => r.fixed !== WIN)) roots = roots.filter((r) => r.fixed !== WIN);
   if (roots.length === 1 || Math.random() < cfg.random) return roots[0].id;
 
   const deadline = Date.now() + cfg.ms;

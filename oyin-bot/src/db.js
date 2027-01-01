@@ -96,6 +96,15 @@ const SCHEMA = [
   'CREATE INDEX IF NOT EXISTS oyin_puzzles_day ON oyin_puzzles (day, solved)',
   // Bir kishilik o'yinlar: level - yutilgan bosqichlar, best - rekord, data - mushukcha yoki bo'yalgan rasmlar.
   'CREATE TABLE IF NOT EXISTS oyin_solo (user_id INTEGER NOT NULL, kind TEXT NOT NULL, level INTEGER NOT NULL DEFAULT 0, best INTEGER NOT NULL DEFAULT 0, data TEXT, updated INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, kind))',
+  // Kunlik oʻyin: black = 0 - raqib kutilmoqda, turn_at - oxirgi yurish vaqti (src/kunlik.js).
+  "CREATE TABLE IF NOT EXISTS oyin_kunlik (id TEXT PRIMARY KEY, kind TEXT NOT NULL, white INTEGER NOT NULL, black INTEGER NOT NULL, status TEXT NOT NULL, moves TEXT NOT NULL DEFAULT '', turn_at INTEGER NOT NULL, warned INTEGER NOT NULL DEFAULT 0, winner TEXT, reason TEXT, created_at INTEGER NOT NULL)",
+  'CREATE INDEX IF NOT EXISTS oyin_kunlik_status ON oyin_kunlik (status, turn_at)',
+  'CREATE INDEX IF NOT EXISTS oyin_kunlik_white ON oyin_kunlik (white)',
+  'CREATE INDEX IF NOT EXISTS oyin_kunlik_black ON oyin_kunlik (black)',
+  'CREATE TABLE IF NOT EXISTS oyin_ustoz (user_id INTEGER NOT NULL, kind TEXT NOT NULL, step INTEGER NOT NULL, PRIMARY KEY (user_id, kind))', // oʻtilgan bosqichlar
+  'CREATE TABLE IF NOT EXISTS oyin_jang (week TEXT NOT NULL, user_id INTEGER NOT NULL, region TEXT NOT NULL, points INTEGER NOT NULL, updated INTEGER NOT NULL, PRIMARY KEY (week, user_id, region))', // viloyatlar jangi
+  'CREATE INDEX IF NOT EXISTS oyin_jang_user ON oyin_jang (user_id)',
+  'CREATE TABLE IF NOT EXISTS oyin_jang_weeks (week TEXT PRIMARY KEY, region TEXT)',
   'CREATE TABLE IF NOT EXISTS oyin_weeks (week TEXT PRIMARY KEY, winner INTEGER)',
   'CREATE TABLE IF NOT EXISTS oyin_drafts (code TEXT PRIMARY KEY, name TEXT NOT NULL, age INTEGER NOT NULL, gender TEXT NOT NULL, city TEXT NOT NULL, region TEXT NOT NULL, about TEXT NOT NULL, photo TEXT, owner INTEGER, created_at INTEGER NOT NULL)',
   // Sevishganlar: umumiy uy va daraxt (src/juftlik.js). ended - ajralgan vaqti.
@@ -194,6 +203,7 @@ const ADDED = [
   ['oyin_users', 'call_quiet', 'INTEGER NOT NULL DEFAULT 0'], // shu paytgacha o'yin taklifi bormaydi
   ['oyin_users', 'named', 'INTEGER NOT NULL DEFAULT 0'], // 1 - ismini oʻzi tanlagan, Telegramdagisi yozilmaydi
   ['oyin_users', 'region', 'TEXT'], // viloyat (region.js), city - odam yozgani
+  ['oyin_users', 'area', 'TEXT'], // viloyatlar jangida oʻzi tanlagani (src/viloyat.js)
   ['oyin_users', 'f_region', 'TEXT'], // filtr: faqat shu viloyat
   ['oyin_users', 'girl_gift', 'INTEGER NOT NULL DEFAULT 0'], // anketa sovg'asi berilgan payt
   ['oyin_users', 'girl_said', 'INTEGER NOT NULL DEFAULT 0'],

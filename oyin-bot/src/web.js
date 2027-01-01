@@ -27,11 +27,13 @@ const nazorat = require('./nazorat');
 const farq = require('./farq');
 const savol = require('./savol');
 const koruvchi = require('./koruvchi');
+const kunlik = require('./kunlik');
 
 const DIR = path.join(__dirname, '..', 'public');
 const FILES = {
   '/app/': ['index.html', 'text/html; charset=utf-8'],
   '/app/app.js': ['app.js', 'text/javascript; charset=utf-8'],
+  '/app/maydon.js': ['maydon.js', 'text/javascript; charset=utf-8'],
   '/app/mehmon.js': ['mehmon.js', 'text/javascript; charset=utf-8'],
   '/app/mashina.js': ['mashina.js', 'text/javascript; charset=utf-8'],
   '/app/manzara.js': ['manzara.js', 'text/javascript; charset=utf-8'],
@@ -366,6 +368,27 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
   games.events.on('start', (g) => {
     for (const ws of wss.clients) if (ws.watch && Object.values(g.players).includes(ws.viewer)) send(ws, { t: 'next', game: g.id });
   });
+
+  // ---------- Kunlik oʻyin ----------
+
+  const dailyOf = (id) => [...wss.clients].filter((ws) => ws.kunlik === id && ws.readyState === 1);
+  kunlik.setOnline((id, userId) => dailyOf(id).some((ws) => ws.viewer === userId));
+  async function openKunlik(ws, msg) {
+    const id = verifyInitData(msg.initData, token);
+    if (!id) return send(ws, { t: 'error', text: 'Oʻyinni bot ichidagi tugma orqali qayta oching.' });
+    ws.viewer = id;
+    admitted(ws);
+    const r = await kunlik.get(msg.id);
+    if (!r || !r.black || !kunlik.colorOf(r, id)) return send(ws, { t: 'error', text: 'Bu oʻyin topilmadi.' });
+    ws.kunlik = r.id;
+    return send(ws, { t: 'state', g: await kunlik.view(r, id) });
+  }
+  kunlik.events.on('change', (r, got) => {
+    for (const ws of dailyOf(r.id)) kunlik.view(r, ws.viewer, got).then((g) => send(ws, { t: 'state', g })).catch((e) => console.error('Kunlik oʻyin koʻrsatilmadi:', e.message));
+  });
+  async function kunlikMove(ws, step) {
+    if (!(await kunlik.move(ws.viewer, ws.kunlik, step))) send(ws, { t: 'state', g: await kunlik.view(await kunlik.get(ws.kunlik), ws.viewer) });
+  }
 
   // ---------- Videodagi savol ----------
 
@@ -727,7 +750,12 @@ function createServer({ token, webhook, loadPhoto, writeHelp, setAge, social }) 
       else if (msg.t === 'savol' && Date.now() - (ws.askedAt || 0) > 300) {
         ws.askedAt = Date.now();
         openSavol(ws, msg).catch((e) => console.error('Savol ochilmadi:', e.message));
-      } else if (msg.t === 'move' && ws.savol) savolMove(ws, String(msg.id)).catch((e) => console.error('Savol xatosi:', e.message));
+      } else if (msg.t === 'kunlik' && !ws.kunlik && Date.now() - (ws.askedAt || 0) > 300) {
+        ws.askedAt = Date.now();
+        openKunlik(ws, msg).catch((e) => console.error('Kunlik oʻyin ochilmadi:', e.message));
+      } else if (msg.t === 'move' && ws.kunlik) kunlikMove(ws, String(msg.id)).catch((e) => console.error('Kunlik yurish xatosi:', e.message));
+      else if (msg.t === 'resign' && ws.kunlik) kunlik.resign(ws.viewer, ws.kunlik).catch((e) => console.error('Kunlik oʻyin yopilmadi:', e.message));
+      else if (msg.t === 'move' && ws.savol) savolMove(ws, String(msg.id)).catch((e) => console.error('Savol xatosi:', e.message));
       else if (msg.t === 'hint' && ws.savol && !(ws.savol.step % 2)) {
         ws.savol.say = `💡 ${ws.savol.q.hints[ws.savol.step / 2]}`;
         showSavol(ws);

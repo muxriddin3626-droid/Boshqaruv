@@ -160,6 +160,7 @@ async function finish(g, winner, reason) {
   if (counts) {
     if (!g.robot) await applyRatings(g).catch((e) => console.error('Reyting yangilanmadi:', e.message));
     g.reward = await rewards.game(g).catch((e) => console.error('Mukofot berilmadi:', e.message));
+    if (g.robot) g.step = await require('./ustoz').ended(g).catch((e) => console.error('Ustoz bosqichi yozilmadi:', e.message)); // aylanma bogʻlanish
     // Juda qisqa o'yin (topshiriq uchun ataylab taslim bo'lish) sanalmaydi.
     if (g.moves.length >= rewards.MIN_MOVES) {
       const { played } = require('./daily'); // aylanma bog'lanish: daily do'stlar orqali shu faylga tayanadi
@@ -325,6 +326,7 @@ function view(g, color) {
     freeMsgs: subs.writesFree(g.users[color]) ? null : subs.msgsLeft(g.users[color], g.users[rules.other(color)]), price: subs.FROM, phrases: PHRASES, reactions: reactions(g),
     left: taps.left(g, color, [...reactions(g), ...PHRASES]),
     visit: g.visitor || g.mate ? (g.yes ? 'wait' : true) : false, visitTo: g.visitTo || null, asks: g.allow[rules.other(color)] === 'asked', held: g.held[color] || null, refused: g.allow[color] === false,
+    ladder: g.robot && Object.values(g.players).some((id) => id <= -21), step: g.step || null,
     ...(g.status === 'done' && !g.tour && { next: next.after(g.kind), bonus: g.quests?.[g.players[color]]?.find((q) => q.say)?.say || null }),
   };
 }
