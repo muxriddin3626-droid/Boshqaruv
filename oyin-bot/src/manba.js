@@ -1,7 +1,7 @@
 // Odam qaysi video yoki reklamadan keldi: har biriga alohida havola (t.me/bot?start=v_42).
 const db = require('./db');
 
-const VIDEOS = { bio: 'Bio havolasi', 40: 'Izohga OYIN yoz', 41: 'Zerikdingizmi? (reklama)', 42: 'Shaxmat: kim yutadi?', 43: 'Shashka: kim yutadi?' };
+const VIDEOS = { bio: 'Bio havolasi', 40: 'Izohga OYIN yoz', 41: 'Zerikdingizmi? (reklama)', 42: 'Shaxmat: kim yutadi?', 43: 'Shashka: kim yutadi?', 44: 'Gap topolmay qolganda', 45: 'Juftlik sinovi (TEST)' };
 const KEY = 'manba';
 const FRESH_MS = 2 * 60 * 1000; // hisobi hozirgina ochilgan - yangi odam
 const DAY_MS = 24 * 3600e3;
