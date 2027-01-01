@@ -76,6 +76,7 @@
       return e;
     };
     $('kirSon').replaceChildren(...[['Hozir saytda', k.hozir], ['Bugun', k.bugun], ['Kecha', k.kecha], ['7 kunda', k.hafta], ['30 kunda', k.oy], ['Jami', k.jami]].map(([t, n]) => el('div', el('b', n), t)));
+    $('kirYol').replaceChildren(...[['Saytga kirdi', k.yol.kirdi], ['Namunani ochib ko\'rdi', k.yol.namuna], ['Yaratish sahifasiga o\'tdi', k.yol.yaratish], ['Taklifnoma yaratdi', k.yol.yaratdi], ['To\'lov chekini yubordi', k.yol.chek]].map(([t, n]) => el('li', t, el('b', n))));
     const max = Math.max(1, ...k.kunlar.map((d) => d.n));
     $('kirKun').replaceChildren(...k.kunlar.map((d) => {
       const i = el('i');

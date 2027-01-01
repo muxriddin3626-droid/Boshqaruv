@@ -162,18 +162,22 @@ async function kirish(req) {
   const now = Date.now();
   await db.run('INSERT INTO visits (day, page, who, n, at) VALUES (?, ?, ?, 1, ?) ON CONFLICT (day, page, who) DO UPDATE SET n = n + 1, at = excluded.at', [kun(now), page, id, now]);
 }
+// 2026-12-31 kechasi sinov brauzerlari ham sanalib qolgan: o'sha daqiqalarda namuna ochganlar hisobga olinmaydi (yozuvlar o'chirilmagan)
+const SINOV = `who NOT IN (SELECT who FROM visits WHERE page GLOB '[dm]:*' AND (at BETWEEN 1798738325000 AND 1798738402000 OR at BETWEEN 1798740981000 AND 1798741061000 OR at BETWEEN 1798741187000 AND 1798741239000 OR at BETWEEN 1798743816000 AND 1798743893000 OR at BETWEEN 1798747750000 AND 1798747830000 OR at BETWEEN 1798749565000 AND 1798749611000 OR at BETWEEN 1798752999000 AND 1798753146000))`;
 async function kirganlar() {
   const now = Date.now(), bugun = kun(now), oldin = (n) => kun(now - n * 864e5);
-  const SAYT = "page NOT LIKE 't:%'"; // taklifnoma ochgan mehmonlar alohida sanaladi
-  const [s, kunlar, dizayn, mehmon] = await Promise.all([
+  const SAYT = `page NOT LIKE 't:%' AND ${SINOV}`; // taklifnoma ochgan mehmonlar alohida sanaladi
+  const [s, kunlar, dizayn, mehmon, yol, buyurtma] = await Promise.all([
     db.get(`SELECT COUNT(DISTINCT CASE WHEN at > ? THEN who END) AS hozir, COUNT(DISTINCT CASE WHEN day = ? THEN who END) AS bugun, COUNT(DISTINCT CASE WHEN day = ? THEN who END) AS kecha,
       COUNT(DISTINCT CASE WHEN day >= ? THEN who END) AS hafta, COUNT(DISTINCT CASE WHEN day >= ? THEN who END) AS oy, COUNT(DISTINCT who) AS jami, MIN(day) AS boshi FROM visits WHERE ${SAYT}`, [now - 5 * 60e3, bugun, oldin(1), oldin(6), oldin(29)]),
     db.all(`SELECT day, COUNT(DISTINCT who) AS n FROM visits WHERE ${SAYT} AND day >= ? GROUP BY day`, [oldin(13)]),
-    db.all("SELECT page, COUNT(DISTINCT who) AS n FROM visits WHERE (page LIKE 'd:%' OR page LIKE 'm:%') AND day >= ? GROUP BY page ORDER BY n DESC, page LIMIT 10", [oldin(29)]),
+    db.all("SELECT page, COUNT(DISTINCT who) AS n FROM visits WHERE page GLOB '[dm]:*' AND " + SINOV + " AND day >= ? GROUP BY page ORDER BY n DESC, page LIMIT 10", [oldin(29)]),
     db.get("SELECT COUNT(DISTINCT who) AS n FROM visits WHERE page LIKE 't:%'"),
+    db.get(`SELECT COUNT(DISTINCT who) AS kirdi, COUNT(DISTINCT CASE WHEN page GLOB '[dm]:*' THEN who END) AS namuna, COUNT(DISTINCT CASE WHEN page IN ('/yangi', '/tabrik') THEN who END) AS yaratish FROM visits WHERE ${SAYT}`),
+    db.get('SELECT COUNT(*) AS yaratdi, COUNT(receipt) AS chek FROM invitations WHERE created_at >= (SELECT MIN(at) FROM visits)'),
   ]);
   return {
-    ...s, mehmon: mehmon.n,
+    ...s, mehmon: mehmon.n, yol: { ...yol, ...buyurtma },
     kunlar: Array.from({ length: 14 }, (_, i) => ({ kun: oldin(13 - i), n: kunlar.find((r) => r.day === oldin(13 - i))?.n || 0 })),
     dizayn: dizayn.map((r) => ({ nom: (r.page[0] === 'd' ? THEMES : Cards.CARDS)[r.page.slice(2)]?.name || r.page.slice(2), n: r.n })),
   };

@@ -41,4 +41,10 @@ test('kirganlar: bir odam bir marta, noto\'g\'risi olinmaydi, faqat admin ko\'ra
   assert.deepEqual([k.hozir, k.bugun, k.kecha, k.hafta, k.oy, k.jami, k.mehmon], [2, 2, 0, 2, 2, 3, 1]);
   assert.deepEqual([k.kunlar.length, k.kunlar[13].n, k.dizayn[0].n], [14, 2, 2]);
   assert.equal((await call('GET', '/api/admin', null, adm)).json[0].korgan, 1);
+  assert.deepEqual(k.yol, { kirdi: 3, namuna: 2, yaratish: 0, yaratdi: 1, chek: 0 });
+  // Sinov brauzeri (31-dekabr kechasi) hech qayerda sanalmaydi
+  const s = Date.parse('2026-12-31T20:39:50Z');
+  await db.run('INSERT INTO visits VALUES (?, ?, ?, 1, ?)', ['2027-01-01', 'm:tilsoz', 'd'.repeat(16), s]);
+  const q = (await call('GET', '/api/admin/kirganlar', null, adm)).json;
+  assert.deepEqual([q.jami, q.yol.namuna, q.dizayn.some((x) => x.nom === 'Ming tilda sevgi')], [3, 2, false]);
 });

@@ -1,6 +1,7 @@
 // Kirganlarni sanash: brauzerga tasodifiy raqam beriladi, ism, telefon yoki IP saqlanmaydi. Xizmat egasining o'zi (admin sahifasiga kirgan telefon) sanalmaydi.
 (function () {
   'use strict';
+  if (navigator.webdriver) return; // sinov dasturlari va botlar
   const Q = new URLSearchParams(location.search), p = location.pathname.replace(/(.)\/$/, '$1');
   if (Q.has('auto') || /^#korish\./.test(location.hash)) return; // jonli ko'rinish va egasining ko'rib chiqishi
   let id;
