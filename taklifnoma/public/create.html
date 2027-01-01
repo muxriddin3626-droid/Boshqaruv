@@ -59,7 +59,7 @@
       <label>Manzil<input name="address" maxlength="200"></label>
       <label>Google yoki Yandex xarita havolasi (ixtiyoriy)<input type="url" name="mapUrl" placeholder="https://"></label>
     </section>
-    <section><h2>Kun tartibi va dress-kod</h2>
+    <section><details><summary><h2>Kun tartibi va dress-kod<small>Tayyor turibdi, xohlasangiz o'zgartirasiz</small></h2></summary>
       <label>Kun tartibi: har qatorda vaqt va voqea<textarea name="schedule" rows="6">18:00 Mehmonlarni kutib olish
 18:30 Kelin-kuyovni kutib olish
 19:00 To'y bazmi
@@ -67,8 +67,9 @@
 22:30 Tantana yakuni</textarea></label>
       <label>Dress-kod (bo'sh qolsa, ko'rinmaydi)<input name="dress" maxlength="300" value=""></label>
       <fieldset><legend>Dress-kod ranglari</legend><div class="cols" id="cols"><input type="color" value="#4a1424" aria-label="1-rang"><input type="color" value="#141213" aria-label="2-rang"><input type="color" value="#f4efe8" aria-label="3-rang"><input type="color" value="#b98a8f" aria-label="4-rang"></div></fieldset>
+    </details>
     </section>
-    <section><h2>Anketa</h2>
+    <section><details><summary><h2>Anketa<small>Mehmonlarga savol</small></h2></summary>
       <label>Javob berish muddati (ixtiyoriy)<input type="date" name="rsvpBy"></label>
       <label>Qo'shimcha savol<input name="prefQ" maxlength="120" value="Ichimliklardan nimani afzal ko'rasiz?"></label>
       <label>Variantlar: har biri yangi qatordan<textarea name="prefs" rows="5">Ko'k choy
@@ -76,8 +77,9 @@ Qora choy
 Qahva
 Sharbat
 Mineral suv</textarea></label>
+    </details>
     </section>
-    <section><h2>Musiqa</h2>
+    <section><details><summary><h2>Musiqa<small>Dizaynga mosi qo'yilgan. Boshqasi yoki o'z qo'shig'ingiz</small></h2></summary>
       <div class="tunes" id="tunes"></div>
       <div id="own" hidden>
         <p class="note" id="ownNow" hidden>Qo'shig'ingiz yuklangan. Almashtirish uchun boshqasini tanlang.</p>
@@ -89,10 +91,12 @@ Mineral suv</textarea></label>
           <label class="ok"><input type="checkbox" id="ownRights"> Bu qo'shiqdan foydalanish huquqi menda bor</label>
         </div>
       </div>
+    </details>
     </section>
-    <section><h2>Sovg'a</h2>
+    <section><details><summary><h2>Sovg'a<small>Karta raqami, ixtiyoriy</small></h2></summary>
       <label>Karta raqami (bo'sh qolsa, bo'lim ko'rinmaydi)<input name="card" inputmode="numeric" maxlength="24"></label>
       <label>Karta egasi<input name="cardOwner" maxlength="60"></label>
+    </details>
       <label id="pwBox" hidden>Yaratish paroli<input type="password" name="password" autocomplete="off"></label>
     </section>
     <p id="msg" role="alert"></p>
@@ -106,6 +110,7 @@ Mineral suv</textarea></label>
 <script src="/dala.js"></script>
 <script src="/cut.js"></script>
 <script src="/contact.js"></script>
+<script src="/fikr.js"></script>
 <script src="/kirish.js"></script>
 <script src="/create.js"></script>
 </body>

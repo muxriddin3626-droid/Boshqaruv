@@ -183,6 +183,12 @@ async function kirganlar() {
   };
 }
 
+// Saytda faqat haqiqiy mijoz yozgan va admin tasdiqlagan fikrlar chiqadi
+const FIKR = 'SELECT f.slug, f.name, f.text, f.baho, f.holat, f.created_at AS at, i.data, i.status FROM fikrlar f JOIN invitations i ON i.slug = f.slug';
+const tadbir = (data) => {
+  const d = JSON.parse(data);
+  return isCard(d) ? 'Sevgi va tabriklar' : Events.of(d).name;
+};
 async function adminApi(req, res, [, slug, sub]) {
   if (tooMany(req, 'admin', 10)) throw new HttpError(429, "Juda ko'p urinish. Bir soatdan keyin qayta urinib ko'ring");
   admin(req);
@@ -194,6 +200,14 @@ async function adminApi(req, res, [, slug, sub]) {
       if (settings.get().card !== before.card) later(bot.cardChanged(settings.get()));
     }
     return send(res, 200, { ...settings.get(), temporary: settings.temporary() });
+  }
+  if (slug === 'fikrlar') return send(res, 200, (await db.all(`${FIKR} ORDER BY f.holat = 'new' DESC, f.created_at DESC LIMIT 200`)).map(({ data, ...f }) => ({ ...f, tadbir: tadbir(data) })));
+  if (sub === 'fikr' && req.method === 'POST') {
+    const { holat, at } = await readJson(req, 1000);
+    if (!['ok', 'no'].includes(holat)) throw new HttpError(400, "Holat noto'g'ri");
+    const { rowsAffected } = await db.run('UPDATE fikrlar SET holat = ? WHERE slug = ? AND created_at = ?', [holat, slug, Number(at) || 0]);
+    if (!rowsAffected) throw new HttpError(409, "Mijoz fikrini o'zgartirgan. Sahifani yangilab, qayta o'qing");
+    return send(res, 200, { ok: true });
   }
   if (slug === 'kirganlar') return send(res, 200, await kirganlar());
   if (!slug && req.method === 'GET') {
@@ -248,6 +262,7 @@ async function api(req, res, parts) {
     await kirish(req);
     return send(res, 200, { ok: true });
   }
+  if (parts[0] === 'fikrlar' && M === 'GET') return send(res, 200, (await db.all(`${FIKR} WHERE f.holat = 'ok' AND i.status = 'paid' ORDER BY f.created_at DESC LIMIT 20`)).map((f) => ({ name: f.name, text: f.text, baho: f.baho, tadbir: tadbir(f.data) })));
   if (parts[0] === 'admin') return adminApi(req, res, parts);
   if (parts[0] !== 't') throw new HttpError(404, 'Topilmadi');
   const [, slug, sub, id] = parts;
@@ -303,6 +318,21 @@ async function api(req, res, parts) {
     later(bot.orderSent(slug));
     if (row.status === 'draft' && now.status === 'pending') later(bot.statusChanged(slug, JSON.parse(now.data), 'pending'));
     return send(res, 200, { status: now.status, active: isActive(now) });
+  }
+  if (sub === 'fikr' && M === 'GET') {
+    const row = await owner(req, slug);
+    return send(res, 200, { mumkin: row.status === 'paid', fikr: (await db.get('SELECT name, text, baho, holat FROM fikrlar WHERE slug = ?', [slug])) || null });
+  }
+  if (sub === 'fikr' && M === 'POST') {
+    const row = await owner(req, slug);
+    if (row.status !== 'paid') throw new HttpError(402, "Fikrni to'lov tasdiqlangach yozish mumkin");
+    limit(req, 'fikr', 20);
+    const b = await readJson(req, 10_000);
+    const [name, text, baho] = [str(b.name, 40), str(b.text, 400), Number(b.baho)];
+    if (!name || !text) throw new HttpError(400, 'Ismingiz va fikringizni yozing');
+    if (![1, 2, 3, 4, 5].includes(baho)) throw new HttpError(400, 'Yulduzchani tanlang');
+    await db.run("INSERT INTO fikrlar (slug, name, text, baho, holat, created_at) VALUES (?, ?, ?, ?, 'new', ?) ON CONFLICT (slug) DO UPDATE SET name = excluded.name, text = excluded.text, baho = excluded.baho, holat = 'new', created_at = excluded.created_at", [slug, name, text, baho, Date.now()]);
+    return send(res, 201, { ok: true });
   }
   if (sub === 'music' && M === 'PUT') {
     await owner(req, slug);

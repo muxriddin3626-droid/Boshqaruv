@@ -108,3 +108,7 @@ ko'rinishi `public/designs.css` oxirida, rasmlarini `tools/make_relief.py` nolda
 
 Qizil konvert, yirik gulbargli va ipak bo'limlar almashib keladi. Mantiqi `public/bloom.js` da, rasmlarini
 `tools/make_bloom.py` chizadi. Dress-kod liboslari xaridor tanlagan ranglarda chiqadi.
+
+## Mijozlar fikri
+
+To'lovi tasdiqlangan mijoz tahrirlash sahifasida baho va fikr yozadi (`public/fikr.js`), admin «Saytga chiqarish» ni bosgach bosh sahifada chiqadi. Mijoz fikrini o'zgartirsa, yana tasdiq kerak. Namunadagi «Shu dizaynni tanlash» tugmasi `public/tanlash.js` da, `?ozim` bilan chiqmaydi.

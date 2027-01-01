@@ -30,6 +30,8 @@ const ready = client.batch(
     'CREATE TABLE IF NOT EXISTS bot_chats (slug TEXT NOT NULL, chat TEXT NOT NULL, PRIMARY KEY (slug, chat))', // Telegram xabar oladiganlar
     // Kirganlar: who - brauzerning tasodifiy raqami, page - / /yangi /tabrik, d:dizayn, m:maktub, t:taklifnoma
     'CREATE TABLE IF NOT EXISTS visits (day TEXT NOT NULL, page TEXT NOT NULL, who TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 1, at INTEGER NOT NULL, PRIMARY KEY (day, page, who))',
+    // Mijozlar fikri: bitta taklifnomadan bitta. holat: new (admin ko'rmagan), ok (saytda turibdi), no (yashirilgan)
+    "CREATE TABLE IF NOT EXISTS fikrlar (slug TEXT PRIMARY KEY, name TEXT NOT NULL, text TEXT NOT NULL, baho INTEGER NOT NULL, holat TEXT NOT NULL DEFAULT 'new', created_at INTEGER NOT NULL)",
     'CREATE INDEX IF NOT EXISTS rsvps_slug ON rsvps (slug)',
     'CREATE INDEX IF NOT EXISTS visits_page ON visits (page, who)',
     'CREATE INDEX IF NOT EXISTS wishes_slug ON wishes (slug)',

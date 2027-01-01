@@ -8,3 +8,10 @@ main.wide{max-width:1040px;margin-top:0;padding-top:36px}main h2{font-size:1.4re
 @media(max-width:480px){.cat{grid-template-columns:1fr 1fr;gap:20px 14px}.acts{flex-direction:column}.cat .open{flex:none}}
 #tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}.tab{flex:none;padding:0 16px;font-size:.9rem}.tab[aria-pressed=true]{background:#4a1424;color:#fff}.yakka{display:none}
 .izoh{max-width:620px;margin-bottom:22px}.izohcha{font-size:.82rem;line-height:1.45;color:#6d4b52;margin-top:2px}
+
+header{padding:44px 20px 52px}.narx{margin-top:16px!important;font-size:.95rem}.narx b{font-size:1.2rem;color:#f0d9ae;white-space:nowrap}.narx i{display:block;height:2px}.cta{margin-top:18px}.bepul{font-size:.86rem;margin-top:12px!important}
+.qadam{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;list-style:none;padding:0;max-width:none;margin-bottom:34px;counter-reset:q}.qadam li{counter-increment:q;text-align:center;font-size:.86rem;line-height:1.4;margin:0}.qadam li:before{content:counter(q);display:block;width:34px;line-height:34px;margin:0 auto 8px;border-radius:50%;background:#4a1424;color:#fff;font-weight:600}
+#dizaynlar{scroll-margin-top:12px}#tabs{position:sticky;top:0;z-index:5;background:#f4efe8;padding:10px 0;margin-bottom:16px}.yana{grid-column:1/-1;justify-self:center;background:#4a1424;color:#fff;min-height:48px;padding:0 26px}
+#fikrlar{margin-bottom:34px}#fikrQator{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:10px}#fikrQator figure{flex:none;width:min(290px,82vw);scroll-snap-align:start;background:#fff;border-radius:12px;padding:18px;overflow-wrap:anywhere}.yulduz{color:#a5764c;letter-spacing:2px;font-size:1.1rem}#fikrQator blockquote{margin:6px 0 12px;font-size:.92rem}#fikrQator figcaption{font-weight:600;font-size:.9rem}#fikrQator small{display:block;font-weight:400;color:#6d4b52}
+@media(max-width:700px){#tabs{flex-wrap:nowrap;overflow-x:auto;margin-inline:-14px;padding-inline:14px;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}}
+.cat article{display:flex;flex-direction:column}.cat .acts{margin-top:auto;padding-top:8px}.cat article[hidden]{display:none}

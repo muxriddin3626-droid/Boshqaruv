@@ -201,6 +201,7 @@
       setTheme(d.theme);
       showPhoto(d.photo);
       editMode();
+      Fikr(api, slug).catch(() => {});
     } catch (e) {
       f.hidden = true;
       $('sub').textContent = e.message;

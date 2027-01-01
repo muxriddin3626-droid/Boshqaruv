@@ -65,8 +65,31 @@
     try {
       localStorage.setItem('egasi', '1'); // o'zingizning kirishlaringiz sanalmaydi
     } catch {}
-    await kirganlar();
+    await Promise.all([kirganlar(), fikrlar()]);
     if ($('setBox').hidden) showSet(await (await call('/settings')).json());
+  }
+  async function fikrlar() {
+    const list = await (await call('/fikrlar')).json();
+    $('fikrIzoh').textContent = list.length ? "«Saytga chiqarish» ni bossangiz, fikr bosh sahifada ko'rinadi." : "Hali fikr yo'q. To'lovi tasdiqlangan mijozning tahrirlash sahifasida «Xizmatimiz yoqdimi?» bo'limi chiqadi, yozgani shu yerga tushadi.";
+    $('fikrList').replaceChildren(...list.map((x) => {
+      const row = document.createElement('div');
+      const info = document.createElement('div');
+      const s = document.createElement('small');
+      row.className = 'row';
+      row.style.flexWrap = 'wrap';
+      info.style.flexBasis = '220px';
+      s.textContent = [x.name, x.tadbir, x.holat === 'ok' && x.status !== 'paid' ? "taklifnoma bekor qilingan, ko'rinmaydi" : { new: 'yangi', ok: 'saytda turibdi', no: 'yashirilgan' }[x.holat]].join(' · ');
+      info.append(`${'★'.repeat(x.baho)} ${x.text}`, s);
+      row.append(info);
+      const set = (holat) => async () => {
+        await call(`/${x.slug}/fikr`, { holat, at: x.at });
+        await fikrlar();
+      };
+      if (x.holat !== 'ok') row.append(btn('Saytga chiqarish', set('ok')));
+      if (x.holat !== 'no') row.append(btn('Yashirish', set('no')));
+      return row;
+    }));
+    $('fikrBox').hidden = false;
   }
   async function kirganlar() {
     const k = await (await call('/kirganlar')).json();

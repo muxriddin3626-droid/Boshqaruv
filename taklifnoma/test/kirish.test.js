@@ -48,3 +48,25 @@ test('kirganlar: bir odam bir marta, noto\'g\'risi olinmaydi, faqat admin ko\'ra
   const q = (await call('GET', '/api/admin/kirganlar', null, adm)).json;
   assert.deepEqual([q.jami, q.yol.namuna, q.dizayn.some((x) => x.nom === 'Ming tilda sevgi')], [3, 2, false]);
 });
+
+test('fikr: faqat tasdiqlangan mijoz yozadi, admin ruxsatisiz chiqmaydi', async () => {
+  const adm = { 'x-admin-secret': 'sinov-paroli-123' };
+  const { slug, key } = (await call('POST', '/api/t', { groom: 'Ali', bride: 'Vali', date: '2027-05-15', time: '18:00', venue: 'Saroy' })).json;
+  const egasi = { 'x-edit-key': key };
+  const f = { name: 'Ali', text: '<b>Yoqdi</b>', baho: 5 };
+  const yoz = async (b, h) => (await call('POST', `/api/t/${slug}/fikr`, b, h)).status;
+  const sayt = async () => (await call('GET', '/api/fikrlar')).json;
+  assert.equal(await yoz(f, egasi), 402);
+  await call('POST', `/api/admin/${slug}/status`, { status: 'paid' }, adm);
+  assert.equal(await yoz(f, {}), 403);
+  for (const b of [{ ...f, baho: 6 }, { ...f, baho: undefined }, { ...f, text: ' ' }]) assert.equal(await yoz(b, egasi), 400);
+  assert.equal(await yoz(f, egasi), 201);
+  assert.deepEqual(await sayt(), []);
+  assert.equal((await call('GET', '/api/admin/fikrlar')).status, 403);
+  const [q] = (await call('GET', '/api/admin/fikrlar', null, adm)).json;
+  assert.equal((await call('POST', `/api/admin/${slug}/fikr`, { holat: 'ok', at: q.at - 1 }, adm)).status, 409);
+  assert.equal((await call('POST', `/api/admin/${slug}/fikr`, { holat: 'ok', at: q.at }, adm)).status, 200);
+  assert.deepEqual(await sayt(), [{ ...f, tadbir: "Nikoh to'yi" }]);
+  await yoz({ ...f, text: 'boshqa' }, egasi); // o'zgartirilsa, yana tasdiq kerak
+  assert.deepEqual(await sayt(), []);
+});

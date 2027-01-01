@@ -204,7 +204,7 @@
   function showLive(id) {
     $('live').src = `/t/namuna?dizayn=${id}&auto`;
     $('liveName').textContent = THEMES[id].name;
-    $('liveLink').href = `/t/namuna?dizayn=${id}`;
+    $('liveLink').href = `/t/namuna?dizayn=${id}&ozim`; // ozim: «Shu dizaynni tanlash» tugmasi chiqmaydi
   }
   // Tadbir turiga qarab maydonlar va tayyor matnlar almashadi; foydalanuvchi yozganiga tegilmaydi
   const planText = (e) => e.schedule.map((r) => `${r.time} ${r.text}`).join('\n');
@@ -391,6 +391,7 @@
     } catch {}
   }));
 
+  f.addEventListener('invalid', (e) => { const q = e.target.closest('details'); if (q) q.open = true; }, true); // yig'iq qismdagi xato ko'rinsin
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
     say('');
@@ -437,6 +438,7 @@
       await rs;
       fill(d);
       editMode();
+      Fikr(api, slug).catch(() => {});
     } catch (e) {
       f.hidden = true;
       $('sub').textContent = e.message;
