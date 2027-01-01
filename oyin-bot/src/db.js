@@ -304,9 +304,9 @@ function profiles(me, limit, only = 0) {
        AND NOT EXISTS (SELECT 1 FROM oyin_likes l WHERE l.from_id = ? AND l.to_id = u.id)
        AND NOT EXISTS (SELECT 1 FROM oyin_blocks b
          WHERE (b.from_id = ? AND b.to_id = u.id) OR (b.from_id = u.id AND b.to_id = ?))
-       AND (? = 0 OR u.id = ?)
+       ${only ? 'AND u.id = ?' : ''}
      ORDER BY sup DESC, u.top_until > ? DESC, random() LIMIT ?`,
-    me.id, me.id, me.want, me.want, me.gender, me.f_min || 18, me.f_max || 99, where, where, me.id, me.id, me.id, only, only, Date.now(), limit
+    me.id, me.id, me.want, me.want, me.gender, me.f_min || 18, me.f_max || 99, where, where, me.id, me.id, me.id, ...(only ? [only] : []), Date.now(), limit
   );
 }
 
