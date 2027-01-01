@@ -75,10 +75,11 @@ Naqshlar: `tools/make_images.py`, `tools/make_patterns.py`, `tools/make_scenes.p
 - Kirganlar: `public/kirish.js` -> `POST /api/kirish` -> `visits` jadvali (tasodifiy raqam, IP saqlanmaydi); /admin da ko'rinadi.
 - «Kino» dizayni: `public/kino.js`, manzaralari `tools/make_kino.py` dan.
 - Tillar (o'zbekcha, kirillcha, ruscha, inglizcha): `public/i18n.js`. Egasi o'zi yozgan matn ruscha va inglizchaga o'girilmaydi. Havolaga `?til=ru` qo'shilsa, shu tilda ochiladi.
-- 46 ta tayyor kuy `public/music/` da; `-asl` bo'lmaganlarini `tools/make_music.py` noldan yasaydi (numpy va ffmpeg kerak).
-  `*-asl.mp3` (9 ta) boshqalarning yozuvi: birinchi uchtasiga xizmat egasi 2026-12-28 da ruxsat olganini aytgan,
+- 47 ta tayyor kuy `public/music/` da; `-asl` bo'lmaganlarini `tools/make_music.py` noldan yasaydi (numpy va ffmpeg kerak).
+  `*-asl.mp3` (10 ta) boshqalarning yozuvi: birinchi uchtasiga xizmat egasi 2026-12-28 da ruxsat olganini aytgan,
   `bantik-asl.mp3`, `raqs-asl.mp3` va `nafis-asl.mp3` ga ruxsat borligini 2026-12-29 da aytgan;
-  `naqsh-asl.mp3` ga ruxsat borligini 2026-12-30 da aytgan. `mingtil-asl.mp3` ga (sevgi maktublari) 2026-12-31 da aytgan. Hujjatlari ko'rilmagan, uni saqlab qo'ying;
+  `naqsh-asl.mp3` ga ruxsat borligini 2026-12-30 da aytgan. `mingtil-asl.mp3` ga (sevgi maktublari) 2026-12-31 da,
+  `lojuvard-asl.mp3` ga 2027-01-01 da aytgan. Hujjatlari ko'rilmagan, uni saqlab qo'ying;
   ruxsat bekor bo'lsa, faylni, `tunes.js` dagi qatorini o'chirib, `themes.js` da boshqa kuyni yozing.
   Ro'yxati `public/tunes.js` da, har dizaynga mosi `public/themes.js` dagi `music` da.
 - Xaridor o'z mp3 qo'shig'ini yuklashi mumkin. Brauzer undan 90 soniyagacha (ko'pi bilan 2,5 MB) bo'lak kesadi va
@@ -87,6 +88,10 @@ Naqshlar: `tools/make_images.py`, `tools/make_patterns.py`, `tools/make_scenes.p
 ## «Oq naqsh» dizayni
 Mantiq `public/gips.js`, ko'rinish `designs.css` oxirida, rasmlar `public/img/gips-*.webp` (o'zimizniki; `tools/dala/naqsh*.py` yasaydi).
 Eshik ochiladi, xira oyna barmoq bilan artiladi, kun tartibi zinapoyada, tilaklar panjara ortida.
+
+## «Lojuvard konvert» dizayni
+Ko'k bo'rtma konvert, bosh harfli muhr, to'lqinli zar ramka: `public/lojuvard.js`, rasmlar `public/img/lj-*.webp` (o'zimizniki; gul va muhrni
+`tools/dala/lojuvard_kes.py` noldan chizadi, akvarellar `tools/dala/lojuvard.py` ro'yxatidan), kuyi `lojuvard-asl` (xizmat egasi ruxsat borligini aytgan).
 
 ## «Moviy sohil» dizayni
 Lentali konvert va dengiz manzarasi: `public/sohil.js`, rasmlar `public/img/so-*.webp` (o'zimizniki, `tools/dala/sohil.py`), kuyi `sohil-asl` (xizmat egasi ruxsat borligini aytgan).
