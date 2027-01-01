@@ -46,7 +46,7 @@ const ready = client.batch(
   const { rows } = await client.execute('PRAGMA table_info(rsvps)');
   if (!rows.some((r) => r.name === 'guests')) await client.execute('ALTER TABLE rsvps ADD COLUMN guests INTEGER NOT NULL DEFAULT 1');
   const inv = await client.execute('PRAGMA table_info(invitations)');
-  if (!inv.rows.some((r) => r.name === 'muddat')) await client.execute('ALTER TABLE invitations ADD COLUMN muddat INTEGER'); // shashka va shaxmat shu vaqtgacha ochiq
+  if (!inv.rows.some((r) => r.name === 'muddat')) await client.execute('ALTER TABLE invitations ADD COLUMN muddat INTEGER'); // ikki kishilik o'yinlar shu vaqtgacha ochiq
 });
 
 const run = async (sql, args = []) => {

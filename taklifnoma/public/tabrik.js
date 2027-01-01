@@ -427,7 +427,7 @@
       qoy(v) { try { if (!demo && !mine) localStorage.setItem(kalit, v); } catch {} },
     };
     const natija = (t) => { if (!demo && !mine && d.active) api('/javob', { natija: t }).catch(() => {}); };
-    const o = (OCH[d.theme] || Oyin({ d, el, burst, body, natija, xotira })[d.theme] || TaxtaOyin({ d, el, burst, body, api, demo, mine, kalit: ownKey })[d.theme] || Och2({ d, el, pic, burst, body })[d.theme] || Zarra({ d, el, card })[d.theme] || Jilva({ d, el, card })[d.theme])($('buyum'));
+    const o = (OCH[d.theme] || Oyin({ d, el, burst, body, natija, xotira })[d.theme] || (card.tur === 'taxta' && (TaxtaOyin({ d, el, burst, body, api, demo, mine, kalit: ownKey })[d.theme] || TopishOyin({ d, el, burst, body, api, demo, mine, kalit: ownKey })[d.theme])) || Och2({ d, el, pic, burst, body })[d.theme] || Zarra({ d, el, card })[d.theme] || Jilva({ d, el, card })[d.theme])($('buyum'));
     $('imo').textContent = o.imo;
     $('sahna').hidden = false;
     startFx(card.fx);

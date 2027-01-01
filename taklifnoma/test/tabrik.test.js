@@ -32,9 +32,9 @@ after(() => server.close());
 test('sevgi va tabriklar: maktub, javob, narx va turi', async () => {
   const Cards = require('../public/cards.js');
   const pub = path.join(__dirname, '..', 'public');
-  const js = ['tabrik.js', 'tabrik-och.js', 'tabrik-zarra.js', 'tabrik-jilva.js', 'tabrik-oyin.js', 'tabrik-taxta.js'].map((f) => fs.readFileSync(path.join(pub, f), 'utf8')).join('\n');
+  const js = ['tabrik.js', 'tabrik-och.js', 'tabrik-zarra.js', 'tabrik-jilva.js', 'tabrik-oyin.js', 'tabrik-taxta.js', 'tabrik-topish.js'].map((f) => fs.readFileSync(path.join(pub, f), 'utf8')).join('\n');
   const TUNES = require('../public/tunes.js');
-  assert.equal(Object.keys(Cards.CARDS).length, 60);
+  assert.equal(Object.keys(Cards.CARDS).length, 63);
   for (const [id, c] of Object.entries(Cards.CARDS)) {
     for (const x of [`img/tb-${id}-fon.webp`, `img/thumb-tb-${id}.webp`, `music/${c.music}.mp3`]) assert.ok(fs.existsSync(path.join(pub, x)), x);
     assert.ok(Object.hasOwn(TUNES, c.music) && Cards.TURLAR[c.tur], id);
@@ -142,6 +142,13 @@ test('uzoqdan shaxmat: navbat, tomon, taslim va yangi partiya serverda tekshiril
   assert.equal((await call('GET', u)).status, 404);
   process.env.PRICE = '50000';
   try { await call('PUT', `/api/t/${c.slug}`, { kind: 'tabrik', theme: 'shashka', groom: 'Lola', text: 'Salom' }, c.key); assert.equal((await call('GET', u)).status, 402); } finally { process.env.PRICE = ''; }
+});
+
+test("har o'yinning o'z musiqasi bor va u boshqa dizaynlarda takrorlanmaydi", () => {
+  const Cards = require('../public/cards.js');
+  const C = Object.values(Cards.CARDS), O = C.filter((c) => c.tur === 'oyin' || c.tur === 'taxta').map((c) => c.music);
+  assert.equal(O.length, 11);
+  for (const m of O) assert.equal(C.filter((c) => c.music === m).length, 1, m);
 });
 
 test("shashka va shaxmat 15 kunga ochiladi: muddat, uzaytirish va narxi", async () => {

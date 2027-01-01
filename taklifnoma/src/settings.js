@@ -10,7 +10,7 @@ const load = async () => {
 const get = () => ({
   price: Number(saved.price ?? process.env.PRICE) || 0,
   cardPrice: Number(saved.cardPrice ?? process.env.CARD_PRICE) || 10000, // «Sevgi va tabriklar» sahifasi
-  oyinPrice: Number(saved.oyinPrice ?? process.env.OYIN_PRICE) || 15000, // shashka va shaxmat, MUDDAT kunga
+  oyinPrice: Number(saved.oyinPrice ?? process.env.OYIN_PRICE) || 15000, // ikki kishilik o'yinlar, MUDDAT kunga
   card: saved.card ?? (process.env.PAYMENT_CARD || ''),
   holder: saved.holder ?? (process.env.PAYMENT_HOLDER || ''),
   contact: saved.contact ?? (process.env.CONTACT || ''),
@@ -34,7 +34,7 @@ async function save(b) {
 // Render'da Turso'siz baza vaqtinchalik: admin ogohlantiriladi
 const temporary = () => !!process.env.RENDER && !process.env.TURSO_DATABASE_URL;
 // Buyurtma narxi turiga qarab
-const MUDDAT = 15; // shashka va shaxmat shuncha kun ochiq turadi
+const MUDDAT = 15; // ikki kishilik o'yinlar shuncha kun ochiq turadi
 const muddatli = (d) => d.kind === 'tabrik' && Cards.CARDS[d.theme].tur === 'taxta';
 const priceOf = (d) => (muddatli(d) ? get().oyinPrice : d.kind === 'tabrik' ? get().cardPrice : get().price);
 module.exports = { MUDDAT, muddatli, priceOf, reset: () => (saved = {}), load, get, save, temporary };

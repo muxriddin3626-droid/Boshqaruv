@@ -45,7 +45,7 @@
   const intro = el('p', 'izoh', "Ismini yozasiz, u ochadi, javobi sizga keladi. O'z so'zlaringiz bilan ko'rish bepul.");
   intro.dataset.event = 'tabrik';
   $('cat').append(intro);
-  const oyinIzoh = el('p', 'izoh'); // shashka va shaxmat narxi
+  const oyinIzoh = el('p', 'izoh'); // ikki kishilik o'yinlar narxi
   oyinIzoh.dataset.event = 'tabrik';
   for (const [tid, t] of Object.entries(Cards.TURLAR)) {
     const box = el('div', 'cat');

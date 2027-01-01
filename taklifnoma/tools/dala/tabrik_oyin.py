@@ -12,4 +12,7 @@ J=[
 ('ox-ayiq',"one cute small brown teddy bear toy holding a red heart, sitting, front view, isolated on plain white background, centered, studio photo"+N,576,576,1813),
 ('tb-shashka-fon',"warm dark walnut wooden tabletop seen from directly above, deep red rose petals and small golden glowing bokeh scattered along the top and bottom edges, large empty dark wooden center, romantic candle light, luxury"+N,576,1248,1821),
 ('tb-shaxmat-fon',"dark elegant library at night out of focus, deep midnight blue and gold, soft golden bokeh lights, velvet curtain, two white roses at the bottom edge, large empty dark center, cinematic, romantic"+N,576,1248,1822),
+('tb-yurak4-fon',"dreamy violet and peach twilight sky with soft clouds and hanging warm string lights at the very top, pink peony flowers along the bottom edge, large empty smooth center, romantic pastel, cinematic"+N,576,1248,1831),
+('tb-soz-fon',"soft sage green linen tablecloth seen from directly above, fresh white daisies and eucalyptus leaves around the corners and edges, large empty center, bright morning light, fresh, elegant"+N,576,1248,1832),
+('tb-rasm-fon',"artist wooden desk seen from directly above, watercolor paint palette, brushes, colorful paint splashes and small flowers around the top and bottom edges, large empty warm beige paper center, cheerful soft light"+N,576,1248,1833),
 ]

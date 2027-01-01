@@ -53,7 +53,7 @@
     $('oyBox').hidden = !o;
     const taxta = Cards.CARDS[theme].tur === 'taxta';
     $('mazmun').textContent = taxta ? "O'yin" : 'Maktub';
-    $('matnLab').textContent = taxta ? "Birinchi xabaringiz (taxta tagidagi yozishmada turadi)" : Cards.CARDS[theme].tur === 'oyin' ? "O'yindan keyin ochiladigan xat" : 'Matn';
+    $('matnLab').textContent = taxta ? "Birinchi xabaringiz (o'yin tagidagi yozishmada turadi)" : Cards.CARDS[theme].tur === 'oyin' ? "O'yindan keyin ochiladigan xat" : 'Matn';
     $('phLab').textContent = taxta ? 'Suratingiz (ixtiyoriy): ismingiz yonida turadi' : theme === 'sirli' ? "Surat: o'yinda shu surat yig'iladi" : theme === 'juftini' ? "Surat (ixtiyoriy): kartalardan biri shu bo'ladi" : 'Surat (ixtiyoriy)';
     if (!o) return;
     const qayta = () => { oyinForma(); live(); };
@@ -140,18 +140,18 @@
   };
   $('phDel').onclick = () => { photo = null; $('photo').value = ''; showPhoto(''); };
 
-  // ---- Shashka va shaxmat: egasi o'z tomonidan shu yerdan kiradi ----
+  // ---- Ikki kishilik o'yinlar: egasi o'z tomonidan shu yerdan kiradi ----
   let faol = false;
   async function oyinga() {
     const c = Cards.CARDS[saqlangan] || {};
     $('oyinga').hidden = c.tur !== 'taxta' || !faol;
     if ($('oyinga').hidden) return;
     $('oyKir').href = `/t/${slug}#korish.${key}`;
-    const g = await api('GET', `/t/${slug}/oyin?kuzat`);
+    const g = await api('GET', `/t/${slug}/oyin?kuzat&n=99999`);
     const xat = g.xatlar.filter((x) => x[1] === 1).at(-1);
     const ism = E.groom.value.trim(), oxir = g.taslim !== null || g.tugadi;
-    const meniki = (g.y.length % 2 ? 1 - g.oq : g.oq) === 0;
-    $('oyHolat').textContent = `${g.bor ? `${ism} hozir o'yinda. ` : ''}${oxir ? "O'yin tugagan, yana boshlashingiz mumkin." : !g.y.length ? (meniki ? 'Yangi o\'yin: birinchi siz yurasiz.' : `Birinchi bo'lib ${ism} yuradi. Havolani yuboring va shu yerdan kiring.`) : meniki ? 'Navbat sizda!' : `Navbat ${ism}da.`}${xat ? ` Oxirgi xabari: «${xat[2].slice(0, 80)}»` : ''}`;
+    const meniki = g.navbat === 0;
+    $('oyHolat').textContent = `${g.bor ? `${ism} hozir o'yinda. ` : ''}${oxir ? "O'yin tugagan, yana boshlashingiz mumkin." : !(g.n ?? g.y.length) ? (meniki ? 'Yangi o\'yin: birinchi siz boshlaysiz.' : `Birinchi bo'lib ${ism} boshlaydi. Havolani yuboring va shu yerdan kiring.`) : meniki ? 'Navbat sizda!' : `Navbat ${ism}da.`}${xat ? ` Oxirgi xabari: «${xat[2].slice(0, 80)}»` : ''}`;
   }
   let saqlangan = '';
   setInterval(() => { if (!$('oyinga').hidden && !document.hidden) oyinga().catch(() => {}); }, 10_000);

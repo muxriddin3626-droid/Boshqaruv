@@ -13,13 +13,9 @@
   };
   const TOJ = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 14l7 6 6-10 6 10 7-6-3 15H10z"/></svg>';
   const NOMI = { p: 'piyoda', r: "rux", n: 'ot', b: 'fil', q: 'farzin', k: 'shoh', o: 'tosh', d: 'dama' };
-  const BEL = ['😘', '❤️', '😄', '🔥', '🙈', '👏'];
 
   root.TaxtaOyin = ({ d, el, burst, body, api, demo, mine, kalit }) => {
-    const matn = (tag, cls, s) => Object.assign(el(tag, cls), { textContent: s });
-    const tugma = (cls, s, f) => Object.assign(matn('button', cls, s), { type: 'button', onclick: f });
-    const kut = (ms) => new Promise((r) => setTimeout(r, ms));
-    const OLUVCHI = d.groom, YUBORGAN = d.from || 'Yuborgan odam';
+    const Q = root.Qobiq({ d, el, burst, demo, mine, kalit }), { matn, tugma, kut, OLUVCHI, YUBORGAN } = Q;
 
     function yarat(b, tur) {
       const O = T.OYIN[tur], shax = tur === 'shaxmat', NOM = shax ? 'Shaxmat' : 'Shashka';
@@ -38,10 +34,10 @@
 
       // ---- O'yin holati ----
       let rejim = ''; // 'uzoq', 'yon', 'oson', 'qiyin'
-      let s, Y, y, partiya = 0, siz = 0, tanlov = [], band = false, tugadi = true, navbatim = false, bor = false, oxXat = 0, ulandi = false, tur2 = 0;
+      let s, Y, y, partiya = 0, siz = 0, tanlov = [], band = false, tugadi = true, navbatim = false, bor = false, tur2 = 0;
       const taxta = el('div', 'tx-taxta'), toshlar = el('div', 'tx-toshlar'), K = [];
       const P = Array(64).fill(null);
-      const tepa = el('div', 'tx-odam'), past = el('div', 'tx-odam'), xabar = matn('p', 'tx-xabar', ''), amal = el('div', 'tx-amal'), chat = el('section', 'tx-chat');
+      const tepa = el('div', 'tx-odam'), past = el('div', 'tx-odam'), xabar = matn('p', 'tx-xabar', ''), amal = el('div', 'tx-amal');
       xabar.setAttribute('role', 'status');
       for (let i = 0; i < 64; i++) {
         const k = tugma(((i >> 3) + i) % 2 ? 'q' : 'o', '', () => bosildi(i));
@@ -240,60 +236,15 @@
           if (N.kel && now > N.kel) { N.kel = 0; N.xatlar.push([N.xatlar.length + 1, 0, NJ[N.j++ % NJ.length]]); }
           if (N.taslim === null && !O.holat(hol) && (hol.n ? 1 - N.oq : N.oq) === 0 && now - N.yurdi > 900) N.y = [...N.y, T.yozuv(T.oyla(tur, hol, 120))];
         }
-        return { ...N, xatlar: N.xatlar.filter((m) => m[0] > oxXat) };
+        return { ...N, xatlar: N.xatlar.filter((m) => m[0] > yoz.oxirgi()) };
       }
-      const sorov = async (x) => (demo ? namuna(x) : api(`/oyin?x=${oxXat}`, x));
+      const sorov = async (x) => (demo ? namuna(x) : api(`/oyin?x=${yoz.oxirgi()}`, x));
 
-      // ---- Taxta tagida yozishma ----
-      const royxat = el('div', 'tx-xatlar');
-      royxat.setAttribute('role', 'log');
-      function pufak(kim, s) { // kim: 0 yuborgan, 1 oluvchi
-        const men = kim === (mine ? 0 : 1), faqat = BEL.includes(s);
-        royxat.append(matn('p', `${men ? 'men' : ''}${faqat ? ' katta' : ''}`, s));
-        royxat.scrollTop = royxat.scrollHeight;
-      }
-      function xatlar(X) {
-        const birinchi = !ulandi;
-        ulandi = true;
-        for (const [id, kim, s] of X) {
-          if (id <= oxXat) continue;
-          oxXat = id;
-          pufak(kim, s);
-          if (birinchi || kim === (mine ? 0 : 1)) continue;
-          if (BEL.includes(s)) { const r = tepa.getBoundingClientRect(); burst([s], r.x + r.width / 2, r.y + 30, 12); }
-          if (royxat.getBoundingClientRect().top > innerHeight - 60) ayt(`${mine ? OLUVCHI : YUBORGAN}: ${s.slice(0, 70)}`);
-          if (document.hidden) document.title = '💬 Yangi xabar';
-        }
-      }
-      function chatQur() {
-        const f = el('form'), i = Object.assign(el('input'), { maxLength: 300, placeholder: `${mine ? OLUVCHI : YUBORGAN}ga yozing…`, ariaLabel: 'Xabar', autocomplete: 'off', enterKeyHint: 'send' });
-        const jo = async (s) => { qabul(await sorov({ xat: s }), true); };
-        const b2 = tugma('', '➤', null);
-        b2.type = 'submit';
-        b2.ariaLabel = 'Yuborish';
-        f.append(i, b2);
-        f.onsubmit = async (e) => {
-          e.preventDefault();
-          const s = i.value.trim();
-          if (!s || b2.disabled) return;
-          b2.disabled = true;
-          try { await jo(s); i.value = ''; } catch (x) { ayt(x.status ? x.message : "Internet uzildi, xabar ketmadi", 4000); }
-          b2.disabled = false;
-        };
-        const bels = el('div', 'tx-bel');
-        bels.append(...BEL.map((e) => tugma('', e, (h) => {
-          const q = h.currentTarget.getBoundingClientRect();
-          burst([e], q.x + q.width / 2, q.y, 5);
-          jo(e).catch((x) => ayt(x.status ? x.message : 'Internet uzildi', 3000));
-        })));
-        chat.replaceChildren(royxat, bels, f);
-        royxat.replaceChildren();
-        if (d.text) pufak(0, d.text);
-      }
+      const yoz = Q.yozishma({ tepa, ayt, yubor: async (x) => qabul(await sorov({ xat: x }), true) }), chat = yoz.quti;
       function qabul(j, faqatXat) { // serverdagi holat
         if (rejim !== 'uzoq') return;
         bor = j.bor;
-        xatlar(j.xatlar);
+        yoz.xatlar(j.xatlar);
         if (faqatXat) return;
         const taslim = j.taslim !== null && { g: j.oq === j.taslim ? 1 : 0, sabab: 'taslim' };
         if (j.partiya !== partiya || j.y.length < y.length || y.some((m, i) => m !== j.y[i])) {
@@ -351,9 +302,7 @@
         amal.replaceChildren(tugma('', '☰ Menyu', menyu), uzoq ? tas : qayt);
         ox.replaceChildren(amal, tepa, taxta, past, ...(uzoq ? [chat] : []), xabar);
         ox.classList.toggle('uzoq', uzoq);
-        oxXat = 0;
-        ulandi = false;
-        if (uzoq) chatQur();
+        if (uzoq) yoz.boshla();
         yangiOyin();
         if (uzoq) { navbatim = false; ayt('Ulanmoqda…'); tinglash(); } else if (r !== 'yon') ayt('Siz oq tomonsiz, birinchi yuring');
         else ayt(`${ism(0)} oq, ${ism(1)} qora. Oq boshlaydi`, 4200);
@@ -362,18 +311,7 @@
         rejim = '';
         tur2++;
         band = false;
-        const v = el('div', 'ox-varaq tx-menyu');
-        const kim = mine ? OLUVCHI : YUBORGAN;
-        const katta = (i, a, b2, f, yoq) => { const t = tugma('tx-tur', '', f); const w = el('span'); w.append(matn('b', '', a), matn('small', '', b2)); t.append(matn('i', '', i), w); t.disabled = !!yoq; return t; };
-        const uz = demo ? "Namuna: uning o'rnida kompyuter" : d.tugagan ? '15 kun tugadi. Uzaytirilsa, davom etadi' : !d.active ? "To'lovdan keyin ochiladi" : mine && !kalit ? "Yaratish sahifangizdagi «O'yinga kirish» tugmasidan kiring" : "Har kim o'z telefonida, yozishib o'ynaysiz";
-        const q = katta('🤖', 'Kompyuter', 'Mashq', null);
-        const daraja = el('div', 'tx-dar');
-        daraja.append(tugma('', 'Oson', () => boshla('oson')), tugma('', 'Qiyin', () => boshla('qiyin')));
-        const kq = el('div', 'tx-tur');
-        kq.append(...q.childNodes, daraja);
-        v.append(matn('h3', '', NOM), matn('p', '', "Kim bilan o'ynaysiz?"),
-          katta('💞', `${demo ? 'Sevganingiz' : kim} bilan, uzoqdan`, uz, () => boshla('uzoq'), !demo && (!d.active || (mine && !kalit))),
-          katta('👩‍❤️‍👨', 'Yonma-yon', 'Ikkovingiz bitta telefonda', () => boshla('yon')), kq);
+        const v = Q.menyu(NOM, boshla, [['Oson', 'oson'], ['Qiyin', 'qiyin']]);
         ox.classList.remove('uzoq');
         ox.replaceChildren(v);
       }
