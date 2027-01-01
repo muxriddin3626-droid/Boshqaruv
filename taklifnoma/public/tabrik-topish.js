@@ -54,8 +54,8 @@
         const gul = el('div', 'sz-gul'), soz = el('div', 'sz-soz'), izoh = matn('p', 'sz-izoh', ''), harf = el('div', 'sz-harf');
         gul.innerHTML = `<svg viewBox="0 0 200 170" aria-hidden="true"><path class="poya" d="M100 84c4 30 2 56-4 84"/><path class="barg" d="M100 138c16-20 36-22 48-18-8 16-28 24-49 22zM98 150c-16-16-34-16-44-10 9 13 26 18 43 14z"/>${Array.from({ length: TP.BARG }, (_, i) => `<g class="b" style="--a:${i * (360 / TP.BARG)}deg"><path d="M100 66c-17-10-20-42 0-56 20 14 17 46 0 56z"/></g>`).join('')}<circle class="yuz" cx="100" cy="70" r="19"/><circle cx="93" cy="67" r="2.3"/><circle cx="107" cy="67" r="2.3"/><path class="og" d="M92 75q8 7 16 0"/><path class="og xafa" d="M92 80q8-7 16 0"/></svg>`;
         gul.setAttribute('role', 'img');
-        const H = new Map(TP.HARF.map((h) => { const b = tugma('', h, () => { b.disabled = true; yubor(h); }); harf.append(b); return [h, b]; }));
-        let forma = '';
+        const H = new Map(TP.HARF.map((h) => { const b = tugma('', h, () => { b.disabled = true; chizilgan = ''; yubor(h); }); harf.append(b); return [h, b]; }));
+        let forma = '', ochilgan = [], chizilgan = '';
         function yashir() { // so'z yashirish oynasi
           const f = el('form', 'ox-varaq sz-yashir'), s = Object.assign(el('input'), { maxLength: 24, placeholder: "Masalan: sog'inch", autocomplete: 'off', required: true, ariaLabel: "So'z" }), m = Object.assign(el('input'), { maxLength: 60, placeholder: 'Maslahat (ixtiyoriy)', autocomplete: 'off', ariaLabel: 'Maslahat' });
           const x = matn('p', 'sz-xato', ''), t = el('div', 'sz-taklif'), b = matn('button', 'ox-btn', 'Yashirish 🤫');
@@ -84,11 +84,17 @@
           }
           if (holat === 'kut') [...gul.querySelectorAll('.b')].forEach((x) => x.classList.remove('tush'));
           if (holat !== 'oyin') return;
+          // So'rov har kelganda emas, faqat o'zgarganda chiziladi: harflar qayta-qayta aylanmasin
+          const belgi = JSON.stringify([s.partiya, s.y, s.bosh, s.navbatim]);
+          if (belgi === chizilgan) return;
+          if (s.yangi || s.y.length === 1) ochilgan = [];
+          chizilgan = belgi;
           const { k, m, s: ochiq } = s.bosh, A = s.y.slice(1), xato = A.filter((h) => !k.includes(h)).length;
           const butun = ochiq ? TP.harflar(ochiq) : k, yutqazdi = xato >= TP.BARG;
-          const guruh = [[]];
-          butun.forEach((c, i) => (c === ' ' ? guruh.push([]) : guruh.at(-1).push([c, k[i]])));
-          soz.replaceChildren(...guruh.map((g) => { const w = el('span'); w.append(...g.map(([c, ok]) => matn(TP.HARF.includes(c) || c === null ? 'i' : 'em', ok ? 'och' : ochiq ? 'yash' : '', c || ''))); return w; }));
+          const guruh = [[]], edi = ochilgan;
+          ochilgan = k.map(Boolean);
+          butun.forEach((c, i) => (c === ' ' ? guruh.push([]) : guruh.at(-1).push([c, k[i], k[i] && !edi[i]])));
+          soz.replaceChildren(...guruh.map((g) => { const w = el('span'); w.append(...g.map(([c, ok, endi]) => matn(TP.HARF.includes(c) || c === null ? 'i' : 'em', ok ? `och${endi ? ' endi' : ''}` : ochiq ? 'yash' : '', c || ''))); return w; }));
           soz.style.setProperty('--n', Math.max(7, ...guruh.map((g) => g.length)));
           soz.ariaLabel = k.map((c) => c || "noma'lum").join(' ');
           [...gul.querySelectorAll('.b')].forEach((x, i) => x.classList.toggle('tush', i >= TP.BARG - xato));
