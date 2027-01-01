@@ -6,12 +6,14 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // Obuna turlari, arzonidan boshlab.
 const PLANS = [
   { days: 7, price: '20 000 soʻm' },
-  { days: 15, price: '25 000 soʻm' },
+  { days: 15, price: '30 000 soʻm' },
   { days: 30, price: '45 000 soʻm' },
 ];
 // Shu vaqtgacha kelgan cheklar eski narxda toʻlangan: admin eski summani koʻradi.
-const RAISED = 1798627700000;
-const BEFORE = { 7: '15 000 soʻm', 15: '20 000 soʻm', 30: '40 000 soʻm' };
+const BEFORE = [
+  [1798627700000, { 7: '15 000 soʻm', 15: '20 000 soʻm', 30: '40 000 soʻm' }],
+  [1798788886000, { 15: '25 000 soʻm' }],
+];
 // Birinchi chiqish: obunadan alohida xizmat, anketa tanishuvda oldinda koʻrinadi.
 const TOP = { days: 7, price: '15 000 soʻm' };
 const onTop = (user) => Boolean(user && user.top_until > Date.now());
@@ -23,7 +25,8 @@ const OLD = { days: 30, price: '15 000 soʻm' };
 const planOf = (r) => {
   if (r.top) return TOP;
   if (!r.days) return OLD;
-  if (r.created_at < RAISED) return { days: r.days, price: BEFORE[r.days] || '' };
+  const old = BEFORE.find(([until, prices]) => r.created_at < until && prices[r.days]);
+  if (old) return { days: r.days, price: old[1][r.days] };
   return plan(r.days) || { days: r.days, price: '' };
 };
 

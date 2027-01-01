@@ -76,8 +76,11 @@ test('chek darrov ochiladi, bekor qilinsa faqat oʻsha kunlar olinadi', async ()
 });
 
 test('obuna turlari: tanlangan kun qoʻshiladi va bekor boʻlsa shuncha olinadi', async () => {
-  assert.deepEqual(subs.PLANS.map((p) => [p.days, p.price]), [[7, '20 000 soʻm'], [15, '25 000 soʻm'], [30, '45 000 soʻm']]);
+  assert.deepEqual(subs.PLANS.map((p) => [p.days, p.price]), [[7, '20 000 soʻm'], [15, '30 000 soʻm'], [30, '45 000 soʻm']]);
   assert.equal(subs.planOf({ days: 15, created_at: Date.UTC(2026, 11, 29) }).price, '20 000 soʻm', 'eski chek eski narxda');
+  assert.equal(subs.planOf({ days: 15, created_at: Date.UTC(2026, 11, 31) }).price, '25 000 soʻm');
+  assert.equal(subs.planOf({ days: 30, created_at: Date.UTC(2026, 11, 31) }).price, '45 000 soʻm');
+  assert.equal(subs.planOf({ days: 15, created_at: Date.UTC(2027, 0, 2) }).price, '30 000 soʻm');
   for (const [k, { days }] of subs.PLANS.entries()) {
     const id = 20 + k;
     await db.touchUser({ id, first_name: `U${id}` });

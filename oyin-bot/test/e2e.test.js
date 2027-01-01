@@ -564,7 +564,7 @@ test('obuna: karta, chek, admin ruxsati, rad etish va bekor qilish', async () =>
   assert.match(lastText(66), /bepul salom/);
   const n = count();
   await msg(65, 'salom');
-  assert.match(lastText(65), /obuna kerak:\n7 kun - 20 000 soʻm\n15 kun - 25 000 soʻm\n30 kun - 45 000 soʻm/);
+  assert.match(lastText(65), /obuna kerak:\n7 kun - 20 000 soʻm\n15 kun - 30 000 soʻm\n30 kun - 45 000 soʻm/);
   await msg(65, undefined, { voice: { file_id: 'v', duration: 1 } });
   assert.equal(count(), n, 'obunasiz xabar yetib bormaydi');
 
@@ -578,9 +578,9 @@ test('obuna: karta, chek, admin ruxsati, rad etish va bekor qilish', async () =>
   assert.match(lastText(ADMIN), /Shunday yozing/);
   await msg(ADMIN, '/karta 1111 2222 3333 4444 Test <Egasi>');
   await press(65, buy);
-  assert.deepEqual(last(65).reply_markup.inline_keyboard.flat().map((b) => b.text).slice(0, 3), ['7 kun - 20 000 soʻm', '15 kun - 25 000 soʻm', '30 kun - 45 000 soʻm']);
+  assert.deepEqual(last(65).reply_markup.inline_keyboard.flat().map((b) => b.text).slice(0, 3), ['7 kun - 20 000 soʻm', '15 kun - 30 000 soʻm', '30 kun - 45 000 soʻm']);
   await press(65, 'buy:15');
-  assert.match(lastText(65), /15 kun[^]*25 000 soʻm/);
+  assert.match(lastText(65), /15 kun[^]*30 000 soʻm/);
   assert.match(lastText(65), /<code>1111 2222 3333 4444<\/code>\n👤 Test &lt;Egasi&gt;/);
   // ikkinchi karta: Visa
   await msg(ADMIN, '/karta 4111 1111 1111 1112 Test Visa');
@@ -597,7 +597,7 @@ test('obuna: karta, chek, admin ruxsati, rad etish va bekor qilish', async () =>
   const date = (await saw(65, /obuna ochildi/)).text.match(/!<\/b> (\S+)/)[1];
   const first = last(ADMIN);
   assert.equal(first.photo, 'f-chek1');
-  assert.match(first.caption, /Chek №[^]*darrov ochildi[^]*Obuna: 15 kun[^]*25 000/);
+  assert.match(first.caption, /Chek №[^]*darrov ochildi[^]*Obuna: 15 kun[^]*(25|30) 000/);
   assert.doesNotMatch(first.caption, /avval ham/);
   const no = button(first, /Bekor/).callback_data;
   await press(66, no);
