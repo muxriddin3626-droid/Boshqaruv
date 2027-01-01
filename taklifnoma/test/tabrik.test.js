@@ -32,9 +32,9 @@ after(() => server.close());
 test('sevgi va tabriklar: maktub, javob, narx va turi', async () => {
   const Cards = require('../public/cards.js');
   const pub = path.join(__dirname, '..', 'public');
-  const js = ['tabrik.js', 'tabrik-och.js', 'tabrik-zarra.js', 'tabrik-jilva.js', 'tabrik-oyin.js'].map((f) => fs.readFileSync(path.join(pub, f), 'utf8')).join('\n');
+  const js = ['tabrik.js', 'tabrik-och.js', 'tabrik-zarra.js', 'tabrik-jilva.js', 'tabrik-oyin.js', 'tabrik-taxta.js'].map((f) => fs.readFileSync(path.join(pub, f), 'utf8')).join('\n');
   const TUNES = require('../public/tunes.js');
-  assert.equal(Object.keys(Cards.CARDS).length, 58);
+  assert.equal(Object.keys(Cards.CARDS).length, 60);
   for (const [id, c] of Object.entries(Cards.CARDS)) {
     for (const x of [`img/tb-${id}-fon.webp`, `img/thumb-tb-${id}.webp`, `music/${c.music}.mp3`]) assert.ok(fs.existsSync(path.join(pub, x)), x);
     assert.ok(Object.hasOwn(TUNES, c.music) && Cards.TURLAR[c.tur], id);
@@ -83,4 +83,63 @@ test('sevgi va tabriklar: maktub, javob, narx va turi', async () => {
   } finally {
     process.env.PRICE = '';
   }
+});
+
+test("shashka va shaxmat qoidalari: ma'lum pozitsiyalar soni to'g'ri chiqadi", () => {
+  const T = require('../public/taxta.js');
+  const { shaxmat: C, shashka: D } = T.OYIN;
+  const fen = (f) => {
+    const [p, n, q, e] = f.split(' ');
+    return { t: [...p.replace(/\//g, '').replace(/\d/g, (x) => '.'.repeat(x))], n: n === 'b' ? 1 : 0, q: q === '-' ? '' : q, e: e === '-' ? null : 'abcdefgh'.indexOf(e[0]) + 8 * (8 - e[1]), j: 0, r: new Map() };
+  };
+  const son = (O, s, d) => { const Y = O.yurishlar(s); return d === 1 ? Y.length : Y.reduce((a, m) => a + son(O, O.qil(s, m, true), d - 1), 0); };
+  assert.equal(son(C, C.boshi(), 3), 8902);
+  assert.equal(son(C, fen('r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq -'), 3), 97862); // rokirovka, yo'l-yo'lakay urish
+  assert.equal(son(C, fen('r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq -'), 3), 9467); // piyodaning aylanishi
+  assert.equal(son(D, D.boshi(), 6), 37986);
+  // Mot, pat, takror
+  assert.deepEqual(C.holat(T.tikla('shaxmat', ['f2f3', 'e7e5', 'g2g4', 'd8h4']).s), { g: 1, sabab: 'mot' });
+  assert.equal(C.holat(fen('7k/5Q2/6K1/8/8/8/8/8 b - -')).sabab, 'pat');
+  assert.equal(C.holat(T.tikla('shaxmat', ['g1f3', 'g8f6', 'f3g1', 'f6g8', 'g1f3', 'g8f6', 'f3g1', 'f6g8']).s).sabab, 'durang');
+  assert.equal(T.tikla('shaxmat', ['e2e5']), null);
+  for (const g of ['shashka', 'shaxmat']) { const s = T.OYIN[g].boshi(), y = T.yozuv(T.oyla(g, s, 30)); assert.ok(T.OYIN[g].yurishlar(s).some((m) => T.yozuv(m) === y)); }
+});
+
+test('uzoqdan shaxmat: navbat, tomon, taslim va yangi partiya serverda tekshiriladi', async () => {
+  const { json: c } = await call('POST', '/api/t', { kind: 'tabrik', theme: 'shaxmat', groom: 'Lola', from: 'Anvar', text: 'Salom' });
+  const u = `/api/t/${c.slug}/oyin`;
+  const g = (await call('GET', u)).json;
+  assert.deepEqual([g.partiya, g.oq, g.siz, g.y, g.taslim], [1, 1, 1, [], null]);
+  const k = (await call('GET', u, null, c.key)).json;
+  assert.deepEqual([k.siz, k.bor], [0, true]);
+  assert.equal((await call('GET', u, null, 'soxta')).status, 403);
+  const yur = (n, y, key, partiya = 1) => call('POST', u, { partiya, n, y }, key);
+  assert.equal((await yur(0, 'e2e4', c.key)).status, 409); // oluvchi oq, birinchi u yuradi
+  assert.equal((await yur(0, 'e2e5')).status, 400);
+  assert.equal((await call('POST', u, { partiya: 1, taslim: true })).status, 409);
+  const ikki = await Promise.all([yur(0, 'f2f3'), yur(0, 'e2e4')]); // bir vaqtda ikkita: bittasi o'tadi
+  assert.deepEqual(ikki.map((r) => r.status).sort(), [200, 409]);
+  assert.equal((await yur(1, 'e7e5')).status, 409); // navbat yuborganda
+  assert.equal((await yur(1, 'e7e5', c.key)).status, 200);
+  assert.equal((await call('POST', u, { partiya: 1, yangi: true })).status, 409);
+  // Yozishma: ikkala tomonning xabari, faqat yangilari qaytadi
+  assert.equal((await call('POST', u, { xat: '  ' })).status, 400);
+  assert.deepEqual((await call('POST', u, { xat: ' Salom! ' })).json.xatlar.map((x) => x.slice(1, 3)), [[1, 'Salom!']]);
+  const [x1] = (await call('GET', u)).json.xatlar;
+  assert.deepEqual((await call('POST', `${u}?x=${x1[0]}`, { xat: 'x'.repeat(400) }, c.key)).json.xatlar.map((x) => [x[1], x[2].length]), [[0, 300]]);
+  assert.equal((await call('GET', u)).json.xatlar.length, 2);
+  assert.equal((await call('POST', u, { partiya: 1, taslim: true }, c.key)).json.taslim, 0);
+  assert.equal((await yur(2, 'g1f3')).status, 409);
+  const y = (await call('POST', u, { partiya: 1, yangi: true })).json;
+  assert.deepEqual([y.partiya, y.oq, y.y, y.taslim], [2, 0, [], null]);
+  assert.equal((await yur(0, 'e2e4', c.key, 2)).status, 200);
+  assert.deepEqual((await call('GET', `/api/t/${c.slug}/rsvp`, null, c.key)).json.map((r) => r.prefs[0]), ['🎮 Shaxmat: Lola yutdi', '🎮 Shaxmat: Lola birinchi yurdi, navbat sizda']);
+  // Dizayn shashkaga almashtirilsa, o'yin boshidan
+  await call('PUT', `/api/t/${c.slug}`, { kind: 'tabrik', theme: 'shashka', groom: 'Lola', from: 'Anvar', text: 'Salom' }, c.key);
+  assert.deepEqual((await call('GET', u)).json.y, []);
+  assert.equal((await yur(0, 'c3d4')).status, 200);
+  await call('PUT', `/api/t/${c.slug}`, { kind: 'tabrik', theme: 'qahva', groom: 'Lola', text: 'Salom' }, c.key);
+  assert.equal((await call('GET', u)).status, 404);
+  process.env.PRICE = '50000';
+  try { await call('PUT', `/api/t/${c.slug}`, { kind: 'tabrik', theme: 'shashka', groom: 'Lola', text: 'Salom' }, c.key); assert.equal((await call('GET', u)).status, 402); } finally { process.env.PRICE = ''; }
 });

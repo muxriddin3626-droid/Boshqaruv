@@ -31,12 +31,13 @@
     <label>Faqat siz uchun: tahrirlash va javobni ko'rish<span class="copy"><input id="lEdit" readonly><button type="button" data-copy="lEdit">Nusxalash</button></span></label>
     <p class="note">Ikkinchi havolani saqlab qo'ying va hech kimga bermang. Yo'qolsa, tiklab bo'lmaydi.</p>
   </section>
+  <section id="oyinga" hidden><h2>O'yin</h2><p class="note" id="oyHolat" role="status"></p><a class="open" id="oyKir" target="_blank">O'yinga kirish</a></section>
   <section id="answers" hidden><h2>Javobi</h2><div id="rsvps"></div><button type="button" class="open" id="yangila">Yangilash</button></section>
   <form id="f">
     <section id="dizayn"><h2>Dizayn</h2><div class="picked"><div class="live"><iframe id="live" title="Tanlangan dizayn ko'rinishi" tabindex="-1"></iframe></div>
     <div class="livecap"><b id="liveName"></b><span id="liveIzoh"></span><a class="open" id="liveLink" target="_blank">O'z so'zlarim bilan ko'rish</a><button type="button" class="open" id="more" aria-expanded="false" aria-controls="themes">Boshqa dizayn</button></div></div>
     <div class="themes" id="themes" hidden></div></section>
-    <section><h2>Maktub</h2>
+    <section><h2 id="mazmun">Maktub</h2>
       <div class="two"><label>Kimga (ismi)<input name="groom" maxlength="30" required></label><label>Kimdan<input name="from" maxlength="40"></label></div>
       <div id="oyBox" hidden><p class="oyh" id="oyH"></p><p class="note" id="oyIzoh"></p><div id="oyin"></div><button type="button" class="open" id="oyQosh"></button></div>
       <p class="note">Tayyor matnlardan tanlang yoki o'zingiz yozing:</p><div class="matnlar" id="tayyor"></div>

@@ -11,6 +11,7 @@ const MP3 = require('../public/mp3.js');
 const THEMES = require('../public/themes.js');
 const Events = require('../public/events.js');
 const Cards = require('../public/cards.js');
+const Taxta = require('../public/taxta.js');
 const { sendAudio, cached, remember } = require('./audio');
 const { str, cleanInvitation, cleanAnswer, cleanPhoto } = require('./validate');
 
@@ -233,6 +234,72 @@ async function adminApi(req, res, [, slug, sub]) {
   throw new HttpError(404, 'Topilmadi');
 }
 
+// Shashka va shaxmat, uzoqdan. Tomonlar: 0 yuborgan (kaliti bor), 1 oluvchi. Toq partiyada oluvchi oq, keyingisida almashadi
+const tirik = new Map(); // kim hozir sahifada: faqat xotirada
+setInterval(() => { for (const [k, v] of tirik) if (Math.max(...v.at) < Date.now() - 600_000) tirik.delete(k); }, 600_000).unref();
+async function taxta(req, slug) {
+  const inv = await findInv(slug);
+  const d = JSON.parse(inv.data);
+  if (!isCard(d) || Cards.CARDS[d.theme].tur !== 'taxta') throw new HttpError(404, 'Topilmadi');
+  if (!isActive(inv)) throw new HttpError(402, 'Sahifa hali faollashtirilmagan');
+  const siz = req.headers['x-edit-key'] ? (await owner(req, slug), 0) : 1;
+  limit(req, 'oyin', 6000);
+  const now = Date.now(), tur = d.theme, ol = async () => {
+    const g = await db.get('SELECT partiya, yurish, n, taslim FROM oyinlar WHERE slug = ? AND tur = ?', [slug, tur]);
+    return g ? { ...g, y: JSON.parse(g.yurish) } : { partiya: 1, y: [], n: 0, taslim: null };
+  };
+  let g = await ol();
+  let t = tirik.get(slug);
+  if (!t) tirik.set(slug, (t = { at: [0, 0] }));
+  const q = new URL(req.url, 'http://x').searchParams;
+  if (!q.has('kuzat')) t.at[siz] = now;
+  const oq = () => g.partiya % 2;
+  const xabar = (s) => db.run("INSERT INTO rsvps (slug, name, phone, attend, prefs, created_at, guests) SELECT ?, ?, '', 0, ?, ?, 0 WHERE (SELECT COUNT(*) FROM rsvps WHERE slug = ?) < 30", [slug, d.groom, JSON.stringify([s]), now, slug]);
+  const NOM = { shashka: 'Shashka', shaxmat: 'Shaxmat' }[tur], ism = (k) => (k ? d.groom : d.from || 'Siz');
+  if (req.method === 'POST') {
+    const b = await readJson(req, 3000);
+    if (b.xat !== undefined) {
+      const xat = typeof b.xat === 'string' ? b.xat.trim().slice(0, 300) : '';
+      if (!xat) throw new HttpError(400, 'Xabar yozing');
+      limit(req, 'xat', 300);
+      await db.run('INSERT INTO yozishma (slug, kim, matn, at) VALUES (?, ?, ?, ?)', [slug, siz, xat, now]);
+      await db.run('DELETE FROM yozishma WHERE slug = ? AND id <= (SELECT id FROM yozishma WHERE slug = ? ORDER BY id DESC LIMIT 1 OFFSET 300)', [slug, slug]);
+    } else {
+      const eski = new HttpError(409, "O'yin yangilandi, qayta yuring");
+      if (b.partiya !== g.partiya) throw eski;
+      const hol = Taxta.tikla(tur, g.y);
+      const O = Taxta.OYIN[tur], tugagan = g.taslim !== null || !!O.holat(hol.s);
+      if (b.yangi) {
+        if (!tugagan) throw new HttpError(409, "O'yin hali tugamagan");
+        await db.run("UPDATE oyinlar SET partiya = partiya + 1, yurish = '[]', n = 0, taslim = NULL, at = ? WHERE slug = ? AND partiya = ?", [now, slug, g.partiya]);
+      } else if (tugagan) throw new HttpError(409, "O'yin tugagan");
+      else if (b.taslim) {
+        if (!g.n) throw new HttpError(409, "O'yin hali boshlanmagan");
+        const { rowsAffected } = await db.run('UPDATE oyinlar SET taslim = ?, at = ? WHERE slug = ? AND partiya = ? AND taslim IS NULL', [siz, now, slug, g.partiya]);
+        if (rowsAffected) await xabar(`🎮 ${NOM}: ${ism(1 - siz)} yutdi`);
+      } else {
+        const navbat = hol.s.n ? 1 - oq() : oq();
+        if (b.n !== g.n || navbat !== siz) throw eski;
+        const m = O.yurishlar(hol.s).find((x) => Taxta.yozuv(x) === b.y);
+        if (!m) throw new HttpError(400, "Bunday yurib bo'lmaydi");
+        const y = JSON.stringify([...g.y, b.y]);
+        // Ikki so'rov birga kelsa, faqat bittasi yoziladi
+        const { rowsAffected } = await db.run(`INSERT INTO oyinlar (slug, tur, partiya, yurish, n, taslim, at) VALUES (?, ?, ?, ?, ?, NULL, ?)
+          ON CONFLICT (slug) DO UPDATE SET tur = excluded.tur, partiya = excluded.partiya, yurish = excluded.yurish, n = excluded.n, taslim = NULL, at = excluded.at
+          WHERE oyinlar.tur <> excluded.tur OR (oyinlar.partiya = excluded.partiya AND oyinlar.n = excluded.n - 1 AND oyinlar.taslim IS NULL)`, [slug, tur, g.partiya, y, g.n + 1, now]);
+        if (!rowsAffected) throw eski;
+        const h = O.holat(O.qil(hol.s, m));
+        if (h) await xabar(`🎮 ${NOM}: ${h.g === null ? 'durang' : `${ism(h.g ? 1 - oq() : oq())} yutdi`}`);
+        else if (!g.n && g.partiya === 1) await xabar(`🎮 ${NOM}: ${d.groom} birinchi yurdi, navbat sizda`);
+      }
+      g = await ol();
+    }
+  }
+  // Yangi xabarlar: x - brauzerdagi oxirgisining raqami
+  const xatlar = (await db.all('SELECT id, kim, matn, at FROM yozishma WHERE slug = ? AND id > ? ORDER BY id DESC LIMIT 100', [slug, Number(q.get('x')) || 0])).reverse().map((r) => [r.id, r.kim, r.matn, r.at]);
+  return { partiya: g.partiya, oq: oq(), siz, y: g.y, taslim: g.taslim, tugadi: !!Taxta.OYIN[tur].holat(Taxta.tikla(tur, g.y).s), bor: now - t.at[1 - siz] < 12_000, xatlar };
+}
+
 async function savePhoto(slug, photo) {
   if (photo === undefined) return;
   if (photo === null) return db.run('UPDATE invitations SET photo = NULL, photo_type = NULL WHERE slug = ?', [slug]);
@@ -363,6 +430,7 @@ async function api(req, res, parts) {
     if (!r || !r.photo) throw new HttpError(404, "Surat yo'q");
     return send(res, 200, Buffer.from(r.photo), { 'Content-Type': r.photo_type, 'Cache-Control': 'public, max-age=31536000, immutable' });
   }
+  if (sub === 'oyin' && (M === 'GET' || M === 'POST')) return send(res, 200, await taxta(req, slug));
   // «Sevgi va tabriklar»: oluvchi ochgani (faqat birinchisi yoziladi) va javobi
   if ((sub === 'ochildi' || sub === 'javob') && M === 'POST') {
     const row = await findInv(slug);
@@ -427,7 +495,7 @@ async function invitePage(req, res, slug) {
       const d = view(await findInv(slug));
       if (isCard(d)) {
         page = 'tabrik.html';
-        title = Cards.CARDS[d.theme].tur === 'oyin' ? `${d.groom}, senga o'yin bor 🎮` : `${d.groom}, sizga maktub bor 💌`;
+        title = Cards.CARDS[d.theme].tur === 'taxta' ? `${d.groom}, kel, o'ynaymiz! ${d.theme === 'shaxmat' ? 'Shaxmat ♟' : 'Shashka'}` : Cards.CARDS[d.theme].tur === 'oyin' ? `${d.groom}, senga o'yin bor 🎮` : `${d.groom}, sizga maktub bor 💌`;
         desc = "Ochish uchun bosing";
       } else {
         title = `${Events.names(d)} — ${Events.of(d).og}`;

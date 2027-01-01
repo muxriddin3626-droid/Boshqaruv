@@ -51,8 +51,10 @@
   function oyinForma() {
     const o = oyin[theme];
     $('oyBox').hidden = !o;
-    $('matnLab').textContent = Cards.CARDS[theme].tur === 'oyin' ? "O'yindan keyin ochiladigan xat" : 'Matn';
-    $('phLab').textContent = theme === 'sirli' ? "Surat: o'yinda shu surat yig'iladi" : theme === 'juftini' ? "Surat (ixtiyoriy): kartalardan biri shu bo'ladi" : 'Surat (ixtiyoriy)';
+    const taxta = Cards.CARDS[theme].tur === 'taxta';
+    $('mazmun').textContent = taxta ? "O'yin" : 'Maktub';
+    $('matnLab').textContent = taxta ? "Birinchi xabaringiz (taxta tagidagi yozishmada turadi)" : Cards.CARDS[theme].tur === 'oyin' ? "O'yindan keyin ochiladigan xat" : 'Matn';
+    $('phLab').textContent = taxta ? 'Suratingiz (ixtiyoriy): ismingiz yonida turadi' : theme === 'sirli' ? "Surat: o'yinda shu surat yig'iladi" : theme === 'juftini' ? "Surat (ixtiyoriy): kartalardan biri shu bo'ladi" : 'Surat (ixtiyoriy)';
     if (!o) return;
     const qayta = () => { oyinForma(); live(); };
     const maydon = (v, max, ph, f, tag = 'input') => yangi(tag, { ...(tag === 'input' ? {} : { rows: 2 }), value: v, maxLength: max, placeholder: ph, ariaLabel: ph, oninput: (e) => { f(e.target.value); live(); } });
@@ -138,6 +140,22 @@
   };
   $('phDel').onclick = () => { photo = null; $('photo').value = ''; showPhoto(''); };
 
+  // ---- Shashka va shaxmat: egasi o'z tomonidan shu yerdan kiradi ----
+  let faol = false;
+  async function oyinga() {
+    const c = Cards.CARDS[saqlangan] || {};
+    $('oyinga').hidden = c.tur !== 'taxta' || !faol;
+    if ($('oyinga').hidden) return;
+    $('oyKir').href = `/t/${slug}#korish.${key}`;
+    const g = await api('GET', `/t/${slug}/oyin?kuzat`);
+    const xat = g.xatlar.filter((x) => x[1] === 1).at(-1);
+    const ism = E.groom.value.trim(), oxir = g.taslim !== null || g.tugadi;
+    const meniki = (g.y.length % 2 ? 1 - g.oq : g.oq) === 0;
+    $('oyHolat').textContent = `${g.bor ? `${ism} hozir o'yinda. ` : ''}${oxir ? "O'yin tugagan, yana boshlashingiz mumkin." : !g.y.length ? (meniki ? 'Yangi o\'yin: birinchi siz yurasiz.' : `Birinchi bo'lib ${ism} yuradi. Havolani yuboring va shu yerdan kiring.`) : meniki ? 'Navbat sizda!' : `Navbat ${ism}da.`}${xat ? ` Oxirgi xabari: «${xat[2].slice(0, 80)}»` : ''}`;
+  }
+  let saqlangan = '';
+  setInterval(() => { if (!$('oyinga').hidden && !document.hidden) oyinga().catch(() => {}); }, 10_000);
+
   // ---- To'lov, havola va javob ----
   async function order() {
     const o = await api('GET', `/t/${slug}/order`);
@@ -147,6 +165,7 @@
     $('ulash').hidden = !o.active || !navigator.share;
     $('lOpen').href = `/t/${slug}#korish.${key}`; // egasi ochsa, "o'qildi" deb yozilmaydi
     $('payForm').hidden = o.status === 'paid' || o.status === 'pending' || !o.card;
+    faol = o.active;
     Contact.show($('payHelp'), o.contact);
     const [h, x] = {
       paid: ['Maktub faol', "To'lov tasdiqlangan. Havolani yaqiningizga yuborishingiz mumkin."],
@@ -169,6 +188,7 @@
       const receipt = await shrink($('payFile').files[0], 1400).catch(() => { throw new Error("Chek suratini ochib bo'lmadi. JPG yoki PNG tanlang"); });
       await api('POST', `/t/${slug}/order`, { contact: $('payContact').value, receipt });
       await order();
+      oyinga().catch(() => {});
       scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) { $('payMsg').textContent = err.message; }
     b.disabled = false;
@@ -185,7 +205,7 @@
     if (!rs.length) $('rsvps').textContent = 'Hali ochilmagan. Ochilganda va javob berilganda shu yerda chiqadi.';
     $('answers').hidden = false;
   }
-  $('yangila').onclick = () => answers().catch((e) => say(e.message));
+  $('yangila').onclick = () => Promise.all([answers(), oyinga()]).catch((e) => say(e.message));
   function editMode() {
     try { localStorage.setItem(`egasi:${slug}`, 1); } catch {}
     $('lPub').value = `${location.origin}/t/${slug}`;
@@ -214,12 +234,15 @@
       const b = { kind: 'tabrik', theme, groom: E.groom.value, from: E.from.value, text: E.text.value, music: E.music.value, ...(oyin[theme] ? { oyin: oyin[theme] } : {}), password: E.password.value, ...(photo !== undefined ? { photo } : {}) };
       if (key) {
         await api('PUT', `/t/${slug}`, b);
+        saqlangan = theme;
+        oyinga().catch(() => {});
         say('Saqlandi', true);
       } else {
         ({ slug, key } = await api('POST', '/t', b));
         history.replaceState(null, '', `#${slug}.${key}`);
         editMode();
-        await Promise.all([order(), answers()]).catch((err) => say(err.message));
+        saqlangan = theme;
+        await Promise.all([order(), answers()]).then(oyinga).catch((err) => say(err.message));
         scrollTo({ top: 0, behavior: 'smooth' });
       }
       photo = undefined;
@@ -247,6 +270,8 @@
       setTheme(d.theme);
       showPhoto(d.photo);
       editMode();
+      saqlangan = d.theme;
+      oyinga().catch(() => {});
       Fikr(api, slug).catch(() => {});
     } catch (e) {
       f.hidden = true;

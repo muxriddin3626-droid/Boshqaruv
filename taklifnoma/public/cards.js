@@ -12,6 +12,15 @@
         "Yutding!\nSovrini: mening butun e'tiborim, quchog'im va vaqtim.\nXohlagan payting olib ketasan.",
       ],
     },
+    // Shashka va shaxmat: xat yo'q, taxta tagida bir-biriga yoziladi. matn: yuborganning birinchi xabari
+    taxta: {
+      name: 'Ikki kishilik shashka va shaxmat ♟', bosh: "Senga o'yin bor", savol: '', javob: [],
+      matn: [
+        "Qani, kim kuchli ekan? Yutqazgan quchoqlaydi 🤗",
+        "Sog'indim. Yur, bir partiya o'ynaymiz ❤️",
+        "Birinchi sen yur. Lekin yon bermayman 😄",
+      ],
+    },
     izhor: {
       name: 'Sevgi izhori', bosh: 'Senga atalgan', savol: 'Javobing qanday?', javob: ['Men ham seni ❤️', 'Yuragim urib ketdi 🙈', 'Yuzma-yuz aytaman'],
       matn: [
@@ -62,6 +71,9 @@
     sirli: { name: "Sirli surat", tur: 'oyin', demo: ['Zilola', 'Umid'], font: 'Marck Script', ac: '#e0a457', to: '#4a2813', yo: '#54392a', fon: '#fffbf4', fx: { kind: 'dust', colors: ['#ffd99a', '#fff1d6'] }, music: 'pianino', izoh: "Suratingiz 9 bo'lakka bo'linadi, u yig'ib chiqadi", matn: "Bo'laklar joyiga tushdi, surat chiqdi.\nSen kelganingda mening hayotim ham shunday bo'lgan." },
     gildirak: { name: "Sevgi g'ildiragi", tur: 'oyin', demo: ['Kamola', 'Aziz'], font: 'Marck Script', ac: '#e6b24c', to: '#3b1458', yo: '#4b2f5e', fon: '#fffbf5', fx: { kind: 'star', colors: ['#ffe9a8', '#ffffff', '#ffb8d8'] }, music: 'sahna', izoh: "Sovg'alarni o'zingiz yozasiz, unga bittasi chiqadi", matn: "Nima chiqsa ham, va'damda turaman.\nAslida eng katta yutuq meniki:\nsen borsan." },
     ikkimiz: { name: "Ikkimizga savollar", tur: 'oyin', demo: ['Sevara', 'Otabek'], font: 'Marck Script', ac: '#f2a65a', to: '#1f2a5c', yo: '#37406b', fon: '#fffcf7', fx: { kind: 'dust', colors: ['#ffd99a', '#ffffff'] }, music: 'arfa', izoh: "Bitta telefonda ikkovingiz: savol yoki topshiriq, 40 ta", matn: "Savollar tugasa ham, sen bilan suhbatim tugamaydi.\nYonimda bo'lganing uchun rahmat." },
+    // Taxtali o'yinlar (taxta.js, tabrik-taxta.js).
+    shashka: { name: "Shashka", tur: 'taxta', demo: ['Dilnoza', 'Sherzod'], font: 'Marck Script', ac: '#e0894a', to: '#5a1a1f', yo: '#55342c', fon: '#fffaf3', fx: { kind: 'petal', colors: ['#c8203f', '#8f1230', '#ffb0bd'] }, music: 'kecha', izoh: "Har biringiz o'z telefonida o'ynaysiz, pastida yozishasiz" },
+    shaxmat: { name: "Shaxmat", tur: 'taxta', demo: ['Malika', 'Javohir'], font: 'Marck Script', ac: '#c9a75f', to: '#1c2148', yo: '#3a3f63', fon: '#fbfaff', fx: { kind: 'dust', colors: ['#ffe3a3', '#ffffff'] }, music: 'pianino', izoh: "Uzoqdan birga o'ynaysiz, taxta tagida yozishasiz" },
     // Jonli kinosahnalar (tabrik-jilva.js)
     atirgul3d: { name: "Jonli atirgul", tur: 'izhor', demo: ["Gulruh", "Sardor"], font: 'Great Vibes', ac: '#e63a55', to: '#2c0610', yo: '#5a1f2c', fon: '#fffafa', fx: { kind: 'dust', colors: ['#ffb9a0', '#ff8f9f', '#ffe3c9'] }, music: 'mingtil-asl', izoh: "Haqiqiydek 3D guncha ochiladi, barmoq bilan aylantirsa bo'ladi", matn: "Oddiy gul bir haftada so'liydi.\nShuning uchun senga so'lmaydiganini topdim.\nMehrim ham xuddi shunday." },
     galaktika: { name: "Suratlar galaktikasi", tur: 'izhor', demo: ["Mohinur", "Asad"], font: 'Marck Script', ac: '#ff7ab8', to: '#120a2c', yo: '#3a2458', fon: '#fdfaff', fx: { kind: 'star', colors: ['#ffd3e6', '#ffffff', '#cfe0ff'] }, music: 'mingtil-asl', izoh: "Suratingiz va ism yulduzlar orasida aylanadi, oxirida yurak bo'ladi", matn: "Olam juda katta deyishadi.\nMeniki esa kichkina: unda bitta sen borsan.\nVa menga shu yetadi." },
@@ -85,7 +97,7 @@
     oltinuzuk: { name: "Oltin zarralar", tur: 'taklif', demo: ["Lobar", "Sarvar"], font: 'Great Vibes', ac: '#d9ae4c', to: '#0b3226', yo: '#1c4a3a', fon: '#fdfbf0', fx: { kind: 'dust', colors: ['#ffe9a8', '#ffcf5c', '#ffffff'] }, music: 'mingtil-asl', izoh: "Oltin chang uzukka, keyin ismga aylanadi", matn: "Bu so'zlarni ko'p mashq qildim.\nLekin senga qarasam, hammasini unutaman.\nFaqat bittasi qoladi: yonimda bo'l." },
     cheksiz: { name: "Cheksizlik", tur: 'taklif', demo: ["Kamila", "Diyor"], font: 'Great Vibes', ac: '#a67be8', to: '#1d1140', yo: '#3c2a66', fon: '#fcfaff', fx: { kind: 'star', colors: ['#cda4ff', '#ffffff', '#ff9ad6'] }, music: 'mingtil-asl', izoh: "Cheksizlik belgisi yurakka aylanadi", matn: "Hamma narsaning oxiri bor deyishadi.\nMen bunga ishonmayman.\nChunki seni uchratdim." },
     sayyora: { name: "Bayram sayyorasi", tur: 'tabrik', demo: ["Hurmatli ustoz", "Shogirdlaringiz"], font: 'Pacifico', ac: '#f0b03a', to: '#14234c', yo: '#2a3c68', fon: '#fffef8', fx: { kind: 'dot', colors: ['#ff8fb3', '#ffd23f', '#7fd0ff'] }, music: 'bayram', izoh: "Sayyora aylanib, tort va ism chiqadi", matn: "Bugun butun sayyora siz uchun aylanyapti.\nYo'lingiz yorug', kuningiz quvonchli bo'lsin.\nTabriklaymiz!" },
-    qoryurak: { name: "Erigan muz", tur: 'kechir', demo: ["Nigina", "Laziz"], font: 'Bad Script', ac: '#5fa8e0', to: '#122a48', yo: '#2a4666', fon: '#fafdff', fx: { kind: 'snow', colors: ['#ffffff', '#dcecff', '#a8d4ff'] }, music: 'qish', izoh: "Singan yurak qor zarralaridan qayta butun bo'ladi", matn: "Oramizga sovuq tushdi, buning sababchisi menman.\nLekin muz ham eriydi.\nBirinchi iliq so'zni men aytay: kechir." },
+    qoryurak: { name: "Erigan muz", tur: 'kechir', demo: ["Nigina", "Laziz"], font: 'Bad Script', ac: '#5fa8e0', to: '#122a48', yo: '#2a4666', fon: '#fafdff', fx: { kind: 'snow', colors: ['#ffffff', '#dcecff', '#a8d4ff'] }, music: 'qish', izoh: "Singan yurak qor zarralaridan qayta butun bo'ladi" },
     yulduz: { name: 'Yulduz yuragi', tur: 'izhor', demo: ['Malika', 'Jasur'], font: 'Marck Script', ac: '#f0c75a', to: '#0d1640', yo: '#22306b', fon: '#fffaf0', fx: { kind: 'star', colors: ['#ffe9a8', '#ffffff', '#b9c8ff'] }, music: 'oydin', izoh: 'Yulduzlar ulanib, yurak bo\'ladi' },
     shisha: { name: 'Dengizdan maktub', tur: 'izhor', demo: ['Sevinch', 'Bobur'], font: 'Bad Script', ac: '#e07a6a', to: '#1d5a68', yo: '#27525c', fon: '#fbf3e2', fx: { kind: 'dust', colors: ['#ffffff', '#ffe3cf', '#cdeef0'] }, music: 'tolqin', izoh: "Shishaning tiqini ochilib, xat chiqadi" },
     daraxt: { name: 'Sevgi daraxti', tur: 'izhor', demo: ['Nilufar', 'Aziz'], font: 'Marck Script', ac: '#d8456b', to: '#7a2440', yo: '#6b2b40', fon: '#fffaf6', fx: { kind: 'petal', colors: ['#f48aa5', '#ffb9c8', '#e2506f'] }, music: 'ishq', izoh: "Bosib turilsa, yurak daraxti o'sadi" },

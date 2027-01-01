@@ -11,14 +11,16 @@
   const body = document.body;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   // Egasi to'lamasdan oldin ko'rib chiqadi: kalit manzil satrida qolmaydi
-  const ownKey = (/^#korish\.([\w-]+)$/.exec(location.hash) || [])[1];
+  let ownKey = (/^#korish\.([\w-]+)$/.exec(location.hash) || [])[1];
   if (ownKey) history.replaceState(null, '', location.pathname);
+  // Sahifa yangilansa ham egasi o'yinda o'z tomonida qoladi (oyna yopilguncha)
+  try { if (ownKey) sessionStorage.setItem(`kalit:${slug}`, ownKey); else ownKey = sessionStorage.getItem(`kalit:${slug}`) || undefined; } catch {}
   let mine = !!ownKey;
   try { mine ||= !!localStorage.getItem(`egasi:${slug}`); } catch {}
   let d, card, tur;
 
   async function api(path, data) {
-    const r = await fetch(`/api/t/${slug}${path}`, data ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : { headers: ownKey ? { 'X-Edit-Key': ownKey } : {} });
+    const r = await fetch(`/api/t/${slug}${path}`, data ? { method: 'POST', headers: { 'Content-Type': 'application/json', ...(ownKey ? { 'X-Edit-Key': ownKey } : {}) }, body: JSON.stringify(data) } : { headers: ownKey ? { 'X-Edit-Key': ownKey } : {} });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error(j.error || "Yuborilmadi. Qayta urinib ko'ring"), { status: r.status });
     return j;
@@ -425,7 +427,7 @@
       qoy(v) { try { if (!demo && !mine) localStorage.setItem(kalit, v); } catch {} },
     };
     const natija = (t) => { if (!demo && !mine && d.active) api('/javob', { natija: t }).catch(() => {}); };
-    const o = (OCH[d.theme] || Oyin({ d, el, burst, body, natija, xotira })[d.theme] || Och2({ d, el, pic, burst, body })[d.theme] || Zarra({ d, el, card })[d.theme] || Jilva({ d, el, card })[d.theme])($('buyum'));
+    const o = (OCH[d.theme] || Oyin({ d, el, burst, body, natija, xotira })[d.theme] || TaxtaOyin({ d, el, burst, body, api, demo, mine, kalit: ownKey })[d.theme] || Och2({ d, el, pic, burst, body })[d.theme] || Zarra({ d, el, card })[d.theme] || Jilva({ d, el, card })[d.theme])($('buyum'));
     $('imo').textContent = o.imo;
     $('sahna').hidden = false;
     startFx(card.fx);

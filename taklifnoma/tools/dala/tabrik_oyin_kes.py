@@ -7,7 +7,7 @@ O = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'public'
 src, sk = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 sys.path.insert(0, sk); os.chdir(sk); sys.argv = ['x', 'c']
 import sk as K
-for n in ('bilasan', 'yurakov', 'juftini', 'sirli', 'gildirak', 'ikkimiz'):
+for n in ('bilasan', 'yurakov', 'juftini', 'sirli', 'gildirak', 'ikkimiz', 'shashka', 'shaxmat'):
     i = Image.open(f'{src}/tb-{n}-fon.png').convert('RGB').resize((864, 1872), Image.LANCZOS)
     (i.filter(ImageFilter.GaussianBlur(7)) if n == 'gildirak' else i).save(f'{O}tb-{n}-fon.webp', quality=78, method=6)
 def kes(n, w):
