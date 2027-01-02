@@ -2,13 +2,13 @@
 // Jonli o'yin. Odam o'z telefonida yuradi, server tezlik va devorni tekshiradi; o'q tegdimi - faqat server hal qiladi.
 const sim = require('../../public/kontra-sim');
 
-const { TICK, RED, BLUE, GUNS, VEST, SITES, SPAWN, NX, NZ, CELL, RUN, MAN } = sim;
+const { TICK, RED, BLUE, GUNS, GOODS, FUSE, BLOW, CLOUD, SITES, SPAWN, NX, NZ, CELL, RUN, MAN } = sim;
 const ticks = (ms) => Math.round(ms / TICK);
 const WIN = 4; // shuncha raund yutgan jamoa g'olib
 const SWAP = 3; // shuncha raunddan keyin tomonlar almashadi
-const [BUY, ROUND, SHOW, BOMB, LATE] = [7000, 75000, 4200, 30000, 12000].map(ticks); // LATE - raund boshlangach ham shuncha vaqt sotib olsa bo'ladi
+const [BUY, ROUND, SHOW, BOMB, LATE] = [13000, 75000, 4200, 30000, 12000].map(ticks); // LATE - raund boshlangach ham shuncha vaqt sotib olsa bo'ladi
 const [PLANT, DEFUSE] = [2600, 4500];
-const CASH = { start: 800, win: 2900, loss: 2000, kill: 300, plant: 400, most: 12000 };
+const CASH = { start: 3000, win: 3500, loss: 2600, kill: 300, knife: 1000, plant: 400, most: 16000 };
 const PAST = 14; // o'q otilgan paytdagi joylar: sekin internetda ham nishonga tegadi
 const KEEP = ticks(900); // voqealar shuncha vaqt yuborib turiladi
 const BLAST = 9;
@@ -16,26 +16,26 @@ const BLAST = 9;
 const team = (i) => i % 2; // 0 - birinchi jamoa, 1 - ikkinchi
 const sideOf = (s, i) => (s.q < SWAP ? team(i) : 1 - team(i));
 const start = (id, n) => {
-  const s = { id, n, q: 0, score: [0, 0], kills: Array(n).fill(0), deaths: Array(n).fill(0), bots: [], step: 0, over: null, note: 0, events: [], won: null };
-  s.men = Array.from({ length: n }, () => ({ cash: CASH.start, side: 'usp', main: null, vest: 0, alive: true, fix: 0, n: 0 }));
+  const s = { id, n, q: 0, score: [0, 0], kills: Array(n).fill(0), deaths: Array(n).fill(0), bots: [], step: 0, over: null, note: 0, events: [], won: null, fly: [], fog: [] };
+  s.men = Array.from({ length: n }, () => ({ cash: CASH.start, side: 'usp', main: null, vest: 0, bag: {}, alive: true, fix: 0, n: 0 }));
   return round(s);
 };
 function round(s) {
-  Object.assign(s, { phase: 'buy', wait: BUY, t: 0, bomb: null, won: null, ready: [], past: [], events: [] });
+  Object.assign(s, { phase: 'buy', wait: BUY, t: 0, bomb: null, won: null, ready: [], past: [], events: [], fly: [], fog: [] });
   const count = [0, 0];
   s.men.forEach((m, i) => {
     const side = sideOf(s, i);
     const [x, z] = SPAWN[side][count[side]++];
-    if (!m.alive) Object.assign(m, { side: 'usp', main: null, vest: 0 }); // o'lgan odam quroli yo'qoladi
-    if (s.q === SWAP) Object.assign(m, { side: 'usp', main: null, vest: 0, cash: CASH.start });
-    Object.assign(m, { x, y: 0, z, vy: 0, yaw: side === RED ? 0 : Math.PI, pitch: 0, hp: 100, alive: !s.gone?.includes(i), use: false, work: 0, go: 0, air: 0, pace: 0, heat: 0, load: 0, cool: 0, seen: {}, brain: {} });
-    m.mags = { usp: GUNS.usp.mag, deagle: GUNS.deagle.mag, [m.main]: GUNS[m.main]?.mag };
+    if (!m.alive) Object.assign(m, { side: 'usp', main: null, vest: 0, bag: {} }); // o'lgan odam quroli yo'qoladi
+    if (s.q === SWAP) Object.assign(m, { side: 'usp', main: null, vest: 0, bag: {}, cash: CASH.start });
+    Object.assign(m, { x, y: 0, z, vy: 0, yaw: side === RED ? 0 : Math.PI, pitch: 0, hp: 100, alive: !s.gone?.includes(i), use: false, work: 0, go: 0, air: 0, pace: 0, heat: 0, load: 0, cool: 0, blind: 0, low: false, toss: 0, seen: {}, brain: {} });
+    m.mags = Object.fromEntries(Object.entries(GUNS).map(([id, g]) => [id, g.mag]));
     m.hand = m.main ? 1 : 0;
     place(m);
   });
   return s;
 }
-const gunOf = (m) => (m.hand && m.main ? m.main : m.side);
+const gunOf = (m) => (m.hand === 2 ? 'pichoq' : m.hand && m.main ? m.main : m.side);
 // Server telefonni shu joyga qaytaradi.
 const place = (m) => Object.assign(m, { fix: m.fix + 1, spot: [m.x, m.y, m.z, m.yaw] });
 const tell = (s, what, ...rest) => s.events.push({ at: s.step, e: [++s.note, what, ...rest] });
@@ -45,14 +45,16 @@ const cm = (v) => Math.round(v * 100);
 const canBuy = (s, i) => s.men[i].alive && (s.phase === 'buy' || (s.phase === 'run' && s.t < LATE && Math.hypot(s.men[i].x - 20, s.men[i].z - SPAWN[sideOf(s, i)][0][1]) < 7));
 function buy(s, i, id) {
   const m = s.men[i];
-  if (!canBuy(s, i) || !sim.SHOP(sideOf(s, i)).includes(id) || m.cash < sim.priceOf(id)) return false;
-  if (id === 'zirh' ? m.vest >= 100 : [m.side, m.main].includes(id)) return false;
+  if (!canBuy(s, i) || !sim.SHOP.includes(id) || m.cash < sim.priceOf(id)) return false;
+  if (id === 'zirh' ? m.vest >= 100 : GOODS[id] ? (m.bag[id] || 0) >= GOODS[id].most : [m.side, m.main].includes(id)) return false;
   m.cash -= sim.priceOf(id);
   if (id === 'zirh') m.vest = 100;
+  else if (GOODS[id]) m.bag[id] = (m.bag[id] || 0) + 1;
   else {
-    m[id === 'deagle' ? 'side' : 'main'] = id;
+    const small = sim.sideArm(id);
+    m[small ? 'side' : 'main'] = id;
     m.mags[id] = GUNS[id].mag;
-    m.hand = id === 'deagle' ? m.hand : 1;
+    m.hand = small ? (m.main ? m.hand : 0) : 1;
     Object.assign(m, { load: 0, cool: 300 });
   }
   return true;
@@ -60,7 +62,7 @@ function buy(s, i, id) {
 
 // ---------- Odamning buyruqlari ----------
 const N = '(-?\\d{1,5})';
-const FORM = new RegExp(`^(?:p${N},${N},${N},${N},${N}|f(\\d{1,7}),([01]),${N},${N},${N},${N},${N},(\\d{1,8})|b(deagle|mp5|ak|m4|awp|zirh)|[rk]|[gu][01])$`);
+const FORM = new RegExp(`^(?:p${N},${N},${N},${N},${N}|f(\\d{1,7}),([01]),${N},${N},${N},${N},${N},(\\d{1,8})|b(${sim.SHOP.join('|')})|[rkd]|g[012]|[uc][01]|t(granata|yorug|tutun),${N},${N},${N},${N},${N})$`);
 function travel(s, m, [x, y, z]) {
   if (s.phase !== 'run' || m.use) return;
   const far = Math.hypot(x - m.x, z - m.z);
@@ -87,6 +89,9 @@ function steer(s, i, id) {
   if (id[0] === 'b') return void buy(s, i, a[14]);
   if (id === 'r') return reload(m);
   if (id[0] === 'g') return swap(m, Number(id[1]));
+  if (id[0] === 'c') return void (m.low = id === 'c1');
+  if (id === 'd') return heal(s, i);
+  if (id[0] === 't') return lob(s, i, a[15], a.slice(16, 21).map(Number));
   if (id[0] === 'u') return void (m.use = id === 'u1' && s.phase === 'run' && Boolean(task(s, i)));
   const at = id[0] === 'p' ? a.slice(1, 6).map(Number) : a.slice(8, 13).map(Number);
   travel(s, m, at.slice(0, 3).map((v) => v / 100));
@@ -97,11 +102,11 @@ function steer(s, i, id) {
 }
 function reload(m) {
   const gun = gunOf(m);
-  if (m.load || m.mags[gun] >= GUNS[gun].mag) return;
+  if (m.load || gun === 'pichoq' || m.mags[gun] >= GUNS[gun].mag) return;
   m.load = GUNS[gun].load;
 }
 function swap(m, hand) {
-  if (m.hand === hand || (hand && !m.main)) return;
+  if (m.hand === hand || (hand === 1 && !m.main)) return;
   Object.assign(m, { hand, load: 0, cool: 350 });
 }
 
@@ -111,29 +116,92 @@ function fire(s, i, n, zoomed, when = s.step) {
   const gun = gunOf(m);
   // Ikki tomon soati biroz farq qiladi: 60 ms oldin otilgani ham qabul qilinadi.
   if (s.phase !== 'run' || !m.alive || m.load || m.use || m.cool > 60 || m.mags[gun] < 1) return false;
-  m.mags[gun]--;
+  const g = GUNS[gun];
+  if (!g.reach) m.mags[gun]--;
   m.cool = Math.max(0, m.cool) + GUNS[gun].gap;
-  const [ox, oy] = sim.spread(gun, n, Math.min(1, m.pace * 2.5), m.heat, zoomed);
-  m.heat = Math.min(1, m.heat + GUNS[gun].gap / 900);
-  const [from, way] = [sim.eye(m), sim.aim(m.yaw + ox, m.pitch + oy)];
-  const wall = sim.ray(from, way);
+  const from = sim.eye(m);
+  const rays = sim.pellets(gun, n, Math.min(1, m.pace * 2.5), m.heat, zoomed, m.low);
+  m.heat = Math.min(1, m.heat + g.gap / 900);
   const old = s.past[Math.max(0, Math.min(s.past.length - 1, s.past.length - 1 - Math.round(s.step - when)))] || null;
-  let hit = null;
-  s.men.forEach((x, j) => {
-    if (j === i || !x.alive || team(j) === team(i)) return;
-    const h = sim.body(from, way, old && when < s.step ? { x: old[j][0], y: old[j][1], z: old[j][2] } : x);
-    if (h && h.t < wall && (!hit || h.t < hit.t)) hit = { ...h, j };
-  });
-  const far = hit ? hit.t : wall;
-  tell(s, 's', i, gun, ...from.map((v, k) => cm(v + way[k] * far)), hit ? 1 : 0);
-  if (!hit) return true;
-  const x = s.men[hit.j];
+  const marks = new Map(); // kimga necha zarar
+  let shown = null;
+  for (const [ox, oy] of rays) {
+    const way = sim.aim(m.yaw + ox, m.pitch + oy);
+    const wall = Math.min(g.reach || 99, sim.ray(from, way));
+    let hit = null;
+    s.men.forEach((x, j) => {
+      if (j === i || !x.alive || team(j) === team(i)) return;
+      const h = sim.body(from, way, old && when < s.step ? { x: old[j][0], y: old[j][1], z: old[j][2], low: old[j][3] } : x, g.reach ? 0.16 : 0);
+      if (h && h.t < wall && (!hit || h.t < hit.t)) hit = { ...h, j };
+    });
+    if (!shown || (hit && !shown.hit)) shown = { hit: Boolean(hit), at: from.map((v, k) => cm(v + way[k] * (hit ? hit.t : wall))) };
+    if (!hit) continue;
+    const x = s.men[hit.j];
+    // Pichoq orqadan ursa, ikki barobar kuchli.
+    const back = g.reach && Math.cos(x.yaw - m.yaw) > 0.5 ? 2.2 : 1;
+    const q = marks.get(hit.j) || { loss: 0, head: false };
+    q.loss += sim.hurt(gun, hit.part, hit.t, x.vest > 0) * back;
+    q.head ||= hit.part === 'bosh';
+    q.body ||= hit.part !== 'oyoq';
+    marks.set(hit.j, q);
+  }
+  tell(s, 's', i, gun, ...shown.at, shown.hit ? 1 : 0);
   const weak = s.easy && s.bots.includes(i) ? 0.6 : 1;
-  const loss = Math.min(x.hp, Math.max(1, Math.round(sim.hurt(gun, hit.part, hit.t, x.vest > 0) * weak)));
-  if (x.vest && hit.part !== 'oyoq') x.vest = Math.max(0, x.vest - Math.round(loss * 0.5));
-  x.brain.hurt = i;
-  wound(s, hit.j, loss, i, gun, hit.part === 'bosh');
+  for (const [j, q] of marks) {
+    const x = s.men[j];
+    const loss = Math.min(x.hp, Math.max(1, Math.round(q.loss * weak)));
+    if (x.vest && q.body) x.vest = Math.max(0, x.vest - Math.round(loss * 0.5));
+    x.brain.hurt = i;
+    wound(s, j, loss, i, gun, q.head);
+  }
   return true;
+}
+
+// ---------- Granata va aptechka ----------
+function lob(s, i, kind, [, , , yaw, pitch]) {
+  const m = s.men[i];
+  if (s.phase !== 'run' || !m.bag[kind] || m.toss > 0 || m.use) return;
+  m.bag[kind]--;
+  m.toss = 700;
+  turn(m, yaw, pitch);
+  s.fly.push({ kind, by: i, left: FUSE[kind], id: ++s.note, ...sim.hurl(m, m.yaw, m.pitch) });
+}
+function heal(s, i) {
+  const m = s.men[i];
+  if (!m.bag.dori || m.hp >= 100 || s.phase !== 'run') return;
+  m.bag.dori--;
+  m.hp = Math.min(100, m.hp + 60);
+}
+function burst(s, b) {
+  const at = [b.x, b.y + 0.4, b.z];
+  tell(s, 'g', b.kind, cm(b.x), cm(b.y), cm(b.z));
+  if (b.kind === 'tutun') return void s.fog.push({ x: b.x, y: b.y, z: b.z, left: CLOUD.ms, id: b.id });
+  s.men.forEach((m, j) => {
+    if (!m.alive || (team(j) === team(b.by) && j !== b.by)) return;
+    const eye = sim.eye(m);
+    const far = Math.hypot(m.x - b.x, m.y + 0.9 - b.y, m.z - b.z);
+    if (b.kind === 'granata') {
+      if (far > BLOW || (far > 1.2 && !sim.clear(at, [m.x, m.y + 0.9, m.z]) && !sim.clear(at, eye))) return;
+      const loss = Math.min(m.hp, Math.max(1, Math.round(105 * (1 - far / BLOW) * (m.vest ? 0.7 : 1))));
+      wound(s, j, loss, b.by, 'granata', false);
+    } else if (far < 24 && sim.clear(at, eye)) {
+      const [yaw] = sim.look(b.x - m.x, 0, b.z - m.z);
+      const front = Math.cos(yaw - m.yaw) > 0.25;
+      m.blind = Math.max(m.blind, Math.round((front ? 3400 : 1000) * (1 - far / 32)));
+    }
+  });
+}
+const clouds = (s) => s.fog.map((f) => [f.x, f.y, f.z, CLOUD.r * Math.min(1, (CLOUD.ms - f.left) / 900 + 0.2)]);
+function things(s) {
+  for (const b of s.fly) {
+    sim.toss(b, TICK / 1000);
+    b.left -= TICK;
+  }
+  for (const b of s.fly) if (b.left <= 0) burst(s, b);
+  s.fly = s.fly.filter((b) => b.left > 0);
+  for (const f of s.fog) f.left -= TICK;
+  s.fog = s.fog.filter((f) => f.left > 0);
+  s.mist = clouds(s);
 }
 function wound(s, j, loss, by, gun, head) {
   const x = s.men[j];
@@ -144,7 +212,7 @@ function wound(s, j, loss, by, gun, head) {
   s.deaths[j]++;
   if (by >= 0 && team(by) !== team(j)) {
     s.kills[by]++;
-    s.men[by].cash = Math.min(CASH.most, s.men[by].cash + CASH.kill);
+    s.men[by].cash = Math.min(CASH.most, s.men[by].cash + (gun === 'pichoq' ? CASH.knife : CASH.kill));
   }
   tell(s, 'k', by, j, gun, head ? 1 : 0);
 }
@@ -206,10 +274,12 @@ const arc = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 function shopping(s, i) {
   const m = s.men[i];
-  const gun = sideOf(s, i) === RED ? 'ak' : 'm4';
-  if (!m.main) buy(s, i, m.cash >= 2700 + 900 || Math.random() < 0.5 ? gun : 'mp5');
-  if (!m.main && m.cash >= 1500 && m.cash < 2700) buy(s, i, 'mp5');
-  if (m.cash > 1400 || s.q % SWAP === 1) buy(s, i, 'zirh');
+  if (!m.main) {
+    const can = Object.keys(GUNS).filter((id) => !sim.sideArm(id) && GUNS[id].price <= m.cash && !GUNS[id].zoom);
+    if (can.length) buy(s, i, any(can));
+  }
+  if (Math.random() < 0.5) buy(s, i, 'zirh');
+  if (Math.random() < 0.3) buy(s, i, 'granata');
 }
 function plan(s, i) {
   const { brain: b } = s.men[i];
@@ -232,6 +302,7 @@ function think(s, i) {
   const b = m.brain;
   const easy = s.easy;
   const from = sim.eye(m);
+  if (m.blind > 400) return void (m.use = false); // ko'zi qamashgan
   // Kimni ko'ryapti: oldidagi yoki juda yaqin raqib.
   if ((s.step + i) % 3 === 0 || b.foe === undefined) {
     let best = null;
@@ -241,7 +312,8 @@ function think(s, i) {
       const side = Math.abs(arc(sim.look(x.x - m.x, 0, x.z - m.z)[0] - m.yaw));
       if (side > 1.05 && far > 3 && b.hurt !== j) return;
       if (best && far >= best.far) return;
-      if (sim.clear(from, [x.x, x.y + 1.2, x.z]) || sim.clear(from, [x.x, x.y + 1.6, x.z])) best = { j, far };
+      if (sim.fogged(s.mist || [], from, [x.x, x.y + 1.1, x.z])) return;
+      if (sim.clear(from, [x.x, x.y + 1.0, x.z]) || sim.clear(from, [x.x, x.y + 1.6, x.z])) best = { j, far };
     });
     if ((best?.j ?? null) !== b.foe) b.saw = 0;
     b.foe = best?.j ?? null;
@@ -262,9 +334,11 @@ function think(s, i) {
       b.off = [(Math.random() - 0.5) * 2 * wide, (Math.random() - 0.5) * wide];
       b.strafe = Math.random() < 0.45 ? 0 : Math.random() < 0.5 ? -1 : 1;
     }
-    const [yaw, pitch] = sim.look(foe.x - m.x, foe.y + 1.15 - m.y - MAN.eye, foe.z - m.z);
+    const [yaw, pitch] = sim.look(foe.x - m.x, foe.y + (foe.low ? 0.75 : 1.15) - m.y - MAN.eye, foe.z - m.z);
     face(yaw + b.off[0], pitch + b.off[1]);
     m.use = false;
+    const away = Math.hypot(foe.x - m.x, foe.z - m.z);
+    if (m.bag.granata && b.saw > 900 && away > 7 && away < 17) lob(s, i, 'granata', [0, 0, 0, m.yaw * 1000, (away - 9) * 30]);
     if (b.saw > b.react && Math.abs(arc(yaw - m.yaw)) < 0.16) {
       b.burst = (b.burst ?? 0) + TICK;
       const gun = GUNS[gunOf(m)];
@@ -369,7 +443,8 @@ function watch(s) {
       const far = Math.hypot(dx, dz) || 1;
       const [px, pz] = [(-dz / far) * 0.75, (dx / far) * 0.75];
       const near = far < 9 && x.pace > 0.1; // qadam tovushi
-      const open = near || [0, 1, -1].some((a) => [0, 1, -1].some((b) => sim.clear([m.x + px * a, m.y + MAN.eye, m.z + pz * a], [x.x + px * b * 0.7, x.y + 1.5, x.z + pz * b * 0.7])));
+      const fog = sim.fogged(s.mist || [], sim.eye(m), [x.x, x.y + 1.1, x.z]);
+      const open = near || (!fog && [0, 1, -1].some((a) => [0, 1, -1].some((b) => sim.clear([m.x + px * a, m.y + MAN.eye, m.z + pz * a], [x.x + px * b * 0.7, x.y + (x.low ? 1 : 1.5), x.z + pz * b * 0.7]))));
       if (open) m.seen[j] = s.step + 8;
     });
   });
@@ -390,6 +465,8 @@ function run(s) {
     m.pace *= 0.72;
     m.heat = Math.max(0, m.heat - TICK / 700);
     m.cool = Math.max(-TICK, m.cool - TICK);
+    m.toss = Math.max(0, m.toss - TICK);
+    m.blind = Math.max(0, m.blind - TICK);
     m.air = m.y > sim.ground(m.x, m.z, MAN.r - 0.04) + 0.06 ? m.air + 1 : 0;
     if (m.load && (m.load -= TICK) <= 0) {
       m.load = 0;
@@ -400,7 +477,8 @@ function run(s) {
     if (m.alive && s.bots.includes(i)) think(s, i);
   });
   s.men.forEach((m, i) => m.alive && toil(s, i));
-  s.past.push(s.men.map((m) => [m.x, m.y, m.z]));
+  things(s);
+  s.past.push(s.men.map((m) => [m.x, m.y, m.z, m.low]));
   if (s.past.length > PAST) s.past.shift();
   watch(s);
   const live = (side) => s.men.filter((m, i) => m.alive && sideOf(s, i) === side).length;
@@ -422,6 +500,7 @@ function apply(s) {
   s.step++;
   s.events = s.events.filter((x) => s.step - x.at < KEEP);
   if (s.phase === 'run') return run(s);
+  if (s.phase === 'show') things(s);
   if (s.phase === 'buy') {
     if (s.wait === BUY - 10) for (const i of s.bots) shopping(s, i);
     // Hamma odam tayyor bo'lsa, kutilmaydi.
@@ -459,8 +538,8 @@ function view(s, me) {
   return {
     phase: s.phase, wait: s.wait * TICK, step: s.step, q: s.q, rounds: [s.score[team(me)], s.score[1 - team(me)]], need: WIN, side: sideOf(s, me), swap: s.q === SWAP && s.phase === 'buy',
     clock: s.phase === 'buy' ? s.wait * TICK : s.bomb ? s.bomb.left * TICK : Math.max(0, ROUND - s.t) * TICK,
-    men: s.men.map((x, j) => (open(x, j) ? [cm(x.x), cm(x.y), cm(x.z), cm(x.yaw), cm(x.pitch), (x.alive ? 1 : 0) + (x.vest ? 2 : 0) + (x.load ? 4 : 0) + (x.use ? 8 : 0), gunOf(x)] : null)),
-    hp: m.hp, vest: m.vest, cash: m.cash, hand: m.hand, guns: [m.side, m.main], ammo: m.mags[gun], load: m.load, ack: m.n, fix: [m.fix, ...m.spot.map((v) => Math.round(v * 1000) / 1000)],
+    men: s.men.map((x, j) => (open(x, j) ? [cm(x.x), cm(x.y), cm(x.z), cm(x.yaw), cm(x.pitch), (x.alive ? 1 : 0) + (x.vest ? 2 : 0) + (x.load ? 4 : 0) + (x.use ? 8 : 0) + (x.low ? 16 : 0), gunOf(x)] : null)),
+    hp: m.hp, vest: m.vest, cash: m.cash, hand: m.hand, guns: [m.side, m.main], bag: ['granata', 'yorug', 'tutun', 'dori'].map((x) => m.bag[x] || 0), blind: m.blind, fly: s.fly.map((b) => [b.id, b.kind, cm(b.x), cm(b.y), cm(b.z)]), fog: s.fog.map((f) => [f.id, cm(f.x), cm(f.y), cm(f.z), f.left]), ammo: m.mags[gun], load: m.load, ack: m.n, fix: [m.fix, ...m.spot.map((v) => Math.round(v * 1000) / 1000)],
     use: m.use ? m.work / (sideOf(s, me) === RED ? PLANT : DEFUSE) : 0, job: task(s, me), shop: canBuy(s, me), ready: s.ready.includes(me),
     bomb: s.bomb && [cm(s.bomb.x), cm(s.bomb.y), cm(s.bomb.z), s.bomb.site, s.bomb.off ? 1 : 0],
     won: s.won && { mine: s.won.team === team(me), why: s.won.why },

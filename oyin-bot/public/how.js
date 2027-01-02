@@ -330,11 +330,12 @@ export const GUIDE = {
     [row(cap('<b>❤️</b>', '100 ta jon'), cap('<b>1️⃣4️⃣</b>', 'ta zarba')), 'Yaqinroq tushsa, koʻproq zarar. Hamma 14 tadan otib boʻlsa, <b>joni koʻpi yutadi</b>.'],
   ]],
   kontra: ['Kontra', '4 ta raund yutgan jamoa gʻolib.', [
-    [row(cap('<b>🕹</b>', 'chapda yurish'), cap('<b>👆</b>', 'oʻngda qarash'), cap('<b>🔴</b>', 'otish')), 'Ekranning <b>chap tomonida</b> barmoqni surib yurasiz, <b>oʻng tomonida</b> surib moʻljal olasiz. Moʻljal raqibga tushsa, qurol <b>oʻzi otadi</b> (A tugmasi bilan oʻchiriladi).'],
+    [row(cap('<b>🕹</b>', 'chapda yurish'), cap('<b>👆</b>', 'oʻngda qarash'), cap('<b>🔴</b>', 'otish')), 'Ekranning <b>chap tomonida</b> barmoqni surib yurasiz, <b>oʻng tomonida</b> surib moʻljal olasiz. Moʻljal raqibga tushsa, qurol <b>oʻzi otadi</b> (☰ menyudan oʻchiriladi).'],
     [row(cap('<b>🟥 💣</b>', 'bomba qoʻyadi'), cap('<b>🟦 🛡</b>', 'himoya qiladi')), 'Qizillar <b>A yoki B</b> ga borib bomba qoʻyadi, koʻklar uni <b>zararsizlantiradi</b>. Hamma raqibni yiqitsangiz ham raund sizniki. 3 raunddan keyin tomonlar almashadi.'],
-    [row(cap('<b>🔫</b>', 'bepul'), cap('<b>🛒</b>', 'sotib olish'), cap('<b>🦺</b>', 'zirh')), 'Raund boshida <b>qurol oling</b>. $ ni raqib yiqitib va raund yutib yigʻasiz. Bu faqat oʻyin ichidagi hisob.'],
+    [row(cap('<b>🔫</b>', 'bepul'), cap('<b>🛒</b>', 'sotib olish'), cap('<b>🦺</b>', 'zirh')), 'Raund boshida <b>14 xil qurol</b> va jihozdan tanlang. $ ni raqib yiqitib va raund yutib yigʻasiz. Bu faqat oʻyin ichidagi hisob.'],
     [big('🎯', '💥'), '<b>Boshiga</b> tegsa, 3-4 barobar kuchli. Yurib otsangiz oʻq sochiladi: toʻxtab, qisqa-qisqa oting.'],
-    [row(cap('<b>⬆️</b>', 'sakrash'), cap('<b>🔄</b>', 'oʻqlash'), cap('<b>📱</b>', 'yotqizish')), 'Past qutilarga <b>sakrab chiqing</b>. Telefonni yonboshlab oʻynash uchun tepadagi 📱 tugmani bosing.'],
+    [row(cap('<b>💣</b>', 'granata'), cap('<b>💡</b>', 'koʻr qiluvchi'), cap('<b>🌫</b>', 'tutun'), cap('<b>🩹</b>', 'aptechka')), 'Olgan narsalaringiz <b>oʻng tepada</b> turadi: bosilsa, qaragan tomoningizga uchadi. Aptechka 60 ta jon qoʻshadi.'],
+    [row(cap('<b>🏃</b>', 'sakrash'), cap('<b>🧎</b>', 'choʻkkalash'), cap('<b>📱</b>', 'yonbosh')), '<b>Choʻkkalab</b> otsangiz aniqroq, oyoq tovushi ham eshitilmaydi. Ekranni ☰ menyudan tik qilsa ham boʻladi.'],
   ]],
   savdo: ['Savdogar', 'Oʻyin oxirida eng boy boʻling.', [
     [big('🎲', '🏙', '🏷'), 'Zar tashlab yurasiz. Boʻsh shaharga tushsangiz, uni <b>sotib olishingiz</b> mumkin.'],

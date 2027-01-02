@@ -1355,7 +1355,7 @@ function fight(n = 2) {
 
 test('kontra: tezlik, devor va notoʻgʻri buyruq', () => {
   const { rules, s, at, run } = fight();
-  for (const bad of ['', 'x', 'p1,2,3', 'p1,2,3,4,x', 'f1,2,3', 'bbazuka', 'busp', 'g2', 'u', 'p999999,0,0,0,0', 'f1,0,1,2,3,4,5,-1', 'k1']) assert.equal(rules.ok(s, 0, bad), false, bad);
+  for (const bad of ['', 'x', 'p1,2,3', 'p1,2,3,4,x', 'f1,2,3', 'bbazuka', 'busp', 'g3', 'u', 'tbomba,1,2,3,4,5', 'c2', 'p999999,0,0,0,0', 'f1,0,1,2,3,4,5,-1', 'k1']) assert.equal(rules.ok(s, 0, bad), false, bad);
   const m = s.men[0];
   const z = m.z;
   run(4);
@@ -1434,10 +1434,10 @@ test('kontra: otish, zirh, sekin internet va oʻq soni', () => {
 test('kontra: doʻkon, bomba qoʻyish va zararsizlantirish, tomon almashishi, chiqib ketish', () => {
   const rules = KINDS.kontra;
   const s = rules.start('kt', 2);
-  rules.steer(s, 0, 'bak');
+  rules.steer(s, 0, 'bm249');
   assert.equal(s.men[0].main, null, 'puli yetmaydi');
   s.men[0].cash = 3700;
-  for (const x of ['bm4', 'bak', 'bzirh', 'bzirh']) rules.steer(s, 0, x);
+  for (const x of ['bawp', 'bak', 'bzirh', 'bzirh']) rules.steer(s, 0, x);
   assert.deepEqual([s.men[0].main, s.men[0].vest, s.men[0].cash, s.men[0].hand], ['ak', 100, 100, 1]);
   rules.steer(s, 0, 'k');
   rules.steer(s, 1, 'k');
@@ -1463,7 +1463,58 @@ test('kontra: doʻkon, bomba qoʻyish va zararsizlantirish, tomon almashishi, ch
   assert.deepEqual([s.won, s.score], [{ team: 1, why: 'defuse' }, [0, 1]]);
   s.q = rules.SWAP - 1;
   while (s.phase === 'show') rules.apply(s);
-  assert.deepEqual([rules.sideOf(s, 0), s.men[0].main, s.men[0].cash, rules.view(s, 0).swap], [1, null, 800, true], 'tomonlar almashdi, hisob teng');
+  assert.deepEqual([rules.sideOf(s, 0), s.men[0].main, s.men[0].cash, rules.view(s, 0).swap], [1, null, 3000, true], 'tomonlar almashdi, hisob teng');
   rules.out(s, 1);
   assert.deepEqual([rules.result(s), Boolean(s.over)], [['first', 'loser'], true]);
+});
+
+test('kontra: hamma qurol otadi, pichoq, granata, tutun, koʻr qiluvchi, aptechka', () => {
+  const { sim } = KINDS.kontra;
+  for (const id of Object.keys(sim.GUNS)) {
+    const g = sim.GUNS[id];
+    const { rules, s, put, run } = fight();
+    put(0, 20, 37.5, 0);
+    put(1, 20, g.reach ? 36.2 : 33.5, Math.PI);
+    Object.assign(s.men[0], sim.sideArm(id) ? { side: id, hand: 0 } : id === 'pichoq' ? { hand: 2 } : { main: id, hand: 1 });
+    run(2);
+    s.men[0].heat = 0;
+    s.men[0].pitch = sim.look(0, 1.15 - sim.MAN.eye, -4)[1];
+    assert.ok(rules.fire(s, 0, 1, true), id);
+    assert.ok(s.men[1].hp < 100, `${id} tegmadi`);
+    assert.equal(s.men[0].mags[id], g.reach ? g.mag : g.mag - 1);
+    assert.equal(rules.view(s, 1).events.find((e) => e[1] === 's')[3], id);
+  }
+  const { rules, s, put, at, run } = fight();
+  put(0, 20, 40, 0);
+  put(1, 20, 31, Math.PI);
+  rules.steer(s, 0, `tgranata,${at(0)}`);
+  assert.equal(s.fly.length, 0, 'bori otiladi');
+  s.men[0].bag = { granata: 1, yorug: 1, tutun: 1, dori: 1 };
+  rules.steer(s, 0, `tyorug,${at(0, { pitch: -0.5 })}`);
+  assert.equal(rules.view(s, 1).fly[0][1], 'yorug');
+  run(40);
+  assert.ok(rules.view(s, 1).blind > 500, 'koʻzi qamashdi');
+  put(0, 20, 40, 0);
+  put(1, 20, 31, Math.PI);
+  rules.steer(s, 0, `tgranata,${at(0, { pitch: -0.35 })}`);
+  run(40);
+  assert.ok(s.men[1].hp < 100, 'portlash yaraladi');
+  s.men[1].hp = 100;
+  rules.steer(s, 0, `ttutun,${at(0, { pitch: -0.3 })}`);
+  run(70);
+  assert.equal(s.fog.length, 1);
+  const f = s.fog[0];
+  put(0, f.x, f.z + 5.5);
+  put(1, f.x, f.z - 5.5, Math.PI);
+  run(12);
+  assert.equal(rules.view(s, 0).men[1], null, 'tutun ortidagi raqib yuborilmaydi');
+  s.men[0].hp = 30;
+  rules.steer(s, 0, 'd');
+  rules.steer(s, 0, 'd');
+  assert.equal(s.men[0].hp, 90);
+  // Choʻkkalagan odamning tepasidan oʻq oʻtib ketadi
+  put(0, 20, 40, 0);
+  put(1, 20, 36, Math.PI);
+  rules.steer(s, 1, 'c1');
+  assert.deepEqual([sim.body(sim.eye(s.men[0]), sim.aim(0, 0), s.men[1]), Boolean(sim.body(sim.eye(s.men[0]), sim.aim(0, 0), { ...s.men[1], low: false }))], [null, true]);
 });

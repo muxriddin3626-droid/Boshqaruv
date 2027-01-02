@@ -177,7 +177,7 @@ const FILES = {
   '/app/font.css': ['font.css', 'text/css; charset=utf-8'],
 };
 // Oʻzgarmaydigan fayllar: shrift, bot suhbatidagi boʻlim rasmlari va muxlislar ovozi.
-for (const [dir, ext, type] of [['font', 'woff2', 'font/woff2'], ['img', 'jpg', 'image/jpeg'], ['ovoz', 'mp3', 'audio/mpeg']]) {
+for (const [dir, ext, type] of [['font', 'woff2', 'font/woff2'], ['img', 'jpg', 'image/jpeg'], ['img', 'webp', 'image/webp'], ['ovoz', 'mp3', 'audio/mpeg']]) {
   for (const f of fs.readdirSync(path.join(DIR, dir)).filter((x) => x.endsWith(`.${ext}`))) FILES[`/app/${dir}/${f}`] = [`${dir}/${f}`, type, 'public, max-age=2592000'];
 }
 // Trafik pullik: matnlar bir marta siqilib xotirada turadi, oʻzgarmagan fayl esa qayta yuborilmaydi (304).

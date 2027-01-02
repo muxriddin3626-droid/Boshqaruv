@@ -12,8 +12,15 @@ const sim = globalThis.kontraSim;
 const { TICK, GUNS, MAN, RUN } = sim;
 const BACK = 2.4; // raqiblar shuncha qadam orqada koʻrsatiladi: harakati silliq chiqadi
 const WHY = { bomb: '💣 Bomba portladi', defuse: '✂️ Bomba zararsizlantirildi', kill: '🎯 Raqiblar tugadi', time: '⏱ Vaqt tugadi' };
-const ICON = { usp: '🔫', deagle: '🔫', mp5: 'MP5', ak: 'AK', m4: 'M4', awp: '🎯', zirh: '🦺', bomba: '💣' };
-const TIP = { usp: '', deagle: 'Kuchli, sekin', mp5: 'Arzon, tez', ak: 'Kuchli avtomat', m4: 'Aniq avtomat', awp: 'Bir oʻqda yiqitadi', zirh: 'Oʻq kamroq yaralaydi' };
+const ORDER = ['pichoq', 'usp', 'mini', 'deagle', 'pompa', 'spas', 'uzi', 'mp5', 'p90', 'famas', 'ak', 'm4', 'aug', 'skaut', 'awp', 'm249', 'zirh', 'granata', 'yorug', 'tutun', 'dori'];
+// Qurol rasmi: hammasi bitta rasmda, oʻz 3D modellarimizdan olingan.
+const pic = (id) => {
+  const k = ORDER.indexOf(id);
+  return k < 0 ? '<i>💣</i>' : `<i class="kt-ic" style="background-position:${((k % 7) / 6) * 100}% ${Math.floor(k / 7) * 50}%"></i>`;
+};
+const SOUND = { usp: 'usp', mini: 'usp', deagle: 'deagle', pompa: 'drob', spas: 'drob', uzi: 'mp5', mp5: 'mp5', p90: 'mp5', famas: 'm4', m4: 'm4', aug: 'm4', ak: 'ak', m249: 'ak', skaut: 'awp', awp: 'awp', pichoq: 'swish' };
+const TIP = { mini: 'Tez otadi', deagle: 'Kuchli, sekin', pompa: 'Yaqindan kuchli', spas: 'Tez drobovik', uzi: 'Juda tez', mp5: 'Arzon, qulay', p90: '50 ta oʻq', famas: 'Arzon avtomat', ak: 'Kuchli', m4: 'Aniq', aug: 'Zirhni teshadi', skaut: 'Yengil snayper', awp: 'Bir oʻqda yiqitadi', m249: '100 ta oʻq', zirh: 'Oʻq kam yaralaydi', granata: 'Portlaydi', yorug: 'Koʻzni qamashtiradi', tutun: 'Orqasi koʻrinmaydi', dori: '+60 ❤️' };
+const BAG = ['granata', 'yorug', 'tutun', 'dori'];
 let my = null;
 
 const store = (key, value) => {
@@ -32,8 +39,10 @@ export function hint(g) {
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const arc = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-const gunOf = (g) => (g.hand && g.guns[1] ? g.guns[1] : g.guns[0]);
-const ammo = () => Math.max(0, my.g.ammo - Math.max(0, my.n - my.g.ack));
+const gunOf = (g) => (g.hand === 2 ? 'pichoq' : g.hand && g.guns[1] ? g.guns[1] : g.guns[0]);
+const ammo = () => (my.g.hand === 2 ? 1 : Math.max(0, my.g.ammo - Math.max(0, my.n - my.g.ack)));
+const blind = (now = performance.now()) => Math.max(0, (my.g.blind || 0) - (now - my.at));
+const fogs = () => my.g.fog.map(([, x, y, z]) => [x / 100, y / 100, z / 100, sim.CLOUD.r]);
 const alive = (g = my.g) => Boolean(g.men[g.me][5] & 1);
 const live = () => my.g.status === 'active' && my.g.phase === 'run' && alive();
 const team = (i) => i % 2;
@@ -64,7 +73,7 @@ function others(now) {
     const c = q || p;
     const jump = Math.hypot(c[0] - p[0], c[2] - p[2]) > 250;
     const at = (n) => (jump ? c[n] : p[n] + (c[n] - p[n]) * f) / 100;
-    return { x: at(0), y: at(1), z: at(2), yaw: p[3] / 100 + (arc((c[3] - p[3]) / 100) * f), pitch: at(4), alive: Boolean(c[5] & 1), use: Boolean(c[5] & 8), gun: c[6], i };
+    return { x: at(0), y: at(1), z: at(2), yaw: p[3] / 100 + (arc((c[3] - p[3]) / 100) * f), pitch: at(4), alive: Boolean(c[5] & 1), use: Boolean(c[5] & 8), low: Boolean(c[5] & 16), gun: c[6], i };
   });
 }
 
@@ -83,28 +92,32 @@ function shoot(now) {
   my.ready = Math.max(now - 20, my.ready) + GUNS[gun].gap;
   my.n++;
   const zoomed = my.zoom > 0;
-  const [ox, oy] = sim.spread(gun, my.n, pace(), was, zoomed);
-  my.heat = Math.min(1, was + GUNS[gun].gap / 900);
+  const rays = sim.pellets(gun, my.n, pace(), was, zoomed, man.low);
+  const { gap, reach = 90 } = GUNS[gun];
+  my.heat = Math.min(1, was + gap / 900);
   my.hot = now;
   const from = sim.eye(man);
-  const way = sim.aim(my.yaw + ox, my.pitch + oy);
-  let far = sim.ray(from, way);
-  let hit = false;
-  for (const p of my.seen) {
-    if (!p?.alive || mate(p.i)) continue;
-    const h = sim.body(from, way, p);
-    if (h && h.t < far) [far, hit] = [h.t, true];
-  }
+  const hits = rays.map(([ox, oy]) => {
+    const way = sim.aim(my.yaw + ox, my.pitch + oy);
+    let far = Math.min(reach, sim.ray(from, way));
+    let hit = false;
+    for (const p of my.seen) {
+      if (!p?.alive || mate(p.i)) continue;
+      const h = sim.body(from, way, p, gun === 'pichoq' ? 0.16 : 0);
+      if (h && h.t < far) [far, hit] = [h.t, true];
+    }
+    return [from.map((v, k) => v + way[k] * far), hit];
+  });
   my.send(`f${my.n},${zoomed ? 1 : 0},${place()},${Math.round(my.step * 10)}`);
   my.sent = now;
-  my.w3?.shoot(now, from.map((v, k) => v + way[k] * far), hit, zoomed);
-  sound(gun);
+  my.w3?.shoot(now, hits, zoomed);
+  sound(SOUND[gun]);
   // Silkinish: moʻljal tepaga koʻtariladi, keyin sekin qaytadi.
   const { kick } = GUNS[gun];
   my.up += kick * (0.7 + was * 0.8);
   my.yaw += (Math.random() - 0.5) * kick * (0.6 + was);
   my.flash = now;
-  if (gun === 'awp') my.zoom = 0;
+  if (GUNS[gun].zoom) my.zoom = 0;
 }
 const place = () => [my.man.x * 100, my.man.y * 100, my.man.z * 100, arc(my.yaw) * 1000, my.pitch * 1000].map(Math.round).join();
 // Nishonda kim bor: avtomatik otish va moʻljal yordami uchun.
@@ -113,14 +126,19 @@ function target() {
   const way = sim.aim(my.yaw, my.pitch);
   const wall = sim.ray(from, way);
   let [on, near] = [null, null];
+  if (blind() > 500) return { on, near };
+  const gun = GUNS[gunOf(my.g)];
+  const mist = fogs();
   for (const p of my.seen) {
     if (!p?.alive || mate(p.i)) continue;
     const h = sim.body(from, way, p, 0.02);
-    if (h && h.t < wall) on = p;
-    const [yaw, pitch] = sim.look(p.x - from[0], p.y + 1.2 - from[1], p.z - from[2]);
+    if (mist.length && sim.fogged(mist, from, [p.x, p.y + 1.1, p.z])) continue;
+    if (h && h.t < Math.min(wall, gun.reach ? gun.reach - 0.2 : gun.fade || 99)) on = p;
+    const chest = p.low ? 0.75 : 1.2;
+    const [yaw, pitch] = sim.look(p.x - from[0], p.y + chest - from[1], p.z - from[2]);
     const off = [arc(yaw - my.yaw), pitch - my.pitch];
     const size = Math.hypot(...off);
-    if (size < 0.16 && (!near || size < near.size) && sim.clear(from, [p.x, p.y + 1.25, p.z])) near = { size, off, far: Math.hypot(p.x - from[0], p.z - from[2]) };
+    if (size < 0.16 && (!near || size < near.size) && sim.clear(from, [p.x, p.y + chest, p.z])) near = { size, off, far: Math.hypot(p.x - from[0], p.z - from[2]) };
   }
   return { on, near };
 }
@@ -137,7 +155,7 @@ function move(now, dt) {
   const long = Math.hypot(x, y);
   if (busy && long > 0.35) stopUse();
   const on = live() && !my.using;
-  const top = RUN * GUNS[gunOf(g)].run * (my.zoom ? 0.5 : 1);
+  const top = RUN * GUNS[gunOf(g)].run * (my.zoom ? 0.5 : 1) * (man.low ? 0.48 : 1);
   const k = long > 0.08 ? Math.min(1, long) / long : 0;
   const want = on ? [(x * Math.cos(my.yaw) + y * Math.sin(my.yaw)) * k * top, (-x * Math.sin(my.yaw) + y * Math.cos(my.yaw)) * k * top] : [0, 0];
   const grip = Math.min(1, dt * (man.air ? 2.5 : 13));
@@ -153,7 +171,7 @@ function move(now, dt) {
   if (!man.air) my.walked += far;
   if (my.walked > 2.1) {
     my.walked = 0;
-    hear('step', 0.5);
+    hear('step', man.low ? 0.12 : 0.5);
   }
 }
 function steps(now) {
@@ -165,7 +183,7 @@ function steps(now) {
     [s.x, s.z] = [p.x, p.z];
     if (s.far < 2.2) continue;
     s.far = 0;
-    from3('step', [p.x, p.y, p.z], mate(p.i) ? 0.4 : 1, 15);
+    if (!p.low) from3('step', [p.x, p.y, p.z], mate(p.i) ? 0.4 : 1, 15);
   }
 }
 // Ovoz qayerdan kelayotganini bildiradi.
@@ -198,7 +216,7 @@ function draw(ctx, w, h, now, w3) {
     my.pitch += near.off[1] * pull * 0.6;
   }
   const gun = gunOf(g);
-  const auto = my.auto && on && (gun !== 'awp' || my.zoom);
+  const auto = my.auto && on && (!GUNS[gun].zoom || my.zoom);
   if (auto && !my.held) my.held = now;
   if (!auto) my.held = 0;
   if ((my.firing && (GUNS[gun].auto || !my.fired)) || (auto && now - my.held > 90)) {
@@ -222,10 +240,13 @@ function draw(ctx, w, h, now, w3) {
     const pal = my.follow === null ? null : my.seen[my.follow];
     my.w3.show({
       now, eye: my.cam, yaw: my.look[0], pitch: my.look[1], fov: my.fov, team: g.side, gun: pal ? pal.gun : gun, men: pal ? my.seen.map((p) => (p === pal ? null : p)) : my.seen, walk: man0() || pal ? 0 : Math.min(1, my.speed / RUN), zoom: my.zoom > 0, dead: !alive() && !pal,
-      load: g.load ? 1 - g.load / GUNS[gun].load + (now - my.at) / GUNS[gun].load : 0, bomb: g.bomb && { at: g.bomb.slice(0, 3).map((v) => v / 100), off: g.bomb[4], blink: my.blink > now },
+      load: g.load ? Math.max(0.001, 1 - g.load / GUNS[gun].load + (now - my.at) / GUNS[gun].load) : 0, fly: g.fly.map(([id, kind, ...at]) => [id, kind, ...at.map((v) => v / 100)]), fog: g.fog.map(([id, x, y, z, left]) => [id, x / 100, y / 100, z / 100, Math.max(0, left - (now - my.at))]), bomb: g.bomb && { at: g.bomb.slice(0, 3).map((v) => v / 100), off: g.bomb[4], blink: my.blink > now },
     });
     w3.out.render(w3.scene, w3.camera);
-  } else plain(ctx, w, h);
+  } else {
+    plain(ctx, w, h);
+    plainFog(ctx, w, h);
+  }
   beeps(now);
   over(ctx, w, h, now, w3);
 }
@@ -233,7 +254,8 @@ const man0 = () => my.man.air;
 function camera(now, dt) {
   const { g, man } = my;
   if (alive()) {
-    my.cam = sim.eye(man);
+    my.dip += ((man.low ? 1 : 0) - my.dip) * Math.min(1, dt * 14);
+    my.cam = [man.x, man.y + MAN.eye - MAN.low * my.dip, man.z];
     my.look = [my.yaw, my.pitch];
     my.follow = null;
     return;
@@ -305,8 +327,9 @@ function plain(ctx, w, h) {
   for (const p of list) {
     const [x, y, s] = spot([p.x, p.y, p.z], w, h);
     if (s <= 0 || !sim.clear(my.cam, [p.x, p.y + 1.5, p.z])) continue;
+    if (sim.fogged(fogs(), my.cam, [p.x, p.y + 1.1, p.z])) continue;
     const c = TEAM[side(p.i)];
-    const u = s;
+    const u = p.low ? s * 0.7 : s;
     ctx.fillStyle = c.coat;
     if (!p.alive) {
       ctx.fillRect(x - u * 0.8, y - u * 0.25, u * 1.6, u * 0.25);
@@ -323,6 +346,16 @@ function plain(ctx, w, h) {
     ctx.fillStyle = c.head;
     ctx.beginPath();
     ctx.arc(x, y - u * 1.67, u * 0.16, Math.PI, 0);
+    ctx.fill();
+  }
+}
+function plainFog(ctx, w, h) {
+  for (const [x, y, z, r] of fogs()) {
+    const [px, py, u] = spot([x, y + 1.1, z], w, h);
+    if (!u) continue;
+    ctx.fillStyle = 'rgba(200,200,198,.93)';
+    ctx.beginPath();
+    ctx.arc(px, py, u * r, 0, 7);
     ctx.fill();
   }
 }
@@ -404,6 +437,11 @@ function over(ctx, w, h, now, w3) {
     ctx.fillStyle = v;
     ctx.fillRect(0, 0, w, h);
   }
+  const white = Math.min(1, blind(now) / 1300);
+  if (white > 0) {
+    ctx.fillStyle = `rgba(255, 255, 252, ${white})`;
+    ctx.fillRect(0, 0, w, h);
+  }
   radar(ctx, w, h);
   banner(ctx, w, h, now, u);
   stickRing(ctx);
@@ -412,8 +450,15 @@ function cross(ctx, x, y, now) {
   const { g } = my;
   const gun = GUNS[gunOf(g)];
   if (gun.zoom) return;
+  if (gun.reach) {
+    ctx.fillStyle = my.on ? '#ff4a3d' : '#ffffffd0';
+    ctx.beginPath();
+    ctx.arc(x, y, my.on ? 4 : 2.5, 0, 7);
+    ctx.fill();
+    return;
+  }
   const heat = Math.max(0, my.heat - (now - my.hot) / 700);
-  const gap = 4 + gun.wide * 330 * (1 + pace() * 2.2 + heat * 1.6);
+  const gap = 4 + gun.wide * 330 * (gun.many ? 1 : (1 + pace() * 2.2 + heat * 1.6) * (my.man.low ? 0.65 : 1));
   ctx.strokeStyle = 'rgba(0, 0, 0, .55)';
   for (const [wide, color] of [[4, 'rgba(0,0,0,.5)'], [2, my.on ? '#ff4a3d' : '#7dff8a']]) {
     ctx.strokeStyle = color;
@@ -551,7 +596,8 @@ function banner(ctx, w, h, now, u) {
     word(ctx, `💣 Bomba ${sim.SITES[g.bomb[3]].name} da!`, w / 2, top, size, '#ffd24d');
     word(ctx, g.side === sim.BLUE ? 'Borib zararsizlantiring' : 'Uni qoʻriqlang', w / 2, top + size * 1.2, size * 0.66);
   } else if (!my.moved && g.q === 0 && g.phase === 'run') {
-    word(ctx, '👈 Chapda yuring', w * 0.24, h * 0.55, size * 0.6);
+    if (my.lying) word(ctx, '📱 Telefonni yonboshiga ushlang', w / 2, h * 0.24, size * 0.72, '#ffe14d');
+    word(ctx, '👈 Chapda yuring', w * 0.26, h * 0.62, size * 0.6);
     word(ctx, 'Oʻngda qarang 👉', w * 0.72, h * 0.36, size * 0.6);
   }
 }
@@ -576,10 +622,11 @@ function stickRing(ctx) {
 
 // ---------- Barmoq ----------
 const REACH = 46;
+const SPEEDS = [0.55, 0.75, 1, 1.35, 1.75]; // moʻljal sezgirligi
 // Ekran yotqizilganda barmoq joyi ham buriladi.
 const local = (e) => (my.lying ? [e.clientY, innerWidth - e.clientX] : [e.clientX - my.left, e.clientY - my.top0]);
 function turn(dx, dy) {
-  let k = 0.0062 * (my.zoom ? [0, 0.28, 0.14][my.zoom] : 1);
+  let k = 0.0062 * SPEEDS[my.sense] * (my.zoom ? [0, 0.28, 0.14][my.zoom] : 1);
   if (my.near && !my.mouse) k *= 0.62;
   if (my.mouse) k *= 0.42;
   my.yaw -= dx * k;
@@ -690,15 +737,34 @@ function stopUse() {
   my.using = false;
   my.send('u0');
 }
-const swap = (to = my.g.hand ? 0 : 1) => {
-  if (!my.g.guns[1] || to === my.g.hand) return;
+const crouch = (low = !my.man.low) => {
+  my.man.low = low;
+  my.duck.classList.toggle('on', low);
+  my.send(low ? 'c1' : 'c0');
+};
+function throwIt(id) {
+  const now = performance.now();
+  if (!my.g.bag[BAG.indexOf(id)] || !live() || now < my.lob) return;
+  my.lob = now + 750;
+  my.zoom = 0;
+  buzz('pop');
+  if (id === 'dori') {
+    sound('sparkle');
+    return my.send('d');
+  }
+  sound('swish');
+  my.w3?.lob(now);
+  return my.send(`t${id},${place()}`);
+}
+const swap = (to = my.g.hand === 1 ? 0 : my.g.guns[1] ? 1 : 0) => {
+  if ((to === 1 && !my.g.guns[1]) || to === my.g.hand || my.g.use) return;
   my.zoom = 0;
   my.ready = performance.now() + 350;
   sound('clip');
   my.send(`g${to}`);
 };
 const load = () => {
-  if (my.g.load || ammo() >= GUNS[gunOf(my.g)].mag || !live()) return;
+  if (my.g.load || my.g.hand === 2 || ammo() >= GUNS[gunOf(my.g)].mag || !live()) return;
   my.zoom = 0;
   my.send('r');
 };
@@ -720,7 +786,9 @@ function keyboard(el) {
     else if (k === 'f') trigger(true);
     else if (k === 'b') shopping();
     else if (k === 'z') zoomIn();
-    else if (k === '1' || k === '2') swap(k === '1' ? 1 : 0);
+    else if ('123'.includes(k)) swap([1, 0, 2][k - 1]);
+    else if ('4567'.includes(k)) throwIt(BAG[k - 4]);
+    else if (k === 'c' || k === 'control') crouch();
     else if (k === 'q') swap();
     else return;
     e.preventDefault();
@@ -742,7 +810,10 @@ function keyboard(el) {
 const svg = (d, more = '') => `<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/>${more}</svg>`;
 const ART = {
   fire: svg('M12 2v4M12 18v4M2 12h4M18 12h4', '<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>'),
-  jump: svg('M12 20V6M5.5 12.5 12 6l6.5 6.5M5 21h14'), load: svg('M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5'),
+  ball: '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor" aria-hidden="true"><path d="M16.8 2.2c-4.6.6-8.4 4-9.3 8.6l6 4.6c3.4-3.2 4.6-8.3 3.3-13.2ZM6.9 12.2l5.6 4.3-2.7 4.3-5.8-4.4Z"/></svg>',
+  jump: '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14.2" cy="3.6" r="2.1" fill="currentColor" stroke="none"/><path d="M12.8 8.2 10.6 14M12.8 8.2l4.4 2.6 2.6-2.2M12.4 8 7.6 9 6 12.4M10.6 14l4.4 2.4-1 4M10.6 14 7 16.4 4 15.4"/></svg>',
+  duck: '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.4" cy="5" r="2.1" fill="currentColor" stroke="none"/><path d="M9.4 9.4 8 15M9.6 9.6l4.6 2h6.6M8 15l6 .6V21M8 15l-3.4 2.6L5 21H2.6"/></svg>',
+  load: '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor" aria-hidden="true"><path d="M13 2.4h7.4C20.4 9.8 17.6 16.6 12 22l-6.4-4.2C10.4 13.4 13 8.4 13 2.4Z"/><path d="M14.6 6h4M14 9.4l4 .9M12.6 12.8l3.8 1.6M10.6 16l3.4 2" stroke="#0007" stroke-width="1.3"/></svg>',
   zoom: svg('m15.5 15.5 5 5M10 7v6M7 10h6', '<circle cx="10" cy="10" r="7"/>'), swap: svg('M4 8h14l-3.5-3.5M20 16H6l3.5 3.5'), cart: svg('M3 4h2.5l2.2 11h10l2-7.5H7', '<circle cx="9" cy="19.5" r="1.4"/><circle cx="16.5" cy="19.5" r="1.4"/>'),
 };
 function pad(cls, art, label, on) {
@@ -761,9 +832,9 @@ function pad(cls, art, label, on) {
 }
 function build(g, ui) {
   my = {
-    id: g.id, g, ui, send: (x) => ui.send(x), top: make('div'), man: { x: 0, y: 0, z: 0, vy: 0, air: false }, yaw: 0, pitch: 0, fix: -1, v: [0, 0], speed: 0, walked: 0, feet: {}, stick: [0, 0], touch: null, keys: new Set(),
+    id: g.id, g, ui, send: (x) => ui.send(x), top: make('div'), man: { x: 0, y: 0, z: 0, vy: 0, air: false }, yaw: 0, pitch: 0, fix: -1, v: [0, 0], speed: 0, walked: 0, feet: {}, stick: [0, 0], type: 'avtomat', touch: null, keys: new Set(),
     n: g.ack, heat: 0, hot: 0, up: 0, ready: 0, sent: 0, told: '', snaps: [], late: null, step: g.step, seen: [], cam: [0, 1.6, 0], look: [0, 0], fov: 70, zoom: 0, last: performance.now(), at: performance.now(), known: g.events.at(-1)?.[0] || 0,
-    auto: store('oyin-avtootish') !== '0', hurts: [], feed: [], planted: -1e9, beep: 0, blink: 0, flash: 0, follow: null, room: { x0: 8, y0: 60, s: 1.6, stick: [90, 300] }, left: 0, top0: 0, w3: null, wide: false, lying: false, key: '',
+    auto: store('oyin-avtootish') !== '0', sense: SPEEDS[store('oyin-sezgir')] ? Number(store('oyin-sezgir')) : 2, dip: 0, lob: 0, flip: store('oyin-yotiq') !== '0', hurts: [], feed: [], planted: -1e9, beep: 0, blink: 0, flash: 0, follow: null, room: { x0: 8, y0: 60, s: 1.6, stick: [90, 300] }, left: 0, top0: 0, w3: null, wide: false, lying: false, key: '',
   };
   const teams = g.seats.map((_, i) => (i % 2 === g.me % 2 ? g.side : 1 - g.side));
   my.el = stage3('field-kontra', 'Kontra maydoni', 0.62, draw, (w3) => {
@@ -775,60 +846,97 @@ function build(g, ui) {
   const hud = (my.hud = make('div', 'kt-hud'));
   my.score = make('div', 'kt-score');
   my.life = make('div', 'kt-life');
-  my.clip = make('div', 'kt-clip');
   my.list = make('div', 'kt-feed');
-  my.fire = pad('fire', ART.fire, 'Otish');
+  my.fire = pad('fire', ART.ball, 'Otish');
   drag(my.fire, () => trigger(true), () => trigger(false));
-  my.fire2 = pad('fire2', ART.fire, 'Otish', null);
+  my.fire2 = pad('fire2', ART.ball, 'Otish', null);
   drag(my.fire2, () => trigger(true), () => trigger(false));
   my.hop = pad('jump', ART.jump, 'Sakrash');
   drag(my.hop, jump);
+  my.duck = pad('duck', ART.duck, 'Choʻkkalash', () => crouch());
   my.reload = pad('load', ART.load, 'Oʻqlash', load);
-  my.scope = pad('zoom', ART.zoom, 'Yaqinlashtirish', zoomIn);
-  my.change = pad('swap', ART.swap, 'Qurolni almashtirish', () => swap());
+  my.scope = pad('zoom', ART.fire, 'Yaqinlashtirish', zoomIn);
   my.act = pad('use', '<b></b><i></i>', 'Bomba', use);
   my.cart = pad('cart', ART.cart, 'Qurol sotib olish', shopping);
+  // Tepada uchta qurol: bosilsa, qoʻlga olinadi. Tagida granata va aptechka.
+  my.slots = make('div', 'kt-slots');
+  my.slot = [1, 0, 2].map((to) => {
+    const b = make('button', 'kt-slot');
+    b.type = 'button';
+    b.onpointerdown = (e) => {
+      e.preventDefault();
+      swap(to);
+    };
+    b.to = to;
+    my.slots.append(b);
+    return b;
+  });
+  my.bag = make('div', 'kt-bag');
+  my.goods = BAG.map((id) => {
+    const b = make('button', 'kt-good', `${pic(id)}<b></b>`);
+    b.type = 'button';
+    b.ariaLabel = sim.GOODS[id].name;
+    b.onpointerdown = (e) => {
+      e.preventDefault();
+      throwIt(id);
+    };
+    my.bag.append(b);
+    return b;
+  });
+  my.open = pad('menu', svg('M3 6h18M3 12h18M3 18h18'), 'Menyu', () => options());
+  my.menu = make('div', 'kt-menu');
   my.shop = make('div', 'kt-shop');
-  my.shop.hidden = true;
-  my.shop.onpointerdown = (e) => e.stopPropagation();
-  hud.append(my.score, my.life, my.clip, my.list, my.fire2, my.scope, my.reload, my.change, my.hop, my.fire, my.act, my.cart, tools(), my.shop);
+  for (const x of [my.menu, my.shop]) {
+    x.hidden = true;
+    x.onpointerdown = (e) => e.stopPropagation();
+  }
+  hud.append(my.score, my.life, my.list, my.slots, my.bag, my.fire2, my.scope, my.reload, my.hop, my.duck, my.fire, my.act, my.cart, my.open, my.menu, my.shop);
   my.el.box.append(hud);
 }
-function tools() {
-  const box = make('div', 'kt-tools');
-  const add = (html, label, click) => {
-    const b = make('button', '', html);
+
+// ---------- Menyu ----------
+function options(show = my.menu.hidden) {
+  my.menu.hidden = !show;
+  if (!show) return;
+  const voice = document.querySelector('#sound');
+  const row = (icon, text, value, click) => {
+    const b = make('button', 'kt-row', `<i>${icon}</i><b>${text}</b><em>${value}</em>`);
     b.type = 'button';
-    b.ariaLabel = label;
-    b.onclick = () => click(b);
-    box.append(b);
+    b.onclick = () => {
+      buzz('pop');
+      click();
+    };
     return b;
   };
-  add('✕', 'Stoldan chiqish', () => document.querySelector('#actions button:last-child')?.click());
-  const voice = document.querySelector('#sound');
-  add(voice?.textContent || '🔊', 'Ovoz', (b) => {
-    voice.click();
-    b.textContent = voice.textContent;
-  });
-  add('📱', 'Ekranni yotqizish', () => {
-    my.flip = !my.flip;
-    store('oyin-yotiq', my.flip ? '1' : '0');
-    lay();
-  }).classList.add('flip');
-  const auto = add('', 'Avtomatik otish', () => {
-    my.auto = !my.auto;
-    store('oyin-avtootish', my.auto ? '1' : '0');
-    mark();
-  });
-  const mark = () => {
-    auto.innerHTML = `A<small>${my.auto ? 'ON' : 'OFF'}</small>`;
-    auto.classList.toggle('on', my.auto);
-    auto.ariaPressed = String(my.auto);
+  const again = (fn) => () => {
+    fn();
+    options(true);
   };
-  mark();
-  add('😀', 'Stiker yuborish', () => page.toggle('emo'));
-  my.flip = store('oyin-yotiq') === '1';
-  return box;
+  my.menu.replaceChildren(
+    row('◀', 'Davom etish', '', () => options(false)),
+    row('🎯', 'Moʻljal tezligi', `<span class="kt-dots">${SPEEDS.map((_, k) => `<u class="${k <= my.sense ? 'on' : ''}"></u>`).join('')}</span>`, again(() => {
+      my.sense = (my.sense + 1) % SPEEDS.length;
+      store('oyin-sezgir', String(my.sense));
+    })),
+    row('🔫', 'Oʻzi otsin', my.auto ? '✅' : '❌', again(() => {
+      my.auto = !my.auto;
+      store('oyin-avtootish', my.auto ? '1' : '0');
+    })),
+    row('📱', 'Ekran', my.flip ? 'Yotiq' : 'Tik', again(() => {
+      my.flip = !my.flip;
+      store('oyin-yotiq', my.flip ? '1' : '0');
+      lay();
+    })),
+    row(voice?.textContent || '🔊', 'Ovoz', '', again(() => voice?.click())),
+    row('😀', 'Stiker yuborish', '', () => {
+      options(false);
+      page.toggle('emo');
+    }),
+    row('🚪', 'Oʻyindan chiqish', '', () => {
+      options(false);
+      document.querySelector('#actions button:last-child')?.click();
+    }),
+  );
 }
 
 // ---------- Doʻkon ----------
@@ -845,30 +953,57 @@ function stall() {
     my.shop.hidden = true;
     return;
   }
-  const key = [g.cash, g.guns, g.vest > 0, g.side, g.ready, g.phase].join();
+  const key = [g.cash, g.guns, g.vest >= 100, g.bag, g.ready, g.phase, my.type].join();
   if (my.shop.dataset.key === key) return;
   my.shop.dataset.key = key;
-  const head = make('div', 'kt-shop-top', `<b>🛒 Qurol oling</b><span>$${g.cash}</span>`);
-  const items = sim.SHOP(g.side).map((id) => {
-    const have = id === 'zirh' ? g.vest >= 100 : g.guns.includes(id);
-    const price = sim.priceOf(id);
-    const b = make('button', `kt-item${have ? ' have' : ''}`, `<i>${ICON[id]}</i><b>${id === 'zirh' ? sim.VEST.name : GUNS[id].name}</b><small>${have ? '✓ Bor' : TIP[id]}</small><em>$${price}</em>`);
-    b.type = 'button';
-    b.disabled = have || g.cash < price;
-    b.onclick = () => {
-      sound('clip');
-      buzz('pop');
-      my.send(`b${id}`);
+  const typeOf = (id) => GUNS[id]?.type || 'jihoz';
+  // Tugmalar bir marta yasaladi, keyin faqat holati oʻzgaradi: tez-tez bosilganda ham bosish yoʻqolmaydi.
+  if (my.stalls !== my.type) {
+    my.stalls = my.type;
+    const tabs = make('div', 'kt-tabs');
+    for (const [type, name] of sim.TYPES) {
+      const b = make('button', type === my.type ? 'on' : '', `${pic(type === 'jihoz' ? 'granata' : type === 'avtomat' ? 'ak' : sim.SHOP.find((id) => typeOf(id) === type))}<b>${name}</b>`);
+      b.type = 'button';
+      b.onclick = () => {
+        my.type = type;
+        sound('dry');
+        stall();
+      };
+      tabs.append(b);
+    }
+    const grid = make('div', 'kt-grid');
+    my.items = sim.SHOP.filter((x) => typeOf(x) === my.type).map((id) => {
+      const b = make('button', 'kt-item', `${pic(id)}<b>${(sim.GOODS[id] || GUNS[id]).name}</b><small></small><em>$${sim.priceOf(id)}</em>`);
+      b.type = 'button';
+      b.onclick = () => {
+        sound('clip');
+        buzz('pop');
+        my.send(`b${id}`);
+      };
+      grid.append(b);
+      return [id, b];
+    });
+    const foot = make('div', 'kt-foot', '<span></span>');
+    my.go = make('button', 'kt-go');
+    my.go.type = 'button';
+    my.go.onclick = () => {
+      my.shop.hidden = my.shut = true;
+      if (my.g.phase === 'buy') my.send('k');
     };
-    return b;
-  });
-  const go = make('button', 'kt-go', g.phase === 'buy' ? (g.ready ? '✅ Tayyor, boshqalar kutilyapti' : '▶ Tayyorman') : '▶ Davom etish');
-  go.type = 'button';
-  go.onclick = () => {
-    my.shop.hidden = my.shut = true;
-    if (my.g.phase === 'buy') my.send('k');
-  };
-  my.shop.replaceChildren(head, ...items, go);
+    foot.append(my.go);
+    my.purse = foot.firstChild;
+    my.shop.replaceChildren(tabs, grid, foot);
+  }
+  for (const [id, b] of my.items) {
+    const good = sim.GOODS[id];
+    const count = good && id !== 'zirh' ? g.bag[BAG.indexOf(id)] : 0;
+    const have = id === 'zirh' ? g.vest >= 100 : good ? count >= good.most : g.guns.includes(id);
+    b.classList.toggle('have', have);
+    b.disabled = have || g.cash < sim.priceOf(id);
+    b.querySelector('small').textContent = have ? '✓ Sizda bor' : count ? `Sizda ${count} ta` : TIP[id];
+  }
+  my.purse.textContent = `$${g.cash}`;
+  my.go.textContent = g.phase === 'buy' ? (g.ready ? '✅ Boshqalar kutilyapti' : '▶ Tayyorman') : '▶ Davom etish';
 }
 
 // ---------- Butun ekran ----------
@@ -906,10 +1041,10 @@ function measure() {
     const r = b.getBoundingClientRect();
     return my.lying ? [r.top, innerWidth - r.right, r.height, r.width] : [r.left - box.left, r.top - box.top, r.width, r.height];
   };
-  const [x, y, , tall] = spotOf(my.toolsBox ||= my.hud.querySelector('.kt-tools'));
+  const [x, y, , tall] = spotOf(my.life);
   const s = clamp(Math.min(w, h) / 165, 1.5, 2.7);
   const flat = w > h;
-  my.room = { x0: x, y0: y + tall + 8, s: flat ? Math.min(s, (h * 0.33) / sim.D) : s, stick: [flat ? Math.max(104, w * 0.13) : 84, h - (flat ? 92 : 118)] };
+  my.room = { x0: x, y0: y + tall + 7, s: flat ? Math.min(s, (h * 0.3) / sim.D) : s, stick: [flat ? Math.max(96, w * 0.14) : 84, h - (flat ? 84 : 104)] };
 }
 addEventListener('resize', () => my && lay());
 document.querySelector('#reactions')?.addEventListener('click', () => page.remove('emo'));
@@ -928,8 +1063,8 @@ function news(g) {
       const to = [x / 100, y / 100, z / 100];
       const man = g.men[i];
       const from = man ? [man[0] / 100, man[1] / 100 + 1.4, man[2] / 100] : [fx / 100, 1.4, fz / 100];
-      from3(gun, from, 0.9, 62);
-      if (man) my.w3?.other(now, i, from, to, hit);
+      from3(SOUND[gun], from, 0.9, gun === 'pichoq' ? 9 : 62);
+      if (man) my.w3?.other(now, i, from, to, hit, gun);
       else my.w3?.mark(now, to, hit);
     } else if (what === 'h') {
       if (a === g.me) {
@@ -949,7 +1084,7 @@ function news(g) {
         buzz('win');
       }
       if (b === g.me) {
-        my.killer = a >= 0 ? my.ui.short(a) : null;
+        my.killer = a >= 0 && a !== b ? my.ui.short(a) : null;
         my.zoom = 0;
         my.using = false;
         trigger(false);
@@ -959,6 +1094,13 @@ function news(g) {
       my.planted = now;
       sound('check');
     } else if (what === 'd') sound('sparkle');
+    else if (what === 'g') {
+      const at = [b, c, d].map((v) => v / 100);
+      if (a === 'granata') {
+        my.w3?.boom(now, at, 0.42);
+        from3('blast', at, 1, 60);
+      } else from3(a === 'yorug' ? 'ping' : 'hiss', at, 1, 40);
+    }
     else if (what === 'x' && g.bomb) {
       const at = g.bomb.map((v) => v / 100);
       my.w3?.boom(now, at);
@@ -970,7 +1112,7 @@ function news(g) {
 function feed(a, b, gun, head) {
   const row = make('div', a === my.g.me || b === my.g.me ? 'me' : '');
   const who = (i) => Object.assign(make('b', side(i) ? 'kok' : 'qizil'), { textContent: i === my.g.me ? 'Siz' : [...my.ui.short(i)].slice(0, 11).join('') });
-  row.append(...(a >= 0 ? [who(a)] : []), make('i', '', `${ICON[gun]}${head ? '💥' : ''}`), who(b));
+  row.append(...(a >= 0 && a !== b ? [who(a)] : []), make('span', '', `${pic(gun)}${head ? '💥' : ''}`), who(b));
   my.list.append(row);
   while (my.list.children.length > 4) my.list.firstChild.remove();
   setTimeout(() => row.remove(), 5000);
@@ -983,11 +1125,22 @@ function hud(g) {
   const red = g.side === sim.RED;
   const set = (el, html) => el.innerHTML !== html && el.dataset.h !== html && ((el.dataset.h = html), (el.innerHTML = html));
   set(my.score, `<span class="${red ? 'qizil' : 'kok'}">${men(true)}<b>${g.rounds[0]}</b></span><em class="${g.bomb && !g.bomb[4] ? 'hot' : ''}">${g.bomb && !g.bomb[4] ? '💣' : clockText(left + 500)}</em><span class="${red ? 'kok' : 'qizil'}"><b>${g.rounds[1]}</b>${men(false)}</span>`);
-  set(my.life, `<span class="${g.hp <= 30 ? 'low' : ''}">❤️ <b>${g.hp}</b></span>${g.vest ? `<span>🛡 <b>${g.vest}</b></span>` : ''}<span class="cash">$${g.cash}</span>`);
-  set(my.clip, `<b>${g.load ? '…' : ammo()}</b><small>/ ${GUNS[gun].mag}</small><span>${GUNS[gun].name}</span>`);
+  set(my.life, `<span class="${g.hp <= 30 ? 'low' : ''}">❤ <b>${g.hp}</b></span><span class="vest">🛡 <b>${g.vest}</b></span><span class="cash">$ <b>${g.cash}</b></span>`);
+  for (const b of my.slot) {
+    const id = b.to === 2 ? 'pichoq' : g.guns[b.to];
+    const on = b.to === g.hand || (b.to === 0 && g.hand === 1 && !g.guns[1]);
+    b.hidden = !id;
+    b.classList.toggle('on', on);
+    if (id) set(b, `${pic(id)}${on && id !== 'pichoq' ? `<b>${g.load ? '···' : ammo()}<small>/${GUNS[id].mag}</small></b>` : ''}`);
+  }
+  my.goods.forEach((b, k) => {
+    b.hidden = !g.bag[k];
+    b.lastChild.textContent = g.bag[k] > 1 ? g.bag[k] : '';
+  });
+  my.reload.hidden = gun === 'pichoq';
+  my.reload.classList.toggle('need', gun !== 'pichoq' && !g.load && ammo() < GUNS[gun].mag * 0.25);
   my.hud.classList.toggle('dead', !alive());
   my.scope.hidden = !GUNS[gun].zoom;
-  my.change.hidden = !g.guns[1];
   my.cart.hidden = !g.shop || !my.shop.hidden;
   const job = g.job && alive() ? g.job : null;
   my.act.hidden = !job;
@@ -1035,12 +1188,13 @@ export function frame(g, ui) {
     if (g.phase === 'buy') {
       my.fell = 0;
       my.using = false;
+      if (my.man.low) crouch(false);
       my.killer = null;
       if (was.phase !== 'buy') {
         my.w3?.fresh();
         my.snaps = my.snaps.slice(-1);
       }
-      if (!my.shut && g.shop && my.shop.hidden && g.cash >= 700 && g.status === 'active') my.shop.hidden = false;
+      if (!my.shut && g.shop && my.shop.hidden && g.status === 'active') my.shop.hidden = false;
     } else if (was.phase === 'buy') {
       my.shop.hidden = true;
       sound('go');

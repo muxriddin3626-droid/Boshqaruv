@@ -5,7 +5,7 @@ import { human, loaded, jog, idle, reach } from './odam.js';
 import { tiles } from './sahna.js';
 import { soil, clouds, tree } from './manzara.js';
 import { soft } from './muhit.js';
-import { gun } from './qurol3.js';
+import { gun, hands } from './qurol3.js';
 
 const rand = (seed) => () => {
   seed = (seed * 16807) % 2147483647;
@@ -61,7 +61,7 @@ const plaster = (T, tone, seed, bricks) => tiles(T, 512, 512, (c) => {
     for (let q = 0; q < 7; q++) c.lineTo((x += (r() - 0.5) * 30), (y += 6 + r() * 14));
     c.stroke();
   }
-  speckle(c, r, 512, 512, 5200);
+  speckle(c, r, 512, 512, 11000, 0.24, 0.24);
 });
 // Toʻsin: 2 metr, tosh gʻisht.
 const stone = (T, tone, gap) => tiles(T, 256, 256, (c) => {
@@ -237,7 +237,8 @@ function town(w, sim) {
     scene.add(m);
     return m;
   };
-  const tex = (map, rough = 0.95) => new T.MeshStandardMaterial({ map, roughness: rough, metalness: 0 });
+  // Rasmning oʻzi boʻrtma ham boʻladi: gʻisht va taxta yorugʻda boʻrtib koʻrinadi.
+  const tex = (map, rough = 0.95, rise = 0) => new T.MeshStandardMaterial({ map, roughness: rough, metalness: 0, ...(rise ? { bumpMap: map, bumpScale: rise } : {}) });
 
   // Yer
   const sand = soil(T, '#c39a62', '#e3c48e');
@@ -245,7 +246,7 @@ function town(w, sim) {
   const land = mesh(T, new T.PlaneGeometry(90, 90).rotateX(-Math.PI / 2), tex(sand), [sim.W / 2, -0.01, sim.D / 2], false);
   scene.add(land);
   const pave = stone(T, '#cdab7c', '#a07c50');
-  put([[17, 20, 6, 20], [2, 17, 36, 2], [2, 27, 36, 2]].map(([x, z, a, b]) => slab(x + a / 2, 0, z + b / 2, a, 0.02, b, 1.3)), tex(pave), false);
+  put([[17, 20, 6, 20], [2, 17, 36, 2], [2, 27, 36, 2]].map(([x, z, a, b]) => slab(x + a / 2, 0, z + b / 2, a, 0.02, b, 1.3)), tex(pave, 0.95, 2.4), false);
 
   // Binolar: yonma-yon '#' lar bitta uyga yigʻiladi.
   const [COLS, ROWS] = [sim.PLAN[0].length, sim.PLAN.length];
@@ -272,9 +273,9 @@ function town(w, sim) {
     if (k % 2) for (let q = 0.5; q < h.a; q += 1.25) for (const side of [0, h.b]) trim.push(slab(h.x + q, h.high + 0.42, h.z + side + (side ? -0.15 : 0.15), 0.6, 0.42, 0.34, 2));
   });
   const tones = [['#dcb684', 3, 3], ['#cfa26c', 11, 4], ['#e4c79b', 23, 2]];
-  walls.forEach((list, k) => put(list, tex(plaster(T, ...tones[k]))));
-  put(trim, tex(stone(T, '#e6cb9d', '#b08a5a')));
-  put(base, tex(stone(T, '#b98f5f', '#8a6640')));
+  walls.forEach((list, k) => put(list, tex(plaster(T, ...tones[k]), 0.95, 2.2)));
+  put(trim, tex(stone(T, '#e6cb9d', '#b08a5a'), 0.95, 2));
+  put(base, tex(stone(T, '#b98f5f', '#8a6640'), 0.95, 2.4));
 
   // Deraza va eshiklar: koʻchaga qaragan tomonlarga.
   const sheet = { ko: [], yashil: [], eshik: [] };
@@ -329,10 +330,44 @@ function town(w, sim) {
       }
     } else low.push(slab(cx, h / 2, cz, a, h, b, 1.6), ...(kind === 'devor' ? [slab(cx, h, cz, a + 0.12, 0.1, b + 0.12, 1.6)] : []));
   }
-  put(boxes[0], tex(crate(T, '#b9854a', '#5b3a18', 'YUK 16'), 0.8));
-  put(boxes[1], tex(crate(T, '#8f7b4c', '#453a1e', 'KARVON'), 0.8));
+  put(boxes[0], tex(crate(T, '#b9854a', '#5b3a18', 'YUK 16'), 0.8, 2.6));
+  put(boxes[1], tex(crate(T, '#8f7b4c', '#453a1e', 'KARVON'), 0.8, 2.6));
   put(drums, paint(T, '#3f6b74', 0.45, { metalness: 0.35 }));
-  put(low, tex(stone(T, '#d2b07e', '#94714a')));
+  put(low, tex(stone(T, '#d2b07e', '#94714a'), 0.95, 2.4));
+
+  // Devor va qutilar tagidagi yumshoq soya: narsalar yerga "oʻtiradi".
+  const fade = picture(T, 4, 64, (c) => {
+    const g = c.createLinearGradient(0, 0, 0, 64);
+    g.addColorStop(0, 'rgba(38,20,6,.6)');
+    g.addColorStop(1, 'rgba(38,20,6,0)');
+    c.clearRect(0, 0, 4, 64);
+    c.fillStyle = g;
+    c.fillRect(0, 0, 4, 64);
+  });
+  const rims = [];
+  const rim = (x, z, a, b, far, y = 0.02) => {
+    for (const [long, turn, px, pz] of [[a, 0, x + a / 2, z + b + far / 2], [a, Math.PI, x + a / 2, z - far / 2], [b, Math.PI / 2, x + a + far / 2, z + b / 2], [b, -Math.PI / 2, x - far / 2, z + b / 2]]) rims.push([new T.PlaneGeometry(long, far).rotateX(-Math.PI / 2).rotateY(turn), [px, y, pz]]);
+  };
+  for (const h of houses) rim(h.x, h.z, h.a, h.b, 0.9, 0.022);
+  for (const [x, z, a, b, , kind] of sim.PROPS) if (kind !== 'zina') rim(x, z, a, b, 0.42, sim.ground(x + a / 2, z + b + 0.3, 0.05) > 0.5 && kind === 'quti' ? 0.93 : 0.026);
+  const dim = new T.Mesh(weld(T, rims), new T.MeshBasicMaterial({ map: fade, transparent: true, depthWrite: false }));
+  dim.renderOrder = 1;
+  scene.add(dim);
+
+  // Koʻcha ustidagi simlar va devordagi gilamlar
+  const wires = [];
+  for (const [x1, y1, z1, x2, y2, z2] of [[6, 5.2, 27, 15, 4.8, 24], [24, 5, 12, 34, 5.4, 9], [14, 5, 30, 26, 5.3, 31.5], [16, 5.2, 14, 24, 4.9, 16], [30, 5.1, 26, 38, 5.5, 29], [2, 5.4, 15, 12, 5, 17]]) {
+    const point = (k) => new T.Vector3(x1 + (x2 - x1) * k, y1 + (y2 - y1) * k - Math.sin(k * Math.PI) * 0.7, z1 + (z2 - z1) * k);
+    for (let k = 0; k < 9; k++) {
+      const [a, b] = [point(k / 9), point((k + 1) / 9)];
+      const o = new T.Object3D();
+      o.position.copy(a).add(b).multiplyScalar(0.5);
+      o.lookAt(b);
+      o.updateMatrix();
+      wires.push([new T.CylinderGeometry(0.013, 0.013, a.distanceTo(b), 5).rotateX(Math.PI / 2).applyMatrix4(o.matrix)]);
+    }
+  }
+  put(wires, paint(T, '#2a2420', 0.9), false);
 
   // Maydoncha belgilari: yerda va devorda
   sim.SITES.forEach((s, k) => {
@@ -469,7 +504,7 @@ function fighter(T, team, seed) {
   const shadow = new T.Mesh(new T.PlaneGeometry(1.15, 1.15).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#2a1a08', map: soft(T), transparent: true, opacity: 0.5, depthWrite: false }));
   shadow.position.y = 0.035;
   root.add(shadow);
-  const me = { root, phase: 0, k: 0, was: null, fell: 0, kind: null };
+  const me = { root, sink: 0, phase: 0, k: 0, was: null, fell: 0, kind: null };
   // p: { x, y, z, yaw, pitch, alive, use, air, gun }
   me.pose = (p, dt, now, floor) => {
     root.visible = Boolean(p);
@@ -497,12 +532,13 @@ function fighter(T, team, seed) {
       man.chest.rotation.set(0, 0, 0);
       man.belly.rotation.set(-p.pitch * 0.55 + 0.04, 0, 0);
       man.head.rotation.set(-p.pitch * 0.35 + 0.05, 0, 0);
-      const bend = p.use ? 1 : 0;
-      if (bend) for (const [thigh, shin] of man.legs) {
-        thigh.rotation.x = -1.35;
-        shin.rotation.x = 2;
-      }
-      man.position.y = bend ? -0.42 : 0;
+      me.sink += ((p.use || p.low ? 1 : 0) - me.sink) * Math.min(1, dt * 12);
+      if (me.sink > 0.02) man.legs.forEach(([thigh, shin], k) => {
+        const swing = Math.sin(me.phase + k * Math.PI) * 0.35 * me.k;
+        thigh.rotation.x += (-1.5 + swing - thigh.rotation.x) * me.sink;
+        shin.rotation.x += (2.15 - swing * 0.5 - shin.rotation.x) * me.sink;
+      });
+      man.position.y = me.sink * -0.47;
     } else {
       stride(man, me.phase, me.k);
       for (const [a, b] of man.arms) {
@@ -554,57 +590,49 @@ export function arena(w, sim, teams) {
   const spare = teams.map((team, i) => ({ team, i }));
 
   // Qoʻldagi qurol
-  const hand = new T.Group();
-  camera.add(hand);
-  const guns = {};
-  const glove = paint(T, '#2b2723', 0.8);
-  const sleeves = ['#7d6a48', '#33485e'].map((c) => paint(T, c, 0.95));
-  let arms = null;
-  const view = (kind, team) => {
-    guns[kind] ||= gun(T, kind);
-    for (const [k, g] of Object.entries(guns)) {
-      if (k === kind) hand.add(g);
-      else hand.remove(g);
-    }
-    const g = guns[kind];
-    if (arms) hand.remove(arms);
-    arms = new T.Group();
-    const limb = (to, from, flip) => {
-      const [a, b] = [new T.Vector3(...to), new T.Vector3(...from)];
-      const long = a.distanceTo(b);
-      const s = new T.Mesh(new T.CylinderGeometry(0.031, 0.042, long, 14).translate(0, -long / 2 - 0.05, 0), sleeves[team]);
-      const f = new T.Mesh(new T.SphereGeometry(0.037, 16, 12).scale(0.95, 1.15, 1.05), glove);
-      const cuff = new T.Mesh(new T.CylinderGeometry(0.0315, 0.034, 0.05, 14).translate(0, -0.045, 0), glove);
-      const thumb = new T.Mesh(new T.CapsuleGeometry(0.0125, 0.04, 4, 8).rotateX(1.3), glove);
-      thumb.position.set(flip * 0.03, 0.024, -0.01);
-      const x = new T.Group();
-      x.add(s, f, cuff, thumb);
-      // Barmoqlar
-      for (let q = 0; q < 4; q++) {
-        const p = new T.Mesh(new T.CapsuleGeometry(0.0115, 0.034, 4, 8).rotateZ(1.5), glove);
-        p.position.set(flip * 0.008, 0.032 - q * 0.02, -0.036);
-        x.add(p);
-      }
-      x.position.copy(a);
-      x.quaternion.setFromUnitVectors(new T.Vector3(0, -1, 0), b.sub(a).normalize());
-      arms.add(x);
-    };
-    if (g.small) {
-      limb([0.004, -0.045, 0.03], [0.1, -0.36, 0.36], -1);
-      limb([-0.02, -0.06, 0.012], [-0.24, -0.36, 0.28], 1);
-    } else {
-      limb([0.006, -0.045, 0.028], [0.13, -0.28, 0.4], -1);
-      limb([g.fore[0], g.fore[1] - 0.02, g.fore[2]], [-0.28, -0.34, 0.06], 1);
-    }
-    hand.add(arms);
-    return g;
-  };
-  // Alanga, oʻq izi, chang, teshik
   const glow = (color, size) => {
     const m = new T.Mesh(new T.PlaneGeometry(size, size), new T.MeshBasicMaterial({ color, map: soft(T), transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }));
     m.visible = false;
     return m;
   };
+  const hand = new T.Group();
+  camera.add(hand);
+  const guns = {};
+  let [kickAt, swapAt] = [-1e9, -1e9];
+  const flame = glow('#ffffff', 0.2);
+  const limb = hands(T);
+  const cloth = ['#8a7147', '#37506a'];
+  let arms = null;
+  const view = (kind, team) => {
+    const g = (guns[kind] ||= gun(T, kind));
+    for (const x of [...hand.children]) if (x !== flame) hand.remove(x);
+    arms = { right: limb('right', cloth[team]), left: g.knife ? null : limb(g.small ? 'both' : 'left', cloth[team]) };
+    arms.base = g.small ? [0, 0, 0] : g.fore;
+    if (!g.middle) {
+      g.middle = [0, -0.1, 0];
+      const list = g.mag.children.map((m) => (m.geometry.computeBoundingBox(), m.geometry.boundingBox));
+      if (list.length) g.middle = [0, Math.min(...list.map((q) => q.min.y)), (Math.min(...list.map((q) => q.min.z)) + Math.max(...list.map((q) => q.max.z))) / 2];
+    }
+    hand.add(g, arms.right);
+    if (arms.left) hand.add(arms.left);
+    return g;
+  };
+  const smooth = (v, a, b) => {
+    const k = Math.max(0, Math.min(1, (v - a) / (b - a)));
+    return k * k * (3 - 2 * k);
+  };
+  // Oʻqdon almashtirish: chap qoʻl eskisini tortib oladi, yangisini qoʻyadi.
+  const reloading = (g, k, now) => {
+    const hold = smooth(k, 0.06, 0.24) * (1 - smooth(k, 0.78, 0.96));
+    const shells = g.kind === 'pompa' || g.kind === 'spas';
+    const drop = k <= 0 || shells ? 0 : k < 0.5 ? smooth(k, 0.26, 0.44) * 0.42 : (1 - smooth(k, 0.52, 0.72)) * 0.42;
+    const slide = g.kind === 'pompa' ? Math.sin(Math.PI * Math.max(0, Math.min(1, (now - kickAt - 260) / 420))) * 0.09 : 0;
+    g.mag.position.set(0, -drop, drop * 0.25 + slide);
+    if (!arms.left) return;
+    const to = shells ? [0, -0.01 - Math.abs(Math.sin(k * 16)) * 0.09, -0.1] : g.small ? [0, -0.05, 0.02] : [0, g.middle[1] + 0.05, g.middle[2]];
+    arms.left.position.set(...[0, 1, 2].map((q) => arms.base[q] + (to[q] - arms.base[q]) * hold + (q === 1 ? -drop : q === 2 ? drop * 0.25 + slide : 0)));
+  };
+  // Alanga, oʻq izi, chang, teshik
   const star = picture(T, 128, 128, (c) => {
     c.translate(64, 64);
     const g = c.createRadialGradient(0, 0, 0, 0, 0, 62);
@@ -614,7 +642,6 @@ export function arena(w, sim, teams) {
     for (let k = 0; k < 18; k++) c.lineTo(Math.cos((k / 18) * 6.283) * (k % 2 ? 20 : k % 4 ? 46 : 62), Math.sin((k / 18) * 6.283) * (k % 2 ? 20 : k % 4 ? 46 : 62));
     c.fill();
   });
-  const flame = glow('#ffffff', 0.2);
   flame.material.map = star;
   hand.add(flame);
   const blazes = teams.map(() => {
@@ -656,6 +683,31 @@ export function arena(w, sim, teams) {
     m.visible = true;
   };
 
+  // Gilzalar: otilganda oʻngga uchib tushadi
+  const shells = Array.from({ length: 12 }, () => {
+    const m = new T.Mesh(new T.CylinderGeometry(0.006, 0.006, 0.03, 8), paint(T, '#d0a050', 0.3, { metalness: 0.8 }));
+    m.visible = false;
+    scene.add(m);
+    return m;
+  });
+  let shell = 0;
+  // Uchayotgan granatalar va tutun
+  const flying = new Map();
+  const mist = Array.from({ length: 3 }, () => {
+    const g = new T.Group();
+    for (let k = 0; k < 15; k++) {
+      const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ color: ['#c9c9c6', '#b9bab9', '#dcdcd8'][k % 3], map: soft(T), transparent: true, depthWrite: false }));
+      const a = k * 2.4;
+      const far = Math.sqrt((k + 0.5) / 15) * 1.75;
+      m.userData = { at: [Math.cos(a) * far, 0.5 + ((k * 7) % 10) * 0.19, Math.sin(a) * far], size: 2.6 + (k % 4) * 0.5, turn: k };
+      g.add(m);
+    }
+    g.visible = false;
+    scene.add(g);
+    return g;
+  });
+  let pop = [-1e9, 1]; // oxirgi portlash: vaqti va kuchi
+
   // Bomba
   const bomb = new T.Group();
   bomb.add(new T.Mesh(weld(T, [-0.07, 0, 0.07].map((x) => [new T.CylinderGeometry(0.036, 0.036, 0.3, 12).rotateX(Math.PI / 2), [x, 0.045, 0]])), paint(T, '#b6472f', 0.6)), new T.Mesh(new T.RoundedBoxGeometry(0.17, 0.045, 0.14, 2, 0.012), paint(T, '#20242a', 0.5)));
@@ -670,8 +722,9 @@ export function arena(w, sim, teams) {
   const fire = [glow('#ffb04a', 1), glow('#ff6a1a', 1), glow('#fff2c0', 1)];
   fire.forEach((m) => scene.add(m));
   let boomAt = -1e9;
+  let throwAt = -1e9;
 
-  let [shown, kickAt, swapAt, now0, bob] = ['', -1e9, -1e9, 0, 0];
+  let [shown, now0, bob] = ['', 0, 0];
   const api = {
     // s: { now, eye: [x, y, z], yaw, pitch, fov, team, gun, men: [...], walk 0..1, load 0..1, zoom, dead, bomb }
     show(s) {
@@ -685,7 +738,7 @@ export function arena(w, sim, teams) {
         scene.add(men[next.i].root);
       }
       s.men.forEach((p, i) => men[i]?.pose(p, dt, s.now, p ? sim.ground(p.x, p.z, 0.15) : 0));
-      const shake = Math.max(0, 1 - (s.now - boomAt) / 900) * 0.12;
+      const shake = Math.max(0, 1 - (s.now - boomAt) / 900) * 0.12 * pop[1];
       camera.position.set(s.eye[0] + (Math.random() - 0.5) * shake, s.eye[1] + (Math.random() - 0.5) * shake, s.eye[2]);
       camera.rotation.set(s.pitch, s.yaw, (Math.random() - 0.5) * shake * 0.3);
       if (Math.abs(camera.fov - s.fov) > 0.01) {
@@ -697,20 +750,26 @@ export function arena(w, sim, teams) {
       const key = `${s.gun}${s.team}`;
       if (key !== shown) {
         api.held = view(s.gun, s.team);
+        api.held.kind = s.gun;
         shown = key;
         swapAt = s.now;
       }
       bob += dt * (3 + s.walk * 8);
       const back = Math.max(0, 1 - (s.now - kickAt) / 130) ** 2;
       const rise = Math.max(0, 1 - (s.now - swapAt) / 320) ** 2;
-      const load = s.load > 0 ? Math.sin(Math.min(1, s.load) * Math.PI) : 0;
+      const load = s.load > 0 ? smooth(s.load, 0, 0.14) * (1 - smooth(s.load, 0.86, 1)) : 0;
+      const swing = api.held.knife ? Math.sin(Math.PI * Math.min(1, Math.max(0, (s.now - kickAt) / 300))) : 0;
+      const bolt = s.gun === 'awp' || s.gun === 'skaut' ? Math.sin(Math.PI * Math.min(1, Math.max(0, (s.now - kickAt - 330) / 620))) : 0;
+      const lob = Math.sin(Math.PI * Math.min(1, Math.max(0, (s.now - throwAt) / 420)));
+      reloading(api.held, s.load, s.now);
       const wide = Math.min(1.25, camera.aspect);
       const small = api.held.small;
-      const far = 0.3 + (wide < 0.8 ? 0.17 : 0);
+      const flat = camera.aspect > 1.2;
+      const far = wide < 0.8 ? 0.47 : flat ? 0.37 : 0.3;
       hand.scale.setScalar(0.32);
-      hand.position.set((0.04 + wide * 0.085 + Math.sin(bob) * 0.008 * s.walk) * 0.32, (-0.165 - Math.abs(Math.cos(bob)) * 0.01 * s.walk - rise * 0.3 - load * 0.14 + Math.sin(s.now / 900) * 0.002) * 0.32, (-far - (small ? 0.1 : 0) + back * 0.055) * 0.32);
-      hand.rotation.set(back * (small ? 0.16 : 0.05) - rise * 0.9 + load * 0.35, 0.05 + load * 0.25, load * 0.55);
-      flame.visible = s.now - kickAt < 42 && !s.zoom;
+      hand.position.set((0.04 + wide * 0.085 + Math.sin(bob) * 0.011 * s.walk - swing * 0.17 - load * 0.03) * 0.32, ((flat ? (small ? -0.105 : -0.14) : -0.165) - Math.abs(Math.cos(bob)) * 0.014 * s.walk - rise * 0.3 - lob * 0.24 - load * 0.005 + Math.sin(s.now / 900) * 0.002) * 0.32, (-far - (small ? 0.1 : 0) + back * 0.055) * 0.32);
+      hand.rotation.set(api.held.knife ? -rise * 0.9 - swing * 0.5 : back * (small ? 0.16 : 0.05) - rise * 0.9 + load * 0.3 + bolt * 0.07, 0.05 + load * 0.16 + swing * 0.75, load * -0.32 - bolt * 0.16 + swing * 0.9);
+      flame.visible = s.now - kickAt < 42 && !s.zoom && !api.held.knife;
       if (flame.visible) {
         flame.position.set(...api.held.muzzle);
         flame.position.z -= 0.06;
@@ -747,6 +806,54 @@ export function arena(w, sim, teams) {
         m.position.y += up * dt;
         m.material.opacity = 0.62 * (1 - k);
       }
+      for (const m of shells) {
+        if (!m.visible) continue;
+        const u = m.userData;
+        u.v[1] -= 9.8 * dt;
+        m.position.set(m.position.x + u.v[0] * dt, m.position.y + u.v[1] * dt, m.position.z + u.v[2] * dt);
+        m.rotation.x += dt * 21;
+        m.rotation.z += dt * 13;
+        if (m.position.y < u.floor + 0.01) {
+          m.position.y = u.floor + 0.01;
+          u.v = [u.v[0] * 0.4, u.v[1] < -0.8 ? -u.v[1] * 0.35 : 0, u.v[2] * 0.4];
+        }
+        if (s.now - u.at > 1500) m.visible = false;
+      }
+      const seen = new Set();
+      for (const [id, kind, x, y, z] of s.fly || []) {
+        seen.add(id);
+        let m = flying.get(id);
+        if (!m) {
+          m = gun(T, kind);
+          m.scale.setScalar(1.5);
+          m.position.set(x, y, z);
+          scene.add(m);
+          flying.set(id, m);
+        }
+        m.position.lerp(q.set(x, y, z), Math.min(1, dt * 18));
+        m.rotation.x += dt * 9;
+        m.rotation.z += dt * 6;
+      }
+      for (const [id, m] of flying) if (!seen.has(id)) {
+        scene.remove(m);
+        flying.delete(id);
+      }
+      mist.forEach((g, k) => {
+        const f = s.fog?.[k];
+        g.visible = Boolean(f);
+        if (!f) return;
+        g.position.set(f[1], f[2], f[3]);
+        const grow = Math.min(1, (14000 - f[4]) / 900 + 0.15);
+        const thin = Math.min(1, f[4] / 1800);
+        for (const m of g.children) {
+          const { at, size, turn } = m.userData;
+          const sway = s.now / 2600 + turn;
+          m.position.set(at[0] * grow + Math.sin(sway) * 0.18, at[1] * grow + 0.3, at[2] * grow + Math.cos(sway * 0.8) * 0.18);
+          m.quaternion.copy(camera.quaternion);
+          m.scale.setScalar(size * grow);
+          m.material.opacity = 0.9 * thin;
+        }
+      });
       bomb.visible = Boolean(s.bomb);
       if (s.bomb) {
         bomb.position.set(...s.bomb.at);
@@ -760,21 +867,37 @@ export function arena(w, sim, teams) {
         m.visible = b >= 0 && b < 1;
         if (!m.visible) return;
         m.quaternion.copy(camera.quaternion);
-        m.scale.setScalar([13, 20, 9][k] * (0.3 + Math.sqrt(b)));
+        m.scale.setScalar([13, 20, 9][k] * (0.3 + Math.sqrt(b)) * pop[1]);
         m.material.opacity = (1 - b) ** [1.2, 1.6, 3][k];
       });
     },
-    // Oʻzim otdim: to - oʻq yetgan joy.
-    shoot(now, to, hit, zoom) {
+    // Oʻzim otdim: hits - [[oʻq yetgan joy, tegdimi], ...] (drobovikda bir nechta).
+    shoot(now, hits, zoom) {
       kickAt = now;
       camera.updateMatrixWorld();
+      if (api.held?.knife) return void hits.filter(([, hit]) => hit).forEach(([to]) => api.mark(now, to, true));
       if (zoom) v.copy(camera.position).y -= 0.12;
       else v.set(...api.held.muzzle).applyMatrix4(hand.matrixWorld);
-      trace(v, q.set(...to), now);
-      api.mark(now, to, hit);
+      hits.forEach(([to, hit], k) => {
+        if (k < 5) trace(v, q.set(...to), now);
+        if (k < 6) api.mark(now, to, hit);
+      });
+      const m = shells[shell++ % shells.length];
+      const side = [Math.cos(camera.rotation.y), -Math.sin(camera.rotation.y)];
+      const go = 1.1 + Math.random() * 0.6;
+      m.position.copy(camera.position);
+      m.position.x += side[0] * 0.1 - Math.sin(camera.rotation.y) * 0.24;
+      m.position.y -= 0.07;
+      m.position.z += side[1] * 0.1 - Math.cos(camera.rotation.y) * 0.24;
+      m.userData = { at: now, v: [side[0] * go, 1.3 + Math.random() * 0.5, side[1] * go], floor: sim.ground(camera.position.x, camera.position.z, 0.1) };
+      m.visible = true;
+    },
+    lob(now) {
+      throwAt = now;
     },
     // Boshqasi otdi
-    other(now, i, from, to, hit) {
+    other(now, i, from, to, hit, kind) {
+      if (kind === 'pichoq') return;
       const p = (men[i]?.root.visible && men[i].tip(v)) || v.set(...from);
       blazes[i].position.copy(p);
       blazes[i].userData.at = now;
@@ -799,10 +922,11 @@ export function arena(w, sim, teams) {
       holes.count = Math.min(60, ++hole);
       holes.instanceMatrix.needsUpdate = true;
     },
-    boom(now, at) {
+    boom(now, at, power = 1) {
       boomAt = now;
-      fire.forEach((m) => m.position.set(at[0], at[1] + 1, at[2]));
-      for (let k = 0; k < 14; k++) smoke(at[0] + (Math.random() - 0.5) * 5, at[1] + Math.random() * 2, at[2] + (Math.random() - 0.5) * 5, 4 + Math.random() * 3, k % 3 ? '#4a4038' : '#8a7458', 1500 + Math.random() * 900, now, 1.2);
+      pop = [now, power];
+      fire.forEach((m) => m.position.set(at[0], at[1] + power, at[2]));
+      for (let k = 0; k < 14; k++) smoke(at[0] + (Math.random() - 0.5) * 5 * power, at[1] + Math.random() * 2 * power, at[2] + (Math.random() - 0.5) * 5 * power, (4 + Math.random() * 3) * power, k % 3 ? '#4a4038' : '#8a7458', 1500 + Math.random() * 900, now, 1.2);
     },
     fresh() {
       holes.count = hole = 0;
