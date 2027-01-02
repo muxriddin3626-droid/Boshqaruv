@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: oyin-bot
+    runtime: node
+    plan: 0.5c-512mb # Starter, oyiga $7. "free" qilinsa, Render botni bepul tarifga qaytaradi
+    rootDir: oyin-bot
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_IDS
+        sync: false
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+      - key: CF_TURN_ID
+        sync: false
+      - key: CF_TURN_TOKEN
+        sync: false

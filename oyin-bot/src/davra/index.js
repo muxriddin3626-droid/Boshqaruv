@@ -1,0 +1,48 @@
+// Bitta stolda bir necha kishi o'ynaydigan o'yinlar. Hammasi bir xil ko'rinishda:
+//   start(id, n), waiting(s) - kim yurishi kerak, step(s) - bosqich raqami, legal(s, i) yoki ok(s, i, id),
+//   apply(s, i, id), policy(s, i) - kompyuter, view(s, men), seat(s, i, tugadi, men), result(s) - first/safe/loser.
+//   team: true - ikkalasi bir jamoa: birga yutadi yoki birga yutqazadi. max - yurish matnining eng uzuni.
+//   policy(s, i, true) - kuchsiz robot. blunder: true - robot goh-goh legal() dan tasodifiy yuradi. steady: true - robot yurishi vaqt boʻyicha, sekinlatilmaydi.
+//   out(s, i) - odam oʻyin oʻrtasida chiqib ketdi: oʻrniga hech kim yurmaydi, qolganlar davom etadi. s.gone - ketganlar. out yoʻq boʻlsa, ketgan odam uchun '-' yuboriladi.
+//   live: true - jonli o'yin: maydon limit(s) oralig'ida o'zi yuradi, odam steer(s, i, id) bilan boshqaradi, s.bots - robotlar joyi.
+module.exports = {
+  koprik: require('./koprik'),
+  oyla: require('./oyla'),
+  ikkirasm: require('./ikkirasm'),
+  meva: require('./meva'),
+  pufak: require('./pufak'),
+  harf: require('./harf'),
+  kafe: require('./kafe'),
+  mushuk: require('./mushuk'),
+  makiyaj: require('./makiyaj'),
+  yashirin: require('./yashirin'),
+  avto: require('./avto'),
+  boks: require('./boks'),
+  basket: require('./basket'),
+  xokkey: require('./xokkey'),
+  bomba: require('./bomba'),
+  tank: require('./tank'),
+  kontra: require('./kontra'),
+  savdo: require('./savdo'),
+  kubik: require('./kubik'),
+  poyga: require('./poyga'),
+  ilon: require('./ilon'),
+  shar: require('./shar'),
+  penalti: require('./penalti'),
+  bilasan: require('./bilasan'),
+  aybdor: require('./aybdor'),
+  xona: require('./xona'),
+  soz: require('./soz'),
+  moda: require('./moda'),
+  shirinlik: require('./shirinlik'),
+  tort: require('./tort'),
+  juft: require('./juft'),
+  durak: require('./durak'),
+  mafiya: require('./mafiya'),
+  rang: require('./rang'),
+  ludo: require('./ludo'),
+  bilimdon: require('./bilimdon'),
+  billiard: require('./billiard'),
+  krokodil: require('./krokodil'),
+  haqiqat: require('./haqiqat'),
+};

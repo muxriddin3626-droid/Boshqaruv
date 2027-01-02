@@ -1,0 +1,21 @@
+// O'yinli uchrashuv: yutqazgan javob beradigan savollar.
+module.exports = [
+  'Seni eng koʻp nima kuldiradi?',
+  'Ideal dam olish kuning qanday oʻtadi?',
+  'Bolaligingda kim boʻlishni orzu qilgansan?',
+  'Qaysi shahar yoki davlatga borishni juda xohlaysan?',
+  'Eng yaxshi koʻrgan taoming nima va oʻzing pishira olasanmi?',
+  'Oxirgi marta nimadan juda xursand boʻlding?',
+  'Odamlarda qaysi fazilatni eng koʻp qadrlaysan?',
+  'Qaysi filmni qayta-qayta koʻra olasan?',
+  'Hozir qaysi qoʻshiqni koʻp eshityapsan?',
+  'Hech kim bilmaydigan kichik bir isteʼdoding bormi?',
+  'Bir kunga istalgan odam boʻla olsang, kim boʻlarding?',
+  'Ertalabki odammisan yoki tungi?',
+  'Eng kulgili xatoying qaysi boʻlgan?',
+  'Senga berilgan eng yaxshi maslahat nima edi?',
+  'Birinchi uchrashuv uchun eng yaxshi joy qayer?',
+  'Bir million soʻm topib olsang, birinchi nima qilarding?',
+  'Hayotingda nimani oʻrganishni orzu qilasan?',
+  'Doʻstlaring seni uchta soʻz bilan qanday taʼriflaydi?',
+];

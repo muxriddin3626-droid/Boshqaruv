@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Durak</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="font.css">
+<link rel="stylesheet" href="skins.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="olam.css">
+</head>
+<body>
+<main class="party">
+  <div id="board" class="durak"></div>
+  <div class="player" id="mine" hidden><span class="face"></span><span class="name"></span><span class="rating"></span><span class="clock"></span><button id="how" type="button" hidden></button><button id="sound" type="button"></button></div>
+  <p id="status" role="status">Ulanmoqda...</p>
+  <div id="visit" class="pop top" hidden><p>🎉 Jonli raqib bor! U bilan 0 dan oʻynaysizmi?</p><div><button type="button" data-yes="1">✅ Ha, oʻynayman</button><button type="button" data-yes="0">Robot bilan qolaman</button></div></div>
+  <div id="reactions" hidden></div>
+  <div class="actions" id="actions" hidden></div>
+</main>
+<script type="module" src="party.js"></script>
+</body>
+</html>
