@@ -37,3 +37,4 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .quick button { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; min-height: 68px; padding: 10px 12px; border-radius: 20px; background: linear-gradient(135deg, #4a35a8, #7c3a94); text-align: left; box-shadow: 0 4px 0 #0d0b20; }
 .quick button:nth-child(2) { background: linear-gradient(135deg, #a35a12, #c98a1d); } .quick button:nth-child(3) { background: linear-gradient(135deg, #14734f, #2a9a6d); } .quick button:nth-child(4) { background: linear-gradient(135deg, #a52f5b, #d1557a); }
 .quick b { grid-row: span 2; font-size: 28px; } .quick span { font-size: 15px; font-weight: 900; line-height: 1.15; } .quick small { font-size: 12.5px; font-weight: 700; color: #ffffffd9; }
+#top .game:first-child { grid-column: 1 / -1; } #top .game:first-child img { aspect-ratio: 16 / 9; object-position: 50% 62%; } #top .game:first-child b { font-size: 19px; }

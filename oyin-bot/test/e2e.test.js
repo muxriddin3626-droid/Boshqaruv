@@ -1016,7 +1016,7 @@ test('3 kishilik durak: havola, restart, yakun va robotli stol', async () => {
   const keys = sent.findLast((m) => m.chat_id === 461 && m.reply_markup?.keyboard).reply_markup.keyboard.flat().map((b) => b.text);
   for (const { icon, name } of Object.values(require('../src/davra'))) assert.ok(keys.some((k) => k.startsWith(`${icon} ${name}`)), name);
   assert.equal(new Set(keys).size, keys.length, 'bir xil yozuvli tugma yoʻq');
-  assert.deepEqual(keys.slice(0, 5).map((k) => k.split(' ')[1]), ['Shaxmat', 'Shashka', 'Mafiya', 'Billiard', 'Aeroxokkey']);
+  assert.deepEqual(keys.slice(0, 5).map((k) => k.split(' ')[1]), ['Kontra', 'Shaxmat', 'Shashka', 'Mafiya', 'Billiard']);
   // Rasmli menyu va tur sarlavhalari: rasm, izoh va sahifa tugmasi.
   await msg(461, keys.find((k) => /Rasmli menyu/.test(k)));
   assert.match(last(461).reply_markup.inline_keyboard[0][0].web_app.url, /\/app\/oyinlar$/);

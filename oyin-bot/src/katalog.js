@@ -65,13 +65,13 @@ const LIST = [
   ...GROUPS.map(([key, title, note, rows]) => ({ key, title, note, games: rows.flat().map((id) => ({ id, img: imgOf(id), what: WHAT[id] || '', ...info(id) })) })),
   { key: 'yakka', title: '🌸 BIR KISHILIK', note: 'Raqibsiz, xohlagan vaqtda', games: yakka.KINDS.map((k) => ({ id: `y:${k}`, img: `o-y-${k}`, icon: yakka.NAMES[k][0], name: yakka.NAMES[k][1], what: SOLO[k][0], about: SOLO[k][1], sizes: [1] })) },
 ];
-// Eng koʻp oʻynaladiganlar (oyin_tastes hisobidan, 2026-12): menyuning tepasida turadi, rasmli menyuda oʻz boʻlimida ham qoladi.
-const TOP_IDS = ['chess', 'checkers', 'p:mafiya', 'p:billiard', 'p:xokkey', 'p:penalti', 'durak', 'p:avto'];
+// Birinchi - yangi Kontra, keyin eng koʻp oʻynaladiganlar (oyin_tastes hisobidan, 2026-12): menyuning tepasida turadi, rasmli menyuda oʻz boʻlimida ham qoladi.
+const TOP_IDS = ['p:kontra', 'chess', 'checkers', 'p:mafiya', 'p:billiard', 'p:xokkey', 'p:penalti', 'durak', 'p:avto'];
 // Har qanday oʻyin roʻyxatida shular birinchi turadi, qolganlari oʻz tartibida.
 const rank = (id) => (TOP_IDS.includes(id) ? TOP_IDS.indexOf(id) : TOP_IDS.length);
 const topFirst = (ids) => [...ids].sort((a, b) => rank(a) - rank(b));
 const byId = new Map(LIST.flatMap((x) => x.games).map((g) => [g.id, g]));
-const TOP = { key: 'top', title: '🔥 ENG KOʻP OʻYNALADI', note: 'Hamma yaxshi koʻrgan oʻyinlar', games: TOP_IDS.map((id) => byId.get(id)) };
+const TOP = { key: 'top', title: '🔥 ENG ZOʻR OʻYINLAR', note: 'Yangi Kontra va eng koʻp oʻynaladiganlar', games: TOP_IDS.map((id) => byId.get(id)) };
 const COUNT = LIST.reduce((n, x) => n + x.games.length, 0);
 
 // "Odam bilan oʻynash": oʻyin tanlanmaydi, kim kutayotgan boʻlsa oʻshanga ulanadi.

@@ -19,7 +19,8 @@ test('hamma oʻyin bir martadan, rasmi, izohi va turi bilan', () => {
     assert.ok(g.icon && g.name && g.about, g.id);
     assert.ok(fs.statSync(img(g.img)).size > 3000, g.img);
   }
-  assert.equal(new Set(katalog.TOP.games.map((g) => g?.id)).size, 8);
+  assert.equal(new Set(katalog.TOP.games.map((g) => g?.id)).size, 9);
+  assert.equal(katalog.TOP.games[0].id, 'p:kontra');
   assert.ok(katalog.TOP.games.every((g) => games.includes(g)), 'tepadagilar oʻz boʻlimida ham bor');
   for (const key of ['top', ...katalog.GROUPS.map(([k]) => k)]) assert.ok(fs.existsSync(img(`tur-${key}`)), key);
 });

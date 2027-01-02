@@ -113,7 +113,8 @@ const headOf = ({ title }) => `${title} 👇`;
 const labelOf = (id) => (id.startsWith('p:') ? partyLabel(id.slice(2)) : GAME[id]);
 const groupOf = (key) => [katalog.TOP, ...katalog.LIST].find((x) => x.key === key);
 const onTop = new Set(katalog.TOP.games.map((g) => g.id));
-const topRows = pairs(katalog.TOP.games.map((g) => labelOf(g.id)));
+const topNames = katalog.TOP.games.map((g) => labelOf(g.id));
+const topRows = [topNames.slice(0, 1), ...pairs(topNames.slice(1))]; // birinchisi butun qatorda
 const menuRows = [
   ...topRows,
   [MENU.GAMES],
@@ -131,7 +132,7 @@ const menuRows = [
   [MENU.PROFILE, MENU.TOP],
 ];
 const menu = Markup.keyboard(menuRows).resize();
-const MENU_VERSION = 15; // menyu o'zgarsa oshiriladi, eski foydalanuvchilarga yangisi bir marta yuboriladi
+const MENU_VERSION = 16; // menyu o'zgarsa oshiriladi, eski foydalanuvchilarga yangisi bir marta yuboriladi
 const adminMenu = Markup.keyboard([...topRows, [admin.LABEL], ...menuRows.slice(topRows.length)]).resize();
 
 const LIVE = { LIKE: '❤️ Yoqdi', NEXT: '➡️ Keyingisi', STOP: '⏹ Tugatish', REPORT: '🚫 Shikoyat', GAME: '💘 Oʻyin oʻynaymiz' };
