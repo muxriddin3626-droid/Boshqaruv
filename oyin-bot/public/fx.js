@@ -17,6 +17,7 @@ const unlock = () => {
 };
 addEventListener('pointerdown', unlock);
 
+let way = null; // ovoz qayerga boradi: uzoqdan kelgan ovoz pastroq va yonboshdan eshitiladi
 function tone(freq, at, len, { type = 'sine', to = freq, vol = 0.2 } = {}) {
   const t = ctx.currentTime + at;
   const osc = ctx.createOscillator();
@@ -26,7 +27,7 @@ function tone(freq, at, len, { type = 'sine', to = freq, vol = 0.2 } = {}) {
   osc.frequency.exponentialRampToValueAtTime(to, t + len);
   gain.gain.setValueAtTime(vol, t);
   gain.gain.exponentialRampToValueAtTime(0.001, t + len);
-  osc.connect(gain).connect(ctx.destination);
+  osc.connect(gain).connect(way || ctx.destination);
   osc.start(t);
   osc.stop(t + len);
 }
@@ -47,7 +48,7 @@ function noise(at, len, freq, vol = 0.3, to = freq) {
   filter.frequency.exponentialRampToValueAtTime(to, t + len);
   gain.gain.setValueAtTime(vol, t);
   gain.gain.exponentialRampToValueAtTime(0.001, t + len);
-  src.connect(filter).connect(gain).connect(ctx.destination);
+  src.connect(filter).connect(gain).connect(way || ctx.destination);
   src.start(t, 0, len);
 }
 const tune = (notes, step, opts) => notes.forEach((n, i) => tone(n, i * step, step * 2.2, opts));
@@ -77,6 +78,20 @@ const SOUNDS = {
   brush: () => { for (let k = 0; k < 6; k++) noise(k * 0.17, 0.14, 5200 - (k % 2) * 1400, 0.09, 2600); },
   dryer: () => { noise(0, 0.55, 1500, 0.17, 2600); tone(230, 0, 0.5, { type: 'sawtooth', to: 190, vol: 0.018 }); },
   sparkle: () => tune([1568, 2093, 2637, 3136], 0.06, { vol: 0.055 }),
+  usp: () => { noise(0, 0.03, 7000, 0.5); noise(0.01, 0.2, 2600, 0.45, 200); tone(260, 0, 0.09, { type: 'triangle', to: 70, vol: 0.4 }); },
+  deagle: () => { noise(0, 0.04, 8000, 0.6); noise(0.01, 0.42, 2000, 0.6, 110); tone(190, 0, 0.18, { type: 'triangle', to: 42, vol: 0.6 }); },
+  mp5: () => { noise(0, 0.025, 6000, 0.36); noise(0.008, 0.11, 2900, 0.36, 300); tone(230, 0, 0.06, { type: 'triangle', to: 80, vol: 0.28 }); },
+  ak: () => { noise(0, 0.03, 8000, 0.5); noise(0.008, 0.2, 2200, 0.52, 150); tone(165, 0, 0.11, { type: 'triangle', to: 46, vol: 0.5 }); },
+  m4: () => { noise(0, 0.025, 9000, 0.46); noise(0.008, 0.16, 3200, 0.42, 220); tone(210, 0, 0.08, { type: 'triangle', to: 60, vol: 0.36 }); },
+  awp: () => { noise(0, 0.05, 9000, 0.7); noise(0.012, 0.9, 1900, 0.65, 70); tone(140, 0, 0.3, { type: 'triangle', to: 30, vol: 0.7 }); noise(0.5, 0.05, 3400, 0.2, 900); noise(0.78, 0.05, 3000, 0.2, 900); },
+  clip: () => { noise(0, 0.04, 2600, 0.22, 700); tone(900, 0, 0.03, { type: 'square', to: 400, vol: 0.04 }); },
+  dry: () => noise(0, 0.03, 3800, 0.2, 1500),
+  step: () => noise(0, 0.07, 620, 0.3, 160),
+  tink: () => { tone(1900, 0, 0.06, { type: 'triangle', to: 1400, vol: 0.2 }); noise(0, 0.02, 7000, 0.14); },
+  ding: () => { tone(2500, 0, 0.16, { type: 'triangle', to: 2300, vol: 0.24 }); tone(3400, 0.01, 0.1, { vol: 0.08 }); },
+  ouch: () => { noise(0, 0.08, 900, 0.5, 200); tone(120, 0, 0.1, { type: 'triangle', to: 60, vol: 0.4 }); },
+  blip: () => tone(2350, 0, 0.07, { type: 'square', vol: 0.07 }),
+  boom: () => { noise(0, 0.06, 7000, 0.8); noise(0.02, 1.9, 1100, 0.95, 45); tone(75, 0, 1.1, { type: 'triangle', to: 22, vol: 0.9 }); noise(0.5, 1.8, 350, 0.3, 60); },
   coin: () => tune([988, 1319], 0.08, { type: 'square', vol: 0.07 }),
 };
 // Motor ovozi: har kadrda chaqiriladi, chaqirilmay qolsa o'zi o'chadi. pace 0..1, hot - nitro yoki drift.
@@ -173,6 +188,20 @@ export function stands(vol, cries = ['gol', 'uf']) {
 export function sound(name) {
   if (!on || !ctx || ctx.state !== 'running') return;
   SOUNDS[name]();
+}
+// Masofadan eshitiladigan ovoz: vol 0..1, side -1 (chap) .. 1 (oʻng).
+export function hear(name, vol, side = 0) {
+  if (vol < 0.02 || !on || !ctx || ctx.state !== 'running') return;
+  const gain = ctx.createGain();
+  gain.gain.value = vol;
+  if (ctx.createStereoPanner) {
+    const pan = ctx.createStereoPanner();
+    pan.pan.value = Math.max(-1, Math.min(1, side)) * 0.8;
+    gain.connect(pan).connect(ctx.destination);
+  } else gain.connect(ctx.destination);
+  way = gain;
+  SOUNDS[name]();
+  way = null;
 }
 export function buzz(kind) {
   const h = tg?.HapticFeedback;

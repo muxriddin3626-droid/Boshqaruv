@@ -1122,7 +1122,7 @@ test('3 kishilik durak: havola, restart, yakun va robotli stol', async () => {
   for (const [kind, size, name] of [['mafiya', 6, 'Mafiya'], ['rang', 4, 'Rang-barang'], ['ludo', 2, 'Ludo'], ['bilimdon', 2, 'Bilimdon'], ['billiard', 2, 'Billiard'],
     ['xona', 2, 'Uy dizayni'], ['aybdor', 3, 'Kim aybdor[?]'], ['bilasan', 2, 'Meni bilasanmi[?]'], ['soz', 4, 'Soʻz topish'],
     ['kubik', 3, 'Kubiklar jangi'], ['poyga', 2, 'Yugurish poygasi'], ['ilon', 4, 'Ilonlar jangi'], ['penalti', 2, 'Penalti'], ['shar', 8, 'Sharlar poygasi'],
-    ['xokkey', 2, 'Aeroxokkey'], ['bomba', 4, 'Bombachi'], ['tank', 3, 'Tanklar jangi'], ['savdo', 4, 'Savdogar'],
+    ['xokkey', 2, 'Aeroxokkey'], ['bomba', 4, 'Bombachi'], ['tank', 3, 'Tanklar jangi'], ['kontra', 4, 'Kontra'], ['savdo', 4, 'Savdogar'],
     ['avto', 3, 'Mashina poygasi'], ['boks', 2, 'Boks'], ['basket', 2, 'Basketbol'],
     ['meva', 2, 'Meva qoʻshish'], ['pufak', 3, 'Pufakchalar jangi'], ['harf', 4, 'Harflardan soʻz'], ['kafe', 2, 'Kafe bekasi'],
     ['mushuk', 2, 'Mushukcha tarbiyasi'], ['makiyaj', 3, 'Makiyaj saloni'], ['yashirin', 4, 'Yashirin buyumlar'],

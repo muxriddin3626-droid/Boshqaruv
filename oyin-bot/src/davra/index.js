@@ -22,6 +22,7 @@ module.exports = {
   xokkey: require('./xokkey'),
   bomba: require('./bomba'),
   tank: require('./tank'),
+  kontra: require('./kontra'),
   savdo: require('./savdo'),
   kubik: require('./kubik'),
   poyga: require('./poyga'),

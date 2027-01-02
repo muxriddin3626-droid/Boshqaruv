@@ -2,7 +2,7 @@
 // Faqat tez oʻrganiladigan oʻyinlar, navbat bilan.
 const KINDS = require('./davra');
 
-const LIST = ['xokkey', 'avto', 'mushuk', 'meva', 'boks', 'yashirin', 'kafe', 'bomba', 'pufak', 'basket', 'penalti', 'tank', 'kubik', 'poyga', 'ilon', 'harf', 'shar'];
+const LIST = ['xokkey', 'kontra', 'avto', 'mushuk', 'meva', 'boks', 'yashirin', 'kafe', 'bomba', 'pufak', 'basket', 'penalti', 'tank', 'kubik', 'poyga', 'ilon', 'harf', 'shar'];
 
 // /start bosgan yangi odam shulardan birini tanlaydi: eng koʻp oʻynaladiganlari.
 const FIRST = { checkers: '⚫ Shashka', chess: '♟ Shaxmat', mafiya: '🕵️ Mafiya', xokkey: '🏒 Aeroxokkey' };

@@ -22,7 +22,7 @@ const BOARDS = {
 const GROUPS = [
   ['doska', '♟ DOSKA VA KARTA', 'Oʻylab, navbat bilan oʻynaladi', [['chess', 'checkers', 'nardi'], ['durak', 'domino', 'p:ludo'], ['four', 'sea'], ['gomoku', 'p:savdo'], ['p:durak', 'p:rang']]],
   ['sport', '🏆 SPORT VA POYGA', 'Tez va hayajonli, barmoq bilan', [['p:xokkey', 'p:billiard'], ['p:penalti', 'p:basket', 'p:boks'], ['p:avto'], ['p:poyga', 'p:shar']]],
-  ['jang', '💥 JANG VA CHAQQONLIK', 'Kim chaqqon va aniq boʻlsa, yutadi', [['p:bomba', 'p:tank'], ['p:ilon', 'p:kubik'], ['p:meva', 'p:pufak'], ['p:shirinlik']]],
+  ['jang', '💥 JANG VA CHAQQONLIK', 'Kim chaqqon va aniq boʻlsa, yutadi', [['p:kontra'], ['p:bomba', 'p:tank'], ['p:ilon', 'p:kubik'], ['p:meva', 'p:pufak'], ['p:shirinlik']]],
   ['qiz', '🎀 BEZASH VA PARVARISH', 'Kiyintirish, pishirish, bezash', [['p:mushuk', 'p:kafe'], ['p:makiyaj', 'p:moda'], ['p:tort', 'p:xona']]],
   ['aql', '🧠 SOʻZ VA AQL', 'Bilim, xotira va topqirlik', [['p:harf', 'p:soz'], ['p:bilimdon', 'p:juft'], ['p:yashirin', 'p:aybdor']]],
   ['davra', '🎭 DAVRA VA KULGI', 'Koʻpchilik boʻlib, gaplashib', [['p:mafiya', 'p:krokodil'], ['p:haqiqat']]],
@@ -43,7 +43,7 @@ const WHAT = {
   chess: 'Shohni mot qiling', checkers: 'Sakrab urib tozalang', nardi: 'Zar va 15 ta tosh', durak: 'Ikki kishilik karta', domino: 'Toshlarni ulang', four: '4 tani qator qiling', gomoku: '5 ta X yoki O', sea: 'Kemalarni topib uring',
   'p:ludo': 'Zar tashlab uyga yeting', 'p:savdo': 'Shahar oling, boying', 'p:durak': 'Koʻpchilik karta', 'p:rang': 'Rangli kartalar',
   'p:xokkey': 'Shaybani darvozaga uring', 'p:billiard': '8 ta shar tushiring', 'p:penalti': 'Gol uring va ushlang', 'p:basket': 'Toʻpni halqaga oting', 'p:boks': 'Uring va himoyalaning', 'p:avto': 'Mashinada marraga', 'p:poyga': 'Yuguring va sakrang', 'p:shar': 'Shar tanlab poygaga',
-  'p:bomba': 'Bomba qoʻyib qoching', 'p:tank': 'Moʻljallab oting', 'p:ilon': 'Olma yeb uzaying', 'p:kubik': 'Qatorlarni toʻldiring', 'p:meva': 'Mevalarni qoʻshing', 'p:pufak': '3 ta rangni yoring', 'p:shirinlik': '3 ta shirinlik toʻplang',
+  'p:kontra': '3D otishma, jamoa', 'p:bomba': 'Bomba qoʻyib qoching', 'p:tank': 'Moʻljallab oting', 'p:ilon': 'Olma yeb uzaying', 'p:kubik': 'Qatorlarni toʻldiring', 'p:meva': 'Mevalarni qoʻshing', 'p:pufak': '3 ta rangni yoring', 'p:shirinlik': '3 ta shirinlik toʻplang',
   'p:mushuk': 'Mushukchani boqing', 'p:kafe': 'Mijozlarga xizmat', 'p:makiyaj': 'Makiyaj qiling', 'p:moda': 'Qizchani kiyintiring', 'p:tort': 'Tortni bezang', 'p:xona': 'Xonani bezang',
   'p:harf': 'Harflardan soʻz yasang', 'p:soz': 'Yashirin soʻzni toping', 'p:bilimdon': 'Savol-javob', 'p:juft': 'Bir xil rasmni toping', 'p:yashirin': 'Rasmdan qidiring', 'p:aybdor': 'Aybdorni toping',
   'p:mafiya': 'Kim mafiya?', 'p:krokodil': 'Rasm chizib toptiring', 'p:haqiqat': 'Savol yoki vazifa',

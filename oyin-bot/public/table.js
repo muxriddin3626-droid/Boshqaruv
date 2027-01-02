@@ -4,7 +4,7 @@ import { cardFace, suitIcon, tileFace, chainSvg, shipSvg } from './cards.js';
 
 const other = (c) => (c === 'w' ? 'b' : 'w');
 // Yangi koʻrinishli asosiy oʻyinlar: sahifa rangi va muhiti olam.css da.
-const WORLDS = ['chess', 'checkers', 'durak', 'mafiya', 'billiard', 'xokkey', 'penalti', 'avto', 'tank', 'juft', 'meva', 'nardi', 'domino', 'sea'];
+const WORLDS = ['chess', 'checkers', 'durak', 'mafiya', 'billiard', 'xokkey', 'penalti', 'avto', 'tank', 'kontra', 'juft', 'meva', 'nardi', 'domino', 'sea'];
 export function world(kind) {
   if (WORLDS.includes(kind)) document.body.classList.add('olam', `w-${kind}`);
   return WORLDS.includes(kind);

@@ -1312,3 +1312,158 @@ test('bitta rasm ikki qoʻl: yarmi oxirigacha yashirin, buzuq rasm olinmaydi', (
   for (const bad of ['', 'x', 'd9', 'd001', 'd00zzzz', 'd3300', 'd00aaaa..', 'd<b>', `d00${'aaaa'.repeat(4000)}`]) assert.equal(rules.ok(s, 0, bad), false, bad.slice(0, 20));
   assert.ok(rules.ok(s, 0, 'd') && rules.ok(s, 0, rules.pack([[3, 1, 0, 0, 1000, 700]])));
 });
+
+test('kontra: robotlar oʻyinni tugatadi, hech kim devorga kirmaydi', () => {
+  const rules = KINDS.kontra;
+  const { sim } = rules;
+  const why = new Set();
+  for (let k = 0; k < 9; k++) {
+    const n = rules.sizes[k % 3];
+    const s = rules.start(`kt${k}`, n);
+    s.bots = [...Array(n).keys()];
+    s.easy = k % 2 === 0;
+    while (!s.over) {
+      assert.ok(s.step < 16000, 'oʻyin choʻzilib ketdi');
+      rules.apply(s);
+      if (s.won) why.add(s.won.why);
+      for (const m of s.men) {
+        assert.ok(m.hp >= 0 && m.hp <= 100 && m.cash >= 0 && Number.isFinite(m.x + m.y + m.z + m.yaw));
+        assert.ok(sim.cell(m.x, m.z) < 3, 'devor ichida');
+      }
+    }
+    assert.equal(Math.max(...s.score), rules.WIN);
+    const hows = rules.result(s);
+    assert.ok(hows.every((h, i) => h === hows[i % 2]) && hows[0] !== hows[1], 'jamoa birga yutadi');
+    assert.equal(hows[rules.order(s)[0]], 'first');
+  }
+  assert.ok(why.has('kill') && (why.has('bomb') || why.has('defuse')), [...why].join());
+});
+
+// Raund boshlangan stol: odamlar tayyor.
+function fight(n = 2) {
+  const rules = KINDS.kontra;
+  const s = rules.start('kt', n);
+  for (let i = 0; i < n; i++) rules.steer(s, i, 'k');
+  while (s.phase === 'buy') rules.apply(s);
+  const put = (i, x, z, yaw = 0) => Object.assign(s.men[i], { x, y: 0, z, yaw, pitch: 0 });
+  const at = (i, o = {}) => {
+    const m = { ...s.men[i], ...o };
+    return [m.x * 100, m.y * 100, m.z * 100, m.yaw * 1000, m.pitch * 1000].map(Math.round).join();
+  };
+  return { rules, s, put, at, run: (k) => { for (; k > 0; k--) rules.apply(s); } };
+}
+
+test('kontra: tezlik, devor va notoʻgʻri buyruq', () => {
+  const { rules, s, at, run } = fight();
+  for (const bad of ['', 'x', 'p1,2,3', 'p1,2,3,4,x', 'f1,2,3', 'bbazuka', 'busp', 'g2', 'u', 'p999999,0,0,0,0', 'f1,0,1,2,3,4,5,-1', 'k1']) assert.equal(rules.ok(s, 0, bad), false, bad);
+  const m = s.men[0];
+  const z = m.z;
+  run(4);
+  rules.steer(s, 0, `p${at(0, { z: z - 0.24 })}`);
+  assert.ok(Math.abs(m.z - (z - 0.24)) < 0.01, 'oddiy qadam');
+  const fix = m.fix;
+  rules.steer(s, 0, `p${at(0, { z: z - 9 })}`);
+  assert.ok(Math.abs(m.z - (z - 0.24)) < 0.01 && m.fix === fix + 1, 'sakrab oʻtolmaydi');
+  rules.steer(s, 0, `p${at(0, { y: 3 })}`);
+  assert.equal(m.y, 0, 'ucholmaydi');
+  // Toʻgʻriga yugursa, devorda toʻxtaydi
+  for (let k = 0; k < 300; k++) {
+    rules.apply(s);
+    rules.steer(s, 0, `p${at(0, { z: m.z - 0.24 })}`);
+  }
+  assert.ok(rules.sim.ground(m.x, m.z, rules.sim.MAN.r - 0.04) <= m.y + 0.4, 'devorga kirmaydi');
+});
+
+test('kontra: devor ortidagi raqib joyi yuborilmaydi', () => {
+  const { rules, s, put, run } = fight(4);
+  put(0, 20, 40);
+  put(1, 20, 3.4);
+  run(12);
+  assert.equal(rules.view(s, 0).men[1], null);
+  assert.ok(rules.view(s, 0).men[2], 'sherik koʻrinadi');
+  s.men[1].n = 1;
+  rules.fire(s, 1, 1, false);
+  const shot = rules.view(s, 0).events.find((e) => e[1] === 's');
+  assert.ok(shot && shot.at(-1) % 400 === 0 && shot.at(-2) % 400 === 0, 'faqat taxminiy tomoni');
+  put(1, 20, 36);
+  run(3);
+  assert.ok(rules.view(s, 0).men[1], 'roʻparada koʻrinadi');
+});
+
+test('kontra: otish, zirh, sekin internet va oʻq soni', () => {
+  const { rules, s, put, at, run } = fight();
+  const { sim } = rules;
+  put(0, 20, 40, 0);
+  put(1, 20, 35, Math.PI);
+  run(3);
+  const aim = (to) => {
+    const [yaw, pitch] = sim.look(to[0] - s.men[0].x, to[1] - sim.MAN.eye, to[2] - s.men[0].z);
+    return { yaw, pitch };
+  };
+  rules.steer(s, 0, `f1,0,${at(0, aim([20, 1.15, 35]))},${s.step * 10}`);
+  const body = 100 - s.men[1].hp;
+  assert.ok(body > 5 && body < 60, `tana ${body}`);
+  assert.equal(s.men[0].mags.usp, 11);
+  rules.steer(s, 0, `f2,0,${at(0)},${s.step * 10}`);
+  assert.equal(s.men[0].mags.usp, 11, 'qurol tezligidan tez otib boʻlmaydi');
+  run(10);
+  s.men[1].hp = 100;
+  s.men[0].heat = 0;
+  rules.steer(s, 0, `f3,0,${at(0, aim([20, sim.MAN.head, 35]))},${s.step * 10}`);
+  assert.ok(100 - s.men[1].hp > body * 2.5 || !s.men[1].alive, 'boshga tegsa kuchli');
+  // Raqib yonga qochdi, lekin otgan odam uni hali eski joyida koʻrgan.
+  const b = fight();
+  b.put(0, 20, 40, 0);
+  b.put(1, 20, 35, Math.PI);
+  b.run(3);
+  const saw = b.s.step;
+  b.put(1, 21.5, 35, Math.PI);
+  b.run(4);
+  b.rules.steer(b.s, 0, `f1,0,${b.at(0, aim([20, 1.15, 35]))},${saw * 10}`);
+  assert.ok(b.s.men[1].hp < 100, 'koʻrgan joyiga tegadi');
+  // Yiqilsa, raund tugaydi
+  b.s.men[1].hp = 1;
+  b.put(1, 20, 35);
+  b.run(12);
+  b.s.men[0].heat = 0;
+  b.rules.steer(b.s, 0, `f2,0,${b.at(0, aim([20, 1.15, 35]))},${b.s.step * 10}`);
+  b.run(1);
+  assert.deepEqual([b.s.men[1].alive, b.s.phase, b.s.score, b.s.kills, b.rules.view(b.s, 0).won], [false, 'show', [1, 0], [1, 0], { mine: true, why: 'kill' }]);
+});
+
+test('kontra: doʻkon, bomba qoʻyish va zararsizlantirish, tomon almashishi, chiqib ketish', () => {
+  const rules = KINDS.kontra;
+  const s = rules.start('kt', 2);
+  rules.steer(s, 0, 'bak');
+  assert.equal(s.men[0].main, null, 'puli yetmaydi');
+  s.men[0].cash = 3700;
+  for (const x of ['bm4', 'bak', 'bzirh', 'bzirh']) rules.steer(s, 0, x);
+  assert.deepEqual([s.men[0].main, s.men[0].vest, s.men[0].cash, s.men[0].hand], ['ak', 100, 100, 1]);
+  rules.steer(s, 0, 'k');
+  rules.steer(s, 1, 'k');
+  const run = (k) => { for (; k > 0; k--) rules.apply(s); };
+  while (s.phase === 'buy') rules.apply(s);
+  rules.steer(s, 0, 'u1');
+  assert.equal(s.men[0].use, false, 'faqat A yoki B da');
+  const [A] = rules.sim.SITES;
+  Object.assign(s.men[0], { x: A.x, z: A.z, y: rules.sim.ground(A.x, A.z) });
+  run(2);
+  assert.equal(rules.view(s, 0).job, 'plant');
+  rules.steer(s, 0, 'u1');
+  run(30);
+  assert.ok(!s.bomb && rules.view(s, 0).use > 0.4);
+  run(30);
+  assert.ok(s.bomb && s.bomb.site === 0);
+  Object.assign(s.men[0], { x: 20, z: 40, y: 0 });
+  Object.assign(s.men[1], { x: A.x + 0.5, z: A.z, y: rules.sim.ground(A.x, A.z) });
+  run(2);
+  assert.equal(rules.view(s, 1).job, 'defuse');
+  rules.steer(s, 1, 'u1');
+  run(95);
+  assert.deepEqual([s.won, s.score], [{ team: 1, why: 'defuse' }, [0, 1]]);
+  s.q = rules.SWAP - 1;
+  while (s.phase === 'show') rules.apply(s);
+  assert.deepEqual([rules.sideOf(s, 0), s.men[0].main, s.men[0].cash, rules.view(s, 0).swap], [1, null, 800, true], 'tomonlar almashdi, hisob teng');
+  rules.out(s, 1);
+  assert.deepEqual([rules.result(s), Boolean(s.over)], [['first', 'loser'], true]);
+});

@@ -37,7 +37,7 @@ if (!token || !publicUrl.startsWith('https://')) {
 const adminIds = (process.env.ADMIN_IDS || '').split(',').map(Number).filter(Boolean);
 
 // Bot sahifasidagi tavsif. Egasi BotFather'da oʻzi yozgan boʻlsa, tegilmaydi; oʻzimiz yozgani oʻyin qoʻshilsa yangilanadi.
-const GAMES = 53;
+const GAMES = 54;
 const stale = (text) => !text || (/^🎮 \d+ xil oʻyin/.test(text) && !text.startsWith(`🎮 ${GAMES} `));
 async function describe(bot) {
   const api = (method, data) => bot.telegram.callApi(method, data);
